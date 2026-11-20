@@ -14,11 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaLibrary\Model\LibraryImage;
-use TheliaLibrary\Service\LibraryImageService;
 
 /**
  * Puts the files of the bench into the media library, through the service
@@ -35,7 +36,7 @@ final readonly class BenchMediaImporter
     public const string MANIFEST = 'manifest.json';
 
     public function __construct(
-        private LibraryImageService $images,
+        private MediaLibrary $images,
         private CmsMediaLibrary $library,
     ) {
     }
@@ -121,8 +122,8 @@ final readonly class BenchMediaImporter
             }
 
             $image = $this->create(rtrim($directory, '/').'/'.$entry['file'], $entry, $locale);
-            $known[$entry['title']] = (int) $image->getId();
-            $report[] = ['file' => $entry['file'], 'id' => (int) $image->getId(), 'status' => 'imported'];
+            $known[$entry['title']] = $image->id;
+            $report[] = ['file' => $entry['file'], 'id' => $image->id, 'status' => 'imported'];
         }
 
         return $report;
@@ -131,7 +132,7 @@ final readonly class BenchMediaImporter
     /**
      * @param array{file: string, kind: string, title: string, alt: string} $entry
      */
-    private function create(string $path, array $entry, string $locale): LibraryImage
+    private function create(string $path, array $entry, string $locale): MediaRecord
     {
         // The library moves the file it is given into its own directory: it
         // gets a copy, and the folder of the bench keeps its file.
@@ -139,19 +140,17 @@ final readonly class BenchMediaImporter
         (new Filesystem())->copy($path, $copy);
 
         try {
-            $image = $this->images->createImage(new File($copy), $entry['title'], $locale);
+            $image = $this->images->store(new File($copy), $entry['title'], $locale);
         } finally {
             (new Filesystem())->remove($copy);
         }
 
-        $image->setLocale($locale);
-
         if ('image' === $entry['kind'] && '' !== $entry['alt']) {
-            $image->setAlt($entry['alt']);
+            $texts = $image->textsIn($locale);
+            $this->images->describe($image->id, $locale, new MediaTexts($texts->title, $entry['alt'], $texts->caption));
         }
 
-        $image->save();
-        $this->library->retag((int) $image->getId(), []);
+        $this->library->retag($image->id, []);
 
         return $image;
     }

@@ -17,6 +17,7 @@ namespace TheliaCMS\Zone;
 use OpenStudio\CmsBundle\Locale\DefaultFirst;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Zone\HeaderHighlightsImport;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -32,8 +33,6 @@ use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaLibrary\Service\LibraryImageService;
-use TheliaLibrary\TheliaLibrary;
 
 /**
  * Copies the banner of the HeaderHighlights module into the header zone, as a
@@ -70,7 +69,7 @@ final readonly class HeaderHighlightsImporter
         private HeaderZone $zones,
         private CmsPageWriter $writer,
         private CmsMediaLibrary $library,
-        private LibraryImageService $images,
+        private MediaLibrary $images,
         private DocumentValidator $validator,
         private ConsoleRequest $request,
     ) {
@@ -440,14 +439,14 @@ final readonly class HeaderHighlightsImporter
         (new Filesystem())->copy($path, $copy);
 
         try {
-            $image = $this->images->createImage(new File($copy), $title, $locale);
+            $image = $this->images->store(new File($copy), $title, $locale);
         } finally {
             (new Filesystem())->remove($copy);
         }
 
-        $this->library->tag((int) $image->getId());
+        $this->library->tag($image->id);
 
-        return (int) $image->getId();
+        return $image->id;
     }
 
     /**
@@ -458,7 +457,7 @@ final readonly class HeaderHighlightsImporter
         $known = [];
 
         foreach ($this->library->images(limit: \PHP_INT_MAX) as $image) {
-            $path = null === $image->fileName ? null : TheliaLibrary::getImageDirectory().$image->fileName;
+            $path = $this->images->pathOf($image);
 
             if (null !== $path && is_file($path)) {
                 $known[(string) sha1_file($path)] ??= $image->id;

@@ -18,6 +18,8 @@ use OpenStudio\CmsBundle\Address\Holding;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Generation\DocumentProblem;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
@@ -43,8 +45,6 @@ use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
-use TheliaLibrary\Model\LibraryImageQuery;
-use TheliaLibrary\Service\LibraryImageFileNamer;
 
 /**
  * What a generated document says against what the site holds, once its shape
@@ -98,6 +98,7 @@ final readonly class DocumentChecker
         private TemplateHelperInterface $templateHelper,
         private KnownIcons $icons,
         private PageAddresses $addresses,
+        private MediaLibrary $media,
     ) {
     }
 
@@ -530,12 +531,7 @@ final readonly class DocumentChecker
      */
     private function libraryImages(array $ids): array
     {
-        $rows = LibraryImageQuery::create()->filterById($ids, Criteria::IN)->select(['Id', 'MimeType'])->find()->toArray();
-
-        return array_values(array_map(
-            static fn (array $row): int => (int) $row['Id'],
-            array_filter($rows, static fn (array $row): bool => !\in_array($row['MimeType'], LibraryImageFileNamer::VIDEO_MIME_TYPES, true)),
-        ));
+        return array_keys(array_filter($this->media->findMany($ids), static fn (MediaRecord $record): bool => !$record->isVideo()));
     }
 
     /**
@@ -548,12 +544,7 @@ final readonly class DocumentChecker
      */
     private function libraryVideos(array $ids): array
     {
-        $rows = LibraryImageQuery::create()->filterById($ids, Criteria::IN)->select(['Id', 'MimeType'])->find()->toArray();
-
-        return array_values(array_map(
-            static fn (array $row): int => (int) $row['Id'],
-            array_filter($rows, static fn (array $row): bool => \in_array($row['MimeType'], LibraryImageFileNamer::VIDEO_MIME_TYPES, true)),
-        ));
+        return array_keys(array_filter($this->media->findMany($ids), static fn (MediaRecord $record): bool => $record->isVideo()));
     }
 
     /**
