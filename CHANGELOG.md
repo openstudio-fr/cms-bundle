@@ -7,6 +7,27 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Changed
+
+- **A fixed address keeps its accents, in lowercase.** A page given the fixed
+  address `Ancien-Site/Café-Crème.html` now answers on
+  `ancien-site/café-crème.html`. Until now the sanitizer of Thelia rewrote
+  every new address (`ancien-site/cafe-creme.html`), and prefixed the id of the
+  page when the result was already taken, so the page answered somewhere other
+  than the address typed. A fixed address imported or saved with capitals is
+  written in lowercase the next time the page is saved, moved or rebuilt, and
+  its former address answers with a 301.
+- **In a shop that serves one domain per language, the links to a page use the
+  domain of its language**: sitemap, menus, search results, canonical link,
+  lists of pages and the privacy page of a form. They used the domain the shop
+  was browsed on.
+
+### Fixed
+
+- **A dry run of the maintenance (`php Thelia maintenance:purge --dry-run`) no
+  longer deletes the pages past their time in the bin**: it counts them, as it
+  already did for the answers of the forms and the generator prompts.
+
 ## [2.39.0] - 2026-11-19
 
 ### Added
