@@ -16,6 +16,8 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
+use OpenStudio\CmsBundle\Maintenance\PurgeReport;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -32,7 +34,7 @@ use TheliaCMS\Page\Document\PageDocumentWriter;
  * Runs from `maintenance:purge` — the command a Thelia site is already told to
  * schedule — and from a command of its own for a purge on demand.
  */
-final readonly class TrashPurger
+final readonly class TrashPurger implements MaintenancePurge
 {
     public function __construct(
         private CmsSettings $settings,
@@ -125,5 +127,14 @@ final readonly class TrashPurger
                 ->find(),
             preserve_keys: false,
         );
+    }
+
+    /**
+     * A dry run counts the pages due and deletes none, as the other purges of
+     * the maintenance do.
+     */
+    public function purgeDue(bool $dryRun): PurgeReport
+    {
+        return new PurgeReport('CMS pages past their time in the bin', $dryRun ? \count($this->due()) : $this->purge(), $dryRun);
     }
 }

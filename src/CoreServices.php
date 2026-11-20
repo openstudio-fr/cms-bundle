@@ -49,6 +49,7 @@ final class CoreServices
                 __DIR__.'/Address/AddressHolder.php',
                 __DIR__.'/Address/AddressTakenException.php',
                 __DIR__.'/Address/ResolvedAddress.php',
+                __DIR__.'/Maintenance/PurgeReport.php',
                 __DIR__.'/Content/Site/SiteComponent.php',
                 __DIR__.'/Content/Site/InvalidSiteComponentException.php',
                 __DIR__.'/Generation/Brief.php',

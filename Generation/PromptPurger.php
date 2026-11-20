@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
+use OpenStudio\CmsBundle\Maintenance\PurgeReport;
 use Propel\Runtime\Propel;
 use Thelia\Domain\Ai\Gateway\AiGateway;
 
@@ -32,7 +34,7 @@ use Thelia\Domain\Ai\Gateway\AiGateway;
  * Only the prompt goes: the brief the editor wrote, the document and the cost
  * stay, they are the history of the page and the spend of the site.
  */
-final readonly class PromptPurger
+final readonly class PromptPurger implements MaintenancePurge
 {
     /**
      * @return int the prompts emptied, or that would be when $dryRun
@@ -54,5 +56,10 @@ final readonly class PromptPurger
         $statement->execute([':cutoff' => $cutoff]);
 
         return $dryRun ? (int) $statement->fetchColumn() : $statement->rowCount();
+    }
+
+    public function purgeDue(bool $dryRun): PurgeReport
+    {
+        return new PurgeReport('CMS generator prompts (as the AI log of the core)', $this->purge($dryRun), $dryRun, 'emptied', 'to empty');
     }
 }

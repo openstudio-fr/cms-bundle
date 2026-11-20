@@ -35,9 +35,7 @@ final readonly class TrashPurgeListener
     #[AsEventListener(event: TheliaEvents::MAINTENANCE_PURGE)]
     public function onMaintenancePurge(MaintenancePurgeEvent $event): void
     {
-        $event->addResult(\sprintf(
-            '<comment>CMS pages past their time in the bin:</comment> <info>%d deleted</info>',
-            $this->purger->purge(),
-        ));
+        // The dry run of the maintenance deletes no page either.
+        $event->addResult($this->purger->purgeDue($event->isDryRun())->line());
     }
 }

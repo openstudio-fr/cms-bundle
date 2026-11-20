@@ -998,8 +998,25 @@ video, on Messenger (`Media/Video/VideoConversions.php:63`).
   prompts have none: they are emptied through the event only.
 - The rule of step 1 refuses `TheliaEvents` under the core, as any class of a host.
 
-To settle: what runs the three purges in a Symfony host. Proposed default: one command of the bundle, for the
-scheduler of the host. A language added after activation has no listener today (see the languages port).
+### Settled with the tests (step 2)
+
+- **One way to purge, two hosts to run it.** `Maintenance/MaintenancePurge` (core) is what every purge of the
+  product answers: `purgeDue(dryRun)` lets go of what is due, or counts it and changes nothing, and gives a
+  `PurgeReport` (subject, count, verb of a run and of a dry run, the line of the report). `MaintenancePurges`
+  runs every service tagged `openstudio_cms.maintenance_purge`, in turn. Four purges answer it today, all in
+  the Thelia adapter until the storage port (step 4): `SubmissionPurger`, `Throttle`, `PromptPurger`,
+  `TrashPurger`.
+- **Thelia.** The three listeners of `MAINTENANCE_PURGE` stay and write the line of each report, the same
+  text as before. The bin now honours the dry run of the event: it counts the pages due and deletes none.
+- **Symfony.** `Symfony/Maintenance/PurgeCommand`, `openstudio_cms:maintenance:purge [--dry-run]`, for the
+  scheduler of the application (a cron line or Symfony Scheduler; once a day is enough). Until step 4 no purge
+  is registered in a Symfony application, and the command says so.
+- **Seen red.** `Unit/Maintenance/MaintenancePurgesTest`, `Integration/Maintenance/MaintenancePurgeTest` and
+  `demo/tests/Maintenance/PurgeCommandTest`: every case went red under a sabotage (`var/measure/sabotage-e.py`
+  on the host of test, 11 mutations).
+- **Left as they are.** The deletion of the content of a catalogue item and the emptying of the menu cache on
+  the 24 catalogue events: a Symfony host has no catalogue of Thelia. A language added after activation still
+  has no listener (see the languages port).
 
 ## Proof for installed Thelia sites, before the cutover
 
