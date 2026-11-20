@@ -36,7 +36,6 @@ use TheliaCMS\Model\CmsPageTypeDefinitionQuery;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\TheliaCMS;
 use TheliaCMS\Zone\HeaderZone;
 use TheliaLibrary\Model\LibraryImageQuery;
 
@@ -431,7 +430,7 @@ final readonly class SiteExporter
      */
     private function settingsDocument(): array
     {
-        $homePageId = (int) TheliaCMS::getConfigValue('home_page_id', '0');
+        $homePageId = (int) $this->settings->homePageId();
         $notFoundPageId = $this->settings->notFoundPageId();
         $maintenancePageId = $this->settings->maintenancePageId();
 

@@ -16,8 +16,8 @@ namespace TheliaCMS\Http;
 
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicy;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use TheliaCMS\Consent\ConsentSettings;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Whether the pages of the module send a Content-Security-Policy, and the
@@ -39,13 +39,14 @@ final readonly class ContentSecurityPolicySettings
     public const string AXEPTIO = 'https://*.axept.io';
 
     public function __construct(
+        private SettingStore $store,
         private ConsentSettings $consent,
     ) {
     }
 
     public function mode(): ContentSecurityPolicyMode
     {
-        return ContentSecurityPolicyMode::fromStorage(TheliaCMS::getConfigValue(self::MODE));
+        return ContentSecurityPolicyMode::fromStorage($this->store->get(self::MODE));
     }
 
     /**
@@ -56,9 +57,9 @@ final readonly class ContentSecurityPolicySettings
      */
     public function hosts(): array
     {
-        $raw = TheliaCMS::getConfigValue(self::HOSTS);
+        $raw = $this->store->get(self::HOSTS);
 
-        return null === $raw ? $this->defaultHosts() : self::parse((string) $raw);
+        return null === $raw ? $this->defaultHosts() : self::parse($raw);
     }
 
     /**
@@ -71,8 +72,8 @@ final readonly class ContentSecurityPolicySettings
 
     public function save(ContentSecurityPolicyMode $mode, string $hosts): void
     {
-        TheliaCMS::setConfigValue(self::MODE, $mode->value);
-        TheliaCMS::setConfigValue(self::HOSTS, implode("\n", self::parse($hosts)));
+        $this->store->set(self::MODE, $mode->value);
+        $this->store->set(self::HOSTS, implode("\n", self::parse($hosts)));
     }
 
     /**

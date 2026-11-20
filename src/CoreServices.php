@@ -69,6 +69,7 @@ final class CoreServices
                 __DIR__.'/Partial/PartialProp.php',
                 __DIR__.'/Settings/ElementStyle.php',
                 __DIR__.'/Settings/SiteTypography.php',
+                __DIR__.'/Settings/SenderRateLimit.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);

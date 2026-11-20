@@ -25,7 +25,8 @@ use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\TheliaCMS;
+use TheliaCMS\Settings\CmsSettings;
+use TheliaCMS\Settings\ModuleConfigSettingStore;
 
 /**
  * Creates an example home page on the first activation, published and set as
@@ -72,6 +73,7 @@ final readonly class HomePageSeeder
     public function __construct(
         private CmsUrlService $urls = new CmsUrlService(),
         private DocumentRenderer $renderer = new DocumentRenderer(new SectionCatalog([new RichTextSection(), new HighlightsSection()])),
+        private CmsSettings $settings = new CmsSettings(new ModuleConfigSettingStore()),
     ) {
     }
 
@@ -127,7 +129,7 @@ final readonly class HomePageSeeder
             $this->urls->refresh($page, $locale);
         }
 
-        TheliaCMS::setConfigValue('home_page_id', (string) $page->getId());
+        $this->settings->saveHomePageId((int) $page->getId());
 
         return $page;
     }

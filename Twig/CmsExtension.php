@@ -40,7 +40,6 @@ use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Partial\Definition\PageListPartial;
 use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Settings\SiteIcon;
-use TheliaCMS\TheliaCMS;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -323,7 +322,7 @@ final class CmsExtension extends AbstractExtension
      */
     public function isHome(int|string|null $id): bool
     {
-        $home = (int) TheliaCMS::getConfigValue('home_page_id', 0);
+        $home = (int) $this->settings->homePageId();
 
         return $home > 0 && (int) $id === $home;
     }

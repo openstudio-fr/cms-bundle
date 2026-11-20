@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu;
 
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Puts the footer menu of the CMS in the footer of a theme that knows nothing
@@ -38,6 +38,7 @@ final readonly class FooterMenuThemeHook implements ThemeHookInterface
     private const string CODE = 'footer';
 
     public function __construct(
+        private SettingStore $store,
         private CmsMenuProvider $menus,
     ) {
     }
@@ -49,7 +50,7 @@ final readonly class FooterMenuThemeHook implements ThemeHookInterface
 
     public function render(string $hookName, array $parameters): string
     {
-        if (self::HOOK !== $hookName || !filter_var(TheliaCMS::getConfigValue(self::SETTING, false), \FILTER_VALIDATE_BOOLEAN)) {
+        if (self::HOOK !== $hookName || !filter_var($this->store->get(self::SETTING) ?? '0', \FILTER_VALIDATE_BOOLEAN)) {
             return '';
         }
 

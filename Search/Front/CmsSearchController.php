@@ -26,6 +26,7 @@ use TheliaCMS\Front\ThemeTemplateRenderer;
 use TheliaCMS\Http\ContentSecurityPolicyListener;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Search\PageSearch;
+use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -44,6 +45,7 @@ final readonly class CmsSearchController
     private const int PER_PAGE = 10;
 
     public function __construct(
+        private CmsSettings $settings,
         private ThemeTemplateRenderer $renderer,
         private PageSearch $search,
         private LangService $langService,
@@ -150,6 +152,6 @@ final readonly class CmsSearchController
         }
 
         // The home page answers on the root only: its own address is a 301 to it.
-        return $pageId === (int) TheliaCMS::getConfigValue('home_page_id', '0') ? SiteRoot::of($url) : $url;
+        return $pageId === $this->settings->homePageId() ? SiteRoot::of($url) : $url;
     }
 }

@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue;
 
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
-use TheliaCMS\TheliaCMS;
 use TheliaCMS\Twig\ItemContentExtension;
 
 /**
@@ -46,6 +46,7 @@ final readonly class ItemContentThemeHook implements ThemeHookInterface
     ];
 
     public function __construct(
+        private SettingStore $store,
         private ItemContentExtension $itemContent,
     ) {
     }
@@ -57,7 +58,7 @@ final readonly class ItemContentThemeHook implements ThemeHookInterface
 
     public function render(string $hookName, array $parameters): string
     {
-        if (!isset(self::HOOKS[$hookName]) || !filter_var(TheliaCMS::getConfigValue(self::SETTING, '1'), \FILTER_VALIDATE_BOOLEAN)) {
+        if (!isset(self::HOOKS[$hookName]) || !filter_var($this->store->get(self::SETTING) ?? '1', \FILTER_VALIDATE_BOOLEAN)) {
             return '';
         }
 

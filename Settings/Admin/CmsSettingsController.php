@@ -33,6 +33,7 @@ use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Settings\EditorProfileSeeder;
+use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 use Twig\Environment;
 
 /**
@@ -57,6 +58,7 @@ final readonly class CmsSettingsController
         private GeneratorSettings $generator,
         private ContentSecurityPolicySettings $contentSecurityPolicy,
         private AiAvailabilityNotice $aiNotice,
+        private ShowcasePriceDisplay $priceDisplay,
     ) {
     }
 
@@ -123,6 +125,8 @@ final readonly class CmsSettingsController
             trashRetentionDays: null === $data['trashRetentionDays'] ? null : (int) $data['trashRetentionDays'],
             httpCacheTtl: null === $data['httpCacheTtl'] ? null : (int) $data['httpCacheTtl'],
         );
+        // A showcase site shows no price, no cart and no currency (core, theme, SEO).
+        $this->priceDisplay->follow($mode);
 
         $this->contentSecurityPolicy->save(ContentSecurityPolicyMode::fromStorage($data['cspMode']), (string) $data['cspHosts']);
 

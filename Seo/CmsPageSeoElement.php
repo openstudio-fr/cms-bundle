@@ -15,15 +15,16 @@ declare(strict_types=1);
 namespace TheliaCMS\Seo;
 
 use OpenStudio\CmsBundle\Menu\SiteRoot;
+use OpenStudio\CmsBundle\Settings\HostValues;
 use SEOne\Service\SeoDefaultModels\SeoElementInterface;
 use SEOne\Service\SeoDefaultModels\SEOneMicroDataTrait;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\ConfigQuery;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
+use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -38,6 +39,8 @@ readonly class CmsPageSeoElement implements SeoElementInterface
     use SEOneMicroDataTrait;
 
     public function __construct(
+        private HostValues $host,
+        private CmsSettings $settings,
         LangService $langService,
         EventDispatcherInterface $eventDispatcher,
         private PublishedPageRepository $publishedPages,
@@ -72,7 +75,7 @@ readonly class CmsPageSeoElement implements SeoElementInterface
         return $this->firstNonEmpty(
             $page?->getMetaTitle(),
             $page?->getTitle(),
-            ConfigQuery::read('store_name'),
+            $this->host->siteName(),
         );
     }
 
@@ -82,7 +85,7 @@ readonly class CmsPageSeoElement implements SeoElementInterface
 
         return $this->firstNonEmpty(
             $page?->getMetaDescription(),
-            ConfigQuery::read('store_description'),
+            $this->host->siteDescription(),
         );
     }
 
@@ -90,7 +93,7 @@ readonly class CmsPageSeoElement implements SeoElementInterface
     {
         $page = $this->findLocalizedPage($id);
 
-        return $this->firstNonEmpty($page?->getTitle(), ConfigQuery::read('store_name'));
+        return $this->firstNonEmpty($page?->getTitle(), $this->host->siteName());
     }
 
     public function getSeoMicroData($id, string $type, array $params = []): string
@@ -182,7 +185,7 @@ readonly class CmsPageSeoElement implements SeoElementInterface
 
     private function isHome(CmsPage $page): bool
     {
-        return (int) $page->getId() === (int) TheliaCMS::getConfigValue('home_page_id', '0');
+        return (int) $page->getId() === $this->settings->homePageId();
     }
 
     private function firstNonEmpty(?string ...$candidates): string

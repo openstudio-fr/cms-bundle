@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
-use TheliaCMS\TheliaCMS;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 
 /**
  * What the site decided about the generator: how hard it thinks, how long an
@@ -61,20 +61,25 @@ final readonly class GeneratorSettings
     /** Below this, no paragraph fits in the answer, with its envelope. */
     public const int MIN_TEXT_MAX_TOKENS = 256;
 
+    public function __construct(
+        private SettingStore $store,
+    ) {
+    }
+
     /**
      * Passed to the model as its reasoning effort: a native option of the AI
      * layer, read by Anthropic models and without effect on the others.
      */
     public function effort(): string
     {
-        $effort = (string) TheliaCMS::getConfigValue(self::EFFORT, self::DEFAULT_EFFORT);
+        $effort = $this->store->get(self::EFFORT) ?? self::DEFAULT_EFFORT;
 
         return \in_array($effort, self::EFFORTS, true) ? $effort : self::DEFAULT_EFFORT;
     }
 
     public function maxTokens(): int
     {
-        $maxTokens = (int) TheliaCMS::getConfigValue(self::MAX_TOKENS, (string) self::DEFAULT_MAX_TOKENS);
+        $maxTokens = (int) ($this->store->get(self::MAX_TOKENS) ?? self::DEFAULT_MAX_TOKENS);
 
         return $maxTokens >= self::MIN_MAX_TOKENS ? $maxTokens : self::DEFAULT_MAX_TOKENS;
     }
@@ -85,7 +90,7 @@ final readonly class GeneratorSettings
      */
     public function webFetch(): bool
     {
-        return '1' === (string) TheliaCMS::getConfigValue(self::WEB_FETCH, '0');
+        return '1' === $this->store->get(self::WEB_FETCH);
     }
 
     /**
@@ -95,37 +100,37 @@ final readonly class GeneratorSettings
      */
     public function componentMaking(): bool
     {
-        return '1' === (string) TheliaCMS::getConfigValue(self::COMPONENT_MAKING, '0');
+        return '1' === $this->store->get(self::COMPONENT_MAKING);
     }
 
     public function showsAiLabel(): bool
     {
-        return '1' === (string) TheliaCMS::getConfigValue(self::AI_LABEL, '0');
+        return '1' === $this->store->get(self::AI_LABEL);
     }
 
     public function saveAiLabel(bool $shown): void
     {
-        TheliaCMS::setConfigValue(self::AI_LABEL, $shown ? '1' : '0');
+        $this->store->set(self::AI_LABEL, $shown ? '1' : '0');
     }
 
     public function textEffort(): string
     {
-        $effort = (string) TheliaCMS::getConfigValue(self::TEXT_EFFORT, self::DEFAULT_TEXT_EFFORT);
+        $effort = $this->store->get(self::TEXT_EFFORT) ?? self::DEFAULT_TEXT_EFFORT;
 
         return \in_array($effort, self::EFFORTS, true) ? $effort : self::DEFAULT_TEXT_EFFORT;
     }
 
     public function textMaxTokens(): int
     {
-        $maxTokens = (int) TheliaCMS::getConfigValue(self::TEXT_MAX_TOKENS, (string) self::DEFAULT_TEXT_MAX_TOKENS);
+        $maxTokens = (int) ($this->store->get(self::TEXT_MAX_TOKENS) ?? self::DEFAULT_TEXT_MAX_TOKENS);
 
         return $maxTokens >= self::MIN_TEXT_MAX_TOKENS ? $maxTokens : self::DEFAULT_TEXT_MAX_TOKENS;
     }
 
     public function saveText(string $effort, int $maxTokens): void
     {
-        TheliaCMS::setConfigValue(self::TEXT_EFFORT, \in_array($effort, self::EFFORTS, true) ? $effort : self::DEFAULT_TEXT_EFFORT);
-        TheliaCMS::setConfigValue(self::TEXT_MAX_TOKENS, (string) ($maxTokens >= self::MIN_TEXT_MAX_TOKENS ? $maxTokens : self::DEFAULT_TEXT_MAX_TOKENS));
+        $this->store->set(self::TEXT_EFFORT, \in_array($effort, self::EFFORTS, true) ? $effort : self::DEFAULT_TEXT_EFFORT);
+        $this->store->set(self::TEXT_MAX_TOKENS, (string) ($maxTokens >= self::MIN_TEXT_MAX_TOKENS ? $maxTokens : self::DEFAULT_TEXT_MAX_TOKENS));
     }
 
     /**
@@ -135,9 +140,9 @@ final readonly class GeneratorSettings
      */
     public function save(string $effort, int $maxTokens, bool $webFetch = false, bool $componentMaking = false): void
     {
-        TheliaCMS::setConfigValue(self::EFFORT, \in_array($effort, self::EFFORTS, true) ? $effort : self::DEFAULT_EFFORT);
-        TheliaCMS::setConfigValue(self::MAX_TOKENS, (string) ($maxTokens >= self::MIN_MAX_TOKENS ? $maxTokens : self::DEFAULT_MAX_TOKENS));
-        TheliaCMS::setConfigValue(self::WEB_FETCH, $webFetch ? '1' : '0');
-        TheliaCMS::setConfigValue(self::COMPONENT_MAKING, $componentMaking ? '1' : '0');
+        $this->store->set(self::EFFORT, \in_array($effort, self::EFFORTS, true) ? $effort : self::DEFAULT_EFFORT);
+        $this->store->set(self::MAX_TOKENS, (string) ($maxTokens >= self::MIN_MAX_TOKENS ? $maxTokens : self::DEFAULT_MAX_TOKENS));
+        $this->store->set(self::WEB_FETCH, $webFetch ? '1' : '0');
+        $this->store->set(self::COMPONENT_MAKING, $componentMaking ? '1' : '0');
     }
 }

@@ -27,6 +27,7 @@ use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
+use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -40,6 +41,7 @@ use TheliaCMS\TheliaCMS;
 final readonly class MenuTargetResolver
 {
     public function __construct(
+        private CmsSettings $settings,
         private MenuAddress $addresses,
         private PublishedPageRepository $pages,
     ) {
@@ -86,7 +88,7 @@ final readonly class MenuTargetResolver
         // The home page is served on the root of the site and its own address
         // redirects there: linking to the root spares the redirect and lets the
         // entry be current on the home page.
-        if (null !== $url && $pageId === (int) TheliaCMS::getConfigValue('home_page_id', 0)) {
+        if (null !== $url && $pageId === $this->settings->homePageId()) {
             $url = SiteRoot::of($url);
         }
 

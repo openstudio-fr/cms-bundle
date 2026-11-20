@@ -25,6 +25,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use TheliaCMS\Http\PageCachePolicy;
 use TheliaCMS\Page\ScheduledChanges;
+use TheliaCMS\Tests\Support\InMemorySettingStore;
 
 /**
  * Answering "yes" here wrongly hands one visitor's page, and the cookie that
@@ -36,7 +37,7 @@ final class PageCachePolicyTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->policy = new PageCachePolicy(new ScheduledChanges(new TagAwareAdapter(new ArrayAdapter())));
+        $this->policy = new PageCachePolicy(new InMemorySettingStore(), new ScheduledChanges(new TagAwareAdapter(new ArrayAdapter())));
     }
 
     public function testAPlainReadFromSomebodyWithNoSessionMayBeShared(): void

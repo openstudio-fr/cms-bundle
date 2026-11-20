@@ -15,7 +15,12 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Symfony;
 
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Settings\HostValues;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
+use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
+use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
+use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 
 /**
@@ -26,15 +31,18 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurat
 final class SymfonyServices
 {
     /**
-     * @param string $signInRoute the route of the sign-in screen of the host, told where to send the administrator back
+     * @param string            $signInRoute the route of the sign-in screen of the host, told where to send the administrator back
+     * @param SiteConfiguration $site        the values of the site and the settings no screen writes
      */
-    public static function configure(ServicesConfigurator $services, string $signInRoute): void
+    public static function configure(ServicesConfigurator $services, string $signInRoute, SiteConfiguration $site = new SiteConfiguration()): void
     {
         $services->load(__NAMESPACE__.'\\', __DIR__)
             ->exclude([
                 __FILE__,
                 // Names, not a service.
                 __DIR__.'/Security/CmsAttributes.php',
+                // Set below, from the values the application gives.
+                __DIR__.'/Settings/SiteConfiguration.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
@@ -44,5 +52,16 @@ final class SymfonyServices
             ->arg('$signInRoute', $signInRoute);
 
         $services->alias(AdministratorAccess::class, SymfonyAdministratorAccess::class);
+
+        // Built again in the container from its values, argument by name.
+        $values = [];
+
+        foreach (get_object_vars($site) as $name => $value) {
+            $values['$'.$name] = $value;
+        }
+
+        $services->set(SiteConfiguration::class)->args($values);
+        $services->alias(SettingStore::class, DbalSettingStore::class);
+        $services->alias(HostValues::class, ConfiguredHostValues::class);
     }
 }

@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Consent;
 
-use TheliaCMS\TheliaCMS;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 
 /**
  * What the site needs in order to ask visitors before loading anything of
@@ -44,16 +44,21 @@ final readonly class ConsentSettings
         'analytics_storage',
     ];
 
+    public function __construct(
+        private SettingStore $store,
+    ) {
+    }
+
     public function clientId(): ?string
     {
-        $value = trim((string) TheliaCMS::getConfigValue(self::CLIENT_ID, ''));
+        $value = trim($this->store->get(self::CLIENT_ID) ?? '');
 
         return '' === $value ? null : $value;
     }
 
     public function cookiesVersion(): ?string
     {
-        $value = trim((string) TheliaCMS::getConfigValue(self::COOKIES_VERSION, ''));
+        $value = trim($this->store->get(self::COOKIES_VERSION) ?? '');
 
         return '' === $value ? null : $value;
     }
@@ -74,7 +79,7 @@ final readonly class ConsentSettings
      */
     public function consentMap(): array
     {
-        return self::parseConsentMap((string) TheliaCMS::getConfigValue(self::CONSENT_MAP, ''));
+        return self::parseConsentMap($this->store->get(self::CONSENT_MAP) ?? '');
     }
 
     /**
@@ -116,9 +121,9 @@ final readonly class ConsentSettings
 
     public function save(?string $clientId, ?string $cookiesVersion, ?string $consentMap): void
     {
-        TheliaCMS::setConfigValue(self::CLIENT_ID, trim((string) $clientId));
-        TheliaCMS::setConfigValue(self::COOKIES_VERSION, trim((string) $cookiesVersion));
-        TheliaCMS::setConfigValue(self::CONSENT_MAP, trim((string) $consentMap));
+        $this->store->set(self::CLIENT_ID, trim((string) $clientId));
+        $this->store->set(self::COOKIES_VERSION, trim((string) $cookiesVersion));
+        $this->store->set(self::CONSENT_MAP, trim((string) $consentMap));
     }
 
     /**

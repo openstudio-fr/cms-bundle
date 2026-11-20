@@ -56,7 +56,7 @@ use TheliaCMS\Page\PageAddressRemover;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\TheliaCMS;
+use TheliaCMS\Settings\CmsSettings;
 
 /**
  * Every write to a page goes through here, so the side effects that must travel
@@ -66,6 +66,7 @@ use TheliaCMS\TheliaCMS;
 final readonly class CmsPageWriter
 {
     public function __construct(
+        private CmsSettings $settings,
         private CmsUrlService $urls,
         private PageAuthorship $authorship,
         private CmsActivityLog $activityLog,
@@ -745,8 +746,8 @@ final readonly class CmsPageWriter
      */
     public function setAsHome(CmsPage $page): void
     {
-        $formerHome = (int) TheliaCMS::getConfigValue('home_page_id', '0');
-        TheliaCMS::setConfigValue('home_page_id', (string) $page->getId());
+        $formerHome = (int) $this->settings->homePageId();
+        $this->settings->saveHomePageId((int) $page->getId());
         $this->authorship->sign([(int) $page->getId()]);
 
         // The root of the site was filed under the former home page, and the

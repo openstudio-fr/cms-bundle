@@ -27,6 +27,7 @@ use TheliaCMS\Model\CmsFormField;
 use TheliaCMS\Model\CmsFormFieldQuery;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Page\PublishedPageRepository;
+use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -39,6 +40,7 @@ use TheliaCMS\TheliaCMS;
 final readonly class FormCatalog
 {
     public function __construct(
+        private CmsSettings $settings,
         private PublishedPageRepository $pages,
         private CountryChoices $countries,
     ) {
@@ -169,6 +171,6 @@ final readonly class FormCatalog
         }
 
         // The home page answers on the root only: its own address is a 301 to it.
-        return $pageId === (int) TheliaCMS::getConfigValue('home_page_id', '0') ? SiteRoot::of($url) : $url;
+        return $pageId === $this->settings->homePageId() ? SiteRoot::of($url) : $url;
     }
 }

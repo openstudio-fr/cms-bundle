@@ -19,6 +19,7 @@ use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
+use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -35,6 +36,7 @@ use TheliaCMS\TheliaCMS;
 final readonly class CmsHomeViewListener
 {
     public function __construct(
+        private CmsSettings $settings,
         private LangService $langService,
         private PublishedPageRepository $pages,
     ) {
@@ -53,7 +55,7 @@ final readonly class CmsHomeViewListener
             return;
         }
 
-        $homePageId = (int) TheliaCMS::getConfigValue('home_page_id', 0);
+        $homePageId = (int) $this->settings->homePageId();
 
         if ($homePageId <= 0) {
             return;

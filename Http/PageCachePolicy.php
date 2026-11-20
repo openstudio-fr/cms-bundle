@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http;
 
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use TheliaCMS\Page\ScheduledChanges;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Decides whether a rendered page may be kept by a shared cache, and says what
@@ -46,13 +46,14 @@ final readonly class PageCachePolicy
     public const int MAX_TTL = 86400;
 
     public function __construct(
+        private SettingStore $store,
         private ScheduledChanges $scheduledChanges,
     ) {
     }
 
     public function ttl(): int
     {
-        $configured = (int) TheliaCMS::getConfigValue(self::TTL_SETTING, (string) self::DEFAULT_TTL);
+        $configured = (int) ($this->store->get(self::TTL_SETTING) ?? self::DEFAULT_TTL);
 
         return max(0, min($configured, self::MAX_TTL));
     }

@@ -37,6 +37,7 @@ use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Model\CmsPageGenerationQuery;
+use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
@@ -260,7 +261,7 @@ final class ComponentBenchRunCommandTest extends CmsIntegrationTestCase
                 $this->getService(SectionCatalog::class),
             ),
             $this->getService(GeneratorSettings::class),
-            new BenchPreviews($link),
+            new BenchPreviews($link, new TheliaHostValues()),
             $this->getService(BenchShopRequest::class),
         );
         $tester = new CommandTester($command);

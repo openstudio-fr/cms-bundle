@@ -18,6 +18,9 @@ use App\Controller\SignInController;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Settings\HostValues;
+use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -105,12 +108,22 @@ final class Kernel extends BaseKernel
         $services = $container->services();
         $services->defaults()->autowire()->autoconfigure();
         CoreServices::configure($services);
-        SymfonyServices::configure($services, self::SIGN_IN_ROUTE);
+        SymfonyServices::configure($services, self::SIGN_IN_ROUTE, new SiteConfiguration(
+            siteName: 'OpenStudio CMS demo',
+            siteDescription: 'A Symfony application that runs the product without Thelia',
+            senderAddress: 'cms@demo.example',
+            siteUrl: 'https://demo.example',
+            senderAttempts: 4,
+            cacheTtl: 900,
+            headingCheckMode: 'block',
+        ));
         $services->set(SignInController::class)->tag('controller.service_arguments');
 
         if ('test' === $this->environment) {
-            // The adapter is inlined into the services that ask for the port: the tests reach it by this alias.
+            // The adapters are inlined into the services that ask for the ports: the tests reach them by these aliases.
             $services->alias('test.'.AdministratorAccess::class, AdministratorAccess::class)->public();
+            $services->alias('test.'.SettingStore::class, SettingStore::class)->public();
+            $services->alias('test.'.HostValues::class, HostValues::class)->public();
         }
     }
 

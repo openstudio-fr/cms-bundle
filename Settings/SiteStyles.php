@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Settings;
 
 use OpenStudio\CmsBundle\Settings\FontStacks;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteTypography;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The typography of the site: the fonts and the element styles the pages
@@ -27,6 +27,7 @@ final readonly class SiteStyles
     public const string TYPOGRAPHY = 'site_typography';
 
     public function __construct(
+        private SettingStore $store,
         private FontStacks $stacks,
         private SiteFonts $fonts,
     ) {
@@ -34,14 +35,14 @@ final readonly class SiteStyles
 
     public function typography(): SiteTypography
     {
-        $raw = json_decode((string) TheliaCMS::getConfigValue(self::TYPOGRAPHY, ''), true);
+        $raw = json_decode($this->store->get(self::TYPOGRAPHY) ?? '', true);
 
         return SiteTypography::fromArray(\is_array($raw) ? $raw : [], $this->stacks);
     }
 
     public function saveTypography(SiteTypography $typography): void
     {
-        TheliaCMS::setConfigValue(
+        $this->store->set(
             self::TYPOGRAPHY,
             $typography->isEmpty() ? '' : (string) json_encode($typography->toArray()),
         );
@@ -54,7 +55,7 @@ final readonly class SiteStyles
      */
     public function version(): string
     {
-        $state = TheliaCMS::getConfigValue(self::TYPOGRAPHY, '').'|'.implode(',', $this->fonts->all());
+        $state = ($this->store->get(self::TYPOGRAPHY) ?? '').'|'.implode(',', $this->fonts->all());
 
         return substr(hash('xxh3', $state), 0, 12);
     }

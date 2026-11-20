@@ -19,6 +19,8 @@ use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\HostValues;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -65,6 +67,8 @@ use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Seo\PageCanonicalListener;
 use TheliaCMS\Seo\StandInPageCanonicalListener;
 use TheliaCMS\Settings\CmsSettings;
+use TheliaCMS\Settings\ModuleConfigSettingStore;
+use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 use TheliaCMS\Webhook\WebhookEventsCompiler;
 // The class CmsPageIndex extends. Importing it costs nothing when TntSearch is
@@ -235,7 +239,7 @@ class TheliaCMS extends BaseModule
 
         // A site already in showcase mode hides its prices from this version on,
         // without a save of the settings.
-        (new ShowcasePriceDisplay())->follow((new CmsSettings())->siteMode());
+        (new ShowcasePriceDisplay())->follow((new CmsSettings(new ModuleConfigSettingStore()))->siteMode());
     }
 
     /**
@@ -504,6 +508,10 @@ class TheliaCMS extends BaseModule
 
         // The access port of the core: who is signed in, what they may do, the token of a write.
         $servicesConfigurator->alias(AdministratorAccess::class, TheliaAdministratorAccess::class);
+
+        // The settings port of the core: the settings of the product in module_config, the values of the shop.
+        $servicesConfigurator->alias(SettingStore::class, ModuleConfigSettingStore::class);
+        $servicesConfigurator->alias(HostValues::class, TheliaHostValues::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a
