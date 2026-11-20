@@ -47,6 +47,10 @@ stands.
 | Phoenix bridge | A package of its own, on the private registry of `phoenix-twig` |
 | `openstudio/page-builder-bundle` | Deprecated when OpenStudioCMS 1.0 ships |
 | Toolkit of components | Written in the bundle, on top of the catalogue, and shipped with the screens. Nothing is copied from Flexy, which is under GPL-3.0-or-later and keeps its own |
+| Lists of the media library | Taken on 2026-11-20. Part of the media port at step 3: narrowing a set of records (kind, decorative, text, undescribed in a language) and one page of them in an order. Which images belong to the CMS, and the icons left out of the undescribed ones, stay in the core |
+| Animated GIF | Taken on 2026-11-20. Accepted, and a variant of it is a valid image; whether the animation is kept is left out of the contract |
+| Allowed variants of a host (`thelia_library.allowed_variants`) | Taken on 2026-11-20. Not part of the port: a policy of the host. The contract tests run with none; the Symfony adapter has none in its first version |
+| Title of an image created without one | Taken on 2026-11-20. The name the file was submitted under, in the language of the creation |
 
 ## Assumed, to confirm
 
@@ -741,18 +745,35 @@ gets its test first, so that the contract describes what runs and not what is as
 | Refused, each with its reason (seven): internal DOCTYPE subset, `ENTITY` declaration, not UTF-8, malformed XML, a root that is not `svg`, more than 5 MB or 50 000 elements, no usable dimension | `SvgSanitizerTest` |
 | Removed and reported: elements and attributes outside the allowed list, the seven animation elements, remote references, comments, processing instructions, child elements of `title` and `desc` | `SvgSanitizerTest` |
 | Added and reported: the SVG namespace when it is missing; a `viewBox` computed from an absolute `width` and `height` | `SvgSanitizerTest` |
-| Six kinds of change, listed in the order of the document, each with what it concerns | `SvgSanitizerTest` |
+| Six kinds of change, each with what it concerns: the comments first, then the namespace added, the others in the order of the document, the `viewBox` added last | `SvgSanitizerTest` |
 | A document that needs no change keeps its exact bytes; the cleaned document replaces the upload only when it differs | `SvgSanitizerTest`, `Integration/SvgStorageTest` |
 | Dimensions: the `viewBox`, else `width` and `height` in absolute units turned into pixels; stored rounded, 1 at least. Percentages alone are refused | `SvgSanitizerTest`, `Integration/SvgDeliveryTest` |
 
-### To settle when the tests are written
+### Lists
 
-- The allowed elements and attributes of an SVG come from `enshrined/svg-sanitize`: pin its version in both
-  adapters, or fix the list in the contract tests.
-- An animated GIF: no rule of its own today, the result depends on the image driver.
-- The title an image gets when it is created without one.
-- The list of allowed variants of a host (`thelia_library.allowed_variants`): part of the port, or left to each
-  adapter.
+Asked by the screens of the library, which sort, narrow and page what the CMS holds. The port answers on a set
+of ids the core gives (the images of the CMS, the icons left out), so that no other table of the CMS is joined
+to the tables of the library.
+
+| Behaviour | Test today |
+|---|---|
+| Narrowing keeps the order of the ids given and leaves out an id the library does not hold | none |
+| By kind: the videos or the images | `MediaListScreenTest::testTheTypeNarrowsTheListAndCombinesWithTheTagTheSearchAndThePages` |
+| Decorative or not | none |
+| A text found in a title, an alternative text or a caption, in any language, whatever the case | `MediaListScreenTest::testTheSearchReadsTheDescriptionAndTheCaption` (one language, one case) |
+| Undescribed in a language: not decorative, no alternative text there that is not blank, not a video | `MediaListScreenTest::testToDescribeListsWhatSaysNothingInTheLanguageEdited` |
+| One page by newest, oldest, weight (heaviest first, then newest) or title (in the language, then the fallback one, blank counting as missing, then the stored file name; equal titles by ascending id) | `MediaListScreenTest::testTheListIsOrderedAsAsked` (the fallback language, a blank title and equal titles: none) |
+
+### Settled on 2026-11-20
+
+- The allowed elements and attributes of an SVG are written in the contract tests (see "Decided").
+- An animated GIF is accepted, and a variant of it is a valid image; the animation is left out.
+- The title of an image created without one is the name its file was submitted under.
+- The allowed variants of a host are not part of the port.
+- The addresses of a record are built by the core (`MediaAddresses`): the contents of pages keep them, so no
+  adapter serves others.
+- `enshrined/svg-sanitize`, named by step 3 for the Symfony adapter, is under GPL-2.0-or-later: to settle
+  before the Symfony adapter is written, since the bundle is under LGPL-3.0-or-later.
 
 Left out of the contract: the links between an image and an item of the shop (`library_item_image`), the API
 resources and the back-office endpoints of TheliaLibrary, its Twig functions, the IIIF description

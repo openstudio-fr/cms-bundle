@@ -19,6 +19,9 @@ use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaTags;
+use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -59,6 +62,9 @@ use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\Icon\CmsIconRegistry;
 use TheliaCMS\Media\Icon\IconCacheInvalidator;
 use TheliaCMS\Media\Icon\IconNames;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
+use TheliaCMS\Media\Library\TheliaMediaTags;
+use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
@@ -524,6 +530,11 @@ class TheliaCMS extends BaseModule
         // The addresses port of the core: the addresses of the pages in rewriting_url, their absolute form.
         $servicesConfigurator->alias(PageAddresses::class, TheliaPageAddresses::class);
         $servicesConfigurator->alias(PageUrls::class, TheliaPageUrls::class);
+
+        // The media port of the core: TheliaLibrary holds the files, their records, their tags, the cleaning of a drawing.
+        $servicesConfigurator->alias(MediaLibrary::class, TheliaMediaLibrary::class);
+        $servicesConfigurator->alias(MediaTags::class, TheliaMediaTags::class);
+        $servicesConfigurator->alias(SvgCleaner::class, TheliaSvgCleaner::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a
