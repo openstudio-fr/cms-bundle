@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport;
 
+use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\ImportExport\MediaReferences;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
@@ -62,6 +63,7 @@ final readonly class SiteExporter
         private Languages $languages,
         private CmsSettings $settings,
         private MediaReferences $media,
+        private PageAddresses $addresses,
         private ?SiteComponentRepository $components = null,
         private CatalogueItemKeys $itemKeys = new CatalogueItemKeys(),
     ) {
@@ -565,7 +567,7 @@ final readonly class SiteExporter
      */
     private function slugOf(CmsPage $page, string $locale): ?string
     {
-        $url = $page->getRewrittenUrl($locale);
+        $url = $this->addresses->current((int) $page->getId(), $locale);
 
         if (null === $url || '' === $url) {
             return null;

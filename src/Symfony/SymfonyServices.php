@@ -14,10 +14,15 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony;
 
+use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
+use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
+use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
@@ -33,10 +38,11 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurat
 final class SymfonyServices
 {
     /**
-     * @param string            $signInRoute the route of the sign-in screen of the host, told where to send the administrator back
-     * @param SiteConfiguration $site        the values and the languages of the site, and the settings no screen writes
+     * @param string            $signInRoute    the route of the sign-in screen of the host, told where to send the administrator back
+     * @param SiteConfiguration $site           the values and the languages of the site, and the settings no screen writes
+     * @param string|null       $pageController the controller a page is served by, on the address the page answers on
      */
-    public static function configure(ServicesConfigurator $services, string $signInRoute, SiteConfiguration $site = new SiteConfiguration()): void
+    public static function configure(ServicesConfigurator $services, string $signInRoute, SiteConfiguration $site = new SiteConfiguration(), ?string $pageController = null): void
     {
         $services->load(__NAMESPACE__.'\\', __DIR__)
             ->exclude([
@@ -66,5 +72,11 @@ final class SymfonyServices
         $services->alias(SettingStore::class, DbalSettingStore::class);
         $services->alias(HostValues::class, ConfiguredHostValues::class);
         $services->alias(Languages::class, ConfiguredLanguages::class);
+        $services->alias(PageAddresses::class, DbalPageAddresses::class);
+        $services->alias(PageUrls::class, ConfiguredPageUrls::class);
+        $services->set(PageAddressListener::class)
+            ->autowire(true)
+            ->autoconfigure(true)
+            ->arg('$pageController', $pageController);
     }
 }

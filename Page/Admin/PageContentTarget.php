@@ -164,7 +164,7 @@ final readonly class PageContentTarget implements ContentTarget
     {
         $this->page->setLocale($this->locale);
 
-        if ('' !== trim((string) $this->page->getRewrittenUrl($this->locale))) {
+        if ('' !== trim((string) $this->urls->currentAddress((int) $this->page->getId(), $this->locale))) {
             return;
         }
 

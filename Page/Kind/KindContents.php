@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Kind;
 
+use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Kind\KindContentDeletionRefusedException;
 use OpenStudio\CmsBundle\Content\Kind\KindContentNotFoundException;
 use OpenStudio\CmsBundle\Content\Kind\PageCannotBeAdoptedException;
@@ -35,7 +36,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Page\Admin\CmsActivityLog;
-use TheliaCMS\Page\PageAddressRemover;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Page\PublishedPageRepository;
@@ -60,7 +60,7 @@ final readonly class KindContents
         private CmsActivityLog $activityLog,
         private PublishedPageRepository $published,
         private CmsSettings $settings,
-        private PageAddressRemover $addresses,
+        private PageAddresses $addresses,
     ) {
     }
 
@@ -275,7 +275,7 @@ final readonly class KindContents
                 $page->setModel(ContentKinds::MODEL)->setContentKind($kind->code())->setParent(0)->setPosition(0)->setVisible(0)->setPublishAt(null)->setUnpublishAt(null),
             )->save($connection);
 
-            $removed = $this->addresses->removeOfPages([$id], $connection);
+            $removed = $this->addresses->removeOfPages([$id]);
             CmsPageSearchQuery::create()->filterByPageId($id)->delete($connection);
             $menuEntries = $this->removeFromMenus($id, $connection);
 

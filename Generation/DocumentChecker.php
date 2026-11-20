@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Address\Holding;
+use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Generation\DocumentProblem;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -28,7 +30,6 @@ use Thelia\Core\Template\TemplateHelperInterface;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\FolderQuery;
 use Thelia\Model\ProductQuery;
-use Thelia\Model\RewritingUrlQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\InvalidDocumentException;
@@ -96,6 +97,7 @@ final readonly class DocumentChecker
         private ParserResolver $parserResolver,
         private TemplateHelperInterface $templateHelper,
         private KnownIcons $icons,
+        private PageAddresses $addresses,
     ) {
     }
 
@@ -594,23 +596,20 @@ final readonly class DocumentChecker
             return true;
         }
 
-        $rewrittenAddress = false;
+        $holder = $this->addresses->holder($path);
 
-        foreach (RewritingUrlQuery::create()->filterByUrl($path)->find() as $rewritten) {
-            $rewrittenAddress = true;
-
-            if (TheliaCMS::PAGE_VIEW !== $rewritten->getView()) {
-                return true;
-            }
-
-            if ($this->pages->isReachable((int) $rewritten->getViewId(), (string) $rewritten->getViewLocale())) {
-                return true;
-            }
+        if (Holding::Nobody === $holder->holding) {
+            return $this->isRoute('/'.$path);
         }
 
-        // An address the core rewrote, of a page that is not online, is
-        // answered by the router too: it is not a route of the shop.
-        return !$rewrittenAddress && $this->isRoute('/'.$path);
+        // Another object of the shop, or a former address of one: the router answers it.
+        if (null === $holder->pageId || null === $holder->locale) {
+            return true;
+        }
+
+        // An address of a page that is not online is answered by the router
+        // too, with a 404: it is not a route of the shop.
+        return $this->pages->isReachable($holder->pageId, $holder->locale);
     }
 
     private function isRoute(string $path): bool

@@ -14,11 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu;
 
+use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Menu\MenuAddress;
 use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
 use OpenStudio\CmsBundle\Menu\ResolvedTarget;
-use OpenStudio\CmsBundle\Menu\SiteRoot;
-use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
@@ -28,7 +27,6 @@ use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Turns a stored menu entry into the label and the address it has in one
@@ -41,9 +39,9 @@ use TheliaCMS\TheliaCMS;
 final readonly class MenuTargetResolver
 {
     public function __construct(
-        private CmsSettings $settings,
         private MenuAddress $addresses,
         private PublishedPageRepository $pages,
+        private PublicPageUrls $urls,
     ) {
     }
 
@@ -83,16 +81,10 @@ final readonly class MenuTargetResolver
             return new ResolvedTarget($label ?: $title, null, MenuTargetIssue::TargetOffline, $title);
         }
 
-        $url = $this->rewrittenUrl(TheliaCMS::PAGE_VIEW, $pageId, $locale);
-
         // The home page is served on the root of the site and its own address
         // redirects there: linking to the root spares the redirect and lets the
         // entry be current on the home page.
-        if (null !== $url && $pageId === $this->settings->homePageId()) {
-            $url = SiteRoot::of($url);
-        }
-
-        return $this->linked($label, $title, $url);
+        return $this->linked($label, $title, $this->urls->url($pageId, $locale));
     }
 
     private function content(int $contentId, string $locale, string $label): ResolvedTarget

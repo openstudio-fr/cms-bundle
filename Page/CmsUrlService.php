@@ -14,17 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Page\AddressProposal;
 use OpenStudio\CmsBundle\Page\PageSlugSource;
 use Propel\Runtime\ActiveQuery\Criteria;
-use Thelia\Model\RewritingUrlQuery;
+use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Locale\TranslatableText;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\TheliaCMS;
 
 /**
- * Builds the hierarchical URL of a page and keeps `rewriting_url` in sync.
+ * Builds the hierarchical URL of a page and keeps the store of addresses
+ * (PageAddresses) in sync.
  *
  * The core generator is not reusable here: it collapses every non-word
  * character — slashes included — so `parent/child` would come out as
@@ -54,15 +55,20 @@ final class CmsUrlService
         '_profiler', 'profiler', '_wdt', 'wdt', '_fragment', 'fragment', '_error', 'error',
     ];
 
+    /**
+     * The defaults serve the seeders and the module class, which run with no
+     * container on activation.
+     */
     public function __construct(
         private readonly PageSlugSource $slugSource = new PageSlugSource(),
+        private readonly PageAddresses $addresses = new TheliaPageAddresses(),
     ) {
     }
 
     /**
      * Points the page URL for this locale at `$requestedSlug` (or at a slug
      * derived from the title), prefixed by its ancestors. The previous URL is
-     * kept as a 301 by the core rewriting trait.
+     * kept as a 301 by the store of addresses.
      */
     public function refresh(CmsPage $page, string $locale, ?string $requestedSlug = null): string
     {
@@ -79,14 +85,14 @@ final class CmsUrlService
                 $page->setSlug($segment)->save();
             }
 
-            $page->setRewrittenUrl($locale, $fixed);
+            $this->addresses->write((int) $page->getId(), $locale, $fixed);
 
             return $fixed;
         }
 
         $proposal = $this->propose((int) $page->getId(), (int) $page->getParent(), $locale, (string) $page->getTitle(), $requestedSlug);
 
-        $page->setRewrittenUrl($locale, $proposal->address);
+        $this->addresses->write((int) $page->getId(), $locale, $proposal->address);
         $this->remember($page, $locale, $proposal->segment);
 
         return $proposal->address;
@@ -256,15 +262,13 @@ final class CmsUrlService
      */
     private function addressedLocales(CmsPage $page): array
     {
-        $locales = RewritingUrlQuery::create()
-            ->filterByView($page->getRewrittenUrlViewName())
-            ->filterByViewId((string) $page->getId())
-            ->filterByRedirected(null, Criteria::ISNULL)
-            ->select(['ViewLocale'])
-            ->find()
-            ->toArray();
+        return $this->addresses->locales((int) $page->getId());
+    }
 
-        return array_values(array_unique(array_map(strval(...), $locales)));
+    /** The address the page answers on in this locale, or null when it has none. */
+    public function currentAddress(int $pageId, string $locale): ?string
+    {
+        return $this->addresses->current($pageId, $locale);
     }
 
     /**
@@ -283,14 +287,14 @@ final class CmsUrlService
             return $stored;
         }
 
-        return $this->lastSegment((string) $page->getRewrittenUrl($locale));
+        return $this->lastSegment((string) $this->addresses->current((int) $page->getId(), $locale));
     }
 
     /**
      * Stores the segment of the page alongside its address.
      *
-     * The two are written together on purpose: `rewriting_url` is a core table
-     * the module clears when it is deactivated, so it cannot be the only place
+     * The two are written together on purpose: the store of addresses is
+     * cleared when the module is deactivated, so it cannot be the only place
      * an edited address exists. The suffix that keeps the address unique is not
      * part of the segment: the same title in two languages answers on `cookies`
      * and `cookies-2`, and a slug that kept the `-2` would bring it back on every
@@ -324,7 +328,9 @@ final class CmsUrlService
      */
     public function fixedAddressOf(CmsPage $page, string $locale): ?string
     {
-        $fixed = trim((string) $page->setLocale($locale)->getFixedUrl(), '/');
+        // Lowercase, as every address of a page: a fixed address imported, or typed before
+        // the rule, may hold capitals the store refuses.
+        $fixed = mb_strtolower(trim((string) $page->setLocale($locale)->getFixedUrl(), '/'), 'UTF-8');
 
         return '' === $fixed ? null : $fixed;
     }
@@ -332,13 +338,14 @@ final class CmsUrlService
     /**
      * A whole address as an author typed it, kept as it is but for the slashes
      * around it: a site taken over keeps the addresses search engines know,
-     * `.html` suffix and accented letters included.
+     * `.html` suffix and accented letters included, in lowercase: every
+     * address of a page is (PageAddresses).
      *
      * @throws FixedAddressException when the address cannot be one
      */
     public function normalizeFixedAddress(?string $raw): ?string
     {
-        $address = trim(trim((string) $raw), '/');
+        $address = mb_strtolower(trim(trim((string) $raw), '/'), 'UTF-8');
 
         if ('' === $address) {
             return null;
@@ -348,7 +355,7 @@ final class CmsUrlService
             throw FixedAddressException::because('"%s" is not an address: no space, "?", "#", backslash or empty segment.', $address);
         }
 
-        if (\strlen($address) > PageSlugSource::MAX_URL_BYTES) {
+        if (\strlen($address) > PageAddresses::MAX_BYTES) {
             throw FixedAddressException::because('"%s" is longer than %d bytes.', $address, PageSlugSource::MAX_URL_BYTES);
         }
 
@@ -387,17 +394,11 @@ final class CmsUrlService
      */
     private function assertFree(string $address, int $pageId, string $locale): void
     {
-        $existing = RewritingUrlQuery::create()->findOneByUrl($address);
+        $holder = $this->addresses->holder($address);
 
-        if (null === $existing || null !== $existing->getRedirected() || 'obsolete-rewritten-url' === $existing->getView()) {
-            return;
+        if (!$holder->lets($pageId, $locale)) {
+            throw FixedAddressException::because('"%s" is already the address of %s.', $address, $holder->describe());
         }
-
-        if (TheliaCMS::PAGE_VIEW === $existing->getView() && (string) $pageId === (string) $existing->getViewId() && $locale === $existing->getViewLocale()) {
-            return;
-        }
-
-        throw FixedAddressException::because('"%s" is already the address of %s #%s.', $address, (string) $existing->getView(), (string) $existing->getViewId());
     }
 
     /**
@@ -446,7 +447,7 @@ final class CmsUrlService
 
             // A fixed address is the parent's alone (`about-us.html`): its children
             // are addressed from the path it would have, its slug under its ancestors.
-            $url = null === $this->fixedAddressOf($parent, $locale) ? trim((string) $parent->getRewrittenUrl($locale), '/') : '';
+            $url = null === $this->fixedAddressOf($parent, $locale) ? trim((string) $this->addresses->current($parentId, $locale), '/') : '';
 
             if ('' !== $url) {
                 // That address already carries its own ancestors.
@@ -477,16 +478,12 @@ final class CmsUrlService
         return $candidate;
     }
 
+    /**
+     * Any holder but this page in this locale takes the address: a former
+     * address of another object stays its 301.
+     */
     private function isTakenByAnotherPage(string $url, int $pageId, string $locale): bool
     {
-        $existing = RewritingUrlQuery::create()->findOneByUrl($url);
-
-        if (null === $existing) {
-            return false;
-        }
-
-        return TheliaCMS::PAGE_VIEW !== $existing->getView()
-            || (string) $pageId !== (string) $existing->getViewId()
-            || $locale !== $existing->getViewLocale();
+        return !$this->addresses->holder($url)->leavesFree($pageId, $locale);
     }
 }

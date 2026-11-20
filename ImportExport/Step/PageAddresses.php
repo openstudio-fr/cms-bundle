@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\Address\Holding;
+use OpenStudio\CmsBundle\Address\PageAddresses as AddressStore;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use Propel\Runtime\ActiveQuery\Criteria;
-use Thelia\Model\RewritingUrlQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Where the pages of a file are on this site already, and the address they take.
@@ -31,6 +31,7 @@ final readonly class PageAddresses
 {
     public function __construct(
         private CmsUrlService $urls,
+        private AddressStore $addresses,
     ) {
     }
 
@@ -47,7 +48,7 @@ final readonly class PageAddresses
     {
         foreach ($translations as $locale => $translation) {
             $slug = trim((string) ($translation['slug'] ?? ''));
-            $fixed = trim((string) ($translation['fixed_url'] ?? ''), ' /');
+            $fixed = mb_strtolower(trim((string) ($translation['fixed_url'] ?? ''), ' /'), 'UTF-8');
 
             if ('' === $slug && '' === $fixed) {
                 continue;
@@ -55,14 +56,9 @@ final readonly class PageAddresses
 
             $url = '' !== $fixed ? $fixed : $this->addressUnder($parentId, (string) $locale, $slug);
 
-            $existing = RewritingUrlQuery::create()
-                ->filterByUrl($url)
-                ->filterByView(TheliaCMS::PAGE_VIEW)
-                ->filterByViewLocale((string) $locale)
-                ->filterByRedirected(null, Criteria::ISNULL)
-                ->findOne();
+            $holder = $this->addresses->holder($url);
 
-            if (null === $existing) {
+            if (Holding::Page !== $holder->holding || (string) $locale !== $holder->locale) {
                 continue;
             }
 
@@ -70,7 +66,7 @@ final readonly class PageAddresses
             $page = CmsPageQuery::create()
                 ->filterByDeletedAt(null, Criteria::ISNULL)
                 ->filterByModel(ContentKinds::MODEL, Criteria::NOT_EQUAL)
-                ->filterById((int) $existing->getViewId())
+                ->filterById((int) $holder->pageId)
                 ->findOne();
 
             if ($page instanceof CmsPage) {
@@ -87,8 +83,7 @@ final readonly class PageAddresses
             return $slug;
         }
 
-        $parent = CmsPageQuery::create()->findPk($parentId);
-        $parentUrl = $parent?->getRewrittenUrl($locale);
+        $parentUrl = $this->addresses->current($parentId, $locale);
 
         return null !== $parentUrl && '' !== $parentUrl ? $parentUrl.'/'.$slug : $slug;
     }

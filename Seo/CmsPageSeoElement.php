@@ -14,14 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Seo;
 
-use OpenStudio\CmsBundle\Menu\SiteRoot;
+use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use SEOne\Service\SeoDefaultModels\SeoElementInterface;
 use SEOne\Service\SeoDefaultModels\SEOneMicroDataTrait;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Domain\Localization\Service\LangService;
-use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
@@ -44,6 +43,7 @@ readonly class CmsPageSeoElement implements SeoElementInterface
         LangService $langService,
         EventDispatcherInterface $eventDispatcher,
         private PublishedPageRepository $publishedPages,
+        private PublicPageUrls $urls,
     ) {
         $this->setDependencies(langService: $langService, dispatcher: $eventDispatcher);
     }
@@ -177,10 +177,8 @@ readonly class CmsPageSeoElement implements SeoElementInterface
 
     private function pageUrl(CmsPage $page): string
     {
-        $url = CoreUrls::instance()?->retrieve(TheliaCMS::PAGE_VIEW, $page->getId(), $this->langService->getLocale())->toString() ?? '';
-
         // The home page answers on the root only: its own address is a 301 to it.
-        return '' !== $url && $this->isHome($page) ? SiteRoot::of($url) : $url;
+        return $this->urls->url((int) $page->getId(), $this->langService->getLocale()) ?? '';
     }
 
     private function isHome(CmsPage $page): bool

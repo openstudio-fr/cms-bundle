@@ -23,6 +23,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Core\Template\TemplateHelperInterface;
 use Thelia\Test\FixtureFactory;
+use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\Pipeline\HeadingChecker;
@@ -386,6 +387,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
             $this->getService(ParserResolver::class),
             $this->getService(TemplateHelperInterface::class),
             new KnownIcons(self::libraryIcons(), $this->getService(ThemeIcons::class)),
+            new TheliaPageAddresses(),
         );
     }
 

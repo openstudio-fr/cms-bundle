@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS;
 
 use FlexyBundle\Toolkit\StoryProviderInterface;
+use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
@@ -42,6 +44,8 @@ use Thelia\Model\ProfileResourceQuery;
 use Thelia\Model\Resource;
 use Thelia\Model\ResourceQuery;
 use Thelia\Module\BaseModule;
+use TheliaCMS\Address\TheliaPageAddresses;
+use TheliaCMS\Address\TheliaPageUrls;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Content\Section\SectionStories;
 use TheliaCMS\Generation\Ai\AiAvailability;
@@ -60,7 +64,6 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Kind\KindContents;
-use TheliaCMS\Page\PageAddressRemover;
 use TheliaCMS\Partial\PartialFragmentRenderer;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
 use TheliaCMS\Security\CmsAdminResourcesCompiler;
@@ -396,7 +399,7 @@ class TheliaCMS extends BaseModule
      */
     public function preDeactivation(?ConnectionInterface $con = null): bool
     {
-        (new PageAddressRemover())->removeOfAllPages($con);
+        (new TheliaPageAddresses())->removeOfAllPages();
 
         return true;
     }
@@ -517,6 +520,10 @@ class TheliaCMS extends BaseModule
 
         // The languages port of the core: the languages of the shop, of the visitor, of the edited translation.
         $servicesConfigurator->alias(Languages::class, TheliaLanguages::class);
+
+        // The addresses port of the core: the addresses of the pages in rewriting_url, their absolute form.
+        $servicesConfigurator->alias(PageAddresses::class, TheliaPageAddresses::class);
+        $servicesConfigurator->alias(PageUrls::class, TheliaPageUrls::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

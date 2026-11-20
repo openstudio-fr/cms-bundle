@@ -406,8 +406,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
     /**
      * A site taken over keeps the addresses search engines know: a fixed
      * address is the address, `.html` included, whatever the parent of the
-     * page. (An address inserted anew loses its accents to the core; one a
-     * site already holds keeps them, its row being reassigned.).
+     * page.
      */
     public function testAFixedAddressIsKeptAsTypedUnderAParent(): void
     {
@@ -415,6 +414,22 @@ final class PageAddressTest extends CmsIntegrationTestCase
         $child = $this->pageWithFixedAddress('Notre suivi qualité', 'notre-suivi-qualite-fige.html', (int) $parent->getId());
 
         self::assertSame('notre-suivi-qualite-fige.html', $child->getRewrittenUrl($this->locale()));
+    }
+
+    /**
+     * The accents of a fixed address are kept, which the sanitizer of the
+     * core folds out of a new row; a fixed address stored in capitals (an
+     * import, a site typed before the rule) is written in lowercase, the form
+     * of every address of a page.
+     */
+    public function testAFixedAddressKeepsItsAccentsInLowercase(): void
+    {
+        $page = $this->createPage('Notre café');
+        $locale = $this->locale();
+        $page->setLocale($locale)->setFixedUrl('Ancien-Site/Café-Crème.html');
+        $this->writer()->saveDraft($page, $locale, new PageDraft(title: 'Notre café'));
+
+        self::assertSame('ancien-site/café-crème.html', $this->getService(CmsUrlService::class)->currentAddress((int) $page->getId(), $locale));
     }
 
     /**

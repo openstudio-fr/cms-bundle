@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
@@ -39,7 +40,7 @@ final readonly class PageTypeWriter
         private PageTypeRepository $types,
         private CmsActivityLog $activityLog,
         private PageDocumentWriter $documents,
-        private PageAddressRemover $addresses,
+        private PageAddresses $addresses,
     ) {
     }
 
@@ -89,7 +90,7 @@ final readonly class PageTypeWriter
             // The model goes with its type, binned or not: it is the demo of
             // the type, and a page of a type the site no longer has.
             foreach (CmsPageQuery::create()->filterByPageType($code)->filterByModel(1)->find($connection) as $model) {
-                $ofOtherViews += $this->addresses->removeOfPages([(int) $model->getId()], $connection)->ofOtherViews;
+                $ofOtherViews += $this->addresses->removeOfPages([(int) $model->getId()])->ofOtherViews;
 
                 // The rows of its documents cascade, their files do not: they
                 // are removed once the deletion is committed.
