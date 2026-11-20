@@ -151,6 +151,18 @@ jobs:
             echo $removed ? "thelia/cms-module removed from the requirements of Thelia" : "Thelia does not require thelia/cms-module", PHP_EOL;
           '
 
+      - name: Map the core of the module in the autoload of Thelia
+        # The core (OpenStudio\CmsBundle\, in src/ of the module) is not a module
+        # of Thelia: the "" prefix of Thelia maps local/modules/ by module code
+        # only. Until the core is a package of its own, Thelia maps it here.
+        run: |
+          # shellcheck disable=SC2016
+          php -r '
+            $composer = json_decode(file_get_contents("composer.json"), false, 512, JSON_THROW_ON_ERROR);
+            $composer->autoload->{"psr-4"}->{"OpenStudio\\CmsBundle\\"} = "local/modules/TheliaCMS/src/";
+            file_put_contents("composer.json", json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).PHP_EOL);
+          '
+
       - name: Require the dependencies of the module, and on main the themes from their development branch
         # Same theme pins as the CI of thelia/thelia; a release of Thelia keeps
         # the themes it requires. The module sits in local/modules rather than
@@ -242,3 +254,40 @@ jobs:
         # test-prepare built under var/propel/test.
         if: ${{ !cancelled() && matrix.php == '8.3' && matrix.thelia == 'main' }}
         run: vendor/bin/phpstan analyse -c local/modules/TheliaCMS/phpstan.dist.neon --memory-limit=-1 --no-progress --error-format=github
+
+  demo:
+    # The demonstration host: Symfony 7.4 with Doctrine and no Thelia. It loads
+    # the services of the core the way the module does (CoreServices), and its
+    # container has to compile: a class or a constant of Thelia reached by the
+    # core fails here even when the PHPStan rule misses it.
+    name: Demonstration host (Symfony, no Thelia)
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: demo
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - name: Install the demonstration host
+        run: composer update --no-progress --prefer-dist
+
+      - name: Check that no package of Thelia is installed
+        run: test ! -e vendor/thelia
+
+      - name: Boot the core and lint its container
+        run: |
+          php bin/console cache:clear --no-warmup
+          php bin/console lint:container
+          count=$(php bin/console debug:container --format=json | php -r '$d = json_decode(stream_get_contents(STDIN), true); echo count(array_filter($d["definitions"], fn ($s) => str_starts_with($s["class"] ?? "", "OpenStudio\\CmsBundle\\")));')
+          echo "Services of the core in the container: $count"
+          test "$count" -gt 0
