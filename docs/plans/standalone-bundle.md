@@ -1,0 +1,927 @@
+# Plan: OpenStudioCMS, TheliaCMS as a Symfony bundle that plugs into Phoenix
+
+Status: accepted 2026-11-16, with the decisions of the same day (see "Decided"). Read on TheliaCMS `main` at `d6c936f` (2.32.0), on the Thelia core at `cbf6c051e`,
+and on `openstudio/phoenix-twig` 2.3.2 as installed in a project. No code written yet.
+Decision record: `docs/adr/bundle/0001-one-product-a-core-and-an-adapter-per-host.md`.
+
+## In short
+
+TheliaCMS becomes one product, OpenStudioCMS: a core, a Thelia adapter (the module of today) and a Symfony
+adapter on Doctrine, with a bridge for the Phoenix back-office. The work happens in a new repository,
+`openstudio-fr/cms-bundle`. Meanwhile TheliaCMS takes fixes only, and changes once, at the end. The largest part
+is taking Propel out of 150 files. Nine ports are described by 209 behaviours, 41 of them with no test today.
+Nothing is estimated here.
+
+## Frozen
+
+- One product. The Thelia module keeps its name, its module code, its tables and `theliacms.yaml`.
+- Name: OpenStudioCMS, package `openstudio/cms-bundle`, namespace `OpenStudio\CmsBundle\`, repository
+  `openstudio-fr/cms-bundle`, LGPL-3.0-or-later.
+- Generic first: the bundle and a demonstration host. No project migration in this plan.
+- The TheliaCMS repository is not changed by this work before it is finished. Until then it takes fixes only;
+  a new feature is built in the new repository and reaches Thelia sites at the cutover.
+- TheliaLibrary stays a Thelia module and is not changed. The Symfony adapter gets a media library written in
+  the bundle; no code of TheliaLibrary is copied (it is under GPL-3.0-or-later, the bundle under LGPL).
+
+## Decided
+
+Taken on 2026-11-16. Where a "To settle" list of a contract below names one of these points, the decision
+stands.
+
+| Point | Decision |
+|---|---|
+| Databases of the Symfony adapter | MySQL and MariaDB only |
+| Tables in a Symfony host | 20 of the 22. `cms_item_content` and `cms_item_revision` hold the content of catalogue items (products, categories, contents, folders, dealers) and stay with the Thelia adapter. The schema comparison in CI leaves these two out |
+| AI in a Symfony host, first version | The gateway on `symfony/ai-platform` and a usage log of the bundle. No budget, rate limit or jurisdiction check |
+| Read API | Plain JSON controllers of the bundle. No API Platform |
+| Rights in a Symfony host | Attributes checked by Symfony Security, and a voter of the bundle that maps them to default roles. A host may replace the voter |
+| Author of a change | The columns stay integers. The Symfony adapter keeps a table that gives each user an integer |
+| Alternates per language and sitemap | One rule: a language where the page is `noindex` or not visible is left out of both. Fixed in TheliaCMS 2.x first |
+| One generation per page | The refusal of a second run is made certain by a fix in TheliaCMS 2.x first. The contract describes the guaranteed refusal |
+| Four-byte characters | The Symfony adapter stores them as they are. Only the Thelia adapter writes `&#N;`, and the core never sees that form |
+| A language in the core | A locale code everywhere. The Thelia adapter maps it to its integer ids and keeps its addresses |
+| Name of the theme | The adapter says under which name the components of the theme are read. No theme name in the core |
+| Allowed elements of an SVG | The list is written in the contract tests |
+| Six settings no screen writes | Set in the configuration of the bundle, with the defaults of today |
+| Phoenix bridge | A package of its own, on the private registry of `phoenix-twig` |
+| `openstudio/page-builder-bundle` | Deprecated when OpenStudioCMS 1.0 ships |
+| Toolkit of components | Written in the bundle, on top of the catalogue, and shipped with the screens. Nothing is copied from Flexy, which is under GPL-3.0-or-later and keeps its own |
+
+## Assumed, to confirm
+
+1. A Thelia module can load the services of the core from `vendor/` without registering a bundle. The kernel
+   of Thelia reads the bundles from `config/bundles.php` of the project only
+   (`core/lib/Thelia/Core/TheliaKernel.php:165-181`): a module has no way to add one. Step 1 proves it.
+2. The pages of TheliaCMS render outside a Flexy theme with the three stylesheets the module serves
+   (`/cms/blocks.css`, `/cms/site-components.css`, `/cms/site-styles.css`). Step 5 proves it. The code reads
+   that way: seven sections are drawn by the module and `blocks.css` is written for any theme. No test renders
+   a page on a theme without components yet.
+3. Enough files can move to the core at step 1. 412 files import no class of a host, but a file may reach one
+   through another file of the module. Measured on 2026-11-16, at `964e8bf` (two commits after `d6c936f`, no PHP file changed), by reading the imports (`use`
+   lines, fully qualified names, and the classes of the same namespace named in the file): 232 files reach no
+   class of a host, even through another file (21 167 lines); 306 name one, and 177 reach one through another
+   file. The count is on 715 files: four tooling scripts are left out. Step 1 confirms it by static analysis.
+
+## Findings verified
+
+### What binds the module to Thelia (PHP files, tests left out)
+
+| Binding | Measure | Where |
+|---|---|---|
+| None | 412 files of 719 | most of `Content` (77 of 91), `Media` (60 of 82), `Page` (61 of 106), `Preview`, `I18n` |
+| Propel | 208 files: `Model/` (58) and 150 others; 351 `Query::create()` in 96 files, 65 of which are not named `…Repository` or `…Writer` (services, listeners, commands); 165 `save()` or `delete()` in 57 files | everywhere |
+| Schema | 22 tables, 7 with translations, 29 update files | `Config/schema.xml`, `Config/update/` |
+| Access rights | `AccessManager` in 33 files, `SecurityContext` in 22; two seams | `Security/CmsAdminGuard.php`, `Http/Admin/AdminControllerSupport.php` |
+| Languages | `Thelia\Model\Lang` in 42 files | everywhere |
+| Settings | module configuration read or written in 28 files | `Settings/CmsSettings.php` first |
+| Addresses | `RewritingUrl`, `Tools\URL` in 14 files | `Page/CmsUrlService.php` first |
+| Hooks and templates of the host | 14 files with a hook, 13 with the template system | `Hook/`, `Front/`, `*ThemeHook.php` |
+| Media | TheliaLibrary in 27 files | `Media/`, `Content/ImageSource.php` |
+| AI | the layer of the core in 29 files, 21 of them in `Generation` | `Generation/`, `Twig/` |
+| Catalogue of the shop | products, categories, folders, contents in 12 files | `Catalogue/`, `Menu/` |
+| Screens | 89 templates, 31 of which extend `@BackOfficeDefaultTwig/base.html.twig`; 19 scripts and stylesheets | `templates/backOffice/default-twig/` |
+| Tests | 1 221 unit tests, 1 636 integration tests on the `IntegrationTestCase` of the core | `Tests/` |
+
+Already plain Symfony: the 35 controllers (`final readonly`, Twig, form factory, URL generator injected), the 22
+form types, the 16 commands. `Content` names no class of `Generation` (ADR 12, checked by a PHPStan rule).
+
+TheliaLibrary, read on its `main` at `f3cc33a` (2.7.1): 67 PHP files and 6 927 lines, 46 files bound to Thelia or
+Propel, four tables (`library_image`, `library_item_image`, `library_tag`, `library_image_tag`). Flexy and other
+modules require it on their own. Its image variants go through `liip/imagine-bundle` and its SVG cleaning
+through `enshrined/svg-sanitize`, two packages a Symfony host can install. 21 files (1 675 lines) are free of any
+host: the SVG cleaning, the variant policy, the file naming.
+
+The toolkit of Flexy, read at `7f17e43`: a showcase of components served in debug only, 98 files and about
+5 500 lines, 82 of them stories written by hand for the components of Flexy, under GPL-3.0-or-later. A story is
+a static template: it declares no component and no prop. TheliaCMS gives it two stories and a link, and works
+without it. TheliaCMS already reads the props of a component and serves the signed preview of one component,
+which the toolkit does not.
+
+### What a Phoenix back-office gives
+
+- `phoenix-twig` requires `doctrine/orm ^3.5.7`, Symfony `7.4.*`, PHP 8.2 or later, Bootstrap `^5.3.8`. The
+  screens of TheliaCMS use Bootstrap classes too (222 `btn btn-`, 163 `bi` icons).
+- A screen extends `@PhoenixTwig/base.html.twig` (blocks `content`, `stylesheets`, `javascripts`, `toaster`).
+- The side navigation takes items from an event (`SideNavItemsEvent`); toasts go through `ToastService`.
+- The CRUD classes (`AbstractCrudController`, `#[AsCrudController]`) and the permission model are not in the
+  bundle: each project carries its own. The bridge cannot rely on them.
+- `openstudio/ux-datatables` takes any data provider (`DataProviderInterface`), not Doctrine only.
+- `phoenix-twig` comes from a private registry, not from Packagist.
+
+### What the name touches
+
+| Item | Measure | At the rename |
+|---|---|---|
+| Tables, Twig functions, routes | `cms_*`, `cms_*`, `cms.*` and `admin.cms.*` | unchanged |
+| Namespace `TheliaCMS\` | 712 files, 431 test files | `OpenStudio\CmsBundle\` for the core |
+| Twig namespace `@TheliaCMSModule` | 104 uses in 60 files | renamed for the core, kept by the Thelia adapter |
+| Translation domain `theliacms` | 1 157 uses in 55 templates, 210 in 87 PHP files | the core takes its own at step 8; the Thelia adapter keeps `theliacms` |
+| `theliacms.yaml` of a theme | named in 22 files | kept: installed themes ship it |
+
+## Target
+
+```mermaid
+flowchart TB
+    subgraph bundle["openstudio/cms-bundle"]
+        core["Core: pages, sections, catalogue, menus, forms, media, generation"]
+        ports["Ports: storage, languages, access, settings, addresses, media library, AI, theme, head of a page"]
+        symfony["Symfony bundle and Doctrine adapter"]
+        core --> ports
+        symfony --> ports
+    end
+    thelia["thelia/cms-module: Thelia adapter<br/>Propel, hooks, Flexy, TheliaLibrary, AI layer of the core, shop catalogue"]
+    phoenix["Phoenix bridge (own package)<br/>layout, side navigation, toasts, form theme"]
+    thelia --> ports
+    phoenix --> symfony
+```
+
+One core, asked by two adapters; the Phoenix bridge sits on the Symfony adapter.
+
+A port is a PHP interface of the core. A contract test is a PHPUnit test case written once against that
+interface and run with each adapter.
+
+| Port | Replaces | Thelia adapter | Symfony adapter |
+|---|---|---|---|
+| Access | `AccessManager`, `SecurityContext` | resources and profiles of Thelia | attributes checked by Symfony Security, with a voter of the bundle that maps them to default roles |
+| Languages | `Lang`, `LangQuery`, `LangService` | languages of the shop, mapped from locale codes to its ids | locales of the configuration |
+| Settings | module configuration | `module_config` | a table of the bundle; six values from its configuration |
+| Addresses | `RewritingUrl`, `Tools\URL` | rewriting of Thelia | a route of the bundle on the stored address |
+| Storage | Propel queries and models | Propel, same schema | Doctrine, same table and column names for 20 of the 22 tables, on MySQL or MariaDB; authors through a table that gives each user an integer |
+| Media library | TheliaLibrary | TheliaLibrary, unchanged | a media library of the bundle (images table, files on disk, variants, tags, SVG cleaning); a host may bring its own storage (CDN) |
+| AI | `Thelia\Domain\Ai`, usage log of the core | gateway and log of the core | `symfony/ai-platform` and a usage log of the bundle; a host that configures none has no generation screens |
+| Theme | hooks, Flexy components, template resolver | Flexy, read as `@Flexy` | a default theme of the bundle, under the name its adapter gives; a host may bring its components |
+| Head of a page | blocks of the Flexy layout, events of SEOne, sitemap hook of the theme | Flexy and SEOne, as today | printed by the default theme, served by the JSON controllers; a sitemap of the bundle |
+
+## While the work lasts
+
+TheliaCMS shipped 42 releases in the 30 days before this plan. During the work it takes fixes only, which keeps
+what has to be merged small.
+
+1. The new repository starts from the full history of TheliaCMS, which stays a remote.
+2. Each release of TheliaCMS is merged within the week. The suite runs after each merge.
+3. Two fixes go to TheliaCMS first, so that the cutover changes nothing for a site: the one rule for alternates
+   and sitemap, and the certain refusal of a second generation on a page.
+4. The core has its own directory and namespace from step 1. A file moves there when it reaches no class of a
+   host, and stays under `TheliaCMS\` otherwise. A PHPStan rule refuses a host class named under the core.
+5. `Config/schema.xml`, `Config/TheliaMain.sql` and `Config/update/` stay identical to TheliaCMS; the CI
+   compares them.
+6. A new feature is written on the core, in the new repository.
+
+## Steps
+
+Each step ends on a criterion a reviewer can check.
+
+**0. Repository and safety net.** Repository created from the history, CI of TheliaCMS running unchanged in a
+Thelia host, a job that merges and reports the gap with TheliaCMS.
+Exit: the 1 221 unit tests and the 1 636 integration tests of `d6c936f` green on the cores the CI of TheliaCMS
+covers (Thelia `main` and 3.3.0); a first release of TheliaCMS merged.
+
+**1. Boundary and name.** The core gets its directory and its namespace, `OpenStudio\CmsBundle\`. The files
+that reach no class of a host move there in one scripted commit; the others stay under `TheliaCMS\`, which is
+the Thelia adapter from then on. A PHPStan rule refuses a host class named under the core. A demonstration host
+(Symfony 7.4, Doctrine, no Thelia) boots the core. Proof of assumptions 1 and 3.
+Exit: the suite is green after the move; the demonstration host boots in CI; the rule fails on a planted
+violation.
+
+**2. Ports without storage.** Access, languages, settings, addresses, host events. The two seams of the access
+rights make it the place to start. The host events are not a port: they are listed under "Host events".
+Exit: no file of the core names `AccessManager`, `SecurityContext`, `Lang`, `ConfigQuery`, `RewritingUrl`; the
+behaviours listed under "Contract of the access port" pass the same tests on both adapters.
+
+**3. Media library.** A port in front of TheliaLibrary: the image record, its file, its variants, its tags, the
+cleaning of an SVG. The Thelia adapter hands over to TheliaLibrary. The Symfony adapter gets its own library,
+written from the behaviour the contract tests describe: a table of images, files on disk, variants through
+`liip/imagine-bundle`, SVG cleaning through `enshrined/svg-sanitize`.
+Exit: the behaviours listed under "Contract of the media library" pass the same tests on both adapters; no file
+of the bundle comes from TheliaLibrary.
+
+**4. Storage.** Aggregate by aggregate. Page documents and the media of the module (icons and videos) come
+first: the conventions are set on them, translations and transactions included. Then the generation ledger,
+menus, scripts with components and skills; then forms and answers, versions and undo, page types and tags;
+then the editing code that pages and catalogue items share; then the page and its content (41 files). The
+order follows the files that two aggregates share: 24 files name several, nearly all of them with the page,
+which is why it comes last. The content of catalogue items stays with the Thelia adapter, with its two
+tables (`cms_item_content`, `cms_item_revision`): the core reaches it through an interface that only the Thelia
+adapter implements. For each: objects of the domain, a repository interface, the Propel implementation
+behind it, the Doctrine one on the same tables, contract tests on both. The guarantees that cut across the
+aggregates (translations, dates, transactions, deletion, search) are under "Contract of the storage port".
+Six files are done last, once every aggregate has its repository. Five read several aggregates at once:
+`ImportExport/SiteExporter.php`, `Generation/DocumentChecker.php`, `Media/Admin/MediaUsageFinder.php`,
+`Media/Icon/IconCitations.php`, `Generation/Component/SampleRecords.php`. The sixth,
+`ImportExport/SiteImporter.php`, opens the transaction around the import of all of them.
+Exit, per aggregate: the core names no class of `Propel\` or of `TheliaCMS\Model\` for its tables, outside
+those six files. Exit of the step: no file of the core names one, and Doctrine migrations create the 20
+tables of a Symfony host with the columns of `TheliaMain.sql`.
+
+**5. Public output.** Pages served by a default theme of the bundle, and a read API (rendered HTML and CSS of
+a page, menus, form submission) by plain JSON controllers, for a host whose front is a separate application. Proof of assumption 2.
+It comes before the screens, whose preview draws the page.
+The head of a page comes with it. Today the title, the description, the canonical, the alternates per
+language, the share tags and the structured data are printed by Flexy and by SEOne, from values and rules the
+module holds. The core computes them once (one object per page and language); the Thelia adapter hands it to
+Flexy and SEOne as today, the Symfony adapter prints it in the default theme and serves it in the read API,
+with the status code, the robots header and the sitemap entries.
+Exit: a page stored in the demonstration host is read both ways; the behaviours listed under "Contract of the
+head of a page" hold in both hosts, and in the Symfony host with no other package installed.
+
+**6. Screens.** The 31 screens extend a layout the adapter provides; scripts and stylesheets served through
+AssetMapper in a Symfony host. Phoenix bridge: layout, side navigation, toasts, form theme.
+One screen is new, the toolkit of components: the catalogue as an integrator browses it, with for each
+component its examples, the table of its props, the preview at each width and its code. It is built on what the
+product has already (the catalogue, the reader of props, the signed preview of one component, the widths), and
+takes stories written by hand through an interface. In a Thelia host the adapter keeps giving its two stories
+to the toolkit of Flexy.
+Exit: every screen opens in the demonstration host, checked in a browser, with and without the bridge; the
+toolkit shows every component of the catalogue of that host.
+
+**7. AI.** A gateway interface owned by the product; the Thelia adapter hands over to the core, the Symfony
+one to `symfony/ai-platform` (the Thelia core already builds on it, `^0.15`). The port is wider than the
+gateway: the module also reads the usage log of the core (the cost of a call, whether a prompt is still kept)
+and one usage setting, by query. The port asks these as questions; the Symfony adapter answers from a log of
+its own, with no budget, rate limit or jurisdiction check.
+The skills travel with the generator: nine files under `skills/`, sown into `cms_skill` at the first read,
+edited on a screen that takes the settings right, read by the three prompts and by the `read_skill` tool. Six
+name no host and go to the core as they are. `catalogue` is about a shop and goes to the Thelia adapter;
+`page-structure` and `translation` are reread for what they say of a shop (7 and 2 mentions). A theme may ship
+skills of its own, and one that bears the code of a shipped skill replaces it: an adapter uses the same rule.
+The folders of the theme are asked of the theme port; today `Skill/SkillFiles.php` asks the template system of
+Thelia.
+Exit: a page written from a brief in the demonstration host; generation screens hidden without an adapter.
+
+**8. Split into packages.** The core, the Symfony adapter and their tests become the package
+`openstudio/cms-bundle`. What is left under `TheliaCMS\` becomes the content of the module. The translation
+domain and the Twig namespace of the core take their final names.
+Exit: a tagged pre-release of the bundle installs alone in the demonstration host; the module installs on top of
+it in a Thelia host; both suites green; each feature the annex marks `same` has been seen working in the
+demonstration host, and each one marked for the Thelia adapter in a Thelia host.
+
+**9. Cutover.** `openstudio/cms-bundle` 1.0.0 on Packagist, then the only change to the TheliaCMS repository:
+a major release that requires the bundle and holds the Thelia adapter.
+Exit: every line of "Proof for installed Thelia sites, before the cutover".
+
+## Features of TheliaCMS
+
+The annex `standalone-bundle-features.md` lists every feature of TheliaCMS, one per line, 410 in all, with
+where it lands, the ports it needs and whether a Symfony host has it. It was checked against the code: every
+command, table, Twig function, section of the README, folder, public route and group of screens has its line.
+
+| Domain | Features | Core | Core, with a Thelia part | Thelia adapter | Not in a Symfony host |
+|---|---|---|---|---|---|
+| Page tree and list | 25 | 24 | 1 | 0 | 0 |
+| Editing and publishing a page | 39 | 34 | 3 | 2 | 4 |
+| Versions, undo and bin | 11 | 10 | 0 | 1 | 1 |
+| Addresses | 15 | 10 | 5 | 0 | 0 |
+| Page types, templates, fields and tags | 32 | 28 | 2 | 2 | 3 |
+| Documents of a page | 16 | 16 | 0 | 0 | 0 |
+| Previews | 7 | 5 | 1 | 1 | 2 |
+| Site modes: showcase, maintenance, 404 | 11 | 5 | 0 | 6 | 6 |
+| Dashboard, documentation and notices | 12 | 5 | 3 | 4 | 6 |
+| Moving content between sites | 14 | 10 | 3 | 1 | 1 |
+| Install, update and commands | 26 | 15 | 0 | 11 | 11 |
+| Document and sections of a page | 12 | 11 | 1 | 0 | 0 |
+| Content editor | 9 | 8 | 0 | 1 | 1 |
+| Checks before publishing | 7 | 7 | 0 | 0 | 0 |
+| Components of the site | 9 | 9 | 0 | 0 | 0 |
+| Catalogue of components and partials | 12 | 7 | 2 | 3 | 3 |
+| Content of a catalogue item | 8 | 0 | 0 | 8 | 8 |
+| Writing from a brief | 13 | 9 | 3 | 1 | 1 |
+| Text of one field, translation, reference file, web | 8 | 7 | 1 | 0 | 1 |
+| Mark of generated content and prompts | 4 | 3 | 1 | 0 | 0 |
+| Skills | 3 | 2 | 0 | 1 | 1 |
+| Header zone, edit button, scripts, consent, site icon | 8 | 3 | 4 | 1 | 1 |
+| Twig functions and theme integration | 12 | 8 | 2 | 2 | 2 |
+| Evaluation bench | 3 | 3 | 0 | 0 | 0 |
+| Media library | 11 | 8 | 2 | 1 | 1 |
+| Images in a page | 4 | 2 | 2 | 0 | 0 |
+| Videos | 5 | 4 | 1 | 0 | 0 |
+| Icons and SVG | 6 | 5 | 1 | 0 | 0 |
+| Menus | 12 | 6 | 3 | 3 | 3 |
+| Forms | 12 | 9 | 1 | 2 | 2 |
+| Answers to a form | 7 | 6 | 1 | 0 | 0 |
+| Search | 4 | 3 | 0 | 1 | 1 |
+| Sitemap and SEO fields | 7 | 2 | 4 | 1 | 4 |
+| Cache | 4 | 3 | 0 | 1 | 1 |
+| Security headers and consent | 5 | 3 | 2 | 0 | 0 |
+| Settings of the site | 13 | 8 | 2 | 3 | 3 |
+| Rights | 4 | 1 | 1 | 2 | 2 |
+| **All** | **410** | **299** | **52** | **59** | **69** |
+
+- 299 features go to the core, 52 to the core with a part left in the Thelia adapter, 59 stay in the Thelia
+  adapter.
+- 341 are the same in a Symfony host. 69 are not: the content of a catalogue item, the menu entries and the
+  search tools that point to a shop (26), what needs another Thelia module (13), the install and the updates
+  of the module (about ten). About twenty more need an equivalent written in the bundle: a default theme,
+  roles, a log, a cache.
+- The toolkit of components is not among them: it is a new feature, written on the core at step 6.
+- The lines that say where a feature lands follow the decisions of this plan. They are a proposal to review
+  domain by domain, not a reading of the code.
+
+## Contracts of the ports
+
+Nine sections follow, one per port. Each lists what the contract tests fix and the test that covers it today.
+A behaviour marked "none" gets its test on the Thelia adapter first, in the new repository.
+
+## Contract of the access port (step 2)
+
+What the contract tests of the access port fix, read on TheliaCMS `main` at `d6c936f`. The core asks four
+things of a host: who is signed in, whether that administrator may do this (a right and a level), whether a
+write is genuine (the token of the request), and where to send a visitor who is not signed in. Today the
+answers come from `SecurityContext` (22 files), `AccessManager` (33 files) and `TokenProvider`, mostly through
+`Security/CmsAdminGuard.php` and `Http/Admin/AdminControllerSupport.php`.
+
+The right column names the test of TheliaCMS (under `Tests/Integration/` unless said otherwise) that covers
+the behaviour today.
+
+### Rights and sections
+
+| Behaviour | Test today |
+|---|---|
+| Nine rights: pages, menus, forms, answers of a form, export of the answers, media, settings, custom code, generation. Four levels: view, create, update, delete | none as a list |
+| Each section of the back-office answers to one right. Pages, catalogue, tags, zones, documentation: pages. Skills and components: settings. Scripts: custom code. The others bear the name of their right | none as a table |
+| The answers of a form answer to their own right, apart from building the forms; exporting them takes a third | `Form/SubmissionRightsTest` |
+| The pages linked to an element answer to the right of that element: settings for a component or a page type, pages for a tag, media for a media | none |
+
+### Every request to a screen
+
+| Behaviour | Test today |
+|---|---|
+| The path is compared once decoded: `/admin/c%6Ds/forms` is guarded as `/admin/cms/forms` | `Security/EncodedPathTest` |
+| A hidden screen (`/admin/cms/scripts`) answers 404 to everybody, signed in or not | `BackOffice/HiddenScreensTest`, `Security/LoginRedirectTest` |
+| Not signed in, a browser that opens a screen (GET or HEAD, asking for HTML, not a script) is sent to the login screen, with the address to come back to | `Security/LoginRedirectTest` |
+| Not signed in, a script or a write is refused (403) and never redirected | `Security/LoginRedirectTest` |
+| Signed in without the view level on the right of the section: 403 | `Security/LoginRedirectTest` |
+| A write (any method that is not safe) needs the token of the request, in every section | `Security/WriteNeedsTheTokenTest`, `Security/WriteRoutesTest` |
+| View opens the screen. A write takes create, update or delete on the same right, checked by the action | `Security/WritePermissionTest`, `Security/ContentRightsTest` |
+
+### Rights that meet on one screen
+
+| Behaviour | Test today |
+|---|---|
+| Asking the generator takes the generation right, changing by hand takes the pages right. Each is refused alone; the screen opens with view | `Security/ContentRightsTest`, `Security/WritePermissionTest` |
+| Free HTML in a page takes custom code on top of pages | none |
+| Making a component of the site takes settings and custom code; asking the generator for it takes generation as well | partly: `Content/SiteComponentScreenTest`, `Generation/ComponentPrototypeScreenTest` |
+| Uploading from the content editor takes media, at the create level; replacing takes update | `Security/ImageUploadPermissionTest`, `Security/IconWritePermissionTest` |
+
+### What is shown, who is granted, who did it
+
+| Behaviour | Test today |
+|---|---|
+| The navigation shows an entry per right the administrator may view | partly: `BackOffice/HiddenScreensTest`, `BackOffice/FolderNavigationTest` |
+| The edit button on the site shows to whoever may update the pages | `Front/EditButtonTest`, `Front/EditButtonItemTest` |
+| The dashboard block and the documentation link show with the view level on pages | `Tests/Unit/Hook/CmsDocumentationLinkHookTest` |
+| A host can grant each right, level by level, to a group of administrators. A group starts with no access | `Module/AdminResourcesUpdateTest` |
+| A right split off an older one gives each group the access it had on the older: the answers and their export come from forms | `Module/AdminResourcesUpdateTest` |
+| An "Editor" group holds every right but settings and custom code | none |
+| The identifier of the signed-in administrator is recorded on what is created or changed (16 places). With nobody signed in, as in a command, none is recorded | `Page/PageAuthorshipTest` |
+
+### To settle when the tests are written
+
+- The names of the attributes on the Symfony side (`cms.page.update`, for instance) and what the bundle ships to
+  map them: a voter, default roles, or nothing.
+- The token of a write: the token provider of Thelia today; one header token, or the CSRF tokens of Symfony,
+  in a Symfony host. The scripts of the screens send it.
+- The identifier of an administrator: an integer in Thelia, and in the `created_by` and `updated_by` columns.
+  A Symfony host may identify a user by a string.
+- Two templates ask Thelia for a right of its own (`admin.folder`): they belong to the Thelia adapter.
+
+## Contract of the languages port (step 2)
+
+What the contract tests of the languages port fix, read on TheliaCMS `main` at `d6c936f`. The core asks of a host: the list of active languages in shop order, the default language, the language of the visitor's request (as a locale code), the language being edited in administration (an integer id), and, for each language, its code, title and optional own domain.
+
+### Which languages, in which form
+
+| Behaviour | Test today |
+|---|---|
+| Only active languages are listed, in shop position order, for alternates, the sitemap and the edit switcher | `Sitemap/SitemapThemeHookTest` (partly: inactive language is no alternate) |
+| A locale sent by a browser is checked: "exists, even off" and "exists and active" are two questions (`Locale/ShopLanguages.php:28,36`) | none |
+| The visitor's language is a locale code like `fr_FR`; when the request has none, the default language is used (`Page/CmsPageViewListener.php:76`) | none |
+| The edited language is an integer id in the `edit_language_id` query parameter, kept in the admin session (`Page/Admin/EditLanguage.php:33,39,44`) | `BackOffice/LocaleMenuScreenTest` (partly: parameter only) |
+| An edited language switched off since, or an unknown id, falls to the first active language, else the default (`EditLanguage.php:51,60`) | none |
+| Locale codes are stored in i18n tables and in `translated_from` (5 characters); the integer id only travels in admin URLs and view models (`Config/schema.xml:177,255`) | none |
+
+### Content missing in the requested language
+
+| Behaviour | Test today |
+|---|---|
+| A page not published in the visitor's language answers 404, never another language (`Page/CmsPageViewListener.php:79`) | none |
+| An unreachable home page leaves the host's own home page in place (`Page/CmsHomeViewListener.php:64`) | `Page/ReachabilityCostTest` (partly: cost only) |
+| Product, category or content text missing in the language prints an empty string (`Twig/ItemContentExtension.php:79`) | none |
+| A page file has no fallback: its title is the file name (`Page/Document/PageDocument.php:21`) | `Front/PageDocumentDownloadTest` |
+| A menu entry to a page unpublished in the language has no link and is flagged offline (`Menu/MenuTargetResolver.php:76`) | `Page/ModelPageOfflineTest` (partly) |
+| A catalogue menu entry without label takes the item title; an item without title in the language is reported | `Menu/CatalogueMenuTargetTest` |
+| Admin page list: a page without title shows a title from another language, flagged to translate (`Page/Admin/CmsPageAdminRepository.php:738`) | `Page/PageListTranslationTest` |
+
+### Addresses, menus and translation
+
+| Behaviour | Test today |
+|---|---|
+| Alternates list active languages where the page is reachable, with the current one flagged (`Locale/AlternateUrls.php:50,237`) | `Page/ReachabilityCostTest` (partly: cost only) |
+| A page missing in a language has no alternate and its hreflang is emptied (`Seo/CmsPageHreflangListener.php:50`) | none |
+| A non-rewritten URL gets `lang=` added, or moves to the other domain when multi domain is on (`AlternateUrls.php:154,160`) | none |
+| A language with no own menu reads the shared menu; an emptied own menu stays empty (`Model/CmsMenuQuery.php:55`, `Menu/CmsMenuProvider.php:97`) | `Menu/LocaleMenuTest` |
+| Only an active language can get its own menu; an import for an unknown language is left out (`Menu/Admin/CmsMenuWriter.php:134`, `ImportExport/Step/MenusStep.php:66`) | `Menu/LocaleMenuTest` |
+| A translation records its source locale; it turns stale when the source words change (`Page/Admin/PageContentRow.php:114`) | `Generation/StaleTranslationTest` |
+| The offered sources are the other active languages holding a non-empty draft (`Generation/Admin/TranslationSources.php:111`) | `Generation/StaleTranslationTest` (partly) |
+| Admin text uses the host translator's locale, domain `theliacms`, catalogues `en_US`, `fr_FR`, `de_DE` (`Http/Admin/AdminControllerSupport.php:57`) | `BackOffice/FrenchFormMessagesTest` (partly) |
+
+### To settle when the tests are written
+
+- A language added after activation: no event listener exists, and admin right titles are written only on activation and update (`TheliaCMS.php:127,226,308`).
+- What the module does with content in a language switched off is not read here: no code path found, no test.
+- The edited language is stored in a Thelia session object; a Symfony host needs another place.
+
+## Contract of the settings port (step 2)
+
+What the contract tests of the settings port fix, read on TheliaCMS `main` at `d6c936f`. The core asks two things of a host: read and write the 29 settings of the module by name (strings, scoped to the module), and read 12 values of the global configuration of the host (shop name, shop address, mail sender and a few paths). Paths below are from the root of the module, tests from `Tests/Integration/`.
+
+### Settings of the product
+
+| Setting | Read as, default | Test today |
+|---|---|---|
+| `site_mode` | enum `commerce` or `vitrine`; absent, empty or unknown reads `commerce` (`Settings/SiteMode.php:30`) | `Unit/Settings/SiteModeTest` |
+| `home_page_id`, `404_page_id`, `maintenance_page_id` | integer; absent, empty or 0 or less reads "no page" (`Settings/CmsSettings.php:163-167`); `home_page_id` is also written by the page list, the seeder and the import | partly: `Vitrine/NotFoundPageTest` (404 only) |
+| `maintenance_active`, `maintenance_allowlist` | `'1'` is on, anything else off (`CmsSettings.php:125`); list split on spaces, commas, semicolons, default empty (`:136-142`) | partly: `Http/PageCacheHeadersTest` (cache effect only), `Unit/Settings/IpAllowlistTest` (matching only) |
+| `trash_retention_days` | integer; absent or empty reads 30, `'0'` reads "keep", capped at 3650 (`CmsSettings.php:83-91`, `Page/TrashRetention.php:47-53`) | partly: `Unit/Page/TrashRetentionTest` (not the read) |
+| `http_cache_ttl`, `cache_ttl` | integer; `http_cache_ttl` default 0, clamped 0 to 86400 (`Http/PageCachePolicy.php:55-57`); `cache_ttl` default 3600 when absent or 0 or less (`Menu/MenuCache.php:88-90`, `Sitemap/SitemapCache.php:83-85`), no code writes it | partly: `Http/PageCacheHeadersTest` (in range only); `cache_ttl` none |
+| `csp_mode`, `csp_hosts` | mode `off`, `report-only`, `enforce`, trimmed, lowercase; absent or unknown reads `off` (`Http/ContentSecurityPolicyMode.php:33`); hosts: row absent reads a computed default, row saved empty reads empty (`ContentSecurityPolicySettings.php:57-59`) | `Http/ContentSecurityPolicyListenerTest` |
+| `axeptio_client_id`, `axeptio_cookies_version`, `axeptio_consent_map` | text trimmed, empty reads "none" (`Consent/ConsentSettings.php:49-58`); map is JSON, broken or empty reads the default map (`:89-114`) | partly: `Unit/Consent/ConsentMapTest` (map only) |
+| `heading_check_mode`, `accessibility_check_mode`, `footer_menu_hook`, `item_content_hook` | check modes: only `block` blocks, default `warn` (`CmsSettings.php:109,120`); hooks via boolean filter, `footer_menu_hook` default off (`Menu/FooterMenuThemeHook.php:52`), `item_content_hook` default on (`Catalogue/ItemContentThemeHook.php:60`); no screen writes these four | `Page/PublishWarningsTest`, `Page/PublishAccessibilityTest`, `Menu/FooterMenuThemeHookTest`, `Catalogue/ItemContentThemeHookTest` |
+| `generator_effort`, `generator_text_effort`, `generator_max_tokens`, `generator_text_max_tokens` | effort in low, medium, high, xhigh, max, else default `high` or `low`; tokens below 1024 or 256 read 48000 or 2000 (`Generation/GeneratorSettings.php:68-123`) | `Settings/GeneratorSettingsScreenTest`, `Module/OutputLimitMigrationTest` |
+| `generator_web_fetch`, `generator_component_making`, `generator_ai_label` | `'1'` is on, default off (`GeneratorSettings.php:88,98,103`) | partly: `Settings/GeneratorSettingsScreenTest` (first two), `Generation/ProvenanceTest` |
+| `disabled_sections`, `site_typography` | JSON; absent or broken reads empty list or empty typography (`Content/SectionAvailability.php:42-44`, `Settings/SiteStyles.php:35-37`); nothing writes `site_typography` on main | partly: `Generation/SectionEditScreenTest` (write only) |
+| `is_initialized`, `native_content_notice_dismissed` | `'1'` is set, absent is unset (`TheliaCMS.php:112`, `Notice/NativeContentNotice.php:43`) | `Module/SchemaInstallTest`, `Notice/NativeContentNoticeTest` |
+
+### How a value is stored and read
+
+| Behaviour | Test today |
+|---|---|
+| A value is a string: flags are `'1'` or `'0'`, numbers are decimal strings, lists are JSON or newline text; the module casts on every read (`CmsSettings.php:154-160`) | partly: `Settings/GeneratorSettingsScreenTest` |
+| A key never saved differs from a key saved empty (`CmsSettings.php:85-88`, `ContentSecurityPolicySettings.php:59`) | `Http/ContentSecurityPolicyListenerTest` |
+| Saving `null` stores an empty string, not "never saved"; the host must offer a way to delete a key (`docs/developing.md:143-148`) | partly: `Catalogue/ItemContentThemeHookTest` |
+| A read with a default returns it for a missing key; a read without one returns `null` (`ContentSecurityPolicySettings.php:57`) | partly: `Http/ContentSecurityPolicyListenerTest` |
+| Out of range values are bounded on read: TTL 0 to 86400, token floors, trash days 3650; an unknown enumeration reads its default (see above) | partly: `Settings/GeneratorSettingsScreenTest` |
+| A write is visible at once in the same request; no setting class keeps its own copy (no `ResetInterface` under `Settings/`) | `Security/WriteNeedsTheTokenTest` (trash days after the POST) |
+| A value is stored per locale by Thelia (`Config/update/2.10.0.sql:29-35`); the module never passes a locale, so one value serves every language | none |
+| A setting read in a console command gives the same value as on the web (`Page/TrashPurger.php:47`); no message handler reads a setting | none |
+
+### What the core reads from the host
+
+| Value of the host | Used for | Test today |
+|---|---|---|
+| `store_name`, `store_description` | fallback title, H1 and description of a page (`Seo/CmsPageSeoElement.php:75-93`, empty falls to the next value); context of the generator (`Generation/ShopContext.php:39-40`) | partly: `Evaluation/ComponentBenchReplayTest` (name only) |
+| `store_email` (and `store_name` as sender name) | From of form mails; empty: the send fails, is logged, the visitor is still told it worked (`Form/SubmissionMailer.php:130-141`) | partly: `Form/FormSubmissionTest` (set only) |
+| shop address (`url_site`), `one_domain_foreach_lang` | absolute links and fake console request; empty address: no request made up, clear error (`Http/ConsoleRequest.php:66-78`); alternate links fall back to the request host (`Locale/AlternateUrls.php:232-234`); multi domain off means `?lang=` (`:160,224`) | `Http/ConsoleRequestTest`, `Evaluation/BenchShopRequestTest`, `Page/PageListAddressLinkTest` |
+| `rewriting_enable` | module refuses to activate unless `'1'` (`TheliaCMS.php:101`) | none |
+| `form_firewall_active`, `form_firewall_attempts`, `form_firewall_time_to_wait` | sender rate limit; defaults on, 6, 60; counts floored at 1 (`Form/SubmissionRateLimiter.php:96-106`) | `Form/SenderBurstTest` |
+| `favicon_file`, `images_library_path`, `asset_dir_from_web_root` | icon file name and library folder, empty reads the default folder (`Settings/SiteIcon.php:55-92`); asset folder default `assets` (`Twig/BackOfficeAssetExtension.php:110`) | partly: `Front/SiteIconControllerTest`, `Zone/HeaderHighlightsImportTest`; asset folder none |
+
+### To settle when the tests are written
+
+- Thelia stores strings per locale; a Symfony host may store typed values. The contract fixes strings and one locale.
+- Six keys have no writer on main (`cache_ttl`, both check modes, both hooks, `site_typography`): the host needs a way to set them.
+- The core also reads shared cache keys of its own (`Http/SharedCache/CoreSharedCache.php:40`): out of this port, to place elsewhere.
+
+## Contract of the addresses port (step 2)
+
+What the contract tests of the addresses port fix, read on TheliaCMS `main` at `d6c936f`. The core asks five things of a host: a store of addresses (one per page and language, unique, with a 301 target), a check that no other object holds an address, a router that maps an incoming path to a page before the other routes, the base URL for absolute addresses (in and out of a web request), and a 301 for every former address.
+
+### Building an address, and keeping it unique
+
+| Behaviour | Test today |
+|---|---|
+| The last segment comes from the slug, else from the title; the slug wins. Both empty gives `page-<id>` | `Page/PageAddressTest`; `page-<id>`: none |
+| A segment loses accents, is lowercased, each run of other characters becomes one hyphen, trimmed at both ends | `Unit/Page/PageSlugSourceTest` |
+| A path over 255 bytes is cut on a character boundary and never ends on `-` or `/` | `Unit/Page/PageSlugSourceTest` |
+| The address is the parent's current address plus the segment, per language, to any depth; a parent with no address yet lends its stored slug, then its title | `Page/PageAddressTest` |
+| Saving again with the slug the screen shows does not move the page; a rebuild reuses the stored slug, never the title | `Page/PageAddressTest`, `Module/ModuleLifecycleTest` |
+| An address taken by another page, another language of the page, or any other object gets `-2`, `-3`; the suffix is not stored as the slug | partly: `Page/PageAddressTest` (pages and languages only) |
+| A reserved first segment (`admin`, `api`, `assets`, `cache`, `media`, `sitemap`, `robots.txt`, `site-icon`, `recherche`, `search`, debug paths) is refused as a slug, raw or normalised; a segment that only contains one is fine | `Unit/Page/CmsUrlServiceTest` |
+| A fixed address is kept as typed (`.html`, accents, case) but for outer slashes, with no parent prefix; its children are addressed from its slug under its ancestors; clearing it brings the built address back and the fixed one answers 301 | `Page/PageAddressTest`, `Unit/Page/CmsUrlServiceTest` |
+| A fixed address is refused with a space, `?`, `#`, a backslash, an empty segment, over 255 bytes, a reserved first segment, or when another object holds it; a 301 row or an obsolete row goes to the page | partly: `Unit/Page/CmsUrlServiceTest`, `Page/PageAddressTest` (page owner, 301 row) |
+
+### When a page moves, goes or comes back
+
+| Behaviour | Test today |
+|---|---|
+| Home page: `/` serves it when reachable; its own address answers 301 to `/`; the sitemap lists it on the site root | partly: `Page/ReachabilityCostTest`, `Sitemap/SitemapThemeHookTest`; the 301: none |
+| After a rename or a move, the old address answers 301 to the new one | partly: `Page/PageAddressTest` (descendants only) |
+| A move or rename re-addresses every descendant, parents first, in each language it already has, keeping each slug, in the save transaction; no language gets a new address; a looping tree ends; a first address in a language moves the children already translated under it | `Page/PageAddressTest` |
+| Unpublished, hidden, outside its dates, or not published in the asked language: the address row stays and the request is 404, never another language | none |
+| Binned: the addresses of the page and its descendants, 301 rows included, are deleted. Restored: rebuilt from stored slugs; a child under a binned parent stays binned. Purged: deleted again | partly: `Page/PageTrashTest` (bin only) |
+| Module off: all addresses of the module are deleted (404, not 500); on again: rebuilt from stored slugs; 301 rows are not restored | `Module/ModuleLifecycleTest` |
+
+### Resolving, trailing slash and absolute addresses
+
+| Behaviour | Test today |
+|---|---|
+| A GET or HEAD on `/x/` answers 301 to `/x` when `/x` is a reachable page; host and query string (as received) are kept; `//` collapses in one hop; no loop; decided before any route can claim it | `Vitrine/TrailingSlashRedirectTest` |
+| No slash redirect for a POST, `/`, a first segment `admin` or `api` (`/administration` is not one), another object's address, an unknown or unreachable page, or a row holding the slash; encoded accents are read decoded | `Vitrine/TrailingSlashRedirectTest` |
+| An incoming path is matched byte for byte to one stored address, the page id reaches the page handler; an unknown id or a page not live is 404 | none |
+| A 404 shows the configured CMS page with status 404 and `noindex`; with none, or not published in the language, or a render failure (logged), the host 404 stays; `admin` and `api` keep their own | `Vitrine/NotFoundPageTest`; render failure: none |
+| The absolute address of a page comes from the host by page and language, keeping the domain of the language; no host service gives null | partly: `Sitemap/SitemapThemeHookTest`, `Unit/Http/CoreUrlsTest` |
+| Outside a request, work runs as a visit to a given URL or the configured shop URL, then context is restored; with neither, no host is made up and the error names the setting | `Http/ConsoleRequestTest` |
+
+### Left out of the contract
+
+- Product, category, folder, content and brand addresses (`Catalogue/CatalogueItemKeys.php:55`); the `/{_view}` catch-all; showcase mode closing `/cart`, `/order`, `/checkout` (`Vitrine/ShopRoutesListener.php:39`); the 503 page.
+
+### To settle when the tests are written
+
+- A former address is a row with a 301 target in Thelia; a Symfony host may keep a list. Fix only the 301 a visitor sees.
+- Thelia matches bytes (lowercase only) and caps at 255 bytes. Say whether a host may match without case or set its own cap.
+- The router runs before all other routes, so a host must refuse reserved first segments itself.
+
+## Contract of the media library (step 3)
+
+What the contract tests of the media port fix, read on TheliaLibrary `main` at `f3cc33a` (2.7.1). TheliaCMS asks
+seven things of it: create, update and delete an image, the address of an image, the address of a video, tag an
+image, clean an SVG. It also reads the record (id, file name, dimensions, weight, decorative, video or not;
+title, alternative text and caption per language) and the directory of the files.
+
+The right column names the test of TheliaLibrary that covers the behaviour today. "none" means the Thelia side
+gets its test first, so that the contract describes what runs and not what is assumed.
+
+### Intake
+
+| Behaviour | Test today |
+|---|---|
+| The type is read from the content. The submitted name and extension are ignored | `LibraryImageFileNamerTest` |
+| Accepted: BMP, GIF, JPEG, PNG, WebP, SVG; videos MP4, QuickTime, WebM. Stored extension: `bmp`, `gif`, `jpg`, `png`, `webp`, `svg`, `mp4`, `mov`, `webm` | `LibraryImageFileNamerTest` |
+| Any other type is refused with an error that names it | `LibraryImageFileNamerTest` |
+| A raster that does not decode, or decodes as another type than the one detected, is refused | `LibraryImageFileNamerTest` |
+| A video is not decoded; a text file named as a video is refused | `LibraryImageFileNamerTest` |
+| A refusal writes nothing and leaves an existing image as it was | `Integration/SvgStorageTest` |
+| Width, height, weight and MIME type are read from the file | `Integration/SvgDeliveryTest` |
+| A video keeps no dimensions | none |
+| No ceiling on the weight or the dimensions of a raster or a video: the CMS applies its own before the port | none |
+
+### Name, place, record
+
+| Behaviour | Test today |
+|---|---|
+| Stored name: 20 random hexadecimal characters, a dot, the extension read from the content | `LibraryImageFileNamerTest` |
+| One directory holds every file; the adapter says where | none |
+| That directory runs no script, and serves `.svg` with `nosniff` and a sandbox policy | none |
+| Fields: file name, MIME type, width, height, weight, decorative (false by default); title, alternative text and caption per language | none |
+| A record whose MIME type is a video type is a video | `Integration/VideoRouteTest` |
+| Updating an image that does not exist is an error | none |
+
+### Address and variants
+
+| Behaviour | Test today |
+|---|---|
+| Image: `/image-library/{id}/{region}/{size}/{rotation}/{quality}.{format}`. Video: `/video-library/{id}.mp4`. An image with no file has no address | `Integration/SvgDeliveryTest`, `Integration/VideoRouteTest` |
+| Region: `full`, `square`, `x,y,w,h` in pixels, `pct:x,y,w,h`. Refused: negative value, zero width or height, leading zero, more than 5 digits, a start at 100 % or more, an extent above 100 % | `ImageVariantRequestTest` |
+| Size: `max`, `pct:n`, `w,h`, `w,`, `,h`, with `^` (enlarge), `!` (keep the ratio), `*` (margins). Refused: zero, leading zero, a modifier twice, `*` with one side, with `max` or with `pct` | `ImageVariantRequestTest` |
+| Rotation: 0 to 360, two decimals at most, `!` in front mirrors | `ImageVariantRequestTest` |
+| Quality: `default`, `color`, `gray`, `bitonal`; only `gray` changes the image. Format: `jpg`, `jpeg`, `png`, `gif`, `jp2`, `webp` | `ImageVariantRequestTest` |
+| Without `^`, a size larger than the source is refused. With `^`, the longest side stops at the larger of twice the source and 2 000 px | `ImageServiceFormattedImageTest` |
+| A region that starts outside the image is refused; one that overflows is cut at the edge | `ImageServiceFormattedImageTest` |
+| A variant is stored at its first request and served from the store afterwards. At most 100 are stored per image; the next ones are served and not kept | `ImageServiceFormattedImageTest` |
+| A refused request (400) writes nothing | `ImageServiceFormattedImageTest` |
+| Unknown id, image with no file, video asked as an image: 404 | `ImageServiceFormattedImageTest`, `Integration/VideoRouteTest` |
+| An SVG is served as stored, under `.svg` only, with a sandbox policy. An SVG asked in another format, or a raster asked as `.svg`: 400 | `Integration/SvgDeliveryTest` |
+
+### Replacement, deletion, tags
+
+| Behaviour | Test today |
+|---|---|
+| Replacing keeps the id, the tags and the title when none is given; the file gets a new name and the metadata are read again | `Integration/SvgStorageTest` |
+| Replacing removes the old file and the stored variants | none |
+| Deleting removes the file, the stored variants, the record and its tag links; an unknown id answers false | none |
+| Deleting does not check that the image is in use | none |
+| A tag has a title per language and a colour; two tags may bear the same title | none |
+| Tagging an image does not check that the pair exists already | none |
+
+### Cleaning of an SVG
+
+| Behaviour | Test today |
+|---|---|
+| Refused, each with its reason (seven): internal DOCTYPE subset, `ENTITY` declaration, not UTF-8, malformed XML, a root that is not `svg`, more than 5 MB or 50 000 elements, no usable dimension | `SvgSanitizerTest` |
+| Removed and reported: elements and attributes outside the allowed list, the seven animation elements, remote references, comments, processing instructions, child elements of `title` and `desc` | `SvgSanitizerTest` |
+| Added and reported: the SVG namespace when it is missing; a `viewBox` computed from an absolute `width` and `height` | `SvgSanitizerTest` |
+| Six kinds of change, listed in the order of the document, each with what it concerns | `SvgSanitizerTest` |
+| A document that needs no change keeps its exact bytes; the cleaned document replaces the upload only when it differs | `SvgSanitizerTest`, `Integration/SvgStorageTest` |
+| Dimensions: the `viewBox`, else `width` and `height` in absolute units turned into pixels; stored rounded, 1 at least. Percentages alone are refused | `SvgSanitizerTest`, `Integration/SvgDeliveryTest` |
+
+### To settle when the tests are written
+
+- The allowed elements and attributes of an SVG come from `enshrined/svg-sanitize`: pin its version in both
+  adapters, or fix the list in the contract tests.
+- An animated GIF: no rule of its own today, the result depends on the image driver.
+- The title an image gets when it is created without one.
+- The list of allowed variants of a host (`thelia_library.allowed_variants`): part of the port, or left to each
+  adapter.
+
+Left out of the contract: the links between an image and an item of the shop (`library_item_image`), the API
+resources and the back-office endpoints of TheliaLibrary, its Twig functions, the IIIF description
+(`info.json`), the columns kept for Thelia 2.
+
+## Contract of the storage port (step 4)
+
+What the contract tests of the storage port fix, read on TheliaCMS `main` at `d6c936f`. The module keeps 22 tables (29 with the 7 translation
+tables, which follow their parent) on the Propel connection shared with the core. A port must give the same rows and the same guarantees.
+
+### Aggregates, smallest first
+
+| Aggregate | Tables | Written through | Files that query it directly |
+|---|---|---|---|
+| Page documents | `cms_page_document` | `Page/Document/PageDocumentWriter` | 2 |
+| Module media | `cms_icon`, `cms_video_conversion` | `Media/Icon/IconNames` (raw SQL), `Media/Video/VideoConversions` | 3, and 2 with raw SQL on `cms_icon` |
+| Generation ledger | `cms_page_generation` | `Generation/GenerationLog` | 4 |
+| Versions and undo | `cms_page_revision`, `cms_item_revision`, `cms_content_step` | `PageRevisionStore`, `ItemRevisionStore`, `Content/Editing/ContentSteps` | 5 |
+| Page types and tags | `cms_page_type`, `cms_tag` | `Page/PageTypeWriter`, `Page/PageTagWriter` | 5 |
+| Menus | `cms_menu`, `cms_menu_item` | `Menu/Admin/CmsMenuWriter` | 6 |
+| Scripts, components, skills | `cms_script`, `cms_component`, `cms_skill` | `CmsScriptAdminController`, `SiteComponentRepository`, `SkillRepository` | 6 |
+| Catalogue item content | `cms_item_content` | `Catalogue/Admin/ItemContentRow`, through `ContentWriter` | 8 |
+| Forms and answers | `cms_form`, `cms_form_field`, `cms_form_submission`, `cms_form_throttle` | `CmsFormWriter`, `SubmissionStore`, `Form/Throttle` (raw SQL) | 10, and 1 with raw SQL on the throttle |
+| Page and its content | `cms_page`, `cms_page_content`, `cms_page_search` | `Page/Admin/CmsPageWriter`, `PageContentRow`, `PageContentTarget` | 41 |
+
+The table is sorted by size. The order of the work is the one of step 4.
+
+The two files with raw SQL on `cms_icon` are `Media/Icon/IconNames.php` and `Media/CmsMediaLibrary.php`. The
+second holds one sub-query on that table (line 472) and otherwise reads TheliaLibrary only: it is handled at
+step 3, behind the media port, and only that sub-query is left to this step.
+
+### Translations and dates
+
+| Behaviour | Test today |
+|---|---|
+| Translated text is read by setting the locale on the parent object, then calling the plain getter. A missing translation row reads as empty text, with no fallback (`Page/PublishedPageRepository.php:67-72`). A page with no published content row in the locale answers 404 (`Page/CmsPageViewListener.php:79-84`) | partly: `Page/PublishedPageCostTest` (empty title); the 404: none |
+| The locales a page exists in are its `cms_page_content` rows, not its translation rows. Saving the settings creates the content row (`Page/Admin/CmsPageWriter.php:107-114`) | none |
+| `created_at` and `updated_at` come from the Propel timestampable behaviour, to the second (TIMESTAMP columns). Publishing writes `published_at` and `updated_at` from one clock reading. A re-render and a translation follow keep `updated_at` (`Page/Admin/PageContentRow.php:94-100,109,132`). "Modified since publication" is `updated_at > published_at`, in SQL and in PHP (`Page/Admin/PageStatusCriteria.php:108`) | `Page/PageStatusCriteriaTest`, `Catalogue/ContentWriterTest`; partly: `Page/RenderPublishedCommandTest` (re-render only) |
+| Dates are written and compared as PHP strings in the shop time zone (`Page/Admin/CmsPageAdminRepository.php:530-541`, `Search/PageSearch.php:48`). Two writers use another clock: `cms_icon` the database `NOW()` (`Media/Icon/IconNames.php:169`), the ledger `date()` (`Generation/GenerationLog.php:235`) | none |
+
+### Transactions and concurrency
+
+| Behaviour | Test today |
+|---|---|
+| These are atomic on the shared connection: settings save with the addresses of the page and its subtree (`CmsPageWriter.php:80-131`), publish (`Content/Editing/ContentWriter.php:191-212`), bin, restore, copy, purge, import (`ImportExport/SiteImporter.php:88-108`). 14 sites in 9 files open one. The bin deletes core `rewriting_url` rows in the same transaction (`CmsPageWriter.php:438-443`) | partly: `Page/PublishPipelineTest` (a refused publish leaves no trace) |
+| Cache purge, activity log and deletion of document files happen after the commit, never inside (`ContentWriter.php:215`, `Page/TrashPurger.php:101`). Each integration test is already in a transaction, so "after the commit" is read as a depth equal to its value before the call | partly: `Content/ContentSideEffectsTest` (page and item publish only) |
+| No row lock, no version column, no `FOR UPDATE` (none of FOR UPDATE, GET_LOCK, LOCK TABLES found). An undo step plays only if the stored draft equals the one it left (`Content/Editing/ContentSteps.php:132`). One generation per target and locale: read a `running` row, then insert, with no unique index, so two starts can both pass. A row silent for 1800 s becomes `interrupted` (`Generation/PageGenerator.php:144,217`, `GenerationLog.php:47,245-256,475-490`) | partly: `Generation/ContentUndoTest`, `Generation/GenerationRunTrackingTest`; no race test |
+| The form rate limit is one `INSERT ... ON DUPLICATE KEY UPDATE`, then `LAST_INSERT_ID` read on the same connection (`Form/Throttle.php:58-76`). A unique violation is read from SQLSTATE 23000 (`Menu/Admin/UniqueViolation.php:28`, `Media/Icon/IconNames.php:178`) | partly: `Form/SenderBurstTest`, `Menu/LocaleMenuTest`, `Media/IconNamesTest`; window renewal after expiry: none |
+
+### Deletion, structured columns, search
+
+| Behaviour | Test today |
+|---|---|
+| A page goes to the bin with its subtree by setting `deleted_at`, and its addresses go at once (`CmsPageWriter.php:423-446`). The purge after the retention deletes it in code (`Page/TrashPurger.php:53-101`). A binned form keeps its unique code, and its answers still age out (`Form/Admin/CmsFormWriter.php:85-87`, `Form/SubmissionPurger.php:41`) | `Page/PageTrashTest` (bin), `Form/FormPurgeTest`; purge of pages: partly `Generation/ContentUndoTest` (steps only) |
+| The database cascades: page contents, revisions, search, documents, form fields and answers, menu items, all translation rows. `SET NULL` for the tag of a page (`Config/schema.xml:147,180,202,225,379,474,514,778`). The code cascades where no key exists: undo steps, item contents on core delete events (`Catalogue/ItemDeletionListener.php:36-58`), files. Parent ids, menu targets and page type codes may dangle (`Menu/MenuTargetResolver.php:60-68`) | `Page/PageTagTest` (tag), `Generation/ContentUndoTest` (steps); database cascades and the listener: none |
+| JSON sits in LONGTEXT columns and only PHP checks it: the document (`Content/Document.php:228`, depth 64), page fields (`Page/Field/PageFields.php:135`, depth 4), answers. The sanitizer reads at most 1,000,000 bytes of markup (`Content/Pipeline/PublishedContentSanitizer.php:94`) | none on the columns (unit tests of `Document` exist, not read) |
+| The site connection is `utf8mb3`, so 19 models write four-byte characters as `&#N;` and read them back (`Storage/SupplementaryCharacters.php:20-26`, `Storage/EncodesSupplementaryCharacters.php:45-104`). The 10 other tables (item content and revision, steps, tag, component, skill, ledger, video, icon, throttle) have no guard | `Storage/EmojiRoundTripTest` (page, draft, revision, title); other tables: none |
+| One `cms_page_search` row per page and locale is written in the publish transaction, from the title and the plain text (`Page/Admin/PageContentTarget.php:133-146`). Unpublishing keeps it; the query filters bin, visibility, window, publication and `noindex` in SQL (`Search/PageSearch.php:53-68`). InnoDB shows a FULLTEXT row only after the commit | `Search/PageSearchTest` (commits, `:35-40`) |
+
+### What the code assumes of the ORM and of the engine
+
+| Behaviour | Test today |
+|---|---|
+| MySQL or MariaDB only: activation refuses other drivers and servers under 5.6 or 10.0.5 (`TheliaCMS.php:584-598`). The FULLTEXT index is made at activation, not in `Config/TheliaMain.sql` (`TheliaCMS.php:612-626`). Raw SQL uses `MATCH AGAINST`, `ON DUPLICATE KEY`, `LAST_INSERT_ID`, `NOW()`, backticks. Update files use `information_schema` and `PREPARE`, and avoid `ADD COLUMN IF NOT EXISTS`, which MySQL lacks (`Config/update/2.2.1.sql`). MySQL 8 rounds a fractional second, MariaDB cuts it (`docs/developing.md:167`) | partly: `Search/PageSearchTest`, `Module/*MigrationTest`; the index creation alone: none |
+| The instance pool shares objects: code sets the locale on a pooled object (`PublishedPageRepository.php:152`), calls `reload()` after writes (`Media/Admin/CmsMediaWriter.php:245`), clears the pool once in production (`Form/Admin/SubmissionRepository.php:120`). Tests clear it 83 times in 39 files. Statement counts come from the Propel connection wrapper in 10 test files (`Tests/Integration/CountsStatements.php:61-104`) and must stay flat as data grows | `Page/PageListingCostTest` and 9 others; a Doctrine counter: none |
+| Writes go through Propel into tables the module does not own, in the same transaction: `rewriting_url` (10 files), the core settings (`getConfigValue`, 70 lines), reads of `library_image`, `ai_usage_log`, `lang`, `admin`, `category`, `product`. No key points to them (comments in `Config/schema.xml`). A port shares the one connection or loses the atomicity | none |
+
+### To settle when the tests are written
+
+- The stored form of four-byte text: a port on a `utf8mb4` connection keeps writing `&#N;` or migrates the rows. It must decode before any JSON or HTML read.
+- The time zone: TIMESTAMP columns convert through the session zone, and the code writes shop-zone strings. The port sets the same session zone. Not measured here.
+
+## Contract of the head of a page (step 5)
+
+What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
+SEOne as they sit in the local clones. The module holds the values and the rules. Most tags are printed by
+the theme or by SEOne, so a port that has neither must print them itself. Tests marked SEOne skip without it.
+
+### Tags of a page
+
+| Behaviour | Written today by | Test today |
+|---|---|---|
+| Title: meta title, else page title, else store name. Module fills block `title`; Flexy hands it to the SEOne hook, which prints `<title>` | module, theme block, SEOne | none |
+| Meta description: meta description, else store description. No fallback to summary or description. The module block alone gives empty | module, theme block, SEOne | none |
+| Robots: `meta robots` only if noindex or nofollow is set ("noindex or index, nofollow or follow"). `X-Robots-Tag` only if noindex (adds nofollow); nofollow alone sends no header | module (template block, header), theme | none |
+| Canonical default: language site URL plus request path, trailing slash cut, query dropped; home is the root. No pagination on CMS pages | SEOne | `Seo/PageSocialMetaTest` (path only) |
+| Canonical typed in the page (per language) replaces the default; `og:url` follows; an invalid value is ignored | module listener, SEOne tag | `Seo/PageSocialMetaTest` |
+| Stand-in page (the 404 page): canonical is the address of the page served, before any typed canonical | module listener, SEOne tag | `Seo/StandInPageCanonicalTest` |
+| Hreflang: one tag per visible active language where the page is reachable; absolute address from the language switcher service; other languages dropped; `x-default` is the default language | module (addresses), SEOne (tags) | none |
+| Open Graph and Twitter title and description: social field, else the title and description above | module (Flexy blocks only), SEOne | `Seo/PageSocialMetaTest` (values only) |
+| Social image, absolute: social image, else page image, else theme logo; same address in `twitter:image`. Only the Flexy template of the module fills it | module (Flexy), theme | `Seo/PageSocialMetaTest` |
+| Twitter card: `summary` or `summary_large_image`, anything else is null; null gives large image. `og:type` is `article` on Flexy; site name and `og:locale` come from the theme | module, theme | `Seo/PageSocialMetaTest` (card only) |
+| Structured data: `WebPage` with url, name (page title), description (meta description, raw) | SEOne, from module element | `Seo/CmsPageMicroDataTest` |
+| Breadcrumb: ancestors then page; unreachable ancestor and home left out; home has none; JSON-LD `BreadcrumbList` | module (trail), SEOne (JSON-LD), theme (visible) | `Seo/CmsPageBreadcrumbTest` |
+| Language tag `html lang` and the level 1 heading: lang from the theme; h1 is the page title, hidden if no title band | theme (lang), module (h1) | none |
+
+### Sitemap
+
+| Behaviour | Test today |
+|---|---|
+| No file and no `robots.txt` line: the theme serves `/sitemap.xml` and calls hook `sitemap.urls` (context `content`); the module adds `<url>` entries | `Sitemap/SitemapThemeHookTest` (hook stays out of catalogue sections) |
+| Entered: visible, not binned, not a model, inside its publish window, published HTML in an active language, not noindex in that language | `Sitemap/SitemapThemeHookTest`, `Sitemap/SitemapCostTest`, `Page/ModelPageOfflineTest` |
+| Entry: address (home is the root), `lastmod` is the publication date of that language, `xhtml:link` to every listed language, itself included, written `fr-FR`; no changefreq, no priority | `Sitemap/SitemapEntryTest`, `Sitemap/SitemapThemeHookTest` |
+| Cache: XML per language and host, 3600 s (`cache_ttl`), emptied on any page change, expires at the next scheduled online or offline date | `Sitemap/SitemapCostTest`, `Sitemap/SitemapBoundaryTest` |
+
+### Status codes and cache
+
+| Behaviour | Test today |
+|---|---|
+| A page not live (draft, unpublished, hidden, binned, model, outside window, no HTML in that language) is 404, never another language. No 410 exists | none |
+| The configured 404 page is served with 404 and `X-Robots-Tag: noindex`; admin and API paths keep the core answer | `Vitrine/NotFoundPageTest` |
+| 301: home slug to `/` (query dropped); trailing slash to none (GET and HEAD, query kept, one hop); old address after a rename or move (core) | `Vitrine/TrailingSlashRedirectTest`, `Page/PageAddressTest`; home: none |
+| Maintenance: 503, `Retry-After`, `no-store`, `meta robots noindex`, before routing; admin, allow list, signed-in admin pass. No `X-Robots-Tag` | none |
+| Signed preview link: `X-Robots-Tag: noindex, nofollow`, `no-store`; search page (showcase only) is `noindex, follow` in header and meta | `Generation/SectionEditScreenTest` (preview); search: none |
+| `Cache-Tag` and `Surrogate-Key` always. `public` and `s-maxage` only if `http_cache_ttl` above 0 (max 1 day, cut at the next scheduled change), plain GET, 200, no session, no cookie; else `private, no-store`. With the core shared cache on, the core writes headers | `Http/PageCacheHeadersTest`, `Http/CoreSharedCacheTest`, `Unit/Http/PageCachePolicyTest` |
+
+### Without SEOne
+
+- Missing: canonical, hreflang, `og:url`, title and description of shares, `WebPage` and `BreadcrumbList`, and on Flexy the title and description tags themselves. Flexy `base.html.twig` calls an SEOne function on line 1.
+- Still there: robots meta and header, `og:image`, `twitter:image`, `twitter:card`, `og:locale`, `html lang`, h1, sitemap, status codes, cache.
+- The fallback `cmspage.html.twig` fills only title, description and robots blocks: no social tag on a theme that is not Flexy.
+
+### To settle when the tests are written
+
+- Hreflang keeps a noindex language, the sitemap drops it; the sitemap lists active languages marked not visible, hreflang does not. Pick one rule.
+- The default canonical needs one source for the site URL (SEOne reads it from the shop setting); the empty-description fallback exists only in SEOne.
+- Generator proposes `meta_title` (60) and `meta_description` (155) and fills only empty ones; no publish check on SEO fields. Alt text and headings are checked: warn by default, block by setting.
+
+## Contract of the theme port (steps 5 and 6)
+
+What the contract tests of the theme port fix, read on TheliaCMS `main` at `d6c936f`. The core asks of a host theme: a base
+layout with named blocks, hook positions the host fires, template files the theme may override, optional components
+declared in `config/theliacms.yaml`, icons and breakpoints. Tests are under `Tests/Integration/` unless marked `Unit/`.
+
+### Layout and page templates
+
+| Behaviour | Test today |
+|---|---|
+| Five templates extend `base.html.twig` (`templates/front/cmspage.html.twig:13`, `cms-search.html.twig:9`, `cms-item-preview.html.twig:8`, `cms-page-content-preview.html.twig:8`, `templates/frontOffice/flexy/cmspage.html.twig:14`). A page fills `title`, `meta_desc`, `meta_description`, `robots`, `body_class`, `body` (`cmspage.html.twig:15-27`); Flexy adds `og_image`, `og_title`, `og_description`, `twitter_card`, `og_type` (`flexy/cmspage.html.twig:33-37`); both previews empty `header` and `footer` (`cms-page-content-preview.html.twig:16-18`). Flexy reads each with `block('x') is defined` (Flexy `base.html.twig:29-71`), so a missing block is skipped; only `og_image` needs one, it calls `parent()` (`flexy/cmspage.html.twig:33`) | none |
+| A page of type `recipe` gets the first file found: theme `cmspage-recipe`, module `cmspage-recipe`, theme `cmspage`, module `cmspage` (`Page/PageTemplateResolver.php:50-68`). The theme parser is found with the `index` template; with no parser the module files are used (`ThemeTemplateRenderer.php:82-84`, `PageTemplateResolver.php:77-85`) | `Unit/Page/PageTemplateResolverTest`, `Page/PageTypeTest` |
+| Every page template draws the title as the only `h1` (hidden when the page opens on its sections, no band) and fires `cmspage.top`, `cmspage.content.before`, `cmspage.content.after`, `cmspage.bottom` with `page` (`cmspage.html.twig:28-73`) | partly: `Page/TitleBandTest` (the `h1`; the hooks: none) |
+| Search, documents list, item preview, content preview, page-list and form each ask the theme for a file, then use a module file (`Search/Front/CmsSearchController.php:42-43`, `Twig/CmsExtension.php:288`, `Preview/ItemPreviewController.php:39-41`, `Page/CmsPageRenderer.php:29-31`, `Partial/Definition/PageListPartial.php:71`, `FormPartial.php:69`) | partly: `Twig/PageDocumentsBlockTest` (documents list only) |
+| The Flexy page template draws the band with the component `Layouts:Subheader:Item` and `breadcrumb`; the fallback draws its own `header` (`flexy/cmspage.html.twig:48-52`, `cmspage.html.twig:31-35`) | partly: `Page/PageTemplateTest` (Flexy layout only) |
+
+### Places a theme offers
+
+| Place | What the product writes there | Test today |
+|---|---|---|
+| `layout.head.top` | Consent layer, only when a consent platform is set; without the place it is not written (`Consent/ConsentThemeHook.php:42-52`) | partly: `Unit/Consent/ConsentMapTest` (the map only) |
+| `layout.head.bottom` | Links to `/cms/blocks.css`, then `/cms/site-components.css` if a component has styles, then `/cms/site-styles.css` if typography is set (`Settings/SiteStylesThemeHook.php:60-75`); scripts placed in the head (`Script/ScriptPlacement.php:41`) | partly: `Unit/Front/BlockStylesTest`, `Unit/Script/ScriptPlacementTest` (the hook is not run) |
+| `layout.body.top` | Scripts placed right after the page opens (`Script/ScriptPlacement.php:42`) | partly: `Unit/Script/ScriptPlacementTest` (the name only) |
+| `layout.body.bottom` | Edit button for an administrator who may update pages, page then `private, no-store` (`Front/EditButtonThemeHook.php:50,101`); `/cms/embed.js` (`Front/EmbedScriptThemeHook.php:46`); scripts placed at the end (`ScriptPlacement.php:43`) | `Front/EditButtonTest`, `Front/EditButtonItemTest`, `Unit/Front/EmbedScriptTest` |
+| `layout.header.bottom` | The published header zone in `div.cms-zone--header`, per language; nothing until published (`Zone/HeaderZoneThemeHook.php:32,60`) | `Zone/HeaderZoneTest`, `Unit/Zone/HeaderZoneThemeHookTest` |
+| `layout.footer.top` | `nav.cms-menu--footer` when `footer_menu_hook` is on and the menu has entries (`Menu/FooterMenuThemeHook.php:37,52,62`) | `Menu/FooterMenuThemeHookTest`, `Unit/Menu/FooterMenuThemeHookTest` |
+| `sitemap.urls` (`context`, `lang`) | `url` entries of online, indexable, visible pages with publication date and alternates, for context empty or `content` (`Sitemap/SitemapThemeHook.php:55-65`); without it pages are not in the sitemap | `Sitemap/SitemapThemeHookTest` |
+| `product.content` (`product`) | Published document of the product in `div.cms-item-hook`, if `item_content_hook` is on, on by default (`Catalogue/ItemContentThemeHook.php:43-69`) | `Catalogue/ItemContentThemeHookTest` |
+| `category.bottom` (`category`) | The same for a category (`ItemContentThemeHook.php:45`) | `Catalogue/ItemContentThemeHookTest` |
+
+### Components
+
+| Behaviour | Test today |
+|---|---|
+| A theme lists `Group:Name:Base` under `sections.components`, and may add `hidden`, `examples`, `richtext_class`, `controllers`, `heading_styles` (`Content/Theme/ThemeSections.php:198-203`); the name is read as `@Flexy/Group/Name/Base.html.twig` (`ComponentPropsReader.php:77`). Props come from `{# @prop name type text #}` comments and the `{% props name = default %}` tag; no default and not nullable means required; types: text, html, integer, boolean, choice, image, video, embed, icon, record ids, list of rows, object (`ComponentPropsReader.php:22-48`) | `Unit/Content/Theme/ThemeSectionsTest`, `Unit/Content/Theme/ComponentPropsReaderTest` |
+| A component is drawn at save time by the UX component renderer, names in camelCase, pictures as addresses, unknown icons emptied; visitors get the stored HTML (`ThemeComponentSection.php:38-41,348`, `ThemeComponentSections.php:157-160`) | `Content/Theme/ThemeComponentSectionTest`, `Unit/Content/Theme/ThemeComponentSectionTest` |
+| A declared component the theme does not ship is logged and skipped (`ThemeComponentSections.php:64-70`); a document naming an unknown section is refused (`Content/DocumentValidator.php:62`), its render raises (`DocumentRenderer.php:51-53`) | partly: `Unit/Content/DocumentRendererTest` (the skip is not tested) |
+| A wrong prop type, range or choice is refused with every problem listed; an unknown prop is dropped; a missing one gets its default (`Content/PropSchema.php:20-26`) | `Unit/Content/PropSchemaTest`, `Unit/Content/DocumentValidatorTest` |
+| With no `theliacms.yaml` the catalogue holds module sections only; `hidden` removes module sections, never the theme's own (`Content/SectionCatalog.php:154-161`); no `heading_styles` and not Flexy means one look per level (`ThemeSections.php:149-153`); declared `controllers` keep their attributes in published HTML | `Content/Theme/ThemeComponentSectionTest`, `Unit/Content/SectionCatalogHidingTest`, `Unit/Content/Theme/ThemeSectionsTest` |
+
+### What the product draws on its own
+
+| Behaviour | Test today |
+|---|---|
+| Sections `cms:richtext`, `cms:heading`, `cms:columns`, `cms:image`, `cms:highlights`, `Partial:cms-page-list`, `Partial:cms-form` are drawn by the module with `/cms/blocks.css`, a layered sheet made for any theme (`Content/ColumnsSection.php:26`, `assets/blocks.css:4-6,26`). Components of the site are Twig kept in the database, sandboxed to `if`, `for`, `set`, a few filters, `cms_icon`, `cms_component`; they use no theme file (`Content/Site/SiteTemplateRenderer.php:52-69`) | `Unit/Content/ColumnsSectionTest`, `Unit/Content/HeadingSectionTest`, `Content/Partial/PartialSectionTest`, `Content/Site/SiteComponentTest` |
+| Icons: the theme gives `assets/icons/*.svg` (`Media/Icon/ThemeIcons.php:95-115`), none without ux-icons; an unknown icon draws nothing (`Content/Site/SiteIcon.php:52-56`). Breakpoints come from `assets/styles/variables.css`, Flexy values by default (`Generation/Admin/PreviewWidths.php:67-79`). Typography is the site's own, scoped to `.cms-page-content` (`Settings/SiteStylesCss.php:23`) | `Unit/Media/Icon/ThemeIconsTest`, `Unit/Generation/PreviewWidthsTest`, `Unit/Settings/SiteStylesCssTest` |
+| Page, component and item previews are signed public links; they draw the type template or the content-only file through the theme (`Preview/CmsPagePreviewController.php:60-62`, `ComponentPreviewController.php:100-109`). The Flexy toolkit is optional: stories load only if `StoryProviderInterface` exists (`TheliaCMS.php:557-559`, `Generation/Admin/ToolkitLink.php:53`) | partly: `Content/ComponentCompositionTest`, `Unit/Preview/PreviewLinkTest`, `Unit/Generation/ToolkitLinkTest` (`SectionStories`: none) |
+
+### Twig functions offered to a theme
+
+`cms_menu`, `cms_page_alternates`, `cms_is_home`, `cms_is_showcase`, `cms_site_icon`, `cms_pages_tagged`, `cms_pages_of_type`, `cms_page_type`, `cms_page_fields`, `cms_page_documents`, `cms_page_documents_block`, `cms_image_attributes`, `cms_item_content`, `cms_section`, `cms_catalogue`, `cms_library_icons`, `cms_theme_icons`, `cms_ai_label`.
+
+### To settle when the tests are written
+
+- The theme namespace is `@Flexy` in code, and `flexy` is the only theme name known (`ThemeSections.php:94`). Page templates call `theme_hook`, `ai_provenance_attributes` (core), `absolute_url`, `ux_icon`; the port must provide each. A `sections` key with no `components` key throws out of the catalogue (`ThemeSections.php:193-195`), untested.
+
+## Contract of the AI port (step 7)
+
+What the contract tests of the AI port fix, read on TheliaCMS `main` at `d6c936f`. The core asks of a host: a gateway
+with `complete()` and `stream()`, usages declared by attribute, and a usage log. The module runs the tool loop itself.
+Tests are under `Tests/Integration/`; `Unit/` marks `Tests/Unit/`. Paths below are from the module root.
+
+### Usages
+
+| Usage | What it does, tier and audience | Test today |
+|---|---|---|
+| `theliacms.page_generation` (`PageGenerator.php:71`) | Writes or changes a page or section from a brief. Advanced, admin. Structured output, tools, streaming. Generative mark. Guardrail `reference_file` in block mode | partly: `Generation/AiAvailabilityTest` (declared), tier not asserted |
+| `theliacms.page_translation` (`PageGenerator.php:85`) | Translates a page or catalogue item. Standard, admin. Same capabilities, no guardrail | `Generation/PageGeneratorTest` (tier) |
+| `theliacms.component` (`ComponentGenerator.php:72`) | Writes a site component from a request. Advanced, admin. Structured output, streaming, no tools. Guardrail in block mode | `Generation/Component/ComponentGeneratorTest` (id, audience, tier, mark) |
+| `theliacms.text` (`TextGenerator.php:54`) | Writes one rich-text field. Standard, admin. Structured output, tools, no streaming (`complete()`) | partly: `Generation/AiAvailabilityTest` (declared) |
+| `theliacms.guardrail_reference` (`ReferenceFileGuardrail.php:74`) | Judge of a joined file, called by the guardrail. Fast, system, no mark, no capability | partly: `Generation/ReferenceFileGuardrailTest` (installed, listed) |
+
+### A call and its answer
+
+| Behaviour | Test today |
+|---|---|
+| A request holds the usage id, one user message, a system text, an output schema, a token cap and a correlation id (`PageGenerator.php:185`, `TextGenerator.php:97`, `ComponentGenerator.php:118`). Effort goes only as `providerOptions['anthropic']['effort']`; the cap is `maxOutputTokens` | `Generation/PageGeneratorTest`, `Generation/Text/TextGeneratorTest`, `Generation/GenerateCommandTest` (effort) |
+| The module drives the tool loop: on tool calls it answers each with a tool result by call id, resends with `AiMessage::fromResponse` (carries the provider state), stops at 12 turns (page) or 8 (text) (`PageGenerator.php:289`, `:248`, `TextGenerator.php:140`). An answer sent back goes as an assistant message, or a placeholder when empty (`SentBackAnswer.php:29`) | `Generation/PageGeneratorTest`, `Generation/Text/TextGeneratorTest` (ceiling, unoffered tool), `Generation/GatewayRefusalsTest` (empty answer) |
+| Only offered tools run; unknown name gets a sentence; a tool exception becomes a sentence (`GeneratorTools.php:84`). Tools: `search_*`, `read_skill`, `read_section`, `read_url`, `import_image`, `make_component` (which runs a nested `theliacms.component` call) | `Generation/PageGeneratorTest`, `Generation/MakeComponentToolTest` |
+| Page and component use `stream()`; text uses `complete()`. Of the events the module reads only `TextDelta` (character count) and `StreamCompleted` (the whole response); `ToolCallReceived` and unknown events are ignored (`ObservedStream.php:47`) | `Unit/Generation/Ai/ObservedStreamTest` |
+| A stream that fails after its first event, or ends with no `StreamCompleted`, is asked again once, same conversation, no turn counted, cost of the cut added from the core log (`PageGenerator.php:256`, `ObservedStream.php:59`) | `Generation/GenerationRunTrackingTest` |
+| Joined file and read web pages go as `UntrustedContent` (sources `Document`, `WebPage`) with a name, never in the message; pages read replace the previous ones each turn (`PageGenerator.php:192`, `:527`) | `Generation/PageGeneratorTest` |
+| The envelope is the only schema. The module reads `response->text`, never `data`, strips a code fence round the JSON (`PageGenerator.php:567`), and reads finish reason (`ContentFilter`, `MaxTokens`, `Other` handled), token counts incl. cache read and write, cost string, model, log id, provenance (`PageGenerator.php:281`) | `Unit/Generation/Ai/GatewayFailuresTest`, `Generation/PageGeneratorTest` (schema, ledger cost, log id); fence: none |
+
+### Refusals and failures
+
+| Behaviour | Test today |
+|---|---|
+| Each core exception becomes one sentence with no provider text: budget, rate limit, jurisdiction, inactive usage or no model, key unreadable, provider down are "unavailable"; a guardrail block is "refused" (file instructs, file not judged, other check); anything else is a generic failure. The editor sees an error event with the sentence and a link to the ledger row (`GatewayFailures.php:56`, `GenerationRunner.php:140`) | `Generation/GatewayRefusalsTest` (page, text, component), `Unit/Generation/Ai/GatewayFailuresTest` (all seven) |
+| A `ContentFilter` finish is a refusal; `MaxTokens` is a failure that names the cap, or the AI settings when it stopped below the cap; `Other` with nothing in it fails (`GatewayFailures.php:140`) | `Unit/Generation/Ai/GatewayFailuresTest`, `Generation/GatewayRefusalsTest` |
+| Every end writes the ledger row (`done`, `refused`, `invalid`, `failed`); a row left `running` over 30 minutes reads as interrupted; a second run on the same page is refused (`PageGenerator.php:144`, `:367`) | `Generation/GenerationRunTrackingTest` |
+
+### What the host does on its own
+
+| Service of the host | Does the module break without it | Test today |
+|---|---|---|
+| Usage registry, tier to model choice, connection and key (`AiUsageRegistryInterface`, `AiTargetResolver`) | Yes. Buttons hide, calls fail; `AiAvailability.php:124` reads `isActive()` and `resolve()->jurisdiction` | `Unit/Generation/Ai/AiAvailabilityTest`, `Generation/AiAvailabilityTest` |
+| Usage log table `ai_usage_log`: the module reads cost by `logId` and its prompt column, and ledger rows point at it (`GatewayFailures.php:110`, `PromptPurger.php:46`); `AiProvenance` needs `logId >= 1` | Yes. Cost of cut or failed calls and prompt retention depend on it | `Generation/PromptPurgerTest`, `Generation/GenerationRunTrackingTest` |
+| Provenance: the host builds `AiProvenance` for generative usages and returns it on the response | Yes. No mark is stored or printed without it | `Generation/ProvenanceTest` |
+| Guardrail runner: runs `reference_file` at the input stage, first turn only, before the paid call; reads `ai_usage_setting` for the merchant's choice (`ReferenceFileJudgeSetting.php:34`) | Safety only. Joined files pass unjudged; no crash | `Generation/ReferenceFileGuardrailTest`, `Generation/ReferenceFileJudgeSettingTest` |
+| Wrapping of untrusted content, output cap held under the usage and model limits, one retry before the first stream event; monthly budget, rate limit, EU-only jurisdiction, key encryption | Cap, retry and wrapping: assumed (`GatewayFailures.php:168`, `ObservedStream.php:24`). The rest: no, each only raises a core exception the module words | partly: `Generation/GatewayRefusalsTest` (exceptions), `Generation/GenerationRunTrackingTest` (no retry by the module); wrapping: none |
+
+### To settle when the tests are written
+
+- The module sets no actor (`actor` null): the host must find the signed-in administrator; the judge uses a system actor.
+- Prompts are kept by the module (ledger `prompt`, `TheliaMain.sql:623`) and emptied when the core log row has none; the file text is never stored (`GenerationLog.php:511`). Purge runs on `maintenance:purge` (`PromptPurgeListener.php:32`). Mark storage: JSON text in `draft_provenance`, `published_provenance`, `provenance` columns (`TheliaMain.sql:61`, `:89`, `:647`); front printing uses core Twig `ai_provenance_attributes` and `cms_ai_label` (off by default) (`cmspage.html.twig:61`, `AiLabelExtension.php:48`).
+
+## Host events (step 2)
+
+Not a port of its own: what the module hears from Thelia outside the hooks and outside SEOne, read on
+TheliaCMS `main` at `964e8bf`. The module sends no event to the host; its only message is the conversion of a
+video, on Messenger (`Media/Video/VideoConversions.php:63`).
+
+| Event of Thelia | What the module does | Where it goes |
+|---|---|---|
+| `MAINTENANCE_PURGE` | Deletes the form answers past their retention and the rate-limit counters past their window (`Form/SubmissionPurgeListener.php:37`); empties the generator prompts (`Generation/PromptPurgeListener.php:32`); deletes the pages past their time in the bin (`Page/TrashPurgeListener.php:35`). Each adds a line to the report of the event | The three purges are services of the core; the listeners stay in the Thelia adapter |
+| `PRODUCT_DELETE`, `CATEGORY_DELETE`, `CONTENT_DELETE`, `FOLDER_DELETE` | Deletes the content of the item (`Catalogue/ItemDeletionListener.php:36-54`) | Thelia adapter |
+| 24 events on products, categories, contents and folders: created, changed, deleted, shown or hidden, moved, SEO changed | Empties the menu cache, since a menu entry may point to one of them (`Menu/NativeContentMenuCacheListener.php:51-97`) | Thelia adapter |
+
+- The hooks belong to the theme port and to the screens (steps 5 and 6), the events of SEOne to the head of a
+  page (step 5).
+- The purge of the answers and the purge of the prompts honour the dry run of the event. The purge of the bin
+  does not read it: `Page/TrashPurger.php:45` takes no such argument.
+- Two purges also have a command (`Page/PurgeTrashCommand.php`, `Form/PurgeSubmissionsCommand.php`). The
+  prompts have none: they are emptied through the event only.
+- The rule of step 1 refuses `TheliaEvents` under the core, as any class of a host.
+
+To settle: what runs the three purges in a Symfony host. Proposed default: one command of the bundle, for the
+scheduler of the host. A language added after activation has no listener today (see the languages port).
+
+## Proof for installed Thelia sites, before the cutover
+
+- The whole suite of TheliaCMS, green in a Thelia host on the supported cores.
+- The schema, the update files and `TheliaMain.sql` identical to the last 2.x release.
+- Routes, Twig functions, module code and `theliacms.yaml` unchanged; a theme written for 2.x renders as is.
+- An update from the last 2.x on a copy of a real site: no SQL run, same pages, same addresses.
+- Way back: the 2.x line stays installable, and gets fixes until the sites have moved.
+
+## Extension points, not implemented here
+
+Several sites in one host, media on a CDN, form answers sent elsewhere than the bundle's table, menu targets
+of the host, components of the host in the catalogue.
+
+Forms need one of them built, since a host with a form system of its own is a likely case. Today nothing is
+dispatched when an answer is accepted: `Form/SubmissionStore.php` is final, injected straight into the
+controller, and writes the table and the mails itself. Two things make the forms fit such a host, and both are
+generic:
+
+- an event of the core, "an answer was accepted", with the code of the form, the locale and the values, sent
+  after the checks against robots; a host listens to it to feed its own records;
+- a switch per feature in the configuration of the bundle, so that a host that keeps its own forms hides the
+  form screens and the form section, and puts its form in a page through a component of its own.
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| A fix of TheliaCMS lands on a file the work has moved or rewritten | Each release is merged within the week; a fix that no longer applies is redone by hand, with its test |
+| A port leaks a Propel object | Contract tests on both adapters; the PHPStan rule reads types too |
+| Two storage adapters drift apart | One schema as reference (`TheliaMain.sql`); Doctrine mappings compared to it in CI, but for the two tables of catalogue items |
+| The media logic exists twice, in TheliaLibrary and in the bundle | The contract tests of the port are the reference; a change of behaviour in TheliaLibrary shows up as a red test on the Thelia adapter |
+| A Thelia site stores four-byte characters as `&#N;`, its connection being `utf8mb3` | The core never sees that form: the Thelia adapter encodes and decodes, the Symfony adapter stores the characters |
+| A save writes the addresses of the host in the same transaction as the page | The storage and the addresses ports share one unit of work per host; a contract test cuts a save in the middle |
+| The suite proves the Thelia adapter only | Contract tests per port; browser checks of step 6 in the demonstration host |
+| A feature is needed on Thelia sites before the cutover | It is built on the core and waits; an urgent one reopens the decision "fixes only" |
+
+## Open
+
+- The translation domain of the core after the split, and whether themes rely on `theliacms` today.
+- The number of files that move to the core at step 1 (assumption 3): 232 by a reading of the imports, to
+  confirm by static analysis.
+- Which skills a Symfony host starts with: the six that name no host, or a set written for it.
+- Forms in a host that has its own: whether the table and the mails of the bundle can be switched off while
+  the event stays, and which features get a switch.
+- Small points, with the default this plan takes unless told otherwise: a write in a Symfony host is checked
+  with the CSRF token of Symfony, sent in one header by the scripts; an address is matched byte for byte, as
+  today; an image created without a title takes its file name; an animated GIF gets no rule of its own.
+
+## Out of scope
+
+- The migration of a project that runs another CMS today. Pages stored as free HTML and CSS have no
+  conversion into sections; a section that carries such a page as it is can be proposed later.
+- Doctrine inside a Thelia host. The Thelia adapter stays on Propel.
+- PostgreSQL, API Platform, and a budget, a rate limit or a jurisdiction check for AI in a Symfony host.
+- A screen for the six settings that have none.
