@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
@@ -21,7 +22,6 @@ use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Lang;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;

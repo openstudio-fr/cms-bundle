@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Locale;
 
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,7 +24,6 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**

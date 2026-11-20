@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Consent;
 
+use OpenStudio\CmsBundle\Consent\ConsentSettings;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
 use Twig\Environment;
 

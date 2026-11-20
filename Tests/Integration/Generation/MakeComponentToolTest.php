@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -34,7 +35,6 @@ use TheliaCMS\Generation\DocumentChecker;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\PromptBuilder;
 use TheliaCMS\Generation\Tool\GeneratorTools;

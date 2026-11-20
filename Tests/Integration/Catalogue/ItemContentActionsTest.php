@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Catalogue;
 
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Model\Content;
@@ -27,7 +28,6 @@ use TheliaCMS\Content\Section;
 use TheliaCMS\Model\CmsItemContent;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaCMS\TheliaCMS;

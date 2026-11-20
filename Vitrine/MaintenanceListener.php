@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Vitrine;
 
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\IpAllowlist;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,10 +26,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
-use TheliaCMS\Http\ContentSecurityPolicyListener;
 use TheliaCMS\Page\CmsPageRenderer;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 

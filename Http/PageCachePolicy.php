@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http;
 
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,13 +38,11 @@ use TheliaCMS\Page\ScheduledChanges;
  */
 final readonly class PageCachePolicy
 {
-    public const string TTL_SETTING = 'http_cache_ttl';
+    public const string TTL_SETTING = CmsSettings::HTTP_CACHE_TTL;
 
-    /** Off by default: a site puts a proxy in front of itself on purpose. */
-    public const int DEFAULT_TTL = 0;
+    public const int DEFAULT_TTL = CmsSettings::DEFAULT_HTTP_CACHE_TTL;
 
-    /** A day. Past that the tags matter more than the age. */
-    public const int MAX_TTL = 86400;
+    public const int MAX_TTL = CmsSettings::MAX_HTTP_CACHE_TTL;
 
     public function __construct(
         private SettingStore $store,

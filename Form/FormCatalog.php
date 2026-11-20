@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Form\FieldOptions;
 use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\FormDefinition;
 use OpenStudio\CmsBundle\Menu\SiteRoot;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Model\CmsForm;
@@ -27,7 +28,6 @@ use TheliaCMS\Model\CmsFormField;
 use TheliaCMS\Model\CmsFormFieldQuery;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**

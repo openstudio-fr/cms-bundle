@@ -16,13 +16,13 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Page\TrashRetention;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use TheliaCMS\Model\CmsContentStepQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Document\PageDocumentWriter;
-use TheliaCMS\Settings\CmsSettings;
 
 /**
  * Deletes for good the pages that have been in the bin longer than the site

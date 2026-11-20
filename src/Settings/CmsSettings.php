@@ -12,13 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Settings;
+namespace OpenStudio\CmsBundle\Settings;
 
 use OpenStudio\CmsBundle\Page\TrashRetention;
-use OpenStudio\CmsBundle\Settings\SettingStore;
-use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Bundle\FrameworkBundle\Routing\Attribute\AsRoutingConditionService;
-use TheliaCMS\Http\PageCachePolicy;
 
 /**
  * The settings of the module, read as values rather than as strings.
@@ -46,7 +43,14 @@ final readonly class CmsSettings
     public const string MAINTENANCE_ALLOWLIST = 'maintenance_allowlist';
     public const string MAINTENANCE_PAGE = 'maintenance_page_id';
     public const string TRASH_RETENTION_DAYS = 'trash_retention_days';
-    public const string HTTP_CACHE_TTL = PageCachePolicy::TTL_SETTING;
+    public const string HTTP_CACHE_TTL = 'http_cache_ttl';
+
+    /** Off by default: a site puts a proxy in front of itself on purpose. */
+    public const int DEFAULT_HTTP_CACHE_TTL = 0;
+
+    /** A day. Past that the tags matter more than the age. */
+    public const int MAX_HTTP_CACHE_TTL = 86400;
+
     public const string HEADING_CHECK_MODE = 'heading_check_mode';
     public const string ACCESSIBILITY_CHECK_MODE = 'accessibility_check_mode';
 
@@ -114,8 +118,8 @@ final readonly class CmsSettings
     public function httpCacheTtl(): int
     {
         return max(0, min(
-            (int) ($this->store->get(self::HTTP_CACHE_TTL) ?? PageCachePolicy::DEFAULT_TTL),
-            PageCachePolicy::MAX_TTL,
+            (int) ($this->store->get(self::HTTP_CACHE_TTL) ?? self::DEFAULT_HTTP_CACHE_TTL),
+            self::MAX_HTTP_CACHE_TTL,
         ));
     }
 
@@ -180,7 +184,7 @@ final readonly class CmsSettings
         $this->store->set(self::MAINTENANCE_ALLOWLIST, trim($maintenanceAllowlist));
         $this->store->set(self::MAINTENANCE_PAGE, (string) ($maintenancePageId ?? ''));
         $this->store->set(self::TRASH_RETENTION_DAYS, (string) TrashRetention::normalize($trashRetentionDays));
-        $this->store->set(self::HTTP_CACHE_TTL, (string) max(0, min((int) $httpCacheTtl, PageCachePolicy::MAX_TTL)));
+        $this->store->set(self::HTTP_CACHE_TTL, (string) max(0, min((int) $httpCacheTtl, self::MAX_HTTP_CACHE_TTL)));
     }
 
     private function pageId(string $key): ?int

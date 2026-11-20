@@ -14,8 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Search\Front;
 
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Menu\SiteRoot;
 use OpenStudio\CmsBundle\Search\SearchTerms;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,10 +25,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
 use TheliaCMS\Front\ThemeTemplateRenderer;
-use TheliaCMS\Http\ContentSecurityPolicyListener;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Search\PageSearch;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**

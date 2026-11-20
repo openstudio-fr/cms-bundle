@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Script\Admin;
 
+use OpenStudio\CmsBundle\Consent\ConsentSettings;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -24,7 +25,6 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Consent\ConsentSettings;
 use TheliaCMS\TheliaCMS;
 
 /**

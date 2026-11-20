@@ -14,8 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Evaluation;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Command\Command;
@@ -27,14 +29,12 @@ use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentUsage;
 use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Evaluation\ComponentBench\BenchPreviews;
 use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchGenerators;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchRunCommand;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Settings\TheliaHostValues;

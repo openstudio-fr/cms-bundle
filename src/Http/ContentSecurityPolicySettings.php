@@ -12,12 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Http;
+namespace OpenStudio\CmsBundle\Http;
 
-use OpenStudio\CmsBundle\Http\ContentSecurityPolicy;
-use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
+use OpenStudio\CmsBundle\Consent\ConsentSettings;
 use OpenStudio\CmsBundle\Settings\SettingStore;
-use TheliaCMS\Consent\ConsentSettings;
 
 /**
  * Whether the pages of the module send a Content-Security-Policy, and the

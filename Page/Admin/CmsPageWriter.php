@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -56,7 +57,6 @@ use TheliaCMS\Page\PageAddressRemover;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Settings\CmsSettings;
 
 /**
  * Every write to a page goes through here, so the side effects that must travel

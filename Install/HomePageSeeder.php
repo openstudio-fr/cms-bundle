@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Install;
 
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Clock\Clock;
 use Thelia\Model\LangQuery;
@@ -25,7 +26,6 @@ use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
 
 /**

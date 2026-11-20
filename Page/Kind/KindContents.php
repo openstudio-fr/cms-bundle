@@ -20,12 +20,13 @@ use OpenStudio\CmsBundle\Content\Kind\PageCannotBeAdoptedException;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use TheliaCMS\Content\Kind\ContentKind;
 use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsMenuItemQuery;
@@ -38,7 +39,6 @@ use TheliaCMS\Page\PageAddressRemover;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Settings\CmsSettings;
 
 /**
  * What a module does with its contents of a kind: make one, find them, read

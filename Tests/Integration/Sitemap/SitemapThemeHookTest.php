@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Sitemap;
 
+use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Sitemap\SitemapCache;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;

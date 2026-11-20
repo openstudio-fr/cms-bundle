@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Evaluation\ComponentBench;
+namespace OpenStudio\CmsBundle\Evaluation\ComponentBench;
 
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Settings\HostValues;

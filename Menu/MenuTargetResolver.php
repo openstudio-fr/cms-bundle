@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Menu\MenuAddress;
 use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
 use OpenStudio\CmsBundle\Menu\ResolvedTarget;
 use OpenStudio\CmsBundle\Menu\SiteRoot;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
@@ -27,7 +28,6 @@ use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**

@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\RunDetails;
 use Psr\Log\LoggerInterface;
@@ -47,7 +48,6 @@ use TheliaCMS\Generation\Ai\ObservedStream;
 use TheliaCMS\Generation\Ai\SentBackAnswer;
 use TheliaCMS\Generation\Ai\StreamCutException;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
 use TheliaCMS\Generation\Usage;
 

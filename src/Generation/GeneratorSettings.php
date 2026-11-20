@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation;
+namespace OpenStudio\CmsBundle\Generation;
 
 use OpenStudio\CmsBundle\Settings\SettingStore;
 

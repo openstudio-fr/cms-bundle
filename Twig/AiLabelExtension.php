@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Twig;
 
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use Thelia\Domain\Ai\Twig\AiTransparencyExtension;
-use TheliaCMS\Generation\GeneratorSettings;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 

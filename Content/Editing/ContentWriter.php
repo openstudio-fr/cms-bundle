@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\Propel;
 use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Content\Document;
@@ -33,7 +34,6 @@ use TheliaCMS\Content\Pipeline\HeadingChecker;
 use TheliaCMS\Content\Pipeline\ImageRewriter;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\Settings\CmsSettings;
 
 /**
  * Every write to the document of a page or of a catalogue item goes through

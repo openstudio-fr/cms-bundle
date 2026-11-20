@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Catalogue;
 
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -31,7 +32,6 @@ use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\Section;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsItemRevisionQuery;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

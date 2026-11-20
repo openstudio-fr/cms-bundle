@@ -16,6 +16,7 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
 use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Locale\AlternateUrls;
@@ -26,7 +27,6 @@ use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PublishedAccessibilityFinder;
 use TheliaCMS\Page\SampleTextPageFinder;
 use TheliaCMS\Page\StalePages;
-use TheliaCMS\Settings\CmsSettings;
 
 /**
  * Everything the page listing renders, assembled in one place.

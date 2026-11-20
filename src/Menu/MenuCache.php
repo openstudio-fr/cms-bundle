@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Menu;
+namespace OpenStudio\CmsBundle\Menu;
 
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use Symfony\Contracts\Cache\ItemInterface;

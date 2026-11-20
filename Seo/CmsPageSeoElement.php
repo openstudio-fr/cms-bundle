@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Seo;
 
 use OpenStudio\CmsBundle\Menu\SiteRoot;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use SEOne\Service\SeoDefaultModels\SeoElementInterface;
 use SEOne\Service\SeoDefaultModels\SEOneMicroDataTrait;
@@ -24,7 +25,6 @@ use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 
 /**

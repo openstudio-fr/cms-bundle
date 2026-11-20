@@ -526,6 +526,10 @@ What the contract tests of the settings port fix, read on TheliaCMS `main` at `d
   and `Settings/TheliaHostValues`. `SymfonyServices::configure()` takes a `SiteConfiguration` and aliases
   `Symfony/Settings/DbalSettingStore` (table `cms_setting`, `name` and `value`, joined to the schema by a
   listener) and `Symfony/Settings/ConfiguredHostValues`.
+- **Moved to the core.** Eleven files. Eight reach no host once their settings go through the port: `CmsSettings`
+  (which now holds the bounds of the page cache TTL), `GeneratorSettings`, `ConsentSettings`,
+  `ContentSecurityPolicySettings` and its listener, `MenuCache`, `SitemapCache`, `BenchPreviews`; and three the
+  access port had freed, `SiteComponentPermission`, `PageBulkAction`, `SubmissionBulkAction`.
 
 ## Contract of the addresses port (step 2)
 

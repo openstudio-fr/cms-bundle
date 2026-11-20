@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Security;
 
 use OpenStudio\CmsBundle\Security\ForgedWriteException;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormQuery;
@@ -30,7 +31,6 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageStatus;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Model\Map\LibraryImageTableMap;
