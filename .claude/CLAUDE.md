@@ -19,6 +19,8 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 | Hôte Thelia de test | Ajouter `"OpenStudio\\CmsBundle\\": "local/modules/TheliaCMS/src/"` à l'autoload PSR-4 de l'hôte, puis `composer dump-autoload` (la CI le fait) |
 | Hôte de démonstration | `demo/` (Symfony 7.4, Doctrine, sans Thelia) : `composer update -d demo`, puis `php demo/bin/console lint:container` |
 | Écart avec TheliaCMS | `bash .github/scripts/theliacms-gap.sh` (job quotidien « Gap with TheliaCMS ») ; la fusion se fait à la main, suites ensuite |
+| Ports (étape 2) | Interface du cœur dans `src/` ; adaptateur Thelia à la racine (`Security/TheliaAdministratorAccess.php`), aliasé dans `TheliaCMS::configureServices()` ; adaptateur Symfony dans `src/Symfony/` (`OpenStudio\CmsBundle\Symfony\`), stockage en tables DBAL |
+| Tests de contrat | Un trait par port (`Tests/Contract/<Domaine>/<Port>Contract.php`), joué par un test par adaptateur et par le double en mémoire de `Tests/Support/` ; chaque cas vu rouge en sabotant l'adaptateur |
 
 ### Pièges du chantier
 
@@ -28,7 +30,9 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 | Une constante globale de Thelia (`THELIA_LOCAL_DIR`, `DS`) lie un fichier à l'hôte sans aucun nom de classe | Règle `CoreNamesNoHostClassRule` ; l'hôte de démonstration plante au démarrage |
 | Un nom complet écrit avec `\` en tête (`new \TheliaCMS\…`) échappe à un remplacement qui exclut le `\` précédent | Après un renommage scripté, chercher l'ancien nom sous toutes ses formes (simple et double `\`) |
 | Un fichier déplacé dans `src/` qui calcule un chemin par `dirname(__DIR__)` pointe un niveau trop bas | `dirname(__DIR__, 2)` pour la racine du module (`src/Front/BlockStyles.php`) |
-| Auto Release rouge sur `main` après une fusion qui touche du code livré : `<version>` reste celle de TheliaCMS | Voulu : ne pas monter `Config/module.xml` ici (conflit à chaque fusion de TheliaCMS) |
+| « Auto Release » désactivé sur ce dépôt (réglages Actions) jusqu'à l'étape 8 : une fusion sur `main` ne publie rien, et `<version>` reste celle de TheliaCMS | Ne pas monter `Config/module.xml` ici (conflit à chaque fusion de TheliaCMS) ; réactiver le workflow à l'étape 8 (`gh workflow enable "Auto Release"`) |
+| L'alias d'un port (`AdministratorAccess` → `TheliaAdministratorAccess`) est inliné dans les services qui le demandent : le conteneur de test ne le connaît plus (« private and nothing references it ») | Dans un test d'intégration, prendre l'adaptateur par sa classe concrète |
+| Sur Thelia, `Thelia\Action\HttpException` (priorité 128 sur `kernel.exception`) rend toute exception HTTP en texte : un écouteur du cœur placé plus bas ne voit jamais la sienne (un script reçoit du HTML au lieu de son JSON) | Priorité au-dessus de 128 (`ForgedWriteResponder`, 130) ; lister l'ordre par `php Thelia debug:event-dispatcher kernel.exception --env=test` |
 
 ## Stack
 

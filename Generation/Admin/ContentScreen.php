@@ -20,13 +20,13 @@ use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentSteps;
 use TheliaCMS\Content\Section;
@@ -60,7 +60,7 @@ final readonly class ContentScreen
         private Environment $twig,
         private FormFactoryInterface $forms,
         private TranslatorInterface $translator,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
         private SectionCatalog $catalog,
         private GenerationLog $log,
         private SectionFormBuilder $sectionForms,
@@ -79,9 +79,9 @@ final readonly class ContentScreen
 
     public function render(Request $request, ContentSubject $subject): string
     {
-        $mayGenerate = $this->securityContext->isGranted(['ADMIN'], [CmsResources::GENERATE], [], [AccessManager::UPDATE]);
-        $mayChange = $this->securityContext->isGranted(['ADMIN'], [CmsResources::PAGE], [], [AccessManager::UPDATE]);
-        $mayPublish = $this->securityContext->isGranted(['ADMIN'], [CmsResources::PAGE_PUBLISH], [], [AccessManager::UPDATE]);
+        $mayGenerate = $this->access->isGranted(CmsResources::GENERATE, AccessLevel::Update);
+        $mayChange = $this->access->isGranted(CmsResources::PAGE, AccessLevel::Update);
+        $mayPublish = $this->access->isGranted(CmsResources::PAGE_PUBLISH, AccessLevel::Update);
         $document = $subject->document;
         $lastBrief = $this->lastBrief($subject);
 

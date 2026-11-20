@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\Propel;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -31,7 +32,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Document;
@@ -603,12 +603,12 @@ final readonly class ContentController
 
     private function denyUnlessMayGenerate(): void
     {
-        $this->support->denyUnless(CmsResources::GENERATE, AccessManager::UPDATE, 'You are not allowed to use the generator.');
+        $this->support->denyUnless(CmsResources::GENERATE, AccessLevel::Update, 'You are not allowed to use the generator.');
     }
 
     private function denyUnlessMayChange(): void
     {
-        $this->support->denyUnless(CmsResources::PAGE, AccessManager::UPDATE, 'You are not allowed to change CMS pages.');
+        $this->support->denyUnless(CmsResources::PAGE, AccessLevel::Update, 'You are not allowed to change CMS pages.');
     }
 
     private static function blankToNull(?string $value): ?string

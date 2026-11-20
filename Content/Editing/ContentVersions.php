@@ -16,8 +16,8 @@ namespace TheliaCMS\Content\Editing;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\Revision;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Propel\Runtime\Connection\ConnectionInterface;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\InvalidDocumentException;
 
@@ -39,7 +39,7 @@ final readonly class ContentVersions
     public const string DRAFT_LABEL = 'draft';
 
     public function __construct(
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
     ) {
     }
 
@@ -49,7 +49,7 @@ final readonly class ContentVersions
      */
     public function keepPublication(ContentTarget $target, ContentSnapshot $published, ConnectionInterface $connection): void
     {
-        $target->revisions()->add($target->key(), $published, null, $this->securityContext->getAdminUser()?->getId(), $connection);
+        $target->revisions()->add($target->key(), $published, null, $this->access->administratorId(), $connection);
 
         $this->prune($target, null, self::PUBLICATION_RETENTION, $connection);
     }
@@ -69,7 +69,7 @@ final readonly class ContentVersions
             return;
         }
 
-        $store->add($key, $draft, self::DRAFT_LABEL, $this->securityContext->getAdminUser()?->getId());
+        $store->add($key, $draft, self::DRAFT_LABEL, $this->access->administratorId());
 
         $this->prune($target, self::DRAFT_LABEL, self::DRAFT_RETENTION);
     }
@@ -80,7 +80,7 @@ final readonly class ContentVersions
      */
     public function keepAside(ContentTarget $target, ContentSnapshot $snapshot): void
     {
-        $target->revisions()->add($target->key(), $snapshot, self::DRAFT_LABEL, $this->securityContext->getAdminUser()?->getId());
+        $target->revisions()->add($target->key(), $snapshot, self::DRAFT_LABEL, $this->access->administratorId());
 
         $this->prune($target, self::DRAFT_LABEL, self::DRAFT_RETENTION);
     }

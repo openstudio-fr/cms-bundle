@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
-use Thelia\Core\Security\AccessManager;
 
 /**
  * What the list of pages does to a selection, in the order of its select.
@@ -45,9 +45,9 @@ enum PageBulkAction: string
      * The right each one takes, checked for the action and not once for the
      * form: an editor who may change pages may not empty them into the bin.
      */
-    public function access(): string
+    public function access(): AccessLevel
     {
-        return self::Trash === $this ? AccessManager::DELETE : AccessManager::UPDATE;
+        return self::Trash === $this ? AccessLevel::Delete : AccessLevel::Update;
     }
 
     /**

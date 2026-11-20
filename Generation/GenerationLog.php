@@ -18,8 +18,8 @@ use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\RunDetails;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Propel\Runtime\ActiveQuery\Criteria;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Domain\Ai\AiProvenance;
 use Thelia\Model\AdminQuery;
 use TheliaCMS\Content\ProvenanceMark;
@@ -54,7 +54,7 @@ final readonly class GenerationLog
     public const string KIND_MANUAL = 'manual';
 
     public function __construct(
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
     ) {
     }
 
@@ -111,7 +111,7 @@ final readonly class GenerationLog
             ->setProvenance(ProvenanceMark::encode($provenance))
             ->setWebPages([] === $webPages ? null : json_encode(array_map(static fn (WebPageRead $page): array => $page->toArray(), $webPages), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE))
             ->setLeftOut([] === $leftOut ? null : json_encode($leftOut, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE))
-            ->setCreatedBy($this->securityContext->getAdminUser()?->getId());
+            ->setCreatedBy($this->access->administratorId());
         self::setDetails($row, $details);
 
         $row->save();
@@ -169,7 +169,7 @@ final readonly class GenerationLog
             ->setError(null !== $error ? mb_substr($error, 0, 60000) : null)
             ->setDocument($component)
             ->setProvenance(ProvenanceMark::encode($provenance))
-            ->setCreatedBy($this->securityContext->getAdminUser()?->getId());
+            ->setCreatedBy($this->access->administratorId());
         self::setDetails($row, $details);
         $row->save();
 
@@ -191,7 +191,7 @@ final readonly class GenerationLog
             ->setBrief(self::briefJson($request->brief))
             ->setStatus(self::STATUS_RUNNING)
             ->setCostUsd('0.000000')
-            ->setCreatedBy($this->securityContext->getAdminUser()?->getId());
+            ->setCreatedBy($this->access->administratorId());
         $row->save();
 
         return (int) $row->getId();
@@ -211,7 +211,7 @@ final readonly class GenerationLog
             ->setBrief(self::componentRequestJson($request, $reference))
             ->setStatus(self::STATUS_RUNNING)
             ->setCostUsd('0.000000')
-            ->setCreatedBy($this->securityContext->getAdminUser()?->getId());
+            ->setCreatedBy($this->access->administratorId());
         $row->save();
 
         return (int) $row->getId();
@@ -361,7 +361,7 @@ final readonly class GenerationLog
             ->setStatus(self::STATUS_DONE)
             ->setCostUsd('0.000000')
             ->setDocument($document)
-            ->setCreatedBy($this->securityContext->getAdminUser()?->getId());
+            ->setCreatedBy($this->access->administratorId());
 
         $row->save();
 

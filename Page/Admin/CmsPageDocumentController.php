@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -23,7 +24,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
@@ -62,7 +62,7 @@ final readonly class CmsPageDocumentController
     #[Route('', name: 'add', methods: ['POST'])]
     public function add(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
         $lang = $this->languages->resolve($request);
         $page = $this->livePageOrFail($id);
 
@@ -103,7 +103,7 @@ final readonly class CmsPageDocumentController
     #[Route('/{documentId}', name: 'describe', requirements: ['documentId' => '\d+'], methods: ['POST'])]
     public function describe(Request $request, int $id, int $documentId): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
         $lang = $this->languages->resolve($request);
         $this->documentOfPageOrFail($id, $documentId);
 
@@ -135,7 +135,7 @@ final readonly class CmsPageDocumentController
     #[Route('/order', name: 'order', methods: ['POST'], priority: 1)]
     public function order(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
         $lang = $this->languages->resolve($request);
         $page = $this->livePageOrFail($id);
 
@@ -151,7 +151,7 @@ final readonly class CmsPageDocumentController
     #[Route('/{documentId}/delete', name: 'delete', requirements: ['documentId' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, int $id, int $documentId): Response
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
         $lang = $this->languages->resolve($request);
         $this->documentOfPageOrFail($id, $documentId);
 
@@ -190,7 +190,7 @@ final readonly class CmsPageDocumentController
         }
     }
 
-    private function denyUnless(string $access): void
+    private function denyUnless(AccessLevel $access): void
     {
         $this->support->denyUnless(CmsResources::PAGE, $access, 'You are not allowed to change CMS pages.');
     }

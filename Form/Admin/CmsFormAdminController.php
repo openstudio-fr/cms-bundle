@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Form\FieldChoices;
 use OpenStudio\CmsBundle\Form\FieldOptions;
 use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\RetentionPolicy;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -30,7 +31,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsForm;
@@ -71,7 +71,7 @@ final readonly class CmsFormAdminController
             'forms' => $this->repository->forms($lang->getLocale()),
             'edit_locale' => $lang->getLocale(),
             'edit_language_id' => $lang->getId(),
-            'may_write' => $this->mayWrite(AccessManager::CREATE),
+            'may_write' => $this->mayWrite(AccessLevel::Create),
             'may_read_answers' => $this->mayReadAnswers(),
         ]));
     }
@@ -79,7 +79,7 @@ final readonly class CmsFormAdminController
     #[Route('/new', name: 'create', methods: ['GET', 'POST'], priority: 1)]
     public function create(Request $request): Response
     {
-        $this->denyUnless(AccessManager::CREATE);
+        $this->denyUnless(AccessLevel::Create);
 
         $lang = $this->languages->resolve($request);
         $form = $this->settingsForm(null, $lang);
@@ -125,7 +125,7 @@ final readonly class CmsFormAdminController
     #[Route('/{id}/delete', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
 
         $this->writer->delete($this->formOrFail($id));
 
@@ -147,7 +147,7 @@ final readonly class CmsFormAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->denyUnless(null === $field ? AccessManager::CREATE : AccessManager::UPDATE);
+            $this->denyUnless(null === $field ? AccessLevel::Create : AccessLevel::Update);
 
             try {
                 $this->writer->saveField($record, $field, $lang->getLocale(), $this->fieldData($form));
@@ -164,7 +164,7 @@ final readonly class CmsFormAdminController
     #[Route('/{id}/fields/{fieldId}/delete', name: 'field_delete', requirements: ['id' => '\d+', 'fieldId' => '\d+'], methods: ['POST'])]
     public function deleteField(Request $request, int $id, int $fieldId): Response
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
 
         $record = $this->formOrFail($id);
         $this->writer->deleteField($record, $this->fieldOrFail($record, $fieldId));
@@ -175,7 +175,7 @@ final readonly class CmsFormAdminController
     #[Route('/{id}/fields/{fieldId}/move/{direction}', name: 'field_move', requirements: ['id' => '\d+', 'fieldId' => '\d+', 'direction' => 'up|down'], methods: ['POST'])]
     public function moveField(Request $request, int $id, int $fieldId, string $direction): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
 
         $record = $this->formOrFail($id);
         $this->writer->moveField($record, $this->fieldOrFail($record, $fieldId), 'up' === $direction ? -1 : 1);
@@ -201,7 +201,7 @@ final readonly class CmsFormAdminController
             'edited_field' => $editedField,
             'edit_locale' => $locale,
             'edit_language_id' => $lang->getId(),
-            'may_write' => $this->mayWrite(AccessManager::UPDATE),
+            'may_write' => $this->mayWrite(AccessLevel::Update),
             'may_read_answers' => $this->mayReadAnswers(),
             'submission_count' => $this->repository->submissionCount($record),
         ]));
@@ -281,7 +281,7 @@ final readonly class CmsFormAdminController
 
     private function saveSettings(FormInterface $form, CmsForm $record, Lang $lang): bool
     {
-        $this->denyUnless($record->isNew() ? AccessManager::CREATE : AccessManager::UPDATE);
+        $this->denyUnless($record->isNew() ? AccessLevel::Create : AccessLevel::Update);
 
         $data = $form->getData();
 
@@ -334,17 +334,17 @@ final readonly class CmsFormAdminController
         return $field;
     }
 
-    private function mayWrite(string $access): bool
+    private function mayWrite(AccessLevel $access): bool
     {
         return $this->support->isGranted(CmsResources::FORM, $access);
     }
 
     private function mayReadAnswers(): bool
     {
-        return $this->support->isGranted(CmsResources::FORM_ANSWERS, AccessManager::VIEW);
+        return $this->support->isGranted(CmsResources::FORM_ANSWERS, AccessLevel::View);
     }
 
-    private function denyUnless(string $access): void
+    private function denyUnless(AccessLevel $access): void
     {
         $this->support->denyUnless(CmsResources::FORM, $access, 'You are not allowed to change forms.');
     }

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\MediaOrder;
 use OpenStudio\CmsBundle\Media\MediaView;
 use OpenStudio\CmsBundle\Media\Svg\SvgUpload;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -29,7 +30,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
@@ -181,7 +181,7 @@ final readonly class CmsMediaAdminController
     #[Route('', name: 'add', methods: ['POST'])]
     public function add(Request $request): Response
     {
-        $this->denyUnless(AccessManager::CREATE);
+        $this->denyUnless(AccessLevel::Create);
         $lang = $this->editLang($request);
 
         /** @var list<UploadedFile> $files */
@@ -305,7 +305,7 @@ final readonly class CmsMediaAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->denyUnless(AccessManager::UPDATE);
+            $this->denyUnless(AccessLevel::Update);
             $data = $form->getData();
             $this->writer->describe($image, $locale, $data['alt'], true === $data['decorative']);
 
@@ -339,7 +339,7 @@ final readonly class CmsMediaAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->denyUnless(AccessManager::UPDATE);
+            $this->denyUnless(AccessLevel::Update);
             $data = $form->getData();
             $svg = $data['file'] instanceof UploadedFile && SvgUpload::isSvg($data['file']) ? $data['file'] : null;
             $this->writer->save($image, $locale, $data);
@@ -381,7 +381,7 @@ final readonly class CmsMediaAdminController
     #[Route('/{id}/icon', name: 'icon_rename', requirements: ['id' => '\\d+'], methods: ['POST'])]
     public function renameIcon(Request $request, int $id): RedirectResponse
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
         $lang = $this->editLang($request);
         $image = $this->ownedImageOrFail($id);
         $change = $this->iconRenaming->rename($id, $request->request->getString('icon_name'));
@@ -396,7 +396,7 @@ final readonly class CmsMediaAdminController
     #[Route('/{id}/icon/remove', name: 'icon_remove', requirements: ['id' => '\\d+'], methods: ['POST'])]
     public function removeIcon(Request $request, int $id): RedirectResponse
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
         $lang = $this->editLang($request);
         $image = $this->ownedImageOrFail($id);
         $change = $this->iconRenaming->removeName($id);
@@ -459,7 +459,7 @@ final readonly class CmsMediaAdminController
         switch ($request->request->getString('action')) {
             case 'tag-add':
             case 'tag-remove':
-                $this->denyUnless(AccessManager::UPDATE);
+                $this->denyUnless(AccessLevel::Update);
 
                 if ('' === $tag) {
                     return $this->backToList($request, $lang, $this->support->translate('Name the tag.'), 'warning');
@@ -474,7 +474,7 @@ final readonly class CmsMediaAdminController
                 return $this->backToList($request, $lang, $this->support->translate($adding ? '%count% image(s) tagged “%tag%”.' : '%count% image(s) no longer tagged “%tag%”.', $count));
             case 'decorative':
             case 'not-decorative':
-                $this->denyUnless(AccessManager::UPDATE);
+                $this->denyUnless(AccessLevel::Update);
                 $decorative = 'decorative' === $request->request->getString('action');
 
                 // A video has no decorative flag: it is left as it is and not counted.
@@ -490,7 +490,7 @@ final readonly class CmsMediaAdminController
 
                 return $this->backToList($request, $lang, $this->support->translate($decorative ? '%count% image(s) marked decorative.' : '%count% image(s) no longer decorative.', ['%count%' => \count($described)] + $count));
             case 'delete':
-                $this->denyUnless(AccessManager::DELETE);
+                $this->denyUnless(AccessLevel::Delete);
                 $uses = $this->usages->countsFor(array_map(static fn (LibraryImage $image): int => (int) $image->getId(), $images));
                 $kept = [];
                 $deleted = 0;
@@ -519,7 +519,7 @@ final readonly class CmsMediaAdminController
     #[Route('/{id}/delete', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, int $id): RedirectResponse
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
         $lang = $this->editLang($request);
         $image = $this->ownedImageOrFail($id);
 
@@ -591,7 +591,7 @@ final readonly class CmsMediaAdminController
         return $image;
     }
 
-    private function denyUnless(string $access): void
+    private function denyUnless(AccessLevel $access): void
     {
         $this->support->denyUnless(CmsResources::MEDIA, $access, 'You are not allowed to change CMS media.');
     }

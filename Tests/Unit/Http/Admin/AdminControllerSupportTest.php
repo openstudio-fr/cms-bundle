@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Http\Admin;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -33,7 +34,9 @@ use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Security\User\UserInterface;
+use Thelia\Tools\TokenProvider;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
+use TheliaCMS\Security\TheliaAdministratorAccess;
 use TheliaCMS\TheliaCMS;
 
 final class AdminControllerSupportTest extends TestCase
@@ -93,14 +96,14 @@ final class AdminControllerSupportTest extends TestCase
     {
         $support = $this->support($this->administrator([CmsResources::PAGE => new AccessManager(self::VIEW_ONLY)]));
 
-        self::assertTrue($support->isGranted(CmsResources::PAGE, AccessManager::VIEW));
-        self::assertFalse($support->isGranted(CmsResources::PAGE, AccessManager::UPDATE));
-        self::assertFalse($support->isGranted(CmsResources::MENU, AccessManager::VIEW));
+        self::assertTrue($support->isGranted(CmsResources::PAGE, AccessLevel::View));
+        self::assertFalse($support->isGranted(CmsResources::PAGE, AccessLevel::Update));
+        self::assertFalse($support->isGranted(CmsResources::MENU, AccessLevel::View));
     }
 
     public function testGrantsNothingWithoutAnAdministrator(): void
     {
-        self::assertFalse($this->support()->isGranted(CmsResources::PAGE, AccessManager::VIEW));
+        self::assertFalse($this->support()->isGranted(CmsResources::PAGE, AccessLevel::View));
     }
 
     public function testRefusesWithTheTranslatedReason(): void
@@ -110,14 +113,14 @@ final class AdminControllerSupportTest extends TestCase
         $this->expectException(AccessDeniedHttpException::class);
         $this->expectExceptionMessage(TheliaCMS::DOMAIN_NAME.': You are not allowed to change CMS pages.');
 
-        $support->denyUnless(CmsResources::PAGE, AccessManager::UPDATE, 'You are not allowed to change CMS pages.');
+        $support->denyUnless(CmsResources::PAGE, AccessLevel::Update, 'You are not allowed to change CMS pages.');
     }
 
     public function testLetsAGrantedAccessThrough(): void
     {
         $support = $this->support($this->administrator([CmsResources::PAGE => new AccessManager(self::VIEW_ONLY)]));
 
-        $support->denyUnless(CmsResources::PAGE, AccessManager::VIEW, 'You are not allowed to change CMS pages.');
+        $support->denyUnless(CmsResources::PAGE, AccessLevel::View, 'You are not allowed to change CMS pages.');
 
         $this->addToAssertionCount(1);
     }
@@ -157,6 +160,7 @@ final class AdminControllerSupportTest extends TestCase
         $routes = new RouteCollection();
         $routes->add('admin.cms.tags.list', new Route('/admin/cms/tags'));
         $routes->add('admin.cms.pages.edit', new Route('/admin/cms/pages/{id}'));
+        $urls = new UrlGenerator($routes, new RequestContext());
 
         return new AdminControllerSupport(
             new class implements TranslatorInterface {
@@ -173,8 +177,12 @@ final class AdminControllerSupportTest extends TestCase
                     return 'en_US';
                 }
             },
-            new SecurityContext($requests),
-            new UrlGenerator($routes, new RequestContext()),
+            new TheliaAdministratorAccess(
+                new SecurityContext($requests),
+                (new \ReflectionClass(TokenProvider::class))->newInstanceWithoutConstructor(),
+                $urls,
+            ),
+            $urls,
         );
     }
 

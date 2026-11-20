@@ -16,6 +16,8 @@ namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\EmbedAddress;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -33,8 +35,6 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\Section;
@@ -111,7 +111,7 @@ final readonly class SectionFormBuilder
         private FormFactoryInterface $forms,
         private CmsMediaLibrary $library,
         private CmsMediaWriter $media,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
     ) {
@@ -370,7 +370,7 @@ final readonly class SectionFormBuilder
 
     private function mayUpload(): bool
     {
-        return $this->securityContext->isGranted(['ADMIN'], [CmsResources::MEDIA], [], [AccessManager::CREATE]);
+        return $this->access->isGranted(CmsResources::MEDIA, AccessLevel::Create);
     }
 
     /**

@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone\Admin;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Core\Security\AccessManager;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\EditLanguage;
@@ -50,12 +50,12 @@ final readonly class HeaderZoneController
         $lang = $this->languages->resolve($request);
 
         if ($request->isMethod('POST')) {
-            $this->support->denyUnless(CmsResources::PAGE, AccessManager::UPDATE, 'You are not allowed to change CMS pages.');
+            $this->support->denyUnless(CmsResources::PAGE, AccessLevel::Update, 'You are not allowed to change CMS pages.');
 
             return $this->open($this->zones->ensure(), (int) $lang->getId());
         }
 
-        $this->support->denyUnless(CmsResources::PAGE, AccessManager::VIEW, 'You are not allowed to see CMS pages.');
+        $this->support->denyUnless(CmsResources::PAGE, AccessLevel::View, 'You are not allowed to see CMS pages.');
         $zone = $this->zones->find();
 
         if (null !== $zone) {
@@ -64,7 +64,7 @@ final readonly class HeaderZoneController
 
         return new Response($this->twig->render(self::TEMPLATE, [
             'edit_language_id' => $lang->getId(),
-            'may_create' => $this->support->isGranted(CmsResources::PAGE, AccessManager::UPDATE),
+            'may_create' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Update),
         ]));
     }
 

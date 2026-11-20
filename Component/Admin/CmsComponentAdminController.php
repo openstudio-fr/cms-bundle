@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Component\Admin;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
 use TheliaCMS\Content\Admin\SectionUsageFinder;
 use TheliaCMS\Content\Partial\PartialSection;
 use TheliaCMS\Content\SectionAvailability;
@@ -88,7 +88,7 @@ final readonly class CmsComponentAdminController
 
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
             'components' => $components,
-            'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessManager::UPDATE),
+            'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessLevel::Update),
             'may_make' => $this->permission->mayMake(),
             'may_ask' => $this->permission->mayAsk(),
             'toolkit_url' => $toolkitUrl,
@@ -103,7 +103,7 @@ final readonly class CmsComponentAdminController
     #[Route('/availability', name: 'availability', methods: ['POST'])]
     public function availability(Request $request): Response
     {
-        $this->support->denyUnless(CmsResources::SETTINGS, AccessManager::UPDATE, 'You are not allowed to change the components offered to the generator.');
+        $this->support->denyUnless(CmsResources::SETTINGS, AccessLevel::Update, 'You are not allowed to change the components offered to the generator.');
 
         $name = (string) $request->request->get('component', '');
         $definition = $this->catalog->find($name);

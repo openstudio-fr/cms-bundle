@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -26,7 +27,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Menu\MenuTargetType;
@@ -86,7 +86,7 @@ final readonly class CmsMenuAdminController
     #[Route('/new', name: 'create', methods: ['GET', 'POST'], priority: 1)]
     public function create(Request $request): Response
     {
-        $this->denyUnless(AccessManager::CREATE);
+        $this->denyUnless(AccessLevel::Create);
 
         $lang = $this->languages->resolve($request);
         $form = $this->forms->create(CmsMenuType::class, ['code' => null, 'title' => null, 'visible' => true], [
@@ -144,7 +144,7 @@ final readonly class CmsMenuAdminController
     #[Route('/{id}/delete', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
 
         $menu = $this->menuOrFail($id);
 
@@ -178,7 +178,7 @@ final readonly class CmsMenuAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->denyUnless(null === $item ? AccessManager::CREATE : AccessManager::UPDATE);
+            $this->denyUnless(null === $item ? AccessLevel::Create : AccessLevel::Update);
 
             try {
                 $this->writer->saveItem($menu, $item, $lang->getLocale(), $this->itemData($form));
@@ -195,7 +195,7 @@ final readonly class CmsMenuAdminController
     #[Route('/{id}/entries/{itemId}/delete', name: 'entry_delete', requirements: ['id' => '\d+', 'itemId' => '\d+'], methods: ['POST'])]
     public function deleteEntry(Request $request, int $id, int $itemId): Response
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
 
         $menu = $this->menuOrFail($id);
         $this->writer->deleteItem($menu, $this->itemOrFail($menu, $itemId));
@@ -206,7 +206,7 @@ final readonly class CmsMenuAdminController
     #[Route('/{id}/entries/{itemId}/move/{direction}', name: 'entry_move', requirements: ['id' => '\d+', 'itemId' => '\d+', 'direction' => 'up|down'], methods: ['POST'])]
     public function moveEntry(Request $request, int $id, int $itemId, string $direction): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
 
         $menu = $this->menuOrFail($id);
         $this->writer->move($menu, $this->itemOrFail($menu, $itemId), 'up' === $direction ? -1 : 1);
@@ -222,7 +222,7 @@ final readonly class CmsMenuAdminController
     #[Route('/{id}/entries/{itemId}/place', name: 'entry_place', requirements: ['id' => '\d+', 'itemId' => '\d+'], methods: ['POST'])]
     public function placeEntry(Request $request, int $id, int $itemId): JsonResponse
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
 
         $menu = $this->menuOrFail($id);
         $item = $this->itemOrFail($menu, $itemId);
@@ -247,7 +247,7 @@ final readonly class CmsMenuAdminController
     #[Route('/{id}/detach', name: 'detach', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function detach(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
 
         $menu = $this->menuOrFail($id);
         $lang = $this->languages->resolve($request);
@@ -387,7 +387,7 @@ final readonly class CmsMenuAdminController
             'edited_item' => $editedItem,
             'edit_locale' => $locale,
             'edit_language_id' => $lang->getId(),
-            'may_write' => $this->support->isGranted(CmsResources::MENU, AccessManager::UPDATE),
+            'may_write' => $this->support->isGranted(CmsResources::MENU, AccessLevel::Update),
             'may_replace' => $this->mayReplace(),
             'place_url_template' => $this->placeUrlTemplate($menu, $lang),
             'assets_version' => $this->assetsVersion(),
@@ -499,7 +499,7 @@ final readonly class CmsMenuAdminController
 
     private function saveMenu(FormInterface $form, CmsMenu $menu, Lang $lang): bool
     {
-        $this->denyUnless($menu->isNew() ? AccessManager::CREATE : AccessManager::UPDATE);
+        $this->denyUnless($menu->isNew() ? AccessLevel::Create : AccessLevel::Update);
 
         $data = $form->getData();
 
@@ -581,8 +581,8 @@ final readonly class CmsMenuAdminController
      */
     private function mayReplace(): bool
     {
-        return $this->support->isGranted(CmsResources::MENU, AccessManager::UPDATE)
-            && $this->support->isGranted(CmsResources::MENU, AccessManager::DELETE);
+        return $this->support->isGranted(CmsResources::MENU, AccessLevel::Update)
+            && $this->support->isGranted(CmsResources::MENU, AccessLevel::Delete);
     }
 
     private function denyUnlessMayReplace(): void
@@ -592,7 +592,7 @@ final readonly class CmsMenuAdminController
         }
     }
 
-    private function denyUnless(string $access): void
+    private function denyUnless(AccessLevel $access): void
     {
         $this->support->denyUnless(CmsResources::MENU, $access, 'You are not allowed to change menus.');
     }

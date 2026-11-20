@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Core\Security\AccessManager;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use Twig\Environment;
 
@@ -48,7 +48,7 @@ final readonly class LinkedPagesController
     public function __invoke(Request $request, string $kind): Response
     {
         $kind = LinkedPageKind::from($kind);
-        $this->support->denyUnless($kind->resource(), AccessManager::VIEW, 'You are not allowed to access the CMS section.');
+        $this->support->denyUnless($kind->resource(), AccessLevel::View, 'You are not allowed to access the CMS section.');
 
         $lang = $this->languages->resolve($request);
         $linked = $this->finder->find($kind, (string) $request->query->get('key', ''), $lang->getLocale(), $lang->getId()) ?? throw new NotFoundHttpException();

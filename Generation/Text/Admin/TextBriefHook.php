@@ -15,14 +15,14 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Text\Admin;
 
 use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Template\Parser\ParserResolver;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Generation\Text\TextGenerator;
@@ -62,7 +62,7 @@ class TextBriefHook extends BaseHook
     private const string SCRIPT = __DIR__.'/../../../templates/backOffice/default-twig/assets/rich-text-brief.js';
 
     public function __construct(
-        private readonly SecurityContext $securityContext,
+        private readonly AdministratorAccess $access,
         private readonly UrlGeneratorInterface $urls,
         // Read on every rendering: BaseHook keeps the first request it is given.
         private readonly RequestStack $requests,
@@ -88,7 +88,7 @@ class TextBriefHook extends BaseHook
     {
         $screen = self::SCREENS[(string) $event->getArgument('location', '')] ?? null;
 
-        if (null === $screen || !$this->securityContext->isGranted(['ADMIN'], [CmsResources::GENERATE], [], [AccessManager::UPDATE])) {
+        if (null === $screen || !$this->access->isGranted(CmsResources::GENERATE, AccessLevel::Update)) {
             return;
         }
 

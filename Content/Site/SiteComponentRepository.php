@@ -17,7 +17,7 @@ namespace TheliaCMS\Content\Site;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\KeptSiteComponents;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
-use Thelia\Core\Security\SecurityContext;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use TheliaCMS\Model\CmsComponent;
 use TheliaCMS\Model\CmsComponentQuery;
 
@@ -35,7 +35,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
     public const string STATUS_READY = 'ready';
 
     public function __construct(
-        private ?SecurityContext $securityContext = null,
+        private ?AdministratorAccess $access = null,
     ) {
     }
 
@@ -93,7 +93,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
         }
 
         $model->setStatus(self::STATUS_READY)
-            ->setUpdatedBy($this->securityContext?->getAdminUser()?->getId())
+            ->setUpdatedBy($this->access?->administratorId())
             ->save();
     }
 
@@ -156,7 +156,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
             throw InvalidSiteComponentException::because([\sprintf('The code of a component never changes: "%s" stays "%s".', $replacing, $component->code)]);
         }
 
-        $adminId = $this->securityContext?->getAdminUser()?->getId();
+        $adminId = $this->access?->administratorId();
 
         if (null === $model) {
             $model = (new CmsComponent())->setCode($component->code)->setCreatedBy($adminId);

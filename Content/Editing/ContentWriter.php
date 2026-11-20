@@ -19,10 +19,10 @@ use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Pipeline\EmptyContentChecker;
 use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\Propel;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
@@ -44,7 +44,7 @@ use TheliaCMS\Settings\CmsSettings;
 final readonly class ContentWriter
 {
     public function __construct(
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
         private PageContentNormalizer $normalizer,
         private PublishedContentSanitizer $sanitizer,
         private EmptyContentChecker $emptiness,
@@ -95,7 +95,7 @@ final readonly class ContentWriter
             $row->saveDraft(
                 $document->toJson(),
                 $html,
-                $this->securityContext->getAdminUser()?->getId(),
+                $this->access->administratorId(),
                 null === $provenance ? null : ProvenanceMark::encode($provenance),
                 $version + 1,
                 $connection,
@@ -314,7 +314,7 @@ final readonly class ContentWriter
      */
     public function mayPublishCustomCode(): bool
     {
-        return $this->securityContext->isGranted(['ADMIN'], [CmsResources::CUSTOM_CODE], [], [AccessManager::UPDATE]);
+        return $this->access->isGranted(CmsResources::CUSTOM_CODE, AccessLevel::Update);
     }
 
     /**

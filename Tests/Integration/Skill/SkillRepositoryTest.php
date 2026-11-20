@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Skill;
 
-use Thelia\Core\Security\SecurityContext;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Model\CmsSkillQuery;
 use TheliaCMS\Skill\SkillFiles;
@@ -161,7 +161,7 @@ final class SkillRepositoryTest extends CmsIntegrationTestCase
     {
         return new SkillRepository(
             new SkillFiles($this->getService(TemplateHelperInterface::class), $this->directory),
-            $this->getService(SecurityContext::class),
+            $this->getService(AdministratorAccess::class),
         );
     }
 }

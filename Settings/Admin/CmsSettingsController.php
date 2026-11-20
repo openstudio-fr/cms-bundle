@@ -17,6 +17,7 @@ namespace TheliaCMS\Settings\Admin;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -25,7 +26,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
 use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Http\ContentSecurityPolicySettings;
@@ -164,6 +164,6 @@ final readonly class CmsSettingsController
 
     private function denyUnlessUpdate(): void
     {
-        $this->support->denyUnless(CmsResources::SETTINGS, AccessManager::UPDATE, 'You are not allowed to change these settings.');
+        $this->support->denyUnless(CmsResources::SETTINGS, AccessLevel::Update, 'You are not allowed to change these settings.');
     }
 }

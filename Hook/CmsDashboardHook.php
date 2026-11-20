@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Hook;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
@@ -41,7 +41,7 @@ use Twig\Environment;
 class CmsDashboardHook extends BaseHook
 {
     public function __construct(
-        private readonly SecurityContext $securityContext,
+        private readonly AdministratorAccess $access,
         private readonly UrlGeneratorInterface $urls,
         private readonly Environment $twig,
         private readonly CmsSettings $settings,
@@ -73,7 +73,7 @@ class CmsDashboardHook extends BaseHook
             return;
         }
 
-        if (!$this->securityContext->isGranted(['ADMIN'], [CmsResources::PAGE], [], [AccessManager::VIEW])) {
+        if (!$this->access->isGranted(CmsResources::PAGE, AccessLevel::View)) {
             return;
         }
 

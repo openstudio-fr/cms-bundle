@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http\Admin;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
@@ -23,8 +25,6 @@ use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\TheliaCMS;
 
@@ -40,7 +40,7 @@ final readonly class AdminControllerSupport
 {
     public function __construct(
         private TranslatorInterface $translator,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
         private UrlGeneratorInterface $urls,
     ) {
     }
@@ -89,15 +89,15 @@ final readonly class AdminControllerSupport
         }
     }
 
-    public function isGranted(string $resource, string $access): bool
+    public function isGranted(string $resource, AccessLevel $access): bool
     {
-        return $this->securityContext->isGranted(['ADMIN'], [$resource], [], [$access]);
+        return $this->access->isGranted($resource, $access);
     }
 
     /**
      * @param string $refusal the English message, translated in the module's domain
      */
-    public function denyUnless(string $resource, string $access, string $refusal): void
+    public function denyUnless(string $resource, AccessLevel $access, string $refusal): void
     {
         if (!$this->isGranted($resource, $access)) {
             throw new AccessDeniedHttpException($this->translate($refusal));
@@ -110,12 +110,12 @@ final readonly class AdminControllerSupport
      */
     public function mayPublish(): bool
     {
-        return $this->isGranted(CmsResources::PAGE_PUBLISH, AccessManager::UPDATE);
+        return $this->isGranted(CmsResources::PAGE_PUBLISH, AccessLevel::Update);
     }
 
     public function denyUnlessMayPublish(): void
     {
-        $this->denyUnless(CmsResources::PAGE_PUBLISH, AccessManager::UPDATE, 'You are not allowed to publish CMS pages.');
+        $this->denyUnless(CmsResources::PAGE_PUBLISH, AccessLevel::Update, 'You are not allowed to publish CMS pages.');
     }
 
     /**

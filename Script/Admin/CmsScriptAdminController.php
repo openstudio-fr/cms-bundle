@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Script\Admin;
 
 use OpenStudio\CmsBundle\Script\ScriptPlacement;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,8 +24,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Consent\ConsentSettings;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsScript;
@@ -47,7 +47,7 @@ final readonly class CmsScriptAdminController
         private Environment $twig,
         private FormFactoryInterface $forms,
         private UrlGeneratorInterface $urls,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
         private AdminControllerSupport $support,
         private CmsScriptRepository $scripts,
         private ConsentSettings $consent,
@@ -67,7 +67,7 @@ final readonly class CmsScriptAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->denyUnless(AccessManager::UPDATE);
+            $this->denyUnless(AccessLevel::Update);
 
             $data = $form->getData();
             $this->consent->save($data['clientId'], $data['cookiesVersion'], $data['consentMap']);
@@ -91,14 +91,14 @@ final readonly class CmsScriptAdminController
             'placement_help' => $help,
             'consent_form' => $form->createView(),
             'consent_configured' => $this->consent->isConfigured(),
-            'may_write' => $this->support->isGranted(CmsResources::CUSTOM_CODE, AccessManager::UPDATE),
+            'may_write' => $this->support->isGranted(CmsResources::CUSTOM_CODE, AccessLevel::Update),
         ]));
     }
 
     #[Route('/new', name: 'create', methods: ['GET', 'POST'], priority: 1)]
     public function create(Request $request): Response
     {
-        $this->denyUnless(AccessManager::CREATE);
+        $this->denyUnless(AccessLevel::Create);
 
         return $this->editScript($request, new CmsScript());
     }
@@ -112,7 +112,7 @@ final readonly class CmsScriptAdminController
     #[Route('/{id}/delete', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
 
         $script = $this->scriptOrFail($id);
         $title = (string) $script->getTitle();
@@ -144,7 +144,7 @@ final readonly class CmsScriptAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->denyUnless($isNew ? AccessManager::CREATE : AccessManager::UPDATE);
+            $this->denyUnless($isNew ? AccessLevel::Create : AccessLevel::Update);
             $this->save($script, $form->getData());
 
             $this->activityLog->record(
@@ -163,7 +163,7 @@ final readonly class CmsScriptAdminController
             'form' => $form->createView(),
             'consent_configured' => $this->consent->isConfigured(),
             'known_vendors' => array_keys($this->consent->consentMap()),
-            'may_write' => $this->support->isGranted(CmsResources::CUSTOM_CODE, $isNew ? AccessManager::CREATE : AccessManager::UPDATE),
+            'may_write' => $this->support->isGranted(CmsResources::CUSTOM_CODE, $isNew ? AccessLevel::Create : AccessLevel::Update),
         ]));
     }
 
@@ -172,7 +172,7 @@ final readonly class CmsScriptAdminController
      */
     private function save(CmsScript $script, array $data): void
     {
-        $adminId = $this->securityContext->getAdminUser()?->getId();
+        $adminId = $this->access->administratorId();
 
         $script
             ->setTitle((string) $data['title'])
@@ -201,7 +201,7 @@ final readonly class CmsScriptAdminController
         return $script;
     }
 
-    private function denyUnless(string $access): void
+    private function denyUnless(AccessLevel $access): void
     {
         $this->support->denyUnless(CmsResources::CUSTOM_CODE, $access, 'You are not allowed to change the scripts of this site.');
     }

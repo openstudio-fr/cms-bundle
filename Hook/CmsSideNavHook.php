@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Hook;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Template\Parser\ParserResolver;
 use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
@@ -48,7 +48,7 @@ class CmsSideNavHook extends BaseHook
     private const array FOLDER_PATHS = ['/admin/folder', '/admin/content'];
 
     public function __construct(
-        private readonly SecurityContext $securityContext,
+        private readonly AdministratorAccess $access,
         private readonly UrlGeneratorInterface $urls,
         private readonly Environment $twig,
         private readonly CmsSettings $settings,
@@ -71,20 +71,20 @@ class CmsSideNavHook extends BaseHook
 
     public function onMainInTopMenuItems(HookRenderEvent $event): void
     {
-        $maySeePages = $this->securityContext->isGranted(['ADMIN'], [CmsResources::PAGE], [], [AccessManager::VIEW]);
+        $maySeePages = $this->access->isGranted(CmsResources::PAGE, AccessLevel::View);
 
         // The folders used to have a section of their own: a profile allowed on
         // them and on nothing of the CMS still finds them here.
-        if (!$maySeePages && !$this->securityContext->isGranted(['ADMIN'], [AdminResources::FOLDER], [], [AccessManager::VIEW])) {
+        if (!$maySeePages && !$this->access->isGranted(AdminResources::FOLDER, AccessLevel::View)) {
             return;
         }
 
         // Each entry is offered only to a profile allowed to open it: a link
         // leading straight to a 403 is worse than no link.
-        $maySeeMenus = $this->securityContext->isGranted(['ADMIN'], [CmsResources::MENU], [], [AccessManager::VIEW]);
-        $maySeeForms = $this->securityContext->isGranted(['ADMIN'], [CmsResources::FORM], [], [AccessManager::VIEW]);
-        $maySeeMedia = $this->securityContext->isGranted(['ADMIN'], [CmsResources::MEDIA], [], [AccessManager::VIEW]);
-        $maySeeSettings = $this->securityContext->isGranted(['ADMIN'], [CmsResources::SETTINGS], [], [AccessManager::VIEW]);
+        $maySeeMenus = $this->access->isGranted(CmsResources::MENU, AccessLevel::View);
+        $maySeeForms = $this->access->isGranted(CmsResources::FORM, AccessLevel::View);
+        $maySeeMedia = $this->access->isGranted(CmsResources::MEDIA, AccessLevel::View);
+        $maySeeSettings = $this->access->isGranted(CmsResources::SETTINGS, AccessLevel::View);
 
         // Rendered through the Twig environment rather than BaseHook::render():
         // the parser only knows the module template directories registered for

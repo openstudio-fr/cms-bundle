@@ -17,6 +17,7 @@ namespace TheliaCMS;
 use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -58,6 +59,7 @@ use TheliaCMS\Page\PageAddressRemover;
 use TheliaCMS\Partial\PartialFragmentRenderer;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
 use TheliaCMS\Security\CmsAdminResourcesCompiler;
+use TheliaCMS\Security\TheliaAdministratorAccess;
 use TheliaCMS\Seo\CmsPageHreflangListener;
 use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Seo\PageCanonicalListener;
@@ -499,6 +501,9 @@ class TheliaCMS extends BaseModule
         // Dynamic blocks are rendered through an interface so the substitution
         // of a page can be unit-tested without a theme behind it.
         $servicesConfigurator->alias(PartialFragmentRendererInterface::class, PartialFragmentRenderer::class);
+
+        // The access port of the core: who is signed in, what they may do, the token of a write.
+        $servicesConfigurator->alias(AdministratorAccess::class, TheliaAdministratorAccess::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

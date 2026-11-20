@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Propel\Runtime\Connection\ConnectionInterface;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 
@@ -28,13 +28,13 @@ use TheliaCMS\Model\CmsPageQuery;
 final readonly class PageAuthorship
 {
     public function __construct(
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
     ) {
     }
 
     public function author(): ?int
     {
-        $id = $this->securityContext->getAdminUser()?->getId();
+        $id = $this->access->administratorId();
 
         return null === $id ? null : (int) $id;
     }

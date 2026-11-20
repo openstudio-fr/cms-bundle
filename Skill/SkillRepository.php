@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Skill;
 
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Skill\Skill;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Model\CmsSkill;
 use TheliaCMS\Model\CmsSkillQuery;
 
@@ -31,7 +31,7 @@ final readonly class SkillRepository
 {
     public function __construct(
         private SkillFiles $files,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
     ) {
     }
 
@@ -77,7 +77,7 @@ final readonly class SkillRepository
 
         $model->setBody(trim($body))
             ->setEnabled($enabled ? 1 : 0)
-            ->setUpdatedBy($this->securityContext->getAdminUser()?->getId());
+            ->setUpdatedBy($this->access->administratorId());
 
         if (null !== $position) {
             $model->setPosition($position);
@@ -133,7 +133,7 @@ final readonly class SkillRepository
         }
 
         $model->setBody($model->getShippedBody())
-            ->setUpdatedBy($this->securityContext->getAdminUser()?->getId())
+            ->setUpdatedBy($this->access->administratorId())
             ->save();
 
         return self::fromModel($model);

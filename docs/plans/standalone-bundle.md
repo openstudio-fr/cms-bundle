@@ -346,10 +346,10 @@ the behaviour today.
 
 | Behaviour | Test today |
 |---|---|
-| Nine rights: pages, menus, forms, answers of a form, export of the answers, media, settings, custom code, generation. Four levels: view, create, update, delete | none as a list |
-| Each section of the back-office answers to one right. Pages, catalogue, tags, zones, documentation: pages. Skills and components: settings. Scripts: custom code. The others bear the name of their right | none as a table |
+| Nine rights: pages, menus, forms, answers of a form, export of the answers, media, settings, custom code, generation (ten since publishing was split off the pages). Four levels: view, create, update, delete | `Tests/Contract/Security/AdministratorAccessContract` (each right, level by level) |
+| Each section of the back-office answers to one right. Pages, catalogue, tags, zones, documentation: pages. Skills and components: settings. Scripts: custom code. The others bear the name of their right | `Tests/Unit/Security/CmsAdminGuardTest` |
 | The answers of a form answer to their own right, apart from building the forms; exporting them takes a third | `Form/SubmissionRightsTest` |
-| The pages linked to an element answer to the right of that element: settings for a component or a page type, pages for a tag, media for a media | none |
+| The pages linked to an element answer to the right of that element: settings for a component or a page type, pages for a tag, media for a media | `Tests/Unit/Security/CmsAdminGuardTest` |
 
 ### Every request to a screen
 
@@ -368,7 +368,7 @@ the behaviour today.
 | Behaviour | Test today |
 |---|---|
 | Asking the generator takes the generation right, changing by hand takes the pages right. Each is refused alone; the screen opens with view | `Security/ContentRightsTest`, `Security/WritePermissionTest` |
-| Free HTML in a page takes custom code on top of pages | none |
+| Free HTML in a page takes custom code on top of pages | `Security/FreeHtmlRightTest` |
 | Making a component of the site takes settings and custom code; asking the generator for it takes generation as well | partly: `Content/SiteComponentScreenTest`, `Generation/ComponentPrototypeScreenTest` |
 | Uploading from the content editor takes media, at the create level; replacing takes update | `Security/ImageUploadPermissionTest`, `Security/IconWritePermissionTest` |
 
@@ -379,9 +379,9 @@ the behaviour today.
 | The navigation shows an entry per right the administrator may view | partly: `BackOffice/HiddenScreensTest`, `BackOffice/FolderNavigationTest` |
 | The edit button on the site shows to whoever may update the pages | `Front/EditButtonTest`, `Front/EditButtonItemTest` |
 | The dashboard block and the documentation link show with the view level on pages | `Tests/Unit/Hook/CmsDocumentationLinkHookTest` |
-| A host can grant each right, level by level, to a group of administrators. A group starts with no access | `Module/AdminResourcesUpdateTest` |
+| A host can grant each right, level by level, to a group of administrators. A group starts with no access | `Module/AdminResourcesUpdateTest`, `Tests/Contract/Security/AdministratorAccessContract` |
 | A right split off an older one gives each group the access it had on the older: the answers and their export come from forms | `Module/AdminResourcesUpdateTest` |
-| An "Editor" group holds every right but settings and custom code | none |
+| An "Editor" group holds every right but settings and custom code | `Tests/Contract/Security/AdministratorAccessContract` |
 | The identifier of the signed-in administrator is recorded on what is created or changed (16 places). With nobody signed in, as in a command, none is recorded | `Page/PageAuthorshipTest` |
 
 ### To settle when the tests are written

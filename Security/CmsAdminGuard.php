@@ -15,7 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Security;
 
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Security\ForgedWriteException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,11 +26,6 @@ use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\HttpFoundation\RequestPath;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
-use Thelia\Tools\TokenProvider;
 
 /**
  * Guards every route under `/admin/cms`, including the ones imported from the
@@ -52,8 +50,6 @@ use Thelia\Tools\TokenProvider;
 final readonly class CmsAdminGuard
 {
     private const string PREFIX = '/admin/cms';
-
-    private const string LOGIN_ROUTE = 'admin.login';
 
     /**
      * Section of the CMS a URL belongs to. Anything not listed falls back to
@@ -98,9 +94,7 @@ final readonly class CmsAdminGuard
     private const array HIDDEN_PREFIXES = ['/admin/cms/scripts'];
 
     public function __construct(
-        private SecurityContext $securityContext,
-        private TokenProvider $tokens,
-        private UrlGeneratorInterface $urls,
+        private AdministratorAccess $access,
     ) {
     }
 
@@ -114,7 +108,7 @@ final readonly class CmsAdminGuard
         // Decoded, as the router reads it: compared as the client wrote it,
         // `/admin/c%6Ds/forms` would reach the forms without starting with the
         // prefix.
-        $path = RequestPath::decoded($event->getRequest());
+        $path = rawurldecode($event->getRequest()->getPathInfo());
 
         if (self::PREFIX !== $path && !str_starts_with($path, self::PREFIX.'/')) {
             return;
@@ -126,9 +120,9 @@ final readonly class CmsAdminGuard
             }
         }
 
-        if (null === $this->securityContext->getAdminUser()) {
+        if (!$this->access->isSignedIn()) {
             if (self::opensAScreen($event->getRequest())) {
-                $login = $this->loginUrl($event->getRequest());
+                $login = $this->access->signInUrl($event->getRequest());
                 $event->setController(static fn (): RedirectResponse => new RedirectResponse($login));
 
                 return;
@@ -143,10 +137,8 @@ final readonly class CmsAdminGuard
             throw new AccessDeniedHttpException('You are not allowed to access the CMS section.');
         }
 
-        // Throws TokenAuthenticationException, which the back-office theme
-        // answers with a 403 (JSON for a script).
-        if (!$event->getRequest()->isMethodSafe()) {
-            $this->tokens->checkRequestToken($event->getRequest());
+        if (!$event->getRequest()->isMethodSafe() && !$this->access->isWriteGenuine($event->getRequest())) {
+            throw new ForgedWriteException();
         }
     }
 
@@ -163,21 +155,12 @@ final readonly class CmsAdminGuard
     }
 
     /**
-     * The login screen, told where to come back to, the way the screens of the
-     * back-office theme send there.
-     */
-    private function loginUrl(Request $request): string
-    {
-        return $this->urls->generate(self::LOGIN_ROUTE, ['_target_path' => $request->getRequestUri()]);
-    }
-
-    /**
      * Read access to one of the resources the path answers to.
      */
     private function mayRead(string $path): bool
     {
         foreach ($this->resourcesFor($path) as $resource) {
-            if ($this->securityContext->isGranted(['ADMIN'], [$resource], [], [AccessManager::VIEW])) {
+            if ($this->access->isGranted($resource, AccessLevel::View)) {
                 return true;
             }
         }

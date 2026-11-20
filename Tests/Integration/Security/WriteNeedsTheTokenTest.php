@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
+use OpenStudio\CmsBundle\Security\ForgedWriteException;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormQuery;
@@ -70,6 +71,23 @@ final class WriteNeedsTheTokenTest extends AdminScreenTestCase
 
         self::assertSame(302, $this->send('POST', $action, ['_token' => $token]));
         self::assertNull($this->freshPage($id)->getDeletedAt());
+    }
+
+    public function testAScriptIsToldWhyItsWriteWasRefused(): void
+    {
+        $menu = (new CmsMenu())->setCode('token-script-menu');
+        $menu->setLocale($this->locale())->setTitle('Token script menu');
+        $menu->save();
+
+        self::assertSame(403, $this->send('POST', \sprintf('/admin/cms/menus/%d/delete', $menu->getId()), [], self::XHR));
+        self::assertSame(
+            ['error' => ForgedWriteException::MESSAGE],
+            json_decode((string) $this->client->getResponse()->getContent(), true),
+            'The scripts of the screens show the error of the answer.',
+        );
+
+        self::assertSame(403, $this->send('POST', \sprintf('/admin/cms/menus/%d/delete', $menu->getId())));
+        self::assertSame(ForgedWriteException::MESSAGE, $this->client->getResponse()->getContent(), 'A form the browser posted gets the reason as text.');
     }
 
     public function testMenus(): void
