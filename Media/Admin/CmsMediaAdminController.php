@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
 use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\MediaOrder;
 use OpenStudio\CmsBundle\Media\MediaView;
@@ -40,8 +42,6 @@ use TheliaCMS\Media\Icon\IconRenaming;
 use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Media\Video\VideoIntake;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaLibrary\Exception\UnreadableSvgException;
-use TheliaLibrary\Model\LibraryImage;
 use Twig\Environment;
 
 /**
@@ -194,9 +194,9 @@ final readonly class CmsMediaAdminController
 
         if (\in_array('application/json', $request->getAcceptableContentTypes(), true)) {
             return new JsonResponse([
-                'stored' => array_map(static fn (LibraryImage $image): array => [
-                    'id' => (int) $image->getId(),
-                    'title' => (string) $image->setLocale($lang->getLocale())->getTitle(),
+                'stored' => array_map(static fn (MediaRecord $image): array => [
+                    'id' => $image->id,
+                    'title' => (string) $image->textsIn($lang->getLocale())->title,
                     'video' => $image->isVideo(),
                 ], $upload->stored),
                 'prepared' => $upload->prepared,
@@ -244,7 +244,7 @@ final readonly class CmsMediaAdminController
         // no alternative text is not publishable, and the moment it lands is
         // the moment the editor knows what it shows.
         if (1 === \count($upload->stored)) {
-            return $this->support->redirectInLanguage('admin.cms.media.edit', $lang->getId(), ['id' => $upload->stored[0]->getId()]);
+            return $this->support->redirectInLanguage('admin.cms.media.edit', $lang->getId(), ['id' => $upload->stored[0]->id]);
         }
 
         // Several: the describe queue of these images, one after the other. A
@@ -297,7 +297,7 @@ final readonly class CmsMediaAdminController
             ? $this->ownedImageOrFail($request->query->getInt('image'))
             : $this->library->ownedImage($queue->items[0]->id ?? 0);
 
-        if (!$image instanceof LibraryImage) {
+        if (!$image instanceof MediaRecord) {
             return $this->backToList($request, $lang, $this->support->translate('Every image of this list is described.'));
         }
 
@@ -359,7 +359,7 @@ final readonly class CmsMediaAdminController
         return new Response($this->twig->render(self::EDIT_TEMPLATE, [
             // The list the image was opened from, to go back to it.
             'list_parameters' => MediaQuery::fromRequest($request)->addressParameters(),
-            'descriptions' => $this->catalog->descriptionsOf($image, $locale),
+            'descriptions' => $this->catalog->descriptionsOf($image),
             'known_tags' => array_keys($this->library->tagCounts()),
             'assets_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/media-sheet.js')), 0, 12),
             'form' => $form->createView(),
@@ -445,7 +445,7 @@ final readonly class CmsMediaAdminController
         foreach (array_unique(array_map('intval', $request->request->all('images'))) as $id) {
             $image = $this->library->ownedImage($id);
 
-            if ($image instanceof LibraryImage) {
+            if ($image instanceof MediaRecord) {
                 $images[] = $image;
             }
         }
@@ -468,7 +468,7 @@ final readonly class CmsMediaAdminController
                 $adding = 'tag-add' === $request->request->getString('action');
 
                 foreach ($images as $image) {
-                    $adding ? $this->library->addTag($image, $tag) : $this->library->removeTag($image, $tag);
+                    $adding ? $this->library->addTag($image->id, $tag) : $this->library->removeTag($image->id, $tag);
                 }
 
                 return $this->backToList($request, $lang, $this->support->translate($adding ? '%count% image(s) tagged “%tag%”.' : '%count% image(s) no longer tagged “%tag%”.', $count));
@@ -478,7 +478,7 @@ final readonly class CmsMediaAdminController
                 $decorative = 'decorative' === $request->request->getString('action');
 
                 // A video has no decorative flag: it is left as it is and not counted.
-                $described = array_values(array_filter($images, static fn (LibraryImage $image): bool => !$image->isVideo()));
+                $described = array_values(array_filter($images, static fn (MediaRecord $image): bool => !$image->isVideo()));
 
                 if ([] === $described) {
                     return $this->backToList($request, $lang, $this->support->translate('Select at least one image.'), 'warning');
@@ -491,13 +491,13 @@ final readonly class CmsMediaAdminController
                 return $this->backToList($request, $lang, $this->support->translate($decorative ? '%count% image(s) marked decorative.' : '%count% image(s) no longer decorative.', ['%count%' => \count($described)] + $count));
             case 'delete':
                 $this->denyUnless(AccessLevel::Delete);
-                $uses = $this->usages->countsFor(array_map(static fn (LibraryImage $image): int => (int) $image->getId(), $images));
+                $uses = $this->usages->countsFor(array_map(static fn (MediaRecord $image): int => $image->id, $images));
                 $kept = [];
                 $deleted = 0;
 
                 foreach ($images as $image) {
-                    if (($uses[(int) $image->getId()] ?? 0) > 0) {
-                        $kept[] = (string) ($image->setLocale($lang->getLocale())->getTitle() ?: '#'.$image->getId());
+                    if (($uses[$image->id] ?? 0) > 0) {
+                        $kept[] = (string) ($image->textsIn($lang->getLocale())->title ?: '#'.$image->id);
 
                         continue;
                     }
@@ -559,32 +559,32 @@ final readonly class CmsMediaAdminController
         return $usages;
     }
 
-    private function buildForm(LibraryImage $image, string $locale): FormInterface
+    private function buildForm(MediaRecord $image, string $locale): FormInterface
     {
-        $image->setLocale($locale);
+        $texts = $image->textsIn($locale);
 
         $data = [
-            'title' => $image->getTitle(),
-            'caption' => $image->getCaption(),
-            'tags' => implode(', ', $this->library->tagsOf($image)),
+            'title' => $texts->title,
+            'caption' => $texts->caption,
+            'tags' => implode(', ', $this->library->tagsOf($image->id)),
             'file' => null,
         ];
 
         // A video has neither alternative text nor decorative flag, nor an icon.
-        $icon = null !== $this->iconNames->nameOf((int) $image->getId());
+        $icon = null !== $this->iconNames->nameOf($image->id);
 
         if (!$image->isVideo() && !$icon) {
-            $data += ['alt' => $image->getAlt(), 'decorative' => 1 === $image->getDecorative()];
+            $data += ['alt' => $texts->alt, 'decorative' => $image->decorative];
         }
 
         return $this->forms->create(CmsMediaType::class, $data, ['video' => $image->isVideo(), 'icon' => $icon]);
     }
 
-    private function ownedImageOrFail(int $id): LibraryImage
+    private function ownedImageOrFail(int $id): MediaRecord
     {
         $image = $this->library->ownedImage($id);
 
-        if (!$image instanceof LibraryImage) {
+        if (!$image instanceof MediaRecord) {
             throw new NotFoundHttpException();
         }
 
@@ -601,12 +601,12 @@ final readonly class CmsMediaAdminController
         return $this->languages->resolve($request);
     }
 
-    private function backToSheet(Request $request, Lang $lang, LibraryImage $image, string $message, string $level = 'success'): RedirectResponse
+    private function backToSheet(Request $request, Lang $lang, MediaRecord $image, string $message, string $level = 'success'): RedirectResponse
     {
         $this->support->flash($request, $level, $message);
 
         return $this->support->redirect('admin.cms.media.edit', [
-            'id' => $image->getId(),
+            'id' => $image->id,
             self::EDIT_LANGUAGE_PARAMETER => $lang->getId(),
         ] + MediaQuery::fromRequest($request)->addressParameters());
     }

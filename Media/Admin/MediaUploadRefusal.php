@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
-use TheliaLibrary\Service\Svg\UnreadableSvgReason;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
 
 /**
  * Why a file sent to the library was not stored.

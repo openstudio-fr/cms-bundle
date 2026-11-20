@@ -20,6 +20,9 @@ namespace OpenStudio\CmsBundle\Media\Library;
  */
 interface SvgCleaner
 {
+    /** A heavier document is refused (`UnreadableSvgReason::TooLarge`) before it is read. */
+    public const int MAXIMUM_BYTES = 5 * 1024 * 1024;
+
     /**
      * @throws UnreadableSvgException when the document cannot be kept at all
      */

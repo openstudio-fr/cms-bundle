@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconNames;
-use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -34,7 +34,7 @@ final class IconWritePermissionTest extends AdminScreenTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $file = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (is_file($file)) {
                 unlink($file);
@@ -47,7 +47,7 @@ final class IconWritePermissionTest extends AdminScreenTestCase
     public function testAnEditorWhoMayOnlyReadTheMediaCannotRenameAnIconNorTakeItsNameAway(): void
     {
         $icon = $this->icon('lecture-seule');
-        $sheet = \sprintf('/admin/cms/media/%d', $icon->getId());
+        $sheet = \sprintf('/admin/cms/media/%d', $icon->id);
 
         $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
             CmsResources::MEDIA => [AccessManager::VIEW],
@@ -58,10 +58,10 @@ final class IconWritePermissionTest extends AdminScreenTestCase
 
         self::assertSame(403, $this->send('POST', $sheet.'/icon', ['_token' => $token, 'icon_name' => 'autre-nom']), 'icon_rename');
         self::assertSame(403, $this->send('POST', $sheet.'/icon/remove', ['_token' => $token]), 'icon_remove');
-        self::assertSame('lecture-seule', $this->getService(IconNames::class)->nameOf((int) $icon->getId()), 'The icon keeps its name.');
+        self::assertSame('lecture-seule', $this->getService(IconNames::class)->nameOf((int) $icon->id), 'The icon keeps its name.');
     }
 
-    private function icon(string $name): LibraryImage
+    private function icon(string $name): MediaRecord
     {
         return $this->getService(CmsMediaWriter::class)->addPreparedSvg(self::CLEAN, $name.'.svg', $this->locale(), $name);
     }

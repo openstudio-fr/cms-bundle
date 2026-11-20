@@ -85,7 +85,7 @@ final class AccessibilityWarningScreensTest extends AdminScreenTestCase
         $image = (new LibraryImage())->setFileName(bin2hex(random_bytes(6)).'.jpg')->setWidth(800)->setHeight(600)->setDecorative(0);
         $image->setLocale($this->locale())->setTitle('Image');
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         $page = $this->createPage($title, published: false);
         $writer = $this->getService(CmsPageWriter::class);

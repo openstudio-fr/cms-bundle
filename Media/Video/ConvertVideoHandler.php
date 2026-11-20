@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Media\Video;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\ProcessExecutor;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
@@ -25,10 +27,6 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Model\CmsVideoConversionQuery;
-use TheliaLibrary\Model\LibraryImage;
-use TheliaLibrary\Model\LibraryImageQuery;
-use TheliaLibrary\Service\LibraryImageService;
-use TheliaLibrary\TheliaLibrary;
 
 /**
  * Converts a video of the media library for the web, and puts it back in the
@@ -55,7 +53,7 @@ final readonly class ConvertVideoHandler
         private Languages $languages,
         private FfmpegBinary $ffmpeg,
         private ProcessExecutor $executor,
-        private LibraryImageService $images,
+        private MediaLibrary $images,
         private CmsMediaLibrary $library,
     ) {
     }
@@ -68,10 +66,10 @@ final readonly class ConvertVideoHandler
             return;
         }
 
-        $video = LibraryImageQuery::create()->findPk($row->getLibraryImageId());
+        $video = $this->images->find((int) $row->getLibraryImageId());
 
         // The video was deleted while it waited.
-        if (!$video instanceof LibraryImage) {
+        if (!$video instanceof MediaRecord) {
             $row->delete();
 
             return;
@@ -90,11 +88,11 @@ final readonly class ConvertVideoHandler
         }
     }
 
-    private function convert(CmsVideoConversion $row, LibraryImage $video, string $directory): void
+    private function convert(CmsVideoConversion $row, MediaRecord $video, string $directory): void
     {
-        $source = TheliaLibrary::getImageDirectory().$video->getFileName();
+        $source = $this->images->pathOf($video);
 
-        if (null === $video->getFileName() || !is_file($source)) {
+        if (null === $source || !is_file($source)) {
             $this->fail($row, VideoFailure::FileMissing);
 
             return;
@@ -121,9 +119,9 @@ final readonly class ConvertVideoHandler
         $posterFile = $this->takePoster($converted, $directory);
 
         $locale = $this->languages->default()->locale;
-        $title = $video->setLocale($locale)->getTitle();
+        $title = $video->textsIn($locale)->title;
 
-        $this->images->updateImage($video->getId(), new File($converted), null, $locale);
+        $this->images->replace($video->id, new File($converted), $locale);
 
         $row->setPosterImageId($this->storePoster($posterFile, $title, $locale))
             ->setStatus(VideoConversionStatus::Ready->value)
@@ -163,11 +161,11 @@ final readonly class ConvertVideoHandler
 
         try {
             $name = trim(pathinfo((string) $videoTitle, \PATHINFO_FILENAME));
-            $poster = $this->images->createImage(new File($posterFile), ('' === $name ? 'video' : $name).' (poster).jpg', $locale);
-            $poster->setDecorative(1)->save();
-            $this->library->tag($poster);
+            $poster = $this->images->store(new File($posterFile), ('' === $name ? 'video' : $name).' (poster).jpg', $locale);
+            $this->images->markDecorative($poster->id, true);
+            $this->library->tag($poster->id);
 
-            return (int) $poster->getId();
+            return $poster->id;
         } catch (\Throwable) {
             return null;
         }

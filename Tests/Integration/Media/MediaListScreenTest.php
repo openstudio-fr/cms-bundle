@@ -93,7 +93,7 @@ final class MediaListScreenTest extends AdminScreenTestCase
     {
         $library = $this->getService(CmsMediaLibrary::class);
         $armchair = $this->image('Fauteuil');
-        $library->retag($armchair, ['Fauteuils']);
+        $library->retag((int) $armchair->getId(), ['Fauteuils']);
         $this->image('Chaise');
 
         $screen = $this->screen(self::LIST.'?tag=Fauteuils');
@@ -131,7 +131,7 @@ final class MediaListScreenTest extends AdminScreenTestCase
     public function testAnImageOpenedFromAFilteredListLeadsBackToIt(): void
     {
         $image = $this->image('Fauteuil à reprendre');
-        $this->getService(CmsMediaLibrary::class)->retag($image, ['Fauteuils']);
+        $this->getService(CmsMediaLibrary::class)->retag((int) $image->getId(), ['Fauteuils']);
 
         $sheet = $this->cards($this->screen(self::LIST.'?tag=Fauteuils&order=title'))->filter('a')->first()->attr('href');
         self::assertIsString($sheet);
@@ -159,10 +159,10 @@ final class MediaListScreenTest extends AdminScreenTestCase
     {
         $library = $this->getService(CmsMediaLibrary::class);
         $armchair = $this->image('Fauteuil velours', alt: 'Fauteuil en velours');
-        $library->retag($armchair, ['Salon']);
+        $library->retag((int) $armchair->getId(), ['Salon']);
         $plain = $this->image('Chaise');
         $clip = Mp4Videos::row($library, $this->locale(), 'Clip velours');
-        $library->retag($clip, ['Salon']);
+        $library->retag((int) $clip->getId(), ['Salon']);
         $other = Mp4Videos::row($library, $this->locale(), 'Clip nu');
 
         self::assertEqualsCanonicalizing([$armchair->getId(), $plain->getId(), $clip->getId(), $other->getId()], $this->idsOf($this->screen(self::LIST)), 'Both kinds by default.');
@@ -217,7 +217,7 @@ final class MediaListScreenTest extends AdminScreenTestCase
         self::assertNotNull($select->attr('disabled'), 'But it has nothing to offer.');
         self::assertStringContainsString('Add a tag', $screen->filter('[data-testid="cms-media-tag-hint"]')->text(), 'It says how to give a tag.');
 
-        $this->getService(CmsMediaLibrary::class)->retag($image, ['Salon']);
+        $this->getService(CmsMediaLibrary::class)->retag((int) $image->getId(), ['Salon']);
         $screen = $this->screen(self::LIST);
 
         self::assertNull($screen->filter('[data-testid="cms-media-tag"]')->attr('disabled'));
@@ -364,7 +364,7 @@ final class MediaListScreenTest extends AdminScreenTestCase
         $image->setLocale($locale ?? $this->locale())->setTitle($title)->setAlt($alt)->setCaption($caption);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

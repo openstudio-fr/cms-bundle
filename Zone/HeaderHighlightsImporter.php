@@ -445,7 +445,7 @@ final readonly class HeaderHighlightsImporter
             (new Filesystem())->remove($copy);
         }
 
-        $this->library->tag($image);
+        $this->library->tag((int) $image->getId());
 
         return (int) $image->getId();
     }
@@ -458,11 +458,10 @@ final readonly class HeaderHighlightsImporter
         $known = [];
 
         foreach ($this->library->images(limit: \PHP_INT_MAX) as $image) {
-            $fileName = $image->getFileName();
-            $path = null === $fileName ? null : TheliaLibrary::getImageDirectory().$fileName;
+            $path = null === $image->fileName ? null : TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (null !== $path && is_file($path)) {
-                $known[(string) sha1_file($path)] ??= (int) $image->getId();
+                $known[(string) sha1_file($path)] ??= $image->id;
             }
         }
 

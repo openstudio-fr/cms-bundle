@@ -38,7 +38,7 @@ final class IconUsageDecisionTest extends CmsIntegrationTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $file = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (is_file($file)) {
                 unlink($file);
@@ -116,7 +116,7 @@ final class IconUsageDecisionTest extends CmsIntegrationTestCase
     {
         $icon = $this->getService(CmsMediaWriter::class)->addPreparedSvg(self::DARK, 'usage-replaced.svg', $this->locale(), 'usage-replaced');
 
-        $variables = $this->decision()->variables('new.svg', (int) $icon->getId(), false, self::DARK, false, null, null);
+        $variables = $this->decision()->variables('new.svg', (int) $icon->id, false, self::DARK, false, null, null);
         $plain = $this->decision()->variables('new.svg', 999_999_999, false, self::DARK, false, null, 'why');
 
         self::assertFalse($variables['icon_offered']);

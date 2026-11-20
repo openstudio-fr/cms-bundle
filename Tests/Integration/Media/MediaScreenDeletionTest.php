@@ -65,7 +65,7 @@ final class MediaScreenDeletionTest extends AdminScreenTestCase
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName($fileName)->setTitle($fileName);
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

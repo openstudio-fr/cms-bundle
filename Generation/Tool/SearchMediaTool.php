@@ -63,12 +63,11 @@ final readonly class SearchMediaTool implements GeneratorToolInterface
         $found = [];
 
         foreach ($images as $image) {
-            $image->setLocale($request->locale);
             $found[] = [
-                'id' => (int) $image->getId(),
-                'title' => trim((string) $image->getTitle()),
-                'width' => $image->getWidth(),
-                'height' => $image->getHeight(),
+                'id' => $image->id,
+                'title' => trim((string) $image->textsIn($request->locale)->title),
+                'width' => $image->width,
+                'height' => $image->height,
             ];
         }
 

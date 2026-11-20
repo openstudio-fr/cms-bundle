@@ -194,7 +194,7 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName($fileName)->setTitle($fileName);
         $image->save();
-        $library->tag($image);
+        $library->tag((int) $image->getId());
 
         return $image;
     }

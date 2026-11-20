@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Svg;
 
+use OpenStudio\CmsBundle\Media\Library\SvgChange;
+use OpenStudio\CmsBundle\Media\Library\SvgChangeKind;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Media\Admin\MediaUploadRefusal;
 use TheliaCMS\TheliaCMS;
-use TheliaLibrary\Service\Svg\SvgChange;
-use TheliaLibrary\Service\Svg\SvgChangeKind;
-use TheliaLibrary\Service\Svg\UnreadableSvgReason;
 
 /**
  * Puts into words what the cleaning of an SVG did, in the language of the

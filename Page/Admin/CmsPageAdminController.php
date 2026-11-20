@@ -660,7 +660,7 @@ final readonly class CmsPageAdminController
             $stored = $this->media->add([$data['imageUpload']], $locale, imagesOnly: true)->stored;
 
             if (isset($stored[0])) {
-                return (int) $stored[0]->getId();
+                return $stored[0]->id;
             }
         }
 

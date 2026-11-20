@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Messenger\Envelope;
@@ -21,7 +22,6 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Model\CmsVideoConversionQuery;
-use TheliaLibrary\Model\LibraryImage;
 
 /**
  * The conversion of the videos of the media library: the row that says where a
@@ -49,17 +49,17 @@ final class VideoConversions
      * earlier row of the same video (a failed conversion replaced by a new
      * file) starts again.
      */
-    public function queue(LibraryImage $video): CmsVideoConversion
+    public function queue(MediaRecord $video): CmsVideoConversion
     {
-        $row = CmsVideoConversionQuery::create()->filterByLibraryImageId($video->getId())->findOne() ?? new CmsVideoConversion();
+        $row = CmsVideoConversionQuery::create()->filterByLibraryImageId($video->id)->findOne() ?? new CmsVideoConversion();
         $row
-            ->setLibraryImageId($video->getId())
+            ->setLibraryImageId($video->id)
             ->setStatus(VideoConversionStatus::Processing->value)
             ->setFailure(null)
             ->setDetail(null)
             ->save();
 
-        $this->known[(int) $video->getId()] = $row;
+        $this->known[$video->id] = $row;
 
         $this->bus->dispatch(new Envelope(new ConvertVideo((int) $row->getId()), [new TransportNamesStamp([self::TRANSPORT])]));
 

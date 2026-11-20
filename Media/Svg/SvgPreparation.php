@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Svg;
 
+use OpenStudio\CmsBundle\Media\Library\SvgChange;
+use OpenStudio\CmsBundle\Media\Library\SvgChangeKind;
+use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgPaletteReader;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgRecoloring;
@@ -23,10 +27,6 @@ use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizer;
 use OpenStudio\CmsBundle\Media\Svg\SvgStageCache;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use TheliaLibrary\Exception\UnreadableSvgException;
-use TheliaLibrary\Service\Svg\SvgChange;
-use TheliaLibrary\Service\Svg\SvgChangeKind;
-use TheliaLibrary\Service\Svg\SvgSanitizerInterface;
 
 /**
  * What the library will store of an SVG once the editor has seen it.
@@ -47,7 +47,7 @@ use TheliaLibrary\Service\Svg\SvgSanitizerInterface;
 final readonly class SvgPreparation
 {
     public function __construct(
-        private SvgSanitizerInterface $sanitizer,
+        private SvgCleaner $cleaner,
         private SvgOptimizer $optimizer,
         private SvgOptimizationLevels $levels,
         private SvgPaletteReader $paletteReader = new SvgPaletteReader(),
@@ -108,7 +108,7 @@ final readonly class SvgPreparation
             return $kept;
         }
 
-        $cleaned = $this->sanitizer->sanitize($original);
+        $cleaned = $this->cleaner->clean($original);
         $base = $this->optimizer->optimize($cleaned->content);
         $this->stages?->put($key, 'changes', json_encode(array_map(static fn (SvgChange $change): array => [$change->kind->value, $change->subject], $cleaned->changes), \JSON_THROW_ON_ERROR));
         $this->stages?->put($key, 'base', $base);
@@ -190,7 +190,7 @@ final readonly class SvgPreparation
     {
         $palette = $this->paletteReader->read($optimized);
         $coloring = $coloring->forPalette($palette);
-        $checked = $this->sanitizer->sanitize($this->recoloring->apply($optimized, $coloring, $palette));
+        $checked = $this->cleaner->clean($this->recoloring->apply($optimized, $coloring, $palette));
 
         // Not told to the editor, whose list is that of the file: what the
         // control removes was written by a level or a preset, a defect of ours.

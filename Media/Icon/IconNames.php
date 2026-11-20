@@ -17,18 +17,18 @@ namespace TheliaCMS\Media\Icon;
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
 use OpenStudio\CmsBundle\Media\Icon\InvalidIconNameException;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Symfony\Contracts\Service\ResetInterface;
-use TheliaLibrary\TheliaLibrary;
 
 /**
  * The names the SVGs of the library answer to as icons (`cms_icon`).
  *
- * Raw SQL through the connection, like CmsMediaLibrary: every read joins
- * `library_image`, a table of another module that the generated models do not
- * know. A row whose image is gone (TheliaLibrary deletes without any event) is
- * ignored when read, and replaced by the next image that takes its name.
+ * Raw SQL through the connection on `cms_icon`; the images are read through the
+ * media library. A row whose image is gone (the library deletes without any
+ * event) is ignored when read, and replaced by the next image that takes its
+ * name.
  *
  * The live names and their files are read once and kept, like the icons of
  * the theme (`ThemeIcons`): `KnownIcons::isKnown()` is asked for every icon of
@@ -48,7 +48,7 @@ final class IconNames implements IconFileFinder, ResetInterface
     /** @var array<string, string>|null */
     private ?array $files = null;
 
-    public function __construct(private readonly IconCacheInvalidator $cache)
+    public function __construct(private readonly IconCacheInvalidator $cache, private readonly MediaLibrary $library)
     {
     }
 
@@ -84,14 +84,16 @@ final class IconNames implements IconFileFinder, ResetInterface
     public function filesByName(): array
     {
         if (null === $this->files) {
-            $statement = $this->connection()->query(
-                'SELECT icon.name, image.file_name FROM cms_icon AS icon INNER JOIN library_image AS image ON image.id = icon.image_id ORDER BY icon.name',
-            );
+            $rows = $this->connection()->query('SELECT name, image_id FROM cms_icon ORDER BY name')->fetchAll(\PDO::FETCH_NUM);
+            $records = $this->library->findMany(array_map(static fn (array $row): int => (int) $row[1], $rows));
             $files = [];
 
-            foreach ($statement->fetchAll(\PDO::FETCH_NUM) as $row) {
-                if ('' !== (string) $row[1]) {
-                    $files[(string) $row[0]] = TheliaLibrary::getImageDirectory().$row[1];
+            foreach ($rows as $row) {
+                $record = $records[(int) $row[1]] ?? null;
+                $path = null === $record || '' === (string) $record->fileName ? null : $this->library->pathOf($record);
+
+                if (null !== $path) {
+                    $files[(string) $row[0]] = $path;
                 }
             }
 
@@ -111,13 +113,14 @@ final class IconNames implements IconFileFinder, ResetInterface
      */
     public function namesByImage(): array
     {
-        $statement = $this->connection()->query(
-            'SELECT icon.image_id, icon.name FROM cms_icon AS icon INNER JOIN library_image AS image ON image.id = icon.image_id',
-        );
+        $rows = $this->connection()->query('SELECT image_id, name FROM cms_icon')->fetchAll(\PDO::FETCH_NUM);
+        $records = $this->library->findMany(array_map(static fn (array $row): int => (int) $row[0], $rows));
         $names = [];
 
-        foreach ($statement->fetchAll(\PDO::FETCH_NUM) as $row) {
-            $names[(int) $row[0]] = (string) $row[1];
+        foreach ($rows as $row) {
+            if (isset($records[(int) $row[0]])) {
+                $names[(int) $row[0]] = (string) $row[1];
+            }
         }
 
         return $names;
@@ -148,13 +151,15 @@ final class IconNames implements IconFileFinder, ResetInterface
         $connection = $this->connection();
         $this->files = null;
 
-        // A row whose image is gone does not hold its name.
-        $connection->prepare('DELETE FROM cms_icon WHERE name = :name AND image_id NOT IN (SELECT id FROM library_image)')
-            ->execute(['name' => $name]);
-
         $holder = $connection->prepare('SELECT image_id FROM cms_icon WHERE name = :name');
         $holder->execute(['name' => $name]);
         $holderId = $holder->fetchColumn();
+
+        // A row whose image is gone does not hold its name.
+        if (\is_string($holderId) && '' !== $holderId && null === $this->library->find((int) $holderId)) {
+            $connection->prepare('DELETE FROM cms_icon WHERE name = :name')->execute(['name' => $name]);
+            $holderId = false;
+        }
 
         // The Propel statement answers an empty string where PDO answers false.
         if (\is_string($holderId) && '' !== $holderId && (int) $holderId !== $imageId) {

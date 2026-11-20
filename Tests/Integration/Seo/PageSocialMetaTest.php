@@ -74,7 +74,9 @@ final class PageSocialMetaTest extends AdminScreenTestCase
         $head = $this->headOf($page);
 
         // A network fetches the image from elsewhere: a path would lead nowhere.
-        $expected = 'http://localhost'.$library->publicUrl($socialImage);
+        $socialRecord = $library->find((int) $socialImage->getId());
+        self::assertNotNull($socialRecord);
+        $expected = 'http://localhost'.$library->publicUrl($socialRecord);
         self::assertSame($expected, $head->filter('meta[property="og:image"]')->attr('content'));
         self::assertSame($expected, $head->filter('meta[name="twitter:image"]')->attr('content'));
     }
@@ -129,7 +131,7 @@ final class PageSocialMetaTest extends AdminScreenTestCase
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName($fileName)->setTitle($fileName);
         $image->save();
-        $library->tag($image);
+        $library->tag((int) $image->getId());
 
         return $image;
     }

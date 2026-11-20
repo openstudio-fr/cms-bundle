@@ -16,6 +16,7 @@ namespace TheliaCMS\Media\Admin;
 
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Admin\MediaTally;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\MediaFile;
 use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
@@ -25,7 +26,6 @@ use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconNames;
 use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Media\Video\VideoConversions;
-use TheliaLibrary\Model\LibraryImage;
 
 /**
  * Builds what the media screens display, so the controller only has to render.
@@ -69,18 +69,18 @@ final readonly class MediaCatalog
 
         // What uses an image is read from the content of every page: only
         // when the screen says it.
-        $counts = $withUsage ? $this->usages->countsFor(array_map(static fn (LibraryImage $image): int => (int) $image->getId(), $images)) : [];
+        $counts = $withUsage ? $this->usages->countsFor(array_map(static fn (MediaRecord $image): int => $image->id, $images)) : [];
 
         // The names of the icons, read once for the page.
         $iconNames = $this->iconNames->namesByImage();
 
         // The state of the videos of the page, in one statement.
-        $this->conversions->load(array_values(array_map(static fn (LibraryImage $image): int => (int) $image->getId(), array_filter($images, static fn (LibraryImage $image): bool => $image->isVideo()))));
+        $this->conversions->load(array_values(array_map(static fn (MediaRecord $image): int => $image->id, array_filter($images, static fn (MediaRecord $image): bool => $image->isVideo()))));
 
         $items = [];
 
         foreach ($images as $image) {
-            $item = $this->item($image, $locale, $counts[(int) $image->getId()] ?? 0, $iconNames);
+            $item = $this->item($image, $locale, $counts[$image->id] ?? 0, $iconNames);
 
             if (null !== $item) {
                 $items[] = $item;
@@ -125,7 +125,7 @@ final readonly class MediaCatalog
      *
      * @return list<array{languageId: int, locale: string, code: string, state: 'described'|'missing'|'decorative'}>
      */
-    public function descriptionsOf(LibraryImage $image, string $editedLocale): array
+    public function descriptionsOf(MediaRecord $image): array
     {
         $descriptions = [];
 
@@ -135,17 +135,15 @@ final readonly class MediaCatalog
 
         foreach (LangQuery::create()->filterByActive(1)->orderByPosition()->find() as $language) {
             $locale = (string) $language->getLocale();
-            $alt = trim((string) $image->setLocale($locale)->getAlt());
+            $alt = trim((string) $image->textsIn($locale)->alt);
 
             $descriptions[] = [
                 'languageId' => (int) $language->getId(),
                 'locale' => $locale,
                 'code' => strtoupper((string) $language->getCode()),
-                'state' => 1 === $image->getDecorative() ? 'decorative' : ('' === $alt ? 'missing' : 'described'),
+                'state' => $image->decorative ? 'decorative' : ('' === $alt ? 'missing' : 'described'),
             ];
         }
-
-        $image->setLocale($editedLocale);
 
         return $descriptions;
     }
@@ -153,37 +151,36 @@ final readonly class MediaCatalog
     /**
      * @param array<int, string>|null $iconNames the names of the icons by image id when the caller has read them for several images; read here when null
      */
-    public function item(LibraryImage $image, string $locale, ?int $usageCount = null, ?array $iconNames = null): ?MediaItem
+    public function item(MediaRecord $image, string $locale, ?int $usageCount = null, ?array $iconNames = null): ?MediaItem
     {
-        $this->library->measure($image);
-
         $url = $this->library->publicUrl($image);
 
         if (null === $url) {
             return null;
         }
 
-        $fileName = (string) $image->getFileName();
-        $conversion = $image->isVideo() ? $this->conversions->of((int) $image->getId()) : null;
+        $fileName = (string) $image->fileName;
+        $texts = $image->textsIn($locale);
+        $conversion = $image->isVideo() ? $this->conversions->of($image->id) : null;
         $failure = null === $conversion ? null : VideoFailure::tryFrom((string) $conversion->getFailure());
 
         return new MediaItem(
-            id: (int) $image->getId(),
+            id: $image->id,
             title: $this->titleOf($image, $locale, $fileName),
             url: $url,
             thumbnailUrl: $this->thumbnailUrl($image, $fileName),
-            alt: $image->getAlt(),
-            decorative: 1 === $image->getDecorative(),
-            caption: $image->getCaption(),
-            width: $image->getWidth(),
-            height: $image->getHeight(),
-            fileSize: $image->getFileSize(),
+            alt: $texts->alt,
+            decorative: $image->decorative,
+            caption: $texts->caption,
+            width: $image->width,
+            height: $image->height,
+            fileSize: $image->weight,
             format: '' !== pathinfo($fileName, \PATHINFO_EXTENSION) ? pathinfo($fileName, \PATHINFO_EXTENSION) : null,
-            tags: $this->library->tagsOf($image),
-            usageCount: $usageCount ?? $this->usages->countsFor([(int) $image->getId()])[(int) $image->getId()],
+            tags: $this->library->tagsOf($image->id),
+            usageCount: $usageCount ?? $this->usages->countsFor([$image->id])[$image->id],
             video: $image->isVideo(),
-            iconName: null === $iconNames ? $this->iconNames->nameOf((int) $image->getId()) : ($iconNames[(int) $image->getId()] ?? null),
-            conversion: $image->isVideo() ? $this->conversions->statusOf((int) $image->getId()) : VideoConversionStatus::Ready,
+            iconName: null === $iconNames ? $this->iconNames->nameOf($image->id) : ($iconNames[$image->id] ?? null),
+            conversion: $image->isVideo() ? $this->conversions->statusOf($image->id) : VideoConversionStatus::Ready,
             conversionProblem: null === $failure ? null : $failure->message(),
         );
     }
@@ -193,22 +190,17 @@ final readonly class MediaCatalog
      *
      * An image named in one language only would otherwise show as its stored
      * file name — a random prefix — in the others, so the shop default answers
-     * first. Leaves the model on the requested locale: the caller reads the
-     * alternative text and caption from it straight after.
+     * first.
      */
-    private function titleOf(LibraryImage $image, string $locale, string $fileName): string
+    private function titleOf(MediaRecord $image, string $locale, string $fileName): string
     {
         foreach ([$locale, $this->languages->default()->locale] as $candidate) {
-            $title = $image->setLocale($candidate)->getTitle();
+            $title = $image->textsIn($candidate)->title;
 
             if (null !== $title && '' !== $title) {
-                $image->setLocale($locale);
-
                 return $title;
             }
         }
-
-        $image->setLocale($locale);
 
         return $fileName;
     }
@@ -217,14 +209,14 @@ final readonly class MediaCatalog
      * A thumbnail is only asked for when it would actually be smaller: the
      * image route refuses to upscale and answers 400.
      */
-    private function thumbnailUrl(LibraryImage $image, string $fileName): ?string
+    private function thumbnailUrl(MediaRecord $image, string $fileName): ?string
     {
         // No thumbnail is drawn of a video: the screens play its file.
         if ($image->isVideo()) {
             return null;
         }
 
-        $width = $image->getWidth();
+        $width = $image->width;
         $format = pathinfo($fileName, \PATHINFO_EXTENSION);
 
         // An SVG is served whole and cannot be resized: its own file is the thumbnail.
@@ -232,6 +224,6 @@ final readonly class MediaCatalog
             return $this->library->publicUrl($image);
         }
 
-        return '/image-library/'.$image->getId().'/full/'.self::THUMBNAIL_WIDTH.',!/0/default.'.($format ?: 'jpg');
+        return '/image-library/'.$image->id.'/full/'.self::THUMBNAIL_WIDTH.',!/0/default.'.($format ?: 'jpg');
     }
 }

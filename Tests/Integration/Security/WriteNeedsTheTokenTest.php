@@ -131,7 +131,7 @@ final class WriteNeedsTheTokenTest extends AdminScreenTestCase
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName('token-media.jpg')->setTitle('Token media');
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
         $id = (int) $image->getId();
         $action = \sprintf('/admin/cms/media/%d/delete', $id);
 

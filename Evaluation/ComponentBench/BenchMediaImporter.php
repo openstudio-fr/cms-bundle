@@ -151,7 +151,7 @@ final readonly class BenchMediaImporter
         }
 
         $image->save();
-        $this->library->retag($image, []);
+        $this->library->retag((int) $image->getId(), []);
 
         return $image;
     }
@@ -166,10 +166,10 @@ final readonly class BenchMediaImporter
         $known = [];
 
         foreach ($this->library->images(limit: \PHP_INT_MAX) as $image) {
-            $title = trim((string) $image->setLocale($locale)->getTitle());
+            $title = trim((string) $image->textsIn($locale)->title);
 
             if ('' !== $title) {
-                $known[$title] ??= (int) $image->getId();
+                $known[$title] ??= $image->id;
             }
         }
 

@@ -14,6 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg;
 
+use OpenStudio\CmsBundle\Media\Library\CleanedSvg;
+use OpenStudio\CmsBundle\Media\Library\SvgChange;
+use OpenStudio\CmsBundle\Media\Library\SvgChangeKind;
+use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColorPreset;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\FigmaClipRemover;
@@ -31,12 +37,6 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use TheliaCMS\Media\Svg\SvgPreparation;
-use TheliaLibrary\Exception\UnreadableSvgException;
-use TheliaLibrary\Service\Svg\SanitizedSvg;
-use TheliaLibrary\Service\Svg\SvgChange;
-use TheliaLibrary\Service\Svg\SvgChangeKind;
-use TheliaLibrary\Service\Svg\SvgSanitizerInterface;
-use TheliaLibrary\Service\Svg\UnreadableSvgReason;
 
 final class SvgPreparationTest extends TestCase
 {
@@ -263,7 +263,7 @@ final class SvgPreparationTest extends TestCase
      */
     private function preparation(object $sanitizer, array $levels = [], LoggerInterface $logger = new NullLogger()): SvgPreparation
     {
-        \assert($sanitizer instanceof SvgSanitizerInterface);
+        \assert($sanitizer instanceof SvgCleaner);
         $references = new SvgReferences();
 
         return new SvgPreparation(
@@ -279,7 +279,7 @@ final class SvgPreparationTest extends TestCase
      */
     private function cachedPreparation(object $sanitizer, array $levels = []): SvgPreparation
     {
-        \assert($sanitizer instanceof SvgSanitizerInterface);
+        \assert($sanitizer instanceof SvgCleaner);
         $references = new SvgReferences();
 
         return new SvgPreparation(
@@ -336,7 +336,7 @@ final class SvgPreparationTest extends TestCase
      */
     private function sanitizer(array $changes = [], array $secondChanges = [], ?UnreadableSvgReason $refuseSecond = null): object
     {
-        return new class($changes, $secondChanges, $refuseSecond) implements SvgSanitizerInterface {
+        return new class($changes, $secondChanges, $refuseSecond) implements SvgCleaner {
             /** @var list<string> */
             public array $received = [];
 
@@ -348,19 +348,19 @@ final class SvgPreparationTest extends TestCase
             {
             }
 
-            public function sanitize(string $svg): SanitizedSvg
+            public function clean(string $document): CleanedSvg
             {
-                $this->received[] = $svg;
+                $this->received[] = $document;
 
                 if (1 === \count($this->received)) {
-                    return new SanitizedSvg($svg, $this->changes, 24.0, 24.0);
+                    return new CleanedSvg($document, $this->changes, 24.0, 24.0);
                 }
 
                 if (null !== $this->refuseSecond) {
                     throw new UnreadableSvgException($this->refuseSecond);
                 }
 
-                return new SanitizedSvg('checked:'.$svg, $this->secondChanges, 96.0, 48.0);
+                return new CleanedSvg('checked:'.$document, $this->secondChanges, 96.0, 48.0);
             }
         };
     }

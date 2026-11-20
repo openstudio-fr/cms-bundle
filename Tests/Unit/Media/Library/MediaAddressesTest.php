@@ -54,6 +54,7 @@ final class MediaAddressesTest extends TestCase
     public function testARecordWithNoFileHasNoAddress(): void
     {
         self::assertNull(MediaAddresses::of($this->record(3, null, null)));
+        self::assertNull(MediaAddresses::of($this->record(4, null, 'video/mp4')));
         self::assertNull(MediaAddresses::of($this->record(3, 'withoutextension', 'image/png')));
     }
 

@@ -127,7 +127,7 @@ final class PageImageTest extends CmsIntegrationTestCase
         $image->setDecorative($decorative ? 1 : 0);
         $image->setLocale($this->locale())->setFileName($fileName)->setTitle($fileName)->setAlt($alt);
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

@@ -45,7 +45,6 @@ use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconName;
 use TheliaCMS\Media\MediaKind;
-use TheliaLibrary\Model\LibraryImage;
 
 /**
  * A form for the props of one section, read from the schema of its
@@ -325,8 +324,8 @@ final readonly class SectionFormBuilder
         if ($file instanceof UploadedFile && $this->mayUpload()) {
             $stored = $this->media->add([$file], $this->library->locale(), imagesOnly: true)->stored;
 
-            if (isset($stored[0]) && $stored[0] instanceof LibraryImage) {
-                return (int) $stored[0]->getId();
+            if (isset($stored[0])) {
+                return $stored[0]->id;
             }
         }
 
@@ -359,7 +358,7 @@ final readonly class SectionFormBuilder
             $stored = $this->media->add([$file], $this->library->locale())->stored;
 
             if (isset($stored[0]) && $stored[0]->isVideo()) {
-                return (int) $stored[0]->getId();
+                return $stored[0]->id;
             }
         }
 

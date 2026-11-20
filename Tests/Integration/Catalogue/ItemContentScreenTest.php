@@ -293,7 +293,7 @@ final class ItemContentScreenTest extends AdminScreenTestCase
         $image->setDecorative(1);
         $image->setLocale($this->locale())->setFileName('item-screen.jpg')->setTitle('item-screen.jpg');
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         $this->getService(ContentWriter::class)->saveContent($this->itemTarget(CatalogueItemType::Content, (int) $content->getId(), $this->locale()), new Document([
             new Section('picture', ImageSection::NAME, ['image' => (int) $image->getId(), 'alt' => '']),

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Domain\Ai\AiToolDefinition;
@@ -56,6 +58,7 @@ final readonly class ImportImageTool
         private ReadUrlTool $downloader,
         private CmsMediaWriter $writer,
         private CmsMediaLibrary $library,
+        private MediaLibrary $media,
     ) {
     }
 
@@ -145,15 +148,15 @@ final readonly class ImportImageTool
         $image = $upload->stored[0];
 
         try {
-            if ('' !== $title) {
-                $image->setLocale($locale)->setTitle($title);
+            if ('' !== $title || '' !== $credit) {
+                $current = $image->textsIn($locale);
+                $this->media->describe($image->id, $locale, new MediaTexts(
+                    '' !== $title ? $title : $current->title,
+                    $current->alt,
+                    '' !== $credit ? $credit : $current->caption,
+                ));
+                $image = $this->media->find($image->id) ?? $image;
             }
-
-            if ('' !== $credit) {
-                $image->setLocale($locale)->setCaption($credit);
-            }
-
-            $image->save();
 
             if ('' !== $alt) {
                 $this->writer->describe($image, $locale, $alt, false);
@@ -162,7 +165,7 @@ final readonly class ImportImageTool
             // The picture is stored and usable: what describes it is the editor's to complete.
         }
 
-        return json_encode(['id' => (int) $image->getId(), 'editor_url' => $this->library->publicUrl($image)], \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
+        return json_encode(['id' => $image->id, 'editor_url' => $this->library->publicUrl($image)], \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
     }
 
     private static function failure(string $code, string $reason): string

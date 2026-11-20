@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Zone;
 
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Model\ConfigQuery;
@@ -27,7 +28,6 @@ use TheliaCMS\Zone\HeaderHighlightsImporter;
 use TheliaCMS\Zone\HeaderZone;
 use TheliaCMS\Zone\HeaderZoneThemeHook;
 use TheliaCMS\Zone\ImportHeaderHighlightsCommand;
-use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -58,7 +58,7 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images(limit: \PHP_INT_MAX) as $image) {
-            $this->files[] = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $this->files[] = TheliaLibrary::getImageDirectory().$image->fileName;
         }
 
         foreach ($this->files as $file) {
@@ -118,8 +118,8 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
         $library = $this->getService(CmsMediaLibrary::class);
         self::assertCount(4, $library->images());
         $lead = $library->ownedImage((int) $ids[0]);
-        self::assertInstanceOf(LibraryImage::class, $lead);
-        self::assertSame('Winter sale', $lead->setLocale('en_US')->getTitle(), 'Titled after the block title of the default language.');
+        self::assertInstanceOf(MediaRecord::class, $lead);
+        self::assertSame('Winter sale', $lead->textsIn('en_US')->title, 'Titled after the block title of the default language.');
 
         $second = $this->import(['--replace' => true]);
 
@@ -344,8 +344,8 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     private function sha1OfLibraryImage(mixed $id): string
     {
         $image = $this->getService(CmsMediaLibrary::class)->ownedImage((int) $id);
-        self::assertInstanceOf(LibraryImage::class, $image, 'The block points at an image of the CMS library.');
+        self::assertInstanceOf(MediaRecord::class, $image, 'The block points at an image of the CMS library.');
 
-        return (string) sha1_file(TheliaLibrary::getImageDirectory().$image->getFileName());
+        return (string) sha1_file(TheliaLibrary::getImageDirectory().$image->fileName);
     }
 }

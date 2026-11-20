@@ -18,6 +18,9 @@ use OpenStudio\CmsBundle\Locale\DefaultFirst;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\CatalogueImport;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -29,9 +32,6 @@ use Thelia\Model\FolderImageQuery;
 use Thelia\Model\Product;
 use Thelia\Model\ProductImageQuery;
 use TheliaCMS\TheliaCMS;
-use TheliaLibrary\Model\LibraryImage;
-use TheliaLibrary\Service\LibraryImageService;
-use TheliaLibrary\TheliaLibrary;
 
 /**
  * Copies the images of the catalogue — products, categories, brands, folders,
@@ -77,7 +77,7 @@ final readonly class CatalogueImageImporter
 
     public function __construct(
         private Languages $languages,
-        private LibraryImageService $images,
+        private MediaLibrary $images,
         private CmsMediaLibrary $library,
         private TranslatorInterface $translator,
     ) {
@@ -140,26 +140,21 @@ final readonly class CatalogueImageImporter
         $locales = array_keys($texts['titles'] + $texts['alts']);
         try {
             // Without a title in any language, the image is named after its file.
-            $image = $this->images->createImage(new File($copy), basename($path), $locales[0] ?? $this->library->locale());
+            $image = $this->images->store(new File($copy), basename($path), $locales[0] ?? $this->library->locale());
         } finally {
             // Moved into the library once stored; left behind when refused.
             (new Filesystem())->remove($copy);
         }
 
         foreach ($locales as $locale) {
-            $image->setLocale($locale);
+            $kept = $image->textsIn($locale);
 
-            if (isset($texts['titles'][$locale])) {
-                $image->setTitle($texts['titles'][$locale]);
-            }
-
-            $image->setAlt($texts['alts'][$locale] ?? null);
+            $this->images->describe($image->id, $locale, new MediaTexts($texts['titles'][$locale] ?? $kept->title, $texts['alts'][$locale] ?? null, $kept->caption));
         }
 
-        $image->setDecorative($decorative ? 1 : 0);
-        $image->save();
+        $this->images->markDecorative($image->id, $decorative);
 
-        $this->library->retag($image, $tags);
+        $this->library->retag($image->id, $tags);
     }
 
     /**
@@ -241,10 +236,9 @@ final readonly class CatalogueImageImporter
         return $fingerprints;
     }
 
-    private function fingerprintOf(LibraryImage $image): ?string
+    private function fingerprintOf(MediaRecord $image): ?string
     {
-        $fileName = $image->getFileName();
-        $path = null === $fileName ? null : TheliaLibrary::getImageDirectory().$fileName;
+        $path = $this->images->pathOf($image);
 
         return null !== $path && is_file($path) ? (sha1_file($path) ?: null) : null;
     }

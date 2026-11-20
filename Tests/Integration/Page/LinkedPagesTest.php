@@ -341,7 +341,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         $image->setDecorative(1);
         $image->setLocale($this->locale())->setFileName('linked.jpg')->setTitle('linked.jpg');
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

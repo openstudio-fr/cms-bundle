@@ -86,7 +86,7 @@ final class MediaTallyTest extends CmsIntegrationTestCase
         }
 
         $image->save();
-        $library->tag($image);
+        $library->tag((int) $image->getId());
 
         // Read back, so the count sees what the database holds rather than what
         // this test holds in memory.

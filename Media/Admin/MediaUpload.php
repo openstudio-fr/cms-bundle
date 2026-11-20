@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
-use TheliaLibrary\Model\LibraryImage;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 
 /**
  * What a sending of files gave: the images stored, and each file refused with
@@ -23,7 +23,7 @@ use TheliaLibrary\Model\LibraryImage;
 final readonly class MediaUpload
 {
     /**
-     * @param list<LibraryImage>                                     $stored
+     * @param list<MediaRecord>                                      $stored
      * @param list<array{name: string, refusal: MediaUploadRefusal}> $refused
      * @param list<array{token: string, name: string}>               $prepared SVG files waiting on the preparation screen, not stored yet
      */
@@ -47,7 +47,7 @@ final readonly class MediaUpload
      */
     public function storedIds(): array
     {
-        return array_map(static fn (LibraryImage $image): int => (int) $image->getId(), $this->stored);
+        return array_map(static fn (MediaRecord $image): int => $image->id, $this->stored);
     }
 
     /**
@@ -58,8 +58,8 @@ final readonly class MediaUpload
     public function describableIds(): array
     {
         return array_values(array_map(
-            static fn (LibraryImage $image): int => (int) $image->getId(),
-            array_filter($this->stored, static fn (LibraryImage $image): bool => !$image->isVideo()),
+            static fn (MediaRecord $image): int => $image->id,
+            array_filter($this->stored, static fn (MediaRecord $image): bool => !$image->isVideo()),
         ));
     }
 }

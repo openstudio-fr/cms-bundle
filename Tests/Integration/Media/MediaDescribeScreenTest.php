@@ -75,9 +75,9 @@ final class MediaDescribeScreenTest extends AdminScreenTestCase
     {
         $library = $this->getService(CmsMediaLibrary::class);
         $armchair = $this->image('Fauteuil');
-        $library->retag($armchair, ['Fauteuils']);
+        $library->retag((int) $armchair->getId(), ['Fauteuils']);
         $otherArmchair = $this->image('Autre fauteuil');
-        $library->retag($otherArmchair, ['Fauteuils']);
+        $library->retag((int) $otherArmchair->getId(), ['Fauteuils']);
         $this->image('Chaise');
 
         $screen = $this->screen(self::QUEUE.'?tag=Fauteuils&order=oldest');
@@ -172,7 +172,7 @@ final class MediaDescribeScreenTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title)->setAlt($alt);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

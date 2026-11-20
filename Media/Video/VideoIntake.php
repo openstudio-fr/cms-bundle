@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use TheliaCMS\Media\Admin\CmsMediaType;
-use TheliaLibrary\Service\LibraryImageFileNamer;
 
 /**
  * What the media library takes as a video, which depends on the server: with
@@ -66,6 +66,6 @@ final readonly class VideoIntake
      */
     private function libraryStoresRawVideos(): bool
     {
-        return [] === array_diff(CmsMediaType::RAW_VIDEO_MIME_TYPES, LibraryImageFileNamer::VIDEO_MIME_TYPES);
+        return [] === array_diff(CmsMediaType::RAW_VIDEO_MIME_TYPES, MediaRecord::VIDEO_TYPES);
     }
 }

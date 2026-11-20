@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Generation\Component\SampleMediaItem;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\MediaKind;
-use TheliaLibrary\Model\LibraryImage;
 
 /**
  * The media of the library the sample of a component may show: the most
@@ -47,11 +47,11 @@ final readonly class SampleMedia
         foreach ([[MediaKind::Image, self::MAX_IMAGES], [MediaKind::Video, self::MAX_VIDEOS]] as [$kind, $limit]) {
             foreach ($this->library->images(limit: $limit, kind: $kind) as $media) {
                 $items[] = new SampleMediaItem(
-                    (int) $media->getId(),
+                    $media->id,
                     MediaKind::Video === $kind,
                     $this->textOf($media, $locale),
-                    $media->getWidth(),
-                    $media->getHeight(),
+                    $media->width,
+                    $media->height,
                 );
             }
         }
@@ -63,13 +63,13 @@ final readonly class SampleMedia
      * The alternative text, else the title, in the language of the sample and
      * then in the default language of the shop.
      */
-    private function textOf(LibraryImage $media, string $locale): string
+    private function textOf(MediaRecord $media, string $locale): string
     {
         $video = MediaKind::of($media) === MediaKind::Video;
 
         foreach (array_unique([$locale, $this->library->locale()]) as $language) {
-            $media->setLocale($language);
-            $text = trim(($video ? '' : (string) $media->getAlt()) ?: (string) $media->getTitle());
+            $texts = $media->textsIn($language);
+            $text = trim(($video ? '' : (string) $texts->alt) ?: (string) $texts->title);
 
             if ('' !== $text) {
                 return $text;

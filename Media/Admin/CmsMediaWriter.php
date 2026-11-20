@@ -16,6 +16,13 @@ namespace TheliaCMS\Media\Admin;
 
 use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
 use OpenStudio\CmsBundle\Media\Icon\InvalidIconNameException;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Media\Library\MediaTexts;
+use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
+use OpenStudio\CmsBundle\Media\Library\UnsupportedMediaException;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use OpenStudio\CmsBundle\Media\Svg\SvgUpload;
 use Psr\Log\LoggerInterface;
@@ -28,13 +35,6 @@ use TheliaCMS\Media\Icon\IconCacheInvalidator;
 use TheliaCMS\Media\Icon\IconNames;
 use TheliaCMS\Media\Video\VideoConversions;
 use TheliaCMS\Media\Video\VideoIntake;
-use TheliaLibrary\Exception\UnreadableSvgException;
-use TheliaLibrary\Exception\UnsupportedLibraryImageException;
-use TheliaLibrary\Model\LibraryImage;
-use TheliaLibrary\Service\LibraryImageService;
-use TheliaLibrary\Service\Svg\SvgSanitizer;
-use TheliaLibrary\Service\Svg\SvgSanitizerInterface;
-use TheliaLibrary\Service\Svg\UnreadableSvgReason;
 
 /**
  * Every write the media screens perform. Nothing is persisted in a controller.
@@ -42,9 +42,9 @@ use TheliaLibrary\Service\Svg\UnreadableSvgReason;
 final readonly class CmsMediaWriter
 {
     public function __construct(
-        private LibraryImageService $images,
+        private MediaLibrary $media,
         private CmsMediaLibrary $library,
-        private SvgSanitizerInterface $svgSanitizer,
+        private SvgCleaner $svgCleaner,
         private PreparedSvgStore $preparedSvgs,
         private IconNames $iconNames,
         private IconCacheInvalidator $iconCache,
@@ -102,13 +102,12 @@ final readonly class CmsMediaWriter
 
             if (null === $refusal) {
                 try {
-                    $image = $this->images->createImage($file, $file->getClientOriginalName(), $locale);
-                    $this->library->tag($image);
-                    $this->convertIfVideo($image);
-                    $stored[] = $image;
+                    $image = $this->media->store($file, $file->getClientOriginalName(), $locale);
+                    $this->library->tag($image->id);
+                    $stored[] = $this->convertIfVideo($image);
 
                     continue;
-                } catch (UnsupportedLibraryImageException) {
+                } catch (UnsupportedMediaException) {
                     $refusal = MediaUploadRefusal::Unreadable;
                 }
             }
@@ -130,7 +129,7 @@ final readonly class CmsMediaWriter
     public function prepareSvg(UploadedFile $file): ?string
     {
         // Read nothing that the library would refuse for its weight.
-        if ($file->getSize() > SvgSanitizer::MAXIMUM_BYTES) {
+        if ($file->getSize() > SvgCleaner::MAXIMUM_BYTES) {
             throw new UnreadableSvgException(UnreadableSvgReason::TooLarge);
         }
 
@@ -141,7 +140,7 @@ final readonly class CmsMediaWriter
             return null;
         }
 
-        $this->svgSanitizer->sanitize($content);
+        $this->svgCleaner->clean($content);
 
         return $this->preparedSvgs->put($content, $file->getClientOriginalName());
     }
@@ -156,22 +155,22 @@ final readonly class CmsMediaWriter
      * @throws InvalidIconNameException
      * @throws IconNameTakenException   when another image took the name since it was checked
      */
-    public function addPreparedSvg(string $svg, string $name, string $locale, ?string $iconName = null): LibraryImage
+    public function addPreparedSvg(string $svg, string $name, string $locale, ?string $iconName = null): MediaRecord
     {
-        $image = $this->withTemporarySvg($svg, $name, fn (File $file): LibraryImage => $this->images->createImage($file, $name, $locale));
-        $this->library->tag($image);
+        $image = $this->withTemporarySvg($svg, $name, fn (File $file): MediaRecord => $this->media->store($file, $name, $locale));
+        $this->library->tag($image->id);
 
         if (null !== $iconName) {
             try {
-                $this->iconNames->assign((int) $image->getId(), $iconName);
+                $this->iconNames->assign($image->id, $iconName);
             } catch (\Throwable $exception) {
                 // The file was added for its name: without it, it is not added, whatever stopped the name.
                 // A cleanup that fails is logged and does not hide what stopped the name.
                 try {
-                    $this->images->deleteImage($image->getId());
+                    $this->media->delete($image->id);
                 } catch (\Throwable $cleanup) {
                     $this->logger->error('The image {image} added for the icon name "{name}" could not be deleted after the name was refused.', [
-                        'image' => $image->getId(),
+                        'image' => $image->id,
                         'name' => $iconName,
                         'exception' => $cleanup,
                     ]);
@@ -190,13 +189,13 @@ final readonly class CmsMediaWriter
      *
      * @throws UnreadableSvgException
      */
-    public function replaceWithPreparedSvg(LibraryImage $image, string $svg, string $name, string $locale): void
+    public function replaceWithPreparedSvg(MediaRecord $image, string $svg, string $name, string $locale): void
     {
-        $this->withTemporarySvg($svg, $name, fn (File $file): LibraryImage => $this->images->updateImage($image->getId(), $file, null, $locale));
+        $this->withTemporarySvg($svg, $name, fn (File $file): MediaRecord => $this->media->replace($image->id, $file, $locale));
 
         // An icon draws the new file: what ux-icons kept of it, and the file the names remember, are stale.
         $this->iconNames->reset();
-        $iconName = $this->iconNames->nameOf($image->getId());
+        $iconName = $this->iconNames->nameOf($image->id);
 
         if (null !== $iconName) {
             $this->iconCache->forget($iconName);
@@ -208,9 +207,9 @@ final readonly class CmsMediaWriter
      * library titles an image after it where the language has no title yet,
      * as it does for a file sent straight from the sheet.
      *
-     * @param \Closure(File): LibraryImage $store
+     * @param \Closure(File): MediaRecord $store
      */
-    private function withTemporarySvg(string $svg, string $name, \Closure $store): LibraryImage
+    private function withTemporarySvg(string $svg, string $name, \Closure $store): MediaRecord
     {
         // The library moves the file it is given into its own directory.
         $directory = sys_get_temp_dir().\DIRECTORY_SEPARATOR.'theliacms-svg-'.bin2hex(random_bytes(6));
@@ -233,7 +232,7 @@ final readonly class CmsMediaWriter
      *
      * @param array{title: ?string, alt?: ?string, caption: ?string, decorative?: ?bool, tags: ?string, file: ?UploadedFile} $data
      */
-    public function save(LibraryImage $image, string $locale, array $data): void
+    public function save(MediaRecord $image, string $locale, array $data): void
     {
         // An SVG does not replace the file here: it goes through the
         // preparation screen first, so the editor sees what is stored.
@@ -241,66 +240,58 @@ final readonly class CmsMediaWriter
             // Replacing goes through the library so the old file is removed and
             // the new one is measured; the row, and therefore the URL every
             // published page points at, is kept.
-            $this->images->updateImage($image->getId(), $data['file'], null, $locale);
-            $image->reload();
-
-            if ($this->convertIfVideo($image)) {
-                $image->reload();
-            }
+            $image = $this->convertIfVideo($this->media->replace($image->id, $data['file'], $locale));
         }
 
-        $image->setLocale($locale)->setCaption($data['caption']);
+        $current = $image->textsIn($locale);
+        $title = null === $data['title'] ? '' : trim($data['title']);
+        $alt = $current->alt;
 
         // A form without the two fields (a video, an icon) leaves them as they are.
         if (!$image->isVideo() && \array_key_exists('alt', $data)) {
-            $image->setDecorative(true === ($data['decorative'] ?? null) ? 1 : 0)->setAlt($data['alt'] ?? null);
+            $this->media->markDecorative($image->id, true === ($data['decorative'] ?? null));
+            $alt = $data['alt'] ?? null;
         }
 
-        $title = null === $data['title'] ? '' : trim($data['title']);
+        $this->media->describe($image->id, $locale, new MediaTexts('' !== $title ? $title : $current->title, $alt, $data['caption']));
 
-        if ('' !== $title) {
-            $image->setTitle($title);
-        }
-
-        $image->save();
-
-        $this->library->retag($image, $this->splitTags($data['tags']));
+        $this->library->retag($image->id, $this->splitTags($data['tags']));
     }
 
     /**
      * What the image shows in a language, or that it is decorative: the two
      * answers of the describe queue.
      */
-    public function describe(LibraryImage $image, string $locale, ?string $alt, bool $decorative): void
+    public function describe(MediaRecord $image, string $locale, ?string $alt, bool $decorative): void
     {
         if ($image->isVideo()) {
             return;
         }
 
-        $image->setDecorative($decorative ? 1 : 0);
-        $image->setLocale($locale)->setAlt($decorative ? null : $alt);
-        $image->save();
+        $this->media->markDecorative($image->id, $decorative);
+        $current = $image->textsIn($locale);
+        $this->media->describe($image->id, $locale, new MediaTexts($current->title, $decorative ? null : $alt, $current->caption));
     }
 
     /**
      * Decorative or not, for every language at once; the texts the image has
      * are kept, for the day it carries information again.
      */
-    public function setDecorative(LibraryImage $image, bool $decorative): void
+    public function setDecorative(MediaRecord $image, bool $decorative): void
     {
         if ($image->isVideo()) {
             return;
         }
 
-        $image->setDecorative($decorative ? 1 : 0)->save();
+        $this->media->markDecorative($image->id, $decorative);
     }
 
-    public function delete(LibraryImage $image): void
+    public function delete(MediaRecord $image): void
     {
         // The name goes after the image: a row left behind by a failure is ignored when names are read.
-        $this->images->deleteImage($image->getId());
-        $this->iconNames->remove($image->getId());
-        $this->videoConversions->forget((int) $image->getId());
+        $this->media->delete($image->id);
+        $this->iconNames->remove($image->id);
+        $this->videoConversions->forget($image->id);
     }
 
     /**
@@ -308,16 +299,15 @@ final readonly class CmsMediaWriter
      * The conversion may have run already (a server without a queue runs it in
      * the request): the video is read again from the library.
      */
-    private function convertIfVideo(LibraryImage $image): bool
+    private function convertIfVideo(MediaRecord $image): MediaRecord
     {
         if (!$image->isVideo() || !$this->videoIntake->converts()) {
-            return false;
+            return $image;
         }
 
         $this->videoConversions->queue($image);
-        $image->reload();
 
-        return true;
+        return $this->media->find($image->id) ?? $image;
     }
 
     private function refusalOf(UploadedFile $file, bool $imagesOnly): ?MediaUploadRefusal
