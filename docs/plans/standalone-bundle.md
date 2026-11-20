@@ -383,16 +383,30 @@ the behaviour today.
 | A right split off an older one gives each group the access it had on the older: the answers and their export come from forms | `Module/AdminResourcesUpdateTest` |
 | An "Editor" group holds every right but settings and custom code | `Tests/Contract/Security/AdministratorAccessContract` |
 | The identifier of the signed-in administrator is recorded on what is created or changed (16 places). With nobody signed in, as in a command, none is recorded | `Page/PageAuthorshipTest` |
+| That identifier is a positive integer, and the same administrator keeps it from one session to the next | `Tests/Contract/Security/AdministratorAccessContract` |
+| The token the port hands to the screens makes a write genuine, in the body or in the header; a token handed earlier in the session still does | `Tests/Contract/Security/AdministratorAccessContract` |
 
-### To settle when the tests are written
+### Settled with the tests (step 2)
 
-- The names of the attributes on the Symfony side (`cms.page.update`, for instance) and what the bundle ships to
-  map them: a voter, default roles, or nothing.
-- The token of a write: the token provider of Thelia today; one header token, or the CSRF tokens of Symfony,
-  in a Symfony host. The scripts of the screens send it.
-- The identifier of an administrator: an integer in Thelia, and in the `created_by` and `updated_by` columns.
-  A Symfony host may identify a user by a string.
-- Two templates ask Thelia for a right of its own (`admin.folder`): they belong to the Thelia adapter.
+- **Attributes.** A Symfony host checks `cms.<right>.<level>`: the right without its `admin.cms.` prefix, then
+  the level (`cms.page.update`, `cms.form.answers.export.view`). The bundle ships a voter,
+  `Symfony/Security/CmsRoleVoter`, that grants them from roles, through the role hierarchy of the host:
+  `ROLE_CMS_ADMIN` holds every right, `ROLE_CMS_EDITOR` every right but settings and custom code, and one role
+  per attribute grants that attribute alone (`ROLE_CMS_PAGE_UPDATE`). It abstains on any other attribute; a
+  host adds its own voters, or removes this one.
+- **Token of a write.** The port hands it out (`writeToken()`): the token provider of the back office in
+  Thelia, the CSRF token of the session in Symfony (`openstudio_cms`). The screens send it in the `_token`
+  field or the `X-CSRF-Token` header, which both adapters read. Symfony masks the value anew at each hand-out:
+  the contract fixes that a token handed earlier in the session stays genuine, not that the value repeats.
+- **Identifier of an administrator.** An integer on both sides, recorded in `created_by` and `updated_by`. A
+  Symfony host knows its users by a string: the table `cms_administrator` (`id`, unique `user_identifier`)
+  gives each one a number at the first ask, and keeps it. The table joins the schema Doctrine generates through
+  a listener, so `doctrine:schema:update` and the migrations of the host see it.
+- **`admin.folder`.** The two templates that ask it (the side navigation and the notice on native content)
+  link to the folders of Thelia: they stay with the Thelia adapter.
+- **Where it runs.** The Symfony adapter lives in `src/Symfony/`, loaded by `SymfonyServices::configure()`
+  after `CoreServices`, never by a Thelia host. The contract runs on it in the demonstration host
+  (`demo/phpunit.dist.xml`, MariaDB in the `demo` job of the CI). `CmsAdminGuard` is in the core.
 
 ## Contract of the languages port (step 2)
 

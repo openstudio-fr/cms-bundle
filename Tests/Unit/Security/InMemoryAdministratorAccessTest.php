@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Security;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpFoundation\Request;
 use TheliaCMS\Tests\Contract\Security\AdministratorAccessContract;
 use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
 
@@ -32,6 +32,9 @@ final class InMemoryAdministratorAccessTest extends TestCase
 
     private int $lastIdentifier = 0;
 
+    /** @var array<int, array<string, list<AccessLevel>>> */
+    private array $grantsById = [];
+
     protected function setUp(): void
     {
         $this->access = new InMemoryAdministratorAccess();
@@ -45,8 +48,14 @@ final class InMemoryAdministratorAccessTest extends TestCase
     protected function signIn(array $grants): int
     {
         $this->access->signIn(++$this->lastIdentifier, $grants);
+        $this->grantsById[$this->lastIdentifier] = $grants;
 
         return $this->lastIdentifier;
+    }
+
+    protected function signInAgain(int $administratorId): void
+    {
+        $this->access->signIn($administratorId, $this->grantsById[$administratorId]);
     }
 
     protected function signInAsEditor(): void
@@ -57,10 +66,5 @@ final class InMemoryAdministratorAccessTest extends TestCase
     protected function signOut(): void
     {
         $this->access->signOut();
-    }
-
-    protected function genuineWrite(): Request
-    {
-        return Request::create('/admin/cms/pages/1', 'POST', ['_token' => InMemoryAdministratorAccess::TOKEN]);
     }
 }

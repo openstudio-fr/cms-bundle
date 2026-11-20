@@ -21,7 +21,8 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * An administrator held in memory, with the levels granted on each right, and
- * a write token that is the field `_token` equal to `genuine`.
+ * a write token, `genuine`, read from the field `_token` or the header
+ * `X-CSRF-Token`.
  */
 final class InMemoryAdministratorAccess implements AdministratorAccess
 {
@@ -88,6 +89,11 @@ final class InMemoryAdministratorAccess implements AdministratorAccess
     public function isWriteGenuine(Request $request): bool
     {
         return self::TOKEN === ($request->request->get('_token') ?? $request->headers->get('X-CSRF-Token'));
+    }
+
+    public function writeToken(): string
+    {
+        return self::TOKEN;
     }
 
     public function signInUrl(Request $request): string

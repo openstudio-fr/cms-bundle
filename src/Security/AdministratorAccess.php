@@ -43,6 +43,12 @@ interface AdministratorAccess
      */
     public function isWriteGenuine(Request $request): bool;
 
+    /**
+     * The token a screen sends with each write, in the `_token` field of the
+     * body or the `X-CSRF-Token` header: the same for the whole session.
+     */
+    public function writeToken(): string;
+
     /** The sign-in screen, told to send the administrator back to the request's address. */
     public function signInUrl(Request $request): string;
 }

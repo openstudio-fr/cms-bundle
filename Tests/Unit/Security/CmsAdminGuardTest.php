@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Security;
 
 use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\CmsAdminGuard;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
-use TheliaCMS\Security\CmsAdminGuard;
 use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
 
 /**

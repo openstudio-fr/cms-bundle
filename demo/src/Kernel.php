@@ -14,28 +14,40 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Controller\SignInController;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
  * A Symfony application with Doctrine and no Thelia, that loads the services of the core the way
- * the Thelia module does. Its cache and logs go to the temporary directory, out of the repository.
+ * the Thelia module does, then those of the Symfony adapter. Its cache and logs go to the temporary
+ * directory, out of the repository.
+ *
+ * Two users sign in on /login: `admin` (ROLE_CMS_ADMIN) and `editor` (ROLE_CMS_EDITOR), with their
+ * name as password.
  */
 final class Kernel extends BaseKernel
 {
     use MicroKernelTrait;
+
+    private const string SIGN_IN_ROUTE = 'app_login';
 
     public function registerBundles(): iterable
     {
         yield new FrameworkBundle();
         yield new TwigBundle();
         yield new DoctrineBundle();
+        yield new SecurityBundle();
     }
 
     public function getProjectDir(): string
@@ -63,19 +75,48 @@ final class Kernel extends BaseKernel
             'handle_all_throwables' => true,
             'translator' => ['default_path' => '%kernel.project_dir%/translations'],
             'form' => true,
+            'session' => 'test' === $this->environment ? ['storage_factory_id' => 'session.storage.factory.mock_file'] : true,
+            'csrf_protection' => true,
+            'test' => 'test' === $this->environment,
         ]);
         $container->extension('twig', []);
         $container->extension('doctrine', [
             'dbal' => ['url' => '%env(DATABASE_URL)%'],
             'orm' => [],
         ]);
+        $container->extension('security', [
+            'password_hashers' => [InMemoryUser::class => 'plaintext'],
+            'providers' => [
+                'demo' => ['memory' => ['users' => [
+                    'admin' => ['password' => 'admin', 'roles' => ['ROLE_CMS_ADMIN']],
+                    'editor' => ['password' => 'editor', 'roles' => ['ROLE_CMS_EDITOR']],
+                ]]],
+            ],
+            'firewalls' => [
+                'main' => [
+                    'lazy' => true,
+                    'provider' => 'demo',
+                    'form_login' => ['login_path' => self::SIGN_IN_ROUTE, 'check_path' => self::SIGN_IN_ROUTE],
+                    'logout' => ['path' => 'app_logout'],
+                ],
+            ],
+        ]);
 
         $services = $container->services();
         $services->defaults()->autowire()->autoconfigure();
         CoreServices::configure($services);
+        SymfonyServices::configure($services, self::SIGN_IN_ROUTE);
+        $services->set(SignInController::class)->tag('controller.service_arguments');
+
+        if ('test' === $this->environment) {
+            // The adapter is inlined into the services that ask for the port: the tests reach it by this alias.
+            $services->alias('test.'.AdministratorAccess::class, AdministratorAccess::class)->public();
+        }
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
+        $routes->add(self::SIGN_IN_ROUTE, '/login')->controller(SignInController::class);
+        $routes->add('app_logout', '/logout')->methods(['GET']);
     }
 }

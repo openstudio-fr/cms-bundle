@@ -257,13 +257,29 @@ jobs:
 
   demo:
     # The demonstration host: Symfony 7.4 with Doctrine and no Thelia. It loads
-    # the services of the core the way the module does (CoreServices), and its
-    # container has to compile: a class or a constant of Thelia reached by the
-    # core fails here even when the PHPStan rule misses it.
+    # the services of the core the way the module does (CoreServices), then
+    # those of the Symfony adapter (SymfonyServices), and its container has to
+    # compile: a class or a constant of Thelia reached by the core fails here
+    # even when the PHPStan rule misses it. The contract tests then run on the
+    # Symfony adapter.
     name: Demonstration host (Symfony, no Thelia)
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      # The tables of the Symfony adapter (DBAL), on the engine the plan
+      # targets besides MySQL.
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     defaults:
       run:
         working-directory: demo
@@ -291,3 +307,10 @@ jobs:
           count=$(php bin/console debug:container --format=json | php -r '$d = json_decode(stream_get_contents(STDIN), true); echo count(array_filter($d["definitions"], fn ($s) => str_starts_with($s["class"] ?? "", "OpenStudio\\CmsBundle\\")));')
           echo "Services of the core in the container: $count"
           test "$count" -gt 0
+
+      - name: Contract tests of the Symfony adapter
+        # The contracts of the ports (Tests/Contract/) played on the adapter of
+        # src/Symfony/, in this host; tests/bootstrap.php creates the database.
+        env:
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/cms_demo_test?serverVersion=10.11.0-MariaDB&charset=utf8mb4
+        run: vendor/bin/phpunit

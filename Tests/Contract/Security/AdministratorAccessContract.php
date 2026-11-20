@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * The contract of the access port, written once and run with each adapter:
  * a test case of the adapter uses this trait and says how its host signs an
- * administrator in and how a screen sends the token of a write.
+ * administrator in.
  */
 trait AdministratorAccessContract
 {
@@ -37,13 +37,13 @@ trait AdministratorAccessContract
      */
     abstract protected function signIn(array $grants): int;
 
+    /** Signs back in the administrator known by this identifier, as a new session would. */
+    abstract protected function signInAgain(int $administratorId): void;
+
     abstract protected function signOut(): void;
 
     /** Signs in an administrator of the group the host gives to editors. */
     abstract protected function signInAsEditor(): void;
-
-    /** A write as a screen sends it, with the token of the signed-in session. */
-    abstract protected function genuineWrite(): Request;
 
     /**
      * @return iterable<string, array{string, AccessLevel}>
@@ -107,25 +107,52 @@ trait AdministratorAccessContract
         self::assertNotSame($first, $second);
     }
 
-    public function testAWriteWithTheTokenOfTheSessionIsGenuine(): void
+    public function testTheSameAdministratorKeepsTheirIdentifier(): void
+    {
+        $id = $this->signIn([]);
+        $this->signIn([]);
+        $this->signOut();
+
+        $this->signInAgain($id);
+
+        self::assertSame($id, $this->access()->administratorId(), 'What they wrote before stays theirs.');
+    }
+
+    public function testTheIdentifierIsAPositiveInteger(): void
+    {
+        $this->signIn([]);
+
+        self::assertGreaterThan(0, $this->access()->administratorId(), 'It goes into the created_by and updated_by columns.');
+    }
+
+    public function testAWriteWithTheTokenHandedToTheScreensIsGenuine(): void
     {
         $this->signIn([CmsResources::PAGE => [AccessLevel::View]]);
 
-        self::assertTrue($this->access()->isWriteGenuine($this->genuineWrite()));
+        self::assertTrue($this->access()->isWriteGenuine($this->write(body: ['_token' => $this->access()->writeToken()])), 'In the body, as a form posts it.');
+        self::assertTrue($this->access()->isWriteGenuine($this->write(headers: ['X-CSRF-Token' => $this->access()->writeToken()])), 'In the header, as a script sends it.');
+    }
+
+    public function testATokenHandedEarlierInTheSessionStaysGenuine(): void
+    {
+        $this->signIn([CmsResources::PAGE => [AccessLevel::View]]);
+
+        // The value may differ from one hand-out to the next (Symfony masks it
+        // each time); what holds is that each one keeps writing.
+        $first = $this->access()->writeToken();
+        $this->access()->writeToken();
+
+        self::assertTrue($this->access()->isWriteGenuine($this->write(body: ['_token' => $first])), 'The first screen still writes after a second one opened.');
     }
 
     public function testAWriteWithoutTheTokenOrWithAnotherIsNotGenuine(): void
     {
         $this->signIn([CmsResources::PAGE => [AccessLevel::View]]);
+        $this->access()->writeToken();
 
-        $genuine = $this->genuineWrite();
-        $without = $genuine->duplicate(request: []);
-        $without->headers->remove('X-CSRF-Token');
-        $forged = $genuine->duplicate(request: ['_token' => 'forged']);
-        $forged->headers->remove('X-CSRF-Token');
-
-        self::assertFalse($this->access()->isWriteGenuine($without), 'No token.');
-        self::assertFalse($this->access()->isWriteGenuine($forged), 'Another token.');
+        self::assertFalse($this->access()->isWriteGenuine($this->write()), 'No token.');
+        self::assertFalse($this->access()->isWriteGenuine($this->write(body: ['_token' => 'forged'])), 'Another token in the body.');
+        self::assertFalse($this->access()->isWriteGenuine($this->write(headers: ['X-CSRF-Token' => 'forged'])), 'Another token in the header.');
     }
 
     public function testTheSignInScreenIsToldWhereToSendTheAdministratorBack(): void
@@ -137,6 +164,21 @@ trait AdministratorAccessContract
         parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
 
         self::assertContains('/admin/cms/pages?filter=draft', $query, 'The address to come back to, in the query of the sign-in screen.');
+    }
+
+    /**
+     * @param array<string, string> $body
+     * @param array<string, string> $headers
+     */
+    private function write(array $body = [], array $headers = []): Request
+    {
+        $request = Request::create('/admin/cms/pages/1', 'POST', $body);
+
+        foreach ($headers as $name => $value) {
+            $request->headers->set($name, $value);
+        }
+
+        return $request;
     }
 
     /**

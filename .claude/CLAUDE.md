@@ -17,10 +17,10 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 | Cœur | `src/`, `OpenStudio\CmsBundle\`, services par `CoreServices::configure()` ; il ne nomme ni classe ni constante d'un hôte (`Tests/PHPStan/CoreNamesNoHostClassRule`, liste blanche de bibliothèques) |
 | Adaptateur Thelia | Les dossiers de la racine, `TheliaCMS\` ; un fichier passe au cœur quand il n'atteint plus aucune classe ni constante d'hôte, même par un autre fichier |
 | Hôte Thelia de test | Ajouter `"OpenStudio\\CmsBundle\\": "local/modules/TheliaCMS/src/"` à l'autoload PSR-4 de l'hôte, puis `composer dump-autoload` (la CI le fait) |
-| Hôte de démonstration | `demo/` (Symfony 7.4, Doctrine, sans Thelia) : `composer update -d demo`, puis `php demo/bin/console lint:container` |
+| Hôte de démonstration | `demo/` (Symfony 7.4, Doctrine, Security, sans Thelia) : `composer update -d demo`, puis `php demo/bin/console lint:container` ; ses tests (`demo/phpunit.dist.xml`) recréent la base de `DATABASE_URL` : dans DDEV, `ddev exec -d /var/www/html/local/modules/TheliaCMS/demo 'DATABASE_URL="mysql://root:root@db:3306/cms_demo_test?serverVersion=10.11.0-MariaDB" vendor/bin/phpunit'` |
 | Écart avec TheliaCMS | `bash .github/scripts/theliacms-gap.sh` (job quotidien « Gap with TheliaCMS ») ; la fusion se fait à la main, suites ensuite |
-| Ports (étape 2) | Interface du cœur dans `src/` ; adaptateur Thelia à la racine (`Security/TheliaAdministratorAccess.php`), aliasé dans `TheliaCMS::configureServices()` ; adaptateur Symfony dans `src/Symfony/` (`OpenStudio\CmsBundle\Symfony\`), stockage en tables DBAL |
-| Tests de contrat | Un trait par port (`Tests/Contract/<Domaine>/<Port>Contract.php`), joué par un test par adaptateur et par le double en mémoire de `Tests/Support/` ; chaque cas vu rouge en sabotant l'adaptateur |
+| Ports (étape 2) | Interface du cœur dans `src/` ; adaptateur Thelia à la racine (`Security/TheliaAdministratorAccess.php`), aliasé dans `TheliaCMS::configureServices()` ; adaptateur Symfony dans `src/Symfony/` (`OpenStudio\CmsBundle\Symfony\`), chargé par `SymfonyServices::configure()` après `CoreServices` (qui l'exclut), stockage en tables DBAL |
+| Tests de contrat | Un trait par port (`Tests/Contract/<Domaine>/<Port>Contract.php`), joué par un test par adaptateur (Thelia : `Tests/Integration/`, Symfony : `demo/tests/`) et par le double en mémoire de `Tests/Support/` ; chaque cas vu rouge en sabotant l'adaptateur |
 
 ### Pièges du chantier
 
@@ -33,6 +33,8 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 | « Auto Release » désactivé sur ce dépôt (réglages Actions) jusqu'à l'étape 8 : une fusion sur `main` ne publie rien, et `<version>` reste celle de TheliaCMS | Ne pas monter `Config/module.xml` ici (conflit à chaque fusion de TheliaCMS) ; réactiver le workflow à l'étape 8 (`gh workflow enable "Auto Release"`) |
 | L'alias d'un port (`AdministratorAccess` → `TheliaAdministratorAccess`) est inliné dans les services qui le demandent : le conteneur de test ne le connaît plus (« private and nothing references it ») | Dans un test d'intégration, prendre l'adaptateur par sa classe concrète |
 | Sur Thelia, `Thelia\Action\HttpException` (priorité 128 sur `kernel.exception`) rend toute exception HTTP en texte : un écouteur du cœur placé plus bas ne voit jamais la sienne (un script reçoit du HTML au lieu de son JSON) | Priorité au-dessus de 128 (`ForgedWriteResponder`, 130) ; lister l'ordre par `php Thelia debug:event-dispatcher kernel.exception --env=test` |
+| Le jeton CSRF de Symfony change de valeur à chaque `getToken()` (masque anti-BREACH), chaque valeur restant valide : un test qui compare deux jetons remis échoue | Vérifier qu'un jeton remis plus tôt écrit toujours (`AdministratorAccessContract::testATokenHandedEarlierInTheSessionStaysGenuine`) |
+| `src/Symfony/` nomme l'ORM et DoctrineBundle, absents d'un hôte Thelia ; et `doctrine:schema:create` sans entité ne joue aucun écouteur de schéma | PHPStan de l'hôte Thelia : `class.notFound` ignoré sur `src/Symfony/*` seulement (la règle du cœur s'y applique toujours) ; `demo/tests/bootstrap.php` passe par `SchemaTool::createSchema([])` |
 
 ## Stack
 
