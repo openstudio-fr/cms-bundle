@@ -28,7 +28,7 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 | Une constante globale de Thelia (`THELIA_LOCAL_DIR`, `DS`) lie un fichier à l'hôte sans aucun nom de classe | Règle `CoreNamesNoHostClassRule` ; l'hôte de démonstration plante au démarrage |
 | Un nom complet écrit avec `\` en tête (`new \TheliaCMS\…`) échappe à un remplacement qui exclut le `\` précédent | Après un renommage scripté, chercher l'ancien nom sous toutes ses formes (simple et double `\`) |
 | Un fichier déplacé dans `src/` qui calcule un chemin par `dirname(__DIR__)` pointe un niveau trop bas | `dirname(__DIR__, 2)` pour la racine du module (`src/Front/BlockStyles.php`) |
-| Auto Release rouge sur `main` après une fusion qui touche du code livré : `<version>` reste celle de TheliaCMS | Voulu : ne pas monter `Config/module.xml` ici (conflit à chaque fusion de TheliaCMS) |
+| « Auto Release » désactivé sur ce dépôt (réglages Actions) jusqu'à l'étape 8 : une fusion sur `main` ne publie rien, et `<version>` reste celle de TheliaCMS | Ne pas monter `Config/module.xml` ici (conflit à chaque fusion de TheliaCMS) ; réactiver le workflow à l'étape 8 (`gh workflow enable "Auto Release"`) |
 
 ## Stack
 
