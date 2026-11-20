@@ -15,14 +15,14 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Security;
 
 /**
- * ACL resources owned by the module.
+ * The rights of the product, one per section of the back office.
  *
- * They are both declared to the container (so `is_granted` knows them) and
- * seeded into `resource`/`profile_resource` on activation and on every update
+ * A host grants them its own way (AdministratorAccess). On Thelia they are
+ * also seeded as resources of the profiles on activation and on every update
  * of the module (a site active before a right existed only gets the update):
- * without the rows, `SecurityContext::isUserGranted()` finds the resource
- * missing from the profile permissions and denies everyone but the super
- * administrator — the "Editor" profile could never be given access.
+ * without them, the check of the shop finds the right missing from the
+ * profile and denies everyone but the super administrator, and the "Editor"
+ * profile could never be given access.
  */
 final class CmsResources
 {
