@@ -34,6 +34,8 @@ parameters:
             - skills/*
             - templates/*
             - phpstan-bootstrap.php
+            # The demonstration host: a Symfony application of its own, with its own vendor/.
+            - demo/*
             # Code the rules of Tests/PHPStan are tested against: it breaks them on purpose.
             - Tests/PHPStan/data/*
         # Extends a class of TntSearch, an optional module absent from the CI
@@ -46,3 +48,4 @@ parameters:
 # TheliaCMS\Tests\PHPStan\ resolves to Tests/PHPStan/ of the module.
 rules:
     - TheliaCMS\Tests\PHPStan\ContentDoesNotDependOnGenerationRule
+    - TheliaCMS\Tests\PHPStan\CoreNamesNoHostClassRule

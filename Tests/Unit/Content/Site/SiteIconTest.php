@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
+use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -23,7 +24,6 @@ use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Site\SiteIcon;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;
-use TheliaCMS\Media\Icon\IconFileFinder;
 use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Media\Icon\ThemeIcons;
 use Twig\Sandbox\SecurityError;

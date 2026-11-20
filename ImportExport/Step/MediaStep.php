@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
-use TheliaCMS\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaLibrary\Model\LibraryImageQuery;
 

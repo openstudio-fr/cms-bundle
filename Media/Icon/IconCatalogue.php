@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Icon;
 
-use TheliaCMS\Media\Svg\Color\SvgPreviewTint;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgPreviewTint;
 
 /**
  * What an editor picks an icon from: the icons of the theme and those of the

@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\PageSlugSource;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\PageSlugSource;
 
 final class PageSlugSourceTest extends TestCase
 {

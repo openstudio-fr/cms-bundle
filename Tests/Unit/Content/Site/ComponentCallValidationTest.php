@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
+use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Content\HeadingSection;
-use TheliaCMS\Content\Site\InvalidSiteComponentException;
-use TheliaCMS\Content\Site\SiteComponent;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;

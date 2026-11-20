@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Sitemap;
 
+use OpenStudio\CmsBundle\Sitemap\SitemapEntry;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Sitemap\SitemapEntry;
 
 /**
  * A sitemap is parsed by a machine that gives up on the whole file when one

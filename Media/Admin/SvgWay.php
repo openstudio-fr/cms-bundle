@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
-use TheliaCMS\Media\Svg\Color\SvgColoring;
-use TheliaCMS\Media\Svg\PreparedSvgStore;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
+use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 
 /**
  * Where the editor stands on the way of several SVG files: the file shown, the

@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Evaluation;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -28,15 +31,12 @@ use TheliaCMS\Evaluation\ComponentBench\BenchPreviews;
 use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchGenerators;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchRunCommand;
-use TheliaCMS\Evaluation\ComponentBench\TrialFiles;
-use TheliaCMS\Front\BlockStyles;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Preview\ComponentPreviewLink;
 use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
@@ -138,7 +138,7 @@ final class ComponentBenchRunCommandTest extends CmsIntegrationTestCase
     {
         $this->getService(SiteComponentRepository::class)->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
         $variant = PriceTable::component();
-        $variant = new \TheliaCMS\Content\Site\SiteComponent('PriceTableDark', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template, $variant->css);
+        $variant = new \OpenStudio\CmsBundle\Content\Site\SiteComponent('PriceTableDark', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template, $variant->css);
         $this->writeCase('table-dark');
         $this->api
             ->answer(ComponentOutcome::copy('Site:PriceTable', 'A dark look of Site:PriceTable.'))

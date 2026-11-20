@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\TheliaCMS;

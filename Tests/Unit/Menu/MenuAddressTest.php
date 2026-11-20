@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Menu;
 
+use OpenStudio\CmsBundle\Menu\MenuAddress;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Menu\MenuAddress;
 
 final class MenuAddressTest extends TestCase
 {

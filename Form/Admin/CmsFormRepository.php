@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
+use OpenStudio\CmsBundle\Form\FieldType;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Form\FieldType;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormField;
 use TheliaCMS\Model\CmsFormFieldQuery;

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
+use OpenStudio\CmsBundle\Media\Icon\InvalidIconNameException;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -24,8 +26,6 @@ use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\CmsIconRegistry;
 use TheliaCMS\Media\Icon\IconCacheInvalidator;
 use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\IconNameTakenException;
-use TheliaCMS\Media\Icon\InvalidIconNameException;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
@@ -236,7 +236,7 @@ final class IconNamesTest extends CmsIntegrationTestCase
             $this->getService(\TheliaLibrary\Service\LibraryImageService::class),
             $this->getService(CmsMediaLibrary::class),
             $this->getService(\TheliaLibrary\Service\Svg\SvgSanitizerInterface::class),
-            $this->getService(\TheliaCMS\Media\Svg\PreparedSvgStore::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore::class),
             $failing,
             $this->getService(IconCacheInvalidator::class),
             $this->getService(\TheliaCMS\Media\Video\VideoIntake::class),

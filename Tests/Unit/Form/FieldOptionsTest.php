@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\FieldOptions;
+use OpenStudio\CmsBundle\Form\FieldType;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\FieldOptions;
-use TheliaCMS\Form\FieldType;
 
 /**
  * The options column is written by the back office today and by an import

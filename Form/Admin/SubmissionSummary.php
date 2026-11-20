@@ -14,7 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
-use TheliaCMS\Form\FieldType;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
+use OpenStudio\CmsBundle\Form\FieldType;
 
 /**
  * The answers of a list counted rather than read one by one: how many came in

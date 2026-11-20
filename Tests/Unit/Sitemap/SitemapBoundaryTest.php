@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Sitemap;
 
+use OpenStudio\CmsBundle\Sitemap\SitemapBoundary;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Sitemap\SitemapBoundary;
 
 /**
  * A scheduled publication writes nothing, so the kept sitemap has to expire on

@@ -460,7 +460,7 @@
                                        swatch each, its code and use on hovering, the chosen one
                                        ringed. Past a few, the others fold. #}
                                     {% set candidates = palette.candidates %}
-                                    {% set shown = constant('TheliaCMS\\Media\\Svg\\Color\\SvgPalette::SHOWN') %}
+                                    {% set shown = constant('OpenStudio\\CmsBundle\\Media\\Svg\\Color\\SvgPalette::SHOWN') %}
                                     {% set folded = candidates|slice(shown) %}
                                     <fieldset data-testid="cms-svg-main">
                                         <legend class="fs-6 mb-1">{{ 'Main color'|trans({}, 'theliacms') }}</legend>

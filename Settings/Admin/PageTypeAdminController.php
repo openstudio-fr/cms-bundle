@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings\Admin;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PageTypeInUseException;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -26,19 +30,15 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Page\Field\FieldDefinition;
 use TheliaCMS\Page\Field\InvalidFieldsException;
 use TheliaCMS\Page\PageTemplateResolver;
-use TheliaCMS\Page\PageTypeCode;
 use TheliaCMS\Page\PageTypeDetails;
-use TheliaCMS\Page\PageTypeInUseException;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
-use TheliaCMS\Security\CmsResources;
 use Twig\Environment;
 
 /**

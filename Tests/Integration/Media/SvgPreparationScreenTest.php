@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgPaints;
+use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -23,9 +26,6 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Svg\Color\SvgPaints;
-use TheliaCMS\Media\Svg\PreparedSvgStore;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Thelia\Model\CategoryQuery;
@@ -23,8 +25,6 @@ use Thelia\Model\LangQuery;
 use Thelia\Model\ProductQuery;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\DealerStores;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\ImportReport;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;

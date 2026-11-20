@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Settings;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageTypeDefinition;
 use TheliaCMS\Model\CmsPageTypeDefinitionQuery;
 use TheliaCMS\Model\Map\CmsPageTypeDefinitionTableMap;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

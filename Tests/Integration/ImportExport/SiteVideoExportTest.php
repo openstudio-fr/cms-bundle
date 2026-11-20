@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
-use TheliaCMS\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;

@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CacheTags;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Event\Content\ContentToggleVisibilityEvent;
 use Thelia\Core\Event\Product\ProductUpdateEvent;
 use Thelia\Core\Event\TheliaEvents;
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Menu\CmsMenuProvider;
 use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Menu\NativeContentMenuCacheListener;

@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu;
 
+use OpenStudio\CmsBundle\Menu\CurrentEntry;
+use OpenStudio\CmsBundle\Menu\MenuPlacement;
+use OpenStudio\CmsBundle\Menu\MenuTree;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;

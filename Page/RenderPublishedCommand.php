@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -24,7 +25,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\PublishedRendering;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Model\CmsItemContentQuery;

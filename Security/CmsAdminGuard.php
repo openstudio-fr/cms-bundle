@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Security;
 
+use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +28,6 @@ use Thelia\Core\HttpFoundation\RequestPath;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Tools\TokenProvider;
-use TheliaCMS\Page\Admin\LinkedPageKind;
 
 /**
  * Guards every route under `/admin/cms`, including the ones imported from the

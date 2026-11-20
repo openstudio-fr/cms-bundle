@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
@@ -30,7 +33,6 @@ use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentVersions;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Content\Editing\TranslationLink;
 use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionAppearance;
 use TheliaCMS\Dashboard\ShowcaseStats;
@@ -42,9 +44,7 @@ use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\StalePages;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaCMS\TheliaCMS;

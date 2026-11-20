@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -30,7 +31,6 @@ use TheliaCMS\Model\CmsPageDocument;
 use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentUpload;
 use TheliaCMS\Page\Document\PageDocumentWriter;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * The files of a page, from the Documents tab of its edit screen. Each action

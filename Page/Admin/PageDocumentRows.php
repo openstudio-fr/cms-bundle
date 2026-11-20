@@ -14,9 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
-use TheliaCMS\Page\Document\PageDocument;
+use OpenStudio\CmsBundle\Page\Admin\PageDocumentRow;
+use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
+use OpenStudio\CmsBundle\Page\Document\PageDocument;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentUrl;
 use TheliaCMS\Page\Document\PageDocumentRepository;
-use TheliaCMS\Page\Document\PageDocumentUrl;
 
 /**
  * The documents of a page shaped for the edit screen, in the order the editor

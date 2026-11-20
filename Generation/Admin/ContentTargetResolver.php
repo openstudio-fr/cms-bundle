@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -36,7 +37,6 @@ use TheliaCMS\Page\Admin\PageFilters;
 use TheliaCMS\Page\Admin\PageOnlineMessage;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Preview\ItemPreviewLink;
-use TheliaCMS\Preview\PreviewLink;
 
 /**
  * Finds what the content screen is about from its address: a page by its id

@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CacheTags;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Model\RewritingUrlQuery;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\PageDraft;

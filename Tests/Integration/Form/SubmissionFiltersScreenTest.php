@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\FieldType;
 use Symfony\Component\DomCrawler\Crawler;
 use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FieldData;
-use TheliaCMS\Form\Admin\FormSettings;
 use TheliaCMS\Form\Admin\SubmissionRepository;
-use TheliaCMS\Form\FieldType;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormField;
 use TheliaCMS\Model\CmsFormSubmission;

@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Optimization;
 
+use OpenStudio\CmsBundle\Media\Svg\Optimization\FigmaClipRemover;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\GeometryEnvelope;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\ShorterPathNotation;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizer;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgReferences;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\UnreferencedIdRemover;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Optimization\FigmaClipRemover;
-use TheliaCMS\Media\Svg\Optimization\GeometryEnvelope;
-use TheliaCMS\Media\Svg\Optimization\Path\ShorterPathNotation;
-use TheliaCMS\Media\Svg\Optimization\SvgOptimizer;
-use TheliaCMS\Media\Svg\Optimization\SvgReferences;
-use TheliaCMS\Media\Svg\Optimization\UnreferencedIdRemover;
 
 final class SvgOptimizerTest extends TestCase
 {

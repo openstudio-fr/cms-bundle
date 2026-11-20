@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media;
 
+use OpenStudio\CmsBundle\Media\CatalogueImport;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Contracts\Translation\TranslatorInterface;

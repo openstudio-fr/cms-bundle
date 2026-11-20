@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Front;
 
+use OpenStudio\CmsBundle\Front\ContentSecurityPolicyReportController;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\HttpFoundation\Request;
-use TheliaCMS\Front\ContentSecurityPolicyReportController;
 
 /**
  * Anybody can post a report: what is logged is the directive, the origin of

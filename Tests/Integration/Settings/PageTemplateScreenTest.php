@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Settings;
 
+use OpenStudio\CmsBundle\Generation\Brief;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;

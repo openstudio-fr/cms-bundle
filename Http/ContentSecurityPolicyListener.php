@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http;
 
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicy;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;

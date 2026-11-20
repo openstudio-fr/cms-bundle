@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Http\CachePurger;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Editing\ContentKey;
 use TheliaCMS\Content\Editing\ContentRow;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\RevisionStore;
-use TheliaCMS\Http\CachePurger;
 use TheliaCMS\Model\CmsItemContent;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 

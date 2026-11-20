@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Editing;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Content\Editing\StepOutcome;
+use OpenStudio\CmsBundle\Content\Editing\StepView;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Thelia\Core\Security\SecurityContext;

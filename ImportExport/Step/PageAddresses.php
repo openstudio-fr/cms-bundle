@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\RewritingUrlQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\ImportExport\ImportReport;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\CmsUrlService;

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http;
 
+use OpenStudio\CmsBundle\Http\CacheTags;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;

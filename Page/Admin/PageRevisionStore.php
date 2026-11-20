@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\Revision;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Editing\ContentKey;
-use TheliaCMS\Content\Editing\ContentSnapshot;
-use TheliaCMS\Content\Editing\Revision;
 use TheliaCMS\Content\Editing\RevisionStore;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevision;

@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
+use OpenStudio\CmsBundle\Form\SubmissionStatus;
 use Thelia\Core\Security\AccessManager;
-use TheliaCMS\Form\SubmissionStatus;
 
 /**
  * What can be done to a selection of answers: give them a status, or delete

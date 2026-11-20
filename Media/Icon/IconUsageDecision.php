@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgColorPreset;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Locale\TranslatableText;
-use TheliaCMS\Media\Svg\Color\SvgColoring;
-use TheliaCMS\Media\Svg\Color\SvgColorPreset;
 use TheliaCMS\Media\Svg\SvgPreparation;
 
 /**

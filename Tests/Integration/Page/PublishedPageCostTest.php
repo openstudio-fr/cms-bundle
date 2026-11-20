@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\Brief;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsTag;

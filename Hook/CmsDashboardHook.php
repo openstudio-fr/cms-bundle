@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Hook;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -26,7 +27,6 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Dashboard\ShowcaseStats;
 use TheliaCMS\Page\SampleTextPageFinder;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;

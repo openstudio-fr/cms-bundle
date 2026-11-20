@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-use TheliaCMS\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\Brief;
 use TheliaCMS\Page\Field\FieldDefinitions;
 
 /**

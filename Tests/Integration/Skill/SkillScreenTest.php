@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Skill;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Form;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsSkillQuery;
 use TheliaCMS\Model\Map\CmsSkillTableMap;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

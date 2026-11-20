@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Http\CacheTags;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -27,10 +31,6 @@ use Thelia\Core\SharedCache\SharedCacheMode;
 use Thelia\Core\SharedCache\SharedCachePolicy;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FieldData;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\FieldType;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\Http\PageCachePolicy;
 use TheliaCMS\Model\CmsForm;

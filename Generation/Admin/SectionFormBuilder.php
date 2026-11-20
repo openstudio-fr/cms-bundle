@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\EmbedAddress;
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -32,10 +35,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
-use TheliaCMS\Content\EmbedAddress;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\PropType;
 use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionAppearance;
 use TheliaCMS\Content\SectionDefinitionInterface;
@@ -44,7 +45,6 @@ use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconName;
 use TheliaCMS\Media\MediaKind;
-use TheliaCMS\Security\CmsResources;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

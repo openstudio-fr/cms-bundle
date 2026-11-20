@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
-use TheliaCMS\Media\Video\ProcessExecutor;
-use TheliaCMS\Media\Video\ProcessOutcome;
+use OpenStudio\CmsBundle\Media\Video\ProcessExecutor;
+use OpenStudio\CmsBundle\Media\Video\ProcessOutcome;
 
 /**
  * Stands in for ffmpeg: answers `-version`, and writes the file a conversion

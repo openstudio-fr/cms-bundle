@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\SubmissionExport;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\SubmissionExport;
 
 /**
  * What is handed over when somebody asks for a copy of their answers, or when

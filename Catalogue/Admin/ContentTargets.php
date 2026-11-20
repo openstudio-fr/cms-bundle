@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
+use OpenStudio\CmsBundle\Content\Pipeline\PlaceholderContentChecker;
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Search\SearchTextExtractor;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Content\Kind\UnknownContentKindException;
-use TheliaCMS\Content\Pipeline\PlaceholderContentChecker;
-use TheliaCMS\Http\CachePurger;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Admin\KindContentTarget;
@@ -31,7 +32,6 @@ use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
-use TheliaCMS\Search\SearchTextExtractor;
 use TheliaCMS\Webhook\PageWebhooks;
 
 /**

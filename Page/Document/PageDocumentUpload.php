@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Document;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
 use TheliaCMS\Model\CmsPageDocument;
 
 /**

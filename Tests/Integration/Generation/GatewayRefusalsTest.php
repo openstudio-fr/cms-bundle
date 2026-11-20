@@ -14,6 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
+use OpenStudio\CmsBundle\Generation\Text\TextField;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -37,26 +44,19 @@ use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentUsage;
 use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Front\BlockStyles;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\Component\ComponentRequest;
 use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\GenerationException;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationRefusedException;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\GenerationUnavailableException;
 use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\PromptBuilder;
 use TheliaCMS\Generation\ShopContext;
-use TheliaCMS\Generation\Text\TextField;
 use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Generation\Text\TextPrompt;
 use TheliaCMS\Generation\Text\TextRequest;
@@ -181,7 +181,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
 
         $failure = $this->catch(fn () => $this->components()->generate(new ComponentRequest('Un tableau de prix.', $this->locale())));
 
-        self::assertSame(\TheliaCMS\Generation\InvalidGenerationException::class, $failure::class, 'A refused answer, with the module wording and a row in the ledger, not an exception of the core.');
+        self::assertSame(\OpenStudio\CmsBundle\Generation\InvalidGenerationException::class, $failure::class, 'A refused answer, with the module wording and a row in the ledger, not an exception of the core.');
         self::assertSame(GenerationLog::STATUS_INVALID, CmsPageGenerationQuery::create()->findPk($failure->logId)?->getStatus());
     }
 

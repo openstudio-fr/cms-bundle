@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Media\MediaDescriptions;
+use OpenStudio\CmsBundle\Media\MediaFile;
+use OpenStudio\CmsBundle\Media\MediaResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Content\Pipeline\ImageRewriter;
-use TheliaCMS\Media\MediaDescriptions;
-use TheliaCMS\Media\MediaFile;
-use TheliaCMS\Media\MediaResolver;
 
 final class ImageRewriterTest extends TestCase
 {

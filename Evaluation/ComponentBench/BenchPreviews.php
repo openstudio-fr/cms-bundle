@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Preview\ComponentPreviewLink;
 
 /**
  * The signed address of the preview of a candidate, on the address of the

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use TheliaCMS\Media\Admin\CmsMediaType;
 use TheliaLibrary\Service\LibraryImageFileNamer;
 

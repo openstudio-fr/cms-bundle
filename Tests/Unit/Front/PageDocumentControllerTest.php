@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Front;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentUrl;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +27,6 @@ use TheliaCMS\Front\PageDocumentController;
 use TheliaCMS\Http\ShownTags;
 use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentStorage;
-use TheliaCMS\Page\Document\PageDocumentUrl;
 
 /**
  * What a download address may name, before any row is read.

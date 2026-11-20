@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
+
 /**
  * The pages of an element, as the drawer shows them: the total the screens
  * display, the first rows, and what is left.

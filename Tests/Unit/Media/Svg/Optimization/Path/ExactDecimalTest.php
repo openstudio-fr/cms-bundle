@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Optimization\Path;
 
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\ExactDecimal;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Optimization\Path\ExactDecimal;
 
 final class ExactDecimalTest extends TestCase
 {

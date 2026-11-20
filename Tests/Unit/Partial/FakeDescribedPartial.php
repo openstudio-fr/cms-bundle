@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Partial;
 
-use TheliaCMS\Partial\DescribedPartialInterface;
-use TheliaCMS\Partial\PartialDefinitionInterface;
+use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
+use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
 
 /**
  * A {@see FakePartial} that also says what it does, in the words it is given.

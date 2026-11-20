@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\PropType;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\PropType;
 use TheliaCMS\Content\Theme\ComponentPropsReader;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;

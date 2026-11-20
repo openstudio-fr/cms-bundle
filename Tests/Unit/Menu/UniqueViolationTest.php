@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Menu;
 
+use OpenStudio\CmsBundle\Menu\Admin\UniqueViolation;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Menu\Admin\UniqueViolation;
 
 final class UniqueViolationTest extends TestCase
 {

@@ -14,14 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Preview;
 
+use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentCall;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PublishedPage;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use TheliaCMS\Content\EmbedFacade;
-use TheliaCMS\Content\Site\InvalidSiteComponentException;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentCall;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentSection;
 use TheliaCMS\Content\Site\SiteComponentStyles;
@@ -30,8 +34,6 @@ use TheliaCMS\Content\Site\SiteTemplateRenderer;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Http\ContentSecurityPolicyListener;
 use TheliaCMS\Page\CmsPageRenderer;
-use TheliaCMS\Page\PageTypeCode;
-use TheliaCMS\Page\PublishedPage;
 
 /**
  * Draws a component of the site with its sample, alone on a page of the

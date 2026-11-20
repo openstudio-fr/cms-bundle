@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Media\Admin\CmsMediaType;
-use TheliaCMS\Media\Video\FfmpegBinary;
 use TheliaCMS\Media\Video\VideoIntake;
 use TheliaCMS\Tests\Support\FakeProcessExecutor;
 use TheliaCMS\Tests\Support\QuickTimeVideos;

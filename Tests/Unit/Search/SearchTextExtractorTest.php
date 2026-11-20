@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Search;
 
+use OpenStudio\CmsBundle\Search\SearchTextExtractor;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Search\SearchTextExtractor;
 
 final class SearchTextExtractorTest extends TestCase
 {

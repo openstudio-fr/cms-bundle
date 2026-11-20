@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\Ai\AiUnavailability;
 use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Domain\Ai\AiJurisdiction;
 use Thelia\Domain\Ai\AiUsageRegistryInterface;

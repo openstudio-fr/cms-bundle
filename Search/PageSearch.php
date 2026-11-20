@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Search;
 
+use OpenStudio\CmsBundle\Search\SearchExcerpt;
+use OpenStudio\CmsBundle\Search\SearchResult;
+use OpenStudio\CmsBundle\Search\SearchTerms;
 use Propel\Runtime\Propel;
 
 /**

@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\Field\FieldKind;
 use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\FieldKind;
 
 /**
  * What a list of the pages of a type asks for: an order, the values a page

@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Front;
 
+use OpenStudio\CmsBundle\Form\AntiSpam;
+use OpenStudio\CmsBundle\Form\FormDefinition;
+use OpenStudio\CmsBundle\Form\Front\ReturnPath;
+use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
+use OpenStudio\CmsBundle\Form\SubmissionCheckEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,10 +29,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
-use TheliaCMS\Form\AntiSpam;
 use TheliaCMS\Form\FormCatalog;
-use TheliaCMS\Form\FormDefinition;
-use TheliaCMS\Form\SubmissionCheckEvent;
 use TheliaCMS\Form\SubmissionRateLimiter;
 use TheliaCMS\Form\SubmissionStore;
 use TheliaCMS\Form\SubmissionValidator;

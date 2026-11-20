@@ -14,11 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Component;
 
+use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\HeadingChoice;
 use TheliaCMS\Content\HeadingSection;
-use TheliaCMS\Content\Site\InvalidSiteComponentException;
-use TheliaCMS\Content\Site\SiteComponent;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\GenerationLog;

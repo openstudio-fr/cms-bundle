@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Front;
 
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Settings\SiteStylesCss;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
@@ -23,7 +25,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Content\Site\SiteComponentStyles;
 use TheliaCMS\Settings\SiteFonts;
 use TheliaCMS\Settings\SiteStyles;
-use TheliaCMS\Settings\SiteStylesCss;
 
 /**
  * Serves the stylesheets of the CMS and the fonts they load.

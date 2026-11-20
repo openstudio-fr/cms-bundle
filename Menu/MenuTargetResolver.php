@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu;
 
+use OpenStudio\CmsBundle\Menu\MenuAddress;
+use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
+use OpenStudio\CmsBundle\Menu\ResolvedTarget;
+use OpenStudio\CmsBundle\Menu\SiteRoot;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;

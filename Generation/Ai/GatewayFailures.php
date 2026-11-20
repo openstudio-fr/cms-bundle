@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Ai\AiFinishReason;
 use Thelia\Domain\Ai\AiResponse;
@@ -26,9 +29,6 @@ use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
 use Thelia\Domain\Ai\Exception\AiRateLimitExceededException;
 use Thelia\Domain\Ai\Exception\InactiveAiUsageException;
 use Thelia\Model\AiUsageLogQuery;
-use TheliaCMS\Generation\GenerationException;
-use TheliaCMS\Generation\GenerationRefusedException;
-use TheliaCMS\Generation\GenerationUnavailableException;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
 use TheliaCMS\TheliaCMS;
 

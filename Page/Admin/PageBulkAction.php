@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * What the list of pages does to a selection, in the order of its select.

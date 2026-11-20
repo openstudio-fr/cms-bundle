@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Skill\Admin;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Skill\Skill;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,8 +25,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\AccessManager;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Security\CmsResources;
-use TheliaCMS\Skill\Skill;
 use TheliaCMS\Skill\SkillRepository;
 use Twig\Environment;
 

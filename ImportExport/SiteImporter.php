@@ -14,11 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport;
 
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use Propel\Runtime\Propel;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Http\CachePurger;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\ImportExport\Step\CatalogueContentsStep;
 use TheliaCMS\ImportExport\Step\ComponentsStep;
 use TheliaCMS\ImportExport\Step\FormsStep;

@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Generation\ReferenceFile;
+use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Generation\ReferenceFile;
-use TheliaCMS\Generation\ReferenceFileRefusal;
 use TheliaCMS\TheliaCMS;
 
 /**

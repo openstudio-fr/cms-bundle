@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
@@ -22,8 +24,6 @@ use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\CmsTagQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsTagTableMap;
-use TheliaCMS\Page\PageTagColor;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

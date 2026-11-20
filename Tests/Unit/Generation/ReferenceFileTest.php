@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation;
 
+use OpenStudio\CmsBundle\Generation\ReferenceFile;
+use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
+use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Generation\ReferenceFile;
-use TheliaCMS\Generation\ReferenceFileRefusal;
-use TheliaCMS\Generation\ReferenceFileRefusedException;
 use TheliaCMS\Tests\Support\MinimalPdf;
 
 /**

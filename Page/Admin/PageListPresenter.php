@@ -14,11 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageSection;
+use OpenStudio\CmsBundle\Page\PageTagColor;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\PageTagColor;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTypeDetails;
 use TheliaCMS\Page\PageTypeRepository;

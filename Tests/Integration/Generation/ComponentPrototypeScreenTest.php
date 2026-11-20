@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\ReferenceFile;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Ai\AiGatewayInterface;
@@ -30,13 +32,11 @@ use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\Generation\ReferenceFile;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
 use TheliaCMS\Tests\Support\FakeAiGateway;
@@ -115,7 +115,7 @@ final class ComponentPrototypeScreenTest extends AdminScreenTestCase
         $this->getService(SiteComponentRepository::class)->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
         $this->getService(SectionCatalog::class)->reset();
         $variant = PriceTable::component();
-        $variant = new \TheliaCMS\Content\Site\SiteComponent('PriceGrid', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template);
+        $variant = new \OpenStudio\CmsBundle\Content\Site\SiteComponent('PriceGrid', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template);
         $this->api
             ->answer(ComponentOutcome::copy('Site:PriceTable', 'a darker look.'))
             ->answer(FakeAiGateway::response(ComponentPrompt::json($variant)));

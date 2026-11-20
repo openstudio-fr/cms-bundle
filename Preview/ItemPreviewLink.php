@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Preview;
 
+use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Catalogue\CatalogueItem;

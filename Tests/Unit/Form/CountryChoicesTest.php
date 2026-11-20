@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\FieldType;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Form\CountryChoices;
-use TheliaCMS\Form\FieldType;
 
 /**
  * A list of countries is read by its first letter: an accented name sorted

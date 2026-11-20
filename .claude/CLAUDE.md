@@ -14,6 +14,21 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 | Fonction neuve | S'écrit sur le cœur, dans ce dépôt |
 | `Config/schema.xml`, `Config/TheliaMain.sql`, `Config/update/` | Identiques à TheliaCMS |
 | Sections de ce fichier héritées de TheliaCMS | Ne pas les réécrire (conflits à chaque fusion) : ajouter ici ce qui est propre au chantier |
+| Cœur | `src/`, `OpenStudio\CmsBundle\`, services par `CoreServices::configure()` ; il ne nomme ni classe ni constante d'un hôte (`Tests/PHPStan/CoreNamesNoHostClassRule`, liste blanche de bibliothèques) |
+| Adaptateur Thelia | Les dossiers de la racine, `TheliaCMS\` ; un fichier passe au cœur quand il n'atteint plus aucune classe ni constante d'hôte, même par un autre fichier |
+| Hôte Thelia de test | Ajouter `"OpenStudio\\CmsBundle\\": "local/modules/TheliaCMS/src/"` à l'autoload PSR-4 de l'hôte, puis `composer dump-autoload` (la CI le fait) |
+| Hôte de démonstration | `demo/` (Symfony 7.4, Doctrine, sans Thelia) : `composer update -d demo`, puis `php demo/bin/console lint:container` |
+| Écart avec TheliaCMS | `bash .github/scripts/theliacms-gap.sh` (job quotidien « Gap with TheliaCMS ») ; la fusion se fait à la main, suites ensuite |
+
+### Pièges du chantier
+
+| Piège | Parade |
+|-------|--------|
+| Une classe du même espace de noms citée seulement dans un type PHPDoc (`list<PageListRow>`) n'a pas de `use` : une lecture des imports la rate | Lire les types des balises PHPDoc ; PHPStan (`class.notFound` sous `src/`) tranche |
+| Une constante globale de Thelia (`THELIA_LOCAL_DIR`, `DS`) lie un fichier à l'hôte sans aucun nom de classe | Règle `CoreNamesNoHostClassRule` ; l'hôte de démonstration plante au démarrage |
+| Un nom complet écrit avec `\` en tête (`new \TheliaCMS\…`) échappe à un remplacement qui exclut le `\` précédent | Après un renommage scripté, chercher l'ancien nom sous toutes ses formes (simple et double `\`) |
+| Un fichier déplacé dans `src/` qui calcule un chemin par `dirname(__DIR__)` pointe un niveau trop bas | `dirname(__DIR__, 2)` pour la racine du module (`src/Front/BlockStyles.php`) |
+| Auto Release rouge sur `main` après une fusion qui touche du code livré : `<version>` reste celle de TheliaCMS | Voulu : ne pas monter `Config/module.xml` ici (conflit à chaque fusion de TheliaCMS) |
 
 ## Stack
 

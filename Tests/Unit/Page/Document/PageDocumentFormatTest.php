@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Document;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\Document\PageDocumentFormat;
 
 /**
  * A file is attached to a page when its extension is one of the list and the

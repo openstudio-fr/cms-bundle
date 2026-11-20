@@ -14,6 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
+use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
+use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
+use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
@@ -21,7 +30,6 @@ use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Content\Editing\TranslationLink;
 use TheliaCMS\Content\Editing\TranslationSource;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Content\Site\SiteComponentPermission;
@@ -33,19 +41,11 @@ use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\AccessibilityException;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Page\Admin\EmptyPageContentException;
-use TheliaCMS\Page\Admin\HeadingStructureException;
-use TheliaCMS\Page\Admin\MissingPageFieldsException;
-use TheliaCMS\Page\Admin\ModelPagePublicationException;
 use TheliaCMS\Page\Admin\PageOnlineMessage;
-use TheliaCMS\Page\Admin\PlaceholderPageContentException;
-use TheliaCMS\Page\PageTypeCode;
 use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Preview\PreviewLink;
 use TheliaCMS\Zone\HeaderZone;
 
 /**

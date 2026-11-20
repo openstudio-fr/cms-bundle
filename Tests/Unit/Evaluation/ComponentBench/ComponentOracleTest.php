@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Evaluation\ComponentBench\BenchCase;
 use TheliaCMS\Evaluation\ComponentBench\ComponentOracle;
 
 /**

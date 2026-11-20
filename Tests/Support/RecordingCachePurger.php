@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
-use TheliaCMS\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 
 /**
  * A shared cache that remembers the tags it was told to drop.

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use PHPUnit\Framework\TestCase;
 use Thelia\Domain\Ai\AiMessage;
 use Thelia\Domain\Ai\AiRequest;
@@ -22,8 +24,6 @@ use Thelia\Domain\Ai\Stream\StreamCompleted;
 use Thelia\Domain\Ai\Stream\StreamEvent;
 use Thelia\Domain\Ai\Stream\TextDelta;
 use TheliaCMS\Generation\Ai\ObservedStream;
-use TheliaCMS\Generation\GenerationException;
-use TheliaCMS\Generation\GenerationObserverInterface;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**

@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Component;
 
+use OpenStudio\CmsBundle\Content\PickedRecord;
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Category;
 use Thelia\Model\CategoryQuery;
@@ -22,10 +25,8 @@ use Thelia\Model\FolderQuery;
 use Thelia\Model\Lang;
 use Thelia\Model\Product;
 use Thelia\Model\ProductQuery;
-use TheliaCMS\Content\PickedRecord;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\PropType;
 use TheliaCMS\Form\Admin\CmsFormRepository;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
 use TheliaCMS\Model\CmsForm;

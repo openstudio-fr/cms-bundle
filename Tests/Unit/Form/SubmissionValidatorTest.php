@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\Field;
+use OpenStudio\CmsBundle\Form\FieldType;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Form\Field;
-use TheliaCMS\Form\FieldType;
 use TheliaCMS\Form\SubmissionValidator;
 
 /**

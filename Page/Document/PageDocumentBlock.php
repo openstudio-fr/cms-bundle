@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Document;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentDelivery;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentLink;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentSize;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\TheliaCMS;
 

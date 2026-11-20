@@ -14,6 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\StepView;
+use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Generation\WebPageRead;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use OpenStudio\CmsBundle\Preview\PreviewLink;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,10 +28,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\ContentKey;
 use TheliaCMS\Content\Editing\ContentSteps;
-use TheliaCMS\Content\Editing\StepView;
-use TheliaCMS\Content\Editing\TranslationLink;
 use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentPermission;
@@ -35,12 +39,8 @@ use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\HeaderOutcome;
-use TheliaCMS\Generation\WebPageRead;
 use TheliaCMS\Http\Admin\DraftNotice;
 use TheliaCMS\Model\CmsPageGeneration;
-use TheliaCMS\Preview\ComponentPreviewLink;
-use TheliaCMS\Preview\PreviewLink;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
@@ -173,7 +173,7 @@ final readonly class ContentScreen
      * alone, as the draft is shown. A candidate that is a change of a kept
      * component belongs to the components screen, not here.
      *
-     * @return array{candidate: ComponentCandidate, existing_code: string|null, based_on_code: string|null, component: \TheliaCMS\Content\Site\SiteComponent|null, props: list<array<string, mixed>>, preview_url: string|null, preview_content_url: string|null, failed: bool, figures: string}|null
+     * @return array{candidate: ComponentCandidate, existing_code: string|null, based_on_code: string|null, component: \OpenStudio\CmsBundle\Content\Site\SiteComponent|null, props: list<array<string, mixed>>, preview_url: string|null, preview_content_url: string|null, failed: bool, figures: string}|null
      */
     /**
      * The file field of a form that asks for a component, posted as

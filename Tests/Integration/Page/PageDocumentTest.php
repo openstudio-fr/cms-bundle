@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Document\PageDocumentRefusal;
 use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;

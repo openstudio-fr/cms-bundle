@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Definition;
 
+use OpenStudio\CmsBundle\Page\PageCard;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
+use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
+use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Localization\Service\LangService;
 use TheliaCMS\Content\HeadingChoice;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\FieldFormatter;
-use TheliaCMS\Page\PageCard;
 use TheliaCMS\Page\PageListQuery;
-use TheliaCMS\Page\PageTypeCode;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\Partial\DescribedPartialInterface;
-use TheliaCMS\Partial\PartialDefinitionInterface;
-use TheliaCMS\Partial\PartialProp;
 use TheliaCMS\TheliaCMS;
 
 /**

@@ -14,6 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media;
 
+use OpenStudio\CmsBundle\Media\ImageState;
+use OpenStudio\CmsBundle\Media\MediaDescriptions;
+use OpenStudio\CmsBundle\Media\MediaFile;
+use OpenStudio\CmsBundle\Media\MediaFilter;
+use OpenStudio\CmsBundle\Media\MediaOrder;
+use OpenStudio\CmsBundle\Media\MediaResolver;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\RequestStack;

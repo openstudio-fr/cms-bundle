@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Front;
 
+use OpenStudio\CmsBundle\Content\EmbedPlatform;
+use OpenStudio\CmsBundle\Front\EmbedScript;
+use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Content\EmbedPlatform;
-use TheliaCMS\Front\EmbedScript;
-use TheliaCMS\Front\EmbedScriptController;
 use TheliaCMS\Front\EmbedScriptThemeHook;
 
 /**

@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Script;
 
+use OpenStudio\CmsBundle\Script\ScriptPlacement;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Script\ScriptPlacement;
 
 final class ScriptPlacementTest extends TestCase
 {

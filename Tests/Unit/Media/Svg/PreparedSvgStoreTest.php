@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg;
 
+use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Media\Svg\PreparedSvgStore;
 
 final class PreparedSvgStoreTest extends TestCase
 {

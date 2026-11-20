@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Sitemap\SitemapBoundary;
 use Propel\Runtime\Propel;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
-use TheliaCMS\Sitemap\SitemapBoundary;
 
 /**
  * The next moment the site changes without anyone writing anything: a page

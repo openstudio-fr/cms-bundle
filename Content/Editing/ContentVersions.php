@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Editing;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\Revision;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Content\Document;

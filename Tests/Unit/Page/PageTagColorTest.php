@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\PageTagColor;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\PageTagColor;
 
 final class PageTagColorTest extends TestCase
 {

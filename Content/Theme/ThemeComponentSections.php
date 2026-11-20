@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\SectionHidingInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Translation\LocaleSwitcher;
@@ -26,8 +28,6 @@ use TheliaCMS\Content\HeadingChoice;
 use TheliaCMS\Content\ImageFraming;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\PropType;
-use TheliaCMS\Content\SectionHidingInterface;
 use TheliaCMS\Content\SectionProviderInterface;
 use TheliaCMS\Media\Icon\KnownIcons;
 

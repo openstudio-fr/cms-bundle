@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Form\Answer;
+use OpenStudio\CmsBundle\Form\Field;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\ValidatedSubmission;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\TheliaCMS;
 

@@ -14,9 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\FieldOptions;
+use OpenStudio\CmsBundle\Form\RetentionPolicy;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Form\FieldOptions;
-use TheliaCMS\Form\RetentionPolicy;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormField;
 use TheliaCMS\Model\CmsFormFieldQuery;
@@ -24,7 +27,6 @@ use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Partial\Definition\FormPartial;
 use TheliaCMS\Partial\PartialCache;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * Every write to a form goes through here, so no caller can forget what has to

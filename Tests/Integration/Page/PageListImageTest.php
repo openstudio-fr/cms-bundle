@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\PageImage;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Page\PageImage;
 use TheliaCMS\Partial\Definition\PageListPartial;
 use TheliaCMS\Partial\PartialRenderer;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

@@ -14,6 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\PageCard;
+use OpenStudio\CmsBundle\Page\PageImage;
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PublishedPage;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Media\CmsMediaLibrary;

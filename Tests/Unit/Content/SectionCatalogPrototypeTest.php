@@ -30,7 +30,7 @@ final class SectionCatalogPrototypeTest extends TestCase
         $kept = new SiteComponentSection(PriceTable::component(), new PropSchema([]), new SiteTemplateRenderer());
         $prototype = PriceTable::component();
         $prototype = new SiteComponentSection(
-            new \TheliaCMS\Content\Site\SiteComponent('Timeline', 'Timeline', 'Steps.', $prototype->props, $prototype->sample, $prototype->template),
+            new \OpenStudio\CmsBundle\Content\Site\SiteComponent('Timeline', 'Timeline', 'Steps.', $prototype->props, $prototype->sample, $prototype->template),
             new PropSchema([]),
             new SiteTemplateRenderer(),
             prototype: true,

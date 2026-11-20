@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Optimization\Rounding;
 
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\PathData;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\PathSegment;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\DistanceBudget;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\PathRounding;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\SlightLossLevel;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\StraightRuns;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Optimization\Path\PathData;
-use TheliaCMS\Media\Svg\Optimization\Path\PathSegment;
-use TheliaCMS\Media\Svg\Optimization\Rounding\DistanceBudget;
-use TheliaCMS\Media\Svg\Optimization\Rounding\PathRounding;
-use TheliaCMS\Media\Svg\Optimization\Rounding\SlightLossLevel;
-use TheliaCMS\Media\Svg\Optimization\Rounding\StraightRuns;
 
 final class PathSimplificationTest extends TestCase
 {

@@ -14,8 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentCall;
 use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropType;
 
 /**
  * Whether what a `cms_component` call passes reads as the props of the

@@ -14,11 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Content\PickedRecord;
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Content\PickedRecord;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\PropType;
 
 /**
  * Reads the props of a component of the site from their JSON form, the one

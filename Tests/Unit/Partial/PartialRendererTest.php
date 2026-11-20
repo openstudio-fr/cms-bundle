@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Partial;
 
+use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
+use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
+use OpenStudio\CmsBundle\Partial\PartialProp;
+use OpenStudio\CmsBundle\Partial\PartialRegistry;
+use OpenStudio\CmsBundle\Partial\UnknownPartialException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,13 +26,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Translation\IdentityTranslator;
 use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\Http\ShownTags;
-use TheliaCMS\Partial\PartialDefinitionInterface;
-use TheliaCMS\Partial\PartialFragmentRendererInterface;
-use TheliaCMS\Partial\PartialProp;
 use TheliaCMS\Partial\PartialProps;
-use TheliaCMS\Partial\PartialRegistry;
 use TheliaCMS\Partial\PartialRenderer;
-use TheliaCMS\Partial\UnknownPartialException;
 
 /**
  * Substituting the placeholders of a published page.

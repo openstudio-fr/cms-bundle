@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Partial;
 
+use OpenStudio\CmsBundle\Partial\PartialRegistry;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\SectionProviderInterface;
-use TheliaCMS\Partial\PartialRegistry;
 
 /**
  * Every partial of the site, as a section: the ones of the module and the

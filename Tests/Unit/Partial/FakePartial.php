@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Partial;
 
-use TheliaCMS\Partial\PartialDefinitionInterface;
-use TheliaCMS\Partial\PartialProp;
+use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
+use OpenStudio\CmsBundle\Partial\PartialProp;
 
 /**
  * A partial with no database and no template behind it, so the registry, the

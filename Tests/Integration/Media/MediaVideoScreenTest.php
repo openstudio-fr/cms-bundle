@@ -114,8 +114,8 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
         $library = $this->getService(CmsMediaLibrary::class);
 
         self::assertSame(['total' => 2, 'undescribed' => 1], $library->counts($this->locale()));
-        self::assertSame([(int) $image->getId()], $library->selection($this->locale(), null, \TheliaCMS\Media\MediaFilter::ToDescribe));
-        self::assertNotContains((int) $video->getId(), $library->selection($this->locale(), null, \TheliaCMS\Media\MediaFilter::Decorative));
+        self::assertSame([(int) $image->getId()], $library->selection($this->locale(), null, \OpenStudio\CmsBundle\Media\MediaFilter::ToDescribe));
+        self::assertNotContains((int) $video->getId(), $library->selection($this->locale(), null, \OpenStudio\CmsBundle\Media\MediaFilter::Decorative));
     }
 
     public function testTheListCountsTheVideosApartFromTheImages(): void

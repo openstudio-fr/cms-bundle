@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Svg;
 
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgPaletteReader;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgRecoloring;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevel;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevels;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizer;
+use OpenStudio\CmsBundle\Media\Svg\SvgStageCache;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use TheliaCMS\Media\Svg\Color\SvgColoring;
-use TheliaCMS\Media\Svg\Color\SvgPaletteReader;
-use TheliaCMS\Media\Svg\Color\SvgRecoloring;
-use TheliaCMS\Media\Svg\Optimization\SvgOptimizationLevel;
-use TheliaCMS\Media\Svg\Optimization\SvgOptimizationLevels;
-use TheliaCMS\Media\Svg\Optimization\SvgOptimizer;
 use TheliaLibrary\Exception\UnreadableSvgException;
 use TheliaLibrary\Service\Svg\SvgChange;
 use TheliaLibrary\Service\Svg\SvgChangeKind;

@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Content\Pipeline\PlaceholderContentChecker;
+use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Content\Pipeline\PlaceholderContentChecker;
-use TheliaCMS\Install\LegalPageTemplates;
 use TheliaCMS\Model\CmsPageContentQuery;
 
 /**

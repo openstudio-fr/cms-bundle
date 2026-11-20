@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone;
 
+use OpenStudio\CmsBundle\Http\CacheTags;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Content\Kind\ContentKind;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Zone\Admin\ZoneScreenNotes;

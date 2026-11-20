@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * Who may make a component of the site, wherever it is made from: the

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;

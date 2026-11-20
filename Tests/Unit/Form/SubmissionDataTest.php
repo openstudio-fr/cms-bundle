@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\Answer;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\SubmissionData;
+use OpenStudio\CmsBundle\Form\VisitorFingerprint;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\Answer;
-use TheliaCMS\Form\FieldType;
-use TheliaCMS\Form\SubmissionData;
-use TheliaCMS\Form\VisitorFingerprint;
 
 /**
  * What is stored of a submission, and what is not.

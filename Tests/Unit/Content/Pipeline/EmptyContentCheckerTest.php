@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\Pipeline\EmptyContentChecker;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Pipeline\EmptyContentChecker;
 
 final class EmptyContentCheckerTest extends TestCase
 {

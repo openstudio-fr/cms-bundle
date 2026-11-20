@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use Symfony\Component\Console\Tester\CommandTester;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Install\LegalPageTemplates;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\PublishPagesCommand;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

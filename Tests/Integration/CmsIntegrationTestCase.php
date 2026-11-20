@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration;
 
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Thelia\Core\Template\TemplateDefinition;
@@ -24,8 +26,6 @@ use Thelia\Model\LangQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\Http\CachePurger;
-use TheliaCMS\Http\CachePurgerInterface;
 use TheliaCMS\ImportExport\ExportFormat;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\Model\CmsPage;
@@ -241,7 +241,7 @@ abstract class CmsIntegrationTestCase extends IntegrationTestCase
             return true;
         }
 
-        if (isset($seen[$type]) || !str_starts_with($type, 'TheliaCMS\\') || !class_exists($type) || !method_exists($type, '__construct')) {
+        if (isset($seen[$type]) || !(str_starts_with($type, 'TheliaCMS\\') || str_starts_with($type, 'OpenStudio\\CmsBundle\\')) || !class_exists($type) || !method_exists($type, '__construct')) {
             return false;
         }
 

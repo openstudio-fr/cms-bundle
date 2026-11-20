@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Document;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocument;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentLink;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentUrl;
+
 /**
  * The files of a page ready to be linked: the list of the repository, each
  * with its address.

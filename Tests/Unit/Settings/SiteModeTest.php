@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Settings;
 
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Settings\SiteMode;
 
 final class SiteModeTest extends TestCase
 {

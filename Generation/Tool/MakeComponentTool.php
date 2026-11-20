@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Domain\Ai\AiToolDefinition;
@@ -22,10 +25,7 @@ use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Generation\CatalogSheet;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\Component\ComponentRequest;
 use TheliaCMS\Generation\Component\ComponentResult;
-use TheliaCMS\Generation\GenerationException;
-use TheliaCMS\Generation\GenerationObserverInterface;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Model\CmsComponentQuery;
 

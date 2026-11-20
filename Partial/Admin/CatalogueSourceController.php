@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Admin;
 
+use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,7 +25,6 @@ use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Partial\Catalogue\PickableCategories;
 use TheliaCMS\Partial\Catalogue\PickableContents;
 use TheliaCMS\Partial\Catalogue\PickableFolders;
-use TheliaCMS\Partial\Catalogue\PickableItem;
 use TheliaCMS\Partial\Catalogue\PickablePages;
 use TheliaCMS\Partial\Catalogue\PickableProducts;
 use TheliaCMS\TheliaCMS;

@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial;
 
+use OpenStudio\CmsBundle\Partial\MissingPartialPropException;
+use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
+use OpenStudio\CmsBundle\Partial\PartialProp;
+use OpenStudio\CmsBundle\Partial\PartialPropType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\TheliaCMS;
 

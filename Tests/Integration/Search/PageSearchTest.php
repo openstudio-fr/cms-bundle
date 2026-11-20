@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Search;
 
+use OpenStudio\CmsBundle\Search\SearchTerms;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Search\Front\CmsSearchController;
 use TheliaCMS\Search\PageSearch;
-use TheliaCMS\Search\SearchTerms;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 
@@ -117,7 +117,7 @@ final class PageSearchTest extends CmsIntegrationTestCase
     }
 
     /**
-     * @return array{results: list<\TheliaCMS\Search\SearchResult>, total: int}
+     * @return array{results: list<\OpenStudio\CmsBundle\Search\SearchResult>, total: int}
      */
     /**
      * The home page answers on the root only, its own address being a 301 to

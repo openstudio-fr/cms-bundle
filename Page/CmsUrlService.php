@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\AddressProposal;
+use OpenStudio\CmsBundle\Page\PageSlugSource;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\RewritingUrlQuery;
 use TheliaCMS\Locale\TranslatableText;

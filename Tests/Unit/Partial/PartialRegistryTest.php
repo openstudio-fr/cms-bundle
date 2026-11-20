@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Partial;
 
+use OpenStudio\CmsBundle\Partial\PartialRegistry;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Partial\PartialRegistry;
 
 /**
  * The registry is the allow list of the whole feature: a page names a block,

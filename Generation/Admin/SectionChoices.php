@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Partial\PartialSection;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponent;
 use TheliaCMS\TheliaCMS;
 
 /**

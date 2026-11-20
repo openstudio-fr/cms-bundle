@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation\Text;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
+use OpenStudio\CmsBundle\Generation\Text\TextField;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Ai\AiFinishReason;
@@ -22,16 +27,11 @@ use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\GenerationException;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationRefusedException;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\GeneratorSettings;
-use TheliaCMS\Generation\InvalidGenerationException;
 use TheliaCMS\Generation\ShopContext;
-use TheliaCMS\Generation\Text\TextField;
 use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Generation\Text\TextPrompt;
 use TheliaCMS\Generation\Text\TextRequest;

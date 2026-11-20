@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Text;
 
+use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
+use OpenStudio\CmsBundle\Generation\RunDetails;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiAudience;
 use Thelia\Domain\Ai\AiCapability;
@@ -26,16 +31,11 @@ use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\AiTransparency;
 use Thelia\Domain\Ai\AsAiUsage;
 use Thelia\Domain\Ai\Exception\AiExceptionInterface;
-use TheliaCMS\Generation\Ai\CorrelationId;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\Ai\SentBackAnswer;
-use TheliaCMS\Generation\GenerationException;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationRefusedException;
 use TheliaCMS\Generation\GeneratorSettings;
-use TheliaCMS\Generation\InvalidGenerationException;
-use TheliaCMS\Generation\RunDetails;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Usage;
 

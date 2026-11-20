@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Evaluation;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
@@ -30,8 +32,6 @@ use TheliaCMS\Evaluation\ComponentBench\BenchPreviews;
 use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchCheckCommand;
 use TheliaCMS\Evaluation\ComponentBench\ComponentOracle;
-use TheliaCMS\Evaluation\ComponentBench\TrialFiles;
-use TheliaCMS\Preview\ComponentPreviewLink;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\InMemoryDrawableSections;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;

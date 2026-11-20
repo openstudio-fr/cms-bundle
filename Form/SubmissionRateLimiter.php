@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Form\AntiSpam;
+use OpenStudio\CmsBundle\Form\ThrottleScope;
 use Thelia\Model\ConfigQuery;
 
 /**

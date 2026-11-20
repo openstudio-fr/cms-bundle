@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Thelia package.
+ * http://www.thelia.net
+ *
+ * (c) OpenStudio <info@thelia.net>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace OpenStudio\CmsBundle;
+
+use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
+
+/**
+ * The services of the core, for any host: the Thelia module loads them from its own
+ * configureServices(), a Symfony application from its kernel. The core names no class of a host.
+ */
+final class CoreServices
+{
+    public static function configure(ServicesConfigurator $services): void
+    {
+        $services->load(__NAMESPACE__.'\\', __DIR__)
+            ->exclude([
+                __FILE__,
+                // Value objects, exceptions and results: built by the code that uses them,
+                // never wired by the container.
+                __DIR__.'/Evaluation/Run.php',
+                __DIR__.'/Evaluation/BriefReport.php',
+                __DIR__.'/Content/Pipeline/StimulusAttributeSanitizer.php',
+                __DIR__.'/Http/ContentSecurityPolicy.php',
+                __DIR__.'/Content/Editing/ContentKey.php',
+                __DIR__.'/Content/Editing/ContentSnapshot.php',
+                __DIR__.'/Content/Editing/Revision.php',
+                __DIR__.'/Content/Editing/TranslationLink.php',
+                __DIR__.'/Generation/TranslationBackfillOutcome.php',
+                __DIR__.'/Content/Kind/KindContentDeletionRefusedException.php',
+                __DIR__.'/Content/PropType.php',
+                __DIR__.'/Content/EmbedPlatform.php',
+                __DIR__.'/Content/EmbedAddress.php',
+                __DIR__.'/Content/Site/SiteComponent.php',
+                __DIR__.'/Content/Site/InvalidSiteComponentException.php',
+                __DIR__.'/Generation/Brief.php',
+                __DIR__.'/Generation/ReferenceFile.php',
+                __DIR__.'/Generation/ReferenceFileRefusedException.php',
+                __DIR__.'/Generation/Component/ComponentRequest.php',
+                __DIR__.'/Generation/Component/SampleMediaItem.php',
+                __DIR__.'/Generation/Component/SampleRecord.php',
+                __DIR__.'/Generation/DocumentProblem.php',
+                __DIR__.'/Skill/Skill.php',
+                __DIR__.'/Media/Video/ProcessOutcome.php',
+                __DIR__.'/Page/Document/PageDocument.php',
+                __DIR__.'/Page/Document/PageDocumentLink.php',
+                __DIR__.'/Page/Admin/PageDocumentRow.php',
+                __DIR__.'/Page/PageCard.php',
+                __DIR__.'/Page/PageImage.php',
+                __DIR__.'/Page/PageTagName.php',
+                __DIR__.'/Page/PageTemplate.php',
+                __DIR__.'/Page/PageTypeCode.php',
+                __DIR__.'/Page/PublishedPage.php',
+                __DIR__.'/Partial/Catalogue/PickableItem.php',
+                __DIR__.'/Partial/PartialProp.php',
+                __DIR__.'/Settings/ElementStyle.php',
+                __DIR__.'/Settings/SiteTypography.php',
+            ])
+            ->autowire(true)
+            ->autoconfigure(true);
+    }
+}

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Thelia\Core\Event\Category\CategoryToggleVisibilityEvent;
@@ -23,14 +25,12 @@ use Thelia\Model\Product;
 use Thelia\Model\RewritingUrl;
 use Thelia\Model\RewritingUrlQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\ImportExport\ImportOptions;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Menu\Admin\CmsMenuItemType;
 use TheliaCMS\Menu\CmsMenuProvider;
 use TheliaCMS\Menu\MenuCache;
-use TheliaCMS\Menu\MenuTargetIssue;
 use TheliaCMS\Menu\MenuTargetResolver;
 use TheliaCMS\Menu\NativeContentMenuCacheListener;
 use TheliaCMS\Model\CmsMenu;

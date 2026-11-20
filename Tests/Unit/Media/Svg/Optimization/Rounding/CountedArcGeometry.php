@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Optimization\Rounding;
 
-use TheliaCMS\Media\Svg\Optimization\Rounding\ArcComparison;
-use TheliaCMS\Media\Svg\Optimization\Rounding\ArcGeometry;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\ArcComparison;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\ArcGeometry;
 
 /**
  * The geometry of the arcs, counting how many times an arc is checked.

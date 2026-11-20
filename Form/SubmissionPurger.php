@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Form\RetentionPolicy;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsFormSubmissionQuery;

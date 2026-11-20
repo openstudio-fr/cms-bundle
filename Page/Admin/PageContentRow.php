@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Clock;
 use TheliaCMS\Content\Editing\ContentRow;
-use TheliaCMS\Content\Editing\ContentSnapshot;
 use TheliaCMS\Content\Editing\DraftLock;
 use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Model\CmsPageContent;

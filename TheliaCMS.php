@@ -15,6 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS;
 
 use FlexyBundle\Toolkit\StoryProviderInterface;
+use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -53,10 +56,8 @@ use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Page\PageAddressRemover;
 use TheliaCMS\Partial\PartialFragmentRenderer;
-use TheliaCMS\Partial\PartialFragmentRendererInterface;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
 use TheliaCMS\Security\CmsAdminResourcesCompiler;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Seo\CmsPageHreflangListener;
 use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Seo\PageCanonicalListener;
@@ -399,8 +400,13 @@ class TheliaCMS extends BaseModule
 
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void
     {
+        // The core, under OpenStudio\CmsBundle\ in src/: it names no class of Thelia.
+        CoreServices::configure($servicesConfigurator);
+
         $servicesConfigurator->load(self::getModuleCode().'\\', __DIR__)
             ->exclude([
+                __DIR__.'/src/*',
+                __DIR__.'/demo/*',
                 __DIR__.'/I18n/*',
                 __DIR__.'/Config/*',
                 __DIR__.'/Model/*',
@@ -412,20 +418,11 @@ class TheliaCMS extends BaseModule
                 // Value objects: instantiated by the services that build them,
                 // never wired by the container.
                 __DIR__.'/Catalogue/CatalogueItem.php',
-                __DIR__.'/Evaluation/Run.php',
-                __DIR__.'/Evaluation/BriefReport.php',
                 __DIR__.'/Content/Document.php',
                 __DIR__.'/Content/Section.php',
-                __DIR__.'/Content/Pipeline/StimulusAttributeSanitizer.php',
-                __DIR__.'/Http/ContentSecurityPolicy.php',
                 __DIR__.'/Content/Prop.php',
-                __DIR__.'/Content/Editing/ContentKey.php',
-                __DIR__.'/Content/Editing/ContentSnapshot.php',
-                __DIR__.'/Content/Editing/Revision.php',
                 __DIR__.'/Content/Editing/RestorableDraft.php',
                 __DIR__.'/Content/Editing/TranslationSource.php',
-                __DIR__.'/Content/Editing/TranslationLink.php',
-                __DIR__.'/Generation/TranslationBackfillOutcome.php',
                 // Payloads of the webhooks: built by the transformer of the core.
                 __DIR__.'/Webhook/*Payload.php',
                 // Built per call by ContentTargets, around the page or the item they serve.
@@ -435,14 +432,9 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/Page/Admin/LinkedPage.php',
                 __DIR__.'/Page/Admin/LinkedPages.php',
                 __DIR__.'/Page/Admin/KindContentTarget.php',
-                // Raised with the refusal of the kind, never wired by the container.
-                __DIR__.'/Content/Kind/KindContentDeletionRefusedException.php',
                 __DIR__.'/Catalogue/Admin/ItemContentTarget.php',
                 __DIR__.'/Catalogue/Admin/ItemContentRow.php',
                 __DIR__.'/Content/PropSchema.php',
-                __DIR__.'/Content/PropType.php',
-                __DIR__.'/Content/EmbedPlatform.php',
-                __DIR__.'/Content/EmbedAddress.php',
                 __DIR__.'/Content/InvalidDocumentException.php',
                 __DIR__.'/Content/UnknownSectionException.php',
                 // Built by their providers, one per partial or per component
@@ -451,47 +443,23 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/Content/Theme/ThemeComponentSection.php',
                 __DIR__.'/Content/Theme/ThemeSections.php',
                 __DIR__.'/Content/Site/SiteComponentSection.php',
-                __DIR__.'/Content/Site/SiteComponent.php',
-                __DIR__.'/Content/Site/InvalidSiteComponentException.php',
-                __DIR__.'/Generation/Brief.php',
-                __DIR__.'/Generation/ReferenceFile.php',
-                __DIR__.'/Generation/ReferenceFileRefusedException.php',
-                __DIR__.'/Generation/Component/ComponentRequest.php',
                 __DIR__.'/Generation/Component/ComponentResult.php',
                 __DIR__.'/Generation/Component/ComponentCandidate.php',
-                __DIR__.'/Generation/Component/SampleMediaItem.php',
-                __DIR__.'/Generation/Component/SampleRecord.php',
                 __DIR__.'/Generation/GenerationRequest.php',
                 __DIR__.'/Generation/GenerationResult.php',
                 __DIR__.'/Generation/PageHeader.php',
                 __DIR__.'/Generation/HeaderOutcome.php',
                 __DIR__.'/Generation/Alongside.php',
                 __DIR__.'/Generation/GenerationTarget.php',
-                __DIR__.'/Generation/DocumentProblem.php',
                 __DIR__.'/Generation/Admin/ContentSubject.php',
                 __DIR__.'/Generation/Admin/GenerationOutcome.php',
                 __DIR__.'/Generation/Usage.php',
-                __DIR__.'/Skill/Skill.php',
                 // Registered below, guarded: it implements an interface of the
                 // Flexy theme.
                 __DIR__.'/Content/Section/SectionStories.php',
                 // Value objects and messages of the video conversion, built by the code that sends them.
                 __DIR__.'/Media/Video/ConvertVideo.php',
-                __DIR__.'/Media/Video/ProcessOutcome.php',
-                __DIR__.'/Page/Document/PageDocument.php',
-                __DIR__.'/Page/Document/PageDocumentLink.php',
                 __DIR__.'/Page/Document/PageDocumentUpload.php',
-                __DIR__.'/Page/Admin/PageDocumentRow.php',
-                __DIR__.'/Page/PageCard.php',
-                __DIR__.'/Page/PageImage.php',
-                __DIR__.'/Page/PageTagName.php',
-                __DIR__.'/Page/PageTemplate.php',
-                __DIR__.'/Page/PageTypeCode.php',
-                __DIR__.'/Page/PublishedPage.php',
-                __DIR__.'/Partial/Catalogue/PickableItem.php',
-                __DIR__.'/Partial/PartialProp.php',
-                __DIR__.'/Settings/ElementStyle.php',
-                __DIR__.'/Settings/SiteTypography.php',
                 // Registered below, guarded: it implements a SEOne interface.
                 __DIR__.'/Seo/*',
                 // Same, for TntSearch: the class extends one of its own, so

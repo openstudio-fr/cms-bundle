@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\ReferenceFile;
+use OpenStudio\CmsBundle\Generation\RunDetails;
+use OpenStudio\CmsBundle\Generation\WebPageRead;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Domain\Ai\AiProvenance;

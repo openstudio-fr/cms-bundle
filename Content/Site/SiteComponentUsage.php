@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\PropSchema;

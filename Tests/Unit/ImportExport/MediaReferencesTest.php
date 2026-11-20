@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\ImportExport;
 
+use OpenStudio\CmsBundle\ImportExport\MediaReferences;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\ImportExport\MediaReferences;
 
 final class MediaReferencesTest extends TestCase
 {

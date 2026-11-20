@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\PageTemplateSource;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\Template\Parser\ParserResolver;
@@ -21,7 +22,6 @@ use Thelia\Core\Template\ParserInterface;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Page\PageTemplateResolver;
-use TheliaCMS\Page\PageTemplateSource;
 
 /**
  * The template of a page type: the theme first, the module next, and the usual

@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Evaluation;
 
+use OpenStudio\CmsBundle\Evaluation\CompareRunsCommand;
+use OpenStudio\CmsBundle\Evaluation\Run;
+use OpenStudio\CmsBundle\Evaluation\RunComparison;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
-use TheliaCMS\Evaluation\CompareRunsCommand;
-use TheliaCMS\Evaluation\Run;
-use TheliaCMS\Evaluation\RunComparison;
 
 /**
  * The judge of the determinism plan, checked on hand-made runs before any run

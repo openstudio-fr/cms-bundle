@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Search\SearchTerms;
 use Symfony\Component\Console\Tester\CommandTester;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\Map\CmsPageTableMap;
@@ -22,7 +23,6 @@ use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Page\PublishPagesCommand;
 use TheliaCMS\Search\PageSearch;
-use TheliaCMS\Search\SearchTerms;
 use TheliaCMS\Sitemap\SitemapCache;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

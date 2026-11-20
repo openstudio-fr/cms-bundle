@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Content\Kind\PageCannotBeAdoptedException;
+use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
+use OpenStudio\CmsBundle\Http\CacheTags;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Kind\PageCannotBeAdoptedException;
-use TheliaCMS\Content\Kind\UnknownContentKindException;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsMenu;

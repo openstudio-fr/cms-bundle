@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Script;
 
+use OpenStudio\CmsBundle\Script\ConsentGate;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Script\ConsentGate;
 
 /**
  * Getting this wrong loads a third-party tag on a visitor who refused it, which

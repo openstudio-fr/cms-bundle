@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\DocumentProblem;
+use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -28,13 +31,10 @@ use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\DocumentProblem;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconFileFinder;
 use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Media\Icon\ThemeIcons;
 use TheliaCMS\Model\CmsForm;

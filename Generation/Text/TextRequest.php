@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Text;
 
+use OpenStudio\CmsBundle\Generation\Text\TextField;
 use TheliaCMS\Generation\GenerationRequest;
 
 /**

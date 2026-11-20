@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Media\ImageState;
+use OpenStudio\CmsBundle\Media\MediaDescriptions;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Media\ImageState;
-use TheliaCMS\Media\MediaDescriptions;
 use TheliaCMS\TheliaCMS;
 
 /**

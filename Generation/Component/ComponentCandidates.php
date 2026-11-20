@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Component;
 
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\Content\Site\SiteComponent;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Model\CmsPageGeneration;
