@@ -1,0 +1,24 @@
+name: Gap with TheliaCMS
+
+# Each release of TheliaCMS is merged here within the week. This job tries the merge without keeping
+# it and reports the gap; it goes red when a release is older than a week and still not merged.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gap:
+    name: Gap with TheliaCMS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Report the gap and try the merge
+        run: bash .github/scripts/theliacms-gap.sh
