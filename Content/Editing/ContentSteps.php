@@ -18,9 +18,9 @@ use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Editing\StepOutcome;
 use OpenStudio\CmsBundle\Content\Editing\StepView;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Model\AdminQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\InvalidDocumentException;
@@ -43,7 +43,7 @@ final readonly class ContentSteps
 
     public function __construct(
         private ContentWriter $writer,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
     ) {
     }
 
@@ -88,7 +88,7 @@ final readonly class ContentSteps
             ->setProvenanceBefore($provenanceBefore)
             ->setDocumentAfter($after)
             ->setProvenanceAfter($row->draftProvenance())
-            ->setCreatedBy($this->securityContext->getAdminUser()?->getId())
+            ->setCreatedBy($this->access->administratorId())
             ->save();
 
         $this->prune($key);

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -32,7 +33,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
@@ -110,7 +110,7 @@ final readonly class CmsPageAdminController
     #[Route('/new', name: 'create', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {
-        $this->denyUnless(AccessManager::CREATE);
+        $this->denyUnless(AccessLevel::Create);
 
         $page = new CmsPage();
         $type = (string) $request->query->get('page_type', '');
@@ -136,7 +136,7 @@ final readonly class CmsPageAdminController
     #[Route('/from-type', name: 'from_type', methods: ['POST'], priority: 1)]
     public function fromType(Request $request): Response
     {
-        $this->denyUnless(AccessManager::CREATE);
+        $this->denyUnless(AccessLevel::Create);
         $lang = $this->editLang($request);
         $code = (string) $request->request->get('page_type', '');
 
@@ -175,7 +175,7 @@ final readonly class CmsPageAdminController
     public function addressProposal(Request $request): JsonResponse
     {
         $pageId = $request->request->getInt('page');
-        $this->denyUnless(0 === $pageId ? AccessManager::CREATE : AccessManager::UPDATE);
+        $this->denyUnless(0 === $pageId ? AccessLevel::Create : AccessLevel::Update);
 
         if (0 !== $pageId) {
             $this->livePageOrFail($pageId);
@@ -215,7 +215,7 @@ final readonly class CmsPageAdminController
     public function fixedAddressCheck(Request $request): JsonResponse
     {
         $pageId = $request->request->getInt('page');
-        $this->denyUnless(0 === $pageId ? AccessManager::CREATE : AccessManager::UPDATE);
+        $this->denyUnless(0 === $pageId ? AccessLevel::Create : AccessLevel::Update);
 
         if (0 !== $pageId) {
             $this->livePageOrFail($pageId);
@@ -272,7 +272,7 @@ final readonly class CmsPageAdminController
     #[Route('/{id}/remove-ai-mark', name: 'remove_ai_mark', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function removeAiMark(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
         $lang = $this->editLang($request);
 
         try {
@@ -305,7 +305,7 @@ final readonly class CmsPageAdminController
     #[Route('/{id}/move/{direction}', name: 'move', requirements: ['id' => '\d+', 'direction' => 'up|down'], methods: ['POST'])]
     public function move(Request $request, int $id, string $direction): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
 
         $this->writer->move($this->ordinaryPageOrFail($id), 'up' === $direction ? -1 : 1);
 
@@ -315,7 +315,7 @@ final readonly class CmsPageAdminController
     #[Route('/{id}/duplicate', name: 'duplicate', requirements: ['id' => '\\d+'], methods: ['POST'])]
     public function duplicate(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::CREATE);
+        $this->denyUnless(AccessLevel::Create);
         $lang = $this->editLang($request);
 
         $copy = $this->writer->duplicate(
@@ -341,7 +341,7 @@ final readonly class CmsPageAdminController
     #[Route('/{id}/delete', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
 
         $page = $this->livePageOrFail($id);
 
@@ -403,7 +403,7 @@ final readonly class CmsPageAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid() && $this->parentHolds($form, $page, $locale)) {
-            $this->denyUnless($page->isNew() ? AccessManager::CREATE : AccessManager::UPDATE);
+            $this->denyUnless($page->isNew() ? AccessLevel::Create : AccessLevel::Update);
 
             $wasNew = $page->isNew();
 
@@ -462,8 +462,8 @@ final readonly class CmsPageAdminController
             // Posted by the forms that publish or answer for the draft.
             'draft_version' => $lastChange['version'],
             'draft_notice' => $this->notice->banner($lastChange['author'], $lastChange['at']),
-            'may_change_documents' => $this->support->isGranted(CmsResources::PAGE, AccessManager::UPDATE),
-            'may_delete_documents' => $this->support->isGranted(CmsResources::PAGE, AccessManager::DELETE),
+            'may_change_documents' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Update),
+            'may_delete_documents' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Delete),
             // The browser keeps the script until its version changes.
             'assets_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-address.js').(string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/media-picker.js').(string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-documents.js').(string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-actions.js')), 0, 12),
         ]));
@@ -507,7 +507,7 @@ final readonly class CmsPageAdminController
 
     private function mayChange(): bool
     {
-        return $this->support->isGranted(CmsResources::PAGE, AccessManager::UPDATE);
+        return $this->support->isGranted(CmsResources::PAGE, AccessLevel::Update);
     }
 
     private function mayPublish(): bool
@@ -587,7 +587,7 @@ final readonly class CmsPageAdminController
             'field_definitions' => $definitions,
             'field_locale' => $locale,
             'tag_choices' => $this->tags->namesById(),
-            'allow_image_upload' => $this->support->isGranted(CmsResources::MEDIA, AccessManager::CREATE),
+            'allow_image_upload' => $this->support->isGranted(CmsResources::MEDIA, AccessLevel::Create),
             'address_proposal_url' => $this->urls->generate('admin.cms.pages.address_proposal', [self::EDIT_LANGUAGE_PARAMETER => $lang->getId()]),
             'fixed_address_check_url' => $this->urls->generate('admin.cms.pages.fixed_address_check', [self::EDIT_LANGUAGE_PARAMETER => $lang->getId()]),
             'page_id' => $page->isNew() ? 0 : (int) $page->getId(),
@@ -712,7 +712,7 @@ final readonly class CmsPageAdminController
         return $kind->deletionRefusal() ?? $this->support->translate('This content is deleted from the screens of the module that owns it, never from the pages.');
     }
 
-    private function denyUnless(string $access): void
+    private function denyUnless(AccessLevel $access): void
     {
         $this->support->denyUnless(CmsResources::PAGE, $access, 'You are not allowed to change CMS pages.');
     }

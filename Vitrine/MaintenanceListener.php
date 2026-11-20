@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Vitrine;
 
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\IpAllowlist;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\ContentSecurityPolicyListener;
@@ -57,7 +57,7 @@ final readonly class MaintenanceListener
         private CmsSettings $settings,
         private IpAllowlist $allowlist,
         private TranslatorInterface $translator,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
         private PublishedPageRepository $pages,
         private CmsPageRenderer $renderer,
         private LangService $langService,
@@ -84,7 +84,7 @@ final readonly class MaintenanceListener
 
         // An administrator already signed in sees the site as it is: they are
         // the one working on it.
-        if (null !== $this->securityContext->getAdminUser()) {
+        if ($this->access->isSignedIn()) {
             return;
         }
 

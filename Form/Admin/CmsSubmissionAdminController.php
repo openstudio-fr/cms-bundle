@@ -17,6 +17,7 @@ namespace TheliaCMS\Form\Admin;
 use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
 use OpenStudio\CmsBundle\Form\SubmissionExport;
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,7 +26,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
@@ -83,9 +83,9 @@ final readonly class CmsSubmissionAdminController
             'pages' => max(1, (int) ceil($total / SubmissionRepository::PER_PAGE)),
             'total' => $total,
             'edit_language_id' => $lang->getId(),
-            'may_delete' => $this->support->isGranted(CmsResources::FORM_ANSWERS, AccessManager::DELETE),
-            'may_change' => $this->support->isGranted(CmsResources::FORM_ANSWERS, AccessManager::UPDATE),
-            'may_export' => $this->support->isGranted(CmsResources::FORM_ANSWERS_EXPORT, AccessManager::VIEW),
+            'may_delete' => $this->support->isGranted(CmsResources::FORM_ANSWERS, AccessLevel::Delete),
+            'may_change' => $this->support->isGranted(CmsResources::FORM_ANSWERS, AccessLevel::Update),
+            'may_export' => $this->support->isGranted(CmsResources::FORM_ANSWERS_EXPORT, AccessLevel::View),
             'yes' => $this->support->translate('Yes'),
             'no' => $this->support->translate('No'),
         ]));
@@ -119,7 +119,7 @@ final readonly class CmsSubmissionAdminController
     #[Route('/export.{format}', name: 'submissions_export', requirements: ['format' => 'csv|json'], methods: ['GET'])]
     public function export(Request $request, int $id, string $format): Response
     {
-        $this->support->denyUnless(CmsResources::FORM_ANSWERS_EXPORT, AccessManager::VIEW, 'You are not allowed to export the answers.');
+        $this->support->denyUnless(CmsResources::FORM_ANSWERS_EXPORT, AccessLevel::View, 'You are not allowed to export the answers.');
 
         $record = $this->formOrFail($id);
         $search = $this->submissions->search($record, SubmissionFilters::fromRequest($request));
@@ -168,7 +168,7 @@ final readonly class CmsSubmissionAdminController
     #[Route('/{submissionId}/delete', name: 'submissions_delete', requirements: ['submissionId' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, int $id, int $submissionId): Response
     {
-        $this->support->denyUnless(CmsResources::FORM_ANSWERS, AccessManager::DELETE, 'You are not allowed to delete the answers.');
+        $this->support->denyUnless(CmsResources::FORM_ANSWERS, AccessLevel::Delete, 'You are not allowed to delete the answers.');
 
         $record = $this->formOrFail($id);
         $submission = $this->submissions->find($record, $submissionId);
@@ -194,7 +194,7 @@ final readonly class CmsSubmissionAdminController
     #[Route('/{submissionId}/status', name: 'submissions_status', requirements: ['submissionId' => '\d+'], methods: ['POST'])]
     public function status(Request $request, int $id, int $submissionId): Response
     {
-        $this->support->denyUnless(CmsResources::FORM_ANSWERS, AccessManager::UPDATE, 'You are not allowed to change the answers.');
+        $this->support->denyUnless(CmsResources::FORM_ANSWERS, AccessLevel::Update, 'You are not allowed to change the answers.');
 
         $record = $this->formOrFail($id);
         $submission = $this->submissions->find($record, $submissionId);

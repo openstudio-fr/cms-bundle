@@ -23,13 +23,13 @@ use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevels;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgFile;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Media\CmsMediaLibrary;
@@ -273,7 +273,7 @@ final readonly class SvgPreparationController
         // Leaving a file out drops it from the disk: the same right as adding it.
         $this->support->denyUnless(
             CmsResources::MEDIA,
-            null === $way->replace ? AccessManager::CREATE : AccessManager::UPDATE,
+            null === $way->replace ? AccessLevel::Create : AccessLevel::Update,
             'You are not allowed to change CMS media.',
         );
 

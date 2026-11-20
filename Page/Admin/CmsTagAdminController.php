@@ -17,6 +17,7 @@ namespace TheliaCMS\Page\Admin;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagExistsException;
 use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -27,7 +28,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Page\PageTagRepository;
@@ -68,7 +68,7 @@ final readonly class CmsTagAdminController
         // The right is checked on any submission, before the form is read: a
         // profile that may only look gets a refusal, not a validation error.
         if ($form->isSubmitted()) {
-            $this->denyUnless(AccessManager::CREATE);
+            $this->denyUnless(AccessLevel::Create);
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -96,9 +96,9 @@ final readonly class CmsTagAdminController
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
             'tags' => $rows,
             'form' => $form->createView(),
-            'may_create' => $this->support->isGranted(CmsResources::PAGE, AccessManager::CREATE),
-            'may_update' => $this->support->isGranted(CmsResources::PAGE, AccessManager::UPDATE),
-            'may_delete' => $this->support->isGranted(CmsResources::PAGE, AccessManager::DELETE),
+            'may_create' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Create),
+            'may_update' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Update),
+            'may_delete' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Delete),
         ]));
     }
 
@@ -114,7 +114,7 @@ final readonly class CmsTagAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
-            $this->denyUnless(AccessManager::UPDATE);
+            $this->denyUnless(AccessLevel::Update);
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -138,7 +138,7 @@ final readonly class CmsTagAdminController
     #[Route('/{id}/delete', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, int $id): Response
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
 
         $detached = $this->writer->delete($this->tagOrFail($id));
 
@@ -181,7 +181,7 @@ final readonly class CmsTagAdminController
         return $this->support->redirect('admin.cms.tags.list');
     }
 
-    private function denyUnless(string $access): void
+    private function denyUnless(AccessLevel $access): void
     {
         $this->support->denyUnless(CmsResources::PAGE, $access, 'You are not allowed to change CMS pages.');
     }

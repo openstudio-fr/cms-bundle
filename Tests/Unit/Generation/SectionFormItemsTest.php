@@ -21,7 +21,6 @@ use Symfony\Component\Form\Forms;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\Section;
@@ -29,6 +28,7 @@ use TheliaCMS\Content\SectionDefinitionInterface;
 use TheliaCMS\Generation\Admin\SectionFormBuilder;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
+use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
 
 /**
  * A list of scalars is stored as a list of strings and edited as one field per
@@ -131,7 +131,7 @@ final class SectionFormItemsTest extends TestCase
             Forms::createFormFactoryBuilder()->addTypeExtension($this->validatorAndCsrfOptions())->getFormFactory(),
             (new \ReflectionClass(CmsMediaLibrary::class))->newInstanceWithoutConstructor(),
             (new \ReflectionClass(CmsMediaWriter::class))->newInstanceWithoutConstructor(),
-            (new \ReflectionClass(SecurityContext::class))->newInstanceWithoutConstructor(),
+            new InMemoryAdministratorAccess(),
             $this->createStub(UrlGeneratorInterface::class),
             $this->translator(),
         );

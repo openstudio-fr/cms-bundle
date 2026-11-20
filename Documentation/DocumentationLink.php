@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Documentation;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Hook\CmsDocumentationLinkHook;
 
 /**
@@ -29,7 +29,7 @@ use TheliaCMS\Hook\CmsDocumentationLinkHook;
 final readonly class DocumentationLink
 {
     public function __construct(
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
         private UrlGeneratorInterface $urls,
     ) {
     }
@@ -45,7 +45,7 @@ final readonly class DocumentationLink
             return null;
         }
 
-        if (!$this->securityContext->isGranted(['ADMIN'], [CmsResources::PAGE], [], [AccessManager::VIEW])) {
+        if (!$this->access->isGranted(CmsResources::PAGE, AccessLevel::View)) {
             return null;
         }
 

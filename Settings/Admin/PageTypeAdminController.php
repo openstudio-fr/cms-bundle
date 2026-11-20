@@ -17,6 +17,7 @@ namespace TheliaCMS\Settings\Admin;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -28,7 +29,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\CmsPageWriter;
@@ -82,7 +82,7 @@ final readonly class PageTypeAdminController
         // The right is checked on any submission, before the form is read: a
         // profile that may only look gets a refusal, not a validation error.
         if ($form->isSubmitted()) {
-            $this->denyUnless(AccessManager::CREATE);
+            $this->denyUnless(AccessLevel::Create);
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -114,15 +114,15 @@ final readonly class PageTypeAdminController
         return new Response($this->twig->render(self::TEMPLATE, [
             'types' => $rows,
             'form' => $form->createView(),
-            'may_create' => $this->support->isGranted(CmsResources::SETTINGS, AccessManager::CREATE),
-            'may_delete' => $this->support->isGranted(CmsResources::SETTINGS, AccessManager::DELETE),
+            'may_create' => $this->support->isGranted(CmsResources::SETTINGS, AccessLevel::Create),
+            'may_delete' => $this->support->isGranted(CmsResources::SETTINGS, AccessLevel::Delete),
         ]));
     }
 
     #[Route('/{code}/delete', name: 'delete', requirements: ['code' => PageTypeCode::ROUTE_REQUIREMENT], methods: ['POST'])]
     public function delete(Request $request, string $code): Response
     {
-        $this->denyUnless(AccessManager::DELETE);
+        $this->denyUnless(AccessLevel::Delete);
 
         if (!PageTypeCode::isDeletable($code) || !$this->pageTypes->exists($code)) {
             throw new NotFoundHttpException();
@@ -157,7 +157,7 @@ final readonly class PageTypeAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
-            $this->denyUnless(AccessManager::UPDATE);
+            $this->denyUnless(AccessLevel::Update);
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -195,7 +195,7 @@ final readonly class PageTypeAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
-            $this->denyUnless(AccessManager::UPDATE);
+            $this->denyUnless(AccessLevel::Update);
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -216,7 +216,7 @@ final readonly class PageTypeAdminController
     #[Route('/{code}/fields/{field}/delete', name: 'field_delete', requirements: ['code' => PageTypeCode::ROUTE_REQUIREMENT, 'field' => '[a-z][a-z0-9_]*'], methods: ['POST'])]
     public function deleteField(Request $request, string $code, string $field): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
         $details = $this->typeOrFail($code);
 
         if (null === $details->fields()->find($field)) {
@@ -231,7 +231,7 @@ final readonly class PageTypeAdminController
     #[Route('/{code}/fields/{field}/move/{direction}', name: 'field_move', requirements: ['code' => PageTypeCode::ROUTE_REQUIREMENT, 'field' => '[a-z][a-z0-9_]*', 'direction' => 'up|down'], methods: ['POST'])]
     public function moveField(Request $request, string $code, string $field, string $direction): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
         $this->typeOrFail($code);
 
         $this->writer->moveField($code, $field, 'up' === $direction ? -1 : 1);
@@ -246,7 +246,7 @@ final readonly class PageTypeAdminController
     #[Route('/{code}/model', name: 'model', requirements: ['code' => PageTypeCode::ROUTE_REQUIREMENT], methods: ['POST'])]
     public function createModel(Request $request, string $code): Response
     {
-        $this->denyUnless(AccessManager::UPDATE);
+        $this->denyUnless(AccessLevel::Update);
         $details = $this->typeOrFail($code);
         $lang = $this->languages->resolve($request);
 
@@ -292,7 +292,7 @@ final readonly class PageTypeAdminController
             'template' => $this->templates->resolve($details->code),
             'edit_locale' => $locale,
             'edit_language_id' => $lang->getId(),
-            'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessManager::UPDATE),
+            'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessLevel::Update),
         ]));
     }
 
@@ -374,7 +374,7 @@ final readonly class PageTypeAdminController
         return $this->support->redirect('admin.cms.settings.page_types.list');
     }
 
-    private function denyUnless(string $access): void
+    private function denyUnless(AccessLevel $access): void
     {
         $this->support->denyUnless(CmsResources::SETTINGS, $access, 'You are not allowed to change these settings.');
     }

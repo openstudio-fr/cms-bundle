@@ -21,13 +21,13 @@ use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
 use OpenStudio\CmsBundle\Generation\Text\TextOutcomes;
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Text\TextGenerator;
@@ -57,7 +57,7 @@ final readonly class TextBriefController
 
     public function __construct(
         private TextGenerator $generator,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
         private AdminControllerSupport $support,
         private ShopLanguages $languages,
         private TextOutcomes $outcomes,
@@ -146,12 +146,12 @@ final readonly class TextBriefController
 
     private function denyUnlessMayGenerate(): void
     {
-        $this->support->denyUnless(CmsResources::GENERATE, AccessManager::UPDATE, 'You are not allowed to use the generator.');
+        $this->support->denyUnless(CmsResources::GENERATE, AccessLevel::Update, 'You are not allowed to use the generator.');
     }
 
     private function adminId(): int
     {
-        return (int) $this->securityContext->getAdminUser()?->getId();
+        return (int) $this->access->administratorId();
     }
 
     private static function optional(mixed $value): ?string

@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Front;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\PrintedDocuments;
@@ -53,7 +53,7 @@ final readonly class EditButtonThemeHook implements ThemeHookInterface
 
     public function __construct(
         private RequestStack $requests,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
         private PrintedDocuments $printedDocuments,
         private LangService $langService,
         private UrlGeneratorInterface $urls,
@@ -98,7 +98,7 @@ final readonly class EditButtonThemeHook implements ThemeHookInterface
         // says "edit", so it is drawn for whoever may change the pages. Only an
         // administrator in the session holds the role: a visitor, or a
         // customer, is refused here.
-        return $this->securityContext->isGranted(['ADMIN'], [CmsResources::PAGE], [], [AccessManager::UPDATE]);
+        return $this->access->isGranted(CmsResources::PAGE, AccessLevel::Update);
     }
 
     /**

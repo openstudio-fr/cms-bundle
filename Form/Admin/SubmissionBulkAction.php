@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Form\Admin;
 
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
-use Thelia\Core\Security\AccessManager;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 
 /**
  * What can be done to a selection of answers: give them a status, or delete
@@ -29,9 +29,9 @@ enum SubmissionBulkAction: string
     case Delete = 'delete';
 
     /** The right on the answers it takes. */
-    public function access(): string
+    public function access(): AccessLevel
     {
-        return self::Delete === $this ? AccessManager::DELETE : AccessManager::UPDATE;
+        return self::Delete === $this ? AccessLevel::Delete : AccessLevel::Update;
     }
 
     /** The status it gives, none for a deletion. */

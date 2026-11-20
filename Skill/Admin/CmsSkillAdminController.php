@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Skill\Admin;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Skill\Skill;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -23,7 +24,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Security\AccessManager;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Skill\SkillRepository;
 use Twig\Environment;
@@ -56,7 +56,7 @@ final readonly class CmsSkillAdminController
     {
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
             'skills' => $this->skills->all(),
-            'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessManager::UPDATE),
+            'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessLevel::Update),
         ]));
     }
 
@@ -98,7 +98,7 @@ final readonly class CmsSkillAdminController
         return new Response($this->twig->render(self::EDIT_TEMPLATE, [
             'skill' => $skill,
             'form' => $form->createView(),
-            'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessManager::UPDATE),
+            'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessLevel::Update),
         ]));
     }
 
@@ -151,6 +151,6 @@ final readonly class CmsSkillAdminController
 
     private function denyUnlessUpdate(): void
     {
-        $this->support->denyUnless(CmsResources::SETTINGS, AccessManager::UPDATE, 'You are not allowed to change the skills.');
+        $this->support->denyUnless(CmsResources::SETTINGS, AccessLevel::Update, 'You are not allowed to change the skills.');
     }
 }

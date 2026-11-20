@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
-use Thelia\Core\Security\AccessManager;
-use Thelia\Core\Security\SecurityContext;
 
 /**
  * Who may make a component of the site, wherever it is made from: the
@@ -29,14 +29,14 @@ use Thelia\Core\Security\SecurityContext;
 final readonly class SiteComponentPermission
 {
     public function __construct(
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
     ) {
     }
 
     public function mayMake(): bool
     {
-        return $this->securityContext->isGranted(['ADMIN'], [CmsResources::SETTINGS], [], [AccessManager::UPDATE])
-            && $this->securityContext->isGranted(['ADMIN'], [CmsResources::CUSTOM_CODE], [], [AccessManager::UPDATE]);
+        return $this->access->isGranted(CmsResources::SETTINGS, AccessLevel::Update)
+            && $this->access->isGranted(CmsResources::CUSTOM_CODE, AccessLevel::Update);
     }
 
     /**
@@ -47,6 +47,6 @@ final readonly class SiteComponentPermission
     public function mayAsk(): bool
     {
         return $this->mayMake()
-            && $this->securityContext->isGranted(['ADMIN'], [CmsResources::GENERATE], [], [AccessManager::UPDATE]);
+            && $this->access->isGranted(CmsResources::GENERATE, AccessLevel::Update);
     }
 }

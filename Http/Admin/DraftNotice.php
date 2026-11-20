@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Http\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\HttpFoundation\Request;
-use Thelia\Core\Security\SecurityContext;
 use Thelia\Model\AdminQuery;
 use TheliaCMS\Content\Editing\DraftLock;
 
@@ -37,7 +37,7 @@ final readonly class DraftNotice
 
     public function __construct(
         private AdminControllerSupport $support,
-        private SecurityContext $securityContext,
+        private AdministratorAccess $access,
     ) {
     }
 
@@ -67,7 +67,7 @@ final readonly class DraftNotice
      */
     public function banner(?int $author, ?\DateTimeInterface $changedAt): ?string
     {
-        $reader = $this->securityContext->getAdminUser()?->getId();
+        $reader = $this->access->administratorId();
 
         if (null === $author || null === $changedAt || $author === $reader) {
             return null;
