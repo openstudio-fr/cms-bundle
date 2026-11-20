@@ -14,9 +14,11 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
@@ -32,7 +34,7 @@ final class SymfonyServices
 {
     /**
      * @param string            $signInRoute the route of the sign-in screen of the host, told where to send the administrator back
-     * @param SiteConfiguration $site        the values of the site and the settings no screen writes
+     * @param SiteConfiguration $site        the values and the languages of the site, and the settings no screen writes
      */
     public static function configure(ServicesConfigurator $services, string $signInRoute, SiteConfiguration $site = new SiteConfiguration()): void
     {
@@ -63,5 +65,6 @@ final class SymfonyServices
         $services->set(SiteConfiguration::class)->args($values);
         $services->alias(SettingStore::class, DbalSettingStore::class);
         $services->alias(HostValues::class, ConfiguredHostValues::class);
+        $services->alias(Languages::class, ConfiguredLanguages::class);
     }
 }

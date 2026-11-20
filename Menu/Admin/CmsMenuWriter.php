@@ -16,6 +16,7 @@ namespace TheliaCMS\Menu\Admin;
 
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\Admin\UniqueViolation;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\MenuPlacement;
@@ -24,7 +25,6 @@ use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
-use Thelia\Model\LangQuery;
 use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
@@ -40,6 +40,7 @@ use TheliaCMS\Page\Admin\CmsActivityLog;
 final readonly class CmsMenuWriter
 {
     public function __construct(
+        private Languages $languages,
         private CmsMenuRepository $menus,
         private MenuTree $tree,
         private MenuCache $cache,
@@ -132,7 +133,7 @@ final readonly class CmsMenuWriter
             throw new \DomainException('Pick the language to give a menu of its own.');
         }
 
-        if (!LangQuery::create()->filterByLocale($locale)->filterByActive(1)->exists()) {
+        if (true !== $this->languages->find($locale)?->active) {
             throw new \DomainException('This language is not active on the shop.');
         }
 

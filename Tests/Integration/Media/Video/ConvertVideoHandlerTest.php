@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Media\Video;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoFailure;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Video\ConvertVideo;
 use TheliaCMS\Media\Video\ConvertVideoHandler;
@@ -171,6 +172,7 @@ final class ConvertVideoHandlerTest extends CmsIntegrationTestCase
     private function handler(FakeProcessExecutor $executor): ConvertVideoHandler
     {
         return new ConvertVideoHandler(
+            $this->getService(TheliaLanguages::class),
             new FfmpegBinary($executor),
             $executor,
             $this->getService(LibraryImageService::class),

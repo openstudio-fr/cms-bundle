@@ -17,6 +17,7 @@ namespace TheliaCMS\Page\Admin;
 use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
 use OpenStudio\CmsBundle\Page\Admin\DraftRendering;
 use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
@@ -30,7 +31,6 @@ use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Thelia\Domain\Ai\AiProvenance;
-use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
@@ -66,6 +66,7 @@ use TheliaCMS\Page\PageTypeRepository;
 final readonly class CmsPageWriter
 {
     public function __construct(
+        private Languages $languages,
         private CmsSettings $settings,
         private CmsUrlService $urls,
         private PageAuthorship $authorship,
@@ -631,16 +632,16 @@ final readonly class CmsPageWriter
                 ->setImageId($page->getImageId());
             $this->authorship->stamp($copy);
 
-            foreach (LangQuery::create()->filterByActive(1)->find() as $lang) {
-                $source = $page->setLocale($lang->getLocale());
+            foreach ($this->languages->active() as $language) {
+                $source = $page->setLocale($language->locale);
                 $title = trim((string) $source->getTitle());
 
-                if ('' === $title && !isset($titles[$lang->getLocale()])) {
+                if ('' === $title && !isset($titles[$language->locale])) {
                     continue;
                 }
 
-                $copy->setLocale($lang->getLocale())
-                    ->setTitle($titles[$lang->getLocale()] ?? $title.$titleSuffix)
+                $copy->setLocale($language->locale)
+                    ->setTitle($titles[$language->locale] ?? $title.$titleSuffix)
                     ->setChapo($source->getChapo())
                     ->setDescription($source->getDescription())
                     ->setMetaTitle($source->getMetaTitle())

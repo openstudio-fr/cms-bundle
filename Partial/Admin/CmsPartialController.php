@@ -14,15 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Admin;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Partial\MissingPartialPropException;
 use OpenStudio\CmsBundle\Partial\UnknownPartialException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Model\Lang;
 use TheliaCMS\Form\Admin\CmsFormRepository;
-use TheliaCMS\Locale\ShopLanguages;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
 use TheliaCMS\Partial\Catalogue\PickableFolders;
 use TheliaCMS\Partial\PartialRenderer;
@@ -43,7 +42,7 @@ final readonly class CmsPartialController
         private PickableFolders $folders,
         private CmsMenuRepository $menus,
         private CmsFormRepository $forms,
-        private ShopLanguages $languages,
+        private Languages $languages,
     ) {
     }
 
@@ -148,10 +147,10 @@ final readonly class CmsPartialController
 
         // Anything the browser sends is checked against the languages of the
         // shop rather than trusted as a locale.
-        if ($this->languages->exists($locale)) {
+        if (null !== $this->languages->find($locale)) {
             return $locale;
         }
 
-        return Lang::getDefaultLanguage()->getLocale();
+        return $this->languages->default()->locale;
     }
 }

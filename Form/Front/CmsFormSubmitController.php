@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Form\FormDefinition;
 use OpenStudio\CmsBundle\Form\Front\ReturnPath;
 use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
 use OpenStudio\CmsBundle\Form\SubmissionCheckEvent;
+use OpenStudio\CmsBundle\Locale\Languages;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,8 +28,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\Form\FormCatalog;
 use TheliaCMS\Form\SubmissionRateLimiter;
 use TheliaCMS\Form\SubmissionStore;
@@ -57,7 +56,7 @@ final readonly class CmsFormSubmitController
         private SubmissionRateLimiter $rateLimiter,
         private AntiSpam $antiSpam,
         private SubmissionFlash $flash,
-        private LangService $langService,
+        private Languages $languages,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private EventDispatcherInterface $events,
@@ -73,7 +72,7 @@ final readonly class CmsFormSubmitController
             throw new NotFoundHttpException();
         }
 
-        $locale = $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        $locale = $this->languages->visitor()->locale;
         $definition = $this->forms->definitionOf($record, $locale);
         $back = $this->backTo($request, $definition);
 

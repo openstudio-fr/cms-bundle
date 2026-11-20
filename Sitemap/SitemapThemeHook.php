@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Sitemap;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Sitemap\SitemapEntry;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
-use Thelia\Model\LangQuery;
 use Thelia\Tools\URL;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Page\PublicAddress;
@@ -46,6 +46,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
     private const int ADDRESSES_PER_QUERY = 500;
 
     public function __construct(
+        private Languages $languages,
         private SitemapCache $cache,
         private RequestStack $requestStack,
         private ScheduledChanges $scheduledChanges,
@@ -220,8 +221,8 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
     {
         $active = [];
 
-        foreach (LangQuery::create()->filterByActive(1)->find() as $lang) {
-            $active[] = (string) $lang->getLocale();
+        foreach ($this->languages->active() as $language) {
+            $active[] = $language->locale;
         }
 
         if ('' === $requested) {

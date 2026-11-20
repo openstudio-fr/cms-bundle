@@ -69,7 +69,7 @@ final readonly class EditLanguage
     private function activeLanguages(): array
     {
         return array_values(iterator_to_array(
-            LangQuery::create()->filterByActive(1)->orderByPosition()->find(),
+            LangQuery::create()->filterByActive(1)->orderByPosition()->orderById()->find(),
             false
         ));
     }

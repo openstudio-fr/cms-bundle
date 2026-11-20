@@ -17,6 +17,7 @@ namespace App;
 use App\Controller\SignInController;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
@@ -116,6 +117,11 @@ final class Kernel extends BaseKernel
             senderAttempts: 4,
             cacheTtl: 900,
             headingCheckMode: 'block',
+            languages: [
+                ['locale' => 'fr_FR', 'code' => 'fr', 'title' => 'Français'],
+                ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
+                ['locale' => 'de_DE', 'code' => 'de', 'title' => 'Deutsch', 'active' => false],
+            ],
         ));
         $services->set(SignInController::class)->tag('controller.service_arguments');
 
@@ -124,6 +130,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.AdministratorAccess::class, AdministratorAccess::class)->public();
             $services->alias('test.'.SettingStore::class, SettingStore::class)->public();
             $services->alias('test.'.HostValues::class, HostValues::class)->public();
+            $services->alias('test.'.Languages::class, Languages::class)->public();
         }
     }
 

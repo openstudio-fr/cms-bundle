@@ -14,9 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\Partial\PartialRenderer;
 
 /**
@@ -34,7 +33,7 @@ final readonly class HeaderZoneThemeHook implements ThemeHookInterface
     public function __construct(
         private HeaderZoneReader $zone,
         private PartialRenderer $partials,
-        private LangService $langService,
+        private Languages $languages,
     ) {
     }
 
@@ -49,7 +48,7 @@ final readonly class HeaderZoneThemeHook implements ThemeHookInterface
             return '';
         }
 
-        $locale = $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        $locale = $this->languages->visitor()->locale;
         $html = $this->zone->publishedHtml((string) $locale);
 
         if (null === $html) {

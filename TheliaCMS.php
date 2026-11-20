@@ -16,6 +16,7 @@ namespace TheliaCMS;
 
 use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -50,6 +51,7 @@ use TheliaCMS\Http\SharedCache\SharedMaxAgeCapListener;
 use TheliaCMS\Install\HomePageSeeder;
 use TheliaCMS\Install\LegalPagesSeeder;
 use TheliaCMS\Install\MenuSeeder;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\Icon\CmsIconRegistry;
 use TheliaCMS\Media\Icon\IconCacheInvalidator;
 use TheliaCMS\Media\Icon\IconNames;
@@ -512,6 +514,9 @@ class TheliaCMS extends BaseModule
         // The settings port of the core: the settings of the product in module_config, the values of the shop.
         $servicesConfigurator->alias(SettingStore::class, ModuleConfigSettingStore::class);
         $servicesConfigurator->alias(HostValues::class, TheliaHostValues::class);
+
+        // The languages port of the core: the languages of the shop, of the visitor, of the edited translation.
+        $servicesConfigurator->alias(Languages::class, TheliaLanguages::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
 use OpenStudio\CmsBundle\Generation\Text\TextOutcomes;
+use OpenStudio\CmsBundle\Locale\ShopLanguages;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -33,7 +34,6 @@ use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Generation\Text\TextRequest;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Locale\ShopLanguages;
 
 /**
  * Writes the text of one rich-text field from a brief, for the script beside

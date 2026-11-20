@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Definition;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\PageCard;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
 use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Domain\Localization\Service\LangService;
 use TheliaCMS\Content\HeadingChoice;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\FieldFormatter;
@@ -55,7 +55,7 @@ final readonly class PageListPartial implements PartialDefinitionInterface, Desc
         private PublishedPageRepository $pages,
         private FieldFormatter $formatter,
         private TranslatorInterface $translator,
-        private LangService $langService,
+        private Languages $languages,
         private UrlGeneratorInterface $urls,
         private HeadingChoice $heading = new HeadingChoice(),
     ) {
@@ -88,7 +88,7 @@ final readonly class PageListPartial implements PartialDefinitionInterface, Desc
 
     public function props(): array
     {
-        $locale = $this->langService->getLocale();
+        $locale = $this->languages->visitor()->locale;
         $types = [self::ANY_TYPE => $this->trans('Any template')];
 
         foreach ($this->types->allDetails() as $code => $details) {

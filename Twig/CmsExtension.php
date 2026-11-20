@@ -16,6 +16,7 @@ namespace TheliaCMS\Twig;
 
 use OpenStudio\CmsBundle\Content\ExampleRenderingInterface;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\MediaFile;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentLink;
 use OpenStudio\CmsBundle\Page\PageCard;
@@ -23,8 +24,6 @@ use OpenStudio\CmsBundle\Page\PageImage;
 use OpenStudio\CmsBundle\Page\PublishedPage;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\Content\Partial\PartialSection;
 use TheliaCMS\Content\Pipeline\ImageRewriter;
 use TheliaCMS\Content\SectionCatalog;
@@ -58,7 +57,7 @@ final class CmsExtension extends AbstractExtension
         private readonly UrlGeneratorInterface $urls,
         private readonly CmsSettings $settings,
         private readonly PublishedPageRepository $pages,
-        private readonly LangService $langService,
+        private readonly Languages $languages,
         private readonly SectionCatalog $sections,
         private readonly PageTypeRepository $pageTypes,
         private readonly FieldFormatter $fieldFormatter,
@@ -140,12 +139,12 @@ final class CmsExtension extends AbstractExtension
         // The toolkit asks for no props: a section that draws its example in
         // its own way (a picture of the theme) is asked to.
         if (null === $props && $definition instanceof ExampleRenderingInterface) {
-            return $definition->renderExample($locale ?? $this->langService->getLocale());
+            return $definition->renderExample($locale ?? $this->languages->visitor()->locale);
         }
 
         return $definition->render(
             $definition->normalizeProps($props ?? $definition->sample()),
-            $locale ?? $this->langService->getLocale(),
+            $locale ?? $this->languages->visitor()->locale,
         );
     }
 
@@ -295,7 +294,7 @@ final class CmsExtension extends AbstractExtension
 
     private function currentLocale(): string
     {
-        return $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        return $this->languages->visitor()->locale;
     }
 
     /**

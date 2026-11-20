@@ -416,11 +416,11 @@ What the contract tests of the languages port fix, read on TheliaCMS `main` at `
 
 | Behaviour | Test today |
 |---|---|
-| Only active languages are listed, in shop position order, for alternates, the sitemap and the edit switcher | `Sitemap/SitemapThemeHookTest` (partly: inactive language is no alternate) |
-| A locale sent by a browser is checked: "exists, even off" and "exists and active" are two questions (`Locale/ShopLanguages.php:28,36`) | none |
-| The visitor's language is a locale code like `fr_FR`; when the request has none, the default language is used (`Page/CmsPageViewListener.php:76`) | none |
-| The edited language is an integer id in the `edit_language_id` query parameter, kept in the admin session (`Page/Admin/EditLanguage.php:33,39,44`) | `BackOffice/LocaleMenuScreenTest` (partly: parameter only) |
-| An edited language switched off since, or an unknown id, falls to the first active language, else the default (`EditLanguage.php:51,60`) | none |
+| Only active languages are listed, in shop position order, for alternates, the sitemap and the edit switcher | `Tests/Contract/Locale/LanguagesContract`, `Sitemap/SitemapThemeHookTest` |
+| A locale sent by a browser is checked: "exists, even off" and "exists and active" are two questions (`Locale/ShopLanguages.php:28,36`) | `Tests/Contract/Locale/LanguagesContract` (`find()`, `active`) |
+| The visitor's language is a locale code like `fr_FR`; when the request has none, the default language is used (`Page/CmsPageViewListener.php:76`) | `Tests/Contract/Locale/LanguagesContract` (`visitor()`) |
+| The edited language is an integer id in the `edit_language_id` query parameter, kept in the admin session (`Page/Admin/EditLanguage.php:33,39,44`) | `Tests/Contract/Locale/LanguagesContract` (`edited()`), `BackOffice/LocaleMenuScreenTest` |
+| An edited language switched off since, or an unknown id, falls to the first active language, else the default (`EditLanguage.php:51,60`) | `Tests/Contract/Locale/LanguagesContract` |
 | Locale codes are stored in i18n tables and in `translated_from` (5 characters); the integer id only travels in admin URLs and view models (`Config/schema.xml:177,255`) | none |
 
 ### Content missing in the requested language
@@ -448,11 +448,43 @@ What the contract tests of the languages port fix, read on TheliaCMS `main` at `
 | The offered sources are the other active languages holding a non-empty draft (`Generation/Admin/TranslationSources.php:111`) | `Generation/StaleTranslationTest` (partly) |
 | Admin text uses the host translator's locale, domain `theliacms`, catalogues `en_US`, `fr_FR`, `de_DE` (`Http/Admin/AdminControllerSupport.php:57`) | `BackOffice/FrenchFormMessagesTest` (partly) |
 
-### To settle when the tests are written
+### Settled with the tests (step 2)
 
-- A language added after activation: no event listener exists, and admin right titles are written only on activation and update (`TheliaCMS.php:127,226,308`).
-- What the module does with content in a language switched off is not read here: no code path found, no test.
-- The edited language is stored in a Thelia session object; a Symfony host needs another place.
+- **One interface, keyed by locale.** `Locale/Languages` gives `active()` (in the order of the site),
+  `default()`, `find(locale)` (a language switched off is found and says so, an unknown locale gives null),
+  `visitor()` and `edited(Request)`. A `Language` holds the locale, the code, the title, its own domain or null,
+  and whether it is offered. The id of a Thelia language stays in the Thelia adapter.
+- **Order.** Thelia lists by position, then by id: a fresh shop leaves every position empty, and the order was
+  the engine's. A Symfony host lists its languages in the order it configures them, the first one being the
+  default (`SiteConfiguration::$languages`; a first language switched off is refused).
+- **The visitor.** Thelia: the language Thelia keeps in the session of the main request (`LangService`), the
+  default one without a session (a command, a message handler). Symfony: the locale of the main request, as a
+  locale (`fr_FR`) or a code (`fr`); a language the site does not offer reads the default.
+- **The edited language.** Thelia: `Page/Admin/EditLanguage` as before, `edit_language_id` and the edition
+  language of the back office session, shared with the screens of products and folders; the screens keep that
+  id and the `Lang` it resolves until step 6, which reviews their addresses. Symfony: the `edit_locale` parameter
+  and the session key `openstudio_cms.edit_locale`. On both, a language switched off or unknown is never
+  edited; a kept language switched off since gives way to the first one offered.
+- **Own domain.** On Thelia a language has one only while the shop serves one domain per language
+  (`one_domain_foreach_lang`): `AlternateUrls::baseUrl()` reads it from the port. Whether a non-rewritten address
+  takes `?lang=` still reads that flag, with the addresses port.
+- **A language switched off.** Its content stays stored and is never listed, edited or offered as a source of
+  translation; no code reads it on purpose.
+- **A language added after activation.** Out of the port: the titles of the admin rights are still written on
+  activation and update by the Thelia adapter (`TheliaCMS.php`); a Symfony host has roles, not titled rights.
+- **Where it runs.** `TheliaCMS::configureServices()` aliases the port to `Locale/TheliaLanguages`;
+  `SymfonyServices::configure()` to `Symfony/Locale/ConfiguredLanguages`. Thirty-four readers outside the screens
+  go through it: the language of the visitor (thirteen listeners, controllers, hooks and Twig extensions), the
+  default language (commands, the video handler, the media library, imports), the active languages (sitemap,
+  alternates, sources of translation, menus, zones, copies of a page) and the checks of a locale
+  (`ShopLanguages`, the menu writer, the menus of an import). `DefaultFirst` orders the languages of an import.
+- **Still on `Lang`, by design.** The screens and what feeds them an id: `EditLanguage` and its twenty-four callers,
+  `MediaCatalog` and `CmsMenuRepository` (an id or a `Lang` for the switcher), `ItemContentTabHook`,
+  `EditButtonThemeHook`, `ShowcaseStats`, `FoundPageNamer`, `TheliaCMS.php`. The four seeders run on activation,
+  with no container (`HomePageSeeder`, `LegalPagesSeeder`, `MenuSeeder`, `EditorProfileSeeder`).
+  `Seo/CmsPageSeoElement` takes the `LangService` of SEOne (step 5).
+- **Moved to the core.** `Locale/ShopLanguages`, the only reader the port frees on its own: the others still
+  read a Propel model (step 4) or another port of this step.
 
 ## Contract of the settings port (step 2)
 

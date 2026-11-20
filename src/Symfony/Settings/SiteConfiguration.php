@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony\Settings;
 
+use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Settings\SenderRateLimit;
 
 /**
  * What a Symfony application sets in its configuration rather than on a
  * screen: the values a Thelia shop keeps in its own configuration (name,
- * description, sender, address, rate limit of the forms), and the six settings
- * of the product that no screen writes, with the defaults a Thelia site reads
- * when they were never saved.
+ * description, sender, address, rate limit of the forms, languages), and the
+ * six settings of the product that no screen writes, with the defaults a
+ * Thelia site reads when they were never saved.
  */
 final readonly class SiteConfiguration
 {
@@ -38,12 +39,16 @@ final readonly class SiteConfiguration
     public const string SITE_TYPOGRAPHY = 'site_typography';
 
     /**
-     * @param int    $cacheTtl               seconds the menus and the sitemap are kept
-     * @param string $headingCheckMode       `block` keeps offline a page whose headings are broken; `warn` publishes it with a warning
-     * @param string $accessibilityCheckMode the same for an undescribed image or a link that says nothing
-     * @param bool   $footerMenuHook         whether the footer menu is printed through the hook of the theme
-     * @param bool   $itemContentHook        whether the content of a catalogue item is printed through the hook of the theme
-     * @param string $siteTypography         the typography of the site, in JSON; empty reads none
+     * @param int                                                                                             $cacheTtl               seconds the menus and the sitemap are kept
+     * @param string                                                                                          $headingCheckMode       `block` keeps offline a page whose headings are broken; `warn` publishes it with a warning
+     * @param string                                                                                          $accessibilityCheckMode the same for an undescribed image or a link that says nothing
+     * @param bool                                                                                            $footerMenuHook         whether the footer menu is printed through the hook of the theme
+     * @param bool                                                                                            $itemContentHook        whether the content of a catalogue item is printed through the hook of the theme
+     * @param string                                                                                          $siteTypography         the typography of the site, in JSON; empty reads none
+     * @param list<array{locale: string, code?: string, title?: string, domain?: string|null, active?: bool}> $languages
+     *                                                                                                                                the languages of the site in the order it lists them, the first one being
+     *                                                                                                                                its default; the code defaults to the start of the locale, the title to
+     *                                                                                                                                the locale, a language to offered and served on the address of the site
      */
     public function __construct(
         public string $siteName = '',
@@ -59,7 +64,31 @@ final readonly class SiteConfiguration
         public bool $footerMenuHook = false,
         public bool $itemContentHook = true,
         public string $siteTypography = '',
+        public array $languages = [['locale' => 'en_US', 'code' => 'en', 'title' => 'English']],
     ) {
+        if ([] === $languages || false === ($languages[0]['active'] ?? true)) {
+            throw new \InvalidArgumentException('The first language of the site is its default: it must be given, and offered.');
+        }
+    }
+
+    /**
+     * @return list<Language>
+     */
+    public function languages(): array
+    {
+        $languages = [];
+
+        foreach ($this->languages as $language) {
+            $languages[] = new Language(
+                $language['locale'],
+                $language['code'] ?? strtolower(substr($language['locale'], 0, 2)),
+                $language['title'] ?? $language['locale'],
+                $language['domain'] ?? null,
+                $language['active'] ?? true,
+            );
+        }
+
+        return $languages;
     }
 
     public function senderRateLimit(): SenderRateLimit

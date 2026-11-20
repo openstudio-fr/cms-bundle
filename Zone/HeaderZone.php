@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use Propel\Runtime\ActiveQuery\Criteria as PropelCriteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Model\LangQuery;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
@@ -45,6 +45,7 @@ final readonly class HeaderZone
     public const string KIND = 'header';
 
     public function __construct(
+        private Languages $languages,
         private TranslatorInterface $translator,
         private PageAuthorship $authorship,
     ) {
@@ -81,8 +82,8 @@ final readonly class HeaderZone
             ->setContentKind(self::KIND);
 
         // Named in every active language, in its own words, so the content screen of each one has a title.
-        foreach (LangQuery::create()->filterByActive(true)->find() as $lang) {
-            $locale = (string) $lang->getLocale();
+        foreach ($this->languages->active() as $language) {
+            $locale = $language->locale;
             $zone->setLocale($locale)->setTitle($this->translator->trans('Header zone', [], TheliaCMS::DOMAIN_NAME, $locale));
         }
 

@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone;
 
+use OpenStudio\CmsBundle\Locale\DefaultFirst;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Zone\HeaderHighlightsImport;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Thelia\Model\ConfigQuery;
-use Thelia\Model\Lang;
-use Thelia\Model\LangQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\HighlightsSection;
@@ -65,6 +66,7 @@ final readonly class HeaderHighlightsImporter
     private const string SECTION_ID = 'highlights';
 
     public function __construct(
+        private Languages $languages,
         private HeaderZone $zones,
         private CmsPageWriter $writer,
         private CmsMediaLibrary $library,
@@ -100,14 +102,13 @@ final readonly class HeaderHighlightsImporter
             return new HeaderHighlightsImport(false, problems: $problems);
         }
 
-        /** @var list<Lang> $languages */
-        $languages = iterator_to_array(LangQuery::create()->filterByActive(true)->orderByByDefault('desc')->find(), false);
+        $languages = DefaultFirst::of($this->languages);
         $zone = $this->zones->find();
         $outcomes = [];
         $plans = [];
 
         foreach ($languages as $language) {
-            $locale = (string) $language->getLocale();
+            $locale = $language->locale;
             $items = $this->itemsOf($blocks, $locale, $problems);
 
             if (!$this->hasText($items)) {
@@ -132,7 +133,7 @@ final readonly class HeaderHighlightsImporter
         $reused = 0;
 
         if ([] !== $plans) {
-            [$mediaIds, $created, $reused] = $this->media($plans, $titles, (string) $languages[0]->getLocale(), $dryRun, $problems);
+            [$mediaIds, $created, $reused] = $this->media($plans, $titles, $languages[0]->locale, $dryRun, $problems);
         }
 
         $failures = [];
@@ -354,7 +355,7 @@ final readonly class HeaderHighlightsImporter
      * language, or in the first language that has one.
      *
      * @param array<int, array{desktop: array{texts: array<string, array<string, string>>, file: ?string}, mobile: ?array{texts: array<string, array<string, string>>, file: ?string}}> $blocks
-     * @param list<Lang>                                                                                                                                                                $languages default first
+     * @param list<Language>                                                                                                                                                            $languages default first
      *
      * @return array<int, string>
      */
@@ -364,7 +365,7 @@ final readonly class HeaderHighlightsImporter
 
         foreach ($blocks as $number => $block) {
             foreach ($languages as $language) {
-                $title = $block['desktop']['texts'][(string) $language->getLocale()]['title'] ?? '';
+                $title = $block['desktop']['texts'][$language->locale]['title'] ?? '';
 
                 if ('' !== $title) {
                     $titles[$number] = $title;

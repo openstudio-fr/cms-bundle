@@ -16,6 +16,7 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -23,8 +24,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\TheliaCMS;
 
@@ -39,7 +38,7 @@ final readonly class CmsPageViewListener
 {
     public function __construct(
         private CmsSettings $settings,
-        private LangService $langService,
+        private Languages $languages,
         private PublishedPageRepository $pages,
         private CmsPageRenderer $renderer,
     ) {
@@ -75,7 +74,7 @@ final readonly class CmsPageViewListener
             return;
         }
 
-        $locale = $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        $locale = $this->languages->visitor()->locale;
         $page = $this->pages->find($pageId, $locale);
 
         if (null === $page) {

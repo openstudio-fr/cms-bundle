@@ -12,9 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Locale;
-
-use Thelia\Model\LangQuery;
+namespace OpenStudio\CmsBundle\Locale;
 
 /**
  * Asks the shop which languages it has, to check a locale a browser sent
@@ -22,12 +20,17 @@ use Thelia\Model\LangQuery;
  */
 final readonly class ShopLanguages
 {
+    public function __construct(
+        private Languages $languages,
+    ) {
+    }
+
     /**
      * The shop has this language, switched on or not.
      */
     public function exists(string $locale): bool
     {
-        return LangQuery::create()->filterByLocale($locale)->exists();
+        return null !== $this->languages->find($locale);
     }
 
     /**
@@ -35,6 +38,6 @@ final readonly class ShopLanguages
      */
     public function isActive(string $locale): bool
     {
-        return LangQuery::create()->filterByActive(true)->filterByLocale($locale)->exists();
+        return true === $this->languages->find($locale)?->active;
     }
 }

@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone\Admin;
 
-use Thelia\Model\LangQuery;
+use OpenStudio\CmsBundle\Locale\Languages;
 use Thelia\Model\ModuleQuery;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
@@ -31,6 +31,7 @@ final readonly class ZoneScreenNotes
     private const string HEADER_HIGHLIGHTS = 'HeaderHighlights';
 
     public function __construct(
+        private Languages $languages,
         private AdminControllerSupport $support,
         private HeaderZone $zones,
     ) {
@@ -69,8 +70,8 @@ final readonly class ZoneScreenNotes
     {
         $names = [];
 
-        foreach (LangQuery::create()->filterByLocale($locales)->find() as $lang) {
-            $names[(string) $lang->getLocale()] = (string) $lang->getTitle();
+        foreach ($locales as $locale) {
+            $names[$locale] = $this->languages->find($locale)->title ?? '';
         }
 
         return array_map(static fn (string $locale): string => '' !== ($names[$locale] ?? '') ? $names[$locale] : $locale, $locales);

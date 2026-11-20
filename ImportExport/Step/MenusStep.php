@@ -16,12 +16,12 @@ namespace TheliaCMS\ImportExport\Step;
 
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\Locale\Languages;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
-use Thelia\Model\LangQuery;
 use Thelia\Model\ProductQuery;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\DealerStores;
@@ -36,6 +36,11 @@ use TheliaCMS\Model\CmsMenuQuery;
  */
 final readonly class MenusStep
 {
+    public function __construct(
+        private Languages $languages,
+    ) {
+    }
+
     /**
      * @param array<string, int> $pageIds
      */
@@ -63,7 +68,7 @@ final readonly class MenusStep
             $menuLocale = self::menuLocale($menu);
 
             if (CmsMenuQuery::SHARED !== $menuLocale) {
-                if (!LangQuery::create()->filterByLocale($menuLocale)->exists($connection)) {
+                if (null === $this->languages->find($menuLocale)) {
                     $report->warn(\sprintf('The menu "%s" of the language %s was left out: this site has no such language.', $code, $menuLocale));
                     $report->skipped('menus');
 
