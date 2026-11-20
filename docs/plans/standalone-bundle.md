@@ -1,7 +1,8 @@
 # Plan: OpenStudioCMS, TheliaCMS as a Symfony bundle that plugs into Phoenix
 
 Status: accepted 2026-11-16, with the decisions of the same day (see "Decided"). Read on TheliaCMS `main` at `d6c936f` (2.32.0), on the Thelia core at `cbf6c051e`,
-and on `openstudio/phoenix-twig` 2.3.2 as installed in a project. No code written yet.
+and on `openstudio/phoenix-twig` 2.3.2 as installed in a project. Steps 0 to 2 done on 2026-11-20 in
+`openstudio-fr/cms-bundle` (pull requests 1 to 8); step 3 next.
 Decision record: `docs/adr/bundle/0001-one-product-a-core-and-an-adapter-per-host.md`.
 
 ## In short
@@ -197,6 +198,15 @@ violation.
 rights make it the place to start. The host events are not a port: they are listed under "Host events".
 Exit: no file of the core names `AccessManager`, `SecurityContext`, `Lang`, `ConfigQuery`, `RewritingUrl`; the
 behaviours listed under "Contract of the access port" pass the same tests on both adapters.
+Done on 2026-11-20 (pull requests 3 to 8). No file of the core names those classes, nor `TheliaEvents`. Six
+contract traits (access, settings store, values of the host, languages, addresses, absolute addresses) run on
+the Thelia adapter, on the demonstration host and on a double in memory, each case seen red under a sabotage of
+each adapter; the purges run from one core interface on both hosts. Left in the Thelia adapter, by design and
+listed under each contract: `AccessManager` in 2 files and `SecurityContext` in 2 (from 33 and 22), `Lang` in 26
+(42), the configuration of the module in 11 (28), the rewriting of Thelia in 12 (14, the two adapters of the
+port included). Suites at the end of the step: 2 439 unit tests, 1 969 integration tests, 130 tests of the
+demonstration host; twelve files moved to the core once the ports freed them (eleven with the settings,
+`Locale/ShopLanguages` with the languages), the others still read a Propel model (step 4).
 
 **3. Media library.** A port in front of TheliaLibrary: the image record, its file, its variants, its tags, the
 cleaning of an SVG. The Thelia adapter hands over to TheliaLibrary. The Symfony adapter gets its own library,
