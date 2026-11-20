@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageBulkAction;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;

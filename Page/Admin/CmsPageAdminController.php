@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -49,7 +50,6 @@ use TheliaCMS\Page\FixedAddressException;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\ReservedSlugException;
-use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -67,6 +67,7 @@ final readonly class CmsPageAdminController
     private const string EDIT_LANGUAGE_PARAMETER = EditLanguage::PARAMETER;
 
     public function __construct(
+        private CmsSettings $settings,
         private Environment $twig,
         private FormFactoryInterface $forms,
         private UrlGeneratorInterface $urls,
@@ -517,7 +518,7 @@ final readonly class CmsPageAdminController
 
     private function isHome(CmsPage $page): bool
     {
-        return !$page->isNew() && (int) $page->getId() === (int) TheliaCMS::getConfigValue('home_page_id', 0);
+        return !$page->isNew() && (int) $page->getId() === $this->settings->homePageId();
     }
 
     /**

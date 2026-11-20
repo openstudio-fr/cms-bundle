@@ -18,11 +18,11 @@ use OpenStudio\CmsBundle\Form\Answer;
 use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\FormDefinition;
 use OpenStudio\CmsBundle\Form\Recipients;
+use OpenStudio\CmsBundle\Settings\HostValues;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Mailer\MailerFactory;
-use Thelia\Model\ConfigQuery;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\TheliaCMS;
 
@@ -42,6 +42,7 @@ use TheliaCMS\TheliaCMS;
 final readonly class SubmissionMailer
 {
     public function __construct(
+        private HostValues $host,
         private MailerFactory $mailer,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
@@ -131,7 +132,7 @@ final readonly class SubmissionMailer
      */
     private function deliver(array $to, string $subject, string $htmlBody, string $textBody, array $replyTo): void
     {
-        $from = [(string) ConfigQuery::getStoreEmail() => (string) ConfigQuery::getStoreName()];
+        $from = [$this->host->senderAddress() => $this->host->siteName()];
 
         try {
             $this->mailer->sendSimpleEmailMessage($from, $to, $subject, $htmlBody, $textBody, replyTo: $replyTo);

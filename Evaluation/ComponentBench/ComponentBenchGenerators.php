@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use TheliaCMS\Content\SectionCatalog;
@@ -24,7 +25,6 @@ use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GeneratorSettings;
 
 /**
  * Builds the generator of components of the bench around the gateway it is

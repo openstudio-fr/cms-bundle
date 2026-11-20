@@ -16,13 +16,13 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
-use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Partial\Definition\PageListPartial;
 use TheliaCMS\Partial\PartialCache;
-use TheliaCMS\Sitemap\SitemapCache;
 
 /**
  * Drops what shows a page once it changed: the page itself in a shared cache,

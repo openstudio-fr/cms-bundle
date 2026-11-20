@@ -16,6 +16,7 @@ namespace TheliaCMS\Component\Admin;
 
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Page\Admin\DraftRendering;
@@ -32,7 +33,6 @@ use TheliaCMS\Content\Admin\SectionUsageFinder;
 use TheliaCMS\Content\SectionAvailability;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentCallers;
-use TheliaCMS\Content\Site\SiteComponentPermission;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentUsage;
 use TheliaCMS\Content\Site\SiteComponentValidator;

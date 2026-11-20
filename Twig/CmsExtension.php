@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Page\Document\PageDocumentLink;
 use OpenStudio\CmsBundle\Page\PageCard;
 use OpenStudio\CmsBundle\Page\PageImage;
 use OpenStudio\CmsBundle\Page\PublishedPage;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
@@ -38,9 +39,7 @@ use TheliaCMS\Page\PageListQuery;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Partial\Definition\PageListPartial;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Settings\SiteIcon;
-use TheliaCMS\TheliaCMS;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -323,7 +322,7 @@ final class CmsExtension extends AbstractExtension
      */
     public function isHome(int|string|null $id): bool
     {
-        $home = (int) TheliaCMS::getConfigValue('home_page_id', 0);
+        $home = (int) $this->settings->homePageId();
 
         return $home > 0 && (int) $id === $home;
     }

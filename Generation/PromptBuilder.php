@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Page\Field\FieldKind;
 use OpenStudio\CmsBundle\Skill\Skill;
 use TheliaCMS\Catalogue\CatalogueItem;

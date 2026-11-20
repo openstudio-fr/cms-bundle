@@ -14,11 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings\Admin;
 
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicySettings;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -26,13 +29,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Http\ContentSecurityPolicySettings;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Settings\EditorProfileSeeder;
+use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 use Twig\Environment;
 
 /**
@@ -57,6 +58,7 @@ final readonly class CmsSettingsController
         private GeneratorSettings $generator,
         private ContentSecurityPolicySettings $contentSecurityPolicy,
         private AiAvailabilityNotice $aiNotice,
+        private ShowcasePriceDisplay $priceDisplay,
     ) {
     }
 
@@ -123,6 +125,8 @@ final readonly class CmsSettingsController
             trashRetentionDays: null === $data['trashRetentionDays'] ? null : (int) $data['trashRetentionDays'],
             httpCacheTtl: null === $data['httpCacheTtl'] ? null : (int) $data['httpCacheTtl'],
         );
+        // A showcase site shows no price, no cart and no currency (core, theme, SEO).
+        $this->priceDisplay->follow($mode);
 
         $this->contentSecurityPolicy->save(ContentSecurityPolicyMode::fromStorage($data['cspMode']), (string) $data['cspHosts']);
 

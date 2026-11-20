@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
+use OpenStudio\CmsBundle\Menu\MenuCache;
 use TheliaCMS\Menu\FooterMenuThemeHook;
-use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;

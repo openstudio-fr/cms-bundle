@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Sitemap;
+namespace OpenStudio\CmsBundle\Sitemap;
 
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The sitemap as text, kept per language and per host.
@@ -34,6 +34,7 @@ final readonly class SitemapCache
     private const int DEFAULT_TTL = 3600;
 
     public function __construct(
+        private SettingStore $store,
         private TagAwareCacheInterface $cache,
     ) {
     }
@@ -80,7 +81,7 @@ final readonly class SitemapCache
 
     private function ttl(): int
     {
-        $configured = (int) TheliaCMS::getConfigValue('cache_ttl', (string) self::DEFAULT_TTL);
+        $configured = (int) ($this->store->get('cache_ttl') ?? self::DEFAULT_TTL);
 
         return $configured > 0 ? $configured : self::DEFAULT_TTL;
     }

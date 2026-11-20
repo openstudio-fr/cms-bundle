@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Consent;
 
+use OpenStudio\CmsBundle\Consent\ConsentSettings;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Consent\ConsentSettings;
 
 /**
  * The map decides which Google signals a visitor's answer turns on. A signal

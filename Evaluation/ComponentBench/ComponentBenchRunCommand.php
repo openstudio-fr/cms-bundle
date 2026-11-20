@@ -15,15 +15,16 @@ declare(strict_types=1);
 namespace TheliaCMS\Evaluation\ComponentBench;
 
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Thelia\Domain\Ai\AiGatewayInterface;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 
 /**

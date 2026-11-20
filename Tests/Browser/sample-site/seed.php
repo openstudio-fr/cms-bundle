@@ -46,6 +46,7 @@ use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\Menu\MenuTree;
 use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -71,7 +72,6 @@ use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Partial\Definition\PageListPartial;
-use TheliaCMS\Settings\CmsSettings;
 
 if (!is_file('vendor/autoload.php') || !is_file('.env')) {
     fwrite(\STDERR, "Run it from the root of the Thelia install.\n");

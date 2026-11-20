@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Form\Admin;
+namespace OpenStudio\CmsBundle\Form\Admin;
 
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
 use OpenStudio\CmsBundle\Security\AccessLevel;

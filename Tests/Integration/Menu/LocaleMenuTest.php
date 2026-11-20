@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Menu;
 
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\Menu\MenuCache;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Exception\PropelException;
 use Thelia\Core\Content\Slot\ContentSlotLink;
@@ -27,7 +28,6 @@ use TheliaCMS\Menu\Admin\CmsMenuRepository;
 use TheliaCMS\Menu\Admin\CmsMenuWriter;
 use TheliaCMS\Menu\CmsContentSlotResolver;
 use TheliaCMS\Menu\CmsMenuProvider;
-use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;

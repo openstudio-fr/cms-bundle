@@ -12,22 +12,18 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Settings;
+namespace OpenStudio\CmsBundle\Settings;
 
 use OpenStudio\CmsBundle\Page\TrashRetention;
-use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Bundle\FrameworkBundle\Routing\Attribute\AsRoutingConditionService;
-use TheliaCMS\Http\PageCachePolicy;
-use TheliaCMS\TheliaCMS;
-use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 
 /**
  * The settings of the module, read as values rather than as strings.
  *
- * They live in `module_config`, so they are scoped to the module and go away
- * when it is uninstalled. Everything that reads them goes through here: a
- * listener asking `'1' === getConfigValue(...)` in its own way is how a flag
- * ends up meaning two different things in two places.
+ * They live in the store of the host (SettingStore), scoped to the product.
+ * Everything that reads them goes through here: a listener asking
+ * `'1' === $store->get(...)` in its own way is how a flag ends up meaning two
+ * different things in two places.
  *
  * Routes read them too, through `service('theliacms_settings')` in their
  * condition: a route that only exists on a showcase site is one the router
@@ -40,12 +36,21 @@ final readonly class CmsSettings
     public const string ROUTING_ALIAS = 'theliacms_settings';
 
     public const string SITE_MODE = 'site_mode';
+
+    public const string HOME_PAGE = 'home_page_id';
     public const string NOT_FOUND_PAGE = '404_page_id';
     public const string MAINTENANCE_ACTIVE = 'maintenance_active';
     public const string MAINTENANCE_ALLOWLIST = 'maintenance_allowlist';
     public const string MAINTENANCE_PAGE = 'maintenance_page_id';
     public const string TRASH_RETENTION_DAYS = 'trash_retention_days';
-    public const string HTTP_CACHE_TTL = PageCachePolicy::TTL_SETTING;
+    public const string HTTP_CACHE_TTL = 'http_cache_ttl';
+
+    /** Off by default: a site puts a proxy in front of itself on purpose. */
+    public const int DEFAULT_HTTP_CACHE_TTL = 0;
+
+    /** A day. Past that the tags matter more than the age. */
+    public const int MAX_HTTP_CACHE_TTL = 86400;
+
     public const string HEADING_CHECK_MODE = 'heading_check_mode';
     public const string ACCESSIBILITY_CHECK_MODE = 'accessibility_check_mode';
 
@@ -56,14 +61,30 @@ final readonly class CmsSettings
      */
     public const int RETRY_AFTER = 3600;
 
+    public function __construct(
+        private SettingStore $store,
+    ) {
+    }
+
     public function siteMode(): SiteMode
     {
-        return SiteMode::fromStorage(TheliaCMS::getConfigValue(self::SITE_MODE));
+        return SiteMode::fromStorage($this->store->get(self::SITE_MODE));
     }
 
     public function isShowcase(): bool
     {
         return $this->siteMode()->isShowcase();
+    }
+
+    /** The page served at the root of the site. */
+    public function homePageId(): ?int
+    {
+        return $this->pageId(self::HOME_PAGE);
+    }
+
+    public function saveHomePageId(?int $pageId): void
+    {
+        $this->store->set(self::HOME_PAGE, (string) ($pageId ?? ''));
     }
 
     public function notFoundPageId(): ?int
@@ -82,11 +103,11 @@ final readonly class CmsSettings
      */
     public function trashRetentionDays(): int
     {
-        $raw = TheliaCMS::getConfigValue(self::TRASH_RETENTION_DAYS);
+        $raw = $this->store->get(self::TRASH_RETENTION_DAYS);
 
         // Never configured is not the same as configured to zero: an unset
         // setting takes the default, a zero says "keep them".
-        if (null === $raw || '' === trim((string) $raw)) {
+        if (null === $raw || '' === trim($raw)) {
             return TrashRetention::DEFAULT_DAYS;
         }
 
@@ -97,8 +118,8 @@ final readonly class CmsSettings
     public function httpCacheTtl(): int
     {
         return max(0, min(
-            (int) TheliaCMS::getConfigValue(self::HTTP_CACHE_TTL, (string) PageCachePolicy::DEFAULT_TTL),
-            PageCachePolicy::MAX_TTL,
+            (int) ($this->store->get(self::HTTP_CACHE_TTL) ?? self::DEFAULT_HTTP_CACHE_TTL),
+            self::MAX_HTTP_CACHE_TTL,
         ));
     }
 
@@ -108,7 +129,7 @@ final readonly class CmsSettings
      */
     public function headingCheckBlocks(): bool
     {
-        return 'block' === (string) TheliaCMS::getConfigValue(self::HEADING_CHECK_MODE, 'warn');
+        return 'block' === $this->store->get(self::HEADING_CHECK_MODE);
     }
 
     /**
@@ -119,12 +140,12 @@ final readonly class CmsSettings
      */
     public function accessibilityCheckBlocks(): bool
     {
-        return 'block' === (string) TheliaCMS::getConfigValue(self::ACCESSIBILITY_CHECK_MODE, 'warn');
+        return 'block' === $this->store->get(self::ACCESSIBILITY_CHECK_MODE);
     }
 
     public function isMaintenanceActive(): bool
     {
-        return '1' === (string) TheliaCMS::getConfigValue(self::MAINTENANCE_ACTIVE, '0');
+        return '1' === $this->store->get(self::MAINTENANCE_ACTIVE);
     }
 
     /**
@@ -135,7 +156,7 @@ final readonly class CmsSettings
      */
     public function maintenanceAllowlist(): array
     {
-        $raw = (string) TheliaCMS::getConfigValue(self::MAINTENANCE_ALLOWLIST, '');
+        $raw = $this->store->get(self::MAINTENANCE_ALLOWLIST) ?? '';
 
         // Typed by a human in a textarea: one per line, or separated by commas,
         // or both.
@@ -144,6 +165,10 @@ final readonly class CmsSettings
         return array_values(array_filter(array_map('trim', $entries), static fn (string $entry): bool => '' !== $entry));
     }
 
+    /**
+     * A Thelia shop also turns its prices off or on with the mode
+     * (ShowcasePriceDisplay): its adapter does it after this save.
+     */
     public function save(
         SiteMode $mode,
         ?int $notFoundPageId,
@@ -153,20 +178,18 @@ final readonly class CmsSettings
         ?int $trashRetentionDays,
         ?int $httpCacheTtl,
     ): void {
-        TheliaCMS::setConfigValue(self::SITE_MODE, $mode->value);
-        // A showcase site shows no price, no cart and no currency (core, theme, SEO).
-        (new ShowcasePriceDisplay())->follow($mode);
-        TheliaCMS::setConfigValue(self::NOT_FOUND_PAGE, (string) ($notFoundPageId ?? ''));
-        TheliaCMS::setConfigValue(self::MAINTENANCE_ACTIVE, $maintenanceActive ? '1' : '0');
-        TheliaCMS::setConfigValue(self::MAINTENANCE_ALLOWLIST, trim($maintenanceAllowlist));
-        TheliaCMS::setConfigValue(self::MAINTENANCE_PAGE, (string) ($maintenancePageId ?? ''));
-        TheliaCMS::setConfigValue(self::TRASH_RETENTION_DAYS, (string) TrashRetention::normalize($trashRetentionDays));
-        TheliaCMS::setConfigValue(self::HTTP_CACHE_TTL, (string) max(0, min((int) $httpCacheTtl, PageCachePolicy::MAX_TTL)));
+        $this->store->set(self::SITE_MODE, $mode->value);
+        $this->store->set(self::NOT_FOUND_PAGE, (string) ($notFoundPageId ?? ''));
+        $this->store->set(self::MAINTENANCE_ACTIVE, $maintenanceActive ? '1' : '0');
+        $this->store->set(self::MAINTENANCE_ALLOWLIST, trim($maintenanceAllowlist));
+        $this->store->set(self::MAINTENANCE_PAGE, (string) ($maintenancePageId ?? ''));
+        $this->store->set(self::TRASH_RETENTION_DAYS, (string) TrashRetention::normalize($trashRetentionDays));
+        $this->store->set(self::HTTP_CACHE_TTL, (string) max(0, min((int) $httpCacheTtl, self::MAX_HTTP_CACHE_TTL)));
     }
 
     private function pageId(string $key): ?int
     {
-        $id = (int) TheliaCMS::getConfigValue($key, '0');
+        $id = (int) $this->store->get($key);
 
         return $id > 0 ? $id : null;
     }

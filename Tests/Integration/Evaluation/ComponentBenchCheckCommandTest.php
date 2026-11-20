@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Evaluation;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Symfony\Component\Console\Command\Command;
@@ -28,10 +29,10 @@ use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Evaluation\ComponentBench\BenchPreviews;
 use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchCheckCommand;
 use TheliaCMS\Evaluation\ComponentBench\ComponentOracle;
+use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\InMemoryDrawableSections;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
@@ -183,7 +184,7 @@ final class ComponentBenchCheckCommandTest extends CmsIntegrationTestCase
     {
         $router = static::getContainer()->get('router');
         $link = new ComponentPreviewLink($router, (string) static::getContainer()->getParameter('kernel.secret'));
-        $tester = new CommandTester(new ComponentBenchCheckCommand(new BenchPreviews($link), $this->getService(BenchShopRequest::class), $oracle));
+        $tester = new CommandTester(new ComponentBenchCheckCommand(new BenchPreviews($link, new TheliaHostValues()), $this->getService(BenchShopRequest::class), $oracle));
         $tester->execute($options + ['--cases' => $this->directory.'/cases', '--out' => $this->directory.'/out']);
 
         return $tester;

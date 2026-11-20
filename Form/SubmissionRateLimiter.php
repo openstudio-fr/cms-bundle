@@ -16,7 +16,7 @@ namespace TheliaCMS\Form;
 
 use OpenStudio\CmsBundle\Form\AntiSpam;
 use OpenStudio\CmsBundle\Form\ThrottleScope;
-use Thelia\Model\ConfigQuery;
+use OpenStudio\CmsBundle\Settings\HostValues;
 
 /**
  * Caps what a public form will do for whoever posts it: how many messages one
@@ -26,8 +26,8 @@ use Thelia\Model\ConfigQuery;
  * The core has a rate limit, but it lives in `FirewallForm`, which a form of
  * this module is not: it is tied to `BaseForm`, it buckets by PHP class name,
  * and it does nothing at all outside the production environment. Its
- * `form_firewall_*` settings are still the ones read here, so a site keeps one
- * place to set them. The counts are not in its table: `form_firewall` has no
+ * `form_firewall_*` settings are still the ones a Thelia host gives here
+ * (HostValues), so a site keeps one place to set them. The counts are not in its table: `form_firewall` has no
  * unique key, so a burst on a fresh sender inserted one row per request, and
  * all of them went through.
  */
@@ -38,11 +38,8 @@ final readonly class SubmissionRateLimiter
 
     public const int RECEIPT_WINDOW_SECONDS = 86400;
 
-    private const int DEFAULT_ATTEMPTS = 6;
-
-    private const int DEFAULT_MINUTES = 60;
-
     public function __construct(
+        private HostValues $host,
         private Throttle $throttle,
     ) {
     }
@@ -95,16 +92,16 @@ final readonly class SubmissionRateLimiter
 
     private function isActive(): bool
     {
-        return (bool) ConfigQuery::read('form_firewall_active', '1');
+        return $this->host->senderRateLimit()->active;
     }
 
     private function attempts(): int
     {
-        return max(1, (int) ConfigQuery::read('form_firewall_attempts', (string) self::DEFAULT_ATTEMPTS));
+        return $this->host->senderRateLimit()->attempts;
     }
 
     private function minutes(): int
     {
-        return max(1, (int) ConfigQuery::read('form_firewall_time_to_wait', (string) self::DEFAULT_MINUTES));
+        return $this->host->senderRateLimit()->minutes;
     }
 }

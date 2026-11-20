@@ -16,6 +16,7 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
 use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Locale\AlternateUrls;
@@ -26,7 +27,6 @@ use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PublishedAccessibilityFinder;
 use TheliaCMS\Page\SampleTextPageFinder;
 use TheliaCMS\Page\StalePages;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Everything the page listing renders, assembled in one place.
@@ -39,6 +39,7 @@ use TheliaCMS\TheliaCMS;
 final readonly class PageListPresenter
 {
     public function __construct(
+        private CmsSettings $settings,
         private CmsPageAdminRepository $pages,
         private PageFilterPresenter $filterBar,
         private SampleTextPageFinder $sampleTextPages,
@@ -112,7 +113,7 @@ final readonly class PageListPresenter
             ] : null,
             'edit_locale' => $locale,
             'edit_language_id' => $languageId,
-            'home_page_id' => (int) TheliaCMS::getConfigValue('home_page_id', 0),
+            'home_page_id' => (int) $this->settings->homePageId(),
             'trash_count' => $trashCount,
             // Pages online with the installer text still on them. Named here
             // rather than only counted somewhere else: this is the screen

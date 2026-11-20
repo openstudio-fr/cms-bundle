@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
-use Thelia\Model\ConfigQuery;
+use OpenStudio\CmsBundle\Settings\HostValues;
 use Thelia\Model\CurrencyQuery;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
@@ -27,6 +27,11 @@ use Thelia\Model\LangQuery;
  */
 final readonly class ShopContext
 {
+    public function __construct(
+        private HostValues $host,
+    ) {
+    }
+
     /**
      * @return array{store_name: string, store_description: string, language: string, locale: string, currency: string}
      */
@@ -36,8 +41,8 @@ final readonly class ShopContext
         $currency = CurrencyQuery::create()->findOneByByDefault(1);
 
         return [
-            'store_name' => trim((string) ConfigQuery::read('store_name', '')),
-            'store_description' => trim((string) ConfigQuery::read('store_description', '')),
+            'store_name' => trim($this->host->siteName()),
+            'store_description' => trim($this->host->siteDescription()),
             'language' => (string) ($lang?->getTitle() ?? $locale),
             'locale' => $locale,
             'currency' => (string) ($currency?->getCode() ?? ''),

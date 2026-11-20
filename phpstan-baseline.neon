@@ -829,7 +829,7 @@ parameters:
 			path: Tests/Integration/Settings/GeneratorSettingsScreenTest.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Generation\\GeneratorSettings and TheliaCMS\\Generation\\GeneratorSettings will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Generation\\GeneratorSettings and OpenStudio\\CmsBundle\\Generation\\GeneratorSettings will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Settings/GeneratorSettingsScreenTest.php

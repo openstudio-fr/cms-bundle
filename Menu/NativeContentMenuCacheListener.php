@@ -16,6 +16,7 @@ namespace TheliaCMS\Menu;
 
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Menu\MenuCache;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Thelia\Core\Event\TheliaEvents;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;

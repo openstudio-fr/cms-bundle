@@ -480,13 +480,13 @@ What the contract tests of the settings port fix, read on TheliaCMS `main` at `d
 | Behaviour | Test today |
 |---|---|
 | A value is a string: flags are `'1'` or `'0'`, numbers are decimal strings, lists are JSON or newline text; the module casts on every read (`CmsSettings.php:154-160`) | partly: `Settings/GeneratorSettingsScreenTest` |
-| A key never saved differs from a key saved empty (`CmsSettings.php:85-88`, `ContentSecurityPolicySettings.php:59`) | `Http/ContentSecurityPolicyListenerTest` |
-| Saving `null` stores an empty string, not "never saved"; the host must offer a way to delete a key (`docs/developing.md:143-148`) | partly: `Catalogue/ItemContentThemeHookTest` |
-| A read with a default returns it for a missing key; a read without one returns `null` (`ContentSecurityPolicySettings.php:57`) | partly: `Http/ContentSecurityPolicyListenerTest` |
-| Out of range values are bounded on read: TTL 0 to 86400, token floors, trash days 3650; an unknown enumeration reads its default (see above) | partly: `Settings/GeneratorSettingsScreenTest` |
-| A write is visible at once in the same request; no setting class keeps its own copy (no `ResetInterface` under `Settings/`) | `Security/WriteNeedsTheTokenTest` (trash days after the POST) |
-| A value is stored per locale by Thelia (`Config/update/2.10.0.sql:29-35`); the module never passes a locale, so one value serves every language | none |
-| A setting read in a console command gives the same value as on the web (`Page/TrashPurger.php:47`); no message handler reads a setting | none |
+| A key never saved differs from a key saved empty (`CmsSettings.php:85-88`, `ContentSecurityPolicySettings.php:59`) | `Tests/Contract/Settings/SettingStoreContract`, `Http/ContentSecurityPolicyListenerTest` |
+| Saving `null` stores an empty string, not "never saved"; the host must offer a way to delete a key (`docs/developing.md:143-148`) | `Tests/Contract/Settings/SettingStoreContract` (`delete()`) |
+| A read with a default returns it for a missing key; a read without one returns `null` (`ContentSecurityPolicySettings.php:57`) | `Tests/Contract/Settings/SettingStoreContract` (`null`; the default is the reader's) |
+| Out of range values are bounded on read: TTL 0 to 86400, token floors, trash days 3650; an unknown enumeration reads its default (see above) | `Tests/Unit/Settings/CmsSettingsTest`, `Settings/GeneratorSettingsScreenTest` |
+| A write is visible at once in the same request; no setting class keeps its own copy (no `ResetInterface` under `Settings/`) | `Tests/Contract/Settings/SettingStoreContract`, `Security/WriteNeedsTheTokenTest` |
+| A value is stored per locale by Thelia (`Config/update/2.10.0.sql:29-35`); the module never passes a locale, so one value serves every language | `Tests/Contract/Settings/SettingStoreContract` |
+| A setting read in a console command gives the same value as on the web (`Page/TrashPurger.php:47`); no message handler reads a setting | `Tests/Contract/Settings/SettingStoreContract` |
 
 ### What the core reads from the host
 
@@ -496,14 +496,40 @@ What the contract tests of the settings port fix, read on TheliaCMS `main` at `d
 | `store_email` (and `store_name` as sender name) | From of form mails; empty: the send fails, is logged, the visitor is still told it worked (`Form/SubmissionMailer.php:130-141`) | partly: `Form/FormSubmissionTest` (set only) |
 | shop address (`url_site`), `one_domain_foreach_lang` | absolute links and fake console request; empty address: no request made up, clear error (`Http/ConsoleRequest.php:66-78`); alternate links fall back to the request host (`Locale/AlternateUrls.php:232-234`); multi domain off means `?lang=` (`:160,224`) | `Http/ConsoleRequestTest`, `Evaluation/BenchShopRequestTest`, `Page/PageListAddressLinkTest` |
 | `rewriting_enable` | module refuses to activate unless `'1'` (`TheliaCMS.php:101`) | none |
-| `form_firewall_active`, `form_firewall_attempts`, `form_firewall_time_to_wait` | sender rate limit; defaults on, 6, 60; counts floored at 1 (`Form/SubmissionRateLimiter.php:96-106`) | `Form/SenderBurstTest` |
+| `form_firewall_active`, `form_firewall_attempts`, `form_firewall_time_to_wait` | sender rate limit; defaults on, 6, 60; counts floored at 1 (`Form/SubmissionRateLimiter.php:96-106`) | `Tests/Contract/Settings/HostValuesContract`, `Form/SenderBurstTest` |
 | `favicon_file`, `images_library_path`, `asset_dir_from_web_root` | icon file name and library folder, empty reads the default folder (`Settings/SiteIcon.php:55-92`); asset folder default `assets` (`Twig/BackOfficeAssetExtension.php:110`) | partly: `Front/SiteIconControllerTest`, `Zone/HeaderHighlightsImportTest`; asset folder none |
 
-### To settle when the tests are written
+### Settled with the tests (step 2)
 
-- Thelia stores strings per locale; a Symfony host may store typed values. The contract fixes strings and one locale.
-- Six keys have no writer on main (`cache_ttl`, both check modes, both hooks, `site_typography`): the host needs a way to set them.
-- The core also reads shared cache keys of its own (`Http/SharedCache/CoreSharedCache.php:40`): out of this port, to place elsewhere.
+- **Two interfaces.** `Settings/SettingStore` keeps the settings of the product: `get()` gives `null` for a
+  name never saved and `''` for one saved empty, `set()` is read at once, `delete()` goes back to never saved.
+  `Settings/HostValues` gives the values of the host: name and description of the site, sender of the mails,
+  address of the site, rate limit of the forms (`SenderRateLimit`, on, 6 and 60 by default, counts floored at 1).
+  Defaults, casts and bounds stay in the classes that read (`CmsSettings`, `GeneratorSettings`, ...).
+- **Strings, one value for every language.** Both adapters store strings; a Symfony host stores no typed
+  value, so one contract holds and the casts stay in the core. Thelia keeps a value per locale and the module
+  names none: the value of the default locale of the row serves every language, in a request or in a command.
+- **Sale units of Thelia.** On Thelia `main` a sale unit may give a module setting a value of its own, read
+  instead of the national one while that unit is in scope (`ModuleConfigQuery::getConfigValue()`). The module
+  writes the national value. The contract holds for a site that gives no unit a value of its own.
+- **The six keys no screen writes.** In a Symfony host they come from the configuration
+  (`Symfony/Settings/SiteConfiguration`, defaults of today: `cache_ttl` 3600, check modes `warn`,
+  `footer_menu_hook` off, `item_content_hook` on, `site_typography` empty); the store reads them from it and
+  refuses a write. In a Thelia host they stay in `module_config`, as today.
+- **Values of the host left to other ports.** `one_domain_foreach_lang` with the addresses (`AlternateUrls`,
+  `PublicAddress`); `favicon_file` and `images_library_path` with the media library (step 3);
+  `asset_dir_from_web_root` with the theme (step 6); `rewriting_enable` and the price display of a showcase
+  site (`ShowcasePriceDisplay`, called by the two savers of the site mode) stay with the Thelia adapter.
+- **Shared cache of the Thelia core.** `Http/SharedCache/CoreSharedCache.php` reads the mode of a cache of the
+  Thelia core, which a Symfony host does not have: it stays with the Thelia adapter, out of the port.
+- **Where it runs.** `TheliaCMS::configureServices()` aliases the port to `Settings/ModuleConfigSettingStore`
+  and `Settings/TheliaHostValues`. `SymfonyServices::configure()` takes a `SiteConfiguration` and aliases
+  `Symfony/Settings/DbalSettingStore` (table `cms_setting`, `name` and `value`, joined to the schema by a
+  listener) and `Symfony/Settings/ConfiguredHostValues`.
+- **Moved to the core.** Eleven files. Eight reach no host once their settings go through the port: `CmsSettings`
+  (which now holds the bounds of the page cache TTL), `GeneratorSettings`, `ConsentSettings`,
+  `ContentSecurityPolicySettings` and its listener, `MenuCache`, `SitemapCache`, `BenchPreviews`; and three the
+  access port had freed, `SiteComponentPermission`, `PageBulkAction`, `SubmissionBulkAction`.
 
 ## Contract of the addresses port (step 2)
 

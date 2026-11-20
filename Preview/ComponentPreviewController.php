@@ -17,6 +17,7 @@ namespace TheliaCMS\Preview;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentCall;
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PublishedPage;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
@@ -32,7 +33,6 @@ use TheliaCMS\Content\Site\SiteComponentStyles;
 use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;
 use TheliaCMS\Generation\Component\ComponentCandidates;
-use TheliaCMS\Http\ContentSecurityPolicyListener;
 use TheliaCMS\Page\CmsPageRenderer;
 
 /**

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Locale;
 
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\HostValues;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -36,6 +38,8 @@ use TheliaCMS\TheliaCMS;
 final readonly class AlternateUrls
 {
     public function __construct(
+        private HostValues $host,
+        private CmsSettings $settings,
         private RequestStack $requestStack,
         private PublishedPageRepository $pages,
     ) {
@@ -134,7 +138,7 @@ final readonly class AlternateUrls
             return null;
         }
 
-        if ($pageId === (int) TheliaCMS::getConfigValue('home_page_id', 0)) {
+        if ($pageId === $this->settings->homePageId()) {
             return rtrim($this->baseUrl($locale, $request), '/').'/';
         }
 
@@ -229,7 +233,7 @@ final readonly class AlternateUrls
             }
         }
 
-        $configured = (string) ConfigQuery::getConfiguredShopUrl();
+        $configured = $this->host->siteUrl();
 
         return '' === $configured ? $request->getSchemeAndHttpHost() : $configured;
     }

@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
-use TheliaCMS\TheliaCMS;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 
 /**
  * The components of the catalogue the site no longer offers to the
@@ -34,12 +34,17 @@ final readonly class SectionAvailability
 {
     public const string DISABLED_SECTIONS = 'disabled_sections';
 
+    public function __construct(
+        private SettingStore $store,
+    ) {
+    }
+
     /**
      * @return list<string>
      */
     public function disabled(): array
     {
-        $decoded = json_decode((string) TheliaCMS::getConfigValue(self::DISABLED_SECTIONS, '[]'), true);
+        $decoded = json_decode($this->store->get(self::DISABLED_SECTIONS) ?? '[]', true);
 
         return \is_array($decoded) ? array_values(array_filter($decoded, \is_string(...))) : [];
     }
@@ -63,6 +68,6 @@ final readonly class SectionAvailability
             sort($disabled);
         }
 
-        TheliaCMS::setConfigValue(self::DISABLED_SECTIONS, json_encode($disabled, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR));
+        $this->store->set(self::DISABLED_SECTIONS, json_encode($disabled, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR));
     }
 }

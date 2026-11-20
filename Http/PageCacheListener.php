@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Http;
 
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
@@ -22,7 +23,6 @@ use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\KernelEvents;
 use TheliaCMS\Http\SharedCache\CoreSharedCache;
 use TheliaCMS\Partial\Definition\FormPartial;
-use TheliaCMS\Settings\CmsSettings;
 
 /**
  * Writes the cache headers of a CMS page, once everything else is done with the

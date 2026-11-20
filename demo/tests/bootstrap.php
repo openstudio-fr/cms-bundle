@@ -22,7 +22,9 @@ require dirname(__DIR__).'/vendor/autoload.php';
 
 // A new database for each run, with the schema Doctrine generates: the tables of
 // the bundle come through its schema listeners, as in an application.
-$kernel = new Kernel('test', false);
+// In debug, so that a container cached before a change of the bundle is built
+// again: without it, a new schema listener is missed and its table never created.
+$kernel = new Kernel('test', true);
 $kernel->boot();
 
 /** @var ManagerRegistry $doctrine */

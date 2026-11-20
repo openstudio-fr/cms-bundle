@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Http;
 
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -28,7 +29,6 @@ use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\Http\PageCachePolicy;
 use TheliaCMS\Page\ScheduledChanges;
 use TheliaCMS\Partial\Definition\PageListPartial;
-use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 use TheliaCMS\Twig\CmsExtension;

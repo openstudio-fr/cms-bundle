@@ -17,6 +17,7 @@ namespace TheliaCMS\Generation\Text;
 use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\RunDetails;
 use Psr\Log\LoggerInterface;
@@ -35,7 +36,6 @@ use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\Ai\SentBackAnswer;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Usage;
 

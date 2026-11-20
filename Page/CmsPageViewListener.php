@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +25,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
-use TheliaCMS\Http\ContentSecurityPolicyListener;
 use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\TheliaCMS;
 
@@ -37,6 +38,7 @@ use TheliaCMS\TheliaCMS;
 final readonly class CmsPageViewListener
 {
     public function __construct(
+        private CmsSettings $settings,
         private LangService $langService,
         private PublishedPageRepository $pages,
         private CmsPageRenderer $renderer,
@@ -67,7 +69,7 @@ final readonly class CmsPageViewListener
 
         // The home page is reachable both on "/" and on its own slug. Serving
         // the same content twice is duplicate content, so the slug redirects.
-        if ($pageId === (int) TheliaCMS::getConfigValue('home_page_id', 0) && '/' !== $request->getPathInfo()) {
+        if ($pageId === $this->settings->homePageId() && '/' !== $request->getPathInfo()) {
             $event->setResponse(new RedirectResponse('/', Response::HTTP_MOVED_PERMANENTLY));
 
             return;

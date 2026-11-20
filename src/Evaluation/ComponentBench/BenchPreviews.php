@@ -12,10 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Evaluation\ComponentBench;
+namespace OpenStudio\CmsBundle\Evaluation\ComponentBench;
 
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
-use Thelia\Model\ConfigQuery;
+use OpenStudio\CmsBundle\Settings\HostValues;
 
 /**
  * The signed address of the preview of a candidate, on the address of the
@@ -24,8 +24,10 @@ use Thelia\Model\ConfigQuery;
  */
 final readonly class BenchPreviews
 {
-    public function __construct(private ComponentPreviewLink $links)
-    {
+    public function __construct(
+        private ComponentPreviewLink $links,
+        private HostValues $host,
+    ) {
     }
 
     public function candidate(int $ledgerId, string $locale): string
@@ -36,6 +38,6 @@ final readonly class BenchPreviews
             return $path;
         }
 
-        return rtrim((string) ConfigQuery::getConfiguredShopUrl(), '/').$path;
+        return rtrim($this->host->siteUrl(), '/').$path;
     }
 }

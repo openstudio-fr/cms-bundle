@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Sitemap;
 
+use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Sitemap\SitemapEntry;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\RequestStack;
