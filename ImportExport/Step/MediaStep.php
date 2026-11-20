@@ -15,14 +15,18 @@ declare(strict_types=1);
 namespace TheliaCMS\ImportExport\Step;
 
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use TheliaCMS\ImportExport\SiteDocument;
-use TheliaLibrary\Model\LibraryImageQuery;
 
 /**
  * Matches the images of the file with the ones already here, by file name.
  */
 final readonly class MediaStep
 {
+    public function __construct(private MediaLibrary $library)
+    {
+    }
+
     /**
      * Matches the images of the file with the ones already here, by file name.
      *
@@ -34,7 +38,7 @@ final readonly class MediaStep
         $missing = [];
 
         foreach ($document->media() as $id => $fileName) {
-            $image = LibraryImageQuery::create()->findOneByFileName($fileName);
+            $image = $this->library->findByFileName($fileName);
 
             if (null === $image) {
                 $missing[] = $fileName;
@@ -42,7 +46,7 @@ final readonly class MediaStep
                 continue;
             }
 
-            $map[$id] = (int) $image->getId();
+            $map[$id] = $image->id;
         }
 
         if ([] !== $missing) {

@@ -14,7 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
+use OpenStudio\CmsBundle\Media\Icon\IconUsageDraft;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
+use OpenStudio\CmsBundle\Media\Library\UnsupportedMediaException;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColorPreset;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgPreviewTint;
@@ -22,6 +27,8 @@ use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\PathRounding;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevels;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgFile;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
+use OpenStudio\CmsBundle\Media\Svg\SvgPreparation;
+use OpenStudio\CmsBundle\Media\Svg\SvgPreparationResult;
 use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -35,14 +42,8 @@ use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconName;
 use TheliaCMS\Media\Icon\IconUsageDecision;
-use TheliaCMS\Media\Icon\IconUsageDraft;
 use TheliaCMS\Media\Svg\SvgChangeWording;
-use TheliaCMS\Media\Svg\SvgPreparation;
-use TheliaCMS\Media\Svg\SvgPreparationResult;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaLibrary\Exception\UnreadableSvgException;
-use TheliaLibrary\Exception\UnsupportedLibraryImageException;
-use TheliaLibrary\Model\LibraryImage;
 use Twig\Environment;
 
 /**
@@ -323,7 +324,7 @@ final readonly class SvgPreparationController
 
         try {
             if (null === $way->replace) {
-                $added = (int) $this->writer->addPreparedSvg($svg, $file->name, $locale, $icon ? $iconName : null)->getId();
+                $added = $this->writer->addPreparedSvg($svg, $file->name, $locale, $icon ? $iconName : null)->id;
             } else {
                 $this->writer->replaceWithPreparedSvg($this->imageToReplace($way->replace), $svg, $file->name, $locale);
                 $added = null;
@@ -339,7 +340,7 @@ final readonly class SvgPreparationController
             ]));
 
             return $this->backToList($lang);
-        } catch (UnsupportedLibraryImageException) {
+        } catch (UnsupportedMediaException) {
             $this->store->forget($token);
             $refusal = $this->support->translate('Not added: %files%.', [
                 '%files%' => $file->name.' ('.$this->support->translate(MediaUploadRefusal::Unreadable->message()).')',
@@ -411,7 +412,7 @@ final readonly class SvgPreparationController
         ]);
     }
 
-    private function imageToReplace(int $id): LibraryImage
+    private function imageToReplace(int $id): MediaRecord
     {
         return $this->library->ownedImage($id) ?? throw new NotFoundHttpException();
     }

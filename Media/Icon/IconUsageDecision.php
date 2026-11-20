@@ -14,11 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Icon\IconUsageDraft;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColorPreset;
+use OpenStudio\CmsBundle\Media\Svg\SvgPreparation;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Locale\TranslatableText;
-use TheliaCMS\Media\Svg\SvgPreparation;
 
 /**
  * What the usage of an SVG that goes through the preparation screen comes to:
@@ -59,7 +61,7 @@ final readonly class IconUsageDecision
      * is judged fit for an icon as it is before that preset, so the preset
      * never makes fit what was not.
      *
-     * @throws \TheliaLibrary\Exception\UnreadableSvgException
+     * @throws UnreadableSvgException
      */
     public function prepare(string $original, ?string $level, bool $icon, SvgColoring $asked, bool $touched): IconUsageDraft
     {

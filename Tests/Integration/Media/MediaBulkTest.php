@@ -43,15 +43,15 @@ final class MediaBulkTest extends AdminScreenTestCase
         $other = $this->image('Autre');
 
         self::assertSame(302, $this->bulk('tag-add', [$first, $second], 'Salon'));
-        self::assertSame(['Salon'], $library->tagsOf($this->reloaded($first)));
-        self::assertSame(['Salon'], $library->tagsOf($this->reloaded($second)));
-        self::assertSame([], $library->tagsOf($this->reloaded($other)), 'An image not selected keeps its tags.');
+        self::assertSame(['Salon'], $library->tagsOf((int) $first->getId()));
+        self::assertSame(['Salon'], $library->tagsOf((int) $second->getId()));
+        self::assertSame([], $library->tagsOf((int) $other->getId()), 'An image not selected keeps its tags.');
 
         $this->bulk('tag-add', [$first], 'Salon');
         self::assertSame(2, LibraryImageTagQuery::create()->filterByImageId($first->getId())->count(), 'A tag given twice is carried once, beside the one of the CMS.');
 
         $this->bulk('tag-remove', [$first], 'Salon');
-        self::assertSame([], $library->tagsOf($this->reloaded($first)));
+        self::assertSame([], $library->tagsOf((int) $first->getId()));
         self::assertNotNull($library->ownedImage((int) $first->getId()), 'The tag of the CMS stays.');
     }
 
@@ -170,7 +170,7 @@ final class MediaBulkTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title)->setAlt($alt);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

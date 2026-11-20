@@ -14,11 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\CmsMediaLibrary;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Video\ConvertVideo;
 use TheliaCMS\Media\Video\ConvertVideoHandler;
 use TheliaCMS\Model\CmsVideoConversion;
@@ -85,7 +87,7 @@ final class ConvertVideoHandlerTest extends CmsIntegrationTestCase
         $this->stored[] = (int) $poster->getId();
         self::assertFalse($poster->isVideo());
         self::assertSame(1, $poster->getDecorative(), 'The poster is not one more image to describe.');
-        self::assertContains((int) $poster->getId(), array_map(static fn (LibraryImage $image): int => (int) $image->getId(), $this->getService(CmsMediaLibrary::class)->images()), 'It is listed with the images of the CMS.');
+        self::assertContains((int) $poster->getId(), array_map(static fn (MediaRecord $image): int => $image->id, $this->getService(CmsMediaLibrary::class)->images()), 'It is listed with the images of the CMS.');
 
         $work = $executor->work();
         self::assertCount(2, $work, 'One conversion, one poster.');
@@ -175,7 +177,7 @@ final class ConvertVideoHandlerTest extends CmsIntegrationTestCase
             $this->getService(TheliaLanguages::class),
             new FfmpegBinary($executor),
             $executor,
-            $this->getService(LibraryImageService::class),
+            new TheliaMediaLibrary($this->getService(LibraryImageService::class)),
             $this->getService(CmsMediaLibrary::class),
         );
     }
@@ -188,7 +190,7 @@ final class ConvertVideoHandlerTest extends CmsIntegrationTestCase
         $upload = QuickTimeVideos::small();
         $video = $this->getService(LibraryImageService::class)->createImage($upload, $upload->getClientOriginalName(), $this->locale());
         $this->stored[] = (int) $video->getId();
-        $this->getService(CmsMediaLibrary::class)->tag($video);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $video->getId());
 
         $row = (new CmsVideoConversion())->setLibraryImageId($video->getId())->setStatus(VideoConversionStatus::Processing->value);
         $row->save();

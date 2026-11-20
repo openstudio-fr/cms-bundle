@@ -15,15 +15,16 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Media;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\MediaFilter;
+use OpenStudio\CmsBundle\Media\MediaKind;
 use TheliaCMS\Content\ImageSource;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Tool\SearchMediaTool;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\Admin\MediaUploadRefusal;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;
 use TheliaLibrary\Model\LibraryImage;
@@ -40,7 +41,7 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $file = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (is_file($file)) {
                 unlink($file);
@@ -56,7 +57,7 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
         $image = $this->image('Photo');
         $untyped = $this->image('Ancienne', mimeType: null);
         $video = Mp4Videos::row($library, $this->locale());
-        $ids = static fn (array $images): array => array_map(static fn (LibraryImage $found): int => (int) $found->getId(), $images);
+        $ids = static fn (array $images): array => array_map(static fn (MediaRecord $found): int => $found->id, $images);
 
         self::assertEqualsCanonicalizing([(int) $image->getId(), (int) $untyped->getId(), (int) $video->getId()], $ids($library->images()), 'Without a kind, everything.');
         self::assertEqualsCanonicalizing([(int) $image->getId(), (int) $untyped->getId()], $ids($library->images(kind: MediaKind::Image)), 'NULL is an image.');
@@ -131,7 +132,9 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
         $video = Mp4Videos::row($library, $this->locale());
         $imageUrl = '/image-library/'.$image->getId().'/full/max/0/default.jpg';
         $videoAsImage = '/image-library/'.$video->getId().'/full/max/0/default.mp4';
-        $videoUrl = (string) $library->publicUrl($video);
+        $videoRecord = $library->find((int) $video->getId());
+        self::assertNotNull($videoRecord);
+        $videoUrl = (string) $library->publicUrl($videoRecord);
 
         self::assertSame('/video-library/'.$video->getId().'.mp4', $videoUrl);
         self::assertNull($library->fromUrl($videoUrl));
@@ -163,8 +166,8 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
     private function tagBoth(LibraryImage $image, LibraryImage $video, string $tag): void
     {
         $library = $this->getService(CmsMediaLibrary::class);
-        $library->addTag($image, $tag);
-        $library->addTag($video, $tag);
+        $library->addTag((int) $image->getId(), $tag);
+        $library->addTag((int) $video->getId(), $tag);
 
         self::assertSame([$tag => 2], $library->tagCounts(), 'Both carry the tag.');
         self::assertSame([$tag => 1], $library->tagCounts(MediaKind::Image), 'A picker offers the tags of its own kind.');
@@ -176,7 +179,7 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title)->setAlt($alt);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

@@ -38,12 +38,14 @@ use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Media\Icon\ThemeIcons;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;
 use TheliaLibrary\Model\LibraryImage;
+use TheliaLibrary\Service\LibraryImageService;
 
 /**
  * What a generated document says against what the site holds: the images,
@@ -388,6 +390,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
             $this->getService(TemplateHelperInterface::class),
             new KnownIcons(self::libraryIcons(), $this->getService(ThemeIcons::class)),
             new TheliaPageAddresses(),
+            new TheliaMediaLibrary($this->getService(LibraryImageService::class)),
         );
     }
 

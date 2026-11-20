@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Admin;
+namespace OpenStudio\CmsBundle\Media\Admin;
 
 use OpenStudio\CmsBundle\Media\MediaFilter;
+use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Media\MediaOrder;
 use OpenStudio\CmsBundle\Media\MediaView;
 use Symfony\Component\HttpFoundation\Request;
-use TheliaCMS\Media\MediaKind;
 
 /**
  * What the list of the media asks for, read from its address so a filtered

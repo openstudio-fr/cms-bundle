@@ -31,8 +31,6 @@ use TheliaCMS\Model\CmsTagQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\PageFields;
-use TheliaLibrary\Model\LibraryImage;
-use TheliaLibrary\Model\LibraryImageQuery;
 
 /**
  * The single front-office read path for pages. Draft columns are never selected
@@ -542,10 +540,10 @@ final readonly class PublishedPageRepository
             return null;
         }
 
-        $image = LibraryImageQuery::create()->findPk($imageId);
+        $image = $this->library->find($imageId);
 
         // A video is no image of a page: its address is not one an `<img>` takes.
-        if (!$image instanceof LibraryImage || $image->isVideo()) {
+        if (null === $image || $image->isVideo()) {
             return null;
         }
 
@@ -555,15 +553,12 @@ final readonly class PublishedPageRepository
             return null;
         }
 
-        $this->library->measure($image);
-        $image->setLocale($locale);
-
         return new PageImage(
-            id: (int) $image->getId(),
+            id: $image->id,
             url: $url,
-            alt: 1 === $image->getDecorative() ? '' : $this->nullIfBlank($image->getAlt()),
-            width: $image->getWidth(),
-            height: $image->getHeight(),
+            alt: $image->decorative ? '' : $this->nullIfBlank($image->textsIn($locale)->alt),
+            width: $image->width,
+            height: $image->height,
         );
     }
 }

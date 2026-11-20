@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use Symfony\Component\DomCrawler\Crawler;
@@ -31,7 +32,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevision;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -51,7 +51,7 @@ final class IconCitationsTest extends AdminScreenTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $this->files[] = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $this->files[] = TheliaLibrary::getImageDirectory().$image->fileName;
         }
 
         foreach ($this->files as $file) {
@@ -94,9 +94,9 @@ final class IconCitationsTest extends AdminScreenTestCase
 
         $usages = $this->getService(MediaUsageFinder::class);
 
-        self::assertSame([(int) $icon->getId() => 0, (int) $other->getId() => 1], $usages->countsFor([(int) $icon->getId(), (int) $other->getId()]), 'Cited by a draft only, the icon is in use; a name that only starts another is not.');
-        self::assertSame([(int) $draftOnly->getId()], array_map(static fn (array $usage): int => (int) $usage['page']->getId(), $usages->pagesUsing((int) $other->getId())));
-        self::assertSame(1, $usages->useCount((int) $other->getId()), 'An icon in use is not deleted as unused.');
+        self::assertSame([(int) $icon->id => 0, (int) $other->id => 1], $usages->countsFor([(int) $icon->id, (int) $other->id]), 'Cited by a draft only, the icon is in use; a name that only starts another is not.');
+        self::assertSame([(int) $draftOnly->getId()], array_map(static fn (array $usage): int => (int) $usage['page']->getId(), $usages->pagesUsing((int) $other->id)));
+        self::assertSame(1, $usages->useCount((int) $other->id), 'An icon in use is not deleted as unused.');
     }
 
     public function testAnIconWhoseNameStartsTheNameOfAnotherIsNotCounted(): void
@@ -167,7 +167,7 @@ final class IconCitationsTest extends AdminScreenTestCase
     {
         $icon = $this->icon('compose');
         $this->component('uses-icon', "{{ cms_icon('cms:compose') }}");
-        $id = (int) $icon->getId();
+        $id = (int) $icon->id;
         $renaming = $this->getService(IconRenaming::class);
 
         self::assertFalse($renaming->rename($id, 'autre')->made);
@@ -219,7 +219,7 @@ final class IconCitationsTest extends AdminScreenTestCase
     public function testAnIconAsksNoAlternativeTextAndKeepsTheOneItHad(): void
     {
         $icon = $this->icon('sans-alt');
-        $icon->setLocale($this->locale())->setAlt('Texte d’avant')->save();
+        $this->getService(CmsMediaWriter::class)->describe($icon, $this->locale(), 'Texte d’avant', false);
         $sheet = $this->sheet($icon);
         $screen = $this->screen($sheet);
 
@@ -228,14 +228,15 @@ final class IconCitationsTest extends AdminScreenTestCase
         self::assertSame(1, $screen->filter('[data-testid="cms-media-icon-alt"]')->count(), 'The sheet says why.');
 
         $library = $this->getService(CmsMediaLibrary::class);
-        self::assertContains((int) $icon->getId(), $library->selection($this->locale()));
-        self::assertNotContains((int) $icon->getId(), $library->selection($this->locale(), filter: MediaFilter::ToDescribe), 'An icon is never to describe.');
+        self::assertContains((int) $icon->id, $library->selection($this->locale()));
+        self::assertNotContains((int) $icon->id, $library->selection($this->locale(), filter: MediaFilter::ToDescribe), 'An icon is never to describe.');
 
         $form = $screen->filter('form:not([data-cms-media-delete])')->reduce(static fn (Crawler $candidate): bool => $candidate->filter('[name="cms_media[title]"]')->count() > 0)->first()->form();
         $this->client->request('POST', $sheet, $form->getPhpValues(), [], self::SAME_SITE);
-        $icon->reload();
+        $icon = $this->getService(CmsMediaLibrary::class)->find($icon->id);
+        self::assertNotNull($icon);
 
-        self::assertSame('Texte d’avant', $icon->setLocale($this->locale())->getAlt(), 'Saving the sheet of an icon does not wipe a text it had.');
+        self::assertSame('Texte d’avant', $icon->textsIn($this->locale())->alt, 'Saving the sheet of an icon does not wipe a text it had.');
     }
 
     public function testAnIconNobodyCitesCanBeRenamedAndLosesItsNameOnRequest(): void
@@ -248,13 +249,13 @@ final class IconCitationsTest extends AdminScreenTestCase
         self::assertSame(0, $screen->filter('[data-testid="cms-icon-locked"]')->count());
 
         $this->post($screen, 'icon_rename', $this->sheet($icon).'/icon', ['icon_name' => 'cms:nouveau']);
-        self::assertSame('nouveau', $names->nameOf((int) $icon->getId()), 'The prefix typed is dropped.');
+        self::assertSame('nouveau', $names->nameOf((int) $icon->id), 'The prefix typed is dropped.');
 
         $this->post($this->screen($this->sheet($icon)), 'icon_rename', $this->sheet($icon).'/icon', ['icon_name' => 'Pas valide']);
-        self::assertSame('nouveau', $names->nameOf((int) $icon->getId()), 'An invalid name changes nothing.');
+        self::assertSame('nouveau', $names->nameOf((int) $icon->id), 'An invalid name changes nothing.');
 
         $this->post($this->screen($this->sheet($icon)), 'icon_remove', $this->sheet($icon).'/icon/remove', []);
-        self::assertNull($names->nameOf((int) $icon->getId()));
+        self::assertNull($names->nameOf((int) $icon->id));
     }
 
     public function testRenamingToTheNameOfAnotherImageIsRefused(): void
@@ -265,8 +266,8 @@ final class IconCitationsTest extends AdminScreenTestCase
 
         $this->post($this->screen($this->sheet($second)), 'icon_rename', $this->sheet($second).'/icon', ['icon_name' => 'premiere']);
 
-        self::assertSame('seconde', $names->nameOf((int) $second->getId()));
-        self::assertSame('premiere', $names->nameOf((int) $first->getId()));
+        self::assertSame('seconde', $names->nameOf((int) $second->id));
+        self::assertSame('premiere', $names->nameOf((int) $first->id));
     }
 
     public function testACitedIconIsNeitherRenamedNorStrippedOfItsNameEvenByAForgedRequest(): void
@@ -278,10 +279,10 @@ final class IconCitationsTest extends AdminScreenTestCase
         $screen = $this->screen($this->sheet($icon));
 
         $this->post($screen, 'icon_rename', $this->sheet($icon).'/icon', ['icon_name' => 'autre']);
-        self::assertSame('cite', $names->nameOf((int) $icon->getId()));
+        self::assertSame('cite', $names->nameOf((int) $icon->id));
 
         $this->post($screen, 'icon_remove', $this->sheet($icon).'/icon/remove', []);
-        self::assertSame('cite', $names->nameOf((int) $icon->getId()));
+        self::assertSame('cite', $names->nameOf((int) $icon->id));
     }
 
     public function testTheWritesOfTheSheetNeedTheToken(): void
@@ -290,7 +291,7 @@ final class IconCitationsTest extends AdminScreenTestCase
 
         self::assertSame(403, $this->send('POST', $this->sheet($icon).'/icon', ['icon_name' => 'autre']));
         self::assertSame(403, $this->send('POST', $this->sheet($icon).'/icon/remove'));
-        self::assertSame('sans-jeton', $this->getService(IconNames::class)->nameOf((int) $icon->getId()));
+        self::assertSame('sans-jeton', $this->getService(IconNames::class)->nameOf((int) $icon->id));
     }
 
     public function testTheScreenOfAReplacementSaysHowManyPagesCiteTheIcon(): void
@@ -326,7 +327,7 @@ final class IconCitationsTest extends AdminScreenTestCase
         return $this->getService(\Symfony\Contracts\Translation\TranslatorInterface::class)->trans($english, [], \TheliaCMS\TheliaCMS::DOMAIN_NAME, $this->locale());
     }
 
-    private function replacementScreenOf(LibraryImage $icon): string
+    private function replacementScreenOf(MediaRecord $icon): string
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'cms-icon-');
         $this->files[] = $path;
@@ -382,12 +383,12 @@ final class IconCitationsTest extends AdminScreenTestCase
         $row->setPageId($page->getId())->setLocale($other)->setDraftDocument($draft)->save();
     }
 
-    private function sheet(LibraryImage $image): string
+    private function sheet(MediaRecord $image): string
     {
-        return \sprintf('/admin/cms/media/%d', $image->getId());
+        return \sprintf('/admin/cms/media/%d', $image->id);
     }
 
-    private function icon(string $name): LibraryImage
+    private function icon(string $name): MediaRecord
     {
         return $this->getService(CmsMediaWriter::class)->addPreparedSvg(self::CLEAN, $name.'.svg', $this->locale(), $name);
     }

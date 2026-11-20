@@ -14,7 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
-use TheliaLibrary\Model\LibraryImageQuery;
+use OpenStudio\CmsBundle\Media\Library\MediaAddresses;
+use TheliaCMS\Media\Library\SiteMediaLibrary;
 
 /**
  * The address a video prop is drawn from. A video of the library is served
@@ -34,12 +35,12 @@ final readonly class VideoSource
             return null;
         }
 
-        $library = LibraryImageQuery::create()->findPk($id);
+        $library = SiteMediaLibrary::get()->find($id);
 
-        if (null === $library || null === $library->getFileName() || !$library->isVideo()) {
+        if (null === $library || null === $library->fileName || !$library->isVideo()) {
             return null;
         }
 
-        return '/video-library/'.$library->getId().'.mp4';
+        return MediaAddresses::video($library->id);
     }
 }

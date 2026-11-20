@@ -72,7 +72,7 @@ final class HighlightsRenderTest extends CmsIntegrationTestCase
         $image->setLocale($this->locale())->setTitle('Image')->setAlt($alt);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

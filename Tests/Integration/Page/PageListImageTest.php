@@ -68,7 +68,7 @@ final class PageListImageTest extends CmsIntegrationTestCase
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName('card.jpg')->setTitle('card')->setWidth($width)->setHeight($height);
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

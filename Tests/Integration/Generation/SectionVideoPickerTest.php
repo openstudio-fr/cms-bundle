@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Media\MediaKind;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\Lang;
@@ -24,7 +25,6 @@ use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Media\Admin\MediaUsageFinder;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
@@ -63,7 +63,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $file = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
 
             if (is_file($file)) {
                 unlink($file);
@@ -133,7 +133,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
         $library = $this->getService(CmsMediaLibrary::class);
         $image = $this->image('Fauteuil');
         $video = Mp4Videos::row($library, $this->locale(), 'Clip A');
-        $library->retag($video, ['Films']);
+        $library->retag((int) $video->getId(), ['Films']);
         $ids = fn (string $query): array => array_column($this->picker($query)['items'], 'id');
 
         self::assertEqualsCanonicalizing([(int) $image->getId(), (int) $video->getId()], $ids('?kind=all'));
@@ -192,7 +192,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
         $stored = $this->getService(CmsMediaLibrary::class)->ownedImage((int) $id, MediaKind::Video);
 
         self::assertNotNull($stored, 'The MP4 is a video of the library of the CMS, and the section holds its id.');
-        self::assertSame('video/mp4', $stored->getMimeType());
+        self::assertSame('video/mp4', $stored->mimeType);
     }
 
     public function testAnImageSentForTheVideoIsRefusedAndNothingJoinsTheLibrary(): void
@@ -297,7 +297,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
         $image->setLocale($this->locale())->setTitle($title);
         $image->save();
 
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

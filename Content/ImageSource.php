@@ -15,8 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Content;
 
 use OpenStudio\CmsBundle\Content\ImageProportions;
-use TheliaLibrary\Model\LibraryImage;
-use TheliaLibrary\Model\LibraryImageQuery;
+use OpenStudio\CmsBundle\Media\Library\MediaAddresses;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use TheliaCMS\Media\Library\SiteMediaLibrary;
 
 /**
  * The address an image prop is drawn from, for the sections the module draws
@@ -62,16 +63,16 @@ final readonly class ImageSource
         $box = ImageProportions::ORIGINAL === $proportions ? [0, 0] : ImageProportions::box($proportions);
         $library = self::library($image);
 
-        if (null === $box || null === $library || null === $library->getWidth() || null === $library->getHeight()) {
+        if (null === $box || null === $library || null === $library->width || null === $library->height) {
             return $whole;
         }
 
-        $zone = ImageFrame::zone((int) $library->getWidth(), (int) $library->getHeight(), $box[0], $box[1], $focusX, $focusY, $zoom);
+        $zone = ImageFrame::zone($library->width, $library->height, $box[0], $box[1], $focusX, $focusY, $zoom);
 
         return null === $zone ? $whole : self::address($library, \sprintf('%d,%d,%d,%d', $zone['x'], $zone['y'], $zone['w'], $zone['h']));
     }
 
-    private static function library(mixed $image): ?LibraryImage
+    private static function library(mixed $image): ?MediaRecord
     {
         if (\is_string($image) && PropSchema::isExternalImage($image)) {
             return null;
@@ -83,15 +84,15 @@ final readonly class ImageSource
             return null;
         }
 
-        $library = LibraryImageQuery::create()->findPk($id);
+        $library = SiteMediaLibrary::get()->find($id);
 
         // A video is no image: it has no `/image-library` address to draw.
-        return null === $library || null === $library->getFileName() || $library->isVideo() ? null : $library;
+        return null === $library || null === $library->fileName || $library->isVideo() ? null : $library;
     }
 
-    private static function address(LibraryImage $library, string $region): string
+    private static function address(MediaRecord $library, string $region): string
     {
-        return '/image-library/'.$library->getId().'/'.$region.'/max/0/default.'.strtolower(pathinfo((string) $library->getFileName(), \PATHINFO_EXTENSION) ?: 'jpg');
+        return MediaAddresses::image($library->id, strtolower(pathinfo((string) $library->fileName, \PATHINFO_EXTENSION) ?: 'jpg'), $region);
     }
 
     /**
@@ -104,7 +105,7 @@ final readonly class ImageSource
     public static function alt(mixed $image, string $sectionAlt, string $locale): string
     {
         $id = \is_string($image) && PropSchema::isExternalImage($image) ? 0 : (int) $image;
-        $library = $id > 0 ? LibraryImageQuery::create()->findPk($id) : null;
+        $library = $id > 0 ? SiteMediaLibrary::get()->find($id) : null;
 
         if (null === $library) {
             return trim($sectionAlt);
@@ -115,11 +116,11 @@ final readonly class ImageSource
             return '';
         }
 
-        if (1 === (int) $library->getDecorative()) {
+        if ($library->decorative) {
             return '';
         }
 
-        $described = trim((string) $library->setLocale($locale)->getAlt());
+        $described = trim((string) $library->textsIn($locale)->alt);
 
         return '' !== $described ? $described : trim($sectionAlt);
     }

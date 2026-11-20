@@ -45,7 +45,7 @@ final class ItemContentUsageTest extends CmsIntegrationTestCase
         $image->setDecorative(1);
         $image->setLocale($this->locale())->setFileName('item.jpg')->setTitle('item.jpg');
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
         $imageId = (int) $image->getId();
 
         $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale()), new Document([

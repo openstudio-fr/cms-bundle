@@ -120,7 +120,7 @@ final class ComponentPromptMediaTest extends CmsIntegrationTestCase
         $image->setTitle($title);
         $image->setAlt($alt);
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return (int) $image->getId();
     }

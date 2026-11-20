@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Media\Admin\CmsMediaType;
-use TheliaCMS\Media\Admin\MediaUploadRefusal;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\CeilingImages;
@@ -39,7 +40,7 @@ final class MediaUploadScreenTest extends AdminScreenTestCase
     protected function tearDown(): void
     {
         foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
-            $this->files[] = TheliaLibrary::getImageDirectory().$image->getFileName();
+            $this->files[] = TheliaLibrary::getImageDirectory().$image->fileName;
         }
 
         foreach ($this->files as $file) {
@@ -134,7 +135,7 @@ final class MediaUploadScreenTest extends AdminScreenTestCase
         $older = (new LibraryImage())->setFileName('plus-ancienne.jpg');
         $older->setLocale($this->locale())->setTitle('Plus ancienne');
         $older->save();
-        $this->getService(CmsMediaLibrary::class)->tag($older);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $older->getId());
 
         $this->upload([$this->png('neuve-1.png', 5), $this->png('neuve-2.png', 6)]);
         $queue = $this->screen((string) $this->client->getResponse()->headers->get('Location'));
@@ -153,7 +154,7 @@ final class MediaUploadScreenTest extends AdminScreenTestCase
         $older = (new LibraryImage())->setFileName('deja-la.jpg');
         $older->setLocale($this->locale())->setTitle('Déjà là');
         $older->save();
-        $this->getService(CmsMediaLibrary::class)->tag($older);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $older->getId());
 
         $this->upload([$this->png('neuve-1.png', 9), $this->png('neuve-2.png', 10)]);
         $queue = $this->screen((string) $this->client->getResponse()->headers->get('Location'));
@@ -199,7 +200,7 @@ final class MediaUploadScreenTest extends AdminScreenTestCase
 
         $stored = $this->getService(CmsMediaLibrary::class)->images();
         self::assertCount(1, $stored);
-        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_language_id=%d', $stored[0]->getId(), $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_language_id=%d', $stored[0]->id, $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
     }
 
     public function testTheListIsAPlaceToDropFilesOn(): void
@@ -229,13 +230,13 @@ final class MediaUploadScreenTest extends AdminScreenTestCase
     }
 
     /**
-     * @param list<LibraryImage> $images
+     * @param list<MediaRecord> $images
      *
      * @return list<string>
      */
     private function titles(array $images): array
     {
-        $titles = array_map(fn (LibraryImage $image): string => (string) $image->setLocale($this->locale())->getTitle(), $images);
+        $titles = array_map(fn (MediaRecord $image): string => (string) $image->textsIn($this->locale())->title, $images);
         sort($titles);
 
         return $titles;

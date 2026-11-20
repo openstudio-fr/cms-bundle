@@ -25,10 +25,14 @@ final class MediaAddresses
     /**
      * The whole file, at its own size. A drawing is served as stored, under
      * `.svg`; a raster in its stored format unless another is asked. Null for
-     * a record with no file.
+     * a record with no file, a video included.
      */
     public static function of(MediaRecord $record, ?string $format = null): ?string
     {
+        if (null === $record->fileName) {
+            return null;
+        }
+
         if ($record->isVideo()) {
             return self::video($record->id);
         }

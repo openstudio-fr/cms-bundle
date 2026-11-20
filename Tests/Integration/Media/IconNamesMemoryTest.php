@@ -57,7 +57,8 @@ final class IconNamesMemoryTest extends CmsIntegrationTestCase
             $known->isKnown('cms:iconmemory-gone');
         });
 
-        self::assertSame(1, $statements);
+        // The names of the icons, then the read of the media library that tells which images are still there.
+        self::assertSame(2, $statements);
     }
 
     public function testAWriteIsSeenByTheNextRead(): void

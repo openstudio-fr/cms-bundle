@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Media\Library\MediaAddresses;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\MediaTexts;
+use Propel\Runtime\Propel;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaMediaTags;
@@ -93,6 +94,35 @@ final class TheliaMediaLibraryTest extends IntegrationTestCase
         $row = LibraryImageQuery::create()->findPk($record->id);
         self::assertNotNull($row);
         self::assertSame('Sable', $row->setLocale('fr_FR')->getAlt());
+    }
+
+    public function testAPictureStoredBeforeTheLibraryMeasuredItIsMeasuredWhenRead(): void
+    {
+        $library = $this->library();
+        $stored = $library->store(MediaFiles::raster('png'), 'Old picture', 'fr_FR');
+        $path = (string) $library->pathOf($stored);
+        $size = getimagesize($path);
+        self::assertNotFalse($size);
+
+        Propel::getConnection('TheliaMain')
+            ->prepare('UPDATE library_image SET width = NULL, height = NULL, file_size = NULL, mime_type = NULL WHERE id = :id')
+            ->execute(['id' => $stored->id]);
+
+        $read = $library->find($stored->id);
+
+        self::assertNotNull($read);
+        self::assertSame($size[0], $read->width);
+        self::assertSame($size[1], $read->height);
+        self::assertSame(filesize($path), $read->weight);
+        self::assertSame($size['mime'], $read->mimeType);
+
+        $row = Propel::getConnection('TheliaMain')->prepare('SELECT width, height, file_size, mime_type FROM library_image WHERE id = :id');
+        $row->execute(['id' => $stored->id]);
+        self::assertSame(
+            ['width' => (string) $size[0], 'height' => (string) $size[1], 'file_size' => (string) filesize($path), 'mime_type' => $size['mime']],
+            array_map('strval', $row->fetch(\PDO::FETCH_ASSOC)),
+            'The measure is written, not only returned.',
+        );
     }
 
     protected function library(): MediaLibrary

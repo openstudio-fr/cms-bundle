@@ -12,9 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Icon;
+namespace OpenStudio\CmsBundle\Media\Icon;
 
-use TheliaCMS\Media\Svg\SvgPreparationResult;
+use OpenStudio\CmsBundle\Media\Svg\SvgPreparationResult;
 
 /**
  * An SVG prepared for the usage asked: the file as it would be stored, and the

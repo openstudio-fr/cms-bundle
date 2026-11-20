@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\ImportExport\MediaReferences;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\ModuleQuery;
@@ -39,7 +40,6 @@ use TheliaCMS\Model\CmsPageTypeDefinitionQuery;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Zone\HeaderZone;
-use TheliaLibrary\Model\LibraryImageQuery;
 
 /**
  * Writes the content of the site as one JSON document.
@@ -64,6 +64,7 @@ final readonly class SiteExporter
         private CmsSettings $settings,
         private MediaReferences $media,
         private PageAddresses $addresses,
+        private MediaLibrary $mediaLibrary,
         private ?SiteComponentRepository $components = null,
         private CatalogueItemKeys $itemKeys = new CatalogueItemKeys(),
     ) {
@@ -466,16 +467,16 @@ final readonly class SiteExporter
 
         $media = [];
 
-        foreach (LibraryImageQuery::create()->filterById($ids, Criteria::IN)->orderById()->find() as $image) {
-            $fileName = $image->getFileName();
+        sort($ids);
 
-            if (null === $fileName) {
+        foreach ($this->mediaLibrary->findMany($ids) as $image) {
+            if (null === $image->fileName) {
                 continue;
             }
 
             $media[] = [
-                'id' => (int) $image->getId(),
-                'file_name' => $fileName,
+                'id' => $image->id,
+                'file_name' => $image->fileName,
             ];
         }
 

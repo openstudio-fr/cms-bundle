@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Svg;
+namespace OpenStudio\CmsBundle\Media\Svg;
 
+use OpenStudio\CmsBundle\Media\Library\SvgChange;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgPalette;
-use TheliaLibrary\Service\Svg\SvgChange;
 
 /**
  * An SVG as the library will store it, and what led there.

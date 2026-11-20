@@ -12,9 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Admin;
+namespace OpenStudio\CmsBundle\Media\Admin;
 
-use TheliaLibrary\Service\Svg\UnreadableSvgReason;
+use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
 
 /**
  * Why a file sent to the library was not stored.

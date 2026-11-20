@@ -36,7 +36,8 @@ use TheliaLibrary\TheliaLibrary;
  * The media library of the port on TheliaLibrary: intake, replacement and
  * deletion go through its image service, which reads the type of a file from
  * its content and cleans a drawing; the texts are written on the Propel model
- * and the records read back from `library_image` and `library_image_i18n`.
+ * and the records read back from `library_image` and `library_image_i18n`. A record
+ * of a picture stored before the library measured them is measured when read.
  */
 final readonly class TheliaMediaLibrary implements MediaLibrary
 {
@@ -121,24 +122,30 @@ final readonly class TheliaMediaLibrary implements MediaLibrary
             return [];
         }
 
-        $list = $this->integers($ids);
-        $connection = Propel::getConnection('TheliaMain');
+        // One statement whatever the number of records: a row per language, or one with no text.
+        $rows = Propel::getConnection('TheliaMain')->query(\sprintf(
+            'SELECT li.id, li.file_name, li.mime_type, li.width, li.height, li.file_size, li.decorative, t.locale, t.title, t.alt, t.caption
+             FROM library_image li LEFT JOIN library_image_i18n t ON t.id = li.id
+             WHERE li.id IN (%s)',
+            $this->integers($ids),
+        ))->fetchAll(\PDO::FETCH_ASSOC);
 
+        $columns = [];
         $texts = [];
 
-        foreach ($connection->query(\sprintf('SELECT id, locale, title, alt, caption FROM library_image_i18n WHERE id IN (%s)', $list))->fetchAll(\PDO::FETCH_ASSOC) as $row) {
-            if (null === $row['title'] && null === $row['alt'] && null === $row['caption']) {
-                continue;
-            }
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            $columns[$id] = $row;
 
-            $texts[(int) $row['id']][(string) $row['locale']] = new MediaTexts($row['title'], $row['alt'], $row['caption']);
+            if (null !== $row['locale'] && (null !== $row['title'] || null !== $row['alt'] || null !== $row['caption'])) {
+                $texts[$id][(string) $row['locale']] = new MediaTexts($row['title'], $row['alt'], $row['caption']);
+            }
         }
 
         $found = [];
 
-        foreach ($connection->query(\sprintf('SELECT id, file_name, mime_type, width, height, file_size, decorative FROM library_image WHERE id IN (%s)', $list))->fetchAll(\PDO::FETCH_ASSOC) as $row) {
-            $id = (int) $row['id'];
-            $found[$id] = new MediaRecord(
+        foreach ($columns as $id => $row) {
+            $found[$id] = $this->measured(new MediaRecord(
                 $id,
                 $row['file_name'],
                 $row['mime_type'],
@@ -147,7 +154,7 @@ final readonly class TheliaMediaLibrary implements MediaLibrary
                 null === $row['file_size'] ? null : (int) $row['file_size'],
                 1 === (int) $row['decorative'],
                 $texts[$id] ?? [],
-            );
+            ));
         }
 
         $records = [];
@@ -241,6 +248,38 @@ final readonly class TheliaMediaLibrary implements MediaLibrary
         $statement->execute(['locale' => $locale, 'fallback' => $fallbackLocale]);
 
         return array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /**
+     * Reads the size of a picture the library has not measured, and records it.
+     *
+     * Uploads have carried their dimensions since TheliaLibrary 1.4.0; pictures
+     * stored before that have none, and a `<picture>` without width and height
+     * makes the page shift as it loads. Measuring once on the way past saves a
+     * migration command for what is a handful of files. A video has no
+     * dimensions to read, and a file that cannot be read is left as it is.
+     */
+    private function measured(MediaRecord $record): MediaRecord
+    {
+        if (null === $record->fileName || $record->isVideo() || (null !== $record->width && null !== $record->height)) {
+            return $record;
+        }
+
+        $path = $this->pathOf($record);
+        $dimensions = null === $path ? false : @getimagesize($path);
+
+        if (false === $dimensions) {
+            return $record;
+        }
+
+        $weight = filesize((string) $path) ?: null;
+        $mimeType = $dimensions['mime'];
+
+        Propel::getConnection('TheliaMain')
+            ->prepare('UPDATE library_image SET width = :width, height = :height, file_size = :weight, mime_type = :mime WHERE id = :id')
+            ->execute(['width' => $dimensions[0], 'height' => $dimensions[1], 'weight' => $weight, 'mime' => $mimeType, 'id' => $record->id]);
+
+        return new MediaRecord($record->id, $record->fileName, $mimeType, $dimensions[0], $dimensions[1], $weight, $record->decorative, $record->texts);
     }
 
     private function recordOf(int $id): MediaRecord

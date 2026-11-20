@@ -249,7 +249,7 @@ final class PublishAccessibilityTest extends CmsIntegrationTestCase
         }
 
         $image->save();
-        $this->getService(CmsMediaLibrary::class)->tag($image);
+        $this->getService(CmsMediaLibrary::class)->tag((int) $image->getId());
 
         return $image;
     }

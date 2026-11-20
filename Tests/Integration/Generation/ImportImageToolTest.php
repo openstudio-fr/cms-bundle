@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
@@ -44,10 +45,12 @@ use TheliaCMS\Generation\TranslationGraft;
 use TheliaCMS\Media\Admin\CmsMediaType;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
+use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
+use TheliaLibrary\TheliaLibrary;
 
 /**
  * `import_image` copies a picture the brief cites into the media library:
@@ -57,6 +60,25 @@ use TheliaLibrary\Model\LibraryImageQuery;
 final class ImportImageToolTest extends CmsIntegrationTestCase
 {
     private const string URL = 'https://example.com/media/banner.png';
+
+    /** @var list<string> the files of the library before the test: the transaction does not take back a file */
+    private array $filesBefore = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->filesBefore = $this->libraryFiles();
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (array_diff($this->libraryFiles(), $this->filesBefore) as $file) {
+            unlink(TheliaLibrary::getImageDirectory().$file);
+        }
+
+        parent::tearDown();
+    }
 
     public function testAPictureOfTheBriefIsCopiedIntoTheLibraryAndTaggedLikeAnUpload(): void
     {
@@ -68,7 +90,7 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
         $image = LibraryImageQuery::create()->findPk($answer['id']);
         self::assertInstanceOf(LibraryImage::class, $image);
         self::assertStringStartsWith('/image-library/'.$answer['id'].'/', $answer['editor_url']);
-        self::assertContains($image->getId(), array_map(static fn (LibraryImage $stored): ?int => $stored->getId(), $this->getService(CmsMediaLibrary::class)->images(null, 500)), 'The image carries the tag of the CMS library.');
+        self::assertContains($image->getId(), array_map(static fn (MediaRecord $stored): int => $stored->id, $this->getService(CmsMediaLibrary::class)->images(null, 500)), 'The image carries the tag of the CMS library.');
 
         $image->setLocale('en_US');
         self::assertSame('Banner of the shop', $image->getTitle());
@@ -98,7 +120,7 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
         // The real guard over a client that would answer: it is the guard that refuses, before any answer.
         $inner = new MockHttpClient(static fn (): MockResponse => self::png());
         $downloader = new ReadUrlTool((new NoPrivateNetworkHttpClient($inner, [...IpUtils::PRIVATE_SUBNETS]))->withOptions(WebhookHttpClientFactory::OPTIONS));
-        $tool = new ImportImageTool($downloader, $this->getService(CmsMediaWriter::class), $this->getService(CmsMediaLibrary::class));
+        $tool = new ImportImageTool($downloader, $this->getService(CmsMediaWriter::class), $this->getService(CmsMediaLibrary::class), $this->getService(TheliaMediaLibrary::class));
 
         self::assertSame('blocked_address', $this->decode($tool->import(['url' => $url, 'title' => 'x', 'alt' => '', 'credit' => ''], [$url], 'en_US'))['error']);
     }
@@ -191,7 +213,7 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
 
     private function tool(\Closure $respond): ImportImageTool
     {
-        return new ImportImageTool(new ReadUrlTool(new MockHttpClient($respond)), $this->getService(CmsMediaWriter::class), $this->getService(CmsMediaLibrary::class));
+        return new ImportImageTool(new ReadUrlTool(new MockHttpClient($respond)), $this->getService(CmsMediaWriter::class), $this->getService(CmsMediaLibrary::class), $this->getService(TheliaMediaLibrary::class));
     }
 
     private function generator(FakeAiGateway $api, ImportImageTool $importer): PageGenerator
@@ -234,5 +256,13 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
             : "\x89PNG\r\n\x1a\n".pack('N', 13).'IHDR'.pack('NN', $width, $height)."\x08\x06\x00\x00\x00".pack('N', 0);
 
         return new MockResponse($body, ['response_headers' => ['Content-Type' => 'image/png']]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function libraryFiles(): array
+    {
+        return array_values(array_diff(scandir(TheliaLibrary::getImageDirectory()) ?: [], ['.', '..']));
     }
 }
