@@ -15,11 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Security;
 
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use Symfony\Component\HttpFoundation\Request;
 use Thelia\Model\AdminQuery;
 use Thelia\Model\ProfileQuery;
 use Thelia\Test\IntegrationTestCase;
-use Thelia\Tools\TokenProvider;
 use TheliaCMS\Security\TheliaAdministratorAccess;
 use TheliaCMS\Settings\EditorProfileSeeder;
 use TheliaCMS\Tests\Contract\Security\AdministratorAccessContract;
@@ -79,16 +77,13 @@ final class TheliaAdministratorAccessTest extends IntegrationTestCase
         $this->signInAs(AdminQuery::create()->findPk($admin->getId()) ?? $admin);
     }
 
+    protected function signInAgain(int $administratorId): void
+    {
+        $this->signInAs(AdminQuery::create()->findPk($administratorId) ?? throw new \LogicException('The administrator exists.'));
+    }
+
     protected function signOut(): void
     {
         $this->sessionRequest->getSession()->remove('thelia.admin_user');
-    }
-
-    protected function genuineWrite(): Request
-    {
-        /** @var TokenProvider $tokens */
-        $tokens = $this->getService(TokenProvider::class);
-
-        return Request::create('/admin/cms/pages/1', 'POST', ['_token' => $tokens->assignToken()]);
     }
 }

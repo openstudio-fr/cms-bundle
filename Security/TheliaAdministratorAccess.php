@@ -64,6 +64,11 @@ final readonly class TheliaAdministratorAccess implements AdministratorAccess
         }
     }
 
+    public function writeToken(): string
+    {
+        return $this->tokens->assignToken() ?? throw new \LogicException('The token provider of the back office gives a token.');
+    }
+
     public function signInUrl(Request $request): string
     {
         return $this->urls->generate(self::SIGN_IN_ROUTE, ['_target_path' => $request->getRequestUri()]);

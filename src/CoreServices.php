@@ -18,7 +18,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurat
 
 /**
  * The services of the core, for any host: the Thelia module loads them from its own
- * configureServices(), a Symfony application from its kernel. The core names no class of a host.
+ * configureServices(), a Symfony application from its kernel, followed by SymfonyServices. The core
+ * names no class of a host.
  */
 final class CoreServices
 {
@@ -27,6 +28,8 @@ final class CoreServices
         $services->load(__NAMESPACE__.'\\', __DIR__)
             ->exclude([
                 __FILE__,
+                // The Symfony adapter: a Symfony application loads it with SymfonyServices.
+                __DIR__.'/Symfony',
                 // Value objects, exceptions and results: built by the code that uses them,
                 // never wired by the container.
                 __DIR__.'/Evaluation/Run.php',

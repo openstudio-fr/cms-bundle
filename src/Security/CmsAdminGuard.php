@@ -12,13 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Security;
+namespace OpenStudio\CmsBundle\Security;
 
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
-use OpenStudio\CmsBundle\Security\AccessLevel;
-use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use OpenStudio\CmsBundle\Security\CmsResources;
-use OpenStudio\CmsBundle\Security\ForgedWriteException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;

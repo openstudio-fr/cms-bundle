@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Tests of the Symfony adapter, in the demonstration host: the contracts of the
+    ports (../Tests/Contract/) played on the adapter, against MariaDB or MySQL.
+
+        DATABASE_URL=mysql://root:root@127.0.0.1:3306/cms_demo_test vendor/bin/phpunit
+
+    The database is dropped and created again by tests/bootstrap.php.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         failOnRisky="true"
+         failOnWarning="true"
+         cacheDirectory="/tmp/openstudio-cms-demo/phpunit">
+    <php>
+        <ini name="error_reporting" value="-1"/>
+        <server name="APP_ENV" value="test" force="true"/>
+        <server name="KERNEL_CLASS" value="App\Kernel"/>
+        <server name="SHELL_VERBOSITY" value="-1"/>
+        <env name="DATABASE_URL" value="mysql://root:root@127.0.0.1:3306/cms_demo_test?serverVersion=10.11.0-MariaDB&amp;charset=utf8mb4"/>
+    </php>
+    <testsuites>
+        <testsuite name="Symfony adapter">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

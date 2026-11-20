@@ -37,6 +37,7 @@ final class CoreNamesNoHostClassRule implements Rule
     private const array ALLOWED = [
         'OpenStudio\CmsBundle\\',
         'Symfony\\',
+        'Doctrine\\',
         'Psr\\',
         'Twig\\',
         'MathiasReker\\',

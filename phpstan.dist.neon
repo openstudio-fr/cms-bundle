@@ -42,6 +42,16 @@ parameters:
         # install: a class whose parent is unknown cannot go in the baseline.
         analyse:
             - Search/Tnt/*
+    ignoreErrors:
+        # The Symfony adapter names the ORM and DoctrineBundle, which a Symfony
+        # application installs and a Thelia one does not. The demonstration
+        # host checks it (its container and its tests, job "demo" of the CI);
+        # here the rest of the analysis, the rules included, still reads it.
+        -
+            identifiers:
+                - class.notFound
+                - attribute.notFound
+            path: src/Symfony/*
 
 # The architecture rules of the module (ADR 12). The class is autoloaded by the
 # install the analysis runs in: its composer.json maps "" to local/modules/, so
