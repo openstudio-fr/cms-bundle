@@ -51,6 +51,7 @@ stands.
 | Animated GIF | Taken on 2026-11-20. Accepted, and a variant of it is a valid image; whether the animation is kept is left out of the contract |
 | Allowed variants of a host (`thelia_library.allowed_variants`) | Taken on 2026-11-20. Not part of the port: a policy of the host. The contract tests run with none; the Symfony adapter has none in its first version |
 | Title of an image created without one | Taken on 2026-11-20. The name the file was submitted under, in the language of the creation |
+| Cleaning of an SVG in a Symfony host | Taken on 2026-11-20. The bundle writes its own cleaning, under LGPL-3.0-or-later, from the cases of `SvgCleanerContract` alone (allowed lists included). No GPL package: neither `enshrined/svg-sanitize` (GPL-2.0-or-later) nor TheliaLibrary, whose code is read by no one who writes it |
 
 ## Assumed, to confirm
 
@@ -215,7 +216,7 @@ demonstration host; twelve files moved to the core once the ports freed them (el
 **3. Media library.** A port in front of TheliaLibrary: the image record, its file, its variants, its tags, the
 cleaning of an SVG. The Thelia adapter hands over to TheliaLibrary. The Symfony adapter gets its own library,
 written from the behaviour the contract tests describe: a table of images, files on disk, variants through
-`liip/imagine-bundle`, SVG cleaning through `enshrined/svg-sanitize`.
+`liip/imagine-bundle`, an SVG cleaning of its own (see "Decided").
 Exit: the behaviours listed under "Contract of the media library" pass the same tests on both adapters; no file
 of the bundle comes from TheliaLibrary.
 
@@ -772,8 +773,8 @@ to the tables of the library.
 - The allowed variants of a host are not part of the port.
 - The addresses of a record are built by the core (`MediaAddresses`): the contents of pages keep them, so no
   adapter serves others.
-- `enshrined/svg-sanitize`, named by step 3 for the Symfony adapter, is under GPL-2.0-or-later: to settle
-  before the Symfony adapter is written, since the bundle is under LGPL-3.0-or-later.
+- The Symfony adapter cleans an SVG with code of its own, written from the contract tests: `enshrined/svg-sanitize`
+  is under GPL-2.0-or-later and the bundle under LGPL-3.0-or-later (see "Decided").
 
 Left out of the contract: the links between an image and an item of the shop (`library_item_image`), the API
 resources and the back-office endpoints of TheliaLibrary, its Twig functions, the IIIF description
