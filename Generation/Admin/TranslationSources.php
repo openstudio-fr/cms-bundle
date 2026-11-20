@@ -14,8 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
-use Thelia\Model\Lang;
-use Thelia\Model\LangQuery;
+use OpenStudio\CmsBundle\Locale\Languages;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Content\Document;
@@ -33,6 +32,7 @@ use TheliaCMS\Model\CmsPageI18nQuery;
 final readonly class TranslationSources
 {
     public function __construct(
+        private Languages $languages,
         private ItemContentRepository $items,
         private TranslationFreshness $freshness,
     ) {
@@ -107,15 +107,14 @@ final readonly class TranslationSources
     {
         $sources = [];
 
-        /** @var Lang $lang */
-        foreach (LangQuery::create()->filterByActive(1)->orderByPosition()->find() as $lang) {
-            $candidate = (string) $lang->getLocale();
+        foreach ($this->languages->active() as $language) {
+            $candidate = $language->locale;
 
             if ($candidate === $locale || !self::holdsSomething($drafts[$candidate] ?? null)) {
                 continue;
             }
 
-            $sources[] = ['locale' => $candidate, 'label' => (string) $lang->getTitle()];
+            $sources[] = ['locale' => $candidate, 'label' => $language->title];
         }
 
         return $sources;

@@ -17,12 +17,12 @@ namespace TheliaCMS\Generation\Component;
 use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
+use OpenStudio\CmsBundle\Locale\Languages;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Category;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\Folder;
 use Thelia\Model\FolderQuery;
-use Thelia\Model\Lang;
 use Thelia\Model\Product;
 use Thelia\Model\ProductQuery;
 use TheliaCMS\Content\Prop;
@@ -50,6 +50,7 @@ final readonly class SampleRecords
     ];
 
     public function __construct(
+        private Languages $languages,
         private CmsFormRepository $forms,
         private CmsMenuRepository $menus,
     ) {
@@ -62,7 +63,7 @@ final readonly class SampleRecords
      */
     public function offered(string $locale): array
     {
-        $languages = array_values(array_unique([$locale, Lang::getDefaultLanguage()->getLocale()]));
+        $languages = array_values(array_unique([$locale, $this->languages->default()->locale]));
         $records = [];
 
         foreach (PickedRecord::cases() as $record) {

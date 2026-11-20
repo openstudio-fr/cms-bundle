@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\ImageState;
 use OpenStudio\CmsBundle\Media\MediaDescriptions;
 use OpenStudio\CmsBundle\Media\MediaFile;
@@ -23,9 +24,7 @@ use OpenStudio\CmsBundle\Media\MediaResolver;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Thelia\Model\Lang;
 use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Model\LibraryImageTagQuery;
@@ -50,8 +49,8 @@ final readonly class CmsMediaLibrary implements MediaResolver, MediaDescriptions
     private const string TAG_COLOUR = '#1d4ed8';
 
     public function __construct(
+        private Languages $languages,
         private RequestStack $requests,
-        private EditLanguage $languages,
         private LibraryImageTagService $imageTags,
         private ImageService $imageService,
         private IconNames $iconNames,
@@ -69,8 +68,8 @@ final readonly class CmsMediaLibrary implements MediaResolver, MediaDescriptions
         $request = $this->requests->getCurrentRequest();
 
         return null !== $request
-            ? $this->languages->resolve($request)->getLocale()
-            : Lang::getDefaultLanguage()->getLocale();
+            ? $this->languages->edited($request)->locale
+            : $this->languages->default()->locale;
     }
 
     public function tag(LibraryImage $image): void
@@ -406,7 +405,7 @@ final readonly class CmsMediaLibrary implements MediaResolver, MediaDescriptions
             $limit,
             max(0, $offset),
         ));
-        $statement->execute(['locale' => $locale, 'fallback' => Lang::getDefaultLanguage()->getLocale()]);
+        $statement->execute(['locale' => $locale, 'fallback' => $this->languages->default()->locale]);
         $pageIds = array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
 
         $images = [];
@@ -442,7 +441,7 @@ final readonly class CmsMediaLibrary implements MediaResolver, MediaDescriptions
         $locale = $this->locale();
 
         foreach (LibraryTagQuery::create()->filterById(array_keys($perTag), Criteria::IN)->find() as $tag) {
-            $title = $tag->setLocale($locale)->getTitle() ?? $tag->setLocale(Lang::getDefaultLanguage()->getLocale())->getTitle();
+            $title = $tag->setLocale($locale)->getTitle() ?? $tag->setLocale($this->languages->default()->locale)->getTitle();
 
             if (null !== $title && '' !== $title) {
                 $counts[$title] = ($counts[$title] ?? 0) + $perTag[(int) $tag->getId()];
@@ -552,7 +551,7 @@ final readonly class CmsMediaLibrary implements MediaResolver, MediaDescriptions
                 continue;
             }
 
-            $title = $tag->setLocale($locale)->getTitle() ?? $tag->setLocale(Lang::getDefaultLanguage()->getLocale())->getTitle();
+            $title = $tag->setLocale($locale)->getTitle() ?? $tag->setLocale($this->languages->default()->locale)->getTitle();
 
             if (null !== $title && '' !== $title) {
                 $titles[] = $title;

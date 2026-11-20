@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Seo;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use SEOne\Event\SEOneUrlEvent;
 use SEOne\Event\SEOneUrlEvents;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\TheliaCMS;
 
@@ -45,7 +44,7 @@ final readonly class StandInPageCanonicalListener
     public function __construct(
         private RequestStack $requestStack,
         private AlternateUrls $alternates,
-        private LangService $langService,
+        private Languages $languages,
     ) {
     }
 
@@ -64,7 +63,7 @@ final readonly class StandInPageCanonicalListener
             return;
         }
 
-        $locale = $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        $locale = $this->languages->visitor()->locale;
         $url = $this->alternates->forLocale($locale);
 
         // No address in this language: nothing truer to say than what SEOne

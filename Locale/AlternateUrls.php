@@ -14,14 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Locale;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
-use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Model\ConfigQuery;
-use Thelia\Model\Lang;
-use Thelia\Model\LangQuery;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
@@ -42,6 +40,7 @@ final readonly class AlternateUrls
         private CmsSettings $settings,
         private RequestStack $requestStack,
         private PublishedPageRepository $pages,
+        private Languages $languages,
     ) {
     }
 
@@ -59,11 +58,11 @@ final readonly class AlternateUrls
             return [];
         }
 
-        $currentLocale = $this->currentLocale($request);
+        $currentLocale = $this->languages->visitor()->locale;
         $alternates = [];
 
-        foreach ($this->activeLanguages() as $lang) {
-            $locale = (string) $lang->getLocale();
+        foreach ($this->languages->active() as $language) {
+            $locale = $language->locale;
             $url = $this->forLocale($locale);
 
             if (null === $url) {
@@ -72,8 +71,8 @@ final readonly class AlternateUrls
 
             $alternates[] = [
                 'locale' => $locale,
-                'code' => (string) $lang->getCode(),
-                'title' => (string) $lang->getTitle(),
+                'code' => $language->code,
+                'title' => $language->title,
                 'url' => $url,
                 'current' => $locale === $currentLocale,
             ];
@@ -225,42 +224,15 @@ final readonly class AlternateUrls
 
     private function baseUrl(string $locale, Request $request): string
     {
-        if (ConfigQuery::isMultiDomainActivated()) {
-            foreach ($this->activeLanguages() as $lang) {
-                if ($locale === $lang->getLocale() && '' !== (string) $lang->getUrl()) {
-                    return (string) $lang->getUrl();
-                }
-            }
+        // A language has a domain of its own only while the host serves one per language.
+        $language = $this->languages->find($locale);
+
+        if (true === $language?->active && null !== $language->domain) {
+            return $language->domain;
         }
 
         $configured = $this->host->siteUrl();
 
         return '' === $configured ? $request->getSchemeAndHttpHost() : $configured;
-    }
-
-    private function currentLocale(Request $request): string
-    {
-        $session = $request->hasSession() ? $request->getSession() : null;
-
-        if ($session instanceof \Thelia\Core\HttpFoundation\Session\Session) {
-            $lang = $session->getLang();
-
-            if ($lang instanceof Lang) {
-                return (string) $lang->getLocale();
-            }
-        }
-
-        return Lang::getDefaultLanguage()->getLocale();
-    }
-
-    /**
-     * @return list<Lang>
-     */
-    private function activeLanguages(): array
-    {
-        return array_values(iterator_to_array(
-            LangQuery::create()->filterByActive(1)->orderByPosition(Criteria::ASC)->find(),
-            false
-        ));
     }
 }

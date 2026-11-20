@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\CurrentEntry;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\MenuPlacement;
 use OpenStudio\CmsBundle\Menu\MenuTree;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;
@@ -43,7 +42,7 @@ final readonly class CmsMenuProvider
         private MenuCache $cache,
         private MenuTargetResolver $targets,
         private MenuTree $tree,
-        private LangService $langService,
+        private Languages $languages,
         private RequestStack $requestStack,
     ) {
     }
@@ -226,6 +225,6 @@ final readonly class CmsMenuProvider
 
     private function currentLocale(): string
     {
-        return $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        return $this->languages->visitor()->locale;
     }
 }

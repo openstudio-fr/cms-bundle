@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Vitrine;
 
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Vitrine\ReservedPaths;
 use Psr\Log\LoggerInterface;
@@ -24,8 +25,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\Page\CmsPageRenderer;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
@@ -51,7 +50,7 @@ final readonly class NotFoundPageListener
         private CmsSettings $settings,
         private PublishedPageRepository $pages,
         private CmsPageRenderer $renderer,
-        private LangService $langService,
+        private Languages $languages,
         private LoggerInterface $logger,
     ) {
     }
@@ -78,7 +77,7 @@ final readonly class NotFoundPageListener
             return;
         }
 
-        $locale = $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        $locale = $this->languages->visitor()->locale;
         $page = $this->pages->find($pageId, $locale);
 
         // Not published in this language: the theme's 404 is the honest

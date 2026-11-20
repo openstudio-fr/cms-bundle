@@ -14,9 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Twig;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use Thelia\Domain\Ai\Twig\AiTransparencyExtension;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Catalogue\PrintedDocuments;
@@ -38,7 +37,7 @@ final class ItemContentExtension extends AbstractExtension
     public function __construct(
         private readonly ItemContentRepository $contents,
         private readonly PartialRenderer $partials,
-        private readonly LangService $langService,
+        private readonly Languages $languages,
         private readonly ItemDraftRequest $draftRequest,
         private readonly AiTransparencyExtension $transparency,
         private readonly PrintedDocuments $printed,
@@ -71,7 +70,7 @@ final class ItemContentExtension extends AbstractExtension
             return '';
         }
 
-        $locale ??= $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+        $locale ??= $this->languages->visitor()->locale;
         $draft = $this->draftRequest->opensDraftOf($itemType, $itemId, $locale);
         $content = $this->contents->find($itemType, $itemId, $locale);
         $html = $draft ? $content?->getDraftHtml() : $this->contents->publishedHtml($itemType, $itemId, $locale);

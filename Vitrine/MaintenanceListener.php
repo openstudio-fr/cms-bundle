@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Vitrine;
 
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\IpAllowlist;
@@ -24,8 +25,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
 use TheliaCMS\Page\CmsPageRenderer;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
@@ -60,7 +59,7 @@ final readonly class MaintenanceListener
         private AdministratorAccess $access,
         private PublishedPageRepository $pages,
         private CmsPageRenderer $renderer,
-        private LangService $langService,
+        private Languages $languages,
         private Environment $twig,
     ) {
     }
@@ -122,7 +121,7 @@ final readonly class MaintenanceListener
         $pageId = $this->settings->maintenancePageId();
 
         if (null !== $pageId) {
-            $locale = $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale();
+            $locale = $this->languages->visitor()->locale;
             $page = $this->pages->find($pageId, $locale);
 
             if (null !== $page) {
@@ -144,7 +143,7 @@ final readonly class MaintenanceListener
         // site in. On this page the two are rarely the same, since the request
         // never reached the router.
         return $this->twig->render('@TheliaCMSModule/front/maintenance.html.twig', [
-            'locale' => $this->langService->getLang()?->getLocale() ?? Lang::getDefaultLanguage()->getLocale(),
+            'locale' => $this->languages->visitor()->locale,
             'title' => $this->translator->trans('The site is closed for maintenance', [], TheliaCMS::DOMAIN_NAME),
             'message' => str_replace(
                 '%minutes%',

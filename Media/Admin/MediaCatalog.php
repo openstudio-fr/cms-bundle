@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Admin\MediaTally;
 use OpenStudio\CmsBundle\Media\MediaFile;
 use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoFailure;
-use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconNames;
@@ -36,6 +36,7 @@ final readonly class MediaCatalog
     private const int THUMBNAIL_WIDTH = 320;
 
     public function __construct(
+        private Languages $languages,
         private CmsMediaLibrary $library,
         private MediaUsageFinder $usages,
         private IconNames $iconNames,
@@ -197,7 +198,7 @@ final readonly class MediaCatalog
      */
     private function titleOf(LibraryImage $image, string $locale, string $fileName): string
     {
-        foreach ([$locale, Lang::getDefaultLanguage()->getLocale()] as $candidate) {
+        foreach ([$locale, $this->languages->default()->locale] as $candidate) {
             $title = $image->setLocale($candidate)->getTitle();
 
             if (null !== $title && '' !== $title) {

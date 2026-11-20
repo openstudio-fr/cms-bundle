@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use Thelia\Model\CountryQuery;
-use Thelia\Model\Lang;
 
 /**
  * The answers of a country field: the countries the shop shows, named in one
@@ -23,12 +23,17 @@ use Thelia\Model\Lang;
  */
 final readonly class CountryChoices
 {
+    public function __construct(
+        private Languages $languages,
+    ) {
+    }
+
     /**
      * @return list<string>
      */
     public function forLocale(string $locale): array
     {
-        $fallback = Lang::getDefaultLanguage()->getLocale();
+        $fallback = $this->languages->default()->locale;
         $names = [];
 
         foreach (CountryQuery::create()->filterByVisible(1)->find() as $country) {

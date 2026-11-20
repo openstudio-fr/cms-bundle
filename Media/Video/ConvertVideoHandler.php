@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Video;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\ProcessExecutor;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Thelia\Model\Lang;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Model\CmsVideoConversionQuery;
@@ -52,6 +52,7 @@ final readonly class ConvertVideoHandler
     private const int POSTER_SECOND = 2;
 
     public function __construct(
+        private Languages $languages,
         private FfmpegBinary $ffmpeg,
         private ProcessExecutor $executor,
         private LibraryImageService $images,
@@ -119,7 +120,7 @@ final readonly class ConvertVideoHandler
         // upright and at its final size, and before it is moved into the library.
         $posterFile = $this->takePoster($converted, $directory);
 
-        $locale = Lang::getDefaultLanguage()->getLocale();
+        $locale = $this->languages->default()->locale;
         $title = $video->setLocale($locale)->getTitle();
 
         $this->images->updateImage($video->getId(), new File($converted), null, $locale);

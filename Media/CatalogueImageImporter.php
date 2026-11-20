@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media;
 
+use OpenStudio\CmsBundle\Locale\DefaultFirst;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\CatalogueImport;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
@@ -23,8 +26,6 @@ use Thelia\Model\CategoryImageQuery;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentImageQuery;
 use Thelia\Model\FolderImageQuery;
-use Thelia\Model\Lang;
-use Thelia\Model\LangQuery;
 use Thelia\Model\Product;
 use Thelia\Model\ProductImageQuery;
 use TheliaCMS\TheliaCMS;
@@ -75,6 +76,7 @@ final readonly class CatalogueImageImporter
     ];
 
     public function __construct(
+        private Languages $languages,
         private LibraryImageService $images,
         private CmsMediaLibrary $library,
         private TranslatorInterface $translator,
@@ -86,7 +88,8 @@ final readonly class CatalogueImageImporter
      */
     public function import(array $types, bool $dryRun = false): CatalogueImport
     {
-        $languages = array_values(iterator_to_array(LangQuery::create()->filterByActive(1)->orderByByDefault('desc')->find(), false));
+        // The default language first: its texts name an image that has them in no other.
+        $languages = DefaultFirst::of($this->languages);
         $known = $this->libraryFingerprints();
         $imported = 0;
         $alreadyThere = 0;
@@ -163,7 +166,7 @@ final readonly class CatalogueImageImporter
      * The file, and the title and description in each language, of a
      * catalogue image. The title falls back on the one of its item.
      *
-     * @param list<Lang> $languages
+     * @param list<Language> $languages
      *
      * @return array{file: ?string, titles: array<string, string>, alts: array<string, string>}
      */
@@ -175,7 +178,7 @@ final readonly class CatalogueImageImporter
         $alts = [];
 
         foreach ($languages as $language) {
-            $locale = (string) $language->getLocale();
+            $locale = $language->locale;
             $image->setLocale($locale);
             $item?->setLocale($locale);
 
@@ -201,9 +204,9 @@ final readonly class CatalogueImageImporter
      *
      * @return list<string>
      */
-    private function tagsOf(object $image, string $type, Lang $language): array
+    private function tagsOf(object $image, string $type, Language $language): array
     {
-        $locale = (string) $language->getLocale();
+        $locale = $language->locale;
         $tags = [$this->translator->trans(self::TAGS[$type], [], TheliaCMS::DOMAIN_NAME, $locale)];
         $item = $image->{self::ITEMS[$type]}();
 

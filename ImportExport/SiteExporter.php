@@ -15,9 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\ImportExport;
 
 use OpenStudio\CmsBundle\ImportExport\MediaReferences;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
-use Thelia\Model\LangQuery;
 use Thelia\Model\ModuleQuery;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
 use TheliaCMS\Catalogue\CatalogueItemType;
@@ -58,6 +59,7 @@ use TheliaLibrary\Model\LibraryImageQuery;
 final readonly class SiteExporter
 {
     public function __construct(
+        private Languages $languages,
         private CmsSettings $settings,
         private MediaReferences $media,
         private ?SiteComponentRepository $components = null,
@@ -579,10 +581,7 @@ final readonly class SiteExporter
      */
     private function locales(): array
     {
-        return array_values(array_map(
-            static fn ($lang): string => (string) $lang->getLocale(),
-            iterator_to_array(LangQuery::create()->filterByActive(1)->orderByPosition()->find(), false),
-        ));
+        return array_map(static fn (Language $language): string => $language->locale, $this->languages->active());
     }
 
     private function date(?\DateTimeInterface $date): ?string
