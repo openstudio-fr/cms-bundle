@@ -22,6 +22,18 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   lists of pages and the privacy page of a form. They used the domain the shop
   was browsed on.
 
+### Security
+
+- **A style of an SVG that reaches outside the drawing is taken out whole.** A
+  `style` attribute, a presentation attribute (`fill`, `stroke`, `filter`,
+  `mask`, `clip-path`, `marker-*`) or a `<style>` element that loads a remote
+  image (`url(https://…)`), imports a sheet (`@import`), picks an image from a
+  set (`image-set()`) or holds a CSS escape is removed when the drawing is
+  uploaded, and listed as an external reference after the other changes. Until
+  now the remote reference was cut out of the style and the rest of a `<style>`
+  element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
+  image are kept, and a drawing with no remote style keeps its exact bytes.
+
 ## [2.39.1] - 2026-11-20
 
 ### Fixed

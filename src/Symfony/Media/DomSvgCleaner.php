@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Symfony\Media;
 
 use OpenStudio\CmsBundle\Media\Library\CleanedSvg;
+use OpenStudio\CmsBundle\Media\Library\RemoteStyleReferences;
 use OpenStudio\CmsBundle\Media\Library\SvgChange;
 use OpenStudio\CmsBundle\Media\Library\SvgChangeKind;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
@@ -418,7 +419,16 @@ final readonly class DomSvgCleaner implements SvgCleaner
         'zoomAndPan',
     ];
 
+    public function __construct(private RemoteStyleReferences $remoteStyleReferences = new RemoteStyleReferences())
+    {
+    }
+
     public function clean(string $document): CleanedSvg
+    {
+        return $this->remoteStyleReferences->cleanWith($document, $this->cleanOnce(...));
+    }
+
+    private function cleanOnce(string $document): CleanedSvg
     {
         if (self::MAXIMUM_BYTES < \strlen($document)) {
             throw new UnreadableSvgException(UnreadableSvgReason::TooLarge);
