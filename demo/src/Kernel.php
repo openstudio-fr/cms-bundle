@@ -21,6 +21,8 @@ use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
@@ -75,6 +77,7 @@ final class Kernel extends BaseKernel
     protected function configureContainer(ContainerConfigurator $container): void
     {
         $container->parameters()->set('env(DATABASE_URL)', 'mysql://demo:demo@127.0.0.1:3306/demo?serverVersion=10.11.0-MariaDB');
+        $container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, sys_get_temp_dir().'/openstudio-cms-demo/media');
 
         $container->extension('framework', [
             'secret' => 'demo',
@@ -137,6 +140,8 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.Languages::class, Languages::class)->public();
             $services->alias('test.'.PageAddresses::class, PageAddresses::class)->public();
             $services->alias('test.'.PageUrls::class, PageUrls::class)->public();
+            $services->alias('test.'.MediaLibrary::class, MediaLibrary::class)->public();
+            $services->alias('test.'.MediaTags::class, MediaTags::class)->public();
         }
     }
 

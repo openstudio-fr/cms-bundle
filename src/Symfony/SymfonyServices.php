@@ -17,6 +17,9 @@ namespace OpenStudio\CmsBundle\Symfony;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaTags;
+use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
@@ -24,6 +27,9 @@ use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
+use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
+use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
+use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
@@ -33,10 +39,14 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurat
 /**
  * The services of the Symfony adapter, loaded by a Symfony application after
  * CoreServices: they answer the ports of the core from Symfony Security and
- * from tables of the bundle. A Thelia host never loads them.
+ * from tables of the bundle. A Thelia host never loads them. The application
+ * sets the parameter `openstudio_cms.media_directory`, which has no default.
  */
 final class SymfonyServices
 {
+    /** The parameter the host sets: the one directory that holds the files of the media library. */
+    public const string MEDIA_DIRECTORY = 'openstudio_cms.media_directory';
+
     /**
      * @param string            $signInRoute    the route of the sign-in screen of the host, told where to send the administrator back
      * @param SiteConfiguration $site           the values and the languages of the site, and the settings no screen writes
@@ -74,6 +84,9 @@ final class SymfonyServices
         $services->alias(Languages::class, ConfiguredLanguages::class);
         $services->alias(PageAddresses::class, DbalPageAddresses::class);
         $services->alias(PageUrls::class, ConfiguredPageUrls::class);
+        $services->alias(MediaLibrary::class, DbalMediaLibrary::class);
+        $services->alias(MediaTags::class, DbalMediaTags::class);
+        $services->alias(SvgCleaner::class, DomSvgCleaner::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)
