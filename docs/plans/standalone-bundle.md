@@ -52,6 +52,10 @@ stands.
 1. A Thelia module can load the services of the core from `vendor/` without registering a bundle. The kernel
    of Thelia reads the bundles from `config/bundles.php` of the project only
    (`core/lib/Thelia/Core/TheliaKernel.php:165-181`): a module has no way to add one. Step 1 proves it.
+   **Proved at step 1** (2026-11-20): `TheliaCMS::configureServices()` calls `CoreServices::configure()`; the
+   container of a Thelia host holds the services of the core with nothing added to `config/bundles.php`. The
+   core is loaded from `src/` of the module until step 8, through a PSR-4 entry the host adds (CI step
+   "Map the core of the module in the autoload of Thelia").
 2. The pages of TheliaCMS render outside a Flexy theme with the three stylesheets the module serves
    (`/cms/blocks.css`, `/cms/site-components.css`, `/cms/site-styles.css`). Step 5 proves it. The code reads
    that way: seven sections are drawn by the module and `blocks.css` is written for any theme. No test renders
@@ -61,6 +65,12 @@ stands.
    lines, fully qualified names, and the classes of the same namespace named in the file): 232 files reach no
    class of a host, even through another file (21 167 lines); 306 name one, and 177 reach one through another
    file. The count is on 715 files: four tooling scripts are left out. Step 1 confirms it by static analysis.
+   **Confirmed at step 1** (2026-11-20, TheliaCMS 2.39.0, 766 files): 243 classes moved to `src/`
+   (`OpenStudio\CmsBundle\`), plus the three translation files of `I18n/` that stay with the module. The
+   reading of the imports missed two kinds of binding, both found after the move and counted since: a class of
+   the same namespace named only in a PHPDoc type (`MediaGrid`, `LinkedPages`, `PageResults`, caught by
+   PHPStan), and a global constant of Thelia (`THELIA_LOCAL_DIR` in `SiteFonts`, `PageDocumentStorage`, caught
+   by the demonstration host). The rule `CoreNamesNoHostClassRule` refuses both under the core.
 
 ## Findings verified
 
@@ -909,8 +919,6 @@ generic:
 ## Open
 
 - The translation domain of the core after the split, and whether themes rely on `theliacms` today.
-- The number of files that move to the core at step 1 (assumption 3): 232 by a reading of the imports, to
-  confirm by static analysis.
 - Which skills a Symfony host starts with: the six that name no host, or a set written for it.
 - Forms in a host that has its own: whether the table and the mails of the bundle can be switched off while
   the event stays, and which features get a switch.
