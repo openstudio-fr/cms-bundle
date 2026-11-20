@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Form;
 
 use OpenStudio\CmsBundle\Form\RetentionPolicy;
+use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
+use OpenStudio\CmsBundle\Maintenance\PurgeReport;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
@@ -26,7 +28,7 @@ use TheliaCMS\Model\CmsFormSubmissionQuery;
  * happen, so this runs from `maintenance:purge` — the scheduled command a
  * Thelia site already has — as well as on its own.
  */
-final readonly class SubmissionPurger
+final readonly class SubmissionPurger implements MaintenancePurge
 {
     /**
      * @return int how many submissions were deleted, or would be on a dry run
@@ -54,5 +56,10 @@ final readonly class SubmissionPurger
         }
 
         return $deleted;
+    }
+
+    public function purgeDue(bool $dryRun): PurgeReport
+    {
+        return new PurgeReport('CMS form submissions past their retention', $this->purge(dryRun: $dryRun), $dryRun);
     }
 }

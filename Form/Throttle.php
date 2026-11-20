@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Form;
 
 use OpenStudio\CmsBundle\Form\ThrottleScope;
+use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
+use OpenStudio\CmsBundle\Maintenance\PurgeReport;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -36,7 +38,7 @@ use TheliaCMS\Model\Map\CmsFormThrottleTableMap;
  * What is counted is stored as a keyed hash: an address in clear in a table of
  * counters is a list of who wrote to the site.
  */
-final readonly class Throttle
+final readonly class Throttle implements MaintenancePurge
 {
     public function __construct(
         #[Autowire('%kernel.secret%')]
@@ -114,5 +116,10 @@ final readonly class Throttle
     private function connection(): ConnectionInterface
     {
         return Propel::getWriteConnection(CmsFormThrottleTableMap::DATABASE_NAME);
+    }
+
+    public function purgeDue(bool $dryRun): PurgeReport
+    {
+        return new PurgeReport('CMS form counters past their window', $this->purge(dryRun: $dryRun), $dryRun);
     }
 }
