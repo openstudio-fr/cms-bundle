@@ -12,9 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Locale;
-
-use OpenStudio\CmsBundle\Locale\Languages;
+namespace OpenStudio\CmsBundle\Locale;
 
 /**
  * Asks the shop which languages it has, to check a locale a browser sent

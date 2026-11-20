@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Admin;
 
+use OpenStudio\CmsBundle\Locale\ShopLanguages;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Locale\ShopLanguages;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Partial\Catalogue\PickableCategories;
 use TheliaCMS\Partial\Catalogue\PickableContents;
