@@ -14,8 +14,11 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Controller\PageController;
 use App\Controller\SignInController;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -122,8 +125,9 @@ final class Kernel extends BaseKernel
                 ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
                 ['locale' => 'de_DE', 'code' => 'de', 'title' => 'Deutsch', 'active' => false],
             ],
-        ));
+        ), PageController::class);
         $services->set(SignInController::class)->tag('controller.service_arguments');
+        $services->set(PageController::class)->tag('controller.service_arguments');
 
         if ('test' === $this->environment) {
             // The adapters are inlined into the services that ask for the ports: the tests reach them by these aliases.
@@ -131,6 +135,8 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.SettingStore::class, SettingStore::class)->public();
             $services->alias('test.'.HostValues::class, HostValues::class)->public();
             $services->alias('test.'.Languages::class, Languages::class)->public();
+            $services->alias('test.'.PageAddresses::class, PageAddresses::class)->public();
+            $services->alias('test.'.PageUrls::class, PageUrls::class)->public();
         }
     }
 

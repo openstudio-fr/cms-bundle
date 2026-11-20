@@ -20,7 +20,6 @@ use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
@@ -134,7 +133,7 @@ final readonly class PageHeaderTranslator
             return [null, false];
         }
 
-        if ('' !== (string) $page->getRewrittenUrl($locale) || '' !== trim((string) $page->getSlug()) || null !== $this->urls->fixedAddressOf($page, $locale)) {
+        if ('' !== (string) $this->urls->currentAddress((int) $page->getId(), $locale) || '' !== trim((string) $page->getSlug()) || null !== $this->urls->fixedAddressOf($page, $locale)) {
             return [HeaderOutcome::ADDRESS_KEPT, false];
         }
 
@@ -149,7 +148,7 @@ final readonly class PageHeaderTranslator
         $this->urls->rebuildDescendants($page, $locale);
         $parent = (int) $page->getParent();
 
-        return [HeaderOutcome::ADDRESS_WRITTEN, $parent > 0 && '' === (string) CmsPageQuery::create()->findPk($parent)?->getRewrittenUrl($locale)];
+        return [HeaderOutcome::ADDRESS_WRITTEN, $parent > 0 && '' === (string) $this->urls->currentAddress($parent, $locale)];
     }
 
     /**

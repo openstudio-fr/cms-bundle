@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
@@ -36,7 +37,7 @@ final readonly class TrashPurger
     public function __construct(
         private CmsSettings $settings,
         private PageDocumentWriter $documents,
-        private PageAddressRemover $addresses,
+        private PageAddresses $addresses,
     ) {
     }
 
@@ -71,7 +72,6 @@ final readonly class TrashPurger
             // no longer resolves, which is a 500 and not a 404.
             $this->addresses->removeOfPages(
                 array_map(static fn (CmsPage $page): int => (int) $page->getId(), iterator_to_array($pages, false)),
-                $connection,
             );
 
             foreach ($pages as $page) {

@@ -14,20 +14,22 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Page;
 
+use OpenStudio\CmsBundle\Address\PageAddresses;
+
 /**
  * Turns a title into one URL segment.
  *
  * Accents are transliterated rather than percent-encoded, and the result is
- * lowercased: `rewriting_url.url` is a VARBINARY column, so MySQL compares it
- * byte for byte and `/Contact` would be a different row from `/contact`.
+ * lowercased: an address is compared byte for byte (PageAddresses), so
+ * `/Contact` would be another address than `/contact`.
  */
 final readonly class PageSlugSource
 {
     /**
-     * `rewriting_url.url` is a VARBINARY(255), so the limit counts bytes and an
-     * accented slug spends more than one per character.
+     * The limit counts bytes, as the store of addresses does: an accented slug
+     * spends more than one per character.
      */
-    public const int MAX_URL_BYTES = 255;
+    public const int MAX_URL_BYTES = PageAddresses::MAX_BYTES;
 
     public function slugify(string $raw): string
     {

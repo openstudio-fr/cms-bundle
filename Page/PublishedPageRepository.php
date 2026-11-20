@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Page\PageCard;
 use OpenStudio\CmsBundle\Page\PageImage;
 use OpenStudio\CmsBundle\Page\PageTagColor;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Page\PageTagName;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PublishedPage;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
@@ -31,7 +31,6 @@ use TheliaCMS\Model\CmsTagQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
 
@@ -50,6 +49,7 @@ final readonly class PublishedPageRepository
     public function __construct(
         private CmsMediaLibrary $library,
         private PageFields $fields,
+        private PageUrls $urls,
     ) {
     }
 
@@ -145,7 +145,7 @@ final readonly class PublishedPageRepository
             iterator_to_array($pages, false),
             fn (CmsPage $page): bool => $this->isLive($page, $now),
         ));
-        $this->preloadAddresses($live, $locale);
+        $urls = $this->urlsOf($live, $locale);
 
         $cards = [];
         /** @var array<string, FieldDefinitions> $definitions read once per type */
@@ -162,7 +162,7 @@ final readonly class PublishedPageRepository
                 id: (int) $page->getId(),
                 locale: $locale,
                 title: (string) $page->getTitle(),
-                url: (string) $page->getUrl($locale),
+                url: $urls[(int) $page->getId()] ?? '',
                 pageType: PageTypeCode::orDefault($page->getPageType()),
                 chapo: $this->nullIfBlank($page->getChapo()),
                 description: $this->nullIfBlank($page->getDescription()),
@@ -293,16 +293,16 @@ final readonly class PublishedPageRepository
         $sortedBy = null === $pageType ? FieldDefinitions::none() : $definitionsByType[$pageType];
         usort($rows, static fn (array $a, array $b): int => $query->compare($a, $b, $sortedBy));
         $rows = \array_slice($rows, $query->offset, $query->limit);
-        $this->preloadAddresses(array_column($rows, 'page'), $locale);
+        $urls = $this->urlsOf(array_column($rows, 'page'), $locale);
 
-        return array_map(function (array $row) use ($locale): PageCard {
+        return array_map(function (array $row) use ($locale, $urls): PageCard {
             $page = $row['page'];
 
             return new PageCard(
                 id: (int) $page->getId(),
                 locale: $locale,
                 title: $row['title'],
-                url: (string) $page->getUrl($locale),
+                url: $urls[(int) $page->getId()] ?? '',
                 pageType: $row['type'],
                 chapo: $this->nullIfBlank($page->getChapo()),
                 description: $this->nullIfBlank($page->getDescription()),
@@ -492,25 +492,23 @@ final readonly class PublishedPageRepository
     }
 
     /**
-     * Resolves the addresses of the pages in one query per batch, so that
-     * each `getUrl()` of a list finds its answer already known.
+     * The addresses of the pages, read in one query per batch rather than one
+     * per card.
      *
      * @param list<CmsPage> $pages
+     *
+     * @return array<int, string> by page id
      */
-    private function preloadAddresses(array $pages, string $locale): void
+    private function urlsOf(array $pages, string $locale): array
     {
         $ids = array_map(static fn (CmsPage $page): int => (int) $page->getId(), $pages);
-
-        $urls = CoreUrls::instance();
-
-        // Nothing to warm without the service: each address is then read on its own, or not at all.
-        if (null === $urls) {
-            return;
-        }
+        $urls = [];
 
         foreach (array_chunk($ids, self::ADDRESSES_PER_QUERY) as $batch) {
-            $urls->preloadRewrittenUrls(TheliaCMS::PAGE_VIEW, $locale, $batch);
+            $urls += $this->urls->urls($batch, $locale);
         }
+
+        return $urls;
     }
 
     private function nullIfBlank(?string $value): ?string

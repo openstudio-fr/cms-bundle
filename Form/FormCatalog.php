@@ -14,21 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Form\Field;
 use OpenStudio\CmsBundle\Form\FieldChoices;
 use OpenStudio\CmsBundle\Form\FieldOptions;
 use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\FormDefinition;
-use OpenStudio\CmsBundle\Menu\SiteRoot;
-use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormField;
 use TheliaCMS\Model\CmsFormFieldQuery;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Reads a form out of the database and hands back what a page needs to show it
@@ -40,9 +37,9 @@ use TheliaCMS\TheliaCMS;
 final readonly class FormCatalog
 {
     public function __construct(
-        private CmsSettings $settings,
         private PublishedPageRepository $pages,
         private CountryChoices $countries,
+        private PublicPageUrls $urls,
     ) {
     }
 
@@ -158,19 +155,6 @@ final readonly class FormCatalog
             return null;
         }
 
-        $urls = CoreUrls::instance();
-
-        if (null === $urls) {
-            return null;
-        }
-
-        try {
-            $url = $urls->retrieve(TheliaCMS::PAGE_VIEW, $pageId, $locale)->toString();
-        } catch (\Throwable) {
-            return null;
-        }
-
-        // The home page answers on the root only: its own address is a 301 to it.
-        return $pageId === $this->settings->homePageId() ? SiteRoot::of($url) : $url;
+        return $this->urls->url($pageId, $locale);
     }
 }

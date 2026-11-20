@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Page;
 
 /**
- * What `PageAddressRemover` deleted.
+ * What PageAddresses::removeOfPages() or removeOfAllPages() deleted.
  */
 final readonly class RemovedAddresses
 {
     /**
-     * @param int $total        rows of `rewriting_url` deleted
+     * @param int $total        addresses deleted, former ones included
      * @param int $ofOtherViews among them, the rows of a view other than a page: addresses of a content, a product, a folder... that redirected to an address of a page
      */
     public function __construct(

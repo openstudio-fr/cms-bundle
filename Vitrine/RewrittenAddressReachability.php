@@ -14,26 +14,26 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Vitrine;
 
-use Propel\Runtime\ActiveQuery\Criteria;
-use Thelia\Model\RewritingUrl;
-use Thelia\Model\RewritingUrlQuery;
+use OpenStudio\CmsBundle\Address\AddressHolder;
+use OpenStudio\CmsBundle\Address\Holding;
+use OpenStudio\CmsBundle\Address\PageAddresses;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Whether a rewritten address answers, asked without running the request.
  *
- * Only rewritten addresses are looked up. The paths declared as Symfony routes
- * already tolerate a trailing slash, so they never reach a caller of this class;
- * what 404s on the slash is exactly what the rewriting table holds.
+ * Only the addresses of the store are looked up (PageAddresses). The paths
+ * declared as Symfony routes already tolerate a trailing slash, so they never
+ * reach a caller of this class; what 404s on the slash is exactly what the
+ * store holds, addresses of the other objects of the shop included.
  *
- * `rewriting_url.url` is a VARBINARY with a unique index, so this is one indexed
- * lookup on an exact byte string.
+ * One lookup on an exact byte string.
  */
 final readonly class RewrittenAddressReachability
 {
     public function __construct(
         private PublishedPageRepository $pages,
+        private PageAddresses $addresses,
     ) {
     }
 
@@ -46,7 +46,7 @@ final readonly class RewrittenAddressReachability
      */
     public function isKnown(string $path): bool
     {
-        return $this->rowFor($path) instanceof RewritingUrl;
+        return Holding::Nobody !== $this->holderOf($path)->holding;
     }
 
     /**
@@ -55,25 +55,21 @@ final readonly class RewrittenAddressReachability
      */
     public function answers(string $path): bool
     {
-        $address = $this->rowFor($path);
-
-        if (!$address instanceof RewritingUrl) {
-            return false;
-        }
+        $holder = $this->holderOf($path);
 
         // Only the pages of this module are answered for. Whether a product, a
         // brand or a content of the shop is online is not knowable from here,
         // and the shop answers 404 on their addresses with a slash: redirecting
         // on the strength of the row alone sent visitors to addresses nobody
         // checked.
-        if (TheliaCMS::PAGE_VIEW !== (string) $address->getView()) {
+        if (null === $holder->pageId || null === $holder->locale) {
             return false;
         }
 
         // An address whose page is binned, offline or waiting for its
         // publication date answers 404 too, and redirecting to a 404 is worse
         // than the 404 asked for.
-        return $this->pages->isReachable((int) $address->getViewId(), (string) $address->getViewLocale());
+        return $this->pages->isReachable($holder->pageId, $holder->locale);
     }
 
     /**
@@ -82,20 +78,17 @@ final readonly class RewrittenAddressReachability
      * the same one.
      *
      * The path arrives as it was written on the wire, so an accented address is
-     * still percent encoded, while the column holds the bytes it decodes to. The
+     * still percent encoded, while the store holds the bytes it decodes to. The
      * core resolver decodes the same way before looking a row up.
      */
-    private function rowFor(string $path): ?RewritingUrl
+    private function holderOf(string $path): AddressHolder
     {
         $url = urldecode(ltrim($path, '/'));
 
         if ('' === $url) {
-            return null;
+            return AddressHolder::nobody();
         }
 
-        return RewritingUrlQuery::create()
-            ->filterByUrl($url)
-            ->orderById(Criteria::DESC)
-            ->findOne();
+        return $this->addresses->holder($url);
     }
 }

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
 use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use OpenStudio\CmsBundle\Page\TrashRetention;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Thelia\Model\Map\AdminTableMap;
-use Thelia\Model\RewritingUrlQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Model\CmsPage;
@@ -30,7 +30,6 @@ use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Reads the page tree for the back office. Kept apart from the front-office
@@ -47,6 +46,7 @@ final readonly class CmsPageAdminRepository
     public function __construct(
         private CmsSettings $settings,
         private ContentKinds $kinds,
+        private PageAddresses $addresses,
     ) {
     }
 
@@ -810,28 +810,9 @@ final readonly class CmsPageAdminRepository
      */
     private function addressesFor(array $ids, string $locale): array
     {
-        if ([] === $ids) {
-            return [];
-        }
-
-        $rows = RewritingUrlQuery::create()
-            ->filterByView(TheliaCMS::PAGE_VIEW)
-            ->filterByViewId(array_map(strval(...), $ids), Criteria::IN)
-            ->filterByViewLocale($locale)
-            // A redirect is an address the page used to answer on. Showing one
-            // would tell the editor the page lives somewhere it no longer does.
-            ->filterByRedirected(null, Criteria::ISNULL)
-            ->select(['ViewId', 'Url'])
-            ->find()
-            ->toArray();
-
-        $addresses = [];
-
-        foreach ($rows as $row) {
-            $addresses[(int) $row['ViewId']] = (string) $row['Url'];
-        }
-
-        return $addresses;
+        // The current ones only: a former address would tell the editor the page
+        // lives somewhere it no longer does.
+        return $this->addresses->currentOf($ids, $locale);
     }
 
     /**

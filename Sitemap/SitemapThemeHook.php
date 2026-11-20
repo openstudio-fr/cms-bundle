@@ -14,17 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Sitemap;
 
+use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Sitemap\SitemapEntry;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
-use Thelia\Tools\URL;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Page\PublicAddress;
 use TheliaCMS\Page\ScheduledChanges;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Adds the CMS pages to the sitemap of the theme.
@@ -50,6 +48,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
         private SitemapCache $cache,
         private RequestStack $requestStack,
         private ScheduledChanges $scheduledChanges,
+        private PublicPageUrls $pageUrls,
     ) {
     }
 
@@ -76,11 +75,9 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
             return '';
         }
 
-        $urls = $this->urls();
-
-        // Outside a request (the hook is also played from a command) there is no
-        // address to give, so there is no entry, and nothing worth keeping.
-        if (null === $urls) {
+        // Outside a request (the hook is also played from a command) Thelia has
+        // no address to give, so there is no entry, and nothing worth keeping.
+        if (null === CoreUrls::instance()) {
             return '';
         }
 
@@ -89,7 +86,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
         return $this->cache->get(
             $requested,
             $this->requestStack->getMainRequest()?->getHost() ?? 'cli',
-            fn (): ?string => $this->xml($urls, $requested, $now),
+            fn (): ?string => $this->xml($requested, $now),
             // Pages not online yet are not in the sitemap, so the date they
             // arrive is not read from it.
             fn (): ?\DateTimeImmutable => $this->scheduledChanges->nextAfter($now),
@@ -99,7 +96,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
     /**
      * Null when the language asked for is none of the active ones.
      */
-    private function xml(URL $urls, string $requested, \DateTimeImmutable $now): ?string
+    private function xml(string $requested, \DateTimeImmutable $now): ?string
     {
         $locales = $this->locales($requested);
 
@@ -108,12 +105,12 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
         }
 
         $published = $this->publishedPages($now);
-        $this->preloadAddresses($urls, $published);
+        $addresses = $this->addresses($published);
 
         $out = [];
 
         foreach ($published as $pageId => $publishedLocales) {
-            $alternates = $this->alternates($urls, $pageId, array_keys($publishedLocales));
+            $alternates = $this->alternates($addresses, $pageId, array_keys($publishedLocales));
 
             foreach ($locales as $locale) {
                 if (!isset($publishedLocales[$locale], $alternates[$locale])) {
@@ -130,16 +127,17 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
     /**
      * The page in every active language it is published in, itself included.
      *
-     * @param list<string> $publishedIn
+     * @param array<string, array<int, string>> $addresses   by locale, then page id
+     * @param list<string>                      $publishedIn
      *
      * @return array<string, string>
      */
-    private function alternates(URL $urls, int $pageId, array $publishedIn): array
+    private function alternates(array $addresses, int $pageId, array $publishedIn): array
     {
         $alternates = [];
 
         foreach ($publishedIn as $locale) {
-            $url = $this->urlOf($urls, $pageId, $locale);
+            $url = $addresses[$locale][$pageId] ?? null;
 
             if (null !== $url) {
                 $alternates[$locale] = $url;
@@ -192,12 +190,14 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
     }
 
     /**
-     * Resolves the addresses of every page in one statement for each language,
-     * so that asking for them one by one finds them already known.
+     * The addresses of every page, read in one statement per language and
+     * batch: the home page on the root of the site.
      *
      * @param array<int, array<string, \DateTimeImmutable>> $published
+     *
+     * @return array<string, array<int, string>> by locale, then page id
      */
-    private function preloadAddresses(URL $urls, array $published): void
+    private function addresses(array $published): array
     {
         $idsByLocale = [];
 
@@ -207,11 +207,17 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
             }
         }
 
+        $addresses = [];
+
         foreach ($idsByLocale as $locale => $ids) {
+            $addresses[$locale] = [];
+
             foreach (array_chunk($ids, self::ADDRESSES_PER_QUERY) as $batch) {
-                $urls->preloadRewrittenUrls(TheliaCMS::PAGE_VIEW, (string) $locale, $batch);
+                $addresses[$locale] += $this->pageUrls->urls($batch, (string) $locale);
             }
         }
+
+        return $addresses;
     }
 
     /**
@@ -235,18 +241,5 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
             $active,
             static fn (string $locale): bool => $locale === $requested || str_starts_with($locale, $requested.'_'),
         ));
-    }
-
-    /**
-     * Null outside a request: the core resolves addresses against it.
-     */
-    private function urls(): ?URL
-    {
-        return CoreUrls::instance();
-    }
-
-    private function urlOf(URL $urls, int $pageId, string $locale): ?string
-    {
-        return PublicAddress::of($urls, $pageId, $locale);
     }
 }

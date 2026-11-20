@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
@@ -53,7 +54,6 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\Page\PageAddressRemover;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Page\PageTypeRepository;
@@ -85,7 +85,7 @@ final readonly class CmsPageWriter
         private ContentTargets $targets,
         private PageHeaderTranslator $headers,
         private TranslationFreshness $freshness,
-        private PageAddressRemover $addresses,
+        private PageAddresses $addresses,
     ) {
     }
 
@@ -99,7 +99,7 @@ final readonly class CmsPageWriter
             // Read before anything is written: it is what says whether this save
             // moved the page, and therefore whether the pages under it have to
             // follow.
-            $formerAddress = $wasNew ? null : $page->getRewrittenUrl($locale);
+            $formerAddress = $wasNew ? null : $this->addresses->current((int) $page->getId(), $locale);
 
             $this->authorship->stamp($page);
             // The summary and the description are HTML a theme prints as it
@@ -493,7 +493,7 @@ final readonly class CmsPageWriter
             }
 
             $ids = array_map(static fn (CmsPage $node): int => (int) $node->getId(), $branch);
-            $removed = $this->addresses->removeOfPages($ids, $connection);
+            $removed = $this->addresses->removeOfPages($ids);
 
             $connection->commit();
 

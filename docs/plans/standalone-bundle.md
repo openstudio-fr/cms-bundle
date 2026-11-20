@@ -607,11 +607,60 @@ What the contract tests of the addresses port fix, read on TheliaCMS `main` at `
 
 - Product, category, folder, content and brand addresses (`Catalogue/CatalogueItemKeys.php:55`); the `/{_view}` catch-all; showcase mode closing `/cart`, `/order`, `/checkout` (`Vitrine/ShopRoutesListener.php:39`); the 503 page.
 
-### To settle when the tests are written
+### Settled with the tests (step 2)
 
-- A former address is a row with a 301 target in Thelia; a Symfony host may keep a list. Fix only the 301 a visitor sees.
-- Thelia matches bytes (lowercase only) and caps at 255 bytes. Say whether a host may match without case or set its own cap.
-- The router runs before all other routes, so a host must refuse reserved first segments itself.
+- **Two interfaces.** `Address/PageAddresses` is the store, keyed by page id and locale: `write()` (the address
+  the page had answers 301 to the new one; a former or obsolete address is taken over; writing the current one
+  again changes nothing; an address held by another object, or by the page in another language, is refused with
+  `AddressTakenException`), `current()`, `currentOf()` (a batch), `locales()`, `holder()` (nobody, a page in a
+  locale, a former address, another object) and `removeOfPages()` / `removeOfAllPages()` (the former addresses
+  of a page and every 301 to them go with it). `Address/PageUrls` gives the absolute address of a page in a
+  language, one or a batch. The rules that build an address (slug, ancestors, fixed address, reserved first
+  segments, `-2` suffix) stay with the core (`CmsUrlService`, `PageSlugSource`): a host stores what it is given.
+- **One form everywhere.** No leading slash, lowercase (the core lowercases a fixed address; accents, dots and
+  `.html` are kept), at most 255 bytes, compared byte for byte: `Address/AddressForm`, checked by both adapters
+  before anything is stored, and `PageSlugSource::MAX_URL_BYTES` is the cap of the port. On Thelia, the sanitizer
+  of the core (`RewritingUrl::preInsert()`) folds accents, drops characters and prefixes the id of the page on a
+  collision: the adapter puts the row back on the bytes it was given. Symfony stores the address in a VARBINARY,
+  out of reach of the case-insensitive collation of the database. A former address in capitals (a takeover)
+  still answers through the router of Thelia; it can no longer be typed as a fixed address.
+- **Former addresses.** Thelia: a row with `redirected` set, the router answering 301 to the current row of the
+  page. Symfony: rows of `cms_address` not flagged current, the current one read by page and locale. One hop on
+  both, which is what the contract fixes.
+- **Resolving.** `Address/PageAddressResolver` (core) decodes the path once and matches it byte for byte,
+  trailing slash included; a former address gives the current one to redirect to. Thelia keeps its rewriting
+  router. Symfony runs `Symfony/Address/PageAddressListener` on `kernel.request` at priority 33, above the
+  RouterListener: it puts `_cms_page_id`, `_cms_locale` and `_locale` on the request and the controller given to
+  `SymfonyServices::configure()` (rendering is step 5), or answers 301; any other path goes on to the router.
+- **Reserved first segments and other objects.** The core refuses reserved first segments before writing
+  (`CmsUrlService::RESERVED_PREFIXES`). On Symfony the other objects are the routes of the application: `holder()`
+  matches the address against them, a route made of one variable (`/{slug}`) left out, on a write or a check
+  only; the listener reads the table alone (`DbalPageAddresses::rowsOnly()`).
+- **Absolute addresses.** On the domain of the language when it has one; else, Thelia: the address the shop is
+  browsed on, through the URL service of the core, and none outside a request; Symfony: `SiteConfiguration::$siteUrl`,
+  in a request or not, and none when it is empty. A page with no address in the language has none.
+  `Address/PublicPageUrls` (core) links the home page on the root of the site: menus, sitemap, search results,
+  canonical link, privacy page of a form.
+- **Where it runs.** `TheliaCMS::configureServices()` aliases the ports to `Address/TheliaPageAddresses`
+  (written through the rewriting trait of the core, removed by `PageAddressRemover`) and `Address/TheliaPageUrls`;
+  `SymfonyServices::configure()` to `Symfony/Address/DbalPageAddresses` (table `cms_address`, added to the schema
+  by `AddressTableListener`) and `ConfiguredPageUrls`. Through the port: `CmsUrlService`, the four writers that
+  remove addresses (`CmsPageWriter`, `TrashPurger`, `PageTypeWriter`, `KindContents`) and the deactivation of the
+  module, `RewrittenAddressReachability`, the import and the export of a site, the list of pages,
+  `DocumentChecker`, `PageHeaderTranslator`, `PageContentTarget`, the page cards (`PublishedPageRepository`),
+  `FormCatalog`, `CmsSearchController`, `CmsPageSeoElement`, `MenuTargetResolver`, `SitemapThemeHook`.
+- **Still on the host, by design.** The addresses of the catalogue (`CatalogueItemKeys`, the catalogue targets
+  of `MenuTargetResolver`), `AlternateUrls` (base address by language, `?lang=`), `PagePayload` and
+  `PublicAddress` (an API resource built without the container), the guard of the sitemap outside a request,
+  `ConsoleRequest`, the preview link of the edit screen (step 6), and the router and 301 of Thelia.
+- **Moved to the core.** None: every reader the port reaches still reads a Propel model (step 4) or another
+  class of the Thelia adapter.
+- **Seen red.** `PageAddressesContract` and `PageUrlsContract` run on both adapters and on the doubles in memory
+  (`Tests/Support/InMemoryPageAddresses`, `InMemoryPageUrls`); every case went red under a sabotage of each
+  adapter (Thelia: 26 cases, 20 mutations; Symfony: 33 cases, 24 mutations). Two mutations stay green, being
+  equivalent through the port: a store that counts former addresses among the locales of a page (a locale never
+  keeps a former address without a current one), and, on Symfony, a read of the current address that lets former
+  rows through (the index on page, locale and flag returns the current row last).
 
 ## Contract of the media library (step 3)
 
