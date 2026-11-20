@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
+use OpenStudio\CmsBundle\Page\Document\PageDocument;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentUrl;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RequestContext;
 use TheliaCMS\Page\Admin\PageDocumentRows;
-use TheliaCMS\Page\Admin\PageDocumentSize;
-use TheliaCMS\Page\Document\PageDocument;
 use TheliaCMS\Page\Document\PageDocumentRepository;
-use TheliaCMS\Page\Document\PageDocumentUrl;
 
 /**
  * What the Documents tab shows of the files of a page: the order each arrow
@@ -90,7 +90,7 @@ final class PageDocumentRowsTest extends TestCase
     /**
      * @param list<PageDocument> $documents
      *
-     * @return list<\TheliaCMS\Page\Admin\PageDocumentRow>
+     * @return list<\OpenStudio\CmsBundle\Page\Admin\PageDocumentRow>
      */
     private function rows(array $documents): array
     {

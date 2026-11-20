@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Zone;
 
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\ModelPageSettingException;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\RecordingCachePurger;
 use TheliaCMS\Zone\HeaderZone;

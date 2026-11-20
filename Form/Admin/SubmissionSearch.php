@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
+use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
 use TheliaCMS\Model\CmsForm;
 
 /**

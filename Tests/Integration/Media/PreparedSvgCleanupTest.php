@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -21,7 +22,6 @@ use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconCacheInvalidator;
 use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Svg\PreparedSvgStore;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Service\LibraryImageService;

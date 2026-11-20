@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
+use OpenStudio\CmsBundle\Menu\MenuAddress;
+use OpenStudio\CmsBundle\Menu\MenuTree;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -29,9 +31,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Menu\MenuAddress;
 use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Menu\MenuTree;
 use TheliaCMS\TheliaCMS;
 
 /**

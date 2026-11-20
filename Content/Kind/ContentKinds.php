@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Kind;
 
+use OpenStudio\CmsBundle\Content\Kind\InvalidContentKindException;
+use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use TheliaCMS\Model\CmsPage;
 

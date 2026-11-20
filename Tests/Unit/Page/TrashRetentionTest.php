@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\TrashRetention;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\TrashRetention;
 
 /**
  * The bin deletes pages on its own, so the date it computes has to be right in

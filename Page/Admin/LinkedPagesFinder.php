@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Catalogue\CatalogueItems;
@@ -26,7 +28,6 @@ use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PageTagRepository;
-use TheliaCMS\Page\PageTypeCode;
 use TheliaCMS\Page\PageTypeRepository;
 
 /**

@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\PublishedPage;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\PublishedPage;
 
 /**
  * The object the theme hooks receive: resolving its dynamic blocks changes

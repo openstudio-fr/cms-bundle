@@ -33,7 +33,7 @@ final class ContentDoesNotDependOnGenerationRuleTest extends RuleTestCase
         $this->analyse([__DIR__.'/../../PHPStan/data/content-uses-generation.php'], [
             ['TheliaCMS\Generation\GenerationLog is a class of Generation: Content does not depend on Generation (ADR 12).', 17],
             ['TheliaCMS\Generation\GenerationLog is a class of Generation: Content does not depend on Generation (ADR 12).', 23],
-            ['TheliaCMS\Generation\GenerationException is a class of Generation: Content does not depend on Generation (ADR 12).', 28],
+            ['OpenStudio\CmsBundle\Generation\GenerationException is a class of Generation: Content does not depend on Generation (ADR 12).', 28],
         ]);
     }
 

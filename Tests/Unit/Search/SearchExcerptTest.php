@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Search;
 
+use OpenStudio\CmsBundle\Search\SearchExcerpt;
+use OpenStudio\CmsBundle\Search\SearchTerms;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Search\SearchExcerpt;
-use TheliaCMS\Search\SearchTerms;
 
 final class SearchExcerptTest extends TestCase
 {

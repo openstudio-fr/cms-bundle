@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings\Admin;
 
+use OpenStudio\CmsBundle\Generation\Ai\AiUnavailability;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Generation\Ai\AiUnavailability;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\Text\TextGenerator;

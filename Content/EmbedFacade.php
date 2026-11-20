@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\EmbedAddress;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\TheliaCMS;
 use Twig\Markup;

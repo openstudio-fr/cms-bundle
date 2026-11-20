@@ -14,6 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Content\Editing\StepOutcome;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\ReferenceFile;
+use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
+use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\Propel;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -29,22 +37,14 @@ use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentSteps;
 use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\StaleDraftException;
-use TheliaCMS\Content\Editing\StepOutcome;
 use TheliaCMS\Content\Editing\TranslationSource;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Generation\Alongside;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\GenerationException;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
 use TheliaCMS\Generation\HeaderOutcome;
-use TheliaCMS\Generation\ReferenceFile;
-use TheliaCMS\Generation\ReferenceFileRefusal;
-use TheliaCMS\Generation\ReferenceFileRefusedException;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Http\Admin\DraftNotice;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * The content of a page or of a catalogue item, on one screen: written by the

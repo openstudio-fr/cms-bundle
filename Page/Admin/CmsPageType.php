@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageAddressType;
+use OpenStudio\CmsBundle\Page\Field\FieldKind;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -34,8 +37,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Media\Admin\CmsMediaType;
 use TheliaCMS\Page\Field\FieldDefinition;
 use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\FieldKind;
-use TheliaCMS\Page\PageTypeCode;
 
 final class CmsPageType extends AbstractType
 {

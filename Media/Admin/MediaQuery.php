@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\MediaFilter;
+use OpenStudio\CmsBundle\Media\MediaOrder;
+use OpenStudio\CmsBundle\Media\MediaView;
 use Symfony\Component\HttpFoundation\Request;
-use TheliaCMS\Media\MediaFilter;
 use TheliaCMS\Media\MediaKind;
-use TheliaCMS\Media\MediaOrder;
-use TheliaCMS\Media\MediaView;
 
 /**
  * What the list of the media asks for, read from its address so a filtered

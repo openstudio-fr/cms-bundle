@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Front;
 
+use OpenStudio\CmsBundle\Front\BlockStyles;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Front\BlockStyles;
 
 /**
  * The stylesheet of the block catalogue, and the promise it makes to a theme.

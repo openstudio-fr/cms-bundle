@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\HttpFoundation\Request;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Model\AdminQuery;
 use TheliaCMS\Content\Editing\DraftLock;
-use TheliaCMS\Content\Editing\StaleDraftException;
 
 /**
  * What the screens tell an editor about the other editors of a draft: the

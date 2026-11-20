@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media;
 
+use OpenStudio\CmsBundle\Media\MediaFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\MediaFile;
 
 final class MediaFileTest extends TestCase
 {

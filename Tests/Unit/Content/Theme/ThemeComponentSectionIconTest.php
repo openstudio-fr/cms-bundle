@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Theme;
 
+use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Filesystem\Filesystem;
@@ -23,7 +24,6 @@ use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Media\Icon\IconFileFinder;
 use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Media\Icon\ThemeIcons;
 

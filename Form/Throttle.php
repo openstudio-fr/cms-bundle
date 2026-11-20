@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Form\ThrottleScope;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

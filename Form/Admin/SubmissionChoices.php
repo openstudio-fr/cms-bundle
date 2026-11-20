@@ -14,8 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
-use TheliaCMS\Form\FieldChoices;
-use TheliaCMS\Form\FieldType;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
+use OpenStudio\CmsBundle\Form\FieldChoices;
+use OpenStudio\CmsBundle\Form\FieldType;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormField;
 use TheliaCMS\Model\CmsFormFieldQuery;

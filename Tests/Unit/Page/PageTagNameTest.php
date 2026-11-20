@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\PageTagName;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\PageTagName;
 
 /**
  * The name of a tag is kept as typed, less the spaces nobody meant.

@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
+use OpenStudio\CmsBundle\Form\SubmissionStatus;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
-use TheliaCMS\Form\Admin\SubmissionFilters;
-use TheliaCMS\Form\SubmissionStatus;
 
 final class SubmissionFiltersTest extends TestCase
 {

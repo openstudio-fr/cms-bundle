@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Script;
 
+use OpenStudio\CmsBundle\Script\ConsentGate;
+use OpenStudio\CmsBundle\Script\ScriptPlacement;
 use TheliaCMS\Model\CmsScriptQuery;
 
 /**

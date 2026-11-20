@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Color;
 
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgColor;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Color\SvgColor;
 
 final class SvgColorTest extends TestCase
 {

@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\MediaFilter;
+use OpenStudio\CmsBundle\Media\MediaOrder;
+use OpenStudio\CmsBundle\Media\MediaView;
+use OpenStudio\CmsBundle\Media\Svg\SvgUpload;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -32,14 +37,9 @@ use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconCitations;
 use TheliaCMS\Media\Icon\IconNames;
 use TheliaCMS\Media\Icon\IconRenaming;
-use TheliaCMS\Media\MediaFilter;
 use TheliaCMS\Media\MediaKind;
-use TheliaCMS\Media\MediaOrder;
-use TheliaCMS\Media\MediaView;
-use TheliaCMS\Media\Svg\SvgUpload;
 use TheliaCMS\Media\Video\VideoIntake;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Security\CmsResources;
 use TheliaLibrary\Exception\UnreadableSvgException;
 use TheliaLibrary\Model\LibraryImage;
 use Twig\Environment;

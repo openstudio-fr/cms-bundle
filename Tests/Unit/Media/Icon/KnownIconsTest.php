@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
-use TheliaCMS\Media\Icon\IconFileFinder;
 use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Media\Icon\ThemeIcons;
 

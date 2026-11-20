@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Generation\TranslationBackfillOutcome;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\CatalogueItemType;

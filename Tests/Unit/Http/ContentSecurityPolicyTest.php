@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Http;
 
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicy;
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Http\ContentSecurityPolicy;
-use TheliaCMS\Http\ContentSecurityPolicyMode;
 
 /**
  * The policy holds what a page may load pictures and fonts from, and who may

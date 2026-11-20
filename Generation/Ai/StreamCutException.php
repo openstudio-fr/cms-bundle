@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\GenerationException;
 use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
-use TheliaCMS\Generation\GenerationException;
 
 /**
  * A stream that was cut half way: the provider failed after the first event

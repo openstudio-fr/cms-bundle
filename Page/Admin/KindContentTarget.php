@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Http\CachePurger;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Editing\ContentKey;
 use TheliaCMS\Content\Editing\ContentRow;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\RevisionStore;
 use TheliaCMS\Content\Kind\ContentKind;
-use TheliaCMS\Http\CachePurger;
 use TheliaCMS\Model\CmsPage;
 
 /**

@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Page\Admin\DraftRendering;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Propel\Runtime\ServiceContainer\StandardServiceContainer;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Editing\StaleDraftException;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\DraftRendering;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

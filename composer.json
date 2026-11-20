@@ -23,6 +23,7 @@
     },
     "autoload": {
         "psr-4": {
+            "OpenStudio\\CmsBundle\\": "src/",
             "TheliaCMS\\": ""
         },
         "exclude-from-classmap": [

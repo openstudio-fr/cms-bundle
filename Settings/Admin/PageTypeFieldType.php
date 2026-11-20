@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings\Admin;
 
+use OpenStudio\CmsBundle\Page\Field\FieldKind;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -29,7 +30,6 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Page\Field\FieldDefinition;
-use TheliaCMS\Page\Field\FieldKind;
 use TheliaCMS\Page\Field\InvalidFieldsException;
 use TheliaCMS\TheliaCMS;
 

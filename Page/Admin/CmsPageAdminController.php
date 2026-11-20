@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
+use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -29,7 +34,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Editing\StaleDraftException;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Http\Admin\DraftNotice;
@@ -39,14 +43,12 @@ use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Notice\NativeContentNotice;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\Document\PageDocumentFormat;
 use TheliaCMS\Page\Field\InvalidFieldsException;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Page\FixedAddressException;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\ReservedSlugException;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 

@@ -42,6 +42,11 @@ declare(strict_types=1);
  */
 
 use App\Kernel;
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\Menu\MenuTree;
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -54,13 +59,10 @@ use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Section;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\ImportExport\ImportOptions;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\Install\MenuSeeder;
 use TheliaCMS\Menu\Admin\MenuItemData;
 use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Menu\MenuTree;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Model\CmsPage;
@@ -68,10 +70,8 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\PageTagColor;
 use TheliaCMS\Partial\Definition\PageListPartial;
 use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
 
 if (!is_file('vendor/autoload.php') || !is_file('.env')) {
     fwrite(\STDERR, "Run it from the root of the Thelia install.\n");

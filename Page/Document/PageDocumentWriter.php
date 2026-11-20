@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Document;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;

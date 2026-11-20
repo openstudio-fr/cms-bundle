@@ -14,6 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
+use OpenStudio\CmsBundle\Generation\DocumentProblem;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
+use OpenStudio\CmsBundle\Generation\RunDetails;
+use OpenStudio\CmsBundle\Generation\WebPageRead;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiAudience;
 use Thelia\Domain\Ai\AiCapability;
@@ -33,7 +41,6 @@ use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentSchema;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Generation\Ai\CorrelationId;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\Ai\ObservedStream;

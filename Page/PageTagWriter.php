@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\PageTagExistsException;
+use OpenStudio\CmsBundle\Page\PageTagName;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsTag;

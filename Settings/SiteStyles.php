@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings;
 
+use OpenStudio\CmsBundle\Settings\FontStacks;
+use OpenStudio\CmsBundle\Settings\SiteTypography;
 use TheliaCMS\TheliaCMS;
 
 /**

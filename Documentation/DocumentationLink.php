@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Documentation;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Hook\CmsDocumentationLinkHook;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * The address of the part of the documentation that explains a screen of the

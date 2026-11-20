@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Menu;
 
+use OpenStudio\CmsBundle\Menu\MenuPlacement;
+use OpenStudio\CmsBundle\Menu\MenuTree;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Menu\MenuPlacement;
-use TheliaCMS\Menu\MenuTree;
 
 final class MenuTreeTest extends TestCase
 {

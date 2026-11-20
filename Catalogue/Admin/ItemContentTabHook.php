@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Event\Hook\HookRenderBlockEvent;
@@ -26,7 +27,6 @@ use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 

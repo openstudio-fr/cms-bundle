@@ -14,7 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Component;
 
-use TheliaCMS\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 
 /**
  * One call of the generator of components, as the ledger keeps it: what was

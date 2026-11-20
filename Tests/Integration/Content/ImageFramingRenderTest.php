@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\ImageFraming;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponent;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Content\Theme\ThemeComponentSection;

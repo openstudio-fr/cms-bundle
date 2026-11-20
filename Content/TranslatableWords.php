@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\PropType;
+
 /**
  * What a translation depends on in its source: the words of each section.
  *

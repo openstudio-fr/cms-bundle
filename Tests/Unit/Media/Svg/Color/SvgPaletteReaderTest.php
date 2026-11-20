@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Color;
 
+use OpenStudio\CmsBundle\Media\Svg\Color\PaletteColor;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgPalette;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgPaletteReader;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Color\PaletteColor;
-use TheliaCMS\Media\Svg\Color\SvgPalette;
-use TheliaCMS\Media\Svg\Color\SvgPaletteReader;
 
 final class SvgPaletteReaderTest extends TestCase
 {

@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+
 /**
  * The props of a component of the site as a table of a screen: name, type,
  * label, help, required, and the props of its items.

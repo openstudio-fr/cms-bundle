@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentCall;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -21,10 +24,7 @@ use TheliaCMS\Content\HeadingSection;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\PropType;
 use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Content\Site\SiteComponent;
-use TheliaCMS\Content\Site\SiteComponentCall;
 use TheliaCMS\Content\Site\SiteComponentSection;
 use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;

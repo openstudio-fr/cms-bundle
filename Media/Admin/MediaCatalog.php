@@ -14,16 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaTally;
+use OpenStudio\CmsBundle\Media\MediaFile;
+use OpenStudio\CmsBundle\Media\MediaFilter;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
+use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\MediaFile;
-use TheliaCMS\Media\MediaFilter;
 use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Media\Video\VideoConversions;
-use TheliaCMS\Media\Video\VideoConversionStatus;
-use TheliaCMS\Media\Video\VideoFailure;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

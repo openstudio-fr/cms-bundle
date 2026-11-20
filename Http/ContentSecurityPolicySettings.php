@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http;
 
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicy;
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
 use TheliaCMS\Consent\ConsentSettings;
 use TheliaCMS\TheliaCMS;
 

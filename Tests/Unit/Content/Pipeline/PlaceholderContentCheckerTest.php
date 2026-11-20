@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\Pipeline\PlaceholderContentChecker;
+use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Pipeline\PlaceholderContentChecker;
-use TheliaCMS\Install\LegalPageTemplates;
 
 /**
  * Recognising the sample text a legal page is seeded with.

@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg;
 
+use OpenStudio\CmsBundle\Media\Svg\CacheCeiling;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Media\Svg\CacheCeiling;
 
 final class CacheCeilingTest extends TestCase
 {

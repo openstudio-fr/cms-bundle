@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\Brief;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -28,7 +29,6 @@ use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\DocumentChecker;
 use TheliaCMS\Generation\GenerationLog;
@@ -196,7 +196,7 @@ final class MakeComponentToolTest extends CmsIntegrationTestCase
         $this->makingOn();
         $page = $this->createPage('Nos formules', published: false);
         $second = PriceTable::component();
-        $second = new \TheliaCMS\Content\Site\SiteComponent('Timeline', 'Timeline', 'Steps in order.', $second->props, $second->sample, $second->template);
+        $second = new \OpenStudio\CmsBundle\Content\Site\SiteComponent('Timeline', 'Timeline', 'Steps in order.', $second->props, $second->sample, $second->template);
 
         $this->api
             ->answer(FakeAiGateway::response(toolCalls: [new AiToolCall('toolu_1', MakeComponentTool::NAME, ['request' => 'Un tableau de prix.'])]))

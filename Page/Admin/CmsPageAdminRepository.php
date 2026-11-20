@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageSection;
+use OpenStudio\CmsBundle\Page\Admin\PageSort;
+use OpenStudio\CmsBundle\Page\TrashRetention;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Thelia\Model\Map\AdminTableMap;
@@ -26,7 +29,6 @@ use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\TrashRetention;
 use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\TheliaCMS;
 

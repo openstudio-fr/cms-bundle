@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
+use OpenStudio\CmsBundle\Media\Video\ProcessExecutor;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
+use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;

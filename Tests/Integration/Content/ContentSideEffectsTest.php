@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
 use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Propel;
 use Thelia\Test\FixtureFactory;
@@ -24,16 +28,12 @@ use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\PublishedRendering;
 use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Model\CmsItemRevisionQuery;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\EmptyPageContentException;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Storage;
 
+use OpenStudio\CmsBundle\Storage\SupplementaryCharacters;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Storage\SupplementaryCharacters;
 
 /**
  * Spelling out the characters a Thelia database connection cannot carry.

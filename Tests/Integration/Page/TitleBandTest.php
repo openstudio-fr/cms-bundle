@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use Thelia\Core\Template\TemplateHelperInterface;
-use TheliaCMS\ImportExport\ImportOptions;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
@@ -103,7 +103,7 @@ final class TitleBandTest extends CmsIntegrationTestCase
         self::assertSame(1, $this->imported('Page d’un ancien fichier')->getTitleBand());
     }
 
-    private function published(CmsPage $page): \TheliaCMS\Page\PublishedPage
+    private function published(CmsPage $page): \OpenStudio\CmsBundle\Page\PublishedPage
     {
         CmsPageTableMap::clearInstancePool();
         $published = $this->getService(PublishedPageRepository::class)->find((int) $page->getId(), $this->locale());

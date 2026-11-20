@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Partial;
 
+use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
+use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
+use OpenStudio\CmsBundle\Partial\PartialProp;
+use OpenStudio\CmsBundle\Partial\PartialPropType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Partial\DescribedPartialInterface;
-use TheliaCMS\Partial\PartialDefinitionInterface;
-use TheliaCMS\Partial\PartialProp;
-use TheliaCMS\Partial\PartialPropType;
 use TheliaCMS\Partial\PartialRenderer;
 use TheliaCMS\TheliaCMS;
 

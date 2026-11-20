@@ -272,7 +272,7 @@ final class WriteRoutesTest extends AdminScreenTestCase
         foreach ($router->getRouteCollection()->all() as $name => $route) {
             $controller = $route->getDefault('_controller');
 
-            if (\is_string($controller) && str_starts_with($controller, 'TheliaCMS\\') && str_starts_with($route->getPath(), self::PREFIX)) {
+            if (\is_string($controller) && (str_starts_with($controller, 'TheliaCMS\\') || str_starts_with($controller, 'OpenStudio\\CmsBundle\\')) && str_starts_with($route->getPath(), self::PREFIX)) {
                 $routes[$name] = $route;
             }
         }

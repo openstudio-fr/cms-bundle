@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
-use TheliaCMS\Content\Site\KeptSiteComponents;
-use TheliaCMS\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\KeptSiteComponents;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 
 /**
  * Components of the site held in memory: the kept ones, and prototypes the

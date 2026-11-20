@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use TheliaCMS\Media\Icon\IconName;
-use TheliaCMS\Media\Video\VideoConversionStatus;
 
 /**
  * An image, or a video, as the media screens show it.

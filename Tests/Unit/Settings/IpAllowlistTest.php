@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Settings;
 
+use OpenStudio\CmsBundle\Settings\IpAllowlist;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Settings\IpAllowlist;
 
 final class IpAllowlistTest extends TestCase
 {

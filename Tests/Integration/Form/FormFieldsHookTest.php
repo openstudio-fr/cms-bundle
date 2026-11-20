@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\FieldType;
 use Psr\Log\NullLogger;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
 use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FieldData;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\FieldType;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Partial\Definition\FormPartial;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

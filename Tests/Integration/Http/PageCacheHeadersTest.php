@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Http;
 
+use OpenStudio\CmsBundle\Http\CacheTags;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -23,7 +24,6 @@ use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Thelia\Core\SharedCache\SharedCacheMode;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\Http\PageCachePolicy;
 use TheliaCMS\Page\ScheduledChanges;

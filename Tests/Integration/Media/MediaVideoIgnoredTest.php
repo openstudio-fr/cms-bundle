@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Media\MediaFilter;
 use TheliaCMS\Content\ImageSource;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Tool\SearchMediaTool;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\Admin\MediaUploadRefusal;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\MediaFilter;
 use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;

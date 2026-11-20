@@ -17,7 +17,7 @@
         <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'What the preview shows'|trans({}, 'theliacms') }}" data-testid="cms-site-component-preview-modes">
             <input type="radio" class="btn-check" name="cms-component-preview-mode" id="cms-component-preview-mode-page" value="page" data-url="{{ url }}" checked onchange="{{ mode_script }}">
             <label class="btn btn-outline-secondary" for="cms-component-preview-mode-page">{{ 'Whole page'|trans({}, 'theliacms') }}</label>
-            <input type="radio" class="btn-check" name="cms-component-preview-mode" id="cms-component-preview-mode-content" value="content" data-url="{{ url ~ '?' ~ constant('TheliaCMS\\Preview\\PreviewLink::CONTENT_ONLY') ~ '=1' }}" onchange="{{ mode_script }}">
+            <input type="radio" class="btn-check" name="cms-component-preview-mode" id="cms-component-preview-mode-content" value="content" data-url="{{ url ~ '?' ~ constant('OpenStudio\\CmsBundle\\Preview\\PreviewLink::CONTENT_ONLY') ~ '=1' }}" onchange="{{ mode_script }}">
             <label class="btn btn-outline-secondary" for="cms-component-preview-mode-content">{{ 'Content only'|trans({}, 'theliacms') }}</label>
         </div>
         <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'Width of the preview'|trans({}, 'theliacms') }}">

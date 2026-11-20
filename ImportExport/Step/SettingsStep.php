@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
-use TheliaCMS\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\Settings\CmsSettings;
-use TheliaCMS\Settings\SiteMode;
 use TheliaCMS\TheliaCMS;
 
 /**

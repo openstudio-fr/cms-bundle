@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
+use OpenStudio\CmsBundle\Content\Site\KeptSiteComponents;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use Thelia\Core\Security\SecurityContext;
 use TheliaCMS\Model\CmsComponent;
 use TheliaCMS\Model\CmsComponentQuery;

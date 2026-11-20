@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings;
 
+use OpenStudio\CmsBundle\Page\TrashRetention;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Bundle\FrameworkBundle\Routing\Attribute\AsRoutingConditionService;
 use TheliaCMS\Http\PageCachePolicy;
-use TheliaCMS\Page\TrashRetention;
 use TheliaCMS\TheliaCMS;
 use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 

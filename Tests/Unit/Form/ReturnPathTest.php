@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\Front\ReturnPath;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\Front\ReturnPath;
 
 /**
  * The Referer is written by the caller: after a form, the visitor goes back to

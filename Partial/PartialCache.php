@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial;
 
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Http\CacheTags;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
-use TheliaCMS\Http\CachePurger;
-use TheliaCMS\Http\CacheTags;
 
 /**
  * Drops cached fragments when what they render has changed.

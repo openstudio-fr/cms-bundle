@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Model\RewritingUrl;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Content\Kind\UnknownContentKindException;
 use TheliaCMS\ImportExport\Step\PageAddresses;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;

@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\Partial\PartialProp;
 use TheliaCMS\TheliaCMS;
 
 /**

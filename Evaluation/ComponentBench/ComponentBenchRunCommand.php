@@ -14,13 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Thelia\Domain\Ai\AiGatewayInterface;
-use TheliaCMS\Generation\Component\ComponentRequest;
 use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 
@@ -208,7 +210,7 @@ final class ComponentBenchRunCommand extends Command
             $cost = $result->costUsd;
         } catch (\Throwable $exception) {
             $error = $exception->getMessage();
-            $ledgerId = $exception instanceof \TheliaCMS\Generation\GenerationException ? $exception->logId : null;
+            $ledgerId = $exception instanceof \OpenStudio\CmsBundle\Generation\GenerationException ? $exception->logId : null;
             // A failed call is paid too: the ledger holds what it cost.
             $cost = null === $ledgerId ? 0.0 : (float) CmsPageGenerationQuery::create()->findPk($ledgerId)?->getCostUsd();
         }

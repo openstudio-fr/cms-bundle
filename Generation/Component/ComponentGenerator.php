@@ -14,6 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Component;
 
+use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
+use OpenStudio\CmsBundle\Generation\RunDetails;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiAudience;
 use Thelia\Domain\Ai\AiCapability;
@@ -29,25 +38,17 @@ use Thelia\Domain\Ai\Guardrail\GuardrailMode;
 use Thelia\Domain\Ai\UntrustedContent;
 use Thelia\Domain\Ai\UntrustedSource;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\InvalidSiteComponentException;
-use TheliaCMS\Content\Site\SiteComponent;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentUsage;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Content\Site\SitePropReader;
-use TheliaCMS\Generation\Ai\CorrelationId;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\ObservedStream;
 use TheliaCMS\Generation\Ai\SentBackAnswer;
 use TheliaCMS\Generation\Ai\StreamCutException;
-use TheliaCMS\Generation\GenerationException;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationObserverInterface;
-use TheliaCMS\Generation\GenerationRefusedException;
 use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\Generation\InvalidGenerationException;
-use TheliaCMS\Generation\RunDetails;
 use TheliaCMS\Generation\Usage;
 
 /**

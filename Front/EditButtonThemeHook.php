@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Front;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -26,7 +27,6 @@ use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\PrintedDocuments;
 use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 

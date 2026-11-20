@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Icon\IconChange;
+use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
+use OpenStudio\CmsBundle\Media\Icon\InvalidIconNameException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Locale\TranslatableText;
 

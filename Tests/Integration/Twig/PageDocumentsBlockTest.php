@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Twig;
 
+use OpenStudio\CmsBundle\Page\PublishedPage;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Core\Template\ParserInterface;
 use TheliaCMS\Front\ThemeTemplateRenderer;
@@ -21,7 +22,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
-use TheliaCMS\Page\PublishedPage;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Twig\CmsExtension;

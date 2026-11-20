@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Text\Admin;
 
+use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -23,10 +25,8 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Template\Parser\ParserResolver;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Generation\Text\TextField;
 use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 

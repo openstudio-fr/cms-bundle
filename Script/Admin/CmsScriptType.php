@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Script\Admin;
 
+use OpenStudio\CmsBundle\Script\ScriptPlacement;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -24,7 +25,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Script\ScriptPlacement;
 use TheliaCMS\TheliaCMS;
 
 /**

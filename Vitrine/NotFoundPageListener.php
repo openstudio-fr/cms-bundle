@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Vitrine;
 
+use OpenStudio\CmsBundle\Vitrine\ReservedPaths;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;

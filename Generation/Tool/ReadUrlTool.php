@@ -14,13 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Generation\ReadableText;
+use OpenStudio\CmsBundle\Generation\Tool\FetchedPage;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 use Thelia\Domain\Ai\AiToolDefinition;
 use Thelia\Domain\Webhook\WebhookHttpClientFactory;
-use TheliaCMS\Generation\ReadableText;
 
 /**
  * Reads a public web page, or a PDF, for the model, from this server.

@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
+use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Video\ConvertVideo;
 use TheliaCMS\Media\Video\ConvertVideoHandler;
-use TheliaCMS\Media\Video\FfmpegBinary;
-use TheliaCMS\Media\Video\VideoConversionStatus;
-use TheliaCMS\Media\Video\VideoFailure;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Model\CmsVideoConversionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

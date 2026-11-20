@@ -14,9 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
-use TheliaCMS\Http\CachePurgerInterface;
-use TheliaCMS\Http\CacheTags;
-use TheliaCMS\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\Page\PageCard;
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\PageTagExistsException;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
@@ -25,9 +28,6 @@ use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\CmsTagQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsTagTableMap;
-use TheliaCMS\Page\PageCard;
-use TheliaCMS\Page\PageTagColor;
-use TheliaCMS\Page\PageTagExistsException;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Page\PublishedPageRepository;
@@ -389,7 +389,7 @@ final class PageTagTest extends CmsIntegrationTestCase
         return null === $reloaded->getTagId() ? null : (int) $reloaded->getTagId();
     }
 
-    private function published(CmsPage $page): \TheliaCMS\Page\PublishedPage
+    private function published(CmsPage $page): \OpenStudio\CmsBundle\Page\PublishedPage
     {
         $published = $this->repository()->find((int) $page->getId(), $this->locale());
         self::assertNotNull($published);

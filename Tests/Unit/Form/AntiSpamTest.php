@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\AntiSpam;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\AntiSpam;
 
 /**
  * The two checks a public form gets before anything else looks at it. Both have

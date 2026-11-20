@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Model\AdminLog;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * Records CMS changes in the core admin log, so the existing "System logs"

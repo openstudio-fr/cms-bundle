@@ -14,6 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Editing;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Content\Pipeline\EmptyContentChecker;
+use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\Propel;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
@@ -23,13 +29,10 @@ use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\Pipeline\AccessibilityChecker;
-use TheliaCMS\Content\Pipeline\EmptyContentChecker;
 use TheliaCMS\Content\Pipeline\HeadingChecker;
 use TheliaCMS\Content\Pipeline\ImageRewriter;
-use TheliaCMS\Content\Pipeline\PageContentNormalizer;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Settings\CmsSettings;
 
 /**

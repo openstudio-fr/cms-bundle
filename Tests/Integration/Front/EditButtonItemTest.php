@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Front;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -31,7 +32,6 @@ use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Front\EditButtonThemeHook;
 use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\Preview\ItemPreviewLink;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

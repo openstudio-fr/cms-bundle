@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
 use Thelia\Core\Template\TemplateHelperInterface;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\MissingPageFieldsException;
-use TheliaCMS\Page\Admin\ModelPagePublicationException;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\Admin\PageFilters;
 use TheliaCMS\Page\Admin\PageParentCheck;

@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Form\FormDefinition;
+use OpenStudio\CmsBundle\Form\SubmissionData;
+use OpenStudio\CmsBundle\Form\ValidatedSubmission;
+use OpenStudio\CmsBundle\Form\VisitorFingerprint;
 use Thelia\Domain\Webhook\WebhookPublisher;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;

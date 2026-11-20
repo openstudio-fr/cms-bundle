@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Webhook;
 
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Thelia\Domain\Webhook\WebhookStatus;
@@ -24,7 +25,6 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\StaleDraftException;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Kind\DeclaresTestKinds;
 use TheliaCMS\Webhook\PageWebhooks;

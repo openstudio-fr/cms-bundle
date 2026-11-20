@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\Ai\AiUnavailability;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Thelia\Domain\Ai\AiJurisdiction;
@@ -28,7 +29,6 @@ use Thelia\Domain\Ai\Repository\AiUsageSettingRepository;
 use Thelia\Domain\Ai\Service\AiSettings;
 use Thelia\Domain\Ai\Vault\AiKeyVault;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Generation\Ai\AiUnavailability;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\Text\TextGenerator;

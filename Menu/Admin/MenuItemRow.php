@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
+use OpenStudio\CmsBundle\Menu\ResolvedTarget;
 use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Menu\ResolvedTarget;
 use TheliaCMS\Model\CmsMenuItem;
 
 /**

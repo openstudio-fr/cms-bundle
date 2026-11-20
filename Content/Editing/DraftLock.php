@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Editing;
 
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use Propel\Runtime\Connection\ConnectionInterface;
 
 /**

@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\ExampleRenderingInterface;
+use OpenStudio\CmsBundle\Content\PropType;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use TheliaCMS\Content\EmbedFacade;
-use TheliaCMS\Content\ExampleRenderingInterface;
 use TheliaCMS\Content\ImageFraming;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\PropType;
 use TheliaCMS\Content\SectionDefinitionInterface;
 use TheliaCMS\Content\VideoSource;
 use TheliaCMS\Media\Icon\KnownIcons;

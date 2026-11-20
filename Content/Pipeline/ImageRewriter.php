@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\ImageSlot;
+use OpenStudio\CmsBundle\Media\MediaDescriptions;
+use OpenStudio\CmsBundle\Media\MediaFile;
+use OpenStudio\CmsBundle\Media\MediaResolver;
 use TheliaCMS\Content\ImageFrame;
-use TheliaCMS\Content\ImageSlot;
-use TheliaCMS\Media\MediaDescriptions;
-use TheliaCMS\Media\MediaFile;
-use TheliaCMS\Media\MediaResolver;
 
 /**
  * Rewrites the images of a page when it is published.

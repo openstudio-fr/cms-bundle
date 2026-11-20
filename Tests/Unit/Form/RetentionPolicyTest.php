@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\RetentionPolicy;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\RetentionPolicy;
 
 /**
  * Submissions leave on their own after the number of days the form states.

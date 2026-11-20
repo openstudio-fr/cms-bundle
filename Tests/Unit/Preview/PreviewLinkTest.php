@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Preview;
 
+use OpenStudio\CmsBundle\Preview\PreviewLink;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RequestContext;
-use TheliaCMS\Preview\PreviewLink;
 
 /**
  * A preview link is handed to a client who is not logged in, so the signature is

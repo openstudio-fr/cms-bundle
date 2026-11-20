@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
-use TheliaCMS\Generation\GenerationObserverInterface;
+use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
 
 /**

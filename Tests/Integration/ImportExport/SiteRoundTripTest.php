@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Thelia\Model\ModuleConfigQuery;
@@ -21,10 +23,8 @@ use TheliaCMS\Content\Document;
 use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionAppearance;
-use TheliaCMS\Generation\Brief;
 use TheliaCMS\Generation\GeneratorSettings;
 use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\ImportOptions;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;

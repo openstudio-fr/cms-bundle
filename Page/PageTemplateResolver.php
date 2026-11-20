@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\PageTemplate;
+use OpenStudio\CmsBundle\Page\PageTemplateSource;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
 use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Core\Template\ParserInterface;
 use Thelia\Core\Template\TemplateHelperInterface;

@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Script\Admin;
 
+use OpenStudio\CmsBundle\Script\ScriptPlacement;
 use TheliaCMS\Model\CmsScript;
 use TheliaCMS\Model\CmsScriptQuery;
-use TheliaCMS\Script\ScriptPlacement;
 
 /**
  * Reads the snippets the scripts screen lists and edits.

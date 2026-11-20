@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Evaluation\ComponentBench;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\RoundReport;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;

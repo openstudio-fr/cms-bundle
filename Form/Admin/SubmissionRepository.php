@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
+use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\SubmissionData;
+use OpenStudio\CmsBundle\Form\SubmissionStatus;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Form\FieldType;
-use TheliaCMS\Form\SubmissionData;
-use TheliaCMS\Form\SubmissionStatus;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\CmsFormSubmissionQuery;

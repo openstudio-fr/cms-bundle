@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
+use OpenStudio\CmsBundle\Form\FormCode;
+use OpenStudio\CmsBundle\Form\Recipients;
+use OpenStudio\CmsBundle\Form\RetentionPolicy;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -29,9 +32,6 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Range;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Form\FormCode;
-use TheliaCMS\Form\Recipients;
-use TheliaCMS\Form\RetentionPolicy;
 use TheliaCMS\Page\Admin\PageParentCheck;
 use TheliaCMS\TheliaCMS;
 

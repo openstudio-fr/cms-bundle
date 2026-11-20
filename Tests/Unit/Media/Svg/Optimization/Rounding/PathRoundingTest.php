@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Optimization\Rounding;
 
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\PathData;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\ArcRounding;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\PathRounding;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\SegmentRounding;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Optimization\Path\PathData;
-use TheliaCMS\Media\Svg\Optimization\Rounding\ArcRounding;
-use TheliaCMS\Media\Svg\Optimization\Rounding\PathRounding;
-use TheliaCMS\Media\Svg\Optimization\Rounding\SegmentRounding;
 
 final class PathRoundingTest extends TestCase
 {

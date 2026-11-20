@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\ImportExport;
 
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\ImportExport\ImportReport;
 
 final class ImportReportTest extends TestCase
 {

@@ -14,6 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\FieldData;
+use OpenStudio\CmsBundle\Form\Admin\FormSettings;
+use OpenStudio\CmsBundle\Form\AntiSpam;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
+use OpenStudio\CmsBundle\Form\SubmissionCheckEvent;
+use OpenStudio\CmsBundle\Form\VisitorFingerprint;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -24,14 +31,7 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\FieldData;
-use TheliaCMS\Form\Admin\FormSettings;
-use TheliaCMS\Form\AntiSpam;
-use TheliaCMS\Form\FieldType;
 use TheliaCMS\Form\Front\CmsFormSubmitController;
-use TheliaCMS\Form\Front\SubmissionFlash;
-use TheliaCMS\Form\SubmissionCheckEvent;
-use TheliaCMS\Form\VisitorFingerprint;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http\SharedCache;
 
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use Thelia\Core\SharedCache\SharedCacheInvalidator;
 use Thelia\Core\SharedCache\SharedCacheKeyCollector;
 use Thelia\Core\SharedCache\SharedCacheMode;
-use TheliaCMS\Http\CachePurgerInterface;
 
 /**
  * The shared cache of the core, seen from the module.

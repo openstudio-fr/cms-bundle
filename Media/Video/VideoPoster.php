@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Video;
 
-use TheliaCMS\Content\ImageProportions;
+use OpenStudio\CmsBundle\Content\ImageProportions;
 use TheliaCMS\Content\ImageSource;
 use TheliaCMS\Model\CmsVideoConversionQuery;
 

@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Field;
 
+use OpenStudio\CmsBundle\Page\Field\FieldKind;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Page\Field\FieldDefinition;
-use TheliaCMS\Page\Field\FieldKind;
 use TheliaCMS\Page\Field\InvalidFieldsException;
 
 /**

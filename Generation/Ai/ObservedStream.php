@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use Thelia\Domain\Ai\AiResponse;
 use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
 use Thelia\Domain\Ai\Stream\StreamCompleted;
 use Thelia\Domain\Ai\Stream\StreamEvent;
 use Thelia\Domain\Ai\Stream\TextDelta;
-use TheliaCMS\Generation\GenerationObserverInterface;
 
 /**
  * Reads a stream of the gateway to its end: tells the observer how many

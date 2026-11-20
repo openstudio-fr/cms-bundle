@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\Recipients;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\Recipients;
 
 /**
  * A form whose recipient is mistyped sends nowhere and says nothing, which is

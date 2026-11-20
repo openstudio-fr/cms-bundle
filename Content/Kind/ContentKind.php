@@ -60,7 +60,7 @@ interface ContentKind
 
     /**
      * Keys of the shared cache that show the content, purged after a publication,
-     * an unpublication or a new rendering (`TheliaCMS\Http\CacheTags`, or core keys).
+     * an unpublication or a new rendering (`OpenStudio\CmsBundle\Http\CacheTags`, or core keys).
      *
      * @return list<string>
      */

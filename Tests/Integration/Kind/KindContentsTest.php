@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Content\Kind\KindContentDeletionRefusedException;
+use OpenStudio\CmsBundle\Content\Kind\KindContentNotFoundException;
+use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Content\Kind\KindContentDeletionRefusedException;
-use TheliaCMS\Content\Kind\KindContentNotFoundException;
-use TheliaCMS\Content\Kind\UnknownContentKindException;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;

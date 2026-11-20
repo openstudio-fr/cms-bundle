@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\EmbedAddress;
+use OpenStudio\CmsBundle\Content\PropType;
 use TheliaCMS\Locale\TranslatableText;
 use TheliaCMS\Media\Icon\IconName;
 

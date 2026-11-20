@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Settings;
 
+use OpenStudio\CmsBundle\Settings\ElementStyle;
+use OpenStudio\CmsBundle\Settings\FontStacks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Settings\ElementStyle;
-use TheliaCMS\Settings\FontStacks;
 
 /**
  * Every value of an element style is written into a stylesheet served to

@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Component;
 
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use Thelia\Domain\Ai\AiProvenance;
-use TheliaCMS\Content\Site\SiteComponent;
 use TheliaCMS\Generation\Usage;
 
 /**

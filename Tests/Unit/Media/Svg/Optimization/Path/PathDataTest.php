@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Optimization\Path;
 
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\PathData;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\PathSegment;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Optimization\Path\PathData;
-use TheliaCMS\Media\Svg\Optimization\Path\PathSegment;
 
 final class PathDataTest extends TestCase
 {

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
+use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
 use Thelia\Model\RewritingUrlQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\InvalidDocumentException;
@@ -23,8 +25,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
-use TheliaCMS\Page\Admin\EmptyPageContentException;
-use TheliaCMS\Page\Admin\HeadingStructureException;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Settings\CmsSettings;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

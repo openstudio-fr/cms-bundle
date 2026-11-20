@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Optimization;
 
+use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevel;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevels;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Optimization\SvgOptimizationLevel;
-use TheliaCMS\Media\Svg\Optimization\SvgOptimizationLevels;
 
 final class SvgOptimizationLevelsTest extends TestCase
 {

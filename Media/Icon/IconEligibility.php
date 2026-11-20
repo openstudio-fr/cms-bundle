@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Icon;
 
-use TheliaCMS\Content\Pipeline\InlineSvgPolicy;
-use TheliaCMS\Content\Pipeline\InlineSvgViolation;
-use TheliaCMS\Content\Pipeline\InlineSvgViolationKind;
+use OpenStudio\CmsBundle\Content\Pipeline\InlineSvgPolicy;
+use OpenStudio\CmsBundle\Content\Pipeline\InlineSvgViolation;
+use OpenStudio\CmsBundle\Content\Pipeline\InlineSvgViolationKind;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Locale\TranslatableText;
 

@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Settings;
 
+use OpenStudio\CmsBundle\Settings\FontStacks;
+use OpenStudio\CmsBundle\Settings\SiteStylesCss;
+use OpenStudio\CmsBundle\Settings\SiteTypography;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Settings\FontStacks;
-use TheliaCMS\Settings\SiteStylesCss;
-use TheliaCMS\Settings\SiteTypography;
 
 final class SiteStylesCssTest extends TestCase
 {

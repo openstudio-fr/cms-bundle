@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Icon\IconCitation;
+
 /**
  * What the usage block of the preparation screen draws, and the variables of
  * the template that say it: the only place where their names are written.

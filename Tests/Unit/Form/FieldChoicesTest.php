@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\FieldChoices;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\FieldChoices;
 
 /**
  * The answers of a drop-down are typed into a textarea, which means they arrive

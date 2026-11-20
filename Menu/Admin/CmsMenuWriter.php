@@ -14,22 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Menu\Admin\UniqueViolation;
+use OpenStudio\CmsBundle\Menu\MenuPlacement;
+use OpenStudio\CmsBundle\Menu\MenuTree;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Http\CachePurger;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Menu\MenuCache;
-use TheliaCMS\Menu\MenuPlacement;
 use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Menu\MenuTree;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Page\Admin\CmsActivityLog;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * Every write to a menu goes through here, so no caller can forget the two

@@ -14,9 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Form\Field;
+use OpenStudio\CmsBundle\Form\FieldChoices;
+use OpenStudio\CmsBundle\Form\FieldOptions;
+use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\FormDefinition;
+use OpenStudio\CmsBundle\Menu\SiteRoot;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Menu\SiteRoot;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormField;
 use TheliaCMS\Model\CmsFormFieldQuery;

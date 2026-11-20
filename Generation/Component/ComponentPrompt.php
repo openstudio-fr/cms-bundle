@@ -14,18 +14,21 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Component;
 
+use OpenStudio\CmsBundle\Content\PickedRecord;
+use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\Component\SampleMediaItem;
+use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
 use TheliaCMS\Content\HeadingSection;
 use TheliaCMS\Content\ImageFraming;
-use TheliaCMS\Content\PickedRecord;
 use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropType;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Content\Site\SiteComponent;
 use TheliaCMS\Content\Site\SiteComponentSection;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Front\BlockStyles;
 use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Skill\SkillRepository;
 

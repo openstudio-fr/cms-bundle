@@ -14,8 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageSort;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
 use Symfony\Component\HttpFoundation\Request;
-use TheliaCMS\Page\PageTypeCode;
 
 /**
  * What the editor asked the page listing to show.

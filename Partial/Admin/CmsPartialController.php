@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Admin;
 
+use OpenStudio\CmsBundle\Partial\MissingPartialPropException;
+use OpenStudio\CmsBundle\Partial\UnknownPartialException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,9 +25,7 @@ use TheliaCMS\Form\Admin\CmsFormRepository;
 use TheliaCMS\Locale\ShopLanguages;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
 use TheliaCMS\Partial\Catalogue\PickableFolders;
-use TheliaCMS\Partial\MissingPartialPropException;
 use TheliaCMS\Partial\PartialRenderer;
-use TheliaCMS\Partial\UnknownPartialException;
 
 /**
  * Serves the editor what it cannot know on its own about dynamic blocks: how

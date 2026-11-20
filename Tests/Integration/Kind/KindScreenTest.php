@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Model\LangQuery;
@@ -24,7 +25,6 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Kind\KindContents;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\GuideKind;
 use TheliaCMS\TheliaCMS;

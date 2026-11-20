@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Generation\GenerationException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,7 +24,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Generation\Alongside;
-use TheliaCMS\Generation\GenerationException;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageGenerator;

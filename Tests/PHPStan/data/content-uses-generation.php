@@ -25,7 +25,7 @@ final class UsesGeneration
 
     public function inFull(): object
     {
-        return new \TheliaCMS\Generation\GenerationException();
+        return new \OpenStudio\CmsBundle\Generation\GenerationException();
     }
 
     public function sameWordElsewhere(): string

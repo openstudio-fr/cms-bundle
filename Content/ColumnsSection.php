@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\ImageProportions;
+use OpenStudio\CmsBundle\Content\ImageSlot;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
 use TheliaCMS\Locale\TranslatableText;

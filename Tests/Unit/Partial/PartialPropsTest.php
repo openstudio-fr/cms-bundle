@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Partial;
 
+use OpenStudio\CmsBundle\Partial\MissingPartialPropException;
+use OpenStudio\CmsBundle\Partial\PartialProp;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Partial\MissingPartialPropException;
-use TheliaCMS\Partial\PartialProp;
 use TheliaCMS\Partial\PartialProps;
 
 /**

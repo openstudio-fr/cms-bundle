@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
+use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
 use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Partial\Catalogue\PickableCategories;
 use TheliaCMS\Partial\Catalogue\PickableContents;
 use TheliaCMS\Partial\Catalogue\PickableFolders;
-use TheliaCMS\Partial\Catalogue\PickableItem;
 use TheliaCMS\Partial\Catalogue\PickablePages;
 use TheliaCMS\Partial\Catalogue\PickableProducts;
 

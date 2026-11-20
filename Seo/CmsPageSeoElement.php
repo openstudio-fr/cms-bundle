@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Seo;
 
+use OpenStudio\CmsBundle\Menu\SiteRoot;
 use SEOne\Service\SeoDefaultModels\SeoElementInterface;
 use SEOne\Service\SeoDefaultModels\SEOneMicroDataTrait;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Menu\SiteRoot;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Generation\Brief;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPage;

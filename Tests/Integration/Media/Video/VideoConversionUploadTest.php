@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
+use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -22,11 +25,8 @@ use TheliaCMS\Media\Admin\CmsMediaType;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\Admin\MediaUploadRefusal;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Svg\PreparedSvgStore;
 use TheliaCMS\Media\Video\ConvertVideo;
-use TheliaCMS\Media\Video\FfmpegBinary;
 use TheliaCMS\Media\Video\VideoConversions;
-use TheliaCMS\Media\Video\VideoConversionStatus;
 use TheliaCMS\Media\Video\VideoIntake;
 use TheliaCMS\Model\CmsVideoConversionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

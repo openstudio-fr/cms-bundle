@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation\Component;
 
+use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Front\BlockStyles;
 use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\Component\ComponentRequest;
 use TheliaCMS\Generation\Component\SampleMedia;
 use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Media\CmsMediaLibrary;

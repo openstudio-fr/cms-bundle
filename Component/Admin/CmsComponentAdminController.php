@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Component\Admin;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -31,7 +32,6 @@ use TheliaCMS\Content\Site\SiteComponentSection;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Generation\Admin\ToolkitLink;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Security\CmsResources;
 use Twig\Environment;
 
 /**

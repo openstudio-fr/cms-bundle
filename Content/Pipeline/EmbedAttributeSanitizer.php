@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\EmbedPlatform;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 use Symfony\Component\HtmlSanitizer\Visitor\AttributeSanitizer\AttributeSanitizerInterface;
 use TheliaCMS\Content\EmbedFacade;
-use TheliaCMS\Content\EmbedPlatform;
 
 /**
  * Holds the attributes of a video facade to what the module writes there: a

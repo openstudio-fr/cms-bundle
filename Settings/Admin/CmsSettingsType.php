@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings\Admin;
 
+use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
+use OpenStudio\CmsBundle\Page\TrashRetention;
+use OpenStudio\CmsBundle\Settings\IpAllowlist;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -26,13 +30,9 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Generation\GeneratorSettings;
-use TheliaCMS\Http\ContentSecurityPolicyMode;
 use TheliaCMS\Http\ContentSecurityPolicySettings;
 use TheliaCMS\Http\PageCachePolicy;
 use TheliaCMS\Page\Admin\PageParentCheck;
-use TheliaCMS\Page\TrashRetention;
-use TheliaCMS\Settings\IpAllowlist;
-use TheliaCMS\Settings\SiteMode;
 use TheliaCMS\TheliaCMS;
 
 /**

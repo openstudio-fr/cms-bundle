@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Script\Admin;
 
+use OpenStudio\CmsBundle\Script\ScriptPlacement;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,8 +28,6 @@ use TheliaCMS\Consent\ConsentSettings;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsScript;
 use TheliaCMS\Page\Admin\CmsActivityLog;
-use TheliaCMS\Script\ScriptPlacement;
-use TheliaCMS\Security\CmsResources;
 use Twig\Environment;
 
 /**

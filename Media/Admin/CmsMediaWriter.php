@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
+use OpenStudio\CmsBundle\Media\Icon\InvalidIconNameException;
+use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
+use OpenStudio\CmsBundle\Media\Svg\SvgUpload;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Filesystem\Filesystem;
@@ -22,10 +26,6 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconCacheInvalidator;
 use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\IconNameTakenException;
-use TheliaCMS\Media\Icon\InvalidIconNameException;
-use TheliaCMS\Media\Svg\PreparedSvgStore;
-use TheliaCMS\Media\Svg\SvgUpload;
 use TheliaCMS\Media\Video\VideoConversions;
 use TheliaCMS\Media\Video\VideoIntake;
 use TheliaLibrary\Exception\UnreadableSvgException;

@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Definition;
 
+use OpenStudio\CmsBundle\Form\AntiSpam;
+use OpenStudio\CmsBundle\Form\FormDefinition;
+use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
+use OpenStudio\CmsBundle\Form\LeadEvent;
+use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
+use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
+use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\HeadingChoice;
-use TheliaCMS\Form\AntiSpam;
 use TheliaCMS\Form\FormCatalog;
-use TheliaCMS\Form\FormDefinition;
-use TheliaCMS\Form\Front\SubmissionFlash;
-use TheliaCMS\Form\LeadEvent;
-use TheliaCMS\Partial\DescribedPartialInterface;
-use TheliaCMS\Partial\PartialDefinitionInterface;
-use TheliaCMS\Partial\PartialProp;
 use TheliaCMS\TheliaCMS;
 
 /**

@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Svg\Optimization\Path;
 
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\ExactDecimal;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\PathData;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\ShorterPathNotation;
+use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Svg\Optimization\Path\ExactDecimal;
-use TheliaCMS\Media\Svg\Optimization\Path\PathData;
-use TheliaCMS\Media\Svg\Optimization\Path\ShorterPathNotation;
-use TheliaCMS\Media\Svg\Optimization\SvgDocument;
 
 final class ShorterPathNotationTest extends TestCase
 {

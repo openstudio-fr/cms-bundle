@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Pipeline\PageContentNormalizer;
 
 /**
  * A fragment written as a whole document — a `<body>` of its own — is held

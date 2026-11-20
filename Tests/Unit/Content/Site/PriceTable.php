@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
-use TheliaCMS\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 
 /**
  * A component of the site as the model would write it: a table of plans,

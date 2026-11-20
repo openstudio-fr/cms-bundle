@@ -14,26 +14,26 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Text\Admin;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
+use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
+use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Generation\Text\TextOutcomes;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\Generation\GenerationException;
-use TheliaCMS\Generation\GenerationRefusedException;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\GenerationUnavailableException;
-use TheliaCMS\Generation\InvalidGenerationException;
-use TheliaCMS\Generation\Text\TextField;
 use TheliaCMS\Generation\Text\TextGenerator;
-use TheliaCMS\Generation\Text\TextOutcomes;
 use TheliaCMS\Generation\Text\TextRequest;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Locale\ShopLanguages;
-use TheliaCMS\Security\CmsResources;
 
 /**
  * Writes the text of one rich-text field from a brief, for the script beside

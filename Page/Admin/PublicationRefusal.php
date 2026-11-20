@@ -14,6 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
+use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
+use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
+use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\TheliaCMS;

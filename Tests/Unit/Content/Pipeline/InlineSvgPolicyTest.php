@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\Pipeline\InlineSvgPolicy;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Pipeline\InlineSvgPolicy;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 
 /**

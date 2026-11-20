@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation;
 
+use OpenStudio\CmsBundle\Generation\ReadableText;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\ReadableText;
 use TheliaCMS\Tests\Support\MinimalPdf;
 
 /**

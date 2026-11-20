@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport;
 
+use OpenStudio\CmsBundle\ImportExport\MediaReferences;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\LangQuery;
 use Thelia\Model\ModuleQuery;

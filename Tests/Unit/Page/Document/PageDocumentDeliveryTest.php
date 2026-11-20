@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Document;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentDelivery;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\Document\PageDocumentDelivery;
-use TheliaCMS\Page\Document\PageDocumentFormat;
 
 /**
  * A document is served as what its extension says, and only a pdf or a

@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\ImportExport\ImportReport;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\PageTagColor;
-use TheliaCMS\Page\PageTagName;
 use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Page\PageTypeCode;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
 

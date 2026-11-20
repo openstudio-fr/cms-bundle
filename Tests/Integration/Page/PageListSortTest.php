@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
 use TheliaCMS\Model\CmsPage;
@@ -25,7 +26,6 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\PageFilters;
 use TheliaCMS\Page\Admin\PageListRow;
-use TheliaCMS\Page\Admin\PageSort;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

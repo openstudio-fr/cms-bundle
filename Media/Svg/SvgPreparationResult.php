@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Svg;
 
-use TheliaCMS\Media\Svg\Color\SvgColoring;
-use TheliaCMS\Media\Svg\Color\SvgPalette;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
+use OpenStudio\CmsBundle\Media\Svg\Color\SvgPalette;
 use TheliaLibrary\Service\Svg\SvgChange;
 
 /**

@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Thelia\Model\Lang;
-use TheliaCMS\Generation\Brief;
-use TheliaCMS\ImportExport\ImportReport;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\InvalidFieldsException;
-use TheliaCMS\Page\PageTypeCode;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
 

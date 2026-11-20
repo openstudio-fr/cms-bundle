@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Skill;
 
+use OpenStudio\CmsBundle\Skill\Skill;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
 

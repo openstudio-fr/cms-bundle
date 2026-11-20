@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
@@ -33,9 +36,6 @@ use Thelia\Domain\Ai\Guardrail\GuardrailMode;
 use Thelia\Domain\Ai\Guardrail\GuardrailStage;
 use Thelia\Domain\Ai\Guardrail\GuardrailVerdict;
 use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\GenerationException;
-use TheliaCMS\Generation\GenerationRefusedException;
-use TheliaCMS\Generation\GenerationUnavailableException;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**

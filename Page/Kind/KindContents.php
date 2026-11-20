@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Kind;
 
+use OpenStudio\CmsBundle\Content\Kind\KindContentDeletionRefusedException;
+use OpenStudio\CmsBundle\Content\Kind\KindContentNotFoundException;
+use OpenStudio\CmsBundle\Content\Kind\PageCannotBeAdoptedException;
+use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Http\CacheTags;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use TheliaCMS\Content\Kind\ContentKind;
 use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Content\Kind\KindContentDeletionRefusedException;
-use TheliaCMS\Content\Kind\KindContentNotFoundException;
-use TheliaCMS\Content\Kind\PageCannotBeAdoptedException;
-use TheliaCMS\Content\Kind\UnknownContentKindException;
-use TheliaCMS\Http\CachePurger;
-use TheliaCMS\Http\CacheTags;
 use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Model\CmsFormQuery;

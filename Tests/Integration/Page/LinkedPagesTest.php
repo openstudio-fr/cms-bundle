@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
@@ -30,7 +31,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\LinkedPagesFinder;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaLibrary\Model\LibraryImage;
 
@@ -161,7 +161,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         self::assertSame(2, $this->totalOf($drawer), 'The model is not a page of the type.');
         self::assertSame(2, $drawer->filter('[data-testid="cms-linked-page"]')->count());
         self::assertStringContainsString('type=linked-recipe', (string) $drawer->filter('[data-testid="cms-linked-pages-list"]')->attr('href'));
-        self::assertSame(2, $this->getService(LinkedPagesFinder::class)->find(\TheliaCMS\Page\Admin\LinkedPageKind::PageType, 'linked-recipe', $this->locale(), 1)?->total);
+        self::assertSame(2, $this->getService(LinkedPagesFinder::class)->find(\OpenStudio\CmsBundle\Page\Admin\LinkedPageKind::PageType, 'linked-recipe', $this->locale(), 1)?->total);
     }
 
     /**

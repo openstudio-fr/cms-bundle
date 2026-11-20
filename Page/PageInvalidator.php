@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-use TheliaCMS\Http\CachePurger;
-use TheliaCMS\Http\CacheTags;
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Http\CacheTags;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
 use TheliaCMS\Menu\MenuCache;
 use TheliaCMS\Menu\MenuTargetType;

@@ -14,12 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
+use OpenStudio\CmsBundle\Search\SearchTextExtractor;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\ImportReport;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
@@ -28,7 +30,6 @@ use TheliaCMS\Model\CmsPageSearch;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Search\SearchTextExtractor;
 use TheliaCMS\Zone\HeaderZone;
 
 /**

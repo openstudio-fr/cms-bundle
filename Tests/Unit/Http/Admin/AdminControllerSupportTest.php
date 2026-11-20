@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Http\Admin;
 
+use OpenStudio\CmsBundle\Security\CmsResources;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -33,7 +34,6 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Security\User\UserInterface;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Security\CmsResources;
 use TheliaCMS\TheliaCMS;
 
 final class AdminControllerSupportTest extends TestCase

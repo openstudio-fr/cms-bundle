@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\PageTagExistsException;
+use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -26,12 +30,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\AccessManager;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\PageTagColor;
-use TheliaCMS\Page\PageTagExistsException;
-use TheliaCMS\Page\PageTagName;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Security\CmsResources;
 use Twig\Environment;
 
 /**

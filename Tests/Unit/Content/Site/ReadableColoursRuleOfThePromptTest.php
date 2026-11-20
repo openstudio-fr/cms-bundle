@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
+use OpenStudio\CmsBundle\Front\BlockStyles;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Front\BlockStyles;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 
 /**

@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\Form\FieldChoices;
+use OpenStudio\CmsBundle\Form\FormCode;
+use OpenStudio\CmsBundle\Form\Recipients;
+use OpenStudio\CmsBundle\Form\RetentionPolicy;
+use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Form\FieldChoices;
-use TheliaCMS\Form\FormCode;
-use TheliaCMS\Form\Recipients;
-use TheliaCMS\Form\RetentionPolicy;
-use TheliaCMS\ImportExport\ImportOptions;
-use TheliaCMS\ImportExport\ImportReport;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormField;

@@ -14,6 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
+use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
+use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
+use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -26,13 +32,7 @@ use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\AccessibilityException;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\EmptyPageContentException;
-use TheliaCMS\Page\Admin\HeadingStructureException;
-use TheliaCMS\Page\Admin\MissingPageFieldsException;
-use TheliaCMS\Page\Admin\ModelPagePublicationException;
-use TheliaCMS\Page\Admin\PlaceholderPageContentException;
 
 /**
  * Puts drafts online from the command line.
