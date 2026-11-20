@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Svg;
+namespace OpenStudio\CmsBundle\Media\Svg;
 
 use OpenStudio\CmsBundle\Media\Library\SvgChange;
 use OpenStudio\CmsBundle\Media\Library\SvgChangeKind;
@@ -24,7 +24,6 @@ use OpenStudio\CmsBundle\Media\Svg\Color\SvgRecoloring;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevel;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevels;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizer;
-use OpenStudio\CmsBundle\Media\Svg\SvgStageCache;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 

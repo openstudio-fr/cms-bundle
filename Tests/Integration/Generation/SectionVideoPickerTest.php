@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Media\MediaKind;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\Lang;
@@ -24,7 +25,6 @@ use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Media\Admin\MediaUsageFinder;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;

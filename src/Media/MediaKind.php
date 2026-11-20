@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media;
+namespace OpenStudio\CmsBundle\Media;
 
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 

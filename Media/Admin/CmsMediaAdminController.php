@@ -14,9 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaQuery;
+use OpenStudio\CmsBundle\Media\Admin\MediaUpload;
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
 use OpenStudio\CmsBundle\Media\MediaFilter;
+use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Media\MediaOrder;
 use OpenStudio\CmsBundle\Media\MediaView;
 use OpenStudio\CmsBundle\Media\Svg\SvgUpload;
@@ -39,7 +43,6 @@ use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconCitations;
 use TheliaCMS\Media\Icon\IconNames;
 use TheliaCMS\Media\Icon\IconRenaming;
-use TheliaCMS\Media\MediaKind;
 use TheliaCMS\Media\Video\VideoIntake;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;

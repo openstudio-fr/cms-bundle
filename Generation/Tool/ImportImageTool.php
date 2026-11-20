@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use Symfony\Component\Filesystem\Filesystem;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Domain\Ai\AiToolDefinition;
 use TheliaCMS\Media\Admin\CmsMediaType;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\Admin\MediaUploadRefusal;
 use TheliaCMS\Media\CmsMediaLibrary;
 
 /**

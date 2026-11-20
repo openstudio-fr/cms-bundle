@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaQuery;
+use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Media\MediaView;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
-use TheliaCMS\Media\Admin\MediaQuery;
-use TheliaCMS\Media\MediaKind;
 
 /**
  * The view of the list of the media is read from its address and kept in it,

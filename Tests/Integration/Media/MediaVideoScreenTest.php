@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Media\Admin\CmsMediaType;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\Admin\MediaUploadRefusal;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\CeilingImages;

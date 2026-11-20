@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\MediaDescriptions;
 use OpenStudio\CmsBundle\Media\MediaFile;
 use OpenStudio\CmsBundle\Media\MediaFilter;
+use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Media\MediaOrder;
 use OpenStudio\CmsBundle\Media\MediaResolver;
 use Symfony\Component\HttpFoundation\RequestStack;

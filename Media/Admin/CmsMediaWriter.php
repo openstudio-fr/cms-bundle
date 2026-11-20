@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaUpload;
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
 use OpenStudio\CmsBundle\Media\Icon\InvalidIconNameException;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;

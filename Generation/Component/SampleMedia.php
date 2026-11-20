@@ -16,8 +16,8 @@ namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Generation\Component\SampleMediaItem;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Media\MediaKind;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\MediaKind;
 
 /**
  * The media of the library the sample of a component may show: the most

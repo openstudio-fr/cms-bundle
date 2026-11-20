@@ -30,13 +30,13 @@ use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevels;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizer;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgReferences;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\UnreferencedIdRemover;
+use OpenStudio\CmsBundle\Media\Svg\SvgPreparation;
 use OpenStudio\CmsBundle\Media\Svg\SvgStageCache;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Media\Svg\SvgPreparation;
 
 final class SvgPreparationTest extends TestCase
 {

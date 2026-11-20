@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Media\MediaKind;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\MediaKind;
 
 /**
  * The images of the media library, by a part of their title or one of

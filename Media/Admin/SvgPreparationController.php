@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
+use OpenStudio\CmsBundle\Media\Icon\IconUsageDraft;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
 use OpenStudio\CmsBundle\Media\Library\UnsupportedMediaException;
@@ -25,6 +27,8 @@ use OpenStudio\CmsBundle\Media\Svg\Optimization\Rounding\PathRounding;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevels;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgFile;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
+use OpenStudio\CmsBundle\Media\Svg\SvgPreparation;
+use OpenStudio\CmsBundle\Media\Svg\SvgPreparationResult;
 use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -38,10 +42,7 @@ use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconName;
 use TheliaCMS\Media\Icon\IconUsageDecision;
-use TheliaCMS\Media\Icon\IconUsageDraft;
 use TheliaCMS\Media\Svg\SvgChangeWording;
-use TheliaCMS\Media\Svg\SvgPreparation;
-use TheliaCMS\Media\Svg\SvgPreparationResult;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 

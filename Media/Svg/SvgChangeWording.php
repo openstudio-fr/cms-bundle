@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Svg;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\Library\SvgChange;
 use OpenStudio\CmsBundle\Media\Library\SvgChangeKind;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Media\Admin\MediaUploadRefusal;
 use TheliaCMS\TheliaCMS;
 
 /**

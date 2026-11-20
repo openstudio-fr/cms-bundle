@@ -16,6 +16,7 @@ namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\EmbedAddress;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -44,7 +45,6 @@ use TheliaCMS\Media\Admin\CmsMediaType;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconName;
-use TheliaCMS\Media\MediaKind;
 
 /**
  * A form for the props of one section, read from the schema of its
