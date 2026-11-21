@@ -292,7 +292,21 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
+          extensions: gd
           tools: composer
+
+      - name: Check that GD writes the formats of the variants
+        # The variants of the images are made by GD (liip/imagine-bundle, driver gd): the contracts ask for
+        # JPEG, PNG, GIF and WebP.
+        run: |
+          php -r '
+            $info = gd_info();
+            $missing = array_filter(["JPEG Support", "PNG Support", "GIF Create Support", "WebP Support"], static fn (string $key): bool => true !== ($info[$key] ?? false));
+            if ([] !== $missing) {
+              fwrite(STDERR, "GD lacks: ".implode(", ", $missing)."\n");
+              exit(1);
+            }
+          '
 
       - name: Install the demonstration host
         run: composer update --no-progress --prefer-dist

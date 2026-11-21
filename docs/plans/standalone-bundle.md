@@ -783,6 +783,10 @@ to the tables of the library.
 - 2026-11-21: the variants and the serving have their contracts (`MediaVariantsContract`, `MediaServingContract`),
   written against Thelia seen from outside. Left out, as Thelia differs from IIIF or from the plan: the result of one
   side alone, `jp2`, the MIME type of a QuickTime or WebM video (Thelia serves `video/mp4` for all three).
+- 2026-11-21: the Symfony adapter makes its variants with `liip/imagine-bundle`, filters built from each request, and
+  keeps them under `variants/{id}/` of the media directory. Where the contract is silent it follows IIIF: one side
+  alone keeps the ratio, `jp2` is served only when the driver writes it (a 400 otherwise), and a QuickTime or WebM
+  video is served with its own MIME type. The host registers the bundle and calls `SymfonyRoutes::configure()`.
 
 Left out of the contract: the links between an image and an item of the shop (`library_item_image`), the API
 resources and the back-office endpoints of TheliaLibrary, its Twig functions, the IIIF description
