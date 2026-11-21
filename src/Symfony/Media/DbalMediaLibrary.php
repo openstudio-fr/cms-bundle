@@ -58,6 +58,7 @@ final readonly class DbalMediaLibrary implements MediaLibrary
         private Connection $connection,
         private MediaFileType $types,
         private SvgCleaner $svgCleaner,
+        private VariantStore $variants,
         #[Autowire('%openstudio_cms.media_directory%')]
         private string $directory,
     ) {
@@ -133,6 +134,7 @@ final readonly class DbalMediaLibrary implements MediaLibrary
         }
 
         $this->removeFile((string) $oldName);
+        $this->variants->forget($id);
 
         return $this->find($id) ?? throw new MediaNotFoundException($id);
     }
@@ -176,6 +178,7 @@ final readonly class DbalMediaLibrary implements MediaLibrary
         $deleted = (int) $this->connection->executeStatement('DELETE FROM '.self::TABLE.' WHERE id = ?', [$id]);
 
         $this->removeFile((string) $fileName);
+        $this->variants->forget($id);
 
         return $deleted > 0;
     }
@@ -318,7 +321,7 @@ final readonly class DbalMediaLibrary implements MediaLibrary
             ->setUnquotedName(self::TABLE)
             ->setColumns(
                 Column::editor()->setUnquotedName('id')->setTypeName(Types::INTEGER)->setAutoincrement(true)->create(),
-                Column::editor()->setUnquotedName('file_name')->setTypeName(Types::STRING)->setLength(255)->create(),
+                Column::editor()->setUnquotedName('file_name')->setTypeName(Types::STRING)->setLength(255)->setNotNull(false)->create(),
                 Column::editor()->setUnquotedName('mime_type')->setTypeName(Types::STRING)->setLength(127)->setNotNull(false)->create(),
                 Column::editor()->setUnquotedName('width')->setTypeName(Types::INTEGER)->setNotNull(false)->create(),
                 Column::editor()->setUnquotedName('height')->setTypeName(Types::INTEGER)->setNotNull(false)->create(),
@@ -457,7 +460,7 @@ final readonly class DbalMediaLibrary implements MediaLibrary
     {
         return new MediaRecord(
             (int) $row['id'],
-            (string) $row['file_name'],
+            null === $row['file_name'] ? null : (string) $row['file_name'],
             null === $row['mime_type'] ? null : (string) $row['mime_type'],
             null === $row['width'] ? null : (int) $row['width'],
             null === $row['height'] ? null : (int) $row['height'],

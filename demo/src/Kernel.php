@@ -17,6 +17,7 @@ namespace App;
 use App\Controller\PageController;
 use App\Controller\SignInController;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Liip\ImagineBundle\LiipImagineBundle;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\CoreServices;
@@ -27,6 +28,7 @@ use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
+use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -57,6 +59,7 @@ final class Kernel extends BaseKernel
         yield new TwigBundle();
         yield new DoctrineBundle();
         yield new SecurityBundle();
+        yield new LiipImagineBundle();
     }
 
     public function getProjectDir(): string
@@ -90,6 +93,7 @@ final class Kernel extends BaseKernel
             'test' => 'test' === $this->environment,
         ]);
         $container->extension('twig', []);
+        $container->extension('liip_imagine', ['driver' => 'gd']);
         $container->extension('doctrine', [
             'dbal' => ['url' => '%env(DATABASE_URL)%'],
             'orm' => [],
@@ -149,5 +153,6 @@ final class Kernel extends BaseKernel
     {
         $routes->add(self::SIGN_IN_ROUTE, '/login')->controller(SignInController::class);
         $routes->add('app_logout', '/logout')->methods(['GET']);
+        SymfonyRoutes::configure($routes);
     }
 }

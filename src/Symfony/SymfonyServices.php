@@ -59,6 +59,11 @@ final class SymfonyServices
                 __FILE__,
                 // Names, not a service.
                 __DIR__.'/Security/CmsAttributes.php',
+                __DIR__.'/Media/InvalidVariantRequest.php',
+                __DIR__.'/Media/VariantPlan.php',
+                __DIR__.'/Media/VariantRequest.php',
+                // The routes, not a service.
+                __DIR__.'/SymfonyRoutes.php',
                 // Set below, from the values the application gives.
                 __DIR__.'/Settings/SiteConfiguration.php',
             ])

@@ -42,6 +42,9 @@ final class CoreNamesNoHostClassRule implements Rule
         'Twig\\',
         'MathiasReker\\',
         'Smalot\\',
+        // The variants of the media library in a Symfony host (decided on 2026-11-21).
+        'Liip\ImagineBundle\\',
+        'Imagine\\',
     ];
 
     public function getNodeType(): string
