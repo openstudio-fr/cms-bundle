@@ -707,7 +707,7 @@ gets its test first, so that the contract describes what runs and not what is as
 |---|---|
 | Stored name: 20 random hexadecimal characters, a dot, the extension read from the content | `LibraryImageFileNamerTest` |
 | One directory holds every file; the adapter says where | none |
-| That directory runs no script, and serves `.svg` with `nosniff` and a sandbox policy | none |
+| That directory runs no script, and serves `.svg` with `nosniff` and a sandbox policy | `MediaServingContract::testADrawingIsSentUnderASandboxPolicy`, `testAPictureIsSentUnderItsOwnTypeAndNotSniffed`, `testServingADrawingStoresNoVariant` |
 | Fields: file name, MIME type, width, height, weight, decorative (false by default); title, alternative text and caption per language | none |
 | A record whose MIME type is a video type is a video | `Integration/VideoRouteTest` |
 | Updating an image that does not exist is an error | none |
@@ -716,25 +716,25 @@ gets its test first, so that the contract describes what runs and not what is as
 
 | Behaviour | Test today |
 |---|---|
-| Image: `/image-library/{id}/{region}/{size}/{rotation}/{quality}.{format}`. Video: `/video-library/{id}.mp4`. An image with no file has no address | `Integration/SvgDeliveryTest`, `Integration/VideoRouteTest` |
-| Region: `full`, `square`, `x,y,w,h` in pixels, `pct:x,y,w,h`. Refused: negative value, zero width or height, leading zero, more than 5 digits, a start at 100 % or more, an extent above 100 % | `ImageVariantRequestTest` |
-| Size: `max`, `pct:n`, `w,h`, `w,`, `,h`, with `^` (enlarge), `!` (keep the ratio), `*` (margins). Refused: zero, leading zero, a modifier twice, `*` with one side, with `max` or with `pct` | `ImageVariantRequestTest` |
-| Rotation: 0 to 360, two decimals at most, `!` in front mirrors | `ImageVariantRequestTest` |
-| Quality: `default`, `color`, `gray`, `bitonal`; only `gray` changes the image. Format: `jpg`, `jpeg`, `png`, `gif`, `jp2`, `webp` | `ImageVariantRequestTest` |
-| Without `^`, a size larger than the source is refused. With `^`, the longest side stops at the larger of twice the source and 2 000 px | `ImageServiceFormattedImageTest` |
-| A region that starts outside the image is refused; one that overflows is cut at the edge | `ImageServiceFormattedImageTest` |
-| A variant is stored at its first request and served from the store afterwards. At most 100 are stored per image; the next ones are served and not kept | `ImageServiceFormattedImageTest` |
-| A refused request (400) writes nothing | `ImageServiceFormattedImageTest` |
-| Unknown id, image with no file, video asked as an image: 404 | `ImageServiceFormattedImageTest`, `Integration/VideoRouteTest` |
-| An SVG is served as stored, under `.svg` only, with a sandbox policy. An SVG asked in another format, or a raster asked as `.svg`: 400 | `Integration/SvgDeliveryTest` |
+| Image: `/image-library/{id}/{region}/{size}/{rotation}/{quality}.{format}`. Video: `/video-library/{id}.mp4`. An image with no file has no address | `MediaServingContract::testADrawingIsServedAsStoredUnderSvg`, `testAVideoIsServedAsStoredUnderItsAddress`, `testARecordWithNoFileIsNotFoundAsAnImageAndAsAVideo`; `Integration/SvgDeliveryTest`, `Integration/VideoRouteTest` |
+| Region: `full`, `square`, `x,y,w,h` in pixels, `pct:x,y,w,h`. Refused: negative value, zero width or height, leading zero, more than 5 digits, a start at 100 % or more, an extent above 100 % | `MediaVariantsContract::testARegionIsReadFromTheRequest`, `testARegionThatIsNotValidIsRefusedAndWritesNothing`, `testASquareRegionIsTakenFromTheMiddleOfTheLongerSide`; `ImageVariantRequestTest` |
+| Size: `max`, `pct:n`, `w,h`, `w,`, `,h`, with `^` (enlarge), `!` (keep the ratio), `*` (margins); one side alone (`w,`, `,h`) is accepted, its result left out of the contract (Thelia gives a square, IIIF keeps the ratio; the CMS always asks both sides or `w,!`). Refused: zero, leading zero, a modifier twice, `*` with one side, with `max` or with `pct` | `MediaVariantsContract::testASizeIsReadFromTheRequest`, `testASizeThatIsNotValidIsRefusedAndWritesNothing`; `ImageVariantRequestTest` |
+| Rotation: 0 to 360, two decimals at most, `!` in front mirrors | `MediaVariantsContract::testARotationIsReadFromTheRequest`, `testARotationThatIsNotValidIsRefusedAndWritesNothing`, `testARotationTurnsClockwiseAndABangMirrorsLeftToRight`; `ImageVariantRequestTest` |
+| Quality: `default`, `color`, `gray`, `bitonal`; only `gray` changes the image. Format: `jpg`, `jpeg`, `png`, `gif`, `jp2`, `webp`; `jp2` is left out of the contract (Thelia answers 500 with GD) | `MediaVariantsContract::testOnlyTheGrayQualityChangesTheColours`, `testAQualityThatIsNotKnownIsRefusedAndWritesNothing`, `testAFormatIsReadFromTheRequest`, `testAFormatThatIsNotServedIsRefusedAndWritesNothing`; `ImageVariantRequestTest` |
+| Without `^`, a size larger than the source is refused. With `^`, the longest side stops at the larger of twice the source and 2 000 px | `MediaVariantsContract::testWithoutTheEnlargeModifierASizeAboveTheSourceIsRefusedAndWithItTheCeilingIs2000Pixels`, `testTheCeilingOfAnEnlargementIsTwiceTheSourceWhenThatIsMoreThan2000Pixels`; `ImageServiceFormattedImageTest` |
+| A region that starts outside the image is refused; one that overflows is cut at the edge | `MediaVariantsContract::testARegionIsReadFromTheRequest` (overflowing cases), `testARegionThatIsNotValidIsRefusedAndWritesNothing` (starts outside); `ImageServiceFormattedImageTest` |
+| A variant is stored at its first request and served from the store afterwards. At most 100 are stored per image; the next ones are served and not kept | `MediaVariantsContract::testAVariantIsStoredAtItsFirstRequestAndNotAgain`, `testASecondRequestIsServedFromTheStoreAndNotMadeAgain`, `testTheVariantsOfAnImageAreKeptUpToAHundredAndTheNextOnesAreServedAndNotKept`, `testTheCeilingOfAHundredVariantsIsPerImage`; `ImageServiceFormattedImageTest` |
+| A refused request (400) writes nothing | `MediaVariantsContract::testARefusedRequestLeavesTheStoredVariantsAsTheyWere` and the `…IsRefusedAndWritesNothing` cases; `ImageServiceFormattedImageTest` |
+| Unknown id, image with no file, video asked as an image: 404 | `MediaServingContract::testAnUnknownImageIsNotFound`, `testAnUnknownVideoIsNotFound`, `testARecordWithNoFileIsNotFoundAsAnImageAndAsAVideo`, `testAVideoAskedAsAnImageIsNotFound`, `testAnImageAskedAsAVideoIsNotFound`; `ImageServiceFormattedImageTest`, `Integration/VideoRouteTest` |
+| An SVG is served as stored, under `.svg` only, with a sandbox policy. An SVG asked in another format, or a raster asked as `.svg`: 400 | `MediaServingContract::testADrawingIsServedAsStoredUnderSvg`, `testADrawingAskedInAnotherFormatIsRefused`, `testARasterAskedAsSvgIsRefused`, `testADrawingIsSentUnderASandboxPolicy`; `Integration/SvgDeliveryTest` |
 
 ### Replacement, deletion, tags
 
 | Behaviour | Test today |
 |---|---|
 | Replacing keeps the id, the tags and the title when none is given; the file gets a new name and the metadata are read again | `Integration/SvgStorageTest` |
-| Replacing removes the old file and the stored variants | none |
-| Deleting removes the file, the stored variants, the record and its tag links; an unknown id answers false | none |
+| Replacing removes the old file and the stored variants | `MediaVariantsContract::testReplacingTheFileRemovesTheOldFileAndTheStoredVariants` |
+| Deleting removes the file, the stored variants, the record and its tag links; an unknown id answers false | `MediaVariantsContract::testDeletingTheRecordRemovesItsFileAndItsStoredVariants` (file and variants; record and tag links: `MediaLibraryContract`) |
 | Deleting does not check that the image is in use | none |
 | A tag has a title per language and a colour; two tags may bear the same title | none |
 | Tagging an image does not check that the pair exists already | none |
@@ -780,6 +780,9 @@ to the tables of the library.
   removal is written once in the core (`RemoteStyleReferences::cleanWith()`) and both adapters go through it: the
   document is cleaned, its styles are read as it came, and a document that holds a remote style is cleaned again
   without it (TheliaLibrary rewrites some of these styles on its own terms).
+- 2026-11-21: the variants and the serving have their contracts (`MediaVariantsContract`, `MediaServingContract`),
+  written against Thelia seen from outside. Left out, as Thelia differs from IIIF or from the plan: the result of one
+  side alone, `jp2`, the MIME type of a QuickTime or WebM video (Thelia serves `video/mp4` for all three).
 
 Left out of the contract: the links between an image and an item of the shop (`library_item_image`), the API
 resources and the back-office endpoints of TheliaLibrary, its Twig functions, the IIIF description
