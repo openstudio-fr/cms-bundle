@@ -295,6 +295,165 @@ trait SvgCleanerContract
         );
     }
 
+    /**
+     * @return array<string, array{string, string}> the markup of the drawing, what the page must no longer hold
+     */
+    public static function remoteStyles(): array
+    {
+        return [
+            'a style attribute with a remote url' => ['<rect style="fill:url(https://example.com/a.svg#p)"/>', 'example.com'],
+            'a fill with a remote url' => ['<rect fill="url(https://example.com/a.svg#p)"/>', 'example.com'],
+            'a filter with a url without scheme' => ['<rect filter="url(//example.com/f.svg#f)"/>', 'example.com'],
+            'a style element with a remote url' => ['<style>rect{fill:url(https://example.com/p.png)}</style><rect/>', 'example.com'],
+            'a style element with an import' => ['<style>@import "https://example.com/x.css";</style><rect/>', 'example.com'],
+            'a style attribute with a CSS escape' => ['<rect style="background:u\72l(https://example.com/x.png)"/>', 'example.com'],
+            'a style attribute with an image set' => ['<rect style="background:image-set(&quot;https://example.com/x.png&quot; 1x)"/>', 'example.com'],
+            'a style attribute with a prefixed image set' => ['<rect style="background:-WEBKIT-IMAGE-SET(&quot;x.png&quot; 1x)"/>', 'x.png'],
+            'an attribute outside the presentation ones' => ['<rect color-profile="url(https://example.com/p.icc)"/>', 'example.com'],
+            'an upper-case url' => ['<rect style="fill:URL(https://example.com/a)"/>', 'example.com'],
+            'a remote url that mentions an embedded image' => ['<rect style="fill:url(https://example.com/data:image/png;base64,AA)"/>', 'example.com'],
+            'an embedded image that is not base64' => ['<rect style="fill:url(data:image/png,AA)"/>', 'image/png'],
+            'a style element with a remote attribute' => ['<style fill="url(https://example.com/a)">rect{fill:red}</style><rect/>', 'example.com'],
+            'a url that is not closed' => ['<rect style="fill:url(https://example.com/a"/>', 'example.com'],
+        ];
+    }
+
+    #[DataProvider('remoteStyles')]
+    public function testARemoteReferenceInAStyleIsRemovedAndReported(string $markup, string $gone): void
+    {
+        $cleaned = $this->cleaner()->clean($this->drawing('<g>'.$markup.'<circle/></g>'));
+
+        self::assertCount(1, $cleaned->changes);
+        self::assertSame(SvgChangeKind::ExternalReference, $cleaned->changes[0]->kind);
+        self::assertSame(str_starts_with($markup, '<style') ? 'style' : 'rect', $cleaned->changes[0]->subject);
+        self::assertStringNotContainsString($gone, $cleaned->content);
+        self::assertStringContainsString('<circle', $cleaned->content);
+        self::assertSame(10.0, $cleaned->width);
+        self::assertSame(10.0, $cleaned->height);
+    }
+
+    public function testARemoteStyleAttributeIsRemovedAloneAndItsSiblingsStay(): void
+    {
+        $cleaned = $this->cleaner()->clean($this->drawing('<rect x="1" style="fill:url(https://example.com/a.svg#p)" y="2"/>'));
+
+        self::assertStringContainsString('<rect x="1" y="2"/>', $cleaned->content);
+    }
+
+    public function testARemoteStyleElementIsRemovedAsAWholeAndTheNextOneStays(): void
+    {
+        $cleaned = $this->cleaner()->clean($this->drawing('<style>a{fill:red}@import "https://example.com/x.css";</style><style>rect{fill:blue}</style><rect/>'));
+
+        self::assertSame(1, substr_count($cleaned->content, '<style'));
+        self::assertStringNotContainsString('fill:red', $cleaned->content);
+        self::assertStringContainsString('<style>rect{fill:blue}</style>', $cleaned->content);
+    }
+
+    public function testARemoteStyleInACdataSectionIsRemoved(): void
+    {
+        $cleaned = $this->cleaner()->clean($this->drawing('<style><![CDATA[rect{fill:url(https://example.com/p.png)}]]></style><rect/>'));
+
+        self::assertSame([[SvgChangeKind::ExternalReference, 'style']], self::changes($cleaned));
+        self::assertStringNotContainsString('example.com', $cleaned->content);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function localStyles(): array
+    {
+        return [
+            'a fill on a fragment' => ['<defs><linearGradient id="g"/></defs><rect fill="url(#g)"/>'],
+            'a quoted fragment in a style attribute' => ['<defs><linearGradient id="g"/></defs><rect style="fill:url(\'#g\')"/>'],
+            'a fragment with spaces and quotes' => ['<defs><linearGradient id="g"/></defs><rect style="fill:url( &quot;#g&quot; )"/>'],
+            'a fragment in a style element' => ['<defs><linearGradient id="g"/></defs><style>rect{fill:url(#g)}</style><rect/>'],
+            'an embedded PNG' => ['<rect style="background:url(data:image/png;base64,iVBORw0KGgo=)"/>'],
+            'an embedded JPEG in capitals' => ['<rect style="background:url(DATA:IMAGE/JPEG;BASE64,/9j/4AAQ)"/>'],
+            'an embedded GIF in a style element' => ['<style>rect{background:url("data:image/gif;base64,R0lGODlh")}</style><rect/>'],
+            'an embedded WebP in a fill' => ['<rect fill="url(data:image/webp;base64,UklGRg==)"/>'],
+            'a style with no url' => ['<rect style="fill:red;stroke:blue"/>'],
+            'a style with an irregular layout' => ["<rect   x='1'  style=\"fill:red\" />"],
+            'a text that only looks like a style' => ['<text>a url(https://example.com/a) @import \\ image-set(</text>'],
+        ];
+    }
+
+    #[DataProvider('localStyles')]
+    public function testAStyleThatStaysInsideTheDocumentIsKeptWithItsExactBytes(string $markup): void
+    {
+        $document = $this->drawing($markup);
+        $cleaned = $this->cleaner()->clean($document);
+
+        self::assertSame([], $cleaned->changes);
+        self::assertSame($document, $cleaned->content);
+    }
+
+    public function testAnEmbeddedImageOfAnotherTypeInAStyleIsRemoved(): void
+    {
+        $cleaned = $this->cleaner()->clean($this->drawing('<rect style="background:url(data:image/svg+xml;base64,PHN2Zz4=)"/>'));
+
+        self::assertSame([[SvgChangeKind::ExternalReference, 'rect']], self::changes($cleaned));
+    }
+
+    public function testTheRemoteStyleOfADocumentWithADoctypeIsRemovedAfterTheDoctypeIsReported(): void
+    {
+        $cleaned = $this->cleaner()->clean(
+            '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg '.self::namespaceDeclaration().' viewBox="0 0 10 10"><rect style="fill:url(https://example.com/a)"/></svg>',
+        );
+
+        self::assertSame([[SvgChangeKind::RemovedElement, '!DOCTYPE'], [SvgChangeKind::ExternalReference, 'rect']], self::changes($cleaned));
+        self::assertStringNotContainsString('DOCTYPE', $cleaned->content);
+        self::assertStringNotContainsString('example.com', $cleaned->content);
+    }
+
+    public function testTheRemoteStylesComeAfterTheCommentsWhenNoViewBoxIsAdded(): void
+    {
+        $cleaned = $this->cleaner()->clean($this->drawing('<!-- c --><rect style="fill:url(https://example.com/a)"/>'));
+
+        self::assertSame([[SvgChangeKind::RemovedComment, '!--'], [SvgChangeKind::ExternalReference, 'rect']], self::changes($cleaned));
+    }
+
+    public function testTheRemoteStylesComeAfterTheOtherChangesInTheOrderOfTheDocumentAndBeforeTheViewBox(): void
+    {
+        $cleaned = $this->cleaner()->clean(
+            '<svg width="20" height="10"><!-- c --><style>@import "https://example.com/x.css";</style><a href="https://example.com/"/><rect fill="url(https://example.com/a#b)" onclick="b()"/><circle style="fill:url(//example.com/a)"/></svg>',
+        );
+
+        self::assertSame(
+            [
+                [SvgChangeKind::RemovedComment, '!--'],
+                [SvgChangeKind::AddedNamespace, 'http://www.w3.org/2000/svg'],
+                [SvgChangeKind::ExternalReference, 'a'],
+                [SvgChangeKind::RemovedAttribute, 'onclick'],
+                [SvgChangeKind::ExternalReference, 'style'],
+                [SvgChangeKind::ExternalReference, 'rect'],
+                [SvgChangeKind::ExternalReference, 'circle'],
+                [SvgChangeKind::AddedViewBox, '0 0 20 10'],
+            ],
+            self::changes($cleaned),
+        );
+        self::assertStringNotContainsString('example.com', $cleaned->content);
+    }
+
+    public function testADocumentCleanedOfARemoteStyleNeedsNoFurtherChange(): void
+    {
+        $first = $this->cleaner()->clean($this->drawing('<style>@import "https://example.com/x.css";</style><rect fill="url(https://example.com/a#b)"/>'));
+        $second = $this->cleaner()->clean($first->content);
+
+        self::assertCount(2, $first->changes);
+        self::assertSame([], $second->changes);
+        self::assertSame($first->content, $second->content);
+    }
+
+    public function testTheStylesAreReadInTheDocumentAsItCameEvenOnAnElementTheCleaningRemoves(): void
+    {
+        $cleaned = $this->cleaner()->clean($this->drawing('<blink style="fill:url(https://example.com/p.png)"/><rect/>'));
+
+        self::assertSame(
+            [[SvgChangeKind::RemovedElement, 'blink'], [SvgChangeKind::ExternalReference, 'blink']],
+            self::changes($cleaned),
+        );
+        self::assertStringNotContainsString('example.com', $cleaned->content);
+    }
+
     public function testADoctypeThatDeclaresNothingIsRemovedAndReported(): void
     {
         $cleaned = $this->cleaner()->clean(

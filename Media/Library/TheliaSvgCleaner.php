@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Media\Library;
 
 use OpenStudio\CmsBundle\Media\Library\CleanedSvg;
+use OpenStudio\CmsBundle\Media\Library\RemoteStyleReferences;
 use OpenStudio\CmsBundle\Media\Library\SvgChange;
 use OpenStudio\CmsBundle\Media\Library\SvgChangeKind;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
@@ -29,11 +30,19 @@ use TheliaLibrary\Service\Svg\SvgSanitizerInterface;
  */
 final readonly class TheliaSvgCleaner implements SvgCleaner
 {
-    public function __construct(private SvgSanitizerInterface $sanitizer)
-    {
+    public function __construct(
+        private SvgSanitizerInterface $sanitizer,
+        private RemoteStyleReferences $remoteStyleReferences = new RemoteStyleReferences(),
+    ) {
     }
 
     public function clean(string $document): CleanedSvg
+    {
+        // The library rewrites some remote styles on its own terms: the core takes them out first, the library cleans what is left.
+        return $this->remoteStyleReferences->cleanWith($document, $this->sanitize(...));
+    }
+
+    private function sanitize(string $document): CleanedSvg
     {
         try {
             $sanitized = $this->sanitizer->sanitize($document);

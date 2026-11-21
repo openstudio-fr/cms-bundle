@@ -744,9 +744,9 @@ gets its test first, so that the contract describes what runs and not what is as
 | Behaviour | Test today |
 |---|---|
 | Refused, each with its reason (seven): internal DOCTYPE subset, `ENTITY` declaration, not UTF-8, malformed XML, a root that is not `svg`, more than 5 MB or 50 000 elements, no usable dimension | `SvgSanitizerTest` |
-| Removed and reported: elements and attributes outside the allowed list, the seven animation elements, remote references, comments, processing instructions, child elements of `title` and `desc` | `SvgSanitizerTest` |
+| Removed and reported: elements and attributes outside the allowed list, the seven animation elements, remote references, remote references in styles (`style` and presentation attributes with a `url()` outside the document, `@import`, `image-set()`, a CSS escape: the attribute alone, a `<style>` as a whole), comments, processing instructions, child elements of `title` and `desc` | `SvgSanitizerTest` |
 | Added and reported: the SVG namespace when it is missing; a `viewBox` computed from an absolute `width` and `height` | `SvgSanitizerTest` |
-| Six kinds of change, each with what it concerns: the comments first, then the namespace added, the others in the order of the document, the `viewBox` added last | `SvgSanitizerTest` |
+| Six kinds of change, each with what it concerns: the comments first, then the namespace added, the others in the order of the document, then the remote styles in the order of the document, the `viewBox` added last | `SvgSanitizerTest` |
 | A document that needs no change keeps its exact bytes; the cleaned document replaces the upload only when it differs | `SvgSanitizerTest`, `Integration/SvgStorageTest` |
 | Dimensions: the `viewBox`, else `width` and `height` in absolute units turned into pixels; stored rounded, 1 at least. Percentages alone are refused | `SvgSanitizerTest`, `Integration/SvgDeliveryTest` |
 
@@ -775,6 +775,11 @@ to the tables of the library.
   adapter serves others.
 - The Symfony adapter cleans an SVG with code of its own, written from the contract tests: `enshrined/svg-sanitize`
   is under GPL-2.0-or-later and the bundle under LGPL-3.0-or-later (see "Decided").
+
+- 2026-11-21: the references to a remote resource in a style are taken out and reported as external references. The
+  removal is written once in the core (`RemoteStyleReferences::cleanWith()`) and both adapters go through it: the
+  document is cleaned, its styles are read as it came, and a document that holds a remote style is cleaned again
+  without it (TheliaLibrary rewrites some of these styles on its own terms).
 
 Left out of the contract: the links between an image and an item of the shop (`library_item_image`), the API
 resources and the back-office endpoints of TheliaLibrary, its Twig functions, the IIIF description
