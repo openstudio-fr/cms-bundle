@@ -149,7 +149,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         self::assertSame('theliacms.component', $result->provenance?->usageId);
         self::assertStringContainsString('"usage":"theliacms.component"', (string) CmsPageGenerationQuery::create()->findPk($result->logId)?->getProvenance(), 'The row of the ledger keeps the mark of its call.');
 
-        $candidate = (new ComponentCandidates())->find($result->logId);
+        $candidate = $this->getService(ComponentCandidates::class)->find($result->logId);
         self::assertNotNull($candidate?->component?->provenance, 'The candidate read back from the ledger still carries it.');
 
         $repository = $this->getService(SiteComponentRepository::class);
@@ -349,7 +349,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
 
         $row = CmsPageGenerationQuery::create()->findPk($result->logId);
         self::assertSame('done', $row?->getStatus());
-        $candidate = (new ComponentCandidates())->find($result->logId);
+        $candidate = $this->getService(ComponentCandidates::class)->find($result->logId);
         self::assertNotNull($candidate);
         self::assertTrue($candidate->isExisting());
         self::assertNull($candidate->component, 'A row that found the component the site has holds no candidate.');
@@ -390,7 +390,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         self::assertStringContainsString('"code": "PriceTable"', $messages[2]->content, 'The source of the component is sent.');
         self::assertStringContainsString('under a new code', $messages[2]->content);
 
-        $candidate = (new ComponentCandidates())->find($result->logId);
+        $candidate = $this->getService(ComponentCandidates::class)->find($result->logId);
         self::assertSame('PriceGrid', $candidate?->component?->code);
         self::assertSame(['Site:PriceTable', 'A darker look of Site:PriceTable.'], [$candidate->basedOn, $candidate->reason], 'Read back from the ledger, the candidate says what it is based on.');
         self::assertFalse($candidate->isExisting());

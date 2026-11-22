@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Symfony;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -30,6 +31,7 @@ use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
+use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
@@ -105,6 +107,7 @@ final class SymfonyServices
         $services->alias(PageDocuments::class, DbalPageDocuments::class);
         $services->alias(IconNameRows::class, DbalIconNameRows::class);
         $services->alias(VideoConversionRows::class, DbalVideoConversionRows::class);
+        $services->alias(GenerationLedger::class, DbalGenerationLedger::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)

@@ -18,6 +18,7 @@ use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -56,6 +57,7 @@ use TheliaCMS\Address\TheliaPageUrls;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Content\Section\SectionStories;
 use TheliaCMS\Generation\Ai\AiAvailability;
+use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Http\SharedCache\CmsSharedCacheContributor;
 use TheliaCMS\Http\SharedCache\CoreSharedCache;
 use TheliaCMS\Http\SharedCache\SharedMaxAgeCapListener;
@@ -549,6 +551,7 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(PageDocuments::class, PropelPageDocuments::class);
         $servicesConfigurator->alias(IconNameRows::class, PropelIconNameRows::class);
         $servicesConfigurator->alias(VideoConversionRows::class, PropelVideoConversionRows::class);
+        $servicesConfigurator->alias(GenerationLedger::class, PropelGenerationLedger::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

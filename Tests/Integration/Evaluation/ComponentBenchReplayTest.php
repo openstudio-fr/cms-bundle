@@ -27,6 +27,7 @@ use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchGenerators;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchRunCommand;
 use TheliaCMS\Evaluation\ComponentBench\ComponentOracle;
+use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -141,6 +142,7 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
             $this->getService(GeneratorSettings::class),
             $this->getService(BenchPreviews::class),
             $this->getService(BenchShopRequest::class),
+            new PropelGenerationLedger(),
         );
         $tester = new CommandTester($command);
         $tester->execute(['--round' => 'replay', '--case' => [$recording['case']], '--runs' => '1', '--out' => $out]);

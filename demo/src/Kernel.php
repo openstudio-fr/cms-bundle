@@ -21,6 +21,7 @@ use Liip\ImagineBundle\LiipImagineBundle;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -154,6 +155,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.Transactions::class, Transactions::class)->public();
             $services->alias('test.'.IconNameRows::class, IconNameRows::class)->public();
             $services->alias('test.'.VideoConversionRows::class, VideoConversionRows::class)->public();
+            $services->alias('test.'.GenerationLedger::class, GenerationLedger::class)->public();
         }
     }
 

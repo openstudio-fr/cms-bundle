@@ -15,16 +15,18 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerProgress;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\RunDetails;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Component\Clock\Clock;
 use Thelia\Domain\Ai\AiProvenance;
 use Thelia\Model\AdminQuery;
 use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\Model\CmsPageGeneration;
-use TheliaCMS\Model\CmsPageGenerationQuery;
 
 /**
  * The ledger: one row per call, whatever its outcome. The history an editor
@@ -55,6 +57,7 @@ final readonly class GenerationLog
 
     public function __construct(
         private AdministratorAccess $access,
+        private GenerationLedger $ledger,
     ) {
     }
 
@@ -86,37 +89,37 @@ final readonly class GenerationLog
         ?int $rowId = null,
         RunDetails $details = new RunDetails(),
     ): int {
-        $row = $this->rowOf($rowId)
-            ->setTargetType($request->target->type)
-            ->setTargetId($request->target->id)
-            ->setLocale($request->locale)
-            ->setKind($request->kind)
-            ->setPrompt($prompt)
-            ->setBrief(self::briefJson($request->brief))
-            ->setModel($model)
-            ->setRequestId($requestId)
-            ->setStatus($status)
-            ->setStopReason($stopReason)
-            ->setStopCategory($stopCategory)
-            ->setInputTokens($usage->inputTokens)
-            ->setOutputTokens($usage->outputTokens)
-            ->setCacheReadTokens($usage->cacheReadTokens)
-            ->setCacheWriteTokens($usage->cacheWriteTokens)
-            ->setTurns($turns)
-            ->setCostUsd(number_format($costUsd, 6, '.', ''))
-            ->setLogId($logId)
-            ->setDurationMs($durationMs)
-            ->setError(null !== $error ? mb_substr($error, 0, 60000) : null)
-            ->setDocument($document)
-            ->setProvenance(ProvenanceMark::encode($provenance))
-            ->setWebPages([] === $webPages ? null : json_encode(array_map(static fn (WebPageRead $page): array => $page->toArray(), $webPages), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE))
-            ->setLeftOut([] === $leftOut ? null : json_encode($leftOut, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE))
-            ->setCreatedBy($this->access->administratorId());
-        self::setDetails($row, $details);
-
-        $row->save();
-
-        return (int) $row->getId();
+        return $this->write($rowId, new LedgerValues(
+            targetType: $request->target->type,
+            targetId: $request->target->id,
+            locale: $request->locale,
+            kind: $request->kind,
+            status: $status,
+            prompt: $prompt,
+            brief: self::briefJson($request->brief),
+            model: $model,
+            requestId: $requestId,
+            logId: $logId,
+            stopReason: $stopReason,
+            stopCategory: $stopCategory,
+            inputTokens: $usage->inputTokens,
+            outputTokens: $usage->outputTokens,
+            cacheReadTokens: $usage->cacheReadTokens,
+            cacheWriteTokens: $usage->cacheWriteTokens,
+            turns: $turns,
+            costUsd: self::cost($costUsd),
+            durationMs: $durationMs,
+            error: null !== $error ? mb_substr($error, 0, 60000) : null,
+            document: $document,
+            provenance: ProvenanceMark::encode($provenance),
+            webPages: [] === $webPages ? null : json_encode(array_map(static fn (WebPageRead $page): array => $page->toArray(), $webPages), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+            leftOut: [] === $leftOut ? null : json_encode($leftOut, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+            effort: $details->effort,
+            corrections: $details->corrections,
+            retries: $details->retries,
+            tools: self::toolsJson($details),
+            createdBy: $this->access->administratorId(),
+        ));
     }
 
     /**
@@ -146,34 +149,35 @@ final readonly class GenerationLog
         RunDetails $details = new RunDetails(),
         ?ReferenceFile $reference = null,
     ): int {
-        $row = $this->rowOf($rowId)
-            ->setTargetType(GenerationTarget::TYPE_COMPONENT)
-            ->setTargetId($componentId)
-            ->setLocale($locale)
-            ->setKind($kind)
-            ->setPrompt($request)
-            ->setBrief(self::componentRequestJson($request, $reference))
-            ->setModel($model)
-            ->setRequestId($requestId)
-            ->setStatus($status)
-            ->setStopReason($stopReason)
-            ->setStopCategory($stopCategory)
-            ->setInputTokens($usage->inputTokens)
-            ->setOutputTokens($usage->outputTokens)
-            ->setCacheReadTokens($usage->cacheReadTokens)
-            ->setCacheWriteTokens($usage->cacheWriteTokens)
-            ->setTurns($turns)
-            ->setCostUsd(number_format($costUsd, 6, '.', ''))
-            ->setLogId($logId)
-            ->setDurationMs($durationMs)
-            ->setError(null !== $error ? mb_substr($error, 0, 60000) : null)
-            ->setDocument($component)
-            ->setProvenance(ProvenanceMark::encode($provenance))
-            ->setCreatedBy($this->access->administratorId());
-        self::setDetails($row, $details);
-        $row->save();
-
-        return (int) $row->getId();
+        return $this->write($rowId, new LedgerValues(
+            targetType: GenerationTarget::TYPE_COMPONENT,
+            targetId: $componentId,
+            locale: $locale,
+            kind: $kind,
+            status: $status,
+            prompt: $request,
+            brief: self::componentRequestJson($request, $reference),
+            model: $model,
+            requestId: $requestId,
+            logId: $logId,
+            stopReason: $stopReason,
+            stopCategory: $stopCategory,
+            inputTokens: $usage->inputTokens,
+            outputTokens: $usage->outputTokens,
+            cacheReadTokens: $usage->cacheReadTokens,
+            cacheWriteTokens: $usage->cacheWriteTokens,
+            turns: $turns,
+            costUsd: self::cost($costUsd),
+            durationMs: $durationMs,
+            error: null !== $error ? mb_substr($error, 0, 60000) : null,
+            document: $component,
+            provenance: ProvenanceMark::encode($provenance),
+            effort: $details->effort,
+            corrections: $details->corrections,
+            retries: $details->retries,
+            tools: self::toolsJson($details),
+            createdBy: $this->access->administratorId(),
+        ));
     }
 
     /**
@@ -182,19 +186,17 @@ final readonly class GenerationLog
      */
     public function begin(GenerationRequest $request, string $prompt): int
     {
-        $row = (new CmsPageGeneration())
-            ->setTargetType($request->target->type)
-            ->setTargetId($request->target->id)
-            ->setLocale($request->locale)
-            ->setKind($request->kind)
-            ->setPrompt($prompt)
-            ->setBrief(self::briefJson($request->brief))
-            ->setStatus(self::STATUS_RUNNING)
-            ->setCostUsd('0.000000')
-            ->setCreatedBy($this->access->administratorId());
-        $row->save();
-
-        return (int) $row->getId();
+        return $this->ledger->add(new LedgerValues(
+            targetType: $request->target->type,
+            targetId: $request->target->id,
+            locale: $request->locale,
+            kind: $request->kind,
+            status: self::STATUS_RUNNING,
+            prompt: $prompt,
+            brief: self::briefJson($request->brief),
+            costUsd: self::cost(0.0),
+            createdBy: $this->access->administratorId(),
+        ));
     }
 
     /**
@@ -202,19 +204,17 @@ final readonly class GenerationLog
      */
     public function beginComponent(int $componentId, string $locale, string $kind, string $request, ?ReferenceFile $reference = null): int
     {
-        $row = (new CmsPageGeneration())
-            ->setTargetType(GenerationTarget::TYPE_COMPONENT)
-            ->setTargetId($componentId)
-            ->setLocale($locale)
-            ->setKind($kind)
-            ->setPrompt($request)
-            ->setBrief(self::componentRequestJson($request, $reference))
-            ->setStatus(self::STATUS_RUNNING)
-            ->setCostUsd('0.000000')
-            ->setCreatedBy($this->access->administratorId());
-        $row->save();
-
-        return (int) $row->getId();
+        return $this->ledger->add(new LedgerValues(
+            targetType: GenerationTarget::TYPE_COMPONENT,
+            targetId: $componentId,
+            locale: $locale,
+            kind: $kind,
+            status: self::STATUS_RUNNING,
+            prompt: $request,
+            brief: self::componentRequestJson($request, $reference),
+            costUsd: self::cost(0.0),
+            createdBy: $this->access->administratorId(),
+        ));
     }
 
     /**
@@ -223,21 +223,17 @@ final readonly class GenerationLog
      */
     public function touch(int $rowId, string $model, Usage $usage, int $turns, int $durationMs, float $costUsd, ?int $logId): void
     {
-        CmsPageGenerationQuery::create()
-            ->filterById($rowId)
-            ->filterByStatus(self::STATUS_RUNNING)
-            ->update([
-                'Model' => $model,
-                'InputTokens' => $usage->inputTokens,
-                'OutputTokens' => $usage->outputTokens,
-                'CacheReadTokens' => $usage->cacheReadTokens,
-                'CacheWriteTokens' => $usage->cacheWriteTokens,
-                'Turns' => $turns,
-                'DurationMs' => $durationMs,
-                'CostUsd' => number_format($costUsd, 6, '.', ''),
-                'LogId' => $logId,
-                'UpdatedAt' => date('Y-m-d H:i:s'),
-            ]);
+        $this->ledger->touch($rowId, new LedgerProgress(
+            $model,
+            $usage->inputTokens,
+            $usage->outputTokens,
+            $usage->cacheReadTokens,
+            $usage->cacheWriteTokens,
+            $turns,
+            $durationMs,
+            self::cost($costUsd),
+            $logId,
+        ));
     }
 
     /**
@@ -246,26 +242,20 @@ final readonly class GenerationLog
      * for STALE_AFTER seconds is first written `interrupted`, so it is no
      * call running.
      */
-    public function runningFor(GenerationTarget $target, string $locale): ?CmsPageGeneration
+    public function runningFor(GenerationTarget $target, string $locale): ?LedgerEntry
     {
-        self::interruptStale($target->type, $target->id, $locale);
+        $this->interruptStale($target->type, $target->id, $locale);
 
-        return CmsPageGenerationQuery::create()
-            ->filterByTargetType($target->type)
-            ->filterByTargetId($target->id)
-            ->filterByLocale($locale)
-            ->filterByStatus(self::STATUS_RUNNING)
-            ->orderById(Criteria::DESC)
-            ->findOne();
+        return $this->ledger->latestRunning($target->type, $target->id, $locale);
     }
 
     /**
      * The name of the editor who started a call, null when the row has none
      * (a command) or the account is gone.
      */
-    public function starterOf(CmsPageGeneration $row): ?string
+    public function starterOf(LedgerEntry $row): ?string
     {
-        $admin = null === $row->getCreatedBy() ? null : AdminQuery::create()->findPk($row->getCreatedBy());
+        $admin = null === $row->values->createdBy ? null : AdminQuery::create()->findPk($row->values->createdBy);
 
         if (null === $admin) {
             return null;
@@ -281,9 +271,9 @@ final readonly class GenerationLog
      *
      * @return array<string, int>
      */
-    public static function toolsOf(CmsPageGeneration $row): array
+    public static function toolsOf(LedgerEntry $row): array
     {
-        $json = (string) $row->getTools();
+        $json = (string) $row->values->tools;
 
         if ('' === $json) {
             return [];
@@ -305,9 +295,9 @@ final readonly class GenerationLog
      *
      * @return list<string>
      */
-    public static function leftOutOf(CmsPageGeneration $row): array
+    public static function leftOutOf(LedgerEntry $row): array
     {
-        $json = (string) $row->getLeftOut();
+        $json = (string) $row->values->leftOut;
 
         if ('' === $json) {
             return [];
@@ -328,9 +318,9 @@ final readonly class GenerationLog
      *
      * @return list<WebPageRead>
      */
-    public static function webPagesOf(CmsPageGeneration $row): array
+    public static function webPagesOf(LedgerEntry $row): array
     {
-        $json = (string) $row->getWebPages();
+        $json = (string) $row->values->webPages;
 
         if ('' === $json) {
             return [];
@@ -352,20 +342,17 @@ final readonly class GenerationLog
      */
     public function recordManual(GenerationTarget $target, string $locale, string $document, string $note): int
     {
-        $row = (new CmsPageGeneration())
-            ->setTargetType($target->type)
-            ->setTargetId($target->id)
-            ->setLocale($locale)
-            ->setKind(self::KIND_MANUAL)
-            ->setPrompt($note)
-            ->setStatus(self::STATUS_DONE)
-            ->setCostUsd('0.000000')
-            ->setDocument($document)
-            ->setCreatedBy($this->access->administratorId());
-
-        $row->save();
-
-        return (int) $row->getId();
+        return $this->ledger->add(new LedgerValues(
+            targetType: $target->type,
+            targetId: $target->id,
+            locale: $locale,
+            kind: self::KIND_MANUAL,
+            status: self::STATUS_DONE,
+            prompt: $note,
+            costUsd: self::cost(0.0),
+            document: $document,
+            createdBy: $this->access->administratorId(),
+        ));
     }
 
     /**
@@ -409,16 +396,9 @@ final readonly class GenerationLog
      */
     private function latestBriefJson(GenerationTarget $target, string $locale): ?array
     {
-        $row = CmsPageGenerationQuery::create()
-            ->filterByTargetType($target->type)
-            ->filterByTargetId($target->id)
-            ->filterByLocale($locale)
-            ->filterByKind(GenerationRequest::KIND_BRIEF)
-            ->orderByCreatedAt(Criteria::DESC)
-            ->orderById(Criteria::DESC)
-            ->findOne();
+        $row = $this->ledger->latestOfKind($target->type, $target->id, $locale, GenerationRequest::KIND_BRIEF);
 
-        $brief = null === $row?->getBrief() ? null : json_decode((string) $row->getBrief(), true);
+        $brief = null === $row?->values->brief ? null : json_decode($row->values->brief, true);
 
         if (!\is_array($brief) || !\is_string($brief['text'] ?? null) || '' === trim($brief['text'])) {
             return null;
@@ -430,23 +410,13 @@ final readonly class GenerationLog
     /**
      * The calls made for a target in a language, the latest first.
      *
-     * @return list<CmsPageGeneration>
+     * @return list<LedgerEntry>
      */
     public function history(GenerationTarget $target, string $locale, int $limit = 50): array
     {
-        self::interruptStale($target->type, $target->id, $locale);
+        $this->interruptStale($target->type, $target->id, $locale);
 
-        return array_values(iterator_to_array(
-            CmsPageGenerationQuery::create()
-                ->filterByTargetType($target->type)
-                ->filterByTargetId($target->id)
-                ->filterByLocale($locale)
-                ->orderByCreatedAt(Criteria::DESC)
-                ->orderById(Criteria::DESC)
-                ->limit($limit)
-                ->find(),
-            false,
-        ));
+        return $this->ledger->history($target->type, $target->id, $locale, $limit);
     }
 
     /**
@@ -454,16 +424,15 @@ final readonly class GenerationLog
      * outcome of the call it just made from its id, and an id of another
      * page's call says nothing here.
      */
-    public function find(int $id, GenerationTarget $target, string $locale): ?CmsPageGeneration
+    public function find(int $id, GenerationTarget $target, string $locale): ?LedgerEntry
     {
-        self::interruptStale($target->type, $target->id, $locale);
+        $this->interruptStale($target->type, $target->id, $locale);
 
-        return CmsPageGenerationQuery::create()
-            ->filterById($id)
-            ->filterByTargetType($target->type)
-            ->filterByTargetId($target->id)
-            ->filterByLocale($locale)
-            ->findOne();
+        $row = $this->ledger->find($id);
+
+        return null !== $row && $target->type === $row->values->targetType && $target->id === $row->values->targetId && $locale === $row->values->locale
+            ? $row
+            : null;
     }
 
     /**
@@ -476,35 +445,38 @@ final readonly class GenerationLog
      * @param int|null    $targetId null for every target of the type
      * @param string|null $locale   null for every language
      */
-    public static function interruptStale(string $targetType, ?int $targetId = null, ?string $locale = null): void
+    public function interruptStale(string $targetType, ?int $targetId = null, ?string $locale = null): void
     {
-        $query = CmsPageGenerationQuery::create()
-            ->filterByTargetType($targetType)
-            ->filterByStatus(self::STATUS_RUNNING)
-            ->filterByUpdatedAt(date('Y-m-d H:i:s', time() - self::STALE_AFTER), Criteria::LESS_THAN);
-
-        if (null !== $targetId) {
-            $query->filterByTargetId($targetId);
-        }
-
-        if (null !== $locale) {
-            $query->filterByLocale($locale);
-        }
-
-        $query->update(['Status' => self::STATUS_INTERRUPTED]);
+        $this->ledger->interruptSilentSince(
+            Clock::get()->now()->modify(\sprintf('-%d seconds', self::STALE_AFTER)),
+            $targetType,
+            $targetId,
+            $locale,
+        );
     }
 
-    private function rowOf(?int $rowId): CmsPageGeneration
+    /**
+     * Completes the row begin() wrote, or adds one when there is none.
+     */
+    private function write(?int $rowId, LedgerValues $values): int
     {
-        return (null === $rowId ? null : CmsPageGenerationQuery::create()->findPk($rowId)) ?? new CmsPageGeneration();
+        if (null !== $rowId && null !== $this->ledger->find($rowId)) {
+            $this->ledger->overwrite($rowId, $values);
+
+            return $rowId;
+        }
+
+        return $this->ledger->add($values);
     }
 
-    private static function setDetails(CmsPageGeneration $row, RunDetails $details): void
+    private static function cost(float $costUsd): string
     {
-        $row->setEffort($details->effort)
-            ->setCorrections($details->corrections)
-            ->setRetries($details->retries)
-            ->setTools([] === $details->tools ? null : json_encode($details->tools, \JSON_THROW_ON_ERROR));
+        return number_format($costUsd, 6, '.', '');
+    }
+
+    private static function toolsJson(RunDetails $details): ?string
+    {
+        return [] === $details->tools ? null : json_encode($details->tools, \JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -551,12 +523,6 @@ final readonly class GenerationLog
      */
     public function spentSince(\DateTimeInterface $since): float
     {
-        $sum = CmsPageGenerationQuery::create()
-            ->filterByCreatedAt($since, Criteria::GREATER_EQUAL)
-            ->withColumn('SUM(cms_page_generation.cost_usd)', 'spent')
-            ->select(['spent'])
-            ->findOne();
-
-        return (float) ($sum ?? 0);
+        return $this->ledger->spentSince($since);
     }
 }

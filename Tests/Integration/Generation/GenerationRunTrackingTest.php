@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\AbstractLogger;
@@ -49,6 +50,7 @@ use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\PromptBuilder;
+use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Generation\Text\TextPrompt;
@@ -177,14 +179,14 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
         $this->touchedAt($dead, 31 * 60);
         $this->touchedAt($alive, 29 * 60);
 
-        $statuses = array_column(array_map(static fn ($row): array => ['id' => (int) $row->getId(), 'status' => $row->getStatus()], $log->history($target, $this->locale())), 'status', 'id');
+        $statuses = array_column(array_map(static fn ($row): array => ['id' => $row->id, 'status' => $row->values->status], $log->history($target, $this->locale())), 'status', 'id');
 
         self::assertSame(GenerationLog::STATUS_INTERRUPTED, $statuses[$dead], 'The history writes it.');
         self::assertSame(GenerationLog::STATUS_RUNNING, $statuses[$alive], 'A call touched 29 minutes ago may be running still.');
 
         $another = $log->begin($this->request($page), 'prompt');
         $this->touchedAt($another, 40 * 60);
-        self::assertSame(GenerationLog::STATUS_INTERRUPTED, $log->find($another, $target, $this->locale())?->getStatus(), 'find() writes it too.');
+        self::assertSame(GenerationLog::STATUS_INTERRUPTED, $log->find($another, $target, $this->locale())?->values->status, 'find() writes it too.');
     }
 
     public function testTheGuardRefusesAFreshRunningCallAndLetsAStaleOnePass(): void
@@ -336,7 +338,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
         $row = CmsPageGenerationQuery::create()->findPk($result->logId);
         self::assertSame('low', $row?->getEffort());
         self::assertSame([1, 0], [(int) $row->getCorrections(), (int) $row->getRetries()]);
-        self::assertSame(['search_pages' => 2, 'search_products' => 1], GenerationLog::toolsOf($row));
+        self::assertSame(['search_pages' => 2, 'search_products' => 1], GenerationLog::toolsOf($this->ledgerEntry($result->logId)));
     }
 
     public function testTheColumnsSayWhatTheTextAndTheComponentNeeded(): void
@@ -352,7 +354,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
         $component = $this->components()->generate(new ComponentRequest('Un tableau de prix.', $this->locale()));
 
         $textRow = CmsPageGenerationQuery::create()->findPk($text->logId);
-        self::assertSame(['search_pages' => 1], GenerationLog::toolsOf($textRow));
+        self::assertSame(['search_pages' => 1], GenerationLog::toolsOf($this->ledgerEntry($text->logId)));
         self::assertNotEmpty($textRow->getEffort());
 
         $componentRow = CmsPageGenerationQuery::create()->findPk($component->logId);
@@ -494,6 +496,11 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
             new SiteComponentUsage(),
             $this->getService(SectionCatalog::class),
         );
+    }
+
+    private function ledgerEntry(int $id): LedgerEntry
+    {
+        return (new PropelGenerationLedger())->find($id) ?? throw new \LogicException(\sprintf('No row #%d in the ledger.', $id));
     }
 }
 
