@@ -28,6 +28,7 @@ use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Media\Video\ConvertVideo;
+use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Media\Video\VideoConversions;
 use TheliaCMS\Media\Video\VideoIntake;
 use TheliaCMS\Model\CmsVideoConversionQuery;
@@ -218,7 +219,7 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
             $this->getService(\TheliaCMS\Media\Icon\IconNames::class),
             $this->getService(\TheliaCMS\Media\Icon\IconCacheInvalidator::class),
             new VideoIntake(new FfmpegBinary($executor)),
-            new VideoConversions($bus),
+            new VideoConversions($bus, new PropelVideoConversionRows()),
         );
     }
 }

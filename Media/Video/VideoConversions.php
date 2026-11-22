@@ -15,13 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Media\Video;
 
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Media\Video\VideoConversion;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
-use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
-use TheliaCMS\Model\CmsVideoConversion;
-use TheliaCMS\Model\CmsVideoConversionQuery;
 
 /**
  * The conversion of the videos of the media library: the row that says where a
@@ -37,11 +36,13 @@ final class VideoConversions
      */
     public const string TRANSPORT = 'async_heavy';
 
-    /** @var array<int, CmsVideoConversion|null> read rows by library image id, null for an id known to have none */
+    /** @var array<int, VideoConversion|null> read conversions by library image id, null for an id known to have none */
     private array $known = [];
 
-    public function __construct(private readonly MessageBusInterface $bus)
-    {
+    public function __construct(
+        private readonly MessageBusInterface $bus,
+        private readonly VideoConversionRows $rows,
+    ) {
     }
 
     /**
@@ -49,21 +50,16 @@ final class VideoConversions
      * earlier row of the same video (a failed conversion replaced by a new
      * file) starts again.
      */
-    public function queue(MediaRecord $video): CmsVideoConversion
+    public function queue(MediaRecord $video): VideoConversion
     {
-        $row = CmsVideoConversionQuery::create()->filterByLibraryImageId($video->id)->findOne() ?? new CmsVideoConversion();
-        $row
-            ->setLibraryImageId($video->id)
-            ->setStatus(VideoConversionStatus::Processing->value)
-            ->setFailure(null)
-            ->setDetail(null)
-            ->save();
+        $id = $this->rows->queue($video->id);
+        $conversion = $this->rows->find($id) ?? throw new \LogicException(\sprintf('The conversion #%d was not stored.', $id));
 
-        $this->known[$video->id] = $row;
+        $this->known[$video->id] = $conversion;
 
-        $this->bus->dispatch(new Envelope(new ConvertVideo((int) $row->getId()), [new TransportNamesStamp([self::TRANSPORT])]));
+        $this->bus->dispatch(new Envelope(new ConvertVideo($id), [new TransportNamesStamp([self::TRANSPORT])]));
 
-        return $row;
+        return $conversion;
     }
 
     /**
@@ -84,12 +80,12 @@ final class VideoConversions
             $this->known[$id] = null;
         }
 
-        foreach (CmsVideoConversionQuery::create()->filterByLibraryImageId($missing, Criteria::IN)->find() as $row) {
-            $this->known[(int) $row->getLibraryImageId()] = $row;
+        foreach ($this->rows->ofVideos($missing) as $videoId => $conversion) {
+            $this->known[$videoId] = $conversion;
         }
     }
 
-    public function of(int $videoId): ?CmsVideoConversion
+    public function of(int $videoId): ?VideoConversion
     {
         $this->load([$videoId]);
 
@@ -101,9 +97,7 @@ final class VideoConversions
      */
     public function statusOf(int $videoId): VideoConversionStatus
     {
-        $row = $this->of($videoId);
-
-        return null === $row ? VideoConversionStatus::Ready : (VideoConversionStatus::tryFrom((string) $row->getStatus()) ?? VideoConversionStatus::Failed);
+        return $this->of($videoId)->status ?? VideoConversionStatus::Ready;
     }
 
     /**
@@ -112,7 +106,7 @@ final class VideoConversions
      */
     public function forget(int $videoId): void
     {
-        CmsVideoConversionQuery::create()->filterByLibraryImageId($videoId)->delete();
+        $this->rows->forgetVideo($videoId);
         unset($this->known[$videoId]);
     }
 }

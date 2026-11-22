@@ -19,9 +19,11 @@ use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -64,9 +66,11 @@ use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\Icon\CmsIconRegistry;
 use TheliaCMS\Media\Icon\IconCacheInvalidator;
 use TheliaCMS\Media\Icon\IconNames;
+use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaMediaTags;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
+use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
@@ -543,6 +547,8 @@ class TheliaCMS extends BaseModule
         // The storage port of the core: one unit of work on the Propel connection, the tables of the module through Propel.
         $servicesConfigurator->alias(TransactionBoundary::class, PropelTransactionBoundary::class);
         $servicesConfigurator->alias(PageDocuments::class, PropelPageDocuments::class);
+        $servicesConfigurator->alias(IconNameRows::class, PropelIconNameRows::class);
+        $servicesConfigurator->alias(VideoConversionRows::class, PropelVideoConversionRows::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

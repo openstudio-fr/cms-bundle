@@ -910,6 +910,26 @@ The conventions, set on the page documents (lot A, 2026-11-22):
   a Thelia site is the one of `TheliaMain.sql`, no code of the adapter makes it. One mutation of the Symfony
   adapter changes nothing a test can see: a text written without its document, which the key refuses anyway.
 
+The media of the module (lot B, 2026-11-22):
+
+- `Media/Icon/IconNameRows` holds `cms_icon`: one name per image, one image per name. A name another image holds is
+  refused with `IconNameTakenException`, by the unique index, also when another request took it a moment before;
+  the adapters turn the unique violation into it (SQLSTATE 23000 on Propel, `UniqueConstraintViolationException`
+  on DBAL), so `IconNames` reads no SQLSTATE any more. Naming an image again with its name changes nothing, its
+  dates included. `NOW()` is gone: the dates come from `StoredTime`. Whether the image is still in the library
+  stays the business of `IconNames`, which asks the library.
+- `Media/Video/VideoConversionRows` holds `cms_video_conversion`: one conversion per video, `VideoConversion`
+  read through `VideoConversion::stored()` (a status no version writes reads as failed, an unknown reason as
+  none). Queueing a video again starts its conversion again under the same id, without reason nor detail; its
+  poster stays until the next one is taken. `VideoPoster`, static like the sections that draw it, reads through
+  the Propel adapter of the Thelia host.
+- The sub-query on `cms_icon` that `Media/CmsMediaLibrary.php` held is gone since step 3: no file of the module
+  queries `cms_icon` or `cms_video_conversion` outside the two `Propel*` adapters.
+- The text of a failed conversion (`detail`) is not guarded for four-byte characters on Thelia, as before: the
+  model of `cms_video_conversion` is one of the ten without the guard (see above).
+- Each case was seen red under a sabotage of each adapter (43 mutations on Symfony, 29 on Thelia) and the reading
+  of a stored row under a sabotage of `VideoConversion::stored()` (3).
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

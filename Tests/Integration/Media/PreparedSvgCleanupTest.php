@@ -22,6 +22,7 @@ use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconCacheInvalidator;
 use TheliaCMS\Media\Icon\IconNames;
+use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -93,7 +94,7 @@ final class PreparedSvgCleanupTest extends CmsIntegrationTestCase
                 {
                     throw new \RuntimeException('The cache is down.');
                 }
-            }), $media),
+            }), $media, new PropelIconNameRows()),
             $this->getService(IconCacheInvalidator::class),
             $this->getService(\TheliaCMS\Media\Video\VideoIntake::class),
             $this->getService(\TheliaCMS\Media\Video\VideoConversions::class),

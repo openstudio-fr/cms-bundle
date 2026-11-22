@@ -27,6 +27,7 @@ use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\CmsIconRegistry;
 use TheliaCMS\Media\Icon\IconCacheInvalidator;
 use TheliaCMS\Media\Icon\IconNames;
+use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -163,7 +164,7 @@ final class IconNamesTest extends CmsIntegrationTestCase
     public function testEveryWriteThatChangesTheDrawingEmptiesTheCacheOfUxIcons(): void
     {
         $pool = new ArrayAdapter();
-        $names = new IconNames(new IconCacheInvalidator($pool), $this->media());
+        $names = new IconNames(new IconCacheInvalidator($pool), $this->media(), new PropelIconNameRows());
         $chain = new CacheIconRegistry(new CmsIconRegistry($names, new IconFactory(), new NullLogger()), $pool);
         $image = $this->svgImage('<path d="M0 0h1v1z"/>');
 
@@ -236,7 +237,7 @@ final class IconNamesTest extends CmsIntegrationTestCase
             {
                 throw new \RuntimeException('The cache is down.');
             }
-        }), $this->media());
+        }), $this->media(), new PropelIconNameRows());
         $writer = new CmsMediaWriter(
             $this->media(),
             $this->getService(CmsMediaLibrary::class),

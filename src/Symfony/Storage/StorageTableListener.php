@@ -17,6 +17,8 @@ namespace OpenStudio\CmsBundle\Symfony\Storage;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Doctrine\ORM\Tools\ToolEvents;
+use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
+use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 
 /**
@@ -29,6 +31,9 @@ final readonly class StorageTableListener
 {
     public function postGenerateSchema(GenerateSchemaEventArgs $event): void
     {
-        $event->setSchema(DbalPageDocuments::withTables($event->getSchema()));
+        $schema = DbalPageDocuments::withTables($event->getSchema());
+        $schema = DbalIconNameRows::withTable($schema);
+
+        $event->setSchema(DbalVideoConversionRows::withTable($schema));
     }
 }

@@ -29,8 +29,10 @@ final class StorageSchemaTest extends KernelTestCase
 {
     /** The tables of TheliaMain.sql the Symfony adapter holds so far. */
     private const array COMPARED = [
+        'cms_icon',
         'cms_page_document',
         'cms_page_document_i18n',
+        'cms_video_conversion',
     ];
 
     /**
