@@ -67,12 +67,6 @@ parameters:
 			path: Generation/Admin/GenerationRunner.php
 
 		-
-			message: '#^Instanceof between TheliaLibrary\\Model\\LibraryImage and TheliaLibrary\\Model\\LibraryImage will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: Generation/Admin/SectionFormBuilder.php
-
-		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

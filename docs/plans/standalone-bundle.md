@@ -219,6 +219,20 @@ written from the behaviour the contract tests describe: a table of images, files
 `liip/imagine-bundle`, an SVG cleaning of its own (see "Decided").
 Exit: the behaviours listed under "Contract of the media library" pass the same tests on both adapters; no file
 of the bundle comes from TheliaLibrary.
+Done on 2026-11-22 (pull requests 12 to 17). Six contract traits of the media port (records and lists 29 cases,
+tags 12, intake 16, cleaning of an SVG 35, variants 21, serving 18) run on the Thelia adapter and on the
+Symfony adapter, the records and the tags also on the double in memory. Each case was seen red under a
+sabotage of each adapter; on Thelia, the variants and the serving under a sabotage of the environment of the
+test, the library seen from outside. Two mutations of the Symfony variants change nothing a test can see: a
+turn of 360 degrees kept as such, a variant written in place rather than renamed. No file of the bundle
+comes from TheliaLibrary (2.7.1): none is identical to one of its files, and the lines a file shares with it
+are the names of the port (the reasons of a refusal and the kinds of change of an SVG, which the Thelia
+adapter maps by value) or common calls of `DOMDocument` and libxml, 13 lines out of 114 at most
+(`DomSvgCleaner`). `TheliaLibrary\` is named by the three files of the Thelia adapter
+(`Media/Library/Thelia*`) and, for their fixtures, by the integration tests of the Thelia host. Left out of
+the contract, as Thelia differs from IIIF: one side alone (`100,` gives 100 x 100 from a 200 x 100 source),
+`jp2`, the MIME type of a QuickTime or WebM video. Suites at the end of the step: 2 932 unit tests, 2 213
+integration tests, 835 tests of the demonstration host.
 
 **4. Storage.** Aggregate by aggregate. Page documents and the media of the module (icons and videos) come
 first: the conventions are set on them, translations and transactions included. Then the generation ledger,
