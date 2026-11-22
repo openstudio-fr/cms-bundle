@@ -80,7 +80,7 @@ final readonly class TrashPurger implements MaintenancePurge
                 // The rows of its documents cascade, their files do not: they
                 // are removed once the deletion is committed, so a rollback
                 // keeps a page whose documents still open.
-                array_push($files, ...$this->documents->filesOf((int) $page->getId(), $connection));
+                array_push($files, ...$this->documents->filesOf((int) $page->getId()));
 
                 // The steps of Undo name the page without a foreign key.
                 CmsContentStepQuery::create()

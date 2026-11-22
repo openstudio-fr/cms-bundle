@@ -24,9 +24,11 @@ use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
+use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
@@ -146,6 +148,8 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PageUrls::class, PageUrls::class)->public();
             $services->alias('test.'.MediaLibrary::class, MediaLibrary::class)->public();
             $services->alias('test.'.MediaTags::class, MediaTags::class)->public();
+            $services->alias('test.'.PageDocuments::class, PageDocuments::class)->public();
+            $services->alias('test.'.Transactions::class, Transactions::class)->public();
         }
     }
 

@@ -22,12 +22,14 @@ use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -69,6 +71,7 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
 use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Partial\PartialFragmentRenderer;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
@@ -80,6 +83,7 @@ use TheliaCMS\Seo\PageCanonicalListener;
 use TheliaCMS\Seo\StandInPageCanonicalListener;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
 use TheliaCMS\Settings\TheliaHostValues;
+use TheliaCMS\Storage\PropelTransactionBoundary;
 use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 use TheliaCMS\Webhook\WebhookEventsCompiler;
 // The class CmsPageIndex extends. Importing it costs nothing when TntSearch is
@@ -535,6 +539,10 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(MediaLibrary::class, TheliaMediaLibrary::class);
         $servicesConfigurator->alias(MediaTags::class, TheliaMediaTags::class);
         $servicesConfigurator->alias(SvgCleaner::class, TheliaSvgCleaner::class);
+
+        // The storage port of the core: one unit of work on the Propel connection, the tables of the module through Propel.
+        $servicesConfigurator->alias(TransactionBoundary::class, PropelTransactionBoundary::class);
+        $servicesConfigurator->alias(PageDocuments::class, PropelPageDocuments::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

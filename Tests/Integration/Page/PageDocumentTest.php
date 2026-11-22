@@ -21,6 +21,7 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
+use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -110,8 +111,8 @@ final class PageDocumentTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page décrite');
         $document = $this->documents()->add((int) $page->getId(), [$this->upload('fiche.pdf', $this->pdf())])->stored[0];
 
-        $this->documents()->describe((int) $document->getId(), $this->locale(), ' Fiche produit ', 'Toutes les cotes');
-        $this->documents()->describe((int) $document->getId(), 'xx_XX', '', '');
+        $this->documents()->describe($document->id, $this->locale(), ' Fiche produit ', 'Toutes les cotes');
+        $this->documents()->describe($document->id, 'xx_XX', '', '');
 
         $repository = $this->repository();
         $here = $repository->forPage((int) $page->getId(), $this->locale())[0];
@@ -149,11 +150,11 @@ final class PageDocumentTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Page allégée');
         $document = $this->documents()->add((int) $page->getId(), [$this->upload('fiche.pdf', $this->pdf())])->stored[0];
-        $path = $this->storage()->path((string) $document->getFile());
+        $path = $this->storage()->path($document->file);
 
-        $this->documents()->delete((int) $document->getId());
+        $this->documents()->delete($document->id);
 
-        self::assertNull(CmsPageDocumentQuery::create()->findPk($document->getId()));
+        self::assertNull(CmsPageDocumentQuery::create()->findPk($document->id));
         self::assertFileDoesNotExist($path);
     }
 
@@ -161,7 +162,7 @@ final class PageDocumentTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Page à copier');
         $document = $this->documents()->add((int) $page->getId(), [$this->upload('fiche.pdf', $this->pdf())])->stored[0];
-        $this->documents()->describe((int) $document->getId(), $this->locale(), 'Fiche', null);
+        $this->documents()->describe($document->id, $this->locale(), 'Fiche', null);
 
         $copy = $this->writer()->duplicate($page, $this->locale(), '(copie)');
 
@@ -170,10 +171,10 @@ final class PageDocumentTest extends CmsIntegrationTestCase
 
         self::assertCount(1, $copied);
         self::assertSame('Fiche', $copied[0]->title);
-        self::assertNotSame($document->getFile(), $copied[0]->file, 'A row owns its file.');
-        self::assertFileEquals($storage->path((string) $document->getFile()), $storage->path($copied[0]->file));
+        self::assertNotSame($document->file, $copied[0]->file, 'A row owns its file.');
+        self::assertFileEquals($storage->path($document->file), $storage->path($copied[0]->file));
 
-        $this->documents()->delete((int) $document->getId());
+        $this->documents()->delete($document->id);
 
         self::assertFileExists($storage->path($copied[0]->file), 'Deleting the document of the page leaves the one of the copy.');
     }
@@ -182,7 +183,7 @@ final class PageDocumentTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Page jetée');
         $document = $this->documents()->add((int) $page->getId(), [$this->upload('fiche.pdf', $this->pdf())])->stored[0];
-        $path = $this->storage()->path((string) $document->getFile());
+        $path = $this->storage()->path($document->file);
 
         $this->writer()->moveToTrash($page);
 
@@ -207,7 +208,7 @@ final class PageDocumentTest extends CmsIntegrationTestCase
 
     private function repository(): PageDocumentRepository
     {
-        return new PageDocumentRepository();
+        return new PageDocumentRepository(new PropelPageDocuments());
     }
 
     private function documents(): PageDocumentWriter

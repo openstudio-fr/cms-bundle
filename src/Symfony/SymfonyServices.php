@@ -20,9 +20,11 @@ use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
@@ -30,10 +32,12 @@ use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
+use OpenStudio\CmsBundle\Symfony\Storage\DbalTransactionBoundary;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 
 /**
@@ -62,6 +66,7 @@ final class SymfonyServices
                 __DIR__.'/Media/InvalidVariantRequest.php',
                 __DIR__.'/Media/VariantPlan.php',
                 __DIR__.'/Media/VariantRequest.php',
+                __DIR__.'/Storage/CmsTables.php',
                 // The routes, not a service.
                 __DIR__.'/SymfonyRoutes.php',
                 // Set below, from the values the application gives.
@@ -92,6 +97,8 @@ final class SymfonyServices
         $services->alias(MediaLibrary::class, DbalMediaLibrary::class);
         $services->alias(MediaTags::class, DbalMediaTags::class);
         $services->alias(SvgCleaner::class, DomSvgCleaner::class);
+        $services->alias(TransactionBoundary::class, DbalTransactionBoundary::class);
+        $services->alias(PageDocuments::class, DbalPageDocuments::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)

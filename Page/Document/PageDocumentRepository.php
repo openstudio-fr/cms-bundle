@@ -16,8 +16,8 @@ namespace TheliaCMS\Page\Document;
 
 use OpenStudio\CmsBundle\Page\Document\PageDocument;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
+use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 
 /**
@@ -26,35 +26,32 @@ use TheliaCMS\Model\CmsPageQuery;
  */
 final readonly class PageDocumentRepository
 {
+    public function __construct(
+        private PageDocuments $documents,
+    ) {
+    }
+
     /**
      * @return list<PageDocument>
      */
     public function forPage(int $pageId, string $locale): array
     {
-        $documents = CmsPageDocumentQuery::create()
-            ->filterByPageId($pageId)
-            ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-            ->orderByPosition()
-            ->orderById()
-            ->find();
-
         $list = [];
 
-        foreach ($documents as $document) {
-            $translation = $document->setLocale($locale)->getCurrentTranslation();
-            $originalName = (string) $document->getOriginalName();
-            $title = trim((string) $translation->getTitle());
-            $description = trim((string) $translation->getDescription());
+        foreach ($this->documents->ofPage($pageId) as $document) {
+            $text = $document->textIn($locale);
+            $title = trim((string) $text->title);
+            $description = trim((string) $text->description);
 
             $list[] = new PageDocument(
-                id: (int) $document->getId(),
-                title: '' !== $title ? $title : $this->nameOf($originalName),
+                id: $document->id,
+                title: '' !== $title ? $title : $this->nameOf($document->originalName),
                 description: '' !== $description ? $description : null,
-                file: (string) $document->getFile(),
-                originalName: $originalName,
-                extension: PageDocumentFormat::extensionOf((string) $document->getFile()),
-                mimeType: (string) $document->getMimeType(),
-                size: (int) $document->getSize(),
+                file: $document->file,
+                originalName: $document->originalName,
+                extension: PageDocumentFormat::extensionOf($document->file),
+                mimeType: $document->mimeType,
+                size: $document->size,
             );
         }
 
@@ -72,32 +69,30 @@ final readonly class PageDocumentRepository
      */
     public function findForDownload(int $documentId, string $file): ?PageDocument
     {
-        $document = CmsPageDocumentQuery::create()->findPk($documentId);
+        $document = $this->documents->find($documentId);
 
-        if (null === $document || (string) $document->getFile() !== $file || !$this->pageIsLive((int) $document->getPageId())) {
+        if (null === $document || $document->file !== $file || !$this->pageIsLive($document->pageId)) {
             return null;
         }
 
-        $originalName = (string) $document->getOriginalName();
-
         return new PageDocument(
-            id: (int) $document->getId(),
-            title: $this->nameOf($originalName),
+            id: $document->id,
+            title: $this->nameOf($document->originalName),
             description: null,
             file: $file,
-            originalName: $originalName,
+            originalName: $document->originalName,
             extension: PageDocumentFormat::extensionOf($file),
-            mimeType: (string) $document->getMimeType(),
-            size: (int) $document->getSize(),
+            mimeType: $document->mimeType,
+            size: $document->size,
         );
     }
 
     /**
-     * Whether the document is one of the page: one query, whatever the page holds.
+     * Whether the document is one of the page: one document read, whatever the page holds.
      */
     public function belongsToPage(int $documentId, int $pageId): bool
     {
-        return CmsPageDocumentQuery::create()->filterByPageId($pageId)->filterById($documentId)->exists();
+        return $pageId === $this->documents->find($documentId)?->pageId;
     }
 
     /**
@@ -105,9 +100,7 @@ final readonly class PageDocumentRepository
      */
     public function pageIdOf(int $documentId): ?int
     {
-        $pageId = CmsPageDocumentQuery::create()->filterById($documentId)->select(['PageId'])->findOne();
-
-        return null === $pageId ? null : (int) $pageId;
+        return $this->documents->find($documentId)?->pageId;
     }
 
     /**
