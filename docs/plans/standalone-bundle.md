@@ -930,6 +930,25 @@ The media of the module (lot B, 2026-11-22):
 - Each case was seen red under a sabotage of each adapter (43 mutations on Symfony, 29 on Thelia) and the reading
   of a stored row under a sabotage of `VideoConversion::stored()` (3).
 
+The ledger of the calls (lot C, 2026-11-22):
+
+- `Generation/Ledger/GenerationLedger` holds `cms_page_generation`: `LedgerValues` (every column but the id and the
+  dates; the JSON columns and the DECIMAL cost as the strings the table holds), read back as `LedgerEntry`. The
+  columns of each value are written once, in `LedgerColumns`, for both adapters. The newest first means by
+  creation date, then by id. A write stamps the dates from `StoredTime`; the interruption of a call silent for
+  `GenerationLog::STALE_AFTER` keeps them, as the update by query of Propel did. `touch()` and the interruption
+  read the clock of the core, no longer `date()` nor `time()`.
+- `GenerationLog` keeps what is not storage: the JSON of a brief, the provenance, the name of the starter (the
+  administrators of Thelia, until the access port answers it). `interruptStale()` is a method of the service, no
+  longer static; `ComponentCandidates` and `TranslationBackfill` read the ledger through the port.
+- One running call per target and language is not made certain here (decided on 2026-11-22): the code that starts
+  a call reads `latestRunning()` and then adds a row, as TheliaCMS does today. The certain refusal is a lot of its
+  own, a fix of TheliaCMS first, then merged here.
+- `Generation/PromptPurger.php` keeps its SQL on `cms_page_generation`: it joins `ai_usage_log` of the core, which
+  the AI port reads at step 7. It is the only file outside `PropelGenerationLedger` that names the table.
+- Each case was seen red under a sabotage of each adapter (39 mutations on Symfony, 22 on Thelia and the core),
+  but the keys of the comparison of schemas: the table has none.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

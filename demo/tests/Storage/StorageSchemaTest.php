@@ -32,6 +32,7 @@ final class StorageSchemaTest extends KernelTestCase
         'cms_icon',
         'cms_page_document',
         'cms_page_document_i18n',
+        'cms_page_generation',
         'cms_video_conversion',
     ];
 

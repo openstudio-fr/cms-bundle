@@ -15,12 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Model\CmsPageGeneration;
-use TheliaCMS\Model\CmsPageGenerationQuery;
 
 /**
  * The calls of the generator of components, read back from the ledger: a
@@ -28,16 +27,19 @@ use TheliaCMS\Model\CmsPageGenerationQuery;
  */
 final readonly class ComponentCandidates
 {
+    public function __construct(
+        private GenerationLog $log,
+        private GenerationLedger $ledger,
+    ) {
+    }
+
     public function find(int $logId): ?ComponentCandidate
     {
-        GenerationLog::interruptStale(GenerationTarget::TYPE_COMPONENT);
+        $this->log->interruptStale(GenerationTarget::TYPE_COMPONENT);
 
-        $row = CmsPageGenerationQuery::create()
-            ->filterById($logId)
-            ->filterByTargetType(GenerationTarget::TYPE_COMPONENT)
-            ->findOne();
+        $row = $this->ledger->find($logId);
 
-        return null === $row ? null : self::fromRow($row);
+        return null === $row || GenerationTarget::TYPE_COMPONENT !== $row->values->targetType ? null : self::fromRow($row);
     }
 
     /**
@@ -47,18 +49,9 @@ final readonly class ComponentCandidates
      */
     public function history(int $componentId, int $limit = 20): array
     {
-        GenerationLog::interruptStale(GenerationTarget::TYPE_COMPONENT, $componentId);
+        $this->log->interruptStale(GenerationTarget::TYPE_COMPONENT, $componentId);
 
-        return array_map(self::fromRow(...), iterator_to_array(
-            CmsPageGenerationQuery::create()
-                ->filterByTargetType(GenerationTarget::TYPE_COMPONENT)
-                ->filterByTargetId($componentId)
-                ->orderByCreatedAt(Criteria::DESC)
-                ->orderById(Criteria::DESC)
-                ->limit($limit)
-                ->find(),
-            false,
-        ));
+        return array_map(self::fromRow(...), $this->ledger->history(GenerationTarget::TYPE_COMPONENT, $componentId, null, $limit));
     }
 
     /**
@@ -69,11 +62,7 @@ final readonly class ComponentCandidates
      */
     public function attach(array $logIds, int $componentId): void
     {
-        CmsPageGenerationQuery::create()
-            ->filterByTargetType(GenerationTarget::TYPE_COMPONENT)
-            ->filterByTargetId(0)
-            ->filterById($logIds, Criteria::IN)
-            ->update(['TargetId' => $componentId]);
+        $this->ledger->retarget($logIds, GenerationTarget::TYPE_COMPONENT, 0, $componentId);
     }
 
     /**
@@ -125,26 +114,26 @@ final readonly class ComponentCandidates
         );
     }
 
-    private static function fromRow(CmsPageGeneration $row): ComponentCandidate
+    private static function fromRow(LedgerEntry $row): ComponentCandidate
     {
-        $answer = json_decode((string) $row->getDocument(), true);
+        $answer = json_decode((string) $row->values->document, true);
         $answer = \is_array($answer) ? $answer : [];
         $existing = ComponentResult::EXISTING === ($answer['outcome'] ?? null);
 
         return new ComponentCandidate(
-            (int) $row->getId(),
-            (string) $row->getKind(),
-            (string) $row->getStatus(),
-            (string) $row->getPrompt(),
-            (int) $row->getTargetId(),
-            (string) $row->getLocale(),
-            GenerationLog::STATUS_DONE === $row->getStatus() ? self::componentOf($row->getDocument())?->withProvenance(ProvenanceMark::normalize($row->getProvenance())) : null,
-            $row->getError(),
-            (float) $row->getCostUsd(),
-            (int) $row->getTurns(),
-            (int) $row->getDurationMs(),
-            $row->getCreatedAt(),
-            $existing && GenerationLog::STATUS_DONE === $row->getStatus() ? ComponentResult::EXISTING : ComponentResult::COMPONENT,
+            (int) $row->id,
+            (string) $row->values->kind,
+            (string) $row->values->status,
+            (string) $row->values->prompt,
+            (int) $row->values->targetId,
+            (string) $row->values->locale,
+            GenerationLog::STATUS_DONE === $row->values->status ? self::componentOf($row->values->document)?->withProvenance(ProvenanceMark::normalize($row->values->provenance)) : null,
+            $row->values->error,
+            (float) $row->values->costUsd,
+            (int) $row->values->turns,
+            (int) $row->values->durationMs,
+            $row->createdAt,
+            $existing && GenerationLog::STATUS_DONE === $row->values->status ? ComponentResult::EXISTING : ComponentResult::COMPONENT,
             $existing && \is_string($answer['existing'] ?? null) ? $answer['existing'] : null,
             \is_string($answer['based_on'] ?? null) ? $answer['based_on'] : null,
             \is_string($answer['reason'] ?? null) ? $answer['reason'] : '',

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\StepView;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
@@ -40,7 +41,6 @@ use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Http\Admin\DraftNotice;
-use TheliaCMS\Model\CmsPageGeneration;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
@@ -403,25 +403,25 @@ final readonly class ContentScreen
     /**
      * @return array{id: int, date: \DateTimeInterface|null, kind: string, status: string, status_class: string, cost: string, duration: string, turns: int, details: string, error: string|null, pages: list<array{url: string, read: bool, error: string|null, tokens: int|null}>, left_out: list<string>}
      */
-    private function row(CmsPageGeneration $row): array
+    private function row(LedgerEntry $row): array
     {
         return [
-            'id' => (int) $row->getId(),
-            'date' => $row->getCreatedAt(),
-            'kind' => $this->kindLabel((string) $row->getKind()),
-            'status' => $this->statusLabel((string) $row->getStatus()),
-            'status_class' => match ($row->getStatus()) {
+            'id' => (int) $row->id,
+            'date' => $row->createdAt,
+            'kind' => $this->kindLabel((string) $row->values->kind),
+            'status' => $this->statusLabel((string) $row->values->status),
+            'status_class' => match ($row->values->status) {
                 GenerationLog::STATUS_DONE => 'text-bg-success',
                 GenerationLog::STATUS_REFUSED, GenerationLog::STATUS_INVALID => 'text-bg-warning',
                 GenerationLog::STATUS_RUNNING => 'text-bg-info',
                 GenerationLog::STATUS_INTERRUPTED => 'text-bg-secondary',
                 default => 'text-bg-danger',
             },
-            'cost' => number_format((float) $row->getCostUsd(), 3, '.', ''),
-            'duration' => number_format(((int) $row->getDurationMs()) / 1000, 1, '.', ''),
-            'turns' => (int) $row->getTurns(),
+            'cost' => number_format((float) $row->values->costUsd, 3, '.', ''),
+            'duration' => number_format(((int) $row->values->durationMs) / 1000, 1, '.', ''),
+            'turns' => (int) $row->values->turns,
             'details' => $this->detailsLabel($row),
-            'error' => $row->getError(),
+            'error' => $row->values->error,
             'pages' => array_map(fn (WebPageRead $page): array => [
                 'url' => $page->url,
                 'read' => $page->wasRead(),
@@ -454,14 +454,14 @@ final readonly class ContentScreen
         }
 
         $figures = $this->translator->trans('%turns% turn(s), %duration% s, %cost% USD', [
-            '%turns%' => (int) $row->getTurns(),
-            '%duration%' => number_format(((int) $row->getDurationMs()) / 1000, 1, '.', ''),
-            '%cost%' => number_format((float) $row->getCostUsd(), 3, '.', ''),
+            '%turns%' => (int) $row->values->turns,
+            '%duration%' => number_format(((int) $row->values->durationMs) / 1000, 1, '.', ''),
+            '%cost%' => number_format((float) $row->values->costUsd, 3, '.', ''),
         ], TheliaCMS::DOMAIN_NAME);
 
         $leftOut = GenerationLog::leftOutOf($row);
 
-        return match ($row->getStatus()) {
+        return match ($row->values->status) {
             GenerationLog::STATUS_DONE => [] !== $leftOut ? [
                 'type' => 'warning',
                 'message' => $this->translator->trans('The draft is written (%figures%), without part of what the brief asked:', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
@@ -474,10 +474,10 @@ final readonly class ContentScreen
             // Refused by the model, which stopped with a reason, or by a check of
             // the site before the model answered (a file joined to the brief
             // that instructs): the sentence of the ledger says which check.
-            GenerationLog::STATUS_REFUSED => null === $row->getStopReason() ? [
+            GenerationLog::STATUS_REFUSED => null === $row->values->stopReason ? [
                 'type' => 'warning',
                 'message' => $this->translator->trans('A check of the site stopped this request (%figures%). Nothing was changed.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
-                'details' => [(string) $row->getError()],
+                'details' => [(string) $row->values->error],
             ] : [
                 'type' => 'warning',
                 'message' => $this->translator->trans('The model declined to write this (%figures%). Reword the brief.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
@@ -486,7 +486,7 @@ final readonly class ContentScreen
             GenerationLog::STATUS_INVALID => [
                 'type' => 'warning',
                 'message' => $this->translator->trans('The model answered with a document the site cannot store, twice (%figures%). Nothing was changed; try again or reword the brief.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
-                'details' => [(string) $row->getError()],
+                'details' => [(string) $row->values->error],
             ],
             GenerationLog::STATUS_RUNNING => [
                 'type' => 'info',
@@ -501,7 +501,7 @@ final readonly class ContentScreen
             default => [
                 'type' => 'danger',
                 'message' => $this->translator->trans('The generation failed (%figures%). Nothing was changed.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
-                'details' => [(string) $row->getError()],
+                'details' => [(string) $row->values->error],
             ],
         };
     }
@@ -582,24 +582,24 @@ final readonly class ContentScreen
      * What a call needed, on one line: "2 corrections, 1 retry, read_url ×2,
      * effort high". Empty for a call that needed nothing of the kind.
      */
-    private function detailsLabel(CmsPageGeneration $row): string
+    private function detailsLabel(LedgerEntry $row): string
     {
         $parts = [];
 
-        if ((int) $row->getCorrections() > 0) {
-            $parts[] = $this->translator->trans('%count% correction(s)', ['%count%' => (int) $row->getCorrections()], TheliaCMS::DOMAIN_NAME);
+        if ((int) $row->values->corrections > 0) {
+            $parts[] = $this->translator->trans('%count% correction(s)', ['%count%' => (int) $row->values->corrections], TheliaCMS::DOMAIN_NAME);
         }
 
-        if ((int) $row->getRetries() > 0) {
-            $parts[] = $this->translator->trans('%count% retry(ies)', ['%count%' => (int) $row->getRetries()], TheliaCMS::DOMAIN_NAME);
+        if ((int) $row->values->retries > 0) {
+            $parts[] = $this->translator->trans('%count% retry(ies)', ['%count%' => (int) $row->values->retries], TheliaCMS::DOMAIN_NAME);
         }
 
         foreach (GenerationLog::toolsOf($row) as $name => $count) {
             $parts[] = $count > 1 ? $name.' ×'.$count : $name;
         }
 
-        if (null !== $row->getEffort() && '' !== $row->getEffort()) {
-            $parts[] = $this->translator->trans('effort %effort%', ['%effort%' => $row->getEffort()], TheliaCMS::DOMAIN_NAME);
+        if (null !== $row->values->effort && '' !== $row->values->effort) {
+            $parts[] = $this->translator->trans('effort %effort%', ['%effort%' => $row->values->effort], TheliaCMS::DOMAIN_NAME);
         }
 
         return implode(', ', $parts);

@@ -43,4 +43,11 @@ final class StoredTime
             ->setTimezone(new \DateTimeZone(date_default_timezone_get()))
             ->format(self::FORMAT);
     }
+
+    /** A date as a table holds it, read in the time zone of PHP. */
+    public static function read(string $stored): \DateTimeImmutable
+    {
+        return \DateTimeImmutable::createFromFormat('!'.self::FORMAT, $stored, new \DateTimeZone(date_default_timezone_get()))
+            ?: throw new \InvalidArgumentException(\sprintf('Not a stored date: "%s".', $stored));
+    }
 }

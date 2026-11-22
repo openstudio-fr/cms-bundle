@@ -153,7 +153,7 @@ final readonly class PageGenerator
 
         if (null !== $running) {
             // No row for a refusal: the call that runs is the one the ledger shows.
-            throw $this->failures->alreadyRunning($running->getCreatedAt() ?? new \DateTimeImmutable(), $this->log->starterOf($running));
+            throw $this->failures->alreadyRunning($running->createdAt ?? new \DateTimeImmutable(), $this->log->starterOf($running));
         }
 
         $started = hrtime(true);

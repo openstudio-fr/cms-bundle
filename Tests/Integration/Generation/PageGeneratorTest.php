@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -51,6 +52,7 @@ use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Generation\PromptBuilder;
+use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
 use TheliaCMS\Generation\Tool\ReadUrlTool;
@@ -405,7 +407,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         $row = CmsPageGenerationQuery::create()->filterByTargetType(GenerationTarget::TYPE_PAGE)->filterByTargetId($page->getId())->findOne();
         self::assertNotNull($row, 'The ledger names the page as the target.');
         self::assertSame($result->logId, (int) $row->getId());
-        self::assertSame($row->getId(), $this->getService(GenerationLog::class)->find((int) $row->getId(), $this->target($page), $locale)?->getId());
+        self::assertSame((int) $row->getId(), $this->getService(GenerationLog::class)->find((int) $row->getId(), $this->target($page), $locale)?->id);
         self::assertNull($this->getService(GenerationLog::class)->find((int) $row->getId(), GenerationTarget::page($this->createPage('Other'), $locale), $locale), 'A row is found for its own target only.');
     }
 
@@ -439,7 +441,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
 
         $row = CmsPageGenerationQuery::create()->findPk($result->logId);
         self::assertNotNull($row);
-        self::assertSame([['url' => 'https://example.com/a-propos', 'error' => null, 'tokens' => null]], array_map(static fn ($page) => $page->toArray(), GenerationLog::webPagesOf($row)), 'The ledger keeps the page read.');
+        self::assertSame([['url' => 'https://example.com/a-propos', 'error' => null, 'tokens' => null]], array_map(static fn ($page) => $page->toArray(), GenerationLog::webPagesOf($this->ledgerEntry($result->logId))), 'The ledger keeps the page read.');
     }
 
     public function testAPageThatCannotBeReadIsRecordedWithItsErrorAndOnlyTheHostsOfTheBriefAreRead(): void
@@ -473,7 +475,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         self::assertSame([
             ['url' => 'https://example.com/prive', 'error' => 'url_not_accessible', 'tokens' => null],
             ['url' => 'https://elsewhere.example.org/exfiltrate?x=1', 'error' => 'url_not_allowed', 'tokens' => null],
-        ], array_map(static fn ($page) => $page->toArray(), GenerationLog::webPagesOf($row)));
+        ], array_map(static fn ($page) => $page->toArray(), GenerationLog::webPagesOf($this->ledgerEntry($result->logId))));
         self::assertSame(GenerationLog::STATUS_DONE, $row->getStatus());
     }
 
@@ -685,7 +687,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         $row = CmsPageGenerationQuery::create()->findPk($result->logId);
         self::assertSame(GenerationLog::STATUS_DONE, $row?->getStatus());
         self::assertSame(2, $row->getCorrections());
-        self::assertSame($result->leftOut, GenerationLog::leftOutOf($row), 'The ledger keeps what the page leaves out.');
+        self::assertSame($result->leftOut, GenerationLog::leftOutOf($this->ledgerEntry($result->logId)), 'The ledger keeps what the page leaves out.');
     }
 
     public function testASiteProblemAndAShapeProblemShareTheCountOfCorrections(): void
@@ -1139,5 +1141,10 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
     private function lastStatus(\TheliaCMS\Model\CmsPage $page): ?string
     {
         return CmsPageGenerationQuery::create()->filterByTargetId($page->getId())->orderById(\Propel\Runtime\ActiveQuery\Criteria::DESC)->findOne()?->getStatus();
+    }
+
+    private function ledgerEntry(int $id): LedgerEntry
+    {
+        return (new PropelGenerationLedger())->find($id) ?? throw new \LogicException(\sprintf('No row #%d in the ledger.', $id));
     }
 }

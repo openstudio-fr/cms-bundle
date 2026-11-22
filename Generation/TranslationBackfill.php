@@ -14,15 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\TranslationBackfillOutcome;
-use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Model\CmsPageGeneration;
-use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Model\CmsPageQuery;
 
 /**
@@ -47,6 +46,7 @@ final readonly class TranslationBackfill
     public function __construct(
         private ContentTargets $targets,
         private TranslationFreshness $freshness,
+        private GenerationLedger $ledger,
     ) {
     }
 
@@ -71,28 +71,24 @@ final readonly class TranslationBackfill
      * (a brief or a translation), when it is a translation: a draft written
      * from a brief since is no longer one.
      *
-     * @return list<CmsPageGeneration>
+     * @return list<LedgerEntry>
      */
     private function latestCalls(): array
     {
         $latest = [];
 
-        foreach (CmsPageGenerationQuery::create()
-            ->filterByKind([GenerationRequest::KIND_BRIEF, GenerationRequest::KIND_TRANSLATION], Criteria::IN)
-            ->filterByStatus(GenerationLog::STATUS_DONE)
-            ->orderById()
-            ->find() as $call) {
-            $latest[$call->getTargetType().':'.$call->getTargetId().':'.$call->getLocale()] = $call;
+        foreach ($this->ledger->withKindsAndStatus([GenerationRequest::KIND_BRIEF, GenerationRequest::KIND_TRANSLATION], GenerationLog::STATUS_DONE) as $call) {
+            $latest[$call->values->targetType.':'.$call->values->targetId.':'.$call->values->locale] = $call;
         }
 
-        return array_values(array_filter($latest, static fn (CmsPageGeneration $call): bool => GenerationRequest::KIND_TRANSLATION === $call->getKind()));
+        return array_values(array_filter($latest, static fn (LedgerEntry $call): bool => GenerationRequest::KIND_TRANSLATION === $call->values->kind));
     }
 
-    private function tie(CmsPageGeneration $call, bool $apply): TranslationBackfillOutcome
+    private function tie(LedgerEntry $call, bool $apply): TranslationBackfillOutcome
     {
-        $type = (string) $call->getTargetType();
-        $id = (int) $call->getTargetId();
-        $locale = (string) $call->getLocale();
+        $type = (string) $call->values->targetType;
+        $id = (int) $call->values->targetId;
+        $locale = (string) $call->values->locale;
         $content = $type.' #'.$id;
         $sourceLocale = self::sourceLocaleOf($call);
 
@@ -126,7 +122,7 @@ final readonly class TranslationBackfill
 
         $saved = $source->row()->updatedAt();
 
-        if (null === $saved || $saved > $call->getCreatedAt()) {
+        if (null === $saved || $saved > $call->createdAt) {
             return $tied('The source was saved after the call that wrote the translation: nothing proves it is the draft it was written from.');
         }
 
@@ -153,9 +149,9 @@ final readonly class TranslationBackfill
         return null === $itemType ? null : [$this->targets->forItemKey($itemType, $id, $locale), $this->targets->forItemKey($itemType, $id, $sourceLocale)];
     }
 
-    private static function sourceLocaleOf(CmsPageGeneration $call): ?string
+    private static function sourceLocaleOf(LedgerEntry $call): ?string
     {
-        $brief = json_decode((string) $call->getBrief(), true);
+        $brief = json_decode((string) $call->values->brief, true);
 
         if (!\is_array($brief) || !\is_string($brief['text'] ?? null) || 1 !== preg_match(self::BRIEF, $brief['text'], $match)) {
             return null;
