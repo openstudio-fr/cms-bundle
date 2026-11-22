@@ -27,6 +27,7 @@ use TheliaCMS\Front\PageDocumentController;
 use TheliaCMS\Http\ShownTags;
 use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentStorage;
+use TheliaCMS\Page\Document\PropelPageDocuments;
 
 /**
  * What a download address may name, before any row is read.
@@ -55,7 +56,7 @@ final class PageDocumentControllerTest extends TestCase
     {
         // The repository would reach for Propel, which a unit test has not booted:
         // the exception below is the only way out.
-        $controller = new PageDocumentController(new PageDocumentRepository(), new PageDocumentStorage(sys_get_temp_dir()), new ShownTags(new RequestStack()));
+        $controller = new PageDocumentController(new PageDocumentRepository(new PropelPageDocuments()), new PageDocumentStorage(sys_get_temp_dir()), new ShownTags(new RequestStack()));
 
         $this->expectException(NotFoundHttpException::class);
 

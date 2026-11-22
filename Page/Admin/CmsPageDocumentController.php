@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -27,7 +28,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageDocument;
 use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentUpload;
 use TheliaCMS\Page\Document\PageDocumentWriter;
@@ -76,7 +76,7 @@ final readonly class CmsPageDocumentController
 
         if (\in_array('application/json', $request->getAcceptableContentTypes(), true)) {
             return new JsonResponse([
-                'stored' => array_map(static fn (CmsPageDocument $document): array => ['id' => (int) $document->getId(), 'name' => (string) $document->getOriginalName()], $upload->stored),
+                'stored' => array_map(static fn (StoredPageDocument $document): array => ['id' => $document->id, 'name' => $document->originalName], $upload->stored),
                 'refused' => $this->refusals($upload),
             ], [] === $files ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
         }

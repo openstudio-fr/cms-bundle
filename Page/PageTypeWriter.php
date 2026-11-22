@@ -94,7 +94,7 @@ final readonly class PageTypeWriter
 
                 // The rows of its documents cascade, their files do not: they
                 // are removed once the deletion is committed.
-                array_push($files, ...$this->documents->filesOf((int) $model->getId(), $connection));
+                array_push($files, ...$this->documents->filesOf((int) $model->getId()));
 
                 $model->delete($connection);
             }

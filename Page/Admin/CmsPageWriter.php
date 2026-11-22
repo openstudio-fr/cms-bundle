@@ -683,7 +683,7 @@ final readonly class CmsPageWriter
 
             // Last before the commit: the files it copies are not undone by a
             // rollback, so nothing that may still fail comes after it.
-            $this->documents->copyAll((int) $page->getId(), (int) $copy->getId(), $connection);
+            $this->documents->copyAll((int) $page->getId(), (int) $copy->getId());
 
             $connection->commit();
 

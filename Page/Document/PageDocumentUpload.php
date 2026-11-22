@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Document;
 
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
-use TheliaCMS\Model\CmsPageDocument;
+use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
 
 /**
  * What a sending of files to a page gave: the documents attached, and each
@@ -24,7 +24,7 @@ use TheliaCMS\Model\CmsPageDocument;
 final readonly class PageDocumentUpload
 {
     /**
-     * @param list<CmsPageDocument>                                  $stored
+     * @param list<StoredPageDocument>                               $stored
      * @param list<array{name: string, reason: PageDocumentRefusal}> $refused
      */
     public function __construct(
@@ -38,6 +38,6 @@ final readonly class PageDocumentUpload
      */
     public function storedIds(): array
     {
-        return array_map(static fn (CmsPageDocument $document): int => (int) $document->getId(), $this->stored);
+        return array_map(static fn (StoredPageDocument $document): int => $document->id, $this->stored);
     }
 }

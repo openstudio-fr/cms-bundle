@@ -16,15 +16,13 @@ namespace TheliaCMS\Page\Document;
 
 use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
-use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\Connection\ConnectionInterface;
-use Propel\Runtime\Propel;
+use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
+use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Model\CmsPageDocument;
-use TheliaCMS\Model\CmsPageDocumentI18n;
-use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PageInvalidator;
 
@@ -38,6 +36,8 @@ final readonly class PageDocumentWriter
     private const int ORIGINAL_NAME_MAX_LENGTH = 255;
 
     public function __construct(
+        private PageDocuments $documents,
+        private Transactions $transactions,
         private PageDocumentStorage $storage,
         private PageInvalidator $invalidator,
         private LoggerInterface $logger,
@@ -91,12 +91,9 @@ final readonly class PageDocumentWriter
     {
         $document = $this->document($documentId);
 
-        $document->setLocale($locale)
-            ->setTitle($this->textOrNull($title))
-            ->setDescription($this->textOrNull($description))
-            ->save();
+        $this->documents->describe($documentId, $locale, new PageDocumentText($this->textOrNull($title), $this->textOrNull($description)));
 
-        $this->invalidator->contentChanged((int) $document->getPageId());
+        $this->invalidator->contentChanged($document->pageId);
     }
 
     /**
@@ -109,35 +106,23 @@ final readonly class PageDocumentWriter
      */
     public function reorder(int $pageId, array $documentIds): void
     {
-        $documents = [];
-
-        foreach (CmsPageDocumentQuery::create()->filterByPageId($pageId)->orderByPosition()->orderById()->find() as $document) {
-            $documents[(int) $document->getId()] = $document;
-        }
+        $current = array_map(static fn (StoredPageDocument $document): int => $document->id, $this->documents->ofPage($pageId));
 
         $ordered = array_values(array_unique(array_map('intval', $documentIds)));
-        $foreign = array_diff($ordered, array_keys($documents));
+        $foreign = array_diff($ordered, $current);
 
         if ([] !== $foreign) {
             throw new \InvalidArgumentException(\sprintf('Not documents of the page #%d: %s.', $pageId, implode(', ', $foreign)));
         }
 
-        $order = [...$ordered, ...array_values(array_diff(array_keys($documents), $ordered))];
+        $order = [...$ordered, ...array_values(array_diff($current, $ordered))];
+        $positions = [];
 
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-
-        try {
-            foreach ($order as $index => $documentId) {
-                $documents[$documentId]->setPosition($index + 1)->save($connection);
-            }
-
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
+        foreach ($order as $index => $documentId) {
+            $positions[$documentId] = $index + 1;
         }
+
+        $this->transactions->run(fn () => $this->documents->reposition($positions));
 
         $this->invalidator->contentChanged($pageId);
     }
@@ -150,15 +135,13 @@ final readonly class PageDocumentWriter
     public function delete(int $documentId): void
     {
         $document = $this->document($documentId);
-        $pageId = (int) $document->getPageId();
-        $file = (string) $document->getFile();
 
-        $document->delete();
+        $this->documents->delete($documentId);
 
         // Before the file: the row is gone, so is the document, whatever the
         // disk answers next.
-        $this->invalidator->contentChanged($pageId);
-        $this->deleteFiles([$file]);
+        $this->invalidator->contentChanged($document->pageId);
+        $this->deleteFiles([$document->file]);
     }
 
     /**
@@ -167,47 +150,25 @@ final readonly class PageDocumentWriter
      * takes the file of the other. A document whose file is gone is not
      * copied, there is nothing to offer.
      *
-     * Runs inside the transaction of the copy. The files copied before a
-     * failure here are removed; a rollback of the caller after this returns
-     * leaves its copies on disk, which is why the copy calls this last.
+     * Runs inside the transaction of the copy, on the connection the storage
+     * shares. The files copied before a failure here are removed; a rollback
+     * of the caller after this returns leaves its copies on disk, which is why
+     * the copy calls this last.
      */
-    public function copyAll(int $fromPageId, int $toPageId, ConnectionInterface $connection): void
+    public function copyAll(int $fromPageId, int $toPageId): void
     {
         $copiedFiles = [];
 
         try {
-            $documents = CmsPageDocumentQuery::create()
-                ->filterByPageId($fromPageId)
-                ->orderByPosition()
-                ->orderById()
-                ->find($connection);
-
-            foreach ($documents as $document) {
-                if (!$this->storage->exists((string) $document->getFile())) {
+            foreach ($this->documents->ofPage($fromPageId) as $document) {
+                if (!$this->storage->exists($document->file)) {
                     continue;
                 }
 
-                $file = $this->storage->copy((string) $document->getFile());
+                $file = $this->storage->copy($document->file);
                 $copiedFiles[] = $file;
 
-                $copy = (new CmsPageDocument())
-                    ->setPageId($toPageId)
-                    ->setFile($file)
-                    ->setOriginalName($document->getOriginalName())
-                    ->setMimeType($document->getMimeType())
-                    ->setSize($document->getSize())
-                    ->setPosition($document->getPosition());
-
-                foreach ($document->getCmsPageDocumentI18ns(null, $connection) as $translation) {
-                    $copy->addCmsPageDocumentI18n(
-                        (new CmsPageDocumentI18n())
-                            ->setLocale($translation->getLocale())
-                            ->setTitle($translation->getTitle())
-                            ->setDescription($translation->getDescription())
-                    );
-                }
-
-                $copy->save($connection);
+                $this->documents->add($toPageId, $file, $document->originalName, $document->mimeType, $document->size, $document->position, $document->texts);
             }
         } catch (\Throwable $throwable) {
             foreach ($copiedFiles as $file) {
@@ -224,13 +185,9 @@ final readonly class PageDocumentWriter
      *
      * @return list<string>
      */
-    public function filesOf(int $pageId, ?ConnectionInterface $connection = null): array
+    public function filesOf(int $pageId): array
     {
-        return array_map('strval', CmsPageDocumentQuery::create()
-            ->filterByPageId($pageId)
-            ->select(['File'])
-            ->find($connection)
-            ->toArray());
+        return array_map(static fn (StoredPageDocument $document): string => $document->file, $this->documents->ofPage($pageId));
     }
 
     /**
@@ -255,7 +212,7 @@ final readonly class PageDocumentWriter
         }
     }
 
-    private function attach(int $pageId, UploadedFile $file, int $position): CmsPageDocument
+    private function attach(int $pageId, UploadedFile $file, int $position): StoredPageDocument
     {
         $extension = PageDocumentFormat::extensionOf($file->getClientOriginalName());
         // Read before the move: the uploaded file is gone from its temporary
@@ -265,22 +222,18 @@ final readonly class PageDocumentWriter
 
         $this->storage->store($file, $name);
 
+        $originalName = mb_substr($file->getClientOriginalName(), 0, self::ORIGINAL_NAME_MAX_LENGTH);
+        $size = (int) filesize($this->storage->path($name));
+
         try {
-            $document = (new CmsPageDocument())
-                ->setPageId($pageId)
-                ->setFile($name)
-                ->setOriginalName(mb_substr($file->getClientOriginalName(), 0, self::ORIGINAL_NAME_MAX_LENGTH))
-                ->setMimeType($mimeType)
-                ->setSize((int) filesize($this->storage->path($name)))
-                ->setPosition($position);
-            $document->save();
+            $id = $this->documents->add($pageId, $name, $originalName, $mimeType, $size, $position);
         } catch (\Throwable $throwable) {
             $this->storage->delete($name);
 
             throw $throwable;
         }
 
-        return $document;
+        return new StoredPageDocument($id, $pageId, $name, $originalName, $mimeType, $size, $position);
     }
 
     private function refusalOf(UploadedFile $file): ?PageDocumentRefusal
@@ -300,17 +253,16 @@ final readonly class PageDocumentWriter
 
     private function lastPosition(int $pageId): int
     {
-        $last = CmsPageDocumentQuery::create()
-            ->filterByPageId($pageId)
-            ->orderByPosition(Criteria::DESC)
-            ->findOne();
-
-        return null === $last ? 0 : (int) $last->getPosition();
+        return array_reduce(
+            $this->documents->ofPage($pageId),
+            static fn (int $last, StoredPageDocument $document): int => max($last, $document->position),
+            0,
+        );
     }
 
-    private function document(int $documentId): CmsPageDocument
+    private function document(int $documentId): StoredPageDocument
     {
-        return CmsPageDocumentQuery::create()->findPk($documentId)
+        return $this->documents->find($documentId)
             ?? throw new \InvalidArgumentException(\sprintf('No page document #%d.', $documentId));
     }
 
