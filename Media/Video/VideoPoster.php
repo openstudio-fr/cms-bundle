@@ -16,7 +16,6 @@ namespace TheliaCMS\Media\Video;
 
 use OpenStudio\CmsBundle\Content\ImageProportions;
 use TheliaCMS\Content\ImageSource;
-use TheliaCMS\Model\CmsVideoConversionQuery;
 
 /**
  * The image taken from a video when it was converted: what a section that
@@ -37,7 +36,8 @@ final readonly class VideoPoster
             return null;
         }
 
-        $poster = CmsVideoConversionQuery::create()->filterByLibraryImageId($id)->findOne()?->getPosterImageId();
+        // Static, as the sections that draw it: the storage of the Thelia adapter, which needs nothing built.
+        $poster = (new PropelVideoConversionRows())->ofVideos([$id])[$id]->posterId ?? null;
 
         return null === $poster ? null : ImageSource::framed($poster, ImageProportions::ORIGINAL, 50, 50, 100);
     }

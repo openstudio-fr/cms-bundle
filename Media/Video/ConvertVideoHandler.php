@@ -19,14 +19,14 @@ use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\ProcessExecutor;
+use OpenStudio\CmsBundle\Media\Video\VideoConversion;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Model\CmsVideoConversion;
-use TheliaCMS\Model\CmsVideoConversionQuery;
 
 /**
  * Converts a video of the media library for the web, and puts it back in the
@@ -55,22 +55,23 @@ final readonly class ConvertVideoHandler
         private ProcessExecutor $executor,
         private MediaLibrary $images,
         private CmsMediaLibrary $library,
+        private VideoConversionRows $conversions,
     ) {
     }
 
     public function __invoke(ConvertVideo $message): void
     {
-        $row = CmsVideoConversionQuery::create()->findPk($message->conversionId);
+        $row = $this->conversions->find($message->conversionId);
 
-        if (!$row instanceof CmsVideoConversion || VideoConversionStatus::Processing->value !== $row->getStatus()) {
+        if (null === $row || VideoConversionStatus::Processing !== $row->status) {
             return;
         }
 
-        $video = $this->images->find((int) $row->getLibraryImageId());
+        $video = $this->images->find($row->videoId);
 
         // The video was deleted while it waited.
         if (!$video instanceof MediaRecord) {
-            $row->delete();
+            $this->conversions->forgetVideo($row->videoId);
 
             return;
         }
@@ -88,7 +89,7 @@ final readonly class ConvertVideoHandler
         }
     }
 
-    private function convert(CmsVideoConversion $row, MediaRecord $video, string $directory): void
+    private function convert(VideoConversion $row, MediaRecord $video, string $directory): void
     {
         $source = $this->images->pathOf($video);
 
@@ -123,11 +124,7 @@ final readonly class ConvertVideoHandler
 
         $this->images->replace($video->id, new File($converted), $locale);
 
-        $row->setPosterImageId($this->storePoster($posterFile, $title, $locale))
-            ->setStatus(VideoConversionStatus::Ready->value)
-            ->setFailure(null)
-            ->setDetail(null)
-            ->save();
+        $this->conversions->finish($row->id, $this->storePoster($posterFile, $title, $locale));
     }
 
     /**
@@ -171,15 +168,12 @@ final readonly class ConvertVideoHandler
         }
     }
 
-    private function fail(CmsVideoConversion $row, VideoFailure $failure, string $detail = ''): void
+    private function fail(VideoConversion $row, VideoFailure $failure, string $detail = ''): void
     {
         // The last line of what ffmpeg said is the one that names the error.
         $lines = preg_split('/\R/', trim($detail)) ?: [];
         $detail = mb_substr(trim((string) end($lines)), 0, 255);
 
-        $row->setStatus(VideoConversionStatus::Failed->value)
-            ->setFailure($failure->value)
-            ->setDetail('' === $detail ? null : $detail)
-            ->save();
+        $this->conversions->fail($row->id, $failure, '' === $detail ? null : $detail);
     }
 }

@@ -22,7 +22,6 @@ use OpenStudio\CmsBundle\Media\MediaFile;
 use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
-use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\IconNames;
@@ -163,7 +162,7 @@ final readonly class MediaCatalog
         $fileName = (string) $image->fileName;
         $texts = $image->textsIn($locale);
         $conversion = $image->isVideo() ? $this->conversions->of($image->id) : null;
-        $failure = null === $conversion ? null : VideoFailure::tryFrom((string) $conversion->getFailure());
+        $failure = $conversion?->failure;
 
         return new MediaItem(
             id: $image->id,

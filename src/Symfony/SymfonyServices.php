@@ -17,9 +17,11 @@ namespace OpenStudio\CmsBundle\Symfony;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
@@ -29,8 +31,10 @@ use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
+use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
+use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
@@ -99,6 +103,8 @@ final class SymfonyServices
         $services->alias(SvgCleaner::class, DomSvgCleaner::class);
         $services->alias(TransactionBoundary::class, DbalTransactionBoundary::class);
         $services->alias(PageDocuments::class, DbalPageDocuments::class);
+        $services->alias(IconNameRows::class, DbalIconNameRows::class);
+        $services->alias(VideoConversionRows::class, DbalVideoConversionRows::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)

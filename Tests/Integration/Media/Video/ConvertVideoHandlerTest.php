@@ -23,6 +23,7 @@ use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Video\ConvertVideo;
 use TheliaCMS\Media\Video\ConvertVideoHandler;
+use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Model\CmsVideoConversionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -179,6 +180,7 @@ final class ConvertVideoHandlerTest extends CmsIntegrationTestCase
             $executor,
             new TheliaMediaLibrary($this->getService(LibraryImageService::class)),
             $this->getService(CmsMediaLibrary::class),
+            new PropelVideoConversionRows(),
         );
     }
 

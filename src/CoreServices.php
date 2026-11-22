@@ -65,6 +65,7 @@ final class CoreServices
                 __DIR__.'/Page/Document/PageDocumentText.php',
                 __DIR__.'/Page/Document/StoredPageDocument.php',
                 __DIR__.'/Storage/StoredTime.php',
+                __DIR__.'/Media/Video/VideoConversion.php',
                 __DIR__.'/Page/Document/PageDocumentLink.php',
                 __DIR__.'/Page/Admin/PageDocumentRow.php',
                 __DIR__.'/Page/PageCard.php',
