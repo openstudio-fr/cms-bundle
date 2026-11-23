@@ -15,19 +15,24 @@ declare(strict_types=1);
 namespace TheliaCMS\Script\Admin;
 
 use OpenStudio\CmsBundle\Script\ScriptPlacement;
-use TheliaCMS\Model\CmsScript;
-use TheliaCMS\Model\CmsScriptQuery;
+use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
+use OpenStudio\CmsBundle\Script\Storage\StoredScript;
 
 /**
  * Reads the snippets the scripts screen lists and edits.
  */
 final readonly class CmsScriptRepository
 {
+    public function __construct(
+        private ScriptRows $scripts,
+    ) {
+    }
+
     /**
      * Every snippet, in the order it was added, under the place it is written
      * in; a place with no snippet is there with an empty list.
      *
-     * @return array<string, list<CmsScript>>
+     * @return array<string, list<StoredScript>>
      */
     public function byPlacement(): array
     {
@@ -37,15 +42,15 @@ final readonly class CmsScriptRepository
             $grouped[$placement->value] = [];
         }
 
-        foreach (CmsScriptQuery::create()->orderById()->find() as $script) {
-            $grouped[ScriptPlacement::fromStorage($script->getPlacement())->value][] = $script;
+        foreach ($this->scripts->all() as $script) {
+            $grouped[ScriptPlacement::fromStorage($script->placement)->value][] = $script;
         }
 
         return $grouped;
     }
 
-    public function find(int $id): ?CmsScript
+    public function find(int $id): ?StoredScript
     {
-        return CmsScriptQuery::create()->findPk($id);
+        return $this->scripts->find($id);
     }
 }

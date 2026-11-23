@@ -16,8 +16,9 @@ namespace TheliaCMS\Skill;
 
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Skill\Skill;
-use TheliaCMS\Model\CmsSkill;
-use TheliaCMS\Model\CmsSkillQuery;
+use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
+use OpenStudio\CmsBundle\Skill\Storage\SkillValues;
+use OpenStudio\CmsBundle\Skill\Storage\StoredSkill;
 
 /**
  * The skills of the site, as `cms_skill` holds them.
@@ -30,6 +31,7 @@ use TheliaCMS\Model\CmsSkillQuery;
 final readonly class SkillRepository
 {
     public function __construct(
+        private SkillRows $rows,
         private SkillFiles $files,
         private AdministratorAccess $access,
     ) {
@@ -42,10 +44,7 @@ final readonly class SkillRepository
     {
         $this->sow();
 
-        return array_map(self::fromModel(...), iterator_to_array(
-            CmsSkillQuery::create()->orderByPosition()->orderByCode()->find(),
-            false,
-        ));
+        return array_map(self::fromStored(...), $this->rows->all());
     }
 
     /**
@@ -59,9 +58,9 @@ final readonly class SkillRepository
     public function find(string $code): ?Skill
     {
         $this->sow();
-        $model = CmsSkillQuery::create()->findOneByCode($code);
+        $row = $this->rows->find($code);
 
-        return null === $model ? null : self::fromModel($model);
+        return null === $row ? null : self::fromStored($row);
     }
 
     /**
@@ -69,23 +68,13 @@ final readonly class SkillRepository
      */
     public function save(string $code, string $body, bool $enabled, ?int $position = null): Skill
     {
-        $model = CmsSkillQuery::create()->findOneByCode($code);
-
-        if (null === $model) {
+        if (null === $this->rows->find($code)) {
             throw new \InvalidArgumentException(\sprintf('No skill is called "%s".', $code));
         }
 
-        $model->setBody(trim($body))
-            ->setEnabled($enabled ? 1 : 0)
-            ->setUpdatedBy($this->access->administratorId());
+        $this->rows->write($code, trim($body), $enabled, $position, $this->access->administratorId());
 
-        if (null !== $position) {
-            $model->setPosition($position);
-        }
-
-        $model->save();
-
-        return self::fromModel($model);
+        return $this->find($code) ?? throw new \LogicException(\sprintf('The skill "%s" is gone.', $code));
     }
 
     /**
@@ -98,8 +87,8 @@ final readonly class SkillRepository
     public function move(string $code, int $direction): void
     {
         $this->sow();
-        $models = iterator_to_array(CmsSkillQuery::create()->orderByPosition()->orderByCode()->find(), false);
-        $codes = array_map(static fn (CmsSkill $model): string => (string) $model->getCode(), $models);
+        $rows = $this->rows->all();
+        $codes = array_map(static fn (StoredSkill $row): string => $row->code, $rows);
         $offset = array_search($code, $codes, true);
 
         if (!\is_int($offset)) {
@@ -108,13 +97,13 @@ final readonly class SkillRepository
 
         $target = $offset + ($direction < 0 ? -1 : 1);
 
-        if ($target >= 0 && $target < \count($models)) {
-            [$models[$offset], $models[$target]] = [$models[$target], $models[$offset]];
+        if ($target >= 0 && $target < \count($rows)) {
+            [$rows[$offset], $rows[$target]] = [$rows[$target], $rows[$offset]];
         }
 
-        foreach ($models as $index => $model) {
-            if ($model->getPosition() !== $index + 1) {
-                $model->setPosition($index + 1)->save();
+        foreach ($rows as $index => $row) {
+            if ($row->position !== $index + 1) {
+                $this->rows->moveTo($row->code, $index + 1);
             }
         }
     }
@@ -126,17 +115,15 @@ final readonly class SkillRepository
      */
     public function restore(string $code): Skill
     {
-        $model = CmsSkillQuery::create()->findOneByCode($code);
+        $row = $this->rows->find($code);
 
-        if (null === $model || null === $model->getShippedBody()) {
+        if (null === $row || null === $row->shippedBody) {
             throw new \InvalidArgumentException(\sprintf('"%s" is not a shipped skill: there is nothing to restore.', $code));
         }
 
-        $model->setBody($model->getShippedBody())
-            ->setUpdatedBy($this->access->administratorId())
-            ->save();
+        $this->rows->setBody($code, $row->shippedBody, $this->access->administratorId());
 
-        return self::fromModel($model);
+        return $this->find($code) ?? throw new \LogicException(\sprintf('The skill "%s" is gone.', $code));
     }
 
     /**
@@ -153,63 +140,52 @@ final readonly class SkillRepository
         $existing = [];
         $lastPosition = 0;
 
-        foreach (CmsSkillQuery::create()->find() as $model) {
-            $existing[(string) $model->getCode()] = $model;
-            $lastPosition = max($lastPosition, (int) $model->getPosition());
+        foreach ($this->rows->all() as $row) {
+            $existing[$row->code] = $row;
+            $lastPosition = max($lastPosition, $row->position);
         }
 
         $sowingAnEmptyTable = [] === $existing;
 
         foreach ($this->files->all() as $shipped) {
-            $model = $existing[$shipped->code] ?? null;
+            $row = $existing[$shipped->code] ?? null;
 
-            if (null === $model) {
-                (new CmsSkill())
-                    ->setCode($shipped->code)
-                    ->setName($shipped->name)
-                    ->setDescription($shipped->description)
-                    ->setBody($shipped->body)
-                    ->setShippedBody($shipped->body)
-                    ->setOrigin($shipped->origin)
-                    ->setPosition($sowingAnEmptyTable ? $shipped->position : ++$lastPosition)
-                    ->setEnabled(1)
-                    ->setAlways($shipped->always ? 1 : 0)
-                    ->save();
+            if (null === $row) {
+                $this->rows->add(new SkillValues(
+                    $shipped->code,
+                    $shipped->name,
+                    $shipped->description,
+                    $shipped->body,
+                    $shipped->body,
+                    $shipped->origin,
+                    $sowingAnEmptyTable ? $shipped->position : ++$lastPosition,
+                    true,
+                    $shipped->always,
+                ));
 
                 continue;
             }
 
-            if ($model->getShippedBody() === $shipped->body && $model->getName() === $shipped->name && $model->getDescription() === $shipped->description) {
+            if ($row->shippedBody === $shipped->body && $row->name === $shipped->name && $row->description === $shipped->description) {
                 continue;
             }
 
-            $untouched = $model->getBody() === $model->getShippedBody();
-
-            $model->setName($shipped->name)
-                ->setDescription($shipped->description)
-                ->setShippedBody($shipped->body)
-                ->setAlways($shipped->always ? 1 : 0);
-
-            if ($untouched) {
-                $model->setBody($shipped->body);
-            }
-
-            $model->save();
+            $this->rows->reship($shipped->code, $shipped->name, $shipped->description, $shipped->body, $shipped->always, $row->body === $row->shippedBody);
         }
     }
 
-    private static function fromModel(CmsSkill $model): Skill
+    private static function fromStored(StoredSkill $row): Skill
     {
         return new Skill(
-            code: (string) $model->getCode(),
-            name: (string) $model->getName(),
-            description: (string) $model->getDescription(),
-            body: (string) $model->getBody(),
-            origin: (string) $model->getOrigin(),
-            position: (int) $model->getPosition(),
-            enabled: 1 === $model->getEnabled(),
-            always: 1 === $model->getAlways(),
-            shippedBody: $model->getShippedBody(),
+            code: $row->code,
+            name: $row->name,
+            description: (string) $row->description,
+            body: (string) $row->body,
+            origin: $row->origin,
+            position: $row->position,
+            enabled: $row->enabled,
+            always: $row->always,
+            shippedBody: $row->shippedBody,
         );
     }
 }

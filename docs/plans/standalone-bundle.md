@@ -987,6 +987,60 @@ The menus (lot D, 2026-11-23):
   read as empty, because the case compared with `assertEquals`; the cases were tightened. The double is not
   sabotaged.
 
+The scripts, components and skills (lot E, 2026-11-23):
+
+- Three ports, one per aggregate, each with `final readonly` objects read back (`Stored*`) and written (`*Values`):
+  `Script/Storage/ScriptRows` (`cms_script`: `all()`, `activeIn(placement)`, `find()`, `add()`, `change()`, `remove()`),
+  `Content/Site/Storage/ComponentRows` (`cms_component`: by code, by status, by id, `add()`, `rewrite()`,
+  `setStatus()`, `remove()`) and `Skill/Storage/SkillRows` (`cms_skill`: `all()`, `find()`, `add()`, `write()`,
+  `setBody()`, `moveTo()`, `reship()`). None has a translation table. The JSON columns (`props`, `sample`,
+  `provenance`) and the long texts are the strings given, never decoded by the port; the author columns are the
+  integers given (`null` stays `null`); a write stamps the dates from `StoredTime`, `updated_at` on every change,
+  `created_at` and the creator never again. A change of an unknown row changes nothing.
+- The unique `code` of a component and of a skill: a second one is refused with `ComponentCodeTakenException` or
+  `SkillCodeTakenException`, built by each adapter from the unique violation (`UniqueViolation` on Propel,
+  `UniqueConstraintViolationException` on DBAL), also when another request took the code a moment before.
+  `SiteComponentRepository` maps it to the `InvalidSiteComponentException` message it always gave. On Propel the
+  exception is raised only when the code is then found in the table: the key of `generation_id` refuses with the
+  same SQLSTATE (23000), and a mark of a call the ledger does not hold must not read as a code taken
+  (`ComponentRowsContract::testAMarkOfACallTheLedgerDoesNotHoldIsRefusedButNotAsATakenCode`).
+- `generation_id` is stored as given and never checked by the adapter; the database sets it null when the row of the
+  ledger goes (`ON DELETE SET NULL`, kept in the Symfony table, compared by `StorageSchemaTest`), and the contract
+  plays that on both adapters (`testTheMarkOfACallGoesWhenTheRowOfTheLedgerGoesAndOnlyThen`). A component that
+  saves again without a mark leaves the mark it has: that rule stays in `SiteComponentRepository`, which reads the
+  row first.
+- What stays in the services: the sowing of the shipped skills from `skills/` at the first read, the template
+  folders and the reading of the files (`SkillRepository`, `SkillFiles`: step 7); the choice of `draft` or `ready`,
+  the checks of a component, the rule that a code never changes (`SiteComponentRepository`); the consent gate and
+  the placement of a snippet (`ScriptRenderer`, `CmsScriptAdminController`). A snippet keeps its place as the string
+  stored: mapping it to `ScriptPlacement` is the business of the code that reads it. No write of these three
+  aggregates ran in a Propel transaction, so none runs in `Transactions::run()` yet.
+- Left on the models until lot K: `Media/Admin/MediaUsageFinder.php` and `Media/Icon/IconCitations.php` (raw SQL on
+  `cms_component`); `Generation/Component/SampleRecords.php`, `Generation/DocumentChecker.php`,
+  `ImportExport/SiteExporter.php` and `ImportExport/SiteImporter.php` name none of the three models. The import step
+  `ComponentsStep` writes through `SiteComponentRepository` and so through the port.
+- Four-byte characters are left out of the three contracts, as is the case of a code (the engine compares the codes
+  without regard to it, as the unique index does; the double in memory does not claim to). The three tables are among
+  the ten without the `&#N;` guard on Thelia (see "What the code assumes"): the Thelia adapter writes through the
+  models as before, no guard added, and the Symfony adapter stores what it is given. What the `utf8mb3` connection of
+  a Thelia site does with such a character in these tables is not measured here.
+- The Symfony tables are those of `TheliaMain.sql` (`DbalScriptRows`, `DbalComponentRows`, `DbalSkillRows`,
+  `withTable()`, `CmsTables::flag()` for the TINYINT(4) columns; the component table is added after the ledger, whose
+  key it holds). `StorageSchemaTest` compares the three tables, the key of `cms_component` to `cms_page_generation`
+  included, with no exception to list.
+- `ScriptRowsContract` (11 cases), `ComponentRowsContract` (13) and `SkillRowsContract` (11) are played by
+  `PropelScriptRowsTest`, `PropelComponentRowsTest`, `PropelSkillRowsTest` (Thelia), `DbalScriptRowsTest`,
+  `DbalComponentRowsTest`, `DbalSkillRowsTest` (Symfony) and the doubles `InMemoryScriptRows`,
+  `InMemoryComponentRows` (which refuses a mark of a call it does not hold, as the key does) and `InMemorySkillRows`.
+  After a refusal a case only reads. Texts are compared with `assertSame`.
+- Each case was seen red under a sabotage of each adapter (143 mutations on Symfony, 115 on Thelia, the
+  core played on both): `var/measure/sabotage-storage-4e.py`. Three mutations of the Symfony adapter first stayed green (a status set to `ready` whatever it is given, and a
+  body or a rank written into every skill instead of the one named, with an unknown code), because the cases only
+  looked at the row asked for; the cases were tightened. On Thelia the schema is the one of the site, no code of the
+  adapter makes it: the long text of a snippet, the two unique indexes and the key of `generation_id` were seen red
+  under a change of the test database (column narrowed, indexes made plain, key dropped, then put back). The mutation
+  of `UniqueViolation` of the core only shows on Thelia. The doubles are not sabotaged.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

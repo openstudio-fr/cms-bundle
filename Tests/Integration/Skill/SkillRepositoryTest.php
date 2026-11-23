@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Skill;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Model\CmsSkillQuery;
+use TheliaCMS\Skill\PropelSkillRows;
 use TheliaCMS\Skill\SkillFiles;
 use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -160,6 +161,7 @@ final class SkillRepositoryTest extends CmsIntegrationTestCase
     private function repository(): SkillRepository
     {
         return new SkillRepository(
+            new PropelSkillRows(),
             new SkillFiles($this->getService(TemplateHelperInterface::class), $this->directory),
             $this->getService(AdministratorAccess::class),
         );

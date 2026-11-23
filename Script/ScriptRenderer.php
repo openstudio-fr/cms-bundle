@@ -16,7 +16,7 @@ namespace TheliaCMS\Script;
 
 use OpenStudio\CmsBundle\Script\ConsentGate;
 use OpenStudio\CmsBundle\Script\ScriptPlacement;
-use TheliaCMS\Model\CmsScriptQuery;
+use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 
 /**
  * Writes the active snippets of one placement into the page, each held back or
@@ -24,24 +24,23 @@ use TheliaCMS\Model\CmsScriptQuery;
  */
 final readonly class ScriptRenderer
 {
+    public function __construct(
+        private ScriptRows $scripts,
+    ) {
+    }
+
     public function render(ScriptPlacement $placement): string
     {
-        $scripts = CmsScriptQuery::create()
-            ->filterByActive(1)
-            ->filterByPlacement($placement->value)
-            ->orderById()
-            ->find();
-
         $out = [];
 
-        foreach ($scripts as $script) {
-            $content = trim((string) $script->getContent());
+        foreach ($this->scripts->activeIn($placement->value) as $script) {
+            $content = trim((string) $script->content);
 
             if ('' === $content) {
                 continue;
             }
 
-            $out[] = ConsentGate::wrap($content, $script->getConsentCategory());
+            $out[] = ConsentGate::wrap($content, $script->consentCategory);
         }
 
         return implode("\n", $out);

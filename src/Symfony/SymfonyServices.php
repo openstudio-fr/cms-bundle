@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Symfony;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
@@ -25,13 +26,16 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
+use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
@@ -41,10 +45,12 @@ use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
+use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
+use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
 use OpenStudio\CmsBundle\Symfony\Storage\DbalTransactionBoundary;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 
@@ -111,6 +117,9 @@ final class SymfonyServices
         $services->alias(VideoConversionRows::class, DbalVideoConversionRows::class);
         $services->alias(GenerationLedger::class, DbalGenerationLedger::class);
         $services->alias(MenuRows::class, DbalMenuRows::class);
+        $services->alias(ScriptRows::class, DbalScriptRows::class);
+        $services->alias(ComponentRows::class, DbalComponentRows::class);
+        $services->alias(SkillRows::class, DbalSkillRows::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)

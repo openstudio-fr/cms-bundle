@@ -27,7 +27,6 @@ use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentResult;
 use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Model\CmsComponentQuery;
 
 /**
  * The tool that lets the generator writing a page make a component of the
@@ -121,7 +120,7 @@ final class MakeComponentTool implements ResetInterface
         }
 
         $this->components->save($component, SiteComponentRepository::STATUS_DRAFT);
-        $this->candidates->attach([$result->logId], (int) CmsComponentQuery::create()->findOneByCode($component->code)?->getId());
+        $this->candidates->attach([$result->logId], $this->components->idOf($component->code));
 
         // The catalogue of this request was built before the row existed.
         $this->catalog->reset();

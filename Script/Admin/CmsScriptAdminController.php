@@ -16,6 +16,9 @@ namespace TheliaCMS\Script\Admin;
 
 use OpenStudio\CmsBundle\Consent\ConsentSettings;
 use OpenStudio\CmsBundle\Script\ScriptPlacement;
+use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
+use OpenStudio\CmsBundle\Script\Storage\ScriptValues;
+use OpenStudio\CmsBundle\Script\Storage\StoredScript;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -26,7 +29,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsScript;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use Twig\Environment;
 
@@ -50,6 +52,7 @@ final readonly class CmsScriptAdminController
         private AdministratorAccess $access,
         private AdminControllerSupport $support,
         private CmsScriptRepository $scripts,
+        private ScriptRows $rows,
         private ConsentSettings $consent,
         private CmsActivityLog $activityLog,
     ) {
@@ -100,7 +103,7 @@ final readonly class CmsScriptAdminController
     {
         $this->denyUnless(AccessLevel::Create);
 
-        return $this->editScript($request, new CmsScript());
+        return $this->editScript($request, null);
     }
 
     #[Route('/{id}', name: 'edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
@@ -115,8 +118,8 @@ final readonly class CmsScriptAdminController
         $this->denyUnless(AccessLevel::Delete);
 
         $script = $this->scriptOrFail($id);
-        $title = (string) $script->getTitle();
-        $script->delete();
+        $title = $script->title;
+        $this->rows->remove($id);
 
         $this->activityLog->record('DELETE', $id, \sprintf('CMS script "%s" deleted', $title), CmsResources::CUSTOM_CODE);
         $this->flash($request, 'success', 'The snippet has been removed.');
@@ -124,33 +127,34 @@ final readonly class CmsScriptAdminController
         return $this->support->redirect('admin.cms.scripts.list');
     }
 
-    private function editScript(Request $request, CmsScript $script): Response
+    private function editScript(Request $request, ?StoredScript $script): Response
     {
-        $isNew = $script->isNew();
+        $isNew = null === $script;
 
         $form = $this->forms->create(CmsScriptType::class, [
-            'title' => $script->getTitle(),
-            'placement' => $isNew ? ScriptPlacement::Head->value : $script->getPlacement(),
-            'consentCategory' => $script->getConsentCategory(),
-            'content' => $script->getContent(),
-            'note' => $script->getNote(),
-            'active' => 1 === $script->getActive(),
+            'title' => $script?->title,
+            'placement' => $script->placement ?? ScriptPlacement::Head->value,
+            'consentCategory' => $script?->consentCategory,
+            'content' => $script?->content,
+            'note' => $script?->note,
+            'active' => $script->active ?? false,
         ], [
-            'action' => $isNew
+            'action' => null === $script
                 ? $this->urls->generate('admin.cms.scripts.create')
-                : $this->urls->generate('admin.cms.scripts.edit', ['id' => $script->getId()]),
+                : $this->urls->generate('admin.cms.scripts.edit', ['id' => $script->id]),
         ]);
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->denyUnless($isNew ? AccessLevel::Create : AccessLevel::Update);
-            $this->save($script, $form->getData());
+            $data = $form->getData();
+            $id = $this->save($script, $data);
 
             $this->activityLog->record(
                 $isNew ? 'CREATE' : 'UPDATE',
-                (int) $script->getId(),
-                \sprintf('CMS script "%s" saved', (string) $script->getTitle()),
+                $id,
+                \sprintf('CMS script "%s" saved', (string) $data['title']),
                 CmsResources::CUSTOM_CODE,
             );
             $this->flash($request, 'success', 'The snippet has been saved.');
@@ -170,31 +174,32 @@ final readonly class CmsScriptAdminController
     /**
      * @param array<string, mixed> $data
      */
-    private function save(CmsScript $script, array $data): void
+    private function save(?StoredScript $script, array $data): int
     {
         $adminId = $this->access->administratorId();
+        $values = new ScriptValues(
+            (string) $data['title'],
+            ScriptPlacement::fromStorage($data['placement'])->value,
+            trim((string) $data['consentCategory']) ?: null,
+            (bool) $data['active'],
+            (string) $data['content'],
+            trim((string) $data['note']) ?: null,
+        );
 
-        $script
-            ->setTitle((string) $data['title'])
-            ->setPlacement(ScriptPlacement::fromStorage($data['placement'])->value)
-            ->setConsentCategory(trim((string) $data['consentCategory']) ?: null)
-            ->setContent((string) $data['content'])
-            ->setNote(trim((string) $data['note']) ?: null)
-            ->setActive($data['active'] ? 1 : 0)
-            ->setUpdatedBy($adminId);
-
-        if ($script->isNew()) {
-            $script->setCreatedBy($adminId);
+        if (null === $script) {
+            return $this->rows->add($values, $adminId);
         }
 
-        $script->save();
+        $this->rows->change($script->id, $values, $adminId);
+
+        return $script->id;
     }
 
-    private function scriptOrFail(int $id): CmsScript
+    private function scriptOrFail(int $id): StoredScript
     {
         $script = $this->scripts->find($id);
 
-        if (!$script instanceof CmsScript) {
+        if (!$script instanceof StoredScript) {
             throw new NotFoundHttpException();
         }
 

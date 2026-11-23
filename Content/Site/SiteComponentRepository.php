@@ -17,9 +17,11 @@ namespace TheliaCMS\Content\Site;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\KeptSiteComponents;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\Storage\ComponentCodeTakenException;
+use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
+use OpenStudio\CmsBundle\Content\Site\Storage\ComponentValues;
+use OpenStudio\CmsBundle\Content\Site\Storage\StoredComponent;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use TheliaCMS\Model\CmsComponent;
-use TheliaCMS\Model\CmsComponentQuery;
 
 /**
  * The components of the site, as `cms_component` holds them.
@@ -35,6 +37,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
     public const string STATUS_READY = 'ready';
 
     public function __construct(
+        private ComponentRows $rows,
         private ?AdministratorAccess $access = null,
     ) {
     }
@@ -44,10 +47,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
      */
     public function ready(): array
     {
-        return array_map(self::fromModel(...), iterator_to_array(
-            CmsComponentQuery::create()->filterByStatus(self::STATUS_READY)->orderByCode()->find(),
-            false,
-        ));
+        return array_map(self::fromStored(...), $this->rows->withStatus(self::STATUS_READY));
     }
 
     /**
@@ -58,10 +58,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
      */
     public function all(): array
     {
-        return array_map(self::fromModel(...), iterator_to_array(
-            CmsComponentQuery::create()->orderByCode()->find(),
-            false,
-        ));
+        return array_map(self::fromStored(...), $this->rows->all());
     }
 
     /**
@@ -74,10 +71,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
      */
     public function prototypes(): array
     {
-        return array_map(
-            static fn (CmsComponent $model): string => (string) $model->getCode(),
-            iterator_to_array(CmsComponentQuery::create()->filterByStatus(self::STATUS_DRAFT)->orderByCode()->find(), false),
-        );
+        return array_map(static fn (StoredComponent $row): string => $row->code, $this->rows->withStatus(self::STATUS_DRAFT));
     }
 
     /**
@@ -86,29 +80,25 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
      */
     public function promote(string $code): void
     {
-        $model = CmsComponentQuery::create()->findOneByCode($code);
-
-        if (null === $model) {
+        if (null === $this->rows->find($code)) {
             throw new \InvalidArgumentException(\sprintf('The site has no component "%s".', $code));
         }
 
-        $model->setStatus(self::STATUS_READY)
-            ->setUpdatedBy($this->access?->administratorId())
-            ->save();
+        $this->rows->setStatus($code, self::STATUS_READY, $this->access?->administratorId());
     }
 
     public function kept(string $code): ?SiteComponent
     {
-        $model = CmsComponentQuery::create()->filterByStatus(self::STATUS_READY)->findOneByCode($code);
+        $row = $this->rows->find($code);
 
-        return null === $model ? null : self::fromModel($model);
+        return null === $row || self::STATUS_READY !== $row->status ? null : self::fromStored($row);
     }
 
     public function find(string $code): ?SiteComponent
     {
-        $model = CmsComponentQuery::create()->findOneByCode($code);
+        $row = $this->rows->find($code);
 
-        return null === $model ? null : self::fromModel($model);
+        return null === $row ? null : self::fromStored($row);
     }
 
     /**
@@ -117,7 +107,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
      */
     public function codeOf(int $id): ?string
     {
-        return CmsComponentQuery::create()->findPk($id)?->getCode();
+        return $this->rows->findById($id)?->code;
     }
 
     /**
@@ -125,12 +115,12 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
      */
     public function idOf(string $code): int
     {
-        return (int) CmsComponentQuery::create()->findOneByCode($code)?->getId();
+        return $this->rows->find($code)->id ?? 0;
     }
 
     public function status(string $code): ?string
     {
-        return CmsComponentQuery::create()->findOneByCode($code)?->getStatus();
+        return $this->rows->find($code)?->status;
     }
 
     /**
@@ -147,9 +137,9 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
             throw new \InvalidArgumentException(\sprintf('A component is "draft" or "ready", not "%s".', $status));
         }
 
-        $model = CmsComponentQuery::create()->findOneByCode($replacing ?? $component->code);
+        $existing = $this->rows->find($replacing ?? $component->code);
 
-        if (null === $replacing && null !== $model) {
+        if (null === $replacing && null !== $existing) {
             throw InvalidSiteComponentException::because([\sprintf('The code "%s" is already the one of a component of the site.', $component->code)]);
         }
 
@@ -158,26 +148,34 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
         }
 
         $adminId = $this->access?->administratorId();
-
-        if (null === $model) {
-            $model = (new CmsComponent())->setCode($component->code)->setCreatedBy($adminId);
-        }
-
-        $model->setLabel($component->label)
-            ->setDescription($component->description)
-            ->setProps(json_encode($component->props, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES))
-            ->setSample(json_encode((object) $component->sample, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES))
-            ->setTemplate($component->template)
-            ->setCss($component->css)
-            ->setStatus($status)
+        $values = new ComponentValues(
+            $component->code,
+            $component->label,
+            $component->description,
+            json_encode($component->props, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
+            json_encode((object) $component->sample, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
+            $component->template,
+            $component->css,
             // A component without a mark leaves the mark it has: nothing a
             // person does to it here takes the mark of a generated one away.
-            ->setProvenance($component->provenance ?? $model->getProvenance())
+            $component->provenance ?? $existing?->provenance,
+            $status,
             // What saves the same version again (its example) passes the call
             // the row has; anything else is a version of its own.
-            ->setGenerationId($generationId)
-            ->setUpdatedBy($adminId)
-            ->save();
+            $generationId,
+        );
+
+        if (null === $existing) {
+            try {
+                $this->rows->add($values, $adminId);
+            } catch (ComponentCodeTakenException) {
+                throw InvalidSiteComponentException::because([\sprintf('The code "%s" is already the one of a component of the site.', $component->code)]);
+            }
+
+            return;
+        }
+
+        $this->rows->rewrite($component->code, $values, $adminId);
     }
 
     /**
@@ -186,25 +184,25 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
      */
     public function generationOf(string $code): ?int
     {
-        return CmsComponentQuery::create()->findOneByCode($code)?->getGenerationId();
+        return $this->rows->find($code)?->generationId;
     }
 
     public function delete(string $code): void
     {
-        CmsComponentQuery::create()->filterByCode($code)->delete();
+        $this->rows->remove($code);
     }
 
-    private static function fromModel(CmsComponent $model): SiteComponent
+    private static function fromStored(StoredComponent $row): SiteComponent
     {
         return new SiteComponent(
-            (string) $model->getCode(),
-            (string) $model->getLabel(),
-            (string) $model->getDescription(),
-            self::list($model->getProps()),
-            self::object($model->getSample()),
-            (string) $model->getTemplate(),
-            (string) $model->getCss(),
-            $model->getProvenance(),
+            $row->code,
+            $row->label,
+            $row->description,
+            self::list($row->props),
+            self::object($row->sample),
+            (string) $row->template,
+            (string) $row->css,
+            $row->provenance,
         );
     }
 
