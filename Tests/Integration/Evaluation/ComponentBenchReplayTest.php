@@ -17,7 +17,6 @@ namespace TheliaCMS\Tests\Integration\Evaluation;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
-use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -139,7 +138,6 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
         $command = new ComponentBenchRunCommand(
             $api,
             $this->getService(ComponentBenchGenerators::class),
-            $this->getService(GeneratorSettings::class),
             $this->getService(BenchPreviews::class),
             $this->getService(BenchShopRequest::class),
             new PropelGenerationLedger(),

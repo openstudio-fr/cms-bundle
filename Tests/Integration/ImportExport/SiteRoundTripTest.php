@@ -15,7 +15,6 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
 use OpenStudio\CmsBundle\Generation\Brief;
-use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
@@ -136,7 +135,7 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         self::assertSame([], $report->warnings(), 'The keys of a setting that no longer exists are no reason to warn.');
         self::assertNull(TheliaCMS::getConfigValue('generator_model', null), 'The model is chosen in the AI settings of the core, never read from a file.');
         self::assertNull(TheliaCMS::getConfigValue('generator_text_model', null));
-        self::assertSame('high', $this->getService(GeneratorSettings::class)->effort(), 'The generator settings were never part of an export.');
+        self::assertNull(TheliaCMS::getConfigValue('generator_effort', null), 'The effort is set per usage in the AI settings of the core, never read from a file.');
     }
 
     public function testASecondImportChangesNothing(): void
