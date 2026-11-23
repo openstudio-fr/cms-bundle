@@ -1094,6 +1094,81 @@ The forms and their fields (lot F1, 2026-11-23):
   mutation of `UniqueViolation` of the core only shows on Thelia, the four removals of the guard are the equivalent
   ones above. The double is not sabotaged.
 
+The answers and the rate limit (lot F2, 2026-11-23):
+
+- Two ports in `Form/Storage/`. `SubmissionRows` holds `cms_form_submission`: 14 named gestures, every one naming
+  the form (an answer of another form is never reached): `add()` (stored as `new`, dates from `StoredTime`),
+  `find()`, `selected()` (by id), `page()` (newest first by creation date, then id), `count()`, `each()` (the export:
+  the ids first, then the rows a batch of `SubmissionRows::BATCH`, 500, at a time, so an answer arriving meanwhile
+  neither shifts nor doubles one), `countsByDay()`, `dataOf()` (the JSON as stored, by id, a batch at a time: the port
+  never decodes it), `changeStatus()`, `remove()`, `countCreatedBefore()` and `removeCreatedBefore()` (retention, the
+  date itself left out), `countAll()` and `countSince()` (the dashboard, every form, the bin included). Filters and
+  order are in the port, as the media port did at step 3: `SubmissionCriteria` (statuses as stored, a part of the
+  email, first and last day both included whatever the time of the dates given, ids; an empty list of statuses or ids
+  keeps none), read back as `StoredSubmission` (the status is the string stored; reading it as a status of the
+  product stays with `SubmissionRepository`), written as `SubmissionValues`. `email`, `data` and `ip_hash` are the
+  strings given. A status change touches only the answers that have another status and stamps their `updated_at`;
+  the others keep their dates. An answer of a form that does not exist is refused by the key of `form_id`, with
+  the error of the storage (no exception of the port: nothing maps it).
+- `ThrottleCounter` holds `cms_form_throttle`: `hit(scope, subject, now, windowSeconds)` gives the count of the
+  window the hit falls in, `countClosed()` and `removeClosed()` the purge (`expires_at <= now`). A hit is ONE
+  statement on each adapter, `INSERT ... ON DUPLICATE KEY UPDATE`, serialised by the primary key `(scope, subject)`,
+  and the count is read back on the same connection (`LAST_INSERT_ID(expr)`, then `SELECT LAST_INSERT_ID()`): Propel
+  on its write connection, DBAL by `executeStatement()` then `fetchOne()` on the one `Connection`. A hit at or after
+  the closing opens a new window at one, closing `windowSeconds` after the date given; a hit inside the window keeps
+  the closing it found. The dates are those of `StoredTime` (strings in the time zone of PHP, the date given by the
+  caller, never `NOW()`). `Form/Throttle` stays the service of the Thelia adapter (keyed hash of the subject, the
+  limit, the minimum window of one second) and calls the port; it passes the clock of the core instead of
+  `new \DateTimeImmutable()`.
+- Behaviour that changes: the window renewal after expiry, which the plan said had no test, is now held by the
+  contract (`testAHitAtTheClosingOfTheWindowOpensANewOne`, `testAHitLongAfterTheClosingOpensANewWindowAtOne`). The
+  dates of an answer come from the clock of the core and not from the timestampable behaviour (the same instant, to
+  the second; a test that fixes the clock fixes them). A bulk deletion of answers is one `DELETE` instead of one per
+  model. The webhook of an answer kept reads the model back by its id (`Webhook/SubmissionWebhook`: the payload of the
+  core is built from a Propel model, the port hands out ids only). `LIKE` on the email keeps the `%` and `_` of the
+  engine, as before.
+- Writes that ran in no Propel transaction (an answer, a status, a deletion, a hit) still run in none:
+  `Transactions::run()` is not used here, nothing was atomic across two of them. Mail, webhook and activity log stay
+  where they were (after the write of the answer; the log in the controllers).
+- Left on the models until lot K: nothing of this lot (`DocumentChecker`, `SiteExporter` and `SampleRecords` name
+  neither table). `Webhook/SubmissionPayload.php` and `Webhook/SubmissionWebhook.php` name `CmsFormSubmission`: the
+  payload of the webhooks of the core is bound to a Propel model, so both stay in the Thelia adapter.
+  `Throttle`, `SubmissionPurger` and `SubmissionRepository` now name no model and no connection; they were not moved
+  to the core in this lot: a move of files left open for the end of step 4.
+- Four-byte characters: `CmsFormSubmission` is one of the nineteen guarded models and `PropelSubmissionRows` writes
+  through it as before, so such characters keep their `&#N;` form on Thelia and DBAL stores them as they are.
+  `dataOf()` on Propel reads the column past the model, as `SubmissionRepository` did, and now decodes the
+  references itself (fixed in this lot): until then the list, the search and the export of the answers showed
+  `&#128512;` where `find()` showed the emoji. `PropelSubmissionRowsTest` proves it on a row stored as a Thelia site
+  stores it; the contract leaves four-byte text out. `cms_form_throttle` has no guard (the subject is a hash). The
+  connection of the test host carries four-byte characters on its own, so the removal of the guard stays green, by
+  name, as an equivalent mutation.
+- The Symfony tables are those of `TheliaMain.sql` (`DbalSubmissionRows::withTable()`, after the forms whose key it
+  holds; `DbalThrottleCounter::withTable()`; `CmsTables::timestamp()` for the dates of an answer, `DATETIME` for
+  `expires_at`, `CHAR(64)` for the subject). `StorageSchemaTest` compares both tables; the one index DBAL adds is
+  named: `cms_form_submission` (`form_id`, which the composite index starts with). The throttle table has none.
+- `SubmissionRowsContract` (23 cases) is played by `PropelSubmissionRowsTest`, `DbalSubmissionRowsTest` and the double
+  `InMemorySubmissionRows` (which refuses an answer of a form it does not know, as the key does); `ThrottleCounterContract`
+  (7 cases) by `PropelThrottleCounterTest`, `DbalThrottleCounterTest` and `InMemoryThrottleCounter`. After a refusal a
+  case only reads. The race is proved apart, with twenty processes on one fresh counter, each on its own connection,
+  the counts they get back being exactly 1 to 20: `SenderBurstTest` (through the rate limiter, what gets through)
+  and the new `Integration/Form/ThrottleRaceTest` on Thelia, `demo/tests/Form/ThrottleRaceTest` on Symfony (pcntl
+  in the DDEV container; each test skips without it).
+- Each case was seen red under a sabotage of each adapter (92 mutations on Symfony, 75 on Thelia, 9 on the core and
+  the service, 8 of them red): `var/measure/sabotage-storage-4f2.py`. Two mutations that read the count by another
+  route than the statement itself (a count read before the write, a `SELECT hits` after it) are in the list on both
+  adapters and are red only under the processes: `SenderBurstTest` alone let the second through on Thelia (its
+  assertion is a ceiling, and twenty quick processes seldom interleave), hence `ThrottleRaceTest`. Two mutations
+  first stayed green on Thelia (the creation and the update date of a read answer swapped) because the case that read
+  an answer back held two equal dates; the case of a status change now reads both. On Thelia the two cases that the
+  schema alone holds (the refusal of an answer of an unknown form, the cascade) and the primary key of the counters
+  were seen red under a change of the test database (key of `form_id` dropped, then the primary key of
+  `cms_form_throttle`, then put back; `SHOW CREATE TABLE` of both tables identical but for the counter). Two mutations
+  of the Symfony adapter first stayed green or broken (a status change without its guard, written with a quote the
+  script ate; the options and the declaration of the table, which `StorageSchemaTest` holds) and were rewritten. The
+  mutation of the scope left out of the key of the hash in `Throttle` is equivalent: the scope is part of the key of
+  the row, so two scopes never meet. The guard removal above is the other one. The doubles are not sabotaged.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

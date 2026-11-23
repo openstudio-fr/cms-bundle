@@ -17,12 +17,11 @@ namespace TheliaCMS\Form\Admin;
 use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
 use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\Storage\StoredSubmission;
+use OpenStudio\CmsBundle\Form\Storage\SubmissionCriteria;
+use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\SubmissionData;
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
-use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsFormSubmission;
-use TheliaCMS\Model\CmsFormSubmissionQuery;
-use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;
 
 /**
  * Reads the submissions of a form, narrowed by the filters of the list, and
@@ -32,8 +31,10 @@ final readonly class SubmissionRepository
 {
     public const int PER_PAGE = 25;
 
-    /** How many answers are decoded at a time to match the answers asked for. */
-    private const int SCAN_BATCH = 500;
+    public function __construct(
+        private SubmissionRows $rows,
+    ) {
+    }
 
     /**
      * The answers of the form the filters keep. The answers asked for are
@@ -48,8 +49,8 @@ final readonly class SubmissionRepository
 
         $ids = [];
 
-        foreach ($this->decoded($this->query(new SubmissionSearch($form, $filters), null)) as $id => $answers) {
-            if ($filters->matches($answers)) {
+        foreach ($this->rows->dataOf($form->id, $this->criteria(new SubmissionSearch($form, $filters), null)) as $id => $data) {
+            if ($filters->matches(SubmissionData::decode($data))) {
                 $ids[] = $id;
             }
         }
@@ -62,18 +63,12 @@ final readonly class SubmissionRepository
      */
     public function page(SubmissionSearch $search, int $page = 1): array
     {
-        $query = $this->query($search, $search->filters->statuses())
-            ->orderByCreatedAt(Criteria::DESC)
-            ->orderById(Criteria::DESC)
-            ->offset(max(0, $page - 1) * self::PER_PAGE)
-            ->limit(self::PER_PAGE);
-
-        return array_map($this->asArray(...), iterator_to_array($query->find(), false));
+        return array_map($this->asArray(...), $this->rows->page($search->form->id, $this->criteria($search, $search->filters->statuses()), $page, self::PER_PAGE));
     }
 
     public function count(SubmissionSearch $search): int
     {
-        return $this->query($search, $search->filters->statuses())->count();
+        return $this->rows->count($search->form->id, $this->criteria($search, $search->filters->statuses()));
     }
 
     /**
@@ -87,44 +82,23 @@ final readonly class SubmissionRepository
         $counts = [];
 
         foreach (SubmissionStatus::cases() as $status) {
-            $counts[$status->value] = $this->query($search, [$status])->count();
+            $counts[$status->value] = $this->rows->count($search->form->id, $this->criteria($search, [$status]));
         }
 
         return $counts;
     }
 
     /**
-     * Every submission matching the search, for the export — not one page of
+     * Every submission matching the search, for the export, not one page of
      * them: the point of the export is to hand over everything about a person
-     * in one go. Read a batch at a time, in the order of the list: the ids
-     * first, so an answer arriving meanwhile neither shifts nor doubles a row,
-     * then the rows by batch, forgotten by Propel once handed over.
+     * in one go. The port reads them a batch at a time, in the order of the list.
      *
      * @return \Generator<int, array{id: int, locale: string, email: ?string, status: SubmissionStatus, created_at: string, answers: list<array<string, mixed>>}>
      */
     public function each(SubmissionSearch $search): \Generator
     {
-        $ids = array_map(intval(...), $this->query($search, $search->filters->statuses())
-            ->orderByCreatedAt(Criteria::DESC)
-            ->orderById(Criteria::DESC)
-            ->select(['Id'])
-            ->find()
-            ->getData());
-
-        foreach (array_chunk($ids, self::SCAN_BATCH) as $batch) {
-            $rows = [];
-
-            foreach (CmsFormSubmissionQuery::create()->filterById($batch, Criteria::IN)->find() as $submission) {
-                $rows[(int) $submission->getId()] = $this->asArray($submission);
-            }
-
-            CmsFormSubmissionTableMap::clearInstancePool();
-
-            foreach ($batch as $id) {
-                if (isset($rows[$id])) {
-                    yield $rows[$id];
-                }
-            }
+        foreach ($this->rows->each($search->form->id, $this->criteria($search, $search->filters->statuses())) as $submission) {
+            yield $this->asArray($submission);
         }
     }
 
@@ -136,22 +110,7 @@ final readonly class SubmissionRepository
      */
     public function countsByDay(SubmissionSearch $search): array
     {
-        $rows = $this->query($search, $search->filters->statuses())
-            ->withColumn('DATE('.CmsFormSubmissionTableMap::COL_CREATED_AT.')', 'day')
-            ->withColumn('COUNT(*)', 'total')
-            ->groupBy('day')
-            ->orderBy('day')
-            ->select(['day', 'total'])
-            ->find()
-            ->getData();
-
-        $counts = [];
-
-        foreach ($rows as $row) {
-            $counts[(string) $row['day']] = (int) $row['total'];
-        }
-
-        return $counts;
+        return $this->rows->countsByDay($search->form->id, $this->criteria($search, $search->filters->statuses()));
     }
 
     /**
@@ -161,7 +120,9 @@ final readonly class SubmissionRepository
      */
     public function answersOf(SubmissionSearch $search): \Generator
     {
-        return $this->decoded($this->query($search, $search->filters->statuses()));
+        foreach ($this->rows->dataOf($search->form->id, $this->criteria($search, $search->filters->statuses())) as $id => $data) {
+            yield $id => SubmissionData::decode($data);
+        }
     }
 
     /**
@@ -175,8 +136,8 @@ final readonly class SubmissionRepository
     {
         $questions = [];
 
-        foreach ($this->decoded(CmsFormSubmissionQuery::create()->filterByFormId($form->id)) as $answers) {
-            foreach ($answers as $answer) {
+        foreach ($this->rows->dataOf($form->id, new SubmissionCriteria()) as $data) {
+            foreach (SubmissionData::decode($data) as $answer) {
                 $type = FieldType::tryFrom($answer['type']);
                 $value = $answer['value'];
 
@@ -198,13 +159,9 @@ final readonly class SubmissionRepository
         return $questions;
     }
 
-    public function find(StoredForm $form, int $id): ?CmsFormSubmission
+    public function find(StoredForm $form, int $id): ?StoredSubmission
     {
-        $submission = CmsFormSubmissionQuery::create()
-            ->filterByFormId($form->id)
-            ->findPk($id);
-
-        return $submission instanceof CmsFormSubmission ? $submission : null;
+        return $this->rows->find($form->id, $id);
     }
 
     /**
@@ -212,116 +169,74 @@ final readonly class SubmissionRepository
      *
      * @param list<int> $ids
      *
-     * @return list<CmsFormSubmission>
+     * @return list<StoredSubmission>
      */
     public function selected(StoredForm $form, array $ids): array
     {
-        if ([] === $ids) {
-            return [];
-        }
-
-        return iterator_to_array(CmsFormSubmissionQuery::create()
-            ->filterByFormId($form->id)
-            ->filterById(array_values(array_unique($ids)), Criteria::IN)
-            ->find(), false);
+        return $this->rows->selected($form->id, $ids);
     }
 
     /**
-     * @param list<CmsFormSubmission> $submissions
+     * @param list<StoredSubmission> $submissions
      *
      * @return int how many changed: those already so are left alone
      */
-    public function setStatus(array $submissions, SubmissionStatus $status): int
+    public function setStatus(StoredForm $form, array $submissions, SubmissionStatus $status): int
     {
-        $changed = 0;
+        return $this->rows->changeStatus($form->id, $this->idsOf($submissions), $status->value);
+    }
 
-        foreach ($submissions as $submission) {
-            if ($status->value === $submission->getStatus()) {
-                continue;
-            }
-
-            $submission->setStatus($status->value)->save();
-            ++$changed;
-        }
-
-        return $changed;
+    /**
+     * @param list<StoredSubmission> $submissions
+     *
+     * @return int how many were deleted
+     */
+    public function delete(StoredForm $form, array $submissions): int
+    {
+        return $this->rows->remove($form->id, $this->idsOf($submissions));
     }
 
     /**
      * @param list<SubmissionStatus>|null $statuses null for every status
      */
-    private function query(SubmissionSearch $search, ?array $statuses): CmsFormSubmissionQuery
+    private function criteria(SubmissionSearch $search, ?array $statuses): SubmissionCriteria
     {
         $filters = $search->filters;
-        $query = CmsFormSubmissionQuery::create()->filterByFormId($search->form->id);
 
-        if (null !== $statuses) {
-            $query->filterByStatus(array_map(static fn (SubmissionStatus $status): string => $status->value, $statuses), Criteria::IN);
-        }
-
-        if ('' !== $filters->email) {
+        return new SubmissionCriteria(
+            null === $statuses ? null : array_map(static fn (SubmissionStatus $status): string => $status->value, $statuses),
             // Partial, because whoever answers a request to be forgotten is
             // reading an address off an email and may only have part of it.
-            $query->filterByEmail('%'.$filters->email.'%', Criteria::LIKE);
-        }
-
-        // Both days included: up to the midnight that follows the last one.
-        if (null !== $filters->from) {
-            $query->filterByCreatedAt($filters->from->format('Y-m-d 00:00:00'), Criteria::GREATER_EQUAL);
-        }
-
-        if (null !== $filters->to) {
-            $query->filterByCreatedAt($filters->to->modify('+1 day')->format('Y-m-d 00:00:00'), Criteria::LESS_THAN);
-        }
-
-        if (null !== $search->ids) {
-            // No answer matched: an empty IN is not valid SQL everywhere.
-            $query->filterById([] === $search->ids ? [0] : $search->ids, Criteria::IN);
-        }
-
-        return $query;
+            $filters->email,
+            $filters->from,
+            $filters->to,
+            $search->ids,
+        );
     }
 
     /**
-     * The decoded answers of the submissions of a query, by id, read a batch at
-     * a time on the id: the JSON only, no model kept in memory.
+     * @param list<StoredSubmission> $submissions
      *
-     * @return \Generator<int, list<array<string, mixed>>>
+     * @return list<int>
      */
-    private function decoded(CmsFormSubmissionQuery $query): \Generator
+    private function idsOf(array $submissions): array
     {
-        $after = 0;
-
-        do {
-            $rows = (clone $query)
-                ->filterById($after, Criteria::GREATER_THAN)
-                ->orderById()
-                ->limit(self::SCAN_BATCH)
-                ->select(['Id', 'Data'])
-                ->find()
-                ->getData();
-
-            foreach ($rows as $row) {
-                $after = (int) $row['Id'];
-
-                yield $after => SubmissionData::decode($row['Data']);
-            }
-        } while (self::SCAN_BATCH === \count($rows));
+        return array_map(static fn (StoredSubmission $submission): int => $submission->id, $submissions);
     }
 
     /**
      * @return array{id: int, locale: string, email: ?string, status: SubmissionStatus, created_at: string, answers: list<array<string, mixed>>}
      */
-    private function asArray(CmsFormSubmission $submission): array
+    private function asArray(StoredSubmission $submission): array
     {
         return [
-            'id' => (int) $submission->getId(),
-            'locale' => (string) $submission->getLocale(),
-            'email' => $submission->getEmail(),
+            'id' => $submission->id,
+            'locale' => $submission->locale,
+            'email' => $submission->email,
             // A value written by hand in the table reads as a new answer.
-            'status' => SubmissionStatus::tryFrom((string) $submission->getStatus()) ?? SubmissionStatus::New,
-            'created_at' => $submission->getCreatedAt('Y-m-d H:i:s') ?? '',
-            'answers' => SubmissionData::decode($submission->getData()),
+            'status' => SubmissionStatus::tryFrom($submission->status) ?? SubmissionStatus::New,
+            'created_at' => $submission->createdAt?->format('Y-m-d H:i:s') ?? '',
+            'answers' => SubmissionData::decode($submission->data),
         ];
     }
 }

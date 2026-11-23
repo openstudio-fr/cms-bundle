@@ -16,12 +16,12 @@ namespace TheliaCMS\Form;
 
 use OpenStudio\CmsBundle\Form\FormDefinition;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
+use OpenStudio\CmsBundle\Form\Storage\SubmissionValues;
 use OpenStudio\CmsBundle\Form\SubmissionData;
 use OpenStudio\CmsBundle\Form\ValidatedSubmission;
 use OpenStudio\CmsBundle\Form\VisitorFingerprint;
-use Thelia\Domain\Webhook\WebhookPublisher;
-use TheliaCMS\Model\CmsFormSubmission;
-use TheliaCMS\Webhook\WebhookEvents;
+use TheliaCMS\Webhook\SubmissionWebhook;
 
 /**
  * What happens once a submission has been accepted: it is kept if the form says
@@ -37,7 +37,8 @@ final readonly class SubmissionStore
         private SubmissionMailer $mailer,
         private VisitorFingerprint $fingerprints,
         private SubmissionRateLimiter $rateLimiter,
-        private WebhookPublisher $webhooks,
+        private SubmissionRows $submissions,
+        private SubmissionWebhook $webhooks,
     ) {
     }
 
@@ -53,21 +54,20 @@ final readonly class SubmissionStore
         $kept = null;
 
         if ($record->storeSubmissions) {
-            $kept = (new CmsFormSubmission())
-                ->setFormId($record->id)
-                ->setLocale($locale)
-                ->setEmail($submission->email())
-                ->setData(SubmissionData::encode($submission->answers, $now))
-                ->setIpHash($this->fingerprints->of($ipAddress));
-            $kept->save();
+            $kept = $this->submissions->add($record->id, new SubmissionValues(
+                $locale,
+                $submission->email(),
+                SubmissionData::encode($submission->answers, $now),
+                $this->fingerprints->of($ipAddress),
+            ));
 
             // Only a kept message is told: the webhook names it by its id,
             // and a message the form does not keep has none. The publisher
             // never throws, so a receiver that fails loses no message.
-            $this->webhooks->publish(WebhookEvents::FORM_SUBMITTED, $kept);
+            $this->webhooks->submitted($kept);
         }
 
-        $this->mailer->notifyRecipients($record, $definition, $submission->answers, $locale, null === $kept ? null : (int) $kept->getId());
+        $this->mailer->notifyRecipients($record, $definition, $submission->answers, $locale, $kept);
 
         $to = $submission->email();
 

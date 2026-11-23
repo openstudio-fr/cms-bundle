@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Dashboard;
 
+use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
@@ -37,6 +37,7 @@ final readonly class ShowcaseStats
 
     public function __construct(
         private StalePages $stalePages,
+        private SubmissionRows $submissions,
     ) {
     }
 
@@ -56,10 +57,8 @@ final readonly class ShowcaseStats
         $since = (new \DateTimeImmutable())->modify('-'.self::RECENT_DAYS.' days');
 
         return [
-            'submissions_recent' => CmsFormSubmissionQuery::create()
-                ->filterByCreatedAt($since, Criteria::GREATER_EQUAL)
-                ->count(),
-            'submissions_total' => CmsFormSubmissionQuery::create()->count(),
+            'submissions_recent' => $this->submissions->countSince($since),
+            'submissions_total' => $this->submissions->countAll(),
             'recent_days' => self::RECENT_DAYS,
             'pages_published' => $this->publishedPageCount(),
             'pages_draft' => $this->livePages()->count() - $this->publishedPageCount(),
