@@ -34,6 +34,18 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
+## [2.42.1] - 2026-11-23
+
+### Fixed
+
+- **The update to 2.42.0 failed on a base that came from Thelia 2**: it read
+  the effort settings of the module with a utf8mb4 collation, which the utf8mb3
+  column `module_config_i18n.value` of such a base refuses (error 1253). The
+  column is now converted before it is compared. A site coming from before
+  2.41.0 still recorded 2.42.0, the carry-over not done: update 2.42.1 plays it
+  again when a setting of the module is left or no usage of the module has an
+  effort, and leaves alone a site it went through.
+
 ## [2.42.0] - 2026-11-21
 
 ### Changed
@@ -4032,7 +4044,8 @@ the published pages.
 - The breadcrumb of a page filed under a draft one offered a link to that page,
   which answers 404, both to the reader and in the `BreadcrumbList`.
 
-[Unreleased]: https://github.com/thelia-modules/TheliaCMS/compare/2.42.0...HEAD
+[Unreleased]: https://github.com/thelia-modules/TheliaCMS/compare/2.42.1...HEAD
+[2.42.1]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.42.1
 [2.42.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.42.0
 [2.41.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.41.0
 [2.40.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.40.0
