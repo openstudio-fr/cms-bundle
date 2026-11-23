@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Menu\Admin;
 
 use OpenStudio\CmsBundle\Menu\ResolvedTarget;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Model\CmsMenuItem;
 
 /**
  * One row of the menu editor: the entry, where it sits, and what it resolves to
@@ -25,7 +25,7 @@ use TheliaCMS\Model\CmsMenuItem;
 final readonly class MenuItemRow
 {
     public function __construct(
-        public CmsMenuItem $item,
+        public StoredMenuEntry $item,
         public int $depth,
         public MenuTargetType $type,
         public ResolvedTarget $target,
@@ -40,6 +40,6 @@ final readonly class MenuItemRow
 
     public function id(): int
     {
-        return (int) $this->item->getId();
+        return $this->item->id;
     }
 }

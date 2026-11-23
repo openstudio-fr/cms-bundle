@@ -949,6 +949,44 @@ The ledger of the calls (lot C, 2026-11-22):
 - Each case was seen red under a sabotage of each adapter (39 mutations on Symfony, 22 on Thelia and the core),
   but the keys of the comparison of schemas: the table has none.
 
+The menus (lot D, 2026-11-23):
+
+- `Menu/Storage/MenuRows` holds `cms_menu`, `cms_menu_i18n`, `cms_menu_item` and `cms_menu_item_i18n`: 24 named
+  gestures, `StoredMenu` and `StoredMenuEntry` read back (texts `array<locale, ?string>` from every row, dates
+  `?DateTimeImmutable`), `MenuEntryValues` written. A menu is told apart by its code and the language that reads it
+  alone, the shared menu having none (`StoredMenu::SHARED`, `''`, in the core). Served is the menu detached for the
+  language, else the shared one. The target of an entry (type as a string, id, address) and its parent are stored as
+  given and never checked: `MenuTargetType` and `MenuTargetResolver` stay in the Thelia adapter, the resolver takes a
+  `StoredMenuEntry` and still reads pages and the catalogue (page aggregate: lot J). A language with no row reads as
+  null, no fallback. A write stamps both dates of what it adds and `updated_at` of what it changes; `labelEntry()`
+  and `setPositions()` for an entry whose position stays leave the dates.
+- A code holds one menu per language: a second one is refused with `MenuLocaleTakenException`, built by each adapter
+  from the unique index (`UniqueViolation` of the core on Propel, `UniqueConstraintViolationException` on DBAL), also
+  when another request took the code a moment before. `CmsMenuWriter` maps it to its `\DomainException`
+  messages; `UniqueViolation` stays, used by the Propel adapter.
+- What stays in the services, on top of the port: shared and detached menus, depth by `MenuTree`, the copy of the
+  entries with their parents remapped (`CmsMenuWriter::copyEntries()`, from `entries()`, `addEntry()`, `fileUnder()`),
+  the next position, cache, HTTP purge, activity log. Writes that were in a Propel transaction run in
+  `Transactions::run()`; cache, purge and log go through `afterCommit()`. `MenusStep` (import) and `KindContents`
+  (adoption of a page) call the port inside the transaction they already open on the shared connection.
+  `MenuSeeder`, played at activation without a container, builds `PropelMenuRows` itself and still reads
+  `LangQuery`. `CmsMenuRepository` and `CmsMenuProvider` read through the port; `SampleRecords` and
+  `CmsPartialController` read `sharedMenus()` and so take a `StoredMenu`.
+- Left on the models until lot K: `Generation/DocumentChecker.php` (ids of the menus), `ImportExport/SiteExporter.php`
+  (export of menus and entries) and the 19 guarded models, which Propel still needs; only `PropelMenuRows` writes
+  through them, so four-byte texts keep their `&#N;` form there, and DBAL stores them as they are.
+- The Symfony tables are those of `TheliaMain.sql` (`DbalMenuRows::withTables()`, `CmsTables::flag()` for the
+  TINYINT(4) columns). The comparison of schemas leaves out, by name, the indexes DBAL adds behind a key on its
+  columns alone: on `cms_menu_i18n` and `cms_menu_item_i18n` (primary key `id, locale`) and on `cms_menu_item`
+  (`menu_id`, which the composite index starts with).
+- `MenuRowsContract` (42 cases) is played by `PropelMenuRowsTest`, `DbalMenuRowsTest` and the double
+  `InMemoryMenuRows`. After a refusal a case only reads: on Thelia the failed write marks the transaction of the
+  test. Texts are compared with `assertSame`: `assertEquals` reads a null as an empty text.
+- Each case was seen red under a sabotage of each adapter (92 mutations on Symfony, 64 on Thelia, the core played on
+  both): `var/measure/sabotage-storage-4d.py`. Two mutations first stayed green, a null title and a null label
+  read as empty, because the case compared with `assertEquals`; the cases were tightened. The double is not
+  sabotaged.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

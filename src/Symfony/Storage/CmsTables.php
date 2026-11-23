@@ -47,4 +47,17 @@ final class CmsTables
             ->setColumnDefinition('TIMESTAMP NULL')
             ->create();
     }
+
+    /**
+     * A TINYINT(4) flag, not null, with its default: the type of the yes/no columns
+     * `TheliaMain.sql` holds, which DBAL has no type for (BOOLEAN is a TINYINT(1)).
+     */
+    public static function flag(string $name, bool $default): Column
+    {
+        return Column::editor()
+            ->setUnquotedName($name)
+            ->setTypeName(Types::SMALLINT)
+            ->setColumnDefinition(\sprintf('TINYINT(4) DEFAULT %d NOT NULL', $default ? 1 : 0))
+            ->create();
+    }
 }

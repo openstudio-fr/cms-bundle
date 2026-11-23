@@ -16,15 +16,13 @@ namespace TheliaCMS\Menu\Admin;
 
 use OpenStudio\CmsBundle\Menu\MenuPlacement;
 use OpenStudio\CmsBundle\Menu\MenuTree;
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Menu\MenuTargetResolver;
 use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Model\CmsMenu;
-use TheliaCMS\Model\CmsMenuItem;
-use TheliaCMS\Model\CmsMenuItemQuery;
-use TheliaCMS\Model\CmsMenuQuery;
 
 /**
  * Reads menus for the back office.
@@ -36,6 +34,7 @@ use TheliaCMS\Model\CmsMenuQuery;
 final readonly class CmsMenuRepository
 {
     public function __construct(
+        private MenuRows $rows,
         private MenuTargetResolver $targets,
         private MenuTree $tree,
     ) {
@@ -45,33 +44,21 @@ final readonly class CmsMenuRepository
      * The shared menus, each once, with the languages that have a menu of
      * their own under the same code.
      *
-     * @return list<array{menu: CmsMenu, entries: int, issues: int, locales: list<string>}>
+     * @return list<array{menu: StoredMenu, entries: int, issues: int, locales: list<string>}>
      */
     public function menus(string $locale): array
     {
-        $menus = CmsMenuQuery::create()
-            ->filterByShared()
-            ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-            ->orderByCode()
-            ->find();
-
-        $detached = [];
-
-        foreach (CmsMenuQuery::create()->filterByMenuLocale(CmsMenuQuery::SHARED, Criteria::NOT_EQUAL)->orderByMenuLocale()->find() as $row) {
-            $detached[(string) $row->getCode()][] = (string) $row->getMenuLocale();
-        }
-
         $summaries = [];
 
-        foreach ($menus as $menu) {
+        foreach ($this->rows->sharedMenus() as $menu) {
             // What the language being edited reads: its own menu if it has one.
-            $rows = $this->rows(CmsMenuQuery::findForLocale((string) $menu->getCode(), $locale) ?? $menu, $locale);
+            $entries = $this->rows($this->rows->menuOf($menu->code, $locale) ?? $menu, $locale);
 
             $summaries[] = [
                 'menu' => $menu,
-                'entries' => \count($rows),
-                'issues' => \count(array_filter($rows, static fn (MenuItemRow $row): bool => !$row->target->isUsable())),
-                'locales' => $detached[(string) $menu->getCode()] ?? [],
+                'entries' => \count($entries),
+                'issues' => \count(array_filter($entries, static fn (MenuItemRow $row): bool => !$row->target->isUsable())),
+                'locales' => $this->rows->detachedLocales($menu->code),
             ];
         }
 
@@ -81,33 +68,33 @@ final readonly class CmsMenuRepository
     /**
      * The shared menus, one per code, by code.
      *
-     * @return list<CmsMenu>
+     * @return list<StoredMenu>
      */
     public function sharedMenus(): array
     {
-        return iterator_to_array(CmsMenuQuery::create()->filterByShared()->orderByCode()->find(), false);
+        return $this->rows->sharedMenus();
     }
 
-    public function find(int $id): ?CmsMenu
+    public function find(int $id): ?StoredMenu
     {
-        return CmsMenuQuery::create()->findPk($id);
+        return $this->rows->menu($id);
     }
 
     /**
      * The shared menu of the code.
      */
-    public function findByCode(string $code): ?CmsMenu
+    public function findByCode(string $code): ?StoredMenu
     {
-        return CmsMenuQuery::findShared($code);
+        return $this->rows->menuOf($code, StoredMenu::SHARED);
     }
 
     /**
      * The row stored for exactly this locale ('' for the shared menu),
      * without falling back to the shared one.
      */
-    public function findForLocale(string $code, string $locale): ?CmsMenu
+    public function findForLocale(string $code, string $locale): ?StoredMenu
     {
-        return CmsMenuQuery::findForLocale($code, $locale);
+        return $this->rows->menuOf($code, $locale);
     }
 
     /**
@@ -117,16 +104,7 @@ final readonly class CmsMenuRepository
      */
     public function detachedLocales(string $code): array
     {
-        return array_values(array_map(
-            'strval',
-            CmsMenuQuery::create()
-                ->filterByCode($code)
-                ->filterByMenuLocale(CmsMenuQuery::SHARED, Criteria::NOT_EQUAL)
-                ->orderByMenuLocale()
-                ->select(['MenuLocale'])
-                ->find()
-                ->toArray(),
-        ));
+        return $this->rows->detachedLocales($code);
     }
 
     /**
@@ -155,8 +133,8 @@ final readonly class CmsMenuRepository
     {
         $sources = [];
 
-        foreach ([CmsMenuQuery::SHARED, ...$this->detachedLocales($code)] as $locale) {
-            $menu = CmsMenuQuery::findForLocale($code, $locale);
+        foreach ([StoredMenu::SHARED, ...$this->rows->detachedLocales($code)] as $locale) {
+            $menu = $this->rows->menuOf($code, $locale);
 
             if ($locale !== $targetLocale && null !== $menu) {
                 $sources[] = ['locale' => $locale, 'entries' => $this->entryCount($menu)];
@@ -166,9 +144,9 @@ final readonly class CmsMenuRepository
         return $sources;
     }
 
-    public function entryCount(CmsMenu $menu): int
+    public function entryCount(StoredMenu $menu): int
     {
-        return CmsMenuItemQuery::create()->filterByMenuId($menu->getId())->count();
+        return $this->rows->entryCount($menu->id);
     }
 
     /**
@@ -182,8 +160,8 @@ final readonly class CmsMenuRepository
      */
     public function realignCounts(string $code, string $targetLocale, string $sourceLocale): array
     {
-        $target = CmsMenuQuery::findForLocale($code, $targetLocale);
-        $source = CmsMenuQuery::findForLocale($code, $sourceLocale);
+        $target = $this->rows->menuOf($code, $targetLocale);
+        $source = $this->rows->menuOf($code, $sourceLocale);
 
         if (null === $target || null === $source) {
             throw new \DomainException('There is no such menu to realign.');
@@ -197,9 +175,9 @@ final readonly class CmsMenuRepository
      *
      * @return list<MenuItemRow>
      */
-    public function rows(CmsMenu $menu, string $locale): array
+    public function rows(StoredMenu $menu, string $locale): array
     {
-        $items = $this->items((int) $menu->getId());
+        $items = $this->items($menu->id);
         $placements = $this->placementsOf($items);
         $rows = [];
         $hiddenIds = [];
@@ -213,7 +191,7 @@ final readonly class CmsMenuRepository
 
             $parent = $this->shownParent($placements, $flat['id']);
             $hiddenByParent = isset($hiddenIds[$parent]);
-            $hidden = $hiddenByParent || 1 !== (int) $item->getVisible();
+            $hidden = $hiddenByParent || !$item->visible;
 
             if ($hidden) {
                 $hiddenIds[$flat['id']] = true;
@@ -225,7 +203,7 @@ final readonly class CmsMenuRepository
             $rows[] = new MenuItemRow(
                 item: $item,
                 depth: $flat['depth'],
-                type: MenuTargetType::fromStorage($item->getTargetType()),
+                type: MenuTargetType::fromStorage($item->targetType),
                 target: $this->targets->resolve($item, $locale),
                 canMoveUp: \is_int($offset) && $offset > 0,
                 canMoveDown: \is_int($offset) && $offset < \count($siblings) - 1,
@@ -237,12 +215,9 @@ final readonly class CmsMenuRepository
         return $rows;
     }
 
-    public function findItem(CmsMenu $menu, int $itemId): ?CmsMenuItem
+    public function findItem(StoredMenu $menu, int $itemId): ?StoredMenuEntry
     {
-        return CmsMenuItemQuery::create()
-            ->filterByMenuId($menu->getId())
-            ->filterById($itemId)
-            ->findOne();
+        return $this->rows->entry($menu->id, $itemId);
     }
 
     /**
@@ -251,9 +226,9 @@ final readonly class CmsMenuRepository
      *
      * @return array<string, int>
      */
-    public function parentChoices(CmsMenu $menu, string $locale, ?int $itemId = null): array
+    public function parentChoices(StoredMenu $menu, string $locale, ?int $itemId = null): array
     {
-        $items = $this->items((int) $menu->getId());
+        $items = $this->items($menu->id);
         $placements = $this->placementsOf($items);
         $choices = [];
 
@@ -296,46 +271,32 @@ final readonly class CmsMenuRepository
      */
     public function linksTo(MenuTargetType $type, ?array $ids = null): bool
     {
-        if ([] === $ids) {
-            return false;
-        }
-
-        $query = CmsMenuItemQuery::create()->filterByTargetType($type->value);
-
-        if (null !== $ids) {
-            $query->filterByTargetId($ids, Criteria::IN);
-        }
-
-        return $query->exists();
+        return $this->rows->linksTo($type->value, $ids);
     }
 
     /**
-     * @return array<int, CmsMenuItem>
+     * @return array<int, StoredMenuEntry>
      */
     private function items(int $menuId): array
     {
         $items = [];
 
-        foreach (CmsMenuItemQuery::create()->filterByMenuId($menuId)->orderByPosition()->find() as $item) {
-            $items[(int) $item->getId()] = $item;
+        foreach ($this->rows->entries($menuId) as $item) {
+            $items[$item->id] = $item;
         }
 
         return $items;
     }
 
     /**
-     * @param array<int, CmsMenuItem> $items
+     * @param array<int, StoredMenuEntry> $items
      *
      * @return list<MenuPlacement>
      */
     private function placementsOf(array $items): array
     {
         return array_values(array_map(
-            static fn (CmsMenuItem $item): MenuPlacement => new MenuPlacement(
-                (int) $item->getId(),
-                (int) $item->getParent(),
-                (int) $item->getPosition(),
-            ),
+            static fn (StoredMenuEntry $item): MenuPlacement => new MenuPlacement($item->id, $item->parent, $item->position),
             $items
         ));
     }

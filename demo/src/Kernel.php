@@ -27,6 +27,7 @@ use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
@@ -156,6 +157,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.IconNameRows::class, IconNameRows::class)->public();
             $services->alias('test.'.VideoConversionRows::class, VideoConversionRows::class)->public();
             $services->alias('test.'.GenerationLedger::class, GenerationLedger::class)->public();
+            $services->alias('test.'.MenuRows::class, MenuRows::class)->public();
         }
     }
 

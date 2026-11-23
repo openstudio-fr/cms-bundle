@@ -19,10 +19,9 @@ use OpenStudio\CmsBundle\Menu\CurrentEntry;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\MenuPlacement;
 use OpenStudio\CmsBundle\Menu\MenuTree;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Model\CmsMenuItem;
-use TheliaCMS\Model\CmsMenuItemQuery;
-use TheliaCMS\Model\CmsMenuQuery;
 
 /**
  * The menu a theme renders: a tree of labels and addresses, nothing else.
@@ -39,6 +38,7 @@ use TheliaCMS\Model\CmsMenuQuery;
 final readonly class CmsMenuProvider
 {
     public function __construct(
+        private MenuRows $rows,
         private MenuCache $cache,
         private MenuTargetResolver $targets,
         private MenuTree $tree,
@@ -84,16 +84,16 @@ final readonly class CmsMenuProvider
     {
         $locale ??= $this->currentLocale();
 
-        return $this->cache->storedEntryCount($code, $locale, static function () use ($code, $locale): int {
-            $menu = CmsMenuQuery::findServed($code, $locale);
+        return $this->cache->storedEntryCount($code, $locale, function () use ($code, $locale): int {
+            $menu = $this->rows->servedMenu($code, $locale);
 
             if (null === $menu) {
                 return 0;
             }
 
-            $stored = CmsMenuItemQuery::create()->filterByMenuId($menu->getId())->count();
+            $stored = $this->rows->entryCount($menu->id);
 
-            return 1 === (int) $menu->getVisible() ? $stored : max(1, $stored);
+            return $menu->visible ? $stored : max(1, $stored);
         }) > 0;
     }
 
@@ -106,32 +106,27 @@ final readonly class CmsMenuProvider
      */
     private function build(string $code, string $locale): array
     {
-        $menu = CmsMenuQuery::findServed($code, $locale);
+        $menu = $this->rows->servedMenu($code, $locale);
 
-        if (null === $menu || 1 !== (int) $menu->getVisible()) {
+        if (null === $menu || !$menu->visible) {
             return [];
         }
 
-        $items = iterator_to_array(
-            CmsMenuItemQuery::create()->filterByMenuId($menu->getId())->orderByPosition()->find(),
-            false
-        );
-
-        /** @var array<int, CmsMenuItem> $byId */
+        /** @var array<int, StoredMenuEntry> $byId */
         $byId = [];
         $placements = [];
 
-        foreach ($items as $item) {
-            $byId[(int) $item->getId()] = $item;
-            $placements[] = new MenuPlacement((int) $item->getId(), (int) $item->getParent(), (int) $item->getPosition());
+        foreach ($this->rows->entries($menu->id) as $item) {
+            $byId[$item->id] = $item;
+            $placements[] = new MenuPlacement($item->id, $item->parent, $item->position);
         }
 
         return $this->branch($placements, $byId, MenuTree::ROOT, $locale);
     }
 
     /**
-     * @param list<MenuPlacement>     $placements
-     * @param array<int, CmsMenuItem> $byId
+     * @param list<MenuPlacement>         $placements
+     * @param array<int, StoredMenuEntry> $byId
      *
      * @return list<array<string, mixed>>
      */
@@ -143,7 +138,7 @@ final readonly class CmsMenuProvider
             $item = $byId[$id] ?? null;
 
             // Before the children are read: they go with it.
-            if (null === $item || 1 !== (int) $item->getVisible()) {
+            if (null === $item || !$item->visible) {
                 continue;
             }
 
@@ -162,7 +157,7 @@ final readonly class CmsMenuProvider
                 continue;
             }
 
-            $nodes[] = $this->node($item, $target->label, $target->url, 1 === $item->getOpenNewTab(), $children);
+            $nodes[] = $this->node($item, $target->label, $target->url, $item->openNewTab, $children);
         }
 
         return $nodes;
@@ -173,12 +168,12 @@ final readonly class CmsMenuProvider
      *
      * @return array<string, mixed>
      */
-    private function node(CmsMenuItem $item, string $label, ?string $url, bool $blank, array $children): array
+    private function node(StoredMenuEntry $item, string $label, ?string $url, bool $blank, array $children): array
     {
-        $type = MenuTargetType::fromStorage($item->getTargetType());
+        $type = MenuTargetType::fromStorage($item->targetType);
 
         return [
-            'id' => (int) $item->getId(),
+            'id' => $item->id,
             'label' => $label,
             'url' => $url,
             'blank' => $blank,
@@ -186,8 +181,8 @@ final readonly class CmsMenuProvider
             // from a page: the content slots of the core say it that way.
             'source' => $type->slotSource(),
             'source_id' => match (true) {
-                $type->needsTargetId() => (int) $item->getTargetId(),
-                MenuTargetType::None === $type => (int) $item->getId(),
+                $type->needsTargetId() => (int) $item->targetId,
+                MenuTargetType::None === $type => $item->id,
                 default => null,
             },
             'children' => $children,

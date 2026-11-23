@@ -18,12 +18,12 @@ use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Menu\MenuAddress;
 use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
 use OpenStudio\CmsBundle\Menu\ResolvedTarget;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
 use Thelia\Model\ProductQuery;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
@@ -45,12 +45,11 @@ final readonly class MenuTargetResolver
     ) {
     }
 
-    public function resolve(CmsMenuItem $item, string $locale): ResolvedTarget
+    public function resolve(StoredMenuEntry $item, string $locale): ResolvedTarget
     {
-        $item->setLocale($locale);
-        $label = trim((string) $item->getLabel());
-        $type = MenuTargetType::fromStorage($item->getTargetType());
-        $targetId = (int) $item->getTargetId();
+        $label = trim((string) $item->labelIn($locale));
+        $type = MenuTargetType::fromStorage($item->targetType);
+        $targetId = (int) $item->targetId;
 
         return match ($type) {
             MenuTargetType::Page => $this->page($targetId, $locale, $label),
@@ -159,9 +158,9 @@ final readonly class MenuTargetResolver
         return $this->linked($label, $title, $this->rewrittenUrl('product', $productId, $locale));
     }
 
-    private function address(CmsMenuItem $item, string $label): ResolvedTarget
+    private function address(StoredMenuEntry $item, string $label): ResolvedTarget
     {
-        $raw = trim((string) $item->getUrl());
+        $raw = trim((string) $item->url);
 
         if ('' === $raw) {
             return new ResolvedTarget($label, null, MenuTargetIssue::AddressMissing);
