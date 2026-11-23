@@ -20,6 +20,7 @@ use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Liip\ImagineBundle\LiipImagineBundle;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
@@ -33,6 +34,7 @@ use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
@@ -170,6 +172,8 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.ScriptRows::class, ScriptRows::class)->public();
             $services->alias('test.'.ComponentRows::class, ComponentRows::class)->public();
             $services->alias('test.'.SkillRows::class, SkillRows::class)->public();
+            $services->alias('test.'.PageRevisionRows::class, PageRevisionRows::class)->public();
+            $services->alias('test.'.ContentStepRows::class, ContentStepRows::class)->public();
         }
     }
 

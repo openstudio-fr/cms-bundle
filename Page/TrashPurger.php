@@ -16,13 +16,13 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
 use OpenStudio\CmsBundle\Maintenance\PurgeReport;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\Propel;
-use TheliaCMS\Model\CmsContentStepQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Document\PageDocumentWriter;
@@ -40,6 +40,8 @@ final readonly class TrashPurger implements MaintenancePurge
         private CmsSettings $settings,
         private PageDocumentWriter $documents,
         private PageAddresses $addresses,
+        private ContentStepRows $steps,
+        private Transactions $transactions,
     ) {
     }
 
@@ -63,11 +65,7 @@ final readonly class TrashPurger implements MaintenancePurge
             return 0;
         }
 
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-        $files = [];
-
-        try {
+        $this->transactions->run(function () use ($pages): void {
             // Binning a page already drops its addresses. Doing it again here
             // costs one pass and covers a page that reached the bin by another
             // route — a leftover address would route a visitor to a page that
@@ -76,6 +74,8 @@ final readonly class TrashPurger implements MaintenancePurge
                 array_map(static fn (CmsPage $page): int => (int) $page->getId(), iterator_to_array($pages, false)),
             );
 
+            $files = [];
+
             foreach ($pages as $page) {
                 // The rows of its documents cascade, their files do not: they
                 // are removed once the deletion is committed, so a rollback
@@ -83,24 +83,15 @@ final readonly class TrashPurger implements MaintenancePurge
                 array_push($files, ...$this->documents->filesOf((int) $page->getId()));
 
                 // The steps of Undo name the page without a foreign key.
-                CmsContentStepQuery::create()
-                    ->filterByContentKind(ContentKey::PAGE)
-                    ->filterByContentId((int) $page->getId())
-                    ->delete($connection);
+                $this->steps->removeOfContent(ContentKey::PAGE, (int) $page->getId());
 
                 // Contents, revisions, search payload, documents and
                 // translations go with the page: the foreign keys cascade.
-                $page->delete($connection);
+                $page->delete();
             }
 
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
-
-        $this->documents->deleteFiles($files);
+            $this->transactions->afterCommit(fn () => $this->documents->deleteFiles($files));
+        });
 
         return $pages->count();
     }

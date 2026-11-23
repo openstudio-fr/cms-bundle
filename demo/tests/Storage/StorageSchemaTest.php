@@ -30,6 +30,7 @@ final class StorageSchemaTest extends KernelTestCase
     /** The tables of TheliaMain.sql the Symfony adapter holds so far. */
     private const array COMPARED = [
         'cms_component',
+        'cms_content_step',
         'cms_form',
         'cms_form_field',
         'cms_form_field_i18n',
@@ -44,6 +45,7 @@ final class StorageSchemaTest extends KernelTestCase
         'cms_page_document',
         'cms_page_document_i18n',
         'cms_page_generation',
+        'cms_page_revision',
         'cms_script',
         'cms_skill',
         'cms_video_conversion',
@@ -55,6 +57,7 @@ final class StorageSchemaTest extends KernelTestCase
      */
     private const array KEYS_TO_COME = [
         'cms_page_document' => ['fk_cms_page_document_page'],
+        'cms_page_revision' => ['fk_cms_page_revision_page'],
     ];
 
     /**

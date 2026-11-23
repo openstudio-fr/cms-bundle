@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Symfony;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
@@ -29,6 +30,7 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
@@ -39,6 +41,7 @@ use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
+use OpenStudio\CmsBundle\Symfony\Content\DbalContentStepRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
@@ -51,6 +54,7 @@ use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
@@ -129,6 +133,8 @@ final class SymfonyServices
         $services->alias(ScriptRows::class, DbalScriptRows::class);
         $services->alias(ComponentRows::class, DbalComponentRows::class);
         $services->alias(SkillRows::class, DbalSkillRows::class);
+        $services->alias(PageRevisionRows::class, DbalPageRevisionRows::class);
+        $services->alias(ContentStepRows::class, DbalContentStepRows::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)

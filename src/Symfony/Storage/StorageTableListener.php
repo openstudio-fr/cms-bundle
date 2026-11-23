@@ -18,6 +18,7 @@ use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Doctrine\ORM\Tools\ToolEvents;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
+use OpenStudio\CmsBundle\Symfony\Content\DbalContentStepRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
@@ -26,6 +27,7 @@ use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
 use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
 
@@ -49,6 +51,8 @@ final readonly class StorageTableListener
         $schema = DbalScriptRows::withTable($schema);
         $schema = DbalComponentRows::withTable($schema);
         $schema = DbalSkillRows::withTable($schema);
+        $schema = DbalPageRevisionRows::withTable($schema);
+        $schema = DbalContentStepRows::withTable($schema);
 
         $event->setSchema(DbalVideoConversionRows::withTable($schema));
     }

@@ -1169,6 +1169,61 @@ The answers and the rate limit (lot F2, 2026-11-23):
   mutation of the scope left out of the key of the hash in `Throttle` is equivalent: the scope is part of the key of
   the row, so two scopes never meet. The guard removal above is the other one. The doubles are not sabotaged.
 
+The versions and the undo steps (lot G, 2026-11-23):
+
+- Two ports. `Page/Storage/PageRevisionRows` holds `cms_page_revision`: `add()`, `revisions()` (page, language and label; the
+  latest first by creation date, then id; an offset and a limit, none meaning all), `find()` and `remove()`, every gesture
+  naming the page and the language. The label null selects the publications and a label the drafts a generation replaced
+  (`draft`), told apart exactly. The document, the HTML and the provenance are the strings given, never decoded; a revision is
+  read back as the `Revision` of the core. `Content/Editing/Storage/ContentStepRows` holds `cms_content_step`: `add()`
+  (`StepValues`, stored not undone), `latestDone()` (the step Undo plays: the highest id not undone, whatever the dates),
+  `firstUndone()` (Redo: the lowest id undone), `markUndone()` and `markRedone()` (they rewrite the draft the step holds from
+  before, or after, and stamp `updated_at`), `removeUndone()`, `keepLatest()` and `removeOfContent()` (kind and id, every
+  language), read back as `StoredStep`. The stack is the kind as a string, the id and the language; pages and catalogue
+  items share the table, the port stores the kind as given.
+- The rule stays where it was: a step plays only if the stored draft equals the one it left (`ContentSteps::undo()` and
+  `redo()` compare the draft read from the page with the document the port returns); no SQL carries it, so it did not move
+  into the port. The pruning stays what the code did, now two gestures: `ContentVersions` lists beyond what is kept and
+  removes one by one (20 publications, 5 drafts), `ContentSteps` asks `keepLatest()` for the last 30.
+- What stays in the services: reading the draft a page holds (`PageRevisionStore::draftOf()`, the page aggregate: lot J), the
+  section cut to 120 characters, the name of the author of a step (`StepView`, from the administrators of Thelia). The
+  `RevisionStore` interface keeps the Propel connection it passes for `ItemRevisionStore`; `PageRevisionStore` leaves it
+  aside, the port writes on the shared connection, which is the one of the transaction of the publication.
+  `ContentSteps::write()` (undo and redo: the draft and the mark of the step in one unit) and `TrashPurger::purge()` now run
+  in `Transactions::run()`; the deletion of the document files goes through `afterCommit()`, and the steps of the page are
+  deleted by `removeOfContent()` in the same transaction, before the page, as before.
+  `ItemContentRepository::forget()` routes its `CmsContentStep` use through the port (a constructor argument); its other
+  two models stay for lot I.
+- Four-byte characters: `CmsPageRevision` is one of the nineteen guarded models and `PropelPageRevisionRows` reads and writes
+  through it, so the guard applies on every read (no read past the model, nothing to decode by hand); the contract plays a
+  round trip, `PropelPageRevisionRowsTest` the spelled-out form in the table and a stored reference read back.
+  `cms_content_step` has no guard on Thelia, as before; DBAL stores both as they are. A label with such characters is not
+  found on Thelia (the filter is not spelled out); labels are the fixed `draft` or none.
+- The Symfony tables are those of `TheliaMain.sql` (`DbalPageRevisionRows::withTable()`, `DbalContentStepRows::withTable()`,
+  `CmsTables::flag()` for `undone`, `CmsTables::timestamp()` for the dates). `StorageSchemaTest` compares both tables; the key
+  of `cms_page_revision` to `cms_page` comes with the table of the pages (allowed by name, as `cms_page_document`); no
+  extra index on either table.
+- `PageRevisionRowsContract` (12 cases) and `ContentStepRowsContract` (16) are played by `PropelPageRevisionRowsTest` and
+  `PropelContentStepRowsTest` (Thelia), `DbalPageRevisionRowsTest` and `DbalContentStepRowsTest` (Symfony) and the doubles
+  `InMemoryPageRevisionRows` and `InMemoryContentStepRows`. That the revisions go with their page is a key of the table and is
+  played on Thelia only (`testTheRevisionsGoWithTheirPage`). Texts are compared with `assertSame`.
+- Behaviour that changes: dates of a revision and of a step come from the clock of the core and not from the timestampable
+  behaviour (the same instant, to the second); marking a step undone or redone stamps `updated_at` from the same clock. A
+  revision's date is read as a `DateTimeImmutable` in the time zone of PHP. The purge of the bin and the undo of a draft no
+  longer open a Propel transaction by hand.
+- Left on the models: nothing outside the two Propel adapters names `CmsPageRevision` or `CmsContentStep`. `cms_item_revision`
+  stays with lot I (`ItemRevisionStore`), as the decision of 2026-11-16 says.
+- Each case was seen red under a sabotage of each adapter (122 mutations on Symfony, 110 on Thelia, 21 of them on the
+  services that moved onto the ports), `var/measure/sabotage-storage-4g.py`. Twelve mutations of the Symfony adapter and
+  ten of the services first stayed green (the lists of other stacks and other kinds held no step of a lower id, the first
+  undone step was never told from a later one by its date, a list with no limit never held more than ten, a label compared by
+  its start, a section never cut, a refused undo never read back, the steps of an item with the same id as a purged page
+  never held); the cases were tightened and `ContentUndoTest` gained seven. Two mutations are equivalent: a `keepLatest()`
+  that does not stop when the stack holds fewer steps than asked (the lowest id is then the one it keeps, nothing is below
+  it), and the files of a purged page deleted before the commit instead of after it (only a rollback shows it, which no case
+  provokes). On Thelia the cascade of the revisions was seen red under a change of the test database (key dropped, then put
+  back; `SHOW CREATE TABLE` identical but for the counter). The double is not sabotaged.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

@@ -15,6 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
+use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
@@ -23,6 +26,7 @@ use Thelia\Model\Content;
 use Thelia\Model\Lang;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\CatalogueItemType;
+use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentSteps;
 use TheliaCMS\Content\Editing\ContentWriter;
@@ -206,6 +210,124 @@ final class ContentUndoTest extends AdminScreenTestCase
         $this->getService(TrashPurger::class)->purge();
 
         self::assertSame(0, CmsContentStepQuery::create()->filterByContentId($page->getId())->filterByContentKind(ContentKey::PAGE)->count());
+    }
+
+    public function testAStepKeepsItsSectionCutShortAndNoneWhenEmpty(): void
+    {
+        $page = $this->pageWith('<h2>Avant</h2><p>Le texte.</p>');
+        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage($page, $this->locale());
+        $steps = $this->getService(ContentSteps::class);
+        $writer = $this->getService(CmsPageWriter::class);
+        $key = ContentKey::page((int) $page->getId(), $this->locale());
+
+        $steps->record($target, 'apply', str_repeat('s', 200), fn () => $writer->saveContent($page, $this->locale(), Document::richText('<h2>Un</h2><p>Le texte.</p>')));
+        self::assertSame(str_repeat('s', 120), $this->latestSection($key));
+
+        $steps->record($target, 'apply', '', fn () => $writer->saveContent($page, $this->locale(), Document::richText('<h2>Deux</h2><p>Le texte.</p>')));
+        self::assertNull($this->latestSection($key));
+    }
+
+    public function testTheScreenNamesWhoMadeTheChange(): void
+    {
+        $page = $this->pageWith('<h2>Avant</h2><p>Le texte.</p>');
+        $this->edit($page, '<h2>Après</h2><p>Le texte.</p>');
+
+        $view = $this->getService(ContentSteps::class)->state(ContentKey::page((int) $page->getId(), $this->locale()))['undo'];
+
+        self::assertNotNull($view);
+        self::assertNotNull($view->author, 'The step names who made the change.');
+        self::assertNotNull($view->date);
+    }
+
+    public function testRedoIsRefusedWhenTheDraftChangedElsewhere(): void
+    {
+        $page = $this->pageWith('<h2>Avant</h2><p>Le texte.</p>');
+        $this->edit($page, '<h2>Après</h2><p>Le texte.</p>');
+        self::assertSame(302, $this->play($this->screen($this->url($page)), 'undo'));
+        $screen = $this->screen($this->url($page));
+
+        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), Document::richText('<h2>Importé</h2><p>Ailleurs.</p>'));
+
+        self::assertSame(302, $this->play($screen, 'redo'));
+        self::assertStringContainsString('Importé', $this->draft($page), 'Nothing is written over the draft changed since.');
+        self::assertSame(1, $this->screen($this->url($page))->filter('[data-testid="cms-builder-flash-danger"]')->count());
+    }
+
+    public function testAnUndoRefusedAsStaleLeavesTheStepToPlay(): void
+    {
+        $page = $this->pageWith('<h2>Avant</h2><p>Le texte.</p>');
+        $this->edit($page, '<h2>Après</h2><p>Le texte.</p>');
+        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage($page, $this->locale());
+        $steps = $this->getService(ContentSteps::class);
+        $key = ContentKey::page((int) $page->getId(), $this->locale());
+
+        try {
+            $steps->undo($target, $target->row()->draftVersion() + 5);
+            self::fail('A stale version is refused.');
+        } catch (StaleDraftException) {
+        }
+
+        self::assertNotNull($steps->state($key)['undo'], 'The step is still there to play.');
+        self::assertNull($steps->state($key)['redo']);
+        self::assertStringContainsString('Après', $this->draft($page));
+    }
+
+    public function testUndoMarksTheStepWithTheDraftAsTheWriterStoredIt(): void
+    {
+        $page = $this->pageWith('<h2>Avant</h2><p>Le texte.</p>');
+        $key = ContentKey::page((int) $page->getId(), $this->locale());
+        $before = $this->draft($page);
+        $rows = $this->getService(ContentStepRows::class);
+        $this->edit($page, '<h2>Après</h2><p>Le texte.</p>');
+        $rows->removeUndone($key);
+        $rows->keepLatest($key, 0);
+        $pretty = json_encode(json_decode($before, true, 512, \JSON_THROW_ON_ERROR), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
+        self::assertNotSame($before, $pretty, 'A document written by an older version is not in the form the writer stores.');
+        $this->getService(ContentSteps::class); // the step below comes from an older version of the module
+        $rows->add($key, new StepValues('apply', 'intro', $pretty, null, $this->draft($page), null, null));
+
+        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage($page, $this->locale());
+        $this->getService(ContentSteps::class)->undo($target);
+
+        self::assertSame($before, $this->draft($page));
+        self::assertSame($before, $rows->firstUndone($key)?->documentBefore, 'Redo compares with the draft as stored.');
+    }
+
+    public function testThePurgeOfAPageKeepsTheStepsOfAnItemWithTheSameId(): void
+    {
+        $page = $this->pageWith('<h2>Avant</h2><p>Le texte.</p>');
+        $rows = $this->getService(ContentStepRows::class);
+        $item = new ContentKey(CatalogueItemType::Product->value, (int) $page->getId(), $this->locale());
+        $rows->add($item, new StepValues('apply', null, '{}', null, '{}', null, null));
+
+        CmsPageQuery::create()->findPk($page->getId())?->setDeletedAt(new \DateTimeImmutable('-10 years'))->save();
+        $this->getService(TrashPurger::class)->purge();
+
+        self::assertNotNull($rows->latestDone($item));
+    }
+
+    public function testForgettingAnItemDeletesItsSteps(): void
+    {
+        $factory = new FixtureFactory($this->getPropelConnection());
+        $content = $factory->content($factory->folder(), ['title' => 'Notre méthode', 'locale' => $this->locale()]);
+        $key = new ContentKey(CatalogueItemType::Content->value, (int) $content->getId(), $this->locale());
+        $other = new ContentKey(CatalogueItemType::Product->value, (int) $content->getId(), $this->locale());
+        $rows = $this->getService(ContentStepRows::class);
+        $rows->add($key, new StepValues('apply', null, '{}', null, '{}', null, null));
+        $rows->add($other, new StepValues('apply', null, '{}', null, '{}', null, null));
+
+        $this->getService(ItemContentRepository::class)->forget(CatalogueItemType::Content, (int) $content->getId());
+
+        self::assertNull($rows->latestDone($key));
+        self::assertNotNull($rows->latestDone($other), 'The steps of another kind of item with the same id stay.');
+    }
+
+    private function latestSection(ContentKey $key): ?string
+    {
+        $step = $this->getService(ContentStepRows::class)->latestDone($key);
+        self::assertNotNull($step, 'A step was kept.');
+
+        return $step->section;
     }
 
     private function pageWith(string $html): CmsPage
