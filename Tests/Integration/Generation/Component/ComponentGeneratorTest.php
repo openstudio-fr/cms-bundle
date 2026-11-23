@@ -31,6 +31,7 @@ use Thelia\Domain\Ai\AsAiUsage;
 use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
+use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentUsage;
@@ -465,7 +466,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
             $this->getService(GenerationLog::class),
             new NullLogger(),
             new GatewayFailures($this->getService(TranslatorInterface::class)),
-            new SiteComponentUsage(),
+            new SiteComponentUsage(new PropelItemContentRows()),
             $this->getService(SectionCatalog::class),
         );
     }

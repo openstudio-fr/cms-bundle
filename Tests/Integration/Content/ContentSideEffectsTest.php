@@ -24,11 +24,11 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\Admin\EmptyItemContentException;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\InvalidDocumentException;
+use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsItemRevisionQuery;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
@@ -89,7 +89,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
         $writer = $this->itemWriter();
         $writer->saveContent($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()), Document::richText('<h2>Questions</h2><p>Sur devis.</p>'));
         $writer->publish($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()));
-        $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, $id, $this->locale())?->setPublishedHtml('<p>old</p>')->save();
+        CmsItemContentQuery::create()->filterByItemType('product')->filterByItemId($id)->filterByLocale($this->locale())->findOne()?->setPublishedHtml('<p>old</p>')->save();
         $before = \count($this->purger->purged);
 
         self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()), write: false));
@@ -132,7 +132,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
         }
 
         $writer->saveContent($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()), Document::richText('<h2>Titre</h2><p>Texte</p>'));
-        $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, $id, $this->locale())
+        CmsItemContentQuery::create()->filterByItemType('product')->filterByItemId($id)->filterByLocale($this->locale())->findOne()
             ?->setDraftDocument(Document::richText('<h2>Titre</h2><p>Texte</p>', 'Not an id')->toJson())
             ->save();
 

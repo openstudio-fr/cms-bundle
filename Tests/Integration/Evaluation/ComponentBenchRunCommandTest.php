@@ -25,6 +25,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\ConfigQuery;
+use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentUsage;
@@ -258,7 +259,7 @@ final class ComponentBenchRunCommandTest extends CmsIntegrationTestCase
                 $this->getService(GenerationLog::class),
                 new NullLogger(),
                 new GatewayFailures($this->getService(TranslatorInterface::class)),
-                new SiteComponentUsage(),
+                new SiteComponentUsage(new PropelItemContentRows()),
                 $this->getService(SectionCatalog::class),
             ),
             new BenchPreviews($link, new TheliaHostValues()),

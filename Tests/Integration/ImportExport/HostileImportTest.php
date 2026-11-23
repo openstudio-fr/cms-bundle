@@ -89,7 +89,7 @@ final class HostileImportTest extends CmsIntegrationTestCase
 
         $content = $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, (int) $product->getId(), $this->locale());
 
-        foreach (['draft' => $content?->getDraftHtml(), 'published' => $content?->getPublishedHtml()] as $state => $html) {
+        foreach (['draft' => $content?->draftHtml, 'published' => $content?->publishedHtml] as $state => $html) {
             self::assertStringContainsString('<p>Bonjour</p>', (string) $html, \sprintf('The %s keeps what an item may hold.', $state));
             self::assertStringNotContainsString('<script', (string) $html, \sprintf('The %s loses its script.', $state));
             self::assertStringNotContainsString('onerror', (string) $html);

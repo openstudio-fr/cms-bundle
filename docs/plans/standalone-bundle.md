@@ -1292,6 +1292,82 @@ The page types and the tags (lot H, 2026-11-23):
   `unq_cms_tag_name` and `unq_cms_page_type_code` dropped from the `test` database, five cases turned red; the indexes were
   put back (`SHOW CREATE TABLE` identical but for the counters). The doubles' unit mode is run too (25 mutations, all red).
 
+The content and the versions of catalogue items (lot I, 2026-11-23):
+
+- Thelia only, as decided on 2026-11-16: `cms_item_content` and `cms_item_revision` stay with the Thelia adapter. Two interfaces
+  in the core (`Catalogue/Storage/`), one Propel implementation each (`PropelItemContentRows`, `PropelItemRevisionRows`), no DBAL
+  adapter, no table on the Symfony side, nothing in `StorageSchemaTest`; the aliases are in `TheliaCMS::configureServices()` and
+  `SymfonyServices` is untouched.
+- `ItemRevisionRows` holds `cms_item_revision`, the pattern of `PageRevisionRows` keyed by `ContentKey` (family, id, language):
+  `add()`, `revisions()` (label null selects the publications, a label the drafts a generation replaced; latest first by date,
+  then id; offset and limit), `find()`, `remove()`, `removeOfItem()`. `ItemContentRows` holds `cms_item_content`, one row per
+  family, id and language, read back as `StoredItemContent` (every column, dates as `DateTimeImmutable`): `find()`,
+  `draftsByLocale()`, `held()`, then the reads of the services that scan it (`documents()`, `documentsHolding()`,
+  `withPublishedDocument()`, each ordered by family, id, language), then one named gesture per write: `saveDraft()` (version
+  given by the writer, null mark leaves the mark, creates the row at the first draft), `replaceDraftProvenance()`, `publish()`
+  (`published_at` and `updated_at` from one reading of the clock, the draft untouched), `rewritePublishedHtml()` and
+  `followSource()` (neither moves `updated_at`), `takeOffline()`, `overwrite()` (the import: a row held moves its draft version
+  by one and keeps the author of the draft and the language followed, a new row starts at 0) and `removeOfItem()`. Gestures
+  other than `saveDraft()`, `publish()` and `overwrite()` write nothing on a key that holds no row. `documentsHolding()` takes
+  the text to look for, and a `%`, a `_` or a `\` in it is the character.
+- What stays in the services: `ItemContentRow` (still `ContentRow`, whose interface and `ContentTarget` are unchanged for the
+  pages, lot J) is the key plus the `StoredItemContent` read, and each write is one gesture; `claimDraft()` keeps calling
+  `DraftLock::claim()` with the id of the row read (the `FOR UPDATE` SQL is untouched, `DraftRaceTest` is green). The row read is
+  not updated by a write; the writer asks the target for a new one each time, as it already did. `ContentWriter` still opens its
+  Propel transaction by hand (shared with the pages, lot J); the rows write on the shared connection, the one of that transaction,
+  so the connections `ContentRow` and `RevisionStore` still pass are not used by the item adapters. `ItemContentTarget` and
+  `ContentTargets` take `ItemContentRows` (the target no longer takes the repository). `ItemContentRepository::find()` now gives
+  a `StoredItemContent`, as does `ItemContentStatus::resolve()`; the callers (`ItemContentExtension`, `ItemPreviewController`,
+  `ItemScreenTarget`) read its properties.
+- Readers on the port, each by the gesture its query needs: `SectionUsageFinder` (`documents()`), `SiteComponentUsage`
+  (`documentsHolding()`, the needle being the component name as JSON; the service still reads the sections itself, so the
+  narrowing is an optimisation and a wider answer gives the same breakages), `RenderPublishedCommand`
+  (`withPublishedDocument()`, which now also orders by language), `CatalogueContentsStep` (`held()` and `overwrite()`).
+- Four-byte characters: `CmsItemContent` and `CmsItemRevision` carry no `EncodesSupplementaryCharacters` guard (no mention in
+  `Model/CmsItemContent.php` nor `Model/CmsItemRevision.php`), so nothing is decoded; the contracts play one round trip each and
+  `PropelItemContentRowsTest` and `PropelItemRevisionRowsTest` read the raw column.
+- The unique index `unq_cms_item_content_item_locale` is what keeps one row per language: the code reads the row before it
+  creates one (the first draft creates it, a second draft writes the same row, `testAnotherDraftWritesTheSameRowAndMovesTheUpdateDateOnly`), and
+  `PropelItemContentRowsTest::testASecondRowOfTheSameKeyIsRefusedByTheIndex` holds the schema. A write that fails (a language
+  longer than the column in strict mode, say) drops the pooled instance of the row, as in lot H, and
+  `testARefusedWriteLeavesTheInstancePoolAsTheTableIs` plays it with the pool on.
+- Contracts: `ItemContentRowsContract` (27 cases) and `ItemRevisionRowsContract` (14), played by `PropelItemContentRowsTest`
+  (+3 cases of its own: the index, four-byte characters stored as they are, the pool) and `PropelItemRevisionRowsTest` (+1: four
+  bytes) on Thelia, and by `InMemoryItemContentRows` and `InMemoryItemRevisionRows` in the unit suite. No Symfony test. The
+  services have their own cases: `ItemContentRowTest` (9), `ItemRevisionStoreTest` (5), `ItemContentStatusTest` (4),
+  `ItemContentRepositoryTest` (5), all over the doubles; `CatalogueContentsImportTest` (5), `ItemContentReadersTest` (2) and one
+  case added to `RenderPublishedCommandTest` on Thelia. Texts are compared with `assertSame`. The ids of the contract are far above
+  the shop's and the lists are cut to them.
+- Behaviour that changes: the dates of a row and of a revision come from the clock of the core (to the second), not from the
+  timestampable behaviour (`keepUpdateDateUnchanged()` is called on every write so that behaviour never stamps one of its own);
+  `updated_at` still moves only when something changed for `replaceDraftProvenance()` and `takeOffline()`. A gesture on a key
+  with no row no longer creates one, except the three above (`followSource()` on a row never saved is not reached: the caller
+  checks `isNew()`); `publish()` on a key with no row creates it. The import takes its default update date from the clock of the
+  core (`Clock::get()`), where it read `new \DateTimeImmutable()`. `RenderPublishedCommand` lists the items by language too.
+- Left on the models until lot K: `Media/Admin/MediaUsageFinder.php` (`CmsItemContentQuery` in `itemContents()`, `Media/Icon/IconCitations.php`
+  reads `cms_item_content` by raw SQL, table name only) and `ImportExport/SiteExporter.php` (`CmsItemContentQuery`). Nothing else
+  outside the two Propel adapters names `CmsItemContent*` or `CmsItemRevision*`; the integration tests keep the models for their
+  fixtures. No service moves into `src/` in this lot: `ItemContentStatus` and `ItemContentRepository` name no class of the host
+  themselves, but reach `Content/Document`, which reaches `TheliaCMS\TheliaCMS` through `Locale/TranslatableText`; the others
+  still name a Propel connection (`ItemContentRow`, `ItemRevisionStore`, `CatalogueContentsStep`) or the pages
+  (`SectionUsageFinder`, `SiteComponentUsage`, `RenderPublishedCommand`).
+- Sabotage, `var/measure/sabotage-storage-4i.py`, final journals `sabotage-storage-4i-thelia.third.out` (247 mutations: 110 on
+  `PropelItemContentRows`, 41 on `PropelItemRevisionRows`, 96 on the services that moved onto the ports; 243 red, 4 equivalent)
+  and `sabotage-storage-4i-unit.out` (36 on the doubles, all red). The first run (`sabotage-storage-4i-thelia.out`, 248
+  mutations) left 39 unseen (6 green, and 33 the script read as broken, a run that ended "OK, but some tests were skipped"; the
+  script now reads that as green): the update date of a row read as its creation date, the first of several languages asked,
+  the services over the port (author, mark, version and html of a draft, the online test, the status of a modified item, a
+  blank rendering served, the languages given to the command, the dates of an import, a family held under the same id), none of
+  which a screen test had pinned. The contracts were tightened and the unit and integration cases above added; the unseen ones
+  replayed by name (`sabotage-storage-4i-thelia.replay.out`, `.replay2.out`, 36 and 1), then the whole list again (`.second.out`,
+  246 mutations, then `.third.out`). Four mutations are equivalent: the instance pool not cleared after a removal (the code
+  reads by criteria, never by primary key, so a stale instance is never handed out), a label null compared with `EQUAL` on
+  revisions (Propel turns the null into `IS NULL`), and the two services that look for a component without the quotes of its
+  name or read every document (a wider answer: the service filters the sections itself). The case held by the schema alone
+  (`testASecondRowOfTheSameKeyIsRefusedByTheIndex`) stays green under every code mutation and is seen red with the unique
+  index dropped from the `test` database (`sabotage-storage-4i-schema.out`; `SHOW CREATE TABLE` before and after identical but
+  for the counter, `schema-4i-before.txt` and `schema-4i-after.txt`).
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemDocuments;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Model\CmsItemContent;
-use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageI18nQuery;
@@ -36,6 +36,11 @@ use TheliaCMS\Model\CmsPageI18nQuery;
  */
 final readonly class SiteComponentUsage
 {
+    public function __construct(
+        private ItemContentRows $itemContents,
+    ) {
+    }
+
     /** How many breakages are named; the rest is counted. */
     private const int NAMED = 15;
 
@@ -69,16 +74,16 @@ final readonly class SiteComponentUsage
 
         // The document of a catalogue item breaks the same way.
         foreach ($this->itemContents($name) as $content) {
-            foreach (['draft' => $content->getDraftDocument(), 'published' => $content->getPublishedDocument()] as $state => $json) {
+            foreach (['draft' => $content->draftDocument, 'published' => $content->publishedDocument] as $state => $json) {
                 foreach (self::sectionsOf((string) $json, $name) as $id => $props) {
                     try {
                         $schema->normalize($props);
                     } catch (InvalidDocumentException $exception) {
                         $breakages[] = \sprintf(
                             'The %s #%d (%s, %s) holds the section "%s", which this version refuses: %s',
-                            $content->getItemType(),
-                            $content->getItemId(),
-                            $content->getLocale(),
+                            $content->itemType,
+                            $content->itemId,
+                            $content->locale,
                             $state,
                             $id,
                             implode(' ', $exception->problems),
@@ -144,23 +149,13 @@ final readonly class SiteComponentUsage
     /**
      * The documents of the catalogue items that may name the component.
      *
-     * @return list<CmsItemContent>
+     * @return list<ItemDocuments>
      */
     private function itemContents(string $name): array
     {
-        $like = '%'.addcslashes(json_encode($name, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES), '%_\\').'%';
+        $needle = json_encode($name, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES);
 
-        return iterator_to_array(
-            CmsItemContentQuery::create()
-                ->condition('draft', 'cms_item_content.draft_document LIKE ?', $like)
-                ->condition('published', 'cms_item_content.published_document LIKE ?', $like)
-                ->where(['draft', 'published'], Criteria::LOGICAL_OR)
-                ->orderByItemType()
-                ->orderByItemId()
-                ->orderByLocale()
-                ->find(),
-            false,
-        );
+        return $this->itemContents->documentsHolding($needle);
     }
 
     /**

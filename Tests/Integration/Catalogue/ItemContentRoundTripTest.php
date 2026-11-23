@@ -54,7 +54,7 @@ final class ItemContentRoundTripTest extends CmsIntegrationTestCase
         $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()), Document::richText('<h2>Questions</h2><p>Une réponse du modèle.</p>'), FakeAiGateway::provenance());
         $this->itemWriter()->publish($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()));
         $before = $this->contents()->find(CatalogueItemType::Product, (int) $product->getId(), $this->locale());
-        self::assertNotNull($before?->getPublishedProvenance());
+        self::assertNotNull($before?->publishedProvenance);
 
         $document = $this->getService(SiteExporter::class)->export();
 
@@ -66,12 +66,12 @@ final class ItemContentRoundTripTest extends CmsIntegrationTestCase
 
         self::assertSame([], $report->warnings());
         self::assertNotNull($after);
-        self::assertSame($before?->getPublishedHtml(), $after->getPublishedHtml());
-        self::assertSame($before?->getDraftDocument(), $after->getDraftDocument());
-        self::assertSame($before?->getDraftProvenance(), $after->getDraftProvenance(), 'The mark of a generated document travels with it.');
-        self::assertSame($before?->getPublishedProvenance(), $after->getPublishedProvenance());
-        self::assertEquals($before?->getPublishedAt(), $after->getPublishedAt());
-        self::assertEquals($before?->getUpdatedAt(), $after->getUpdatedAt(), 'Imported, the document would otherwise read "modified since publication".');
+        self::assertSame($before->publishedHtml, $after->publishedHtml);
+        self::assertSame($before->draftDocument, $after->draftDocument);
+        self::assertSame($before->draftProvenance, $after->draftProvenance, 'The mark of a generated document travels with it.');
+        self::assertSame($before->publishedProvenance, $after->publishedProvenance);
+        self::assertEquals($before->publishedAt, $after->publishedAt);
+        self::assertEquals($before->updatedAt, $after->updatedAt, 'Imported, the document would otherwise read "modified since publication".');
     }
 
     public function testAFolderIsFoundByTheAddressItAnswersAt(): void
@@ -91,7 +91,7 @@ final class ItemContentRoundTripTest extends CmsIntegrationTestCase
         $report = $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions());
 
         self::assertSame([], $report->warnings());
-        self::assertStringContainsString('Reconnaissable.', (string) $this->contents()->find(CatalogueItemType::Folder, (int) $imported->getId(), $this->locale())?->getDraftHtml());
+        self::assertStringContainsString('Reconnaissable.', (string) $this->contents()->find(CatalogueItemType::Folder, (int) $imported->getId(), $this->locale())?->draftHtml);
     }
 
     public function testAnItemTheSiteDoesNotHaveIsSaidAndLeftOut(): void
@@ -121,10 +121,10 @@ final class ItemContentRoundTripTest extends CmsIntegrationTestCase
         ]);
 
         $this->getService(SiteImporter::class)->import($document, new ImportOptions());
-        self::assertStringContainsString('Ici', (string) $this->contents()->find(CatalogueItemType::Product, (int) $product->getId(), $this->locale())?->getDraftDocument());
+        self::assertStringContainsString('Ici', (string) $this->contents()->find(CatalogueItemType::Product, (int) $product->getId(), $this->locale())?->draftDocument);
 
         $this->getService(SiteImporter::class)->import($document, new ImportOptions(replace: true));
-        self::assertStringContainsString('Ailleurs', (string) $this->contents()->find(CatalogueItemType::Product, (int) $product->getId(), $this->locale())?->getDraftDocument());
+        self::assertStringContainsString('Ailleurs', (string) $this->contents()->find(CatalogueItemType::Product, (int) $product->getId(), $this->locale())?->draftDocument);
     }
 
     /**

@@ -73,7 +73,7 @@ final class ItemContentExtension extends AbstractExtension
         $locale ??= $this->languages->visitor()->locale;
         $draft = $this->draftRequest->opensDraftOf($itemType, $itemId, $locale);
         $content = $this->contents->find($itemType, $itemId, $locale);
-        $html = $draft ? $content?->getDraftHtml() : $this->contents->publishedHtml($itemType, $itemId, $locale);
+        $html = $draft ? $content?->draftHtml : $this->contents->publishedHtml($itemType, $itemId, $locale);
 
         if (null === $html) {
             return '';
@@ -90,7 +90,7 @@ final class ItemContentExtension extends AbstractExtension
         // it does not know, so the element is added here, and only for a
         // marked document. The mark is stored apart from the HTML, whose
         // sanitizer removes every `data-*` attribute it does not know.
-        $attributes = $this->transparency->provenanceAttributes($draft ? $content?->getDraftProvenance() : $content?->getPublishedProvenance());
+        $attributes = $this->transparency->provenanceAttributes($draft ? $content?->draftProvenance : $content?->publishedProvenance);
 
         return '' === $attributes ? $html : '<div class="cms-item-content" '.$attributes.'>'.$html.'</div>';
     }

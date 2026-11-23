@@ -53,8 +53,8 @@ final class ContentWriterTest extends CmsIntegrationTestCase
         $content = $this->contents()->find(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale());
 
         self::assertNotNull($content);
-        self::assertStringContainsString('<p>Une réponse.</p>', (string) $content->getDraftHtml());
-        self::assertNull($content->getPublishedHtml(), 'Saving never changes what visitors see.');
+        self::assertStringContainsString('<p>Une réponse.</p>', (string) $content->draftHtml);
+        self::assertNull($content->publishedHtml, 'Saving never changes what visitors see.');
         self::assertSame(ItemContentStatus::Draft, ItemContentStatus::resolve($content));
         self::assertNull($this->contents()->publishedHtml(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale()));
     }
@@ -63,7 +63,7 @@ final class ContentWriterTest extends CmsIntegrationTestCase
     {
         $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale()), Document::richText('<h2>Titre</h2><p>Texte</p><script>alert(1)</script>'));
 
-        self::assertStringNotContainsString('<script', (string) $this->contents()->find(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale())?->getDraftHtml());
+        self::assertStringNotContainsString('<script', (string) $this->contents()->find(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale())?->draftHtml);
     }
 
     public function testPublishingWritesTheSnapshotAndARevision(): void
@@ -73,8 +73,8 @@ final class ContentWriterTest extends CmsIntegrationTestCase
 
         $content = $this->contents()->find(CatalogueItemType::Category, self::PRODUCT_ID, $this->locale());
 
-        self::assertNotNull($content?->getPublishedAt());
-        self::assertSame($content->getDraftDocument(), $content->getPublishedDocument());
+        self::assertNotNull($content?->publishedAt);
+        self::assertSame($content->draftDocument, $content->publishedDocument);
         self::assertStringContainsString('Toute la gamme.', (string) $this->contents()->publishedHtml(CatalogueItemType::Category, self::PRODUCT_ID, $this->locale()));
         self::assertSame(1, CmsItemRevisionQuery::create()->filterByItemType('category')->filterByItemId(self::PRODUCT_ID)->count());
         self::assertNull(
@@ -95,7 +95,7 @@ final class ContentWriterTest extends CmsIntegrationTestCase
 
         $content = $this->contents()->find(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale());
 
-        self::assertEquals($content?->getPublishedAt(), $content?->getUpdatedAt());
+        self::assertEquals($content?->publishedAt, $content?->updatedAt);
         self::assertSame(ItemContentStatus::Published, ItemContentStatus::resolve($content));
     }
 
@@ -107,9 +107,9 @@ final class ContentWriterTest extends CmsIntegrationTestCase
 
         $content = $this->contents()->find(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale());
 
-        self::assertNull($content?->getPublishedAt());
-        self::assertNull($content?->getPublishedHtml());
-        self::assertNotNull($content?->getDraftDocument());
+        self::assertNull($content?->publishedAt);
+        self::assertNull($content?->publishedHtml);
+        self::assertNotNull($content?->draftDocument);
     }
 
     public function testADocumentNamingAComponentTheCatalogueLacksIsRefused(): void
@@ -127,7 +127,7 @@ final class ContentWriterTest extends CmsIntegrationTestCase
     public function testADraftWrittenOutsideTheEditorThatTheValidatorRefusesIsNotPublished(): void
     {
         $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale()), Document::richText('<h2>Titre</h2><p>Texte</p>'));
-        $this->contents()->find(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale())
+        CmsItemContentQuery::create()->filterByItemType('product')->filterByItemId(self::PRODUCT_ID)->filterByLocale($this->locale())->findOne()
             ?->setDraftDocument(Document::richText('<h2>Titre</h2><p>Texte</p>', 'Not an id')->toJson())
             ->save();
 
@@ -137,7 +137,7 @@ final class ContentWriterTest extends CmsIntegrationTestCase
         } catch (InvalidDocumentException) {
         }
 
-        self::assertNull($this->contents()->find(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale())?->getPublishedAt());
+        self::assertNull($this->contents()->find(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale())?->publishedAt);
         self::assertSame(0, CmsItemRevisionQuery::create()->filterByItemType('product')->filterByItemId(self::PRODUCT_ID)->count());
     }
 

@@ -14,15 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Content\Editing\ContentRow;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\RevisionStore;
-use TheliaCMS\Model\CmsItemContent;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 
 /**
@@ -38,7 +37,7 @@ final readonly class ItemContentTarget implements ContentTarget
         private CatalogueItemType $type,
         private int $id,
         private string $locale,
-        private ItemContentRepository $contents,
+        private ItemContentRows $contents,
         private CmsActivityLog $activityLog,
         private CachePurger $httpCache,
         private ItemRevisionStore $revisions,
@@ -52,10 +51,9 @@ final readonly class ItemContentTarget implements ContentTarget
 
     public function row(): ContentRow
     {
-        return new ItemContentRow(
-            $this->contents->find($this->type, $this->id, $this->locale)
-            ?? (new CmsItemContent())->setItemType($this->type->value)->setItemId($this->id)->setLocale($this->locale),
-        );
+        $key = $this->key();
+
+        return new ItemContentRow($key, $this->contents->find($key), $this->contents);
     }
 
     public function revisions(): RevisionStore

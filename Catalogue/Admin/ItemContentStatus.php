@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Model\CmsItemContent;
 
 /**
  * Where the document of an item stands in one language. An item is online on
@@ -28,17 +28,17 @@ enum ItemContentStatus: string
     case Published = 'published';
     case ModifiedSincePublish = 'modified';
 
-    public static function resolve(?CmsItemContent $content): self
+    public static function resolve(?StoredItemContent $content): self
     {
-        if (null === $content?->getPublishedAt()) {
-            $draft = Document::fromJson($content?->getDraftDocument());
+        if (null === $content?->publishedAt) {
+            $draft = Document::fromJson($content?->draftDocument);
 
             return null === $draft || $draft->isEmpty() ? self::Empty : self::Draft;
         }
 
-        $draftUpdatedAt = $content->getUpdatedAt();
+        $draftUpdatedAt = $content->updatedAt;
 
-        if (null !== $draftUpdatedAt && $draftUpdatedAt > $content->getPublishedAt()) {
+        if (null !== $draftUpdatedAt && $draftUpdatedAt > $content->publishedAt) {
             return self::ModifiedSincePublish;
         }
 

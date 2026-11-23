@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -27,7 +28,6 @@ use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Http\ConsoleRequest;
-use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
@@ -63,6 +63,7 @@ final class RenderPublishedCommand extends Command
         private readonly ContentTargets $targets,
         private readonly ConsoleRequest $request,
         private readonly ContentKinds $kinds,
+        private readonly ItemContentRows $itemContents,
     ) {
         parent::__construct();
     }
@@ -208,22 +209,13 @@ final class RenderPublishedCommand extends Command
      */
     private function itemLocales(array $wanted): array
     {
-        $query = CmsItemContentQuery::create()
-            ->filterByPublishedDocument(null, Criteria::ISNOTNULL)
-            ->orderByItemType()
-            ->orderByItemId();
-
-        if ([] !== $wanted) {
-            $query->filterByLocale($wanted, Criteria::IN);
-        }
-
         $rows = [];
 
-        foreach ($query->find() as $content) {
-            $type = CatalogueItemType::tryFrom((string) $content->getItemType());
+        foreach ($this->itemContents->withPublishedDocument($wanted) as $key) {
+            $type = CatalogueItemType::tryFrom($key->kind);
 
             if (null !== $type) {
-                $rows[] = [$type, (int) $content->getItemId(), (string) $content->getLocale()];
+                $rows[] = [$type, $key->id, $key->locale];
             }
         }
 

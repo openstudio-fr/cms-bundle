@@ -14,11 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;
+use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Model\CmsItemContent;
-use TheliaCMS\Model\CmsItemContentQuery;
-use TheliaCMS\Model\CmsItemRevisionQuery;
 
 /**
  * Reads the documents of the items of the catalogue, and forgets them with the item.
@@ -27,21 +28,19 @@ final readonly class ItemContentRepository
 {
     public function __construct(
         private ContentStepRows $steps,
+        private ItemContentRows $contents,
+        private ItemRevisionRows $revisions,
     ) {
     }
 
-    public function find(CatalogueItemType $type, int $id, string $locale): ?CmsItemContent
+    public function find(CatalogueItemType $type, int $id, string $locale): ?StoredItemContent
     {
-        return CmsItemContentQuery::create()
-            ->filterByItemType($type->value)
-            ->filterByItemId($id)
-            ->filterByLocale($locale)
-            ->findOne();
+        return $this->contents->find(new ContentKey($type->value, $id, $locale));
     }
 
     public function draftDocument(CatalogueItemType $type, int $id, string $locale): ?Document
     {
-        return Document::fromJson($this->find($type, $id, $locale)?->getDraftDocument());
+        return Document::fromJson($this->find($type, $id, $locale)?->draftDocument);
     }
 
     /**
@@ -50,7 +49,7 @@ final readonly class ItemContentRepository
      */
     public function publishedHtml(CatalogueItemType $type, int $id, string $locale): ?string
     {
-        $html = $this->find($type, $id, $locale)?->getPublishedHtml();
+        $html = $this->find($type, $id, $locale)?->publishedHtml;
 
         return null === $html || '' === trim($html) ? null : $html;
     }
@@ -60,13 +59,7 @@ final readonly class ItemContentRepository
      */
     public function draftsByLocale(CatalogueItemType $type, int $id): array
     {
-        $drafts = [];
-
-        foreach (CmsItemContentQuery::create()->filterByItemType($type->value)->filterByItemId($id)->find() as $content) {
-            $drafts[(string) $content->getLocale()] = $content->getDraftDocument();
-        }
-
-        return $drafts;
+        return $this->contents->draftsByLocale($type->value, $id);
     }
 
     /**
@@ -75,8 +68,8 @@ final readonly class ItemContentRepository
      */
     public function forget(CatalogueItemType $type, int $id): void
     {
-        CmsItemContentQuery::create()->filterByItemType($type->value)->filterByItemId($id)->delete();
-        CmsItemRevisionQuery::create()->filterByItemType($type->value)->filterByItemId($id)->delete();
+        $this->contents->removeOfItem($type->value, $id);
+        $this->revisions->removeOfItem($type->value, $id);
         $this->steps->removeOfContent($type->value, $id);
     }
 }

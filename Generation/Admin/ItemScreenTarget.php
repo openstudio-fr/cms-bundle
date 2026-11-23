@@ -149,7 +149,7 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
 
     public function draftHtml(): ?string
     {
-        return $this->contents->find($this->item->type, $this->item->id, $this->item->locale)?->getDraftHtml();
+        return $this->contents->find($this->item->type, $this->item->id, $this->item->locale)?->draftHtml;
     }
 
     public function translationSources(): array

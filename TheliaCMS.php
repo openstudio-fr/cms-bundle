@@ -17,6 +17,8 @@ namespace TheliaCMS;
 use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
@@ -65,6 +67,8 @@ use Thelia\Model\ResourceQuery;
 use Thelia\Module\BaseModule;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Address\TheliaPageUrls;
+use TheliaCMS\Catalogue\PropelItemContentRows;
+use TheliaCMS\Catalogue\PropelItemRevisionRows;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Content\Section\SectionStories;
@@ -585,6 +589,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(ContentStepRows::class, PropelContentStepRows::class);
         $servicesConfigurator->alias(PageTypeRows::class, PropelPageTypeRows::class);
         $servicesConfigurator->alias(PageTagRows::class, PropelPageTagRows::class);
+        $servicesConfigurator->alias(ItemContentRows::class, PropelItemContentRows::class);
+        $servicesConfigurator->alias(ItemRevisionRows::class, PropelItemRevisionRows::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

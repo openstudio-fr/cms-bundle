@@ -39,6 +39,7 @@ use Thelia\Domain\Ai\Exception\InactiveAiUsageException;
 use Thelia\Domain\Ai\Guardrail\GuardrailMode;
 use Thelia\Domain\Ai\Guardrail\GuardrailStage;
 use Thelia\Domain\Ai\Guardrail\GuardrailVerdict;
+use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Content\DocumentSchema;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\SectionCatalog;
@@ -296,7 +297,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
             $this->getService(GenerationLog::class),
             new NullLogger(),
             $this->failures(),
-            new SiteComponentUsage(),
+            new SiteComponentUsage(new PropelItemContentRows()),
             $this->getService(SectionCatalog::class),
         );
     }
