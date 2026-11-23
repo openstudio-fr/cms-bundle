@@ -17,9 +17,10 @@ namespace TheliaCMS\Page;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagExistsException;
 use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 
 /**
@@ -35,6 +36,7 @@ final readonly class PageTagWriter
         private PageTagRepository $tags,
         private CmsActivityLog $activityLog,
         private PageInvalidator $invalidator,
+        private PageTagRows $rows,
     ) {
     }
 
@@ -45,7 +47,7 @@ final readonly class PageTagWriter
      *
      * @throws \InvalidArgumentException when the name is empty or too long
      */
-    public function add(string $name, ?PageTagColor $color = null, ?ConnectionInterface $connection = null): CmsTag
+    public function add(string $name, ?PageTagColor $color = null, ?ConnectionInterface $connection = null): StoredTag
     {
         $name = PageTagName::normalize($name);
 
@@ -55,13 +57,12 @@ final readonly class PageTagWriter
 
         $existing = $this->tags->findByName($name, $connection);
 
-        if ($existing instanceof CmsTag) {
+        if ($existing instanceof StoredTag) {
             return $existing;
         }
 
-        $tag = (new CmsTag())->setName($name)->setColor($color?->background)->setTextColor($color?->text);
-        $tag->save($connection);
-        $this->activityLog->record('CREATE', (int) $tag->getId(), \sprintf('Tag "%s" added', $name));
+        $tag = $this->rows->add($name, $color?->background, $color?->text);
+        $this->activityLog->record('CREATE', $tag->id, \sprintf('Tag "%s" added', $name));
 
         return $tag;
     }
@@ -70,7 +71,7 @@ final readonly class PageTagWriter
      * @throws \InvalidArgumentException when the name is empty or too long
      * @throws PageTagExistsException    when another tag has this name already
      */
-    public function rename(CmsTag $tag, string $name): void
+    public function rename(StoredTag $tag, string $name): void
     {
         $name = PageTagName::normalize($name);
 
@@ -78,31 +79,32 @@ final readonly class PageTagWriter
             throw new \InvalidArgumentException(\sprintf('"%s" is not a valid tag name.', $name));
         }
 
-        $other = $this->tags->findByName($name);
-
-        if ($other instanceof CmsTag && (int) $other->getId() !== (int) $tag->getId()) {
-            throw new PageTagExistsException($name);
-        }
-
-        $former = (string) $tag->getName();
-        $tag->setName($name)->save();
+        $former = $tag->name;
+        $this->rows->rename($tag->id, $name);
 
         $this->purgePagesOf($tag);
-        $this->activityLog->record('UPDATE', (int) $tag->getId(), \sprintf('Tag "%s" renamed to "%s"', $former, $name));
+        $this->activityLog->record('UPDATE', $tag->id, \sprintf('Tag "%s" renamed to "%s"', $former, $name));
     }
 
-    public function recolor(CmsTag $tag, ?PageTagColor $color): void
+    public function recolor(StoredTag $tag, ?PageTagColor $color): void
     {
-        $former = PageTagColor::fromStored($tag->getColor(), $tag->getTextColor());
+        // Read again: the tag handed over may have been renamed since it was read.
+        $tag = $this->tags->find($tag->id);
+
+        if (!$tag instanceof StoredTag) {
+            return;
+        }
+
+        $former = PageTagColor::fromStored($tag->color, $tag->textColor);
 
         if (null === $color ? null === $former : $color->equals($former)) {
             return;
         }
 
-        $tag->setColor($color?->background)->setTextColor($color?->text)->save();
+        $this->rows->recolor($tag->id, $color?->background, $color?->text);
 
         $this->purgePagesOf($tag);
-        $this->activityLog->record('UPDATE', (int) $tag->getId(), \sprintf('Tag "%s" recolored from %s to %s', (string) $tag->getName(), $former?->describe() ?? 'none', $color?->describe() ?? 'none'));
+        $this->activityLog->record('UPDATE', $tag->id, \sprintf('Tag "%s" recolored from %s to %s', $tag->name, $former?->describe() ?? 'none', $color?->describe() ?? 'none'));
     }
 
     /**
@@ -110,15 +112,15 @@ final readonly class PageTagWriter
      *
      * @return int how many pages were detached
      */
-    public function delete(CmsTag $tag): int
+    public function delete(StoredTag $tag): int
     {
         $pages = $this->tags->pagesOf($tag);
-        $name = (string) $tag->getName();
-        $id = (int) $tag->getId();
+        $name = $tag->name;
+        $id = $tag->id;
 
         // The constraint of the column detaches the pages; done here as well
         // so an instance of a page this process still holds agrees with it.
-        $tag->delete();
+        $this->rows->delete($id);
 
         foreach ($pages as $page) {
             $page->setTagId(null);
@@ -130,7 +132,7 @@ final readonly class PageTagWriter
         return \count($pages);
     }
 
-    private function purgePagesOf(CmsTag $tag): void
+    private function purgePagesOf(StoredTag $tag): void
     {
         $this->purge($this->tags->pagesOf($tag));
     }

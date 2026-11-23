@@ -51,7 +51,7 @@ final class ModelPageOfflineTest extends CmsIntegrationTestCase
     {
         $tag = $this->getService(PageTagWriter::class)->add('Modèle du test hors ligne');
         $page = $this->createPage('Gabarit lithographie', html: '<h1>Gabarit lithographie</h1><p>Une chromolithographie de démonstration.</p>');
-        $page->setTagId($tag->getId())->save();
+        $page->setTagId($tag->id)->save();
 
         $repository = $this->getService(PublishedPageRepository::class);
 

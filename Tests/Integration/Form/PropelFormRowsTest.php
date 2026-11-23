@@ -102,4 +102,13 @@ final class PropelFormRowsTest extends IntegrationTestCase
 
         return (int) $statement->fetchColumn();
     }
+
+    /** The instance pool of a site is on: a refused change leaves no other value nor text in it for the rest of the request. */
+    public function testARefusedChangeLeavesTheInstancePoolAsTheTableIs(): void
+    {
+        Propel::enableInstancePooling();
+
+        $this->testChangingAFormToTheCodeOfAnotherOneIsRefusedAndToItsOwnIsNot();
+        $this->testChangingAFieldToTheNameOfAnotherOneIsRefusedAndToItsOwnIsNot();
+    }
 }

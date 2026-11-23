@@ -28,6 +28,8 @@ use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
 use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
 
@@ -53,6 +55,8 @@ final readonly class StorageTableListener
         $schema = DbalSkillRows::withTable($schema);
         $schema = DbalPageRevisionRows::withTable($schema);
         $schema = DbalContentStepRows::withTable($schema);
+        $schema = DbalPageTypeRows::withTables($schema);
+        $schema = DbalPageTagRows::withTable($schema);
 
         $event->setSchema(DbalVideoConversionRows::withTable($schema));
     }

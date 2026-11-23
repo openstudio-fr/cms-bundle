@@ -19,12 +19,13 @@ use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
 use OpenStudio\CmsBundle\Page\RemovedAddresses;
+use OpenStudio\CmsBundle\Page\Storage\PageTypeDescription;
+use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Connection\ConnectionInterface;
-use Propel\Runtime\Propel;
 use TheliaCMS\Locale\TranslatableText;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\CmsPageTypeDefinitionQuery;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Field\FieldDefinitions;
@@ -32,7 +33,9 @@ use TheliaCMS\Page\Field\InvalidFieldsException;
 
 /**
  * Every change to the page types goes through here, with the rules that keep
- * a page from ending up with a type the site does not have.
+ * a page from ending up with a type the site does not have. The rows are
+ * written through PageTypeRows; the connection a caller hands over is the one
+ * of the unit of work the rows write on.
  */
 final readonly class PageTypeWriter
 {
@@ -41,6 +44,8 @@ final readonly class PageTypeWriter
         private CmsActivityLog $activityLog,
         private PageDocumentWriter $documents,
         private PageAddresses $addresses,
+        private PageTypeRows $rows,
+        private Transactions $transactions,
     ) {
     }
 
@@ -55,14 +60,13 @@ final readonly class PageTypeWriter
             throw new \InvalidArgumentException(\sprintf('"%s" is not a valid page type code.', $code));
         }
 
-        $type = CmsPageTypeDefinitionQuery::create()->filterByCode($code)->findOneOrCreate($connection);
+        $id = $this->rows->add($code);
 
-        if (!$type->isNew()) {
+        if (null === $id) {
             return;
         }
 
-        $type->save($connection);
-        $this->activityLog->record('CREATE', (int) $type->getId(), \sprintf('Page type "%s" added', $code), CmsResources::SETTINGS);
+        $this->activityLog->record('CREATE', $id, \sprintf('Page type "%s" added', $code), CmsResources::SETTINGS);
     }
 
     /**
@@ -81,36 +85,30 @@ final readonly class PageTypeWriter
             throw new PageTypeInUseException($code, $pages);
         }
 
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-        $files = [];
-        $ofOtherViews = 0;
+        $this->transactions->run(function () use ($code): void {
+            $files = [];
+            $ofOtherViews = 0;
 
-        try {
             // The model goes with its type, binned or not: it is the demo of
             // the type, and a page of a type the site no longer has.
-            foreach (CmsPageQuery::create()->filterByPageType($code)->filterByModel(1)->find($connection) as $model) {
+            foreach (CmsPageQuery::create()->filterByPageType($code)->filterByModel(1)->find() as $model) {
                 $ofOtherViews += $this->addresses->removeOfPages([(int) $model->getId()])->ofOtherViews;
 
                 // The rows of its documents cascade, their files do not: they
                 // are removed once the deletion is committed.
                 array_push($files, ...$this->documents->filesOf((int) $model->getId()));
 
-                $model->delete($connection);
+                $model->delete();
             }
 
-            CmsPageTypeDefinitionQuery::create()->filterByCode($code)->findOne($connection)?->delete($connection);
+            $this->rows->delete($code);
 
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
+            $this->transactions->afterCommit(function () use ($files, $code, $ofOtherViews): void {
+                $this->documents->deleteFiles($files);
 
-            throw $throwable;
-        }
-
-        $this->documents->deleteFiles($files);
-
-        $this->activityLog->record('DELETE', 0, \sprintf('Page type "%s" deleted%s', $code, (new RemovedAddresses(0, $ofOtherViews))->logNote()), CmsResources::SETTINGS);
+                $this->activityLog->record('DELETE', 0, \sprintf('Page type "%s" deleted%s', $code, (new RemovedAddresses(0, $ofOtherViews))->logNote()), CmsResources::SETTINGS);
+            });
+        });
     }
 
     /**
@@ -135,22 +133,15 @@ final readonly class PageTypeWriter
             throw new \InvalidArgumentException(\sprintf('"%s" is not a valid page type code.', $code));
         }
 
-        $type = CmsPageTypeDefinitionQuery::create()->filterByCode($code)->findOneOrCreate($connection);
+        $id = $this->rows->describe(
+            $code,
+            $locale,
+            self::blankToNull($title),
+            self::blankToNull($description),
+            new PageTypeDescription($brief?->text, $brief?->tone, $brief?->audience, self::blankToNull($instructions), $fields?->toJson()),
+        );
 
-        if (null !== $fields) {
-            $type->setFields($fields->toJson());
-        }
-
-        $type->setBrief($brief?->text)
-            ->setBriefTone($brief?->tone)
-            ->setBriefAudience($brief?->audience)
-            ->setInstructions(self::blankToNull($instructions))
-            ->setLocale($locale)
-            ->setTitle(self::blankToNull($title))
-            ->setDescription(self::blankToNull($description))
-            ->save($connection);
-
-        $this->activityLog->record('UPDATE', (int) $type->getId(), \sprintf('Page type "%s" described', $code), CmsResources::SETTINGS);
+        $this->activityLog->record('UPDATE', $id, \sprintf('Page type "%s" described', $code), CmsResources::SETTINGS);
     }
 
     /**
@@ -230,10 +221,9 @@ final readonly class PageTypeWriter
 
     private function writeFields(string $code, FieldDefinitions $fields): void
     {
-        $type = CmsPageTypeDefinitionQuery::create()->filterByCode($code)->findOneOrCreate();
-        $type->setFields($fields->toJson())->save();
+        $id = $this->rows->writeFields($code, $fields->toJson());
 
-        $this->activityLog->record('UPDATE', (int) $type->getId(), \sprintf('Fields of the page type "%s" changed', $code), CmsResources::SETTINGS);
+        $this->activityLog->record('UPDATE', $id, \sprintf('Fields of the page type "%s" changed', $code), CmsResources::SETTINGS);
     }
 
     private static function blankToNull(?string $value): ?string

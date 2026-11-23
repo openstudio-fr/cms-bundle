@@ -1224,6 +1224,74 @@ The versions and the undo steps (lot G, 2026-11-23):
   provokes). On Thelia the cascade of the revisions was seen red under a change of the test database (key dropped, then put
   back; `SHOW CREATE TABLE` identical but for the counter). The double is not sabotaged.
 
+The page types and the tags (lot H, 2026-11-23):
+
+- Two ports. `Page/Storage/PageTypeRows` holds `cms_page_type` and `cms_page_type_i18n`: `codes()`, `has()`, `type()` and
+  `types()` (read back as `StoredPageType`, texts per language), `fieldsOf()` (the serving path reads the fields alone),
+  `add()` (the id, or null when the column takes the code for a held one), `describe()` (the values of the type, from
+  `PageTypeDescription`, and the title and description of one language, the type created when the code is not held;
+  null fields keep the ones the type has), `writeFields()` and `delete()`. `Page/Storage/PageTagRows` holds `cms_tag`:
+  `all()`, `find()`, `findByName()`, `add()`, `rename()`, `recolor()` and `delete()`, read back as `StoredTag`; a name
+  already taken is `PageTagExistsException`. A code and a name are compared as the column compares them (case and accents
+  ignored: `utf8mb4_general_ci`), whatever characters they hold; both are unique, and the unique index is what refuses on
+  Thelia (the write is tried; a refusal is read again before it is called a name already taken, as the pitfall of the
+  foreign keys asks, though neither table has one).
+- What stays in the services: whether a string is a code (`PageTypeCode::isValid()`, the default type that has no row,
+  codes read from the table filtered again), the names normalized (`PageTagName`), the blank texts of a type left out, the
+  activity log, the cache purges. `PageTypeWriter::delete()` runs in `Transactions::run()` (the models of the type, their
+  addresses, the type), the document files and the log going through `afterCommit()`. `PageTagWriter::recolor()` reads the
+  tag again by id, so a copy handed over before a rename no longer decides what changed. The `Propel` connection the
+  callers hand over stays in the signatures, as in lot G: the rows write on the shared connection.
+- What reads `cms_page` stays on `CmsPageQuery` in the services, for lot J (page aggregate): `PageTypeRepository`
+  (`countPagesOfType()`, `pagesOfType()`, `pageCountsByType()`, `modelOf()`, `modelIds()`), `PageTagRepository` (`pagesOf()`,
+  `countPagesOf()`, `pageCountsByTag()`), the models of a deleted type in `PageTypeWriter::delete()`, the detachment of the
+  pages of a deleted tag and the purge of their caches. The detachment itself is held by the key `fk_cms_page_tag ... ON
+  DELETE SET NULL`, which comes with the table of the pages on Symfony (`KEYS_TO_COME` is unchanged: no key leaves `cms_tag`).
+  `PublishedPageRepository::withTag()` finds the tag by name through the port and reads the pages with `CmsPageQuery`.
+  No service moves into `src/` in this lot: each still names a Propel connection or `CmsPage`.
+- Four-byte characters: `CmsPageTypeDefinition` and `CmsPageTypeDefinitionI18n` are guarded models; `CmsTag` is not. The
+  type adapter reads through the models, but `codes()` and `fieldsOf()` read with `select()` and decode by
+  `SupplementaryCharacters::fromNumericReferences()`; `PropelPageTypeRowsTest` writes the stored form by `UPDATE` and reads
+  it back through the port (every column, the code and the fields alone). `CmsTag` needs nothing: the connection of the
+  test database carries four bytes, so the case on tags is a plain round trip, seen red when the adapter spells them out.
+- The Symfony tables are those of `TheliaMain.sql`: `DbalPageTypeRows::withTables()` (with the key of the texts, cascading),
+  `DbalPageTagRows::withTable()`, `unq_cms_page_type_code` and `unq_cms_tag_name`, declared by `StorageTableListener`;
+  `StorageSchemaTest` compares the three tables, the index DBAL adds behind the key of the texts is listed with the others.
+- `PageTypeRowsContract` (23 cases) and `PageTagRowsContract` (20) are played by `PropelPageTypeRowsTest` (+5 cases of
+  its own: the spelled-out form, a stored reference, a code stored as a reference, the index, a code too long) and
+  `PropelPageTagRowsTest` (+4: four bytes, the detachment of the pages by the key, the index, a name too long) on Thelia,
+  `DbalPageTypeRowsTest` and `DbalPageTagRowsTest` (+1 each) on Symfony, and the doubles `InMemoryPageTypeRows` and
+  `InMemoryPageTagRows` (they fold case and accents as the column does, `Tests/Support/GeneralCollation`). A refusal is
+  told by a null (`PageTypeRows::add()`) or by the exception of the port; after one a case only reads. `PageTaxonomyServicesTest`
+  (20 cases, Thelia) holds what the services do around the rows. Texts are compared with `assertSame`.
+- Behaviour that changes: the dates of a type and of a tag come from the clock of the core (not from the timestampable
+  behaviour), to the second; describing a type or writing its fields now always stamps `updated_at` (Propel left a save that
+  changed nothing alone); `PageTypeWriter::add()` and `PageTagWriter::add()` return the id of the type / a `StoredTag` and no
+  model; `PageTagWriter::rename()` no longer reads the name first: the unique index refuses, and the port tells it. The
+  callers of the tag (`CmsTagAdminController`, `CmsPageBulkController`, `PageListPresenter`, `LinkedPagesFinder`,
+  `PageTaxonomy`) read `StoredTag` properties. Propel 2 does not take a `%` or a `*` of a code or a name for a pattern
+  (verified by the contract, which would turn red); no workaround was needed.
+- Left on the models: `ImportExport/SiteExporter.php` (the tag of a page through `getCmsTag()`, the types by
+  `CmsPageTypeDefinitionQuery`) until lot K; `PublishedPageRepository::tagOf()` and `tagColorOf()` (`$page->getCmsTag()`,
+  a read through the page) until lot J. Nothing else outside the two Propel adapters names `CmsPageTypeDefinition*` or
+  `CmsTag*`; the integration tests keep the models for their fixtures.
+- Fixed on the way, in the Propel adapters of lots D, F1 and H: a write refused by the unique index left the instance pool
+  holding the refused values, so a read later in the same request (the pool is on in a site) gave the code, the name or the
+  titles that were never stored. `PropelPageTagRows`, `PropelFormRows` and `PropelMenuRows` now drop the pooled rows of the
+  gesture when a save fails. The contracts run with the pool off, so the refusals are played again with it on
+  (`PropelPageTagRowsTest`, `PropelFormRowsTest`, `PropelMenuRowsTest`), each seen red before the fix.
+- Each case was seen red under a sabotage of each adapter and of the services (111 mutations on Symfony, 149 on Thelia, 69 of them on the services, and 25 on the doubles), `var/measure/sabotage-storage-4h.py`. Of the first run, three Symfony
+  mutations and more of Thelia stayed green and the cases were tightened (a fields read by pattern, the creation
+  date read for the update date, a code or name compared as a pattern, the order of the codes and the names told from a
+  byte order, the services' defaults and normalizations, the log, the files of a deleted model, the stale tag, the
+  instance of a detached page, the cards of an unknown tag; a failure other than the index told as a code held). Four
+  mutations are equivalent: the instance pool of the texts not cleared after a deletion (the tests run without the pool),
+  `allDetails()` that keeps the codes that are not codes (it reads them back through `codes()`, which filters them), the
+  empty name that `findByName()` no longer short-cuts (no tag has an empty name), and the files of a deleted model removed
+  before the commit instead of after it (only a rollback shows it). The index cases hold on the schema alone: with
+  `unq_cms_tag_name` and `unq_cms_page_type_code` dropped from the `test` database, five cases turned red; the indexes were
+  put back (`SHOW CREATE TABLE` identical but for the counters). The doubles' unit mode is run too (25 mutations, all red).
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

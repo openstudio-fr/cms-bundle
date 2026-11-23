@@ -51,7 +51,7 @@ final class ZonePageOfflineTest extends CmsIntegrationTestCase
     {
         $tag = $this->getService(PageTagWriter::class)->add('Étiquette de la zone');
         $page = $this->createPage('Bandeau cyanotype', html: '<h1>Bandeau cyanotype</h1><p>Un tirage cyanotype de démonstration.</p>');
-        $page->setTagId($tag->getId())->save();
+        $page->setTagId($tag->id)->save();
 
         $repository = $this->getService(PublishedPageRepository::class);
 

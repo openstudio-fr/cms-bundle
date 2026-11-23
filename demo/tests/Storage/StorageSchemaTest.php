@@ -46,8 +46,11 @@ final class StorageSchemaTest extends KernelTestCase
         'cms_page_document_i18n',
         'cms_page_generation',
         'cms_page_revision',
+        'cms_page_type',
+        'cms_page_type_i18n',
         'cms_script',
         'cms_skill',
+        'cms_tag',
         'cms_video_conversion',
     ];
 
@@ -74,6 +77,7 @@ final class StorageSchemaTest extends KernelTestCase
         'cms_menu_item' => ['IDX_1432B53DCCD7E912' => ['menu_id']],
         'cms_menu_item_i18n' => ['IDX_D82F4CB9BF396750' => ['id']],
         'cms_page_document_i18n' => ['IDX_CBE537B3BF396750' => ['id']],
+        'cms_page_type_i18n' => ['IDX_E5BE15B1BF396750' => ['id']],
     ];
 
     private static ?string $reference = null;

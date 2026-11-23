@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageI18nQuery;
-use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
@@ -128,12 +128,12 @@ final class PublishedPageCostTest extends CmsIntegrationTestCase
         return $pages;
     }
 
-    private function tagged(CmsTag $tag, int $count): void
+    private function tagged(StoredTag $tag, int $count): void
     {
         static $run = 0;
 
         for ($index = 1; $index <= $count; ++$index) {
-            $this->createPage(\sprintf('Page étiquetée %d-%d', ++$run, $index))->setTagId($tag->getId())->save();
+            $this->createPage(\sprintf('Page étiquetée %d-%d', ++$run, $index))->setTagId($tag->id)->save();
         }
     }
 

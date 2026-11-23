@@ -90,4 +90,13 @@ final class PropelMenuRowsTest extends IntegrationTestCase
 
         return (int) $statement->fetchColumn();
     }
+
+    /** The instance pool of a site is on: a refused change leaves no other code nor title in it for the rest of the request. */
+    public function testARefusedChangeLeavesTheInstancePoolAsTheTableIs(): void
+    {
+        Propel::enableInstancePooling();
+
+        $this->testChangingAMenuToTheCodeAnotherMenuHoldsInItsLanguageIsRefused();
+        $this->testRenamingTheDetachedMenusToACodeTheirLanguageHoldsIsRefused();
+    }
 }

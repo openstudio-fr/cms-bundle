@@ -21,13 +21,12 @@ use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagName;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PublishedPage;
+use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Model\CmsTagQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\PageFields;
@@ -48,6 +47,7 @@ final readonly class PublishedPageRepository
         private CmsMediaLibrary $library,
         private PageFields $fields,
         private PageUrls $urls,
+        private PageTagRows $tagRows,
     ) {
     }
 
@@ -117,16 +117,16 @@ final readonly class PublishedPageRepository
 
         // Read once: the name the site stores is the one every card carries,
         // whatever the case the caller typed it in.
-        $tag = CmsTagQuery::create()->filterByName($name)->findOne();
+        $tag = $this->tagRows->findByName($name);
 
-        if (!$tag instanceof CmsTag) {
+        if (null === $tag) {
             return [];
         }
 
         $now ??= new \DateTimeImmutable();
 
         $pages = CmsPageQuery::create()
-            ->filterByTagId($tag->getId())
+            ->filterByTagId($tag->id)
             ->filterByDeletedAt(null, Criteria::ISNULL)
             ->filterByVisible(1)
             ->useCmsPageContentQuery()
@@ -165,9 +165,9 @@ final readonly class PublishedPageRepository
                 chapo: $this->nullIfBlank($page->getChapo()),
                 description: $this->nullIfBlank($page->getDescription()),
                 image: $this->imageOf($page, $locale),
-                tag: (string) $tag->getName(),
-                tagColor: PageTagColor::fromStored($tag->getColor(), $tag->getTextColor())?->background,
-                tagTextColor: PageTagColor::fromStored($tag->getColor(), $tag->getTextColor())?->textColor(),
+                tag: $tag->name,
+                tagColor: PageTagColor::fromStored($tag->color, $tag->textColor)?->background,
+                tagTextColor: PageTagColor::fromStored($tag->color, $tag->textColor)?->textColor(),
                 publishedAt: \is_string($publishedAt) ? new \DateTimeImmutable($publishedAt) : null,
                 fields: $this->fields->valuesOf($page, $locale, $definitions[$type]),
             );
@@ -471,7 +471,7 @@ final readonly class PublishedPageRepository
 
         $tag = $page->getCmsTag();
 
-        return $tag instanceof CmsTag ? (string) $tag->getName() : null;
+        return null === $tag ? null : (string) $tag->getName();
     }
 
     /**

@@ -188,7 +188,7 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
         $tag = $this->getService(PageTagWriter::class)->add('Étiquette '.bin2hex(random_bytes(3)));
 
         $page->setImageId((int) $this->image($library, 'page.jpg')->getId())
-            ->setTagId($tag->getId())
+            ->setTagId($tag->id)
             ->setLocale($this->locale())
             ->setOgImageId((int) $this->image($library, 'partage.jpg')->getId())
             ->save();

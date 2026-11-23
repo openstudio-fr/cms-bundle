@@ -123,7 +123,7 @@ final readonly class PageTaxonomy
             return null;
         }
 
-        return (int) $this->tagWriter->add($name, $this->tagColorOf($page, $name, $report), $connection)->getId();
+        return $this->tagWriter->add($name, $this->tagColorOf($page, $name, $report), $connection)->id;
     }
 
     /**

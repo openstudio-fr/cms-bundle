@@ -28,7 +28,9 @@ use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemI18nQuery;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;
+use TheliaCMS\Model\Map\CmsMenuI18nTableMap;
 use TheliaCMS\Model\Map\CmsMenuItemTableMap;
+use TheliaCMS\Model\Map\CmsMenuTableMap;
 
 /**
  * The menus in the tables of the module, through Propel: the models spell out
@@ -292,6 +294,9 @@ final readonly class PropelMenuRows implements MenuRows
         try {
             $menu->save();
         } catch (\Throwable $throwable) {
+            // The pooled instances hold what was refused: a later read of the request must see the table.
+            CmsMenuTableMap::clearInstancePool();
+            CmsMenuI18nTableMap::clearInstancePool();
             if (UniqueViolation::caused($throwable)) {
                 throw new MenuLocaleTakenException(\sprintf('A menu already holds the code "%s" in the language "%s".', $code, '' === $menuLocale ? 'shared' : $menuLocale), 0, $throwable);
             }
