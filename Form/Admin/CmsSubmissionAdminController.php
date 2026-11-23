@@ -17,6 +17,7 @@ namespace TheliaCMS\Form\Admin;
 use OpenStudio\CmsBundle\Form\Admin\SubmissionBulkAction;
 use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\Storage\StoredSubmission;
 use OpenStudio\CmsBundle\Form\SubmissionExport;
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -29,7 +30,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
@@ -176,11 +176,11 @@ final readonly class CmsSubmissionAdminController
         $record = $this->formOrFail($id);
         $submission = $this->submissions->find($record, $submissionId);
 
-        if (!$submission instanceof CmsFormSubmission) {
+        if (!$submission instanceof StoredSubmission) {
             throw new NotFoundHttpException();
         }
 
-        $submission->delete();
+        $this->submissions->delete($record, [$submission]);
 
         // The address is deliberately not written to the log: erasing an answer
         // and keeping who sent it in another table erases nothing.
@@ -203,11 +203,11 @@ final readonly class CmsSubmissionAdminController
         $submission = $this->submissions->find($record, $submissionId);
         $status = SubmissionStatus::tryFrom($request->request->getString('to'));
 
-        if (!$submission instanceof CmsFormSubmission || null === $status) {
+        if (!$submission instanceof StoredSubmission || null === $status) {
             throw new NotFoundHttpException();
         }
 
-        if (1 === $this->submissions->setStatus([$submission], $status)) {
+        if (1 === $this->submissions->setStatus($record, [$submission], $status)) {
             $this->activityLog->record(
                 'UPDATE',
                 $record->id,
@@ -252,15 +252,11 @@ final readonly class CmsSubmissionAdminController
         $status = $action->status();
 
         if (null === $status) {
-            foreach ($selected as $submission) {
-                $submission->delete();
-            }
-
-            $count = \count($selected);
+            $count = $this->submissions->delete($record, $selected);
             $log = \sprintf('CMS form "%s": %d submission(s) deleted', $record->code, $count);
             $message = $this->support->translate('%count% answer(s) deleted.', ['%count%' => $count]);
         } else {
-            $count = $this->submissions->setStatus($selected, $status);
+            $count = $this->submissions->setStatus($record, $selected, $status);
             $log = \sprintf('CMS form "%s": %d submission(s) marked as %s', $record->code, $count, $status->value);
             $message = $this->support->translate('%count% answer(s) marked as “%status%”.', [
                 '%count%' => $count,

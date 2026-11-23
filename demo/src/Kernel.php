@@ -23,6 +23,8 @@ use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
+use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
@@ -163,6 +165,8 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.GenerationLedger::class, GenerationLedger::class)->public();
             $services->alias('test.'.MenuRows::class, MenuRows::class)->public();
             $services->alias('test.'.FormRows::class, FormRows::class)->public();
+            $services->alias('test.'.SubmissionRows::class, SubmissionRows::class)->public();
+            $services->alias('test.'.ThrottleCounter::class, ThrottleCounter::class)->public();
             $services->alias('test.'.ScriptRows::class, ScriptRows::class)->public();
             $services->alias('test.'.ComponentRows::class, ComponentRows::class)->public();
             $services->alias('test.'.SkillRows::class, SkillRows::class)->public();

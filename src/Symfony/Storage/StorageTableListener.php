@@ -19,6 +19,8 @@ use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Doctrine\ORM\Tools\ToolEvents;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
+use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
+use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
@@ -42,6 +44,8 @@ final readonly class StorageTableListener
         $schema = DbalGenerationLedger::withTable($schema);
         $schema = DbalMenuRows::withTables($schema);
         $schema = DbalFormRows::withTables($schema);
+        $schema = DbalSubmissionRows::withTable($schema);
+        $schema = DbalThrottleCounter::withTable($schema);
         $schema = DbalScriptRows::withTable($schema);
         $schema = DbalComponentRows::withTable($schema);
         $schema = DbalSkillRows::withTable($schema);

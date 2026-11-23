@@ -16,10 +16,9 @@ namespace TheliaCMS\Form;
 
 use OpenStudio\CmsBundle\Form\RetentionPolicy;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
 use OpenStudio\CmsBundle\Maintenance\PurgeReport;
-use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsFormSubmissionQuery;
 
 /**
  * Deletes the submissions each form has kept longer than it said it would.
@@ -32,6 +31,7 @@ final readonly class SubmissionPurger implements MaintenancePurge
 {
     public function __construct(
         private FormRows $forms,
+        private SubmissionRows $submissions,
     ) {
     }
 
@@ -53,11 +53,9 @@ final readonly class SubmissionPurger implements MaintenancePurge
                 continue;
             }
 
-            $due = CmsFormSubmissionQuery::create()
-                ->filterByFormId($form->id)
-                ->filterByCreatedAt($cutoff, Criteria::LESS_THAN);
-
-            $deleted += $dryRun ? $due->count() : $due->delete();
+            $deleted += $dryRun
+                ? $this->submissions->countCreatedBefore($form->id, $cutoff)
+                : $this->submissions->removeCreatedBefore($form->id, $cutoff);
         }
 
         return $deleted;

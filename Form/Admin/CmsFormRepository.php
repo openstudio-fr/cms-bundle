@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
-use TheliaCMS\Model\CmsFormSubmissionQuery;
+use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 
 /**
  * Reads what the form screens display. No writes here: those go through
@@ -29,6 +29,7 @@ final readonly class CmsFormRepository
 {
     public function __construct(
         private FormRows $rows,
+        private SubmissionRows $submissions,
     ) {
     }
 
@@ -68,7 +69,7 @@ final readonly class CmsFormRepository
 
     public function submissionCount(StoredForm $form): int
     {
-        return CmsFormSubmissionQuery::create()->filterByFormId($form->id)->count();
+        return $this->submissions->count($form->id);
     }
 
     public function findField(StoredForm $form, int $fieldId): ?StoredFormField
