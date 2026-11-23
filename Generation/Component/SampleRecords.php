@@ -16,6 +16,7 @@ namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
@@ -30,7 +31,6 @@ use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Form\Admin\CmsFormRepository;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
-use TheliaCMS\Model\CmsForm;
 
 /**
  * The records of the shop a `reference` of the sample of a component may
@@ -74,11 +74,11 @@ final readonly class SampleRecords
                     $name = '' === $name ? (string) $model->getRef() : \sprintf('%s (%s)', $name, $model->getRef());
                 } elseif ('' === $name && $model instanceof StoredMenu) {
                     $name = $model->code;
-                } elseif ('' === $name && $model instanceof CmsForm) {
-                    $name = (string) $model->getCode();
+                } elseif ('' === $name && $model instanceof StoredForm) {
+                    $name = $model->code;
                 }
 
-                $records[] = new SampleRecord($record, $model instanceof StoredMenu ? $model->id : (int) $model->getId(), $name);
+                $records[] = new SampleRecord($record, $model instanceof StoredMenu || $model instanceof StoredForm ? $model->id : (int) $model->getId(), $name);
             }
         }
 
@@ -135,7 +135,7 @@ final readonly class SampleRecords
     }
 
     /**
-     * @return iterable<Product|Category|Folder|CmsForm|StoredMenu>
+     * @return iterable<Product|Category|Folder|StoredForm|StoredMenu>
      */
     private function find(PickedRecord $record): iterable
     {
@@ -159,7 +159,7 @@ final readonly class SampleRecords
     {
         $found = match ($record) {
             PickedRecord::Product, PickedRecord::Category, PickedRecord::Folder => $this->visible($record)->filterById($ids, Criteria::IN)->select('Id')->find()->toArray(),
-            PickedRecord::Form => array_map(static fn (CmsForm $form): ?int => $form->getId(), $this->forms->liveForms()),
+            PickedRecord::Form => array_map(static fn (StoredForm $form): int => $form->id, $this->forms->liveForms()),
             PickedRecord::Menu => array_map(static fn (StoredMenu $menu): int => $menu->id, $this->menus->sharedMenus()),
         };
 
@@ -181,11 +181,13 @@ final readonly class SampleRecords
      *
      * @param list<string> $languages
      */
-    private function nameOf(Product|Category|Folder|CmsForm|StoredMenu $model, array $languages): string
+    private function nameOf(Product|Category|Folder|StoredForm|StoredMenu $model, array $languages): string
     {
         foreach ($languages as $language) {
             if ($model instanceof StoredMenu) {
                 $title = trim((string) $model->titleIn($language));
+            } elseif ($model instanceof StoredForm) {
+                $title = trim((string) $model->textIn($language)->title);
             } else {
                 $model->setLocale($language);
                 $title = trim((string) $model->getTitle());

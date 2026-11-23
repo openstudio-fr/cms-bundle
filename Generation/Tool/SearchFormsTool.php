@@ -56,14 +56,14 @@ final readonly class SearchFormsTool implements GeneratorToolInterface
 
         foreach ($this->forms->forms($request->locale) as $row) {
             $form = $row->form;
-            $title = trim((string) $form->getTitle());
-            $code = (string) $form->getCode();
+            $title = trim((string) $row->title());
+            $code = $form->code;
 
             if ('' !== $query && !str_contains(mb_strtolower($title), $query) && !str_contains(mb_strtolower($code), $query)) {
                 continue;
             }
 
-            $found[] = ['id' => (int) $form->getId(), 'code' => $code, 'title' => '' === $title ? $code : $title, 'fields' => $row->fieldCount];
+            $found[] = ['id' => $form->id, 'code' => $code, 'title' => '' === $title ? $code : $title, 'fields' => $row->fieldCount];
         }
 
         if ([] === $found) {

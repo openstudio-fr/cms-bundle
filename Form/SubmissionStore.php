@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Form;
 
 use OpenStudio\CmsBundle\Form\FormDefinition;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\SubmissionData;
 use OpenStudio\CmsBundle\Form\ValidatedSubmission;
 use OpenStudio\CmsBundle\Form\VisitorFingerprint;
 use Thelia\Domain\Webhook\WebhookPublisher;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Webhook\WebhookEvents;
 
@@ -42,7 +42,7 @@ final readonly class SubmissionStore
     }
 
     public function keep(
-        CmsForm $record,
+        StoredForm $record,
         FormDefinition $definition,
         ValidatedSubmission $submission,
         string $locale,
@@ -52,9 +52,9 @@ final readonly class SubmissionStore
 
         $kept = null;
 
-        if (1 === (int) $record->getStoreSubmissions()) {
+        if ($record->storeSubmissions) {
             $kept = (new CmsFormSubmission())
-                ->setFormId($record->getId())
+                ->setFormId($record->id)
                 ->setLocale($locale)
                 ->setEmail($submission->email())
                 ->setData(SubmissionData::encode($submission->answers, $now))
@@ -73,7 +73,7 @@ final readonly class SubmissionStore
 
         // Past the ceiling the copy is skipped without a word: the message is
         // kept and the recipients told, which is all the visitor asked for.
-        if (1 === (int) $record->getSendReceipt() && null !== $to && $this->rateLimiter->allowsReceiptTo($to)) {
+        if ($record->sendReceipt && null !== $to && $this->rateLimiter->allowsReceiptTo($to)) {
             $this->mailer->sendReceipt($record, $to, $locale);
         }
     }

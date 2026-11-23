@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Admin;
 
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Partial\MissingPartialPropException;
@@ -126,12 +127,10 @@ final readonly class CmsPartialController
         $locale = $request->getLocale();
 
         return new JsonResponse(array_map(
-            static function ($form) use ($locale): array {
-                $form->setLocale($locale);
+            static function (StoredForm $form) use ($locale): array {
+                $title = trim((string) $form->textIn($locale)->title);
 
-                $title = trim((string) $form->getTitle());
-
-                return ['id' => (int) $form->getId(), 'name' => '' === $title ? (string) $form->getCode() : $title];
+                return ['id' => $form->id, 'name' => '' === $title ? $form->code : $title];
             },
             $this->forms->liveForms(),
         ));

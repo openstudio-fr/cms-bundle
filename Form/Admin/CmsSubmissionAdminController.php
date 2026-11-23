@@ -16,6 +16,7 @@ namespace TheliaCMS\Form\Admin;
 
 use OpenStudio\CmsBundle\Form\Admin\SubmissionBulkAction;
 use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\SubmissionExport;
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -28,7 +29,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Admin\EditLanguage;
@@ -73,7 +73,8 @@ final readonly class CmsSubmissionAdminController
         $total = $this->submissions->count($search);
 
         return new Response($this->twig->render(self::TEMPLATE, [
-            'cms_form' => $record->setLocale($lang->getLocale()),
+            'cms_form' => $record,
+            'cms_form_title' => $record->textIn($lang->getLocale())->title,
             'submissions' => $this->submissions->page($search, $page),
             'filters' => $filters,
             'email' => $filters->email,
@@ -106,7 +107,8 @@ final readonly class CmsSubmissionAdminController
         $summary = $this->summary->of($search, $this->support->screenLocale());
 
         return new Response($this->twig->render(self::SUMMARY_TEMPLATE, [
-            'cms_form' => $record->setLocale($lang->getLocale()),
+            'cms_form' => $record,
+            'cms_form_title' => $record->textIn($lang->getLocale())->title,
             'summary' => $summary,
             'filters' => $filters,
             'email' => $filters->email,
@@ -128,8 +130,8 @@ final readonly class CmsSubmissionAdminController
 
         $this->activityLog->record(
             'EXPORT',
-            (int) $record->getId(),
-            \sprintf('CMS form "%s": %d submission(s) exported as %s', $record->getCode(), $count, $format),
+            $record->id,
+            \sprintf('CMS form "%s": %d submission(s) exported as %s', $record->code, $count, $format),
             CmsResources::FORM_ANSWERS,
         );
 
@@ -157,7 +159,7 @@ final readonly class CmsSubmissionAdminController
         $response->headers->set('Content-Type', 'json' === $format ? 'application/json; charset=utf-8' : 'text/csv; charset=utf-8');
         $response->headers->set('Content-Disposition', \sprintf(
             'attachment; filename="%s-submissions.%s"',
-            $record->getCode(),
+            $record->code,
             $format,
         ));
         // Personal data: never in a shared cache, never in the back button.
@@ -184,8 +186,8 @@ final readonly class CmsSubmissionAdminController
         // and keeping who sent it in another table erases nothing.
         $this->activityLog->record(
             'DELETE',
-            (int) $record->getId(),
-            \sprintf('CMS form "%s": submission #%d deleted', $record->getCode(), $submissionId),
+            $record->id,
+            \sprintf('CMS form "%s": submission #%d deleted', $record->code, $submissionId),
             CmsResources::FORM_ANSWERS,
         );
 
@@ -208,8 +210,8 @@ final readonly class CmsSubmissionAdminController
         if (1 === $this->submissions->setStatus([$submission], $status)) {
             $this->activityLog->record(
                 'UPDATE',
-                (int) $record->getId(),
-                \sprintf('CMS form "%s": submission #%d marked as %s', $record->getCode(), $submissionId, $status->value),
+                $record->id,
+                \sprintf('CMS form "%s": submission #%d marked as %s', $record->code, $submissionId, $status->value),
                 CmsResources::FORM_ANSWERS,
             );
         }
@@ -255,11 +257,11 @@ final readonly class CmsSubmissionAdminController
             }
 
             $count = \count($selected);
-            $log = \sprintf('CMS form "%s": %d submission(s) deleted', $record->getCode(), $count);
+            $log = \sprintf('CMS form "%s": %d submission(s) deleted', $record->code, $count);
             $message = $this->support->translate('%count% answer(s) deleted.', ['%count%' => $count]);
         } else {
             $count = $this->submissions->setStatus($selected, $status);
-            $log = \sprintf('CMS form "%s": %d submission(s) marked as %s', $record->getCode(), $count, $status->value);
+            $log = \sprintf('CMS form "%s": %d submission(s) marked as %s', $record->code, $count, $status->value);
             $message = $this->support->translate('%count% answer(s) marked as “%status%”.', [
                 '%count%' => $count,
                 '%status%' => $this->support->translate($status->label()),
@@ -267,7 +269,7 @@ final readonly class CmsSubmissionAdminController
         }
 
         if ($count > 0) {
-            $this->activityLog->record(null === $status ? 'DELETE' : 'UPDATE', (int) $record->getId(), $log, CmsResources::FORM_ANSWERS);
+            $this->activityLog->record(null === $status ? 'DELETE' : 'UPDATE', $record->id, $log, CmsResources::FORM_ANSWERS);
         }
 
         $this->support->flash($request, 0 === $count ? 'info' : 'success', $message);
@@ -304,11 +306,11 @@ final readonly class CmsSubmissionAdminController
         ];
     }
 
-    private function formOrFail(int $id): CmsForm
+    private function formOrFail(int $id): StoredForm
     {
         $record = $this->forms->find($id);
 
-        if (!$record instanceof CmsForm) {
+        if (!$record instanceof StoredForm) {
             throw new NotFoundHttpException();
         }
 

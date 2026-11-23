@@ -16,10 +16,10 @@ namespace TheliaCMS\Form\Admin;
 
 use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
 use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\SubmissionData;
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;
@@ -40,7 +40,7 @@ final readonly class SubmissionRepository
      * matched here, once: their values are JSON, which SQL cannot read on every
      * database the module runs on.
      */
-    public function search(CmsForm $form, SubmissionFilters $filters): SubmissionSearch
+    public function search(StoredForm $form, SubmissionFilters $filters): SubmissionSearch
     {
         if ([] === $filters->answers) {
             return new SubmissionSearch($form, $filters);
@@ -171,11 +171,11 @@ final readonly class SubmissionRepository
      *
      * @return array<string, array{label: string, type: string, values: list<string>}> by name of the question, in the order first met
      */
-    public function choiceAnswers(CmsForm $form): array
+    public function choiceAnswers(StoredForm $form): array
     {
         $questions = [];
 
-        foreach ($this->decoded(CmsFormSubmissionQuery::create()->filterByFormId($form->getId())) as $answers) {
+        foreach ($this->decoded(CmsFormSubmissionQuery::create()->filterByFormId($form->id)) as $answers) {
             foreach ($answers as $answer) {
                 $type = FieldType::tryFrom($answer['type']);
                 $value = $answer['value'];
@@ -198,10 +198,10 @@ final readonly class SubmissionRepository
         return $questions;
     }
 
-    public function find(CmsForm $form, int $id): ?CmsFormSubmission
+    public function find(StoredForm $form, int $id): ?CmsFormSubmission
     {
         $submission = CmsFormSubmissionQuery::create()
-            ->filterByFormId($form->getId())
+            ->filterByFormId($form->id)
             ->findPk($id);
 
         return $submission instanceof CmsFormSubmission ? $submission : null;
@@ -214,14 +214,14 @@ final readonly class SubmissionRepository
      *
      * @return list<CmsFormSubmission>
      */
-    public function selected(CmsForm $form, array $ids): array
+    public function selected(StoredForm $form, array $ids): array
     {
         if ([] === $ids) {
             return [];
         }
 
         return iterator_to_array(CmsFormSubmissionQuery::create()
-            ->filterByFormId($form->getId())
+            ->filterByFormId($form->id)
             ->filterById(array_values(array_unique($ids)), Criteria::IN)
             ->find(), false);
     }
@@ -253,7 +253,7 @@ final readonly class SubmissionRepository
     private function query(SubmissionSearch $search, ?array $statuses): CmsFormSubmissionQuery
     {
         $filters = $search->filters;
-        $query = CmsFormSubmissionQuery::create()->filterByFormId($search->form->getId());
+        $query = CmsFormSubmissionQuery::create()->filterByFormId($search->form->id);
 
         if (null !== $statuses) {
             $query->filterByStatus(array_map(static fn (SubmissionStatus $status): string => $status->value, $statuses), Criteria::IN);

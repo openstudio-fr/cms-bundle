@@ -21,7 +21,7 @@
 
     {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
-            {{ is_new ? 'New form'|trans({}, 'theliacms') : cms_form.title|default('#' ~ cms_form.id) }}
+            {{ is_new ? 'New form'|trans({}, 'theliacms') : cms_form_title|default('#' ~ cms_form.id) }}
             {% if not is_new %}<code class="ms-2 fs-6">{{ cms_form.code }}</code>{% endif %}
         {% endblock %}
 
@@ -74,8 +74,8 @@
                                         <tr class="{{ edited_field and edited_field.id == row.field.id ? 'table-active' : '' }}"
                                             data-testid="cms-form-field-{{ row.field.id }}">
                                             <td class="text-wrap" style="min-width: 14rem">
-                                                <span class="fw-medium">{{ row.field.label|default('') ?: '—' }}</span>
-                                                {% if row.field.required == 1 %}
+                                                <span class="fw-medium">{{ row.label|default('') ?: '—' }}</span>
+                                                {% if row.field.required %}
                                                     <span class="text-danger ms-1" aria-label="{{ 'Required'|trans({}, 'theliacms') }}">*</span>
                                                 {% endif %}
                                                 <span class="badge bg-light text-dark border ms-2">{{ row.type.label|trans({}, 'theliacms') }}</span>

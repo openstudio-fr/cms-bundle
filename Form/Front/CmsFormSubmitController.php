@@ -76,7 +76,7 @@ final readonly class CmsFormSubmitController
         $definition = $this->forms->definitionOf($record, $locale);
         $back = $this->backTo($request, $definition);
 
-        if (1 !== (int) $record->getActive()) {
+        if (!$record->active) {
             $this->flash->refused($code, $this->trans('This form is closed and no longer accepts messages.'));
 
             return $back;
@@ -144,7 +144,7 @@ final readonly class CmsFormSubmitController
         // the person agreed to be contacted: measuring a lead the site is not
         // allowed to act on is measuring nothing, and doing it without the
         // agreement is processing the visit for a purpose they refused.
-        $this->flash->sent($code, 1 === (int) $record->getLeadEvent() && $submission->consentGranted());
+        $this->flash->sent($code, $record->leadEvent && $submission->consentGranted());
 
         return $back;
     }

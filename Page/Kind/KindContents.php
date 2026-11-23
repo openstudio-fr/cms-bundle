@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Content\Kind\KindContentDeletionRefusedException;
 use OpenStudio\CmsBundle\Content\Kind\KindContentNotFoundException;
 use OpenStudio\CmsBundle\Content\Kind\PageCannotBeAdoptedException;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
+use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
@@ -29,7 +30,6 @@ use Propel\Runtime\Propel;
 use TheliaCMS\Content\Kind\ContentKind;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
@@ -57,6 +57,7 @@ final readonly class KindContents
         private PageInvalidator $invalidator,
         private MenuCache $menuCache,
         private MenuRows $menuRows,
+        private FormRows $forms,
         private CmsActivityLog $activityLog,
         private PublishedPageRepository $published,
         private CmsSettings $settings,
@@ -259,7 +260,7 @@ final readonly class KindContents
             throw PageCannotBeAdoptedException::isTheMaintenancePage($id);
         }
 
-        if (CmsFormQuery::create()->filterByPrivacyPolicyPageId($id)->exists()) {
+        if ($this->forms->privacyPolicyCites($id)) {
             throw PageCannotBeAdoptedException::isAPrivacyPolicy($id);
         }
 

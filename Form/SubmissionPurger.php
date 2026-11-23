@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Form;
 
 use OpenStudio\CmsBundle\Form\RetentionPolicy;
+use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
 use OpenStudio\CmsBundle\Maintenance\PurgeReport;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 
 /**
@@ -30,6 +30,11 @@ use TheliaCMS\Model\CmsFormSubmissionQuery;
  */
 final readonly class SubmissionPurger implements MaintenancePurge
 {
+    public function __construct(
+        private FormRows $forms,
+    ) {
+    }
+
     /**
      * @return int how many submissions were deleted, or would be on a dry run
      */
@@ -41,15 +46,15 @@ final readonly class SubmissionPurger implements MaintenancePurge
         // Soft-deleted forms are included on purpose: a form somebody removed
         // from the back office keeps its answers, and those answers keep ageing
         // out. Deleting a form is not a way to keep personal data forever.
-        foreach (CmsFormQuery::create()->find() as $form) {
-            $cutoff = RetentionPolicy::cutoff((int) $form->getRetentionDays(), $now);
+        foreach ($this->forms->forms() as $form) {
+            $cutoff = RetentionPolicy::cutoff($form->retentionDays, $now);
 
             if (null === $cutoff) {
                 continue;
             }
 
             $due = CmsFormSubmissionQuery::create()
-                ->filterByFormId($form->getId())
+                ->filterByFormId($form->id)
                 ->filterByCreatedAt($cutoff, Criteria::LESS_THAN);
 
             $deleted += $dryRun ? $due->count() : $due->delete();
