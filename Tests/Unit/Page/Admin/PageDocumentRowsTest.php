@@ -23,6 +23,7 @@ use Symfony\Component\Routing\RequestContext;
 use TheliaCMS\Page\Admin\PageDocumentRows;
 use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageRows;
 
 /**
  * What the Documents tab shows of the files of a page: the order each arrow
@@ -114,7 +115,7 @@ final class PageDocumentRowsTest extends TestCase
             }
         };
 
-        return (new PageDocumentRows(new PageDocumentRepository(new PropelPageDocuments()), new PageDocumentUrl($generator)))->present($documents, 'en_US');
+        return (new PageDocumentRows(new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows()), new PageDocumentUrl($generator)))->present($documents, 'en_US');
     }
 
     private function document(int $id, string $originalName, ?string $title = null, ?string $description = null, string $file = 'file-00000000.pdf', int $size = 100): PageDocument

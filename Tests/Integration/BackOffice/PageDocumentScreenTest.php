@@ -23,6 +23,7 @@ use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -137,7 +138,7 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
 
         self::assertSame(302, $this->send('POST', \sprintf('/admin/cms/pages/%d/documents/%d?edit_language_id=%d', $id, $documentId, $this->languageId()), ['_token' => $token, 'title' => '  Fiche produit  ', 'description' => 'À jour']));
 
-        $repository = new PageDocumentRepository(new PropelPageDocuments());
+        $repository = new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows());
         self::assertSame('Fiche produit', $repository->forPage($id, $locale)[0]->title, 'Trimmed.');
         self::assertSame('Fiche', $repository->forPage($id, $other)[0]->title, 'The other language keeps the name of the file.');
 
@@ -296,7 +297,7 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
      */
     private function documents(int $id): array
     {
-        return (new PageDocumentRepository(new PropelPageDocuments()))->forPage($id, $this->locale());
+        return (new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows()))->forPage($id, $this->locale());
     }
 
     private function file(string $name, string $content): UploadedFile

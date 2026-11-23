@@ -26,8 +26,10 @@ use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
@@ -43,7 +45,12 @@ final readonly class StorageTableListener
 {
     public function postGenerateSchema(GenerateSchemaEventArgs $event): void
     {
-        $schema = DbalPageDocuments::withTables($event->getSchema());
+        // In the order of the keys: the tags, the pages (a key to the tags), what holds a key to the pages. DBAL takes a
+        // key to a table added later, so the order is for the reader.
+        $schema = DbalPageTagRows::withTable($event->getSchema());
+        $schema = DbalPageRows::withTables($schema);
+        $schema = DbalPageContentRows::withTable($schema);
+        $schema = DbalPageDocuments::withTables($schema);
         $schema = DbalIconNameRows::withTable($schema);
         $schema = DbalGenerationLedger::withTable($schema);
         $schema = DbalMenuRows::withTables($schema);
@@ -56,7 +63,6 @@ final readonly class StorageTableListener
         $schema = DbalPageRevisionRows::withTable($schema);
         $schema = DbalContentStepRows::withTable($schema);
         $schema = DbalPageTypeRows::withTables($schema);
-        $schema = DbalPageTagRows::withTable($schema);
 
         $event->setSchema(DbalVideoConversionRows::withTable($schema));
     }

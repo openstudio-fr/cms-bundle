@@ -27,6 +27,7 @@ use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageRows;
 use Twig\Environment;
 
 /**
@@ -245,7 +246,7 @@ final class PageDocumentDownloadTest extends WebIntegrationTestCase
         $locale = Lang::getDefaultLanguage()->getLocale();
 
         return array_values(array_filter(
-            (new PageDocumentRepository(new PropelPageDocuments()))->forPage((int) $page->getId(), $locale),
+            (new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows()))->forPage((int) $page->getId(), $locale),
             static fn (PageDocument $document): bool => $document->originalName === $name,
         ))[0];
     }

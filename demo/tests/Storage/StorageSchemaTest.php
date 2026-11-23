@@ -42,9 +42,12 @@ final class StorageSchemaTest extends KernelTestCase
         'cms_menu_i18n',
         'cms_menu_item',
         'cms_menu_item_i18n',
+        'cms_page',
+        'cms_page_content',
         'cms_page_document',
         'cms_page_document_i18n',
         'cms_page_generation',
+        'cms_page_i18n',
         'cms_page_revision',
         'cms_page_type',
         'cms_page_type_i18n',
@@ -56,12 +59,10 @@ final class StorageSchemaTest extends KernelTestCase
 
     /**
      * Keys of TheliaMain.sql to a table the Symfony adapter does not hold yet,
-     * by table: they come with the table they point to.
+     * by table: they come with the table they point to. None now that the pages
+     * are held; the key of `cms_page_search` comes with its table (lot J1b).
      */
-    private const array KEYS_TO_COME = [
-        'cms_page_document' => ['fk_cms_page_document_page'],
-        'cms_page_revision' => ['fk_cms_page_revision_page'],
-    ];
+    private const array KEYS_TO_COME = [];
 
     /**
      * Indexes DBAL adds behind a key, on its columns alone, by table: it never
@@ -76,6 +77,10 @@ final class StorageSchemaTest extends KernelTestCase
         'cms_menu_i18n' => ['IDX_F47F88B5BF396750' => ['id']],
         'cms_menu_item' => ['IDX_1432B53DCCD7E912' => ['menu_id']],
         'cms_menu_item_i18n' => ['IDX_D82F4CB9BF396750' => ['id']],
+        'cms_page_content' => ['IDX_85862C46C4663E4' => ['page_id']],
+        'cms_page_document' => ['IDX_E8A73683C4663E4' => ['page_id']],
+        'cms_page_i18n' => ['IDX_BBF46421BF396750' => ['id']],
+        'cms_page_revision' => ['IDX_5DADA939C4663E4' => ['page_id']],
         'cms_page_document_i18n' => ['IDX_CBE537B3BF396750' => ['id']],
         'cms_page_type_i18n' => ['IDX_E5BE15B1BF396750' => ['id']],
     ];

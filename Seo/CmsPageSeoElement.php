@@ -15,14 +15,15 @@ declare(strict_types=1);
 namespace TheliaCMS\Seo;
 
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use SEOne\Service\SeoDefaultModels\SeoElementInterface;
 use SEOne\Service\SeoDefaultModels\SEOneMicroDataTrait;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Domain\Localization\Service\LangService;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
 
@@ -44,6 +45,7 @@ readonly class CmsPageSeoElement implements SeoElementInterface
         EventDispatcherInterface $eventDispatcher,
         private PublishedPageRepository $publishedPages,
         private PublicPageUrls $urls,
+        private PageRows $pageRows,
     ) {
         $this->setDependencies(langService: $langService, dispatcher: $eventDispatcher);
     }
@@ -70,49 +72,49 @@ readonly class CmsPageSeoElement implements SeoElementInterface
 
     public function getSeoPageTitle($id): string
     {
-        $page = $this->findLocalizedPage($id);
+        $texts = $this->findLocalizedPage($id)['texts'] ?? null;
 
         return $this->firstNonEmpty(
-            $page?->getMetaTitle(),
-            $page?->getTitle(),
+            $texts?->metaTitle,
+            $texts?->title,
             $this->host->siteName(),
         );
     }
 
     public function getSeoPageDesc($id): string
     {
-        $page = $this->findLocalizedPage($id);
+        $texts = $this->findLocalizedPage($id)['texts'] ?? null;
 
         return $this->firstNonEmpty(
-            $page?->getMetaDescription(),
+            $texts?->metaDescription,
             $this->host->siteDescription(),
         );
     }
 
     public function getSeoPageH1($id, string $type): string
     {
-        $page = $this->findLocalizedPage($id);
+        $texts = $this->findLocalizedPage($id)['texts'] ?? null;
 
-        return $this->firstNonEmpty($page?->getTitle(), $this->host->siteName());
+        return $this->firstNonEmpty($texts?->title, $this->host->siteName());
     }
 
     public function getSeoMicroData($id, string $type, array $params = []): string
     {
-        $page = $this->findLocalizedPage($id);
+        $found = $this->findLocalizedPage($id);
 
         // Nothing to describe, and nothing handed on: SEOne builds its event
         // with whatever it is given and its constructor refuses null, so an
         // unknown page id would turn the 404 page into a 500.
-        if (!$page instanceof CmsPage) {
+        if (null === $found) {
             return '';
         }
 
         return $this->getScriptsTag([
             '@context' => 'https://schema.org/',
             '@type' => 'WebPage',
-            'url' => $this->pageUrl($page),
-            'name' => $page->getTitle(),
-            'description' => $page->getMetaDescription(),
+            'url' => $this->pageUrl($found['page']),
+            'name' => $found['texts']->title,
+            'description' => $found['texts']->metaDescription,
         ], $type, $id);
     }
 
@@ -130,60 +132,70 @@ readonly class CmsPageSeoElement implements SeoElementInterface
      */
     public function getSeoBreadcrumb($id): array
     {
-        $page = $this->findLocalizedPage($id);
+        $found = $this->findLocalizedPage($id);
 
-        if (!$page instanceof CmsPage || $this->isHome($page)) {
+        if (null === $found || $this->isHome($found['page'])) {
             return [];
         }
 
-        $breadcrumb = [$this->crumb($page)];
-        $ancestor = $this->findLocalizedPage($page->getParent());
+        $page = $found['page'];
+        $breadcrumb = [$this->crumb($found)];
+        $ancestor = $this->findLocalizedPage($page->parent);
         // Stops on an ancestor already listed rather than after a fixed number
         // of them: a page nested deeper would lose the top of its own trail.
-        $climbed = [(int) $page->getId() => true];
+        $climbed = [$page->id => true];
 
-        while ($ancestor instanceof CmsPage && !isset($climbed[(int) $ancestor->getId()])) {
-            $climbed[(int) $ancestor->getId()] = true;
+        while (null !== $ancestor && !isset($climbed[$ancestor['page']->id])) {
+            $climbed[$ancestor['page']->id] = true;
 
-            if (!$this->isHome($ancestor) && $this->publishedPages->isReachable($ancestor->getId(), $this->langService->getLocale())) {
+            if (!$this->isHome($ancestor['page']) && $this->publishedPages->isReachable($ancestor['page']->id, $this->langService->getLocale())) {
                 array_unshift($breadcrumb, $this->crumb($ancestor));
             }
 
-            $ancestor = $this->findLocalizedPage($ancestor->getParent());
+            $ancestor = $this->findLocalizedPage($ancestor['page']->parent);
         }
 
         return $breadcrumb;
     }
 
-    /** @return array{url: string, title: string} */
-    private function crumb(CmsPage $page): array
+    /**
+     * @param array{page: StoredPage, texts: StoredPageTexts} $found
+     *
+     * @return array{url: string, title: string}
+     */
+    private function crumb(array $found): array
     {
         return [
-            'url' => $this->pageUrl($page),
-            'title' => (string) $page->getTitle(),
+            'url' => $this->pageUrl($found['page']),
+            'title' => (string) $found['texts']->title,
         ];
     }
 
-    private function findLocalizedPage(int|string|null $id): ?CmsPage
+    /**
+     * The page with its texts in the language of the request.
+     *
+     * @return array{page: StoredPage, texts: StoredPageTexts}|null
+     */
+    private function findLocalizedPage(int|string|null $id): ?array
     {
         if (null === $id || '' === $id || 0 === (int) $id) {
             return null;
         }
 
-        $page = CmsPageQuery::create()->findPk((int) $id);
+        $page = $this->pageRows->find((int) $id);
 
-        return $page?->setLocale($this->langService->getLocale());
+        return null === $page ? null : ['page' => $page, 'texts' => $this->pageRows->textsIn($page->id, $this->langService->getLocale())];
     }
 
-    private function pageUrl(CmsPage $page): string
+    private function pageUrl(StoredPage $page): string
     {
         // The home page answers on the root only: its own address is a 301 to it.
-        return $this->urls->url((int) $page->getId(), $this->langService->getLocale()) ?? '';
+        return $this->urls->url($page->id, $this->langService->getLocale()) ?? '';
     }
 
-    private function isHome(CmsPage $page): bool
+    private function isHome(StoredPage $page): bool
     {
-        return (int) $page->getId() === $this->settings->homePageId();
+        return $page->id === $this->settings->homePageId();
     }
 
     private function firstNonEmpty(?string ...$candidates): string

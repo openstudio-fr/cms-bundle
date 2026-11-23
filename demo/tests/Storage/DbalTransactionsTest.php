@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use TheliaCMS\Tests\Contract\Storage\TransactionsContract;
 
@@ -32,12 +33,12 @@ final class DbalTransactionsTest extends KernelTestCase
 {
     use TransactionsContract;
 
-    private int $lastPage = 0;
-
     private ?Connection $other = null;
 
     protected function setUp(): void
     {
+        // The documents go with their page, by the key.
+        $this->connection()->executeStatement('DELETE FROM '.DbalPageRows::TABLE);
         $this->connection()->executeStatement('DELETE FROM '.DbalPageDocuments::TABLE);
         $this->connection()->executeStatement('DELETE FROM '.DbalPageAddresses::TABLE);
     }
@@ -76,7 +77,9 @@ final class DbalTransactionsTest extends KernelTestCase
 
     protected function aPage(): int
     {
-        return ++$this->lastPage;
+        $this->connection()->insert(DbalPageRows::TABLE, ['page_type' => 'contract']);
+
+        return (int) $this->connection()->lastInsertId();
     }
 
     protected function seenFromAnotherConnection(int $documentId): bool

@@ -14,8 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone;
 
-use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsPageContentQuery;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 
 /**
  * The published document of the header zone in a language, in one query.
@@ -27,22 +26,15 @@ use TheliaCMS\Model\CmsPageContentQuery;
  */
 final readonly class HeaderZoneReader
 {
+    public function __construct(
+        private PageContentRows $contentRows,
+    ) {
+    }
+
     public function publishedHtml(string $locale): ?string
     {
-        $rows = CmsPageContentQuery::create()
-            ->filterByLocale($locale)
-            ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-            ->useCmsPageQuery()
-                ->filterByModel(HeaderZone::MODEL)
-                ->filterByContentKind(HeaderZone::KIND)
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->endUse()
-            ->select(['PublishedHtml'])
-            ->limit(1)
-            ->find()
-            ->toArray();
-        $html = $rows[0] ?? null;
+        $html = $this->contentRows->publishedHtmlOfKind($locale, HeaderZone::MODEL, HeaderZone::KIND);
 
-        return \is_string($html) && '' !== trim($html) ? $html : null;
+        return null !== $html && '' !== trim($html) ? $html : null;
     }
 }

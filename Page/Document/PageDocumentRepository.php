@@ -17,8 +17,7 @@ namespace TheliaCMS\Page\Document;
 use OpenStudio\CmsBundle\Page\Document\PageDocument;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
-use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsPageQuery;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 
 /**
  * The files of a page as a theme lists them: in the order the editor set,
@@ -28,6 +27,7 @@ final readonly class PageDocumentRepository
 {
     public function __construct(
         private PageDocuments $documents,
+        private PageRows $pageRows,
     ) {
     }
 
@@ -108,10 +108,9 @@ final readonly class PageDocumentRepository
      */
     public function pageIsLive(int $pageId): bool
     {
-        return CmsPageQuery::create()
-            ->filterById($pageId)
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->exists();
+        $page = $this->pageRows->find($pageId);
+
+        return null !== $page && null === $page->deletedAt;
     }
 
     private function nameOf(string $originalName): string

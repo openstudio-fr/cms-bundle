@@ -19,13 +19,12 @@ use OpenStudio\CmsBundle\Menu\MenuAddress;
 use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
 use OpenStudio\CmsBundle\Menu\ResolvedTarget;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
 use Thelia\Model\ProductQuery;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
 
 /**
@@ -42,6 +41,7 @@ final readonly class MenuTargetResolver
         private MenuAddress $addresses,
         private PublishedPageRepository $pages,
         private PublicPageUrls $urls,
+        private PageRows $pageRows,
     ) {
     }
 
@@ -64,14 +64,13 @@ final readonly class MenuTargetResolver
 
     private function page(int $pageId, string $locale, string $label): ResolvedTarget
     {
-        $page = CmsPageQuery::create()->findPk($pageId);
+        $page = $this->pageRows->find($pageId);
 
-        if (!$page instanceof CmsPage || null !== $page->getDeletedAt()) {
+        if (null === $page || null !== $page->deletedAt) {
             return new ResolvedTarget($label, null, MenuTargetIssue::TargetMissing);
         }
 
-        $page->setLocale($locale);
-        $title = trim((string) $page->getTitle());
+        $title = trim((string) $this->pageRows->textsIn($pageId, $locale)->title);
 
         // Same check as the front-office renderer, so a menu never links to a
         // page that answers 404: visible, inside its publication window, and

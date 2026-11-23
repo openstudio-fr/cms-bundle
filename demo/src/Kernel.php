@@ -34,7 +34,9 @@ use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
@@ -178,6 +180,8 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.ContentStepRows::class, ContentStepRows::class)->public();
             $services->alias('test.'.PageTypeRows::class, PageTypeRows::class)->public();
             $services->alias('test.'.PageTagRows::class, PageTagRows::class)->public();
+            $services->alias('test.'.PageRows::class, PageRows::class)->public();
+            $services->alias('test.'.PageContentRows::class, PageContentRows::class)->public();
         }
     }
 

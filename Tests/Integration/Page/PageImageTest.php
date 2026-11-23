@@ -43,6 +43,18 @@ final class PageImageTest extends CmsIntegrationTestCase
         self::assertSame('Une façade au soleil', $published->image->alt);
     }
 
+    public function testThePreviewOfTheDraftCarriesTheImageToo(): void
+    {
+        $image = $this->cmsImage('draft-image.jpg', alt: 'Un brouillon illustré');
+        $page = $this->createPage('Brouillon illustré', published: false);
+        $page->setImageId((int) $image->getId())->save();
+
+        $draft = $this->getService(PublishedPageRepository::class)->draft((int) $page->getId(), $this->locale());
+
+        self::assertSame((int) $image->getId(), $draft?->image?->id);
+        self::assertSame('Un brouillon illustré', $draft->image->alt);
+    }
+
     public function testAVideoLeftAsTheImageOfAPageIsNoImageOfThePublishedPage(): void
     {
         $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
