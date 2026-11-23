@@ -18,14 +18,14 @@ use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Editing\StepOutcome;
 use OpenStudio\CmsBundle\Content\Editing\StepView;
+use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
+use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
+use OpenStudio\CmsBundle\Content\Editing\Storage\StoredStep;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\Propel;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Thelia\Model\AdminQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Model\CmsContentStep;
-use TheliaCMS\Model\CmsContentStepQuery;
 
 /**
  * Undo and Redo on the content screen: each change made from the screen keeps
@@ -44,6 +44,8 @@ final readonly class ContentSteps
     public function __construct(
         private ContentWriter $writer,
         private AdministratorAccess $access,
+        private ContentStepRows $rows,
+        private Transactions $transactions,
     ) {
     }
 
@@ -76,22 +78,18 @@ final readonly class ContentSteps
         }
 
         $key = $target->key();
-        $this->query($key)->filterByUndone(1)->delete();
+        $this->rows->removeUndone($key);
+        $this->rows->add($key, new StepValues(
+            $action,
+            null === $section || '' === $section ? null : mb_substr($section, 0, 120),
+            $before,
+            $provenanceBefore,
+            $after,
+            $row->draftProvenance(),
+            $this->access->administratorId(),
+        ));
 
-        (new CmsContentStep())
-            ->setContentKind($key->kind)
-            ->setContentId($key->id)
-            ->setLocale($key->locale)
-            ->setAction($action)
-            ->setSection(null === $section || '' === $section ? null : mb_substr($section, 0, 120))
-            ->setDocumentBefore($before)
-            ->setProvenanceBefore($provenanceBefore)
-            ->setDocumentAfter($after)
-            ->setProvenanceAfter($row->draftProvenance())
-            ->setCreatedBy($this->access->administratorId())
-            ->save();
-
-        $this->prune($key);
+        $this->rows->keepLatest($key, self::KEPT);
 
         return $outcome;
     }
@@ -106,19 +104,19 @@ final readonly class ContentSteps
      */
     public function undo(ContentTarget $target, ?int $readVersion = null): StepOutcome
     {
-        $step = $this->query($target->key())->filterByUndone(0)->orderById(Criteria::DESC)->findOne();
+        $step = $this->rows->latestDone($target->key());
 
         if (null === $step) {
             return StepOutcome::Nothing;
         }
 
-        if ($target->row()->draftDocument() !== $step->getDocumentAfter()) {
+        if ($target->row()->draftDocument() !== $step->documentAfter) {
             return StepOutcome::DraftChanged;
         }
 
         // The draft as stored is what Redo compares with: the writer may
         // normalise a document kept by an older version of the module.
-        $this->write($target, $step->getDocumentBefore(), $step->getProvenanceBefore(), static fn (string $stored) => $step->setDocumentBefore($stored)->setUndone(1)->save(), $readVersion);
+        $this->write($target, $step->documentBefore, $step->provenanceBefore, fn (string $stored) => $this->rows->markUndone($target->key(), $step->id, $stored), $readVersion);
 
         return StepOutcome::Done;
     }
@@ -133,17 +131,17 @@ final readonly class ContentSteps
      */
     public function redo(ContentTarget $target, ?int $readVersion = null): StepOutcome
     {
-        $step = $this->query($target->key())->filterByUndone(1)->orderById(Criteria::ASC)->findOne();
+        $step = $this->rows->firstUndone($target->key());
 
         if (null === $step) {
             return StepOutcome::Nothing;
         }
 
-        if ($target->row()->draftDocument() !== $step->getDocumentBefore()) {
+        if ($target->row()->draftDocument() !== $step->documentBefore) {
             return StepOutcome::DraftChanged;
         }
 
-        $this->write($target, $step->getDocumentAfter(), $step->getProvenanceAfter(), static fn (string $stored) => $step->setDocumentAfter($stored)->setUndone(0)->save(), $readVersion);
+        $this->write($target, $step->documentAfter, $step->provenanceAfter, fn (string $stored) => $this->rows->markRedone($target->key(), $step->id, $stored), $readVersion);
 
         return StepOutcome::Done;
     }
@@ -156,8 +154,8 @@ final readonly class ContentSteps
     public function state(ContentKey $key): array
     {
         return [
-            'undo' => $this->view($this->query($key)->filterByUndone(0)->orderById(Criteria::DESC)->findOne()),
-            'redo' => $this->view($this->query($key)->filterByUndone(1)->orderById(Criteria::ASC)->findOne()),
+            'undo' => $this->view($this->rows->latestDone($key)),
+            'redo' => $this->view($this->rows->firstUndone($key)),
         ];
     }
 
@@ -169,57 +167,30 @@ final readonly class ContentSteps
      */
     private function write(ContentTarget $target, ?string $document, ?string $provenance, \Closure $mark, ?int $readVersion): void
     {
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-
-        try {
+        $this->transactions->run(function () use ($target, $document, $provenance, $mark, $readVersion): void {
             // A content holding nothing before its first section gets an empty
             // draft back: the screen shows it as blank, like a draft emptied by hand.
             $this->writer->saveContent($target, (null === $document ? null : Document::fromJson($document)) ?? new Document([]), null, $readVersion);
             $row = $target->row();
             $row->replaceDraftProvenance($provenance);
             $mark((string) $row->draftDocument());
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
+        });
     }
 
-    private function view(?CmsContentStep $step): ?StepView
+    private function view(?StoredStep $step): ?StepView
     {
         if (null === $step) {
             return null;
         }
 
-        $admin = null === $step->getCreatedBy() ? null : AdminQuery::create()->findPk($step->getCreatedBy());
+        $admin = null === $step->createdBy ? null : AdminQuery::create()->findPk($step->createdBy);
         $name = null === $admin ? null : trim($admin->getFirstname().' '.$admin->getLastname());
 
         return new StepView(
-            (string) $step->getAction(),
-            $step->getSection(),
+            $step->action,
+            $step->section,
             null === $admin ? null : ('' !== $name ? $name : $admin->getLogin()),
-            $step->getCreatedAt(),
+            $step->createdAt,
         );
-    }
-
-    private function prune(ContentKey $key): void
-    {
-        $kept = $this->query($key)->orderById(Criteria::DESC)->limit(self::KEPT)->select(['Id'])->find()->getData();
-
-        if (\count($kept) < self::KEPT) {
-            return;
-        }
-
-        $this->query($key)->filterById(min($kept), Criteria::LESS_THAN)->delete();
-    }
-
-    private function query(ContentKey $key): CmsContentStepQuery
-    {
-        return CmsContentStepQuery::create()
-            ->filterByContentKind($key->kind)
-            ->filterByContentId($key->id)
-            ->filterByLocale($key->locale);
     }
 }

@@ -17,6 +17,7 @@ namespace TheliaCMS;
 use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
@@ -31,6 +32,7 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -61,6 +63,7 @@ use Thelia\Model\ResourceQuery;
 use Thelia\Module\BaseModule;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Address\TheliaPageUrls;
+use TheliaCMS\Content\Editing\PropelContentStepRows;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Content\Section\SectionStories;
 use TheliaCMS\Content\Site\PropelComponentRows;
@@ -91,6 +94,7 @@ use TheliaCMS\Notice\NativeContentConsoleNotice;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\Kind\KindContents;
+use TheliaCMS\Page\PropelPageRevisionRows;
 use TheliaCMS\Partial\PartialFragmentRenderer;
 use TheliaCMS\Script\PropelScriptRows;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
@@ -573,6 +577,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(ScriptRows::class, PropelScriptRows::class);
         $servicesConfigurator->alias(ComponentRows::class, PropelComponentRows::class);
         $servicesConfigurator->alias(SkillRows::class, PropelSkillRows::class);
+        $servicesConfigurator->alias(PageRevisionRows::class, PropelPageRevisionRows::class);
+        $servicesConfigurator->alias(ContentStepRows::class, PropelContentStepRows::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

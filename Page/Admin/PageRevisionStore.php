@@ -17,18 +17,22 @@ namespace TheliaCMS\Page\Admin;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\Revision;
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Content\Editing\RevisionStore;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageRevision;
-use TheliaCMS\Model\CmsPageRevisionQuery;
 
 /**
- * The versions of the pages, in `cms_page_revision`.
+ * The versions of the pages: the draft a page holds now, and the revisions kept in `cms_page_revision` through
+ * `PageRevisionRows`. The connection a caller hands over is the one of the unit of work the rows write on.
  */
 final readonly class PageRevisionStore implements RevisionStore
 {
+    public function __construct(
+        private PageRevisionRows $rows,
+    ) {
+    }
+
     public function draftOf(ContentKey $key): ?ContentSnapshot
     {
         $content = CmsPageContentQuery::create()->filterByPageId($key->id)->filterByLocale($key->locale)->findOne();
@@ -38,56 +42,21 @@ final readonly class PageRevisionStore implements RevisionStore
 
     public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy, ?ConnectionInterface $connection = null): void
     {
-        (new CmsPageRevision())
-            ->setPageId($key->id)
-            ->setLocale($key->locale)
-            ->setDocument($snapshot->document)
-            ->setHtml($snapshot->html)
-            ->setProvenance($snapshot->provenance)
-            ->setLabel($label)
-            ->setCreatedBy($createdBy)
-            ->save($connection);
+        $this->rows->add($key->id, $key->locale, $snapshot, $label, $createdBy);
     }
 
     public function revisions(ContentKey $key, ?string $label, int $offset = 0, ?int $limit = null, ?ConnectionInterface $connection = null): array
     {
-        $query = $this->query($key, $label)->orderByCreatedAt(Criteria::DESC)->orderById(Criteria::DESC)->offset($offset);
-
-        if (null !== $limit) {
-            $query->limit($limit);
-        }
-
-        $revisions = [];
-
-        foreach ($query->find($connection) as $row) {
-            $revisions[] = $this->revision($row);
-        }
-
-        return $revisions;
+        return $this->rows->revisions($key->id, $key->locale, $label, $offset, $limit);
     }
 
     public function find(ContentKey $key, ?string $label, int $revisionId): ?Revision
     {
-        $row = $this->query($key, $label)->filterById($revisionId)->findOne();
-
-        return null === $row ? null : $this->revision($row);
+        return $this->rows->find($key->id, $key->locale, $label, $revisionId);
     }
 
     public function delete(ContentKey $key, int $revisionId, ?ConnectionInterface $connection = null): void
     {
-        CmsPageRevisionQuery::create()->filterByPageId($key->id)->filterByLocale($key->locale)->filterById($revisionId)->delete($connection);
-    }
-
-    private function query(ContentKey $key, ?string $label): CmsPageRevisionQuery
-    {
-        return CmsPageRevisionQuery::create()
-            ->filterByPageId($key->id)
-            ->filterByLocale($key->locale)
-            ->filterByLabel($label, null === $label ? Criteria::ISNULL : Criteria::EQUAL);
-    }
-
-    private function revision(CmsPageRevision $row): Revision
-    {
-        return new Revision((int) $row->getId(), $row->getCreatedAt(), new ContentSnapshot($row->getDocument(), $row->getHtml(), $row->getProvenance()));
+        $this->rows->remove($key->id, $key->locale, $revisionId);
     }
 }
