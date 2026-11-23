@@ -18,7 +18,6 @@ use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
-use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -46,7 +45,6 @@ final class ComponentBenchRunCommand extends Command
     public function __construct(
         private readonly AiGatewayInterface $gateway,
         private readonly ComponentBenchGenerators $generators,
-        private readonly GeneratorSettings $settings,
         private readonly BenchPreviews $previews,
         private readonly BenchShopRequest $shop,
         private readonly GenerationLedger $ledger,
@@ -226,7 +224,7 @@ final class ComponentBenchRunCommand extends Command
             'run' => $run,
             'module' => $this->moduleVersion(),
             'model' => null === $result ? $recorder->model() : $result->model,
-            'effort' => $this->settings->effort(),
+            'effort' => null,
             'locale' => $case->locale,
             'request' => $case->request,
             'prompt_sha256' => $recorder->promptSha256(),

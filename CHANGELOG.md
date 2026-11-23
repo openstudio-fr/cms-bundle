@@ -34,6 +34,102 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
+## [2.42.0] - 2026-11-21
+
+### Changed
+
+- **Thelia 3.4 is required, and it sets the reasoning effort of the generator**:
+  `thelia/core` is `^3.4` (the test run on the lowest release moves from Thelia
+  3.3.0 to 3.4.0). The effort is set per usage, or per range of model, in the
+  AI settings of Thelia, and the generators send none of their own. The
+  `--effort` option of `thelia_cms:generate` stays as an explicit choice for
+  one call. Update 2.42.0 writes the value a site had chosen (`high`, and `low`
+  for the texts beside a field, when it had chosen none) as the effort of each
+  usage that has none yet, so cost and behaviour do not change; an effort
+  already set in the core is kept. The history of a call shows an effort only
+  when the call asked for one.
+
+### Removed
+
+- **The settings `generator_effort` and `generator_text_effort`**: the two
+  fields of the Generator card are replaced by a link to the AI settings of
+  Thelia, and update 2.42.0 deletes the two settings after carrying their
+  values over.
+
+## [2.41.0] - 2026-11-20
+
+### Added
+
+- **A page for every component, with a preview you can change**: each row of
+  CMS > Components opens `/admin/cms/components/{name}`, whatever the origin of
+  the component (module, partial, theme or made on this site). Laid out like the
+  content screen, over the whole window, it offers the fields of its props on
+  the left (the same as on the content screen, pictures chosen in the library),
+  or their table with Documentation, and draws the component in the theme on
+  the right: the preview is drawn again as values are typed, and nothing is
+  saved. The address of a component made on this site
+  (`/admin/cms/components/site/{code}`) redirects to it.
+- **Add a component to a page from its own page**: choose a page in the list and
+  a language, and the section, filled with the values typed, goes at the end of
+  the draft of that page. Nothing is published; the step can be undone from the
+  content screen. It takes the right to change pages, and only a component the
+  site offers to pages can be added.
+- **The version in place of a component made on this site is marked**: in the
+  previous requests of its settings, and on the page of a version proposed,
+  which also says when it was proposed and no longer offers to keep the version
+  already in place. "Keep" writes the call down in the new column
+  `cms_component.generation_id` (update 2.41.0); a call deleted, or an import
+  that replaces the component, empties it. The components kept before the
+  update are marked from their next version kept.
+- **Save the values typed as the example of a component made on this site**:
+  the preview, the generator and a new section then start from them. A
+  prototype stays a prototype. It takes the settings and custom code rights.
+
+### Changed
+
+- **The page of a version the generator proposed is laid out like the page of
+  a component**: what was asked, the change to ask and the props on the left,
+  the version drawn in the theme on the right over the whole window, and
+  "Keep this version" in the bar. Its preview takes the breakpoints of the
+  theme in place of phone, tablet and screen, with the same choices of reading
+  and width as the content screen, kept for every preview
+  (`assets/preview-choices.js`, shared). A call that made no component keeps
+  the page of the back office.
+- **The list of components is easier to scan**: filter buttons by origin with
+  their counts, the components of the site first, an icon before each name that
+  tells its origin, the description under the name, "Offered to the generator"
+  as a switch, and a single "See" action. "Keep for the whole site" stays on the
+  page of the component.
+- **The button to the toolkit is gone from the list of components.**
+- **The fields of a row of a list take the whole width of the row**: the
+  buttons up, down and remove stay at the end of its first words instead of
+  keeping a column of their own down the row. The title and the close button
+  of a drawer are centred in its head.
+
+### Fixed
+
+- **A second "Highlights" section was not framed**: the picture framing of
+  Highlights was bound to the form of the first section only
+  (`cms_section_highlights`), so a second one (`highlights-2`) did not get it.
+  The form now names its component, and the framing binds to that.
+
+## [2.40.0] - 2026-11-20
+
+### Added
+
+- **The pages of the list move by drag and drop** (**CMS > Pages**). A page
+  dragged by the handle in front of its title and dropped on the upper or lower
+  half of another one goes just before or after it; dropped on the right third
+  of a page, or just under a page whose branch is open, it goes inside, first
+  of its pages. A page that changes parent changes address with every page
+  under it, in every language they answer in, and their former addresses
+  redirect to the new ones, as when the parent is changed in its settings. The
+  list comes back with the branch the page went into opened. A page cannot go
+  inside its own branch nor inside a page in the bin. The handle is shown where
+  the arrows are: on the tree and on the pages of one page, never on a search.
+  The arrows and the parent page of the settings still do the same with a
+  keyboard.
+
 ## [2.39.1] - 2026-11-20
 
 ### Fixed
@@ -3936,7 +4032,10 @@ the published pages.
 - The breadcrumb of a page filed under a draft one offered a link to that page,
   which answers 404, both to the reader and in the `BreadcrumbList`.
 
-[Unreleased]: https://github.com/thelia-modules/TheliaCMS/compare/2.39.1...HEAD
+[Unreleased]: https://github.com/thelia-modules/TheliaCMS/compare/2.42.0...HEAD
+[2.42.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.42.0
+[2.41.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.41.0
+[2.40.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.40.0
 [2.39.1]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.39.1
 [2.39.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.39.0
 [2.38.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.38.0

@@ -61,6 +61,19 @@ final readonly class EditLanguage
     }
 
     /**
+     * The languages the shop has switched on, in their order, to choose one.
+     *
+     * @return list<array{id: int, title: string, locale: string}>
+     */
+    public function choices(): array
+    {
+        return array_map(
+            static fn (Lang $lang): array => ['id' => (int) $lang->getId(), 'title' => (string) $lang->getTitle(), 'locale' => (string) $lang->getLocale()],
+            $this->activeLanguages(),
+        );
+    }
+
+    /**
      * Only languages the shop has switched on: offering a translation tab for a
      * disabled language invites work that is never published.
      *

@@ -53,11 +53,11 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 
 | Composant | Version |
 |-----------|---------|
-| Framework | Thelia 3 (`thelia/core ^3.3`, `<thelia>3.3.0</thelia>` dans `Config/module.xml`) |
+| Framework | Thelia 3 (`thelia/core ^3.4`, `<thelia>3.4.0</thelia>` dans `Config/module.xml`) |
 | PHP | ≥ 8.3 (CI : 8.3, 8.4, 8.5) |
 | ORM / front | Propel (`Config/schema.xml`) ; front Flexy/Twig (`templates/frontOffice/flexy`, `templates/front`) ; back-office Twig (`templates/backOffice/default-twig`) |
 | Environnement | Aucun dans le dépôt : testé dans un hôte Thelia 3 sous DDEV, module cloné (pas lié) dans `local/modules/TheliaCMS` |
-| CI | GitHub Actions : `ci.yml` au push de toute branche (style, `composer validate`, audit, tests sur `thelia/thelia@main` en PHP 8.3 à 8.5 et sur Thelia 3.3.0, PHPStan), `release.yml` (release auto au push sur `main`, workflow partagé épinglé) |
+| CI | GitHub Actions : `ci.yml` au push de toute branche (style, `composer validate`, audit, tests sur `thelia/thelia@main` en PHP 8.3 à 8.5, sur Thelia 3.4.0 (plancher) et sur la ligne 3.4, PHPStan), `release.yml` (release auto au push sur `main`, workflow partagé épinglé) |
 
 ## Namespace et fichiers clés
 
@@ -153,6 +153,7 @@ Liste complète et parades dans `docs/developing.md`.
 | Flexy avant 1.3.1 ne livre pas de `config/theliacms.yaml` : sur un hôte en 1.3.0, le catalogue n'offre aucun composant du thème, ni au générateur ni à `cms_component()` | `composer update thelia/flexy` (1.3.1 : quinze composants, `heading_styles`, `product.content`, méta sociales), puis `php Thelia importmap:install`, `bin/console tailwind:build`, `cache:clear` |
 | La CI du module installe `thelia/flexy:dev-main` (jobs Thelia `main` et 3.4) : une PR Flexy fusionnée qui change un `@prop` ou le `theliacms.yaml` peut rendre `main` du module rouge sans aucun commit du module (le bouton objet de CrossSelling a ajouté une liste au formulaire de la bande) | Un test d'écran vise un champ ou une liste par son nom, jamais par un compte ; après la fusion d'une PR Flexy de ce type, relancer la CI du module avant d'enchaîner les fusions |
 | Une page de preuve « supprimée » au back-office va à la corbeille (`deleted_at`) ; `thelia_cms:pages:purge-trash` ne l'efface qu'après la durée de rétention | Effacer la page par son id, puis vider la corbeille seulement si elle ne contient que les pages créées pour la preuve |
+| Les cadres d'aperçu du back-office (page d'un composant, prototype de l'écran de contenu) sont isolés (`sandbox` sans `allow-same-origin`, origine `null`) : les modules JavaScript de Flexy et la barre de débogage y sont bloqués par CORS, la console se remplit d'erreurs, et un composant qui dépend d'un contrôleur Stimulus paraît inerte | Erreurs attendues, pas une régression : les écarter dans une sonde au navigateur ; juger le comportement JavaScript d'un composant sur une page du site, pas dans le cadre (`components/show.html.twig`, `content/edit.html.twig`) |
 | Deux sessions sur le dépôt préparent la même release : `chore/release-X.Y.Z` existe déjà sur GitHub, le push est refusé (non fast-forward) | Avant de préparer une release : `gh pr list --search "chore(release)" --state all -L 3` et `git ls-remote --heads origin 'chore/release-*'` ; une PR ouverte : ne pas la doubler |
 | Fusionner `main` dans une branche de PR pendant qu'une suite tourne sur le clone de l'hôte : les fichiers changent sous la suite | Faire la fusion dans un `git worktree` hors du clone (`git worktree add <dossier> <branche>`), puis `git worktree remove` ; les tests se jouent dans le clone, une fois la suite finie |
 | Une branche de Flexy ou de SEOne à tester sur l'hôte : les deux y sont installés par Composer (`templates/frontOffice/flexy`, `vendor/thelia/modules/SEOne`), qu'on ne modifie pas | Flexy : vérifier que la copie de l'hôte est identique à son tag (`git archive <tag>` extrait à part, puis `diff -rq`), y recopier les fichiers de la branche, tester, puis y remettre les fichiers du tag et retirer ceux ajoutés. SEOne : `git worktree add <hôte>/local/modules/SEOne <branche>` (prime sur `vendor/`), `vendor/bin/phpunit -c phpunit.xml.dist local/modules/SEOne/Tests` comme la CI partagée, puis `git worktree remove`. Dans les deux cas, renommer `var/cache/test` avant la suite et après |

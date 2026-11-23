@@ -309,7 +309,9 @@ final readonly class ContentScreen
     {
         $assets = __DIR__.'/../../templates/backOffice/default-twig/assets/';
 
-        return substr(hash('xxh3', (string) @filemtime($assets.'content-editor.js').(string) @filemtime($assets.'content-editor.css').(string) @filemtime($assets.'media-picker.js').(string) @filemtime($assets.'image-crop.js')), 0, 12);
+        $times = array_map(static fn (string $file): string => (string) @filemtime($assets.$file), ['content-editor.js', 'content-editor.css', 'media-picker.js', 'image-crop.js', 'section-form.js']);
+
+        return substr(hash('xxh3', implode('', $times)), 0, 12);
     }
 
     /**
@@ -580,7 +582,7 @@ final readonly class ContentScreen
 
     /**
      * What a call needed, on one line: "2 corrections, 1 retry, read_url ×2,
-     * effort high". Empty for a call that needed nothing of the kind.
+     * effort high" (the effort only when the call asked for one). Empty for a call that needed nothing of the kind.
      */
     private function detailsLabel(LedgerEntry $row): string
     {
