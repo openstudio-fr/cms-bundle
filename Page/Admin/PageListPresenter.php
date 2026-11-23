@@ -16,12 +16,12 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
 use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTypeDetails;
 use TheliaCMS\Page\PageTypeRepository;
@@ -69,7 +69,7 @@ final readonly class PageListPresenter
         $tagNames = [];
 
         foreach ($tags as $tag) {
-            $tagNames[(int) $tag->getId()] = (string) $tag->getName();
+            $tagNames[$tag->id] = $tag->name;
         }
 
         $typeNames = array_map(static fn (PageTypeDetails $details): string => $details->title($locale), $types);
@@ -202,7 +202,7 @@ final readonly class PageListPresenter
     /**
      * @param list<PageListRow>     $rows
      * @param array<int, true>      $stale     the pages to translate again in this language, by id
-     * @param list<CmsTag>          $allTags   every tag of the site, read once for the whole listing:
+     * @param list<StoredTag>       $allTags   every tag of the site, read once for the whole listing:
      *                                         asking each page for its tag would be a query per line
      * @param array<string, string> $typeNames the names of the page types, by code
      * @param PageResults|null      $siblings  the results when they are the pages of one page and nothing else, which move among themselves
@@ -216,9 +216,9 @@ final readonly class PageListPresenter
         $tags = [];
 
         foreach ($allTags as $tag) {
-            $color = PageTagColor::fromStored($tag->getColor(), $tag->getTextColor());
-            $tags[(int) $tag->getId()] = [
-                'name' => (string) $tag->getName(),
+            $color = PageTagColor::fromStored($tag->color, $tag->textColor);
+            $tags[$tag->id] = [
+                'name' => $tag->name,
                 'badge' => PageTagColor::badgeClassOf($color),
                 'badge_style' => PageTagColor::badgeStyleOf($color),
             ];

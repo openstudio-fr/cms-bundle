@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Model\CmsTagQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 
 /**
@@ -30,14 +30,19 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
  */
 final readonly class PageTagRepository
 {
+    public function __construct(
+        private PageTagRows $rows,
+    ) {
+    }
+
     /**
      * Every tag, in alphabetical order.
      *
-     * @return list<CmsTag>
+     * @return list<StoredTag>
      */
     public function all(?ConnectionInterface $connection = null): array
     {
-        return iterator_to_array(CmsTagQuery::create()->orderByName()->find($connection), false);
+        return $this->rows->all();
     }
 
     /**
@@ -50,22 +55,22 @@ final readonly class PageTagRepository
         $names = [];
 
         foreach ($this->all($connection) as $tag) {
-            $names[(int) $tag->getId()] = (string) $tag->getName();
+            $names[$tag->id] = $tag->name;
         }
 
         return $names;
     }
 
-    public function find(int $id, ?ConnectionInterface $connection = null): ?CmsTag
+    public function find(int $id, ?ConnectionInterface $connection = null): ?StoredTag
     {
-        return CmsTagQuery::create()->findPk($id, $connection);
+        return $this->rows->find($id);
     }
 
     /**
      * Compared as the column compares it, which ignores case: "Recette" finds
      * "recette".
      */
-    public function findByName(string $name, ?ConnectionInterface $connection = null): ?CmsTag
+    public function findByName(string $name, ?ConnectionInterface $connection = null): ?StoredTag
     {
         $name = PageTagName::normalize($name);
 
@@ -73,7 +78,7 @@ final readonly class PageTagRepository
             return null;
         }
 
-        return CmsTagQuery::create()->filterByName($name)->findOne($connection);
+        return $this->rows->findByName($name);
     }
 
     /**
@@ -82,17 +87,17 @@ final readonly class PageTagRepository
      *
      * @return list<CmsPage>
      */
-    public function pagesOf(CmsTag $tag, ?ConnectionInterface $connection = null): array
+    public function pagesOf(StoredTag $tag, ?ConnectionInterface $connection = null): array
     {
         return iterator_to_array(
-            CmsPageQuery::create()->filterByTagId($tag->getId())->orderByParent()->orderByPosition()->find($connection),
+            CmsPageQuery::create()->filterByTagId($tag->id)->orderByParent()->orderByPosition()->find($connection),
             false,
         );
     }
 
-    public function countPagesOf(CmsTag $tag): int
+    public function countPagesOf(StoredTag $tag): int
     {
-        return CmsPageQuery::create()->filterByTagId($tag->getId())->count();
+        return CmsPageQuery::create()->filterByTagId($tag->id)->count();
     }
 
     /**

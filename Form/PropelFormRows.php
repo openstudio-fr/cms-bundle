@@ -32,7 +32,10 @@ use TheliaCMS\Model\CmsFormFieldI18nQuery;
 use TheliaCMS\Model\CmsFormFieldQuery;
 use TheliaCMS\Model\CmsFormI18nQuery;
 use TheliaCMS\Model\CmsFormQuery;
+use TheliaCMS\Model\Map\CmsFormFieldI18nTableMap;
 use TheliaCMS\Model\Map\CmsFormFieldTableMap;
+use TheliaCMS\Model\Map\CmsFormI18nTableMap;
+use TheliaCMS\Model\Map\CmsFormTableMap;
 
 /**
  * The forms and their fields in the tables of the module, through Propel: the four models spell
@@ -269,6 +272,9 @@ final readonly class PropelFormRows implements FormRows
         try {
             $form->save();
         } catch (\Throwable $throwable) {
+            // The pooled instances hold what was refused: a later read of the request must see the table.
+            CmsFormTableMap::clearInstancePool();
+            CmsFormI18nTableMap::clearInstancePool();
             if (UniqueViolation::caused($throwable)) {
                 throw new FormCodeTakenException(\sprintf('A form already holds the code "%s".', $code), 0, $throwable);
             }
@@ -288,6 +294,9 @@ final readonly class PropelFormRows implements FormRows
         try {
             $field->save();
         } catch (\Throwable $throwable) {
+            // The pooled instances hold what was refused: a later read of the request must see the table.
+            CmsFormFieldTableMap::clearInstancePool();
+            CmsFormFieldI18nTableMap::clearInstancePool();
             if (UniqueViolation::caused($throwable) && $this->fieldNameTaken($formId, $name, $exceptFieldId)) {
                 throw new FieldNameTakenException(\sprintf('A field of the form already holds the name "%s".', $name), 0, $throwable);
             }

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageBulkAction;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,7 +25,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Page\PageTagRepository;
 use Twig\Environment;
 
@@ -110,11 +110,11 @@ final readonly class CmsPageBulkController
         $asked = $request->request->getString('set_tag');
         $tag = self::NO_TAG === $asked ? null : $this->tags->find((int) $asked);
 
-        if (self::NO_TAG !== $asked && !$tag instanceof CmsTag) {
+        if (self::NO_TAG !== $asked && !$tag instanceof StoredTag) {
             return $this->backToList($request, $lang, 'warning', $this->support->translate('Choose the tag to give.'));
         }
 
-        $changed = \count($this->writer->setTag($pages, $tag?->getId()));
+        $changed = \count($this->writer->setTag($pages, $tag?->id));
 
         if (0 === $changed) {
             return $this->nothingToChange($request, $lang);
@@ -122,7 +122,7 @@ final readonly class CmsPageBulkController
 
         return $this->backToList($request, $lang, 'success', null === $tag
             ? $this->support->translate('%count% page(s) no longer tagged.', ['%count%' => $changed])
-            : $this->support->translate('%count% page(s) tagged “%tag%”.', ['%count%' => $changed, '%tag%' => (string) $tag->getName()]));
+            : $this->support->translate('%count% page(s) tagged “%tag%”.', ['%count%' => $changed, '%tag%' => $tag->name]));
     }
 
     /**

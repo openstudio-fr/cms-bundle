@@ -17,6 +17,7 @@ namespace TheliaCMS\Page\Admin;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagExistsException;
 use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
@@ -29,7 +30,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTagWriter;
 use Twig\Environment;
@@ -83,13 +83,13 @@ final readonly class CmsTagAdminController
         $pageCounts = $this->tags->pageCountsByTag();
 
         foreach ($this->tags->all() as $tag) {
-            $color = PageTagColor::fromStored($tag->getColor(), $tag->getTextColor());
+            $color = PageTagColor::fromStored($tag->color, $tag->textColor);
             $rows[] = [
-                'id' => (int) $tag->getId(),
-                'name' => (string) $tag->getName(),
+                'id' => $tag->id,
+                'name' => $tag->name,
                 'badge' => PageTagColor::badgeClassOf($color),
                 'badge_style' => PageTagColor::badgeStyleOf($color),
-                'pages' => $pageCounts[(int) $tag->getId()] ?? 0,
+                'pages' => $pageCounts[$tag->id] ?? 0,
             ];
         }
 
@@ -107,7 +107,7 @@ final readonly class CmsTagAdminController
     {
         $tag = $this->tagOrFail($id);
 
-        $form = $this->forms->create(PageTagType::class, ['name' => $tag->getName(), 'color' => PageTagColor::fromStored($tag->getColor(), $tag->getTextColor())], [
+        $form = $this->forms->create(PageTagType::class, ['name' => $tag->name, 'color' => PageTagColor::fromStored($tag->color, $tag->textColor)], [
             'action' => $this->urls->generate('admin.cms.tags.edit', ['id' => $id]),
         ]);
 
@@ -130,7 +130,7 @@ final readonly class CmsTagAdminController
         }
 
         return new Response($this->twig->render(self::EDIT_TEMPLATE, [
-            'tag' => ['id' => $id, 'name' => (string) $tag->getName(), 'pages' => $this->tags->countPagesOf($tag)],
+            'tag' => ['id' => $id, 'name' => $tag->name, 'pages' => $this->tags->countPagesOf($tag)],
             'form' => $form->createView(),
         ]));
     }
@@ -165,11 +165,11 @@ final readonly class CmsTagAdminController
         return $this->backToList();
     }
 
-    private function tagOrFail(int $id): CmsTag
+    private function tagOrFail(int $id): StoredTag
     {
         $tag = $this->tags->find($id);
 
-        if (!$tag instanceof CmsTag) {
+        if (!$tag instanceof StoredTag) {
             throw new NotFoundHttpException();
         }
 

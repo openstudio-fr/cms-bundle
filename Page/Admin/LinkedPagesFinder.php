@@ -90,7 +90,7 @@ final readonly class LinkedPagesFinder
                 }
 
                 $refs = array_map(static fn (CmsPage $page): array => ['type' => 'page', 'id' => (int) $page->getId()], $this->tags->pagesOf($tag));
-                $listUrl = $this->urls->generate('admin.cms.pages.list', [PageFilters::TAG => (string) $tag->getId()] + $language);
+                $listUrl = $this->urls->generate('admin.cms.pages.list', [PageFilters::TAG => (string) $tag->id] + $language);
                 break;
 
             case LinkedPageKind::PageType:

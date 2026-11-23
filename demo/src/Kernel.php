@@ -35,6 +35,8 @@ use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
+use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
+use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
@@ -174,6 +176,8 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.SkillRows::class, SkillRows::class)->public();
             $services->alias('test.'.PageRevisionRows::class, PageRevisionRows::class)->public();
             $services->alias('test.'.ContentStepRows::class, ContentStepRows::class)->public();
+            $services->alias('test.'.PageTypeRows::class, PageTypeRows::class)->public();
+            $services->alias('test.'.PageTagRows::class, PageTagRows::class)->public();
         }
     }
 

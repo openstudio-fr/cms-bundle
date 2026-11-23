@@ -33,6 +33,8 @@ use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
+use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
+use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -95,6 +97,8 @@ use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Page\PropelPageRevisionRows;
+use TheliaCMS\Page\PropelPageTagRows;
+use TheliaCMS\Page\PropelPageTypeRows;
 use TheliaCMS\Partial\PartialFragmentRenderer;
 use TheliaCMS\Script\PropelScriptRows;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
@@ -579,6 +583,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(SkillRows::class, PropelSkillRows::class);
         $servicesConfigurator->alias(PageRevisionRows::class, PropelPageRevisionRows::class);
         $servicesConfigurator->alias(ContentStepRows::class, PropelContentStepRows::class);
+        $servicesConfigurator->alias(PageTypeRows::class, PropelPageTypeRows::class);
+        $servicesConfigurator->alias(PageTagRows::class, PropelPageTagRows::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

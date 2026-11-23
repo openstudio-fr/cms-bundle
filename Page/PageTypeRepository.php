@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageType;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\CmsPageTypeDefinition;
-use TheliaCMS\Model\CmsPageTypeDefinitionQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Field\FieldDefinitions;
 
@@ -34,6 +34,11 @@ use TheliaCMS\Page\Field\FieldDefinitions;
  */
 final readonly class PageTypeRepository
 {
+    public function __construct(
+        private PageTypeRows $rows,
+    ) {
+    }
+
     /**
      * Every code, the default type first and the others in alphabetical order.
      *
@@ -41,12 +46,7 @@ final readonly class PageTypeRepository
      */
     public function codes(?ConnectionInterface $connection = null): array
     {
-        $codes = array_map(
-            static fn (mixed $code): string => (string) $code,
-            CmsPageTypeDefinitionQuery::create()->orderByCode()->select(['Code'])->find($connection)->getData(),
-        );
-
-        return array_values(array_unique([PageTypeCode::DEFAULT, ...array_filter($codes, PageTypeCode::isValid(...))]));
+        return array_values(array_unique([PageTypeCode::DEFAULT, ...array_filter($this->rows->codes(), PageTypeCode::isValid(...))]));
     }
 
     /**
@@ -60,7 +60,7 @@ final readonly class PageTypeRepository
         }
 
         return PageTypeCode::DEFAULT === $code
-            || CmsPageTypeDefinitionQuery::create()->filterByCode($code)->exists($connection);
+            || $this->rows->has($code);
     }
 
     /**
@@ -116,9 +116,9 @@ final readonly class PageTypeRepository
     public function details(string $code, ?ConnectionInterface $connection = null): PageTypeDetails
     {
         $code = PageTypeCode::orDefault($code);
-        $type = CmsPageTypeDefinitionQuery::create()->filterByCode($code)->findOne($connection);
+        $type = $this->rows->type($code);
 
-        return $type instanceof CmsPageTypeDefinition ? self::detailsOf($type) : PageTypeDetails::plain($code);
+        return null === $type ? PageTypeDetails::plain($code) : self::detailsOf($type);
     }
 
     /**
@@ -127,12 +127,7 @@ final readonly class PageTypeRepository
      */
     public function fieldsOf(string $code): FieldDefinitions
     {
-        $json = CmsPageTypeDefinitionQuery::create()
-            ->filterByCode(PageTypeCode::orDefault($code))
-            ->select(['Fields'])
-            ->findOne();
-
-        return FieldDefinitions::fromJson(\is_string($json) ? $json : null);
+        return FieldDefinitions::fromJson($this->rows->fieldsOf(PageTypeCode::orDefault($code)));
     }
 
     /**
@@ -144,9 +139,9 @@ final readonly class PageTypeRepository
     {
         $rows = [];
 
-        foreach (CmsPageTypeDefinitionQuery::create()->find() as $type) {
-            if (PageTypeCode::isValid((string) $type->getCode())) {
-                $rows[(string) $type->getCode()] = self::detailsOf($type);
+        foreach ($this->rows->types() as $type) {
+            if (PageTypeCode::isValid($type->code)) {
+                $rows[$type->code] = self::detailsOf($type);
             }
         }
 
@@ -196,32 +191,32 @@ final readonly class PageTypeRepository
         return $ids;
     }
 
-    private static function detailsOf(CmsPageTypeDefinition $type): PageTypeDetails
+    private static function detailsOf(StoredPageType $type): PageTypeDetails
     {
         $titles = [];
         $descriptions = [];
 
-        foreach ($type->getCmsPageTypeDefinitionI18ns() as $translation) {
-            $locale = (string) $translation->getLocale();
-
-            if ('' !== trim((string) $translation->getTitle())) {
-                $titles[$locale] = trim((string) $translation->getTitle());
+        foreach ($type->titles as $locale => $title) {
+            if ('' !== trim((string) $title)) {
+                $titles[(string) $locale] = trim((string) $title);
             }
+        }
 
-            if ('' !== trim((string) $translation->getDescription())) {
-                $descriptions[$locale] = trim((string) $translation->getDescription());
+        foreach ($type->descriptions as $locale => $description) {
+            if ('' !== trim((string) $description)) {
+                $descriptions[(string) $locale] = trim((string) $description);
             }
         }
 
         return new PageTypeDetails(
-            code: (string) $type->getCode(),
+            code: $type->code,
             titles: $titles,
             descriptions: $descriptions,
-            briefText: $type->getBrief(),
-            briefTone: $type->getBriefTone(),
-            briefAudience: $type->getBriefAudience(),
-            fields: FieldDefinitions::fromJson($type->getFields()),
-            instructions: $type->getInstructions(),
+            briefText: $type->brief,
+            briefTone: $type->briefTone,
+            briefAudience: $type->briefAudience,
+            fields: FieldDefinitions::fromJson($type->fields),
+            instructions: $type->instructions,
         );
     }
 }
