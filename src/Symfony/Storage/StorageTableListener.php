@@ -17,11 +17,14 @@ namespace OpenStudio\CmsBundle\Symfony\Storage;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Doctrine\ORM\Tools\ToolEvents;
+use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
+use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
+use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
 
 /**
  * Adds the tables of the module, those of `Config/TheliaMain.sql`, to the
@@ -37,6 +40,9 @@ final readonly class StorageTableListener
         $schema = DbalIconNameRows::withTable($schema);
         $schema = DbalGenerationLedger::withTable($schema);
         $schema = DbalMenuRows::withTables($schema);
+        $schema = DbalScriptRows::withTable($schema);
+        $schema = DbalComponentRows::withTable($schema);
+        $schema = DbalSkillRows::withTable($schema);
 
         $event->setSchema(DbalVideoConversionRows::withTable($schema));
     }
