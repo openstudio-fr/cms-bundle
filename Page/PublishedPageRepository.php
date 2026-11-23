@@ -21,11 +21,14 @@ use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagName;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PublishedPage;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Page\Field\FieldDefinitions;
@@ -48,53 +51,54 @@ final readonly class PublishedPageRepository
         private PageFields $fields,
         private PageUrls $urls,
         private PageTagRows $tagRows,
+        private PageRows $pageRows,
+        private PageContentRows $contentRows,
     ) {
     }
 
     public function find(int $pageId, string $locale, ?\DateTimeInterface $now = null): ?PublishedPage
     {
-        $page = CmsPageQuery::create()->findPk($pageId);
+        $page = $this->pageRows->find($pageId);
 
-        if (!$page instanceof CmsPage || !$this->isLive($page, $now ?? new \DateTimeImmutable())) {
+        if (null === $page || !$page->isLive($now ?? new \DateTimeImmutable())) {
             return null;
         }
 
-        $content = CmsPageContentQuery::create()
-            ->filterByPageId($pageId)
-            ->filterByLocale($locale)
-            ->findOne();
+        $content = $this->contentRows->find($pageId, $locale);
 
-        if (null === $content || null === $content->getPublishedAt() || null === $content->getPublishedHtml()) {
+        if (null === $content || !$content->isPublished()) {
             return null;
         }
 
-        $page->setLocale($locale);
+        $texts = $this->pageRows->textsIn($pageId, $locale);
+        $tag = $this->tagOf($page);
+        $tagColor = null === $tag ? null : PageTagColor::fromStored($tag->color, $tag->textColor);
 
         return new PublishedPage(
             id: $pageId,
             locale: $locale,
-            title: (string) $page->getTitle(),
-            pageType: PageTypeCode::orDefault($page->getPageType()),
-            html: (string) $content->getPublishedHtml(),
-            chapo: $this->nullIfBlank($page->getChapo()),
-            description: $this->nullIfBlank($page->getDescription()),
-            image: $this->imageOf($page, $locale),
-            metaTitle: $this->nullIfBlank($page->getMetaTitle()),
-            metaDescription: $this->nullIfBlank($page->getMetaDescription()),
-            noindex: 1 === $page->getNoindex(),
-            nofollow: 1 === $page->getNofollow(),
-            publishedAt: $content->getPublishedAt(),
-            tag: $this->tagOf($page),
-            tagColor: $this->tagColorOf($page)?->background,
-            tagTextColor: $this->tagColorOf($page)?->textColor(),
-            fields: $this->fields->valuesOf($page, $locale),
-            provenance: $content->getPublishedProvenance(),
-            ogTitle: $this->nullIfBlank($page->getOgTitle()),
-            ogDescription: $this->nullIfBlank($page->getOgDescription()),
-            ogImage: $this->libraryImage($page->getOgImageId(), $locale),
-            twitterCard: $this->twitterCardOf($page),
-            canonical: $this->nullIfBlank($page->getCanonical()),
-            titleBand: 0 !== $page->getTitleBand(),
+            title: (string) $texts->title,
+            pageType: PageTypeCode::orDefault($page->pageType),
+            html: (string) $content->publishedHtml,
+            chapo: $this->nullIfBlank($texts->chapo),
+            description: $this->nullIfBlank($texts->description),
+            image: $this->libraryImage($page->imageId, $locale),
+            metaTitle: $this->nullIfBlank($texts->metaTitle),
+            metaDescription: $this->nullIfBlank($texts->metaDescription),
+            noindex: 1 === $texts->noindex,
+            nofollow: 1 === $texts->nofollow,
+            publishedAt: $content->publishedAt,
+            tag: $tag?->name,
+            tagColor: $tagColor?->background,
+            tagTextColor: $tagColor?->textColor(),
+            fields: $this->fields->valuesFrom($page, $texts),
+            provenance: $content->publishedProvenance,
+            ogTitle: $this->nullIfBlank($texts->ogTitle),
+            ogDescription: $this->nullIfBlank($texts->ogDescription),
+            ogImage: $this->libraryImage($texts->ogImageId, $locale),
+            twitterCard: self::knownCard($texts->twitterCard),
+            canonical: $this->nullIfBlank($texts->canonical),
+            titleBand: 0 !== $page->titleBand,
         );
     }
 
@@ -305,7 +309,7 @@ final readonly class PublishedPageRepository
                 chapo: $this->nullIfBlank($page->getChapo()),
                 description: $this->nullIfBlank($page->getDescription()),
                 image: $this->imageOf($page, $locale),
-                tag: $this->tagOf($page),
+                tag: $this->tagOfPage($page),
                 tagColor: $this->tagColorOf($page)?->background,
                 tagTextColor: $this->tagColorOf($page)?->textColor(),
                 publishedAt: $row['published_at'],
@@ -353,47 +357,46 @@ final readonly class PublishedPageRepository
      */
     public function draft(int $pageId, string $locale): ?PublishedPage
     {
-        $page = CmsPageQuery::create()->findPk($pageId);
+        $page = $this->pageRows->find($pageId);
 
-        if (!$page instanceof CmsPage || null !== $page->getDeletedAt()) {
+        if (null === $page || null !== $page->deletedAt) {
             return null;
         }
 
-        $content = CmsPageContentQuery::create()
-            ->filterByPageId($pageId)
-            ->filterByLocale($locale)
-            ->findOne();
+        $content = $this->contentRows->find($pageId, $locale);
 
-        if (null === $content || null === $content->getDraftHtml()) {
+        if (null === $content || null === $content->draftHtml) {
             return null;
         }
 
-        $page->setLocale($locale);
+        $texts = $this->pageRows->textsIn($pageId, $locale);
+        $tag = $this->tagOf($page);
+        $tagColor = null === $tag ? null : PageTagColor::fromStored($tag->color, $tag->textColor);
 
         return new PublishedPage(
             id: $pageId,
             locale: $locale,
-            title: (string) $page->getTitle(),
-            pageType: PageTypeCode::orDefault($page->getPageType()),
-            html: (string) $content->getDraftHtml(),
-            chapo: $this->nullIfBlank($page->getChapo()),
-            description: $this->nullIfBlank($page->getDescription()),
-            image: $this->imageOf($page, $locale),
-            metaTitle: $this->nullIfBlank($page->getMetaTitle()),
-            metaDescription: $this->nullIfBlank($page->getMetaDescription()),
+            title: (string) $texts->title,
+            pageType: PageTypeCode::orDefault($page->pageType),
+            html: $content->draftHtml,
+            chapo: $this->nullIfBlank($texts->chapo),
+            description: $this->nullIfBlank($texts->description),
+            image: $this->libraryImage($page->imageId, $locale),
+            metaTitle: $this->nullIfBlank($texts->metaTitle),
+            metaDescription: $this->nullIfBlank($texts->metaDescription),
             noindex: true,
             nofollow: true,
-            tag: $this->tagOf($page),
-            tagColor: $this->tagColorOf($page)?->background,
-            tagTextColor: $this->tagColorOf($page)?->textColor(),
-            fields: $this->fields->valuesOf($page, $locale),
-            provenance: $content->getDraftProvenance(),
-            ogTitle: $this->nullIfBlank($page->getOgTitle()),
-            ogDescription: $this->nullIfBlank($page->getOgDescription()),
-            ogImage: $this->libraryImage($page->getOgImageId(), $locale),
-            twitterCard: $this->twitterCardOf($page),
-            canonical: $this->nullIfBlank($page->getCanonical()),
-            titleBand: 0 !== $page->getTitleBand(),
+            tag: $tag?->name,
+            tagColor: $tagColor?->background,
+            tagTextColor: $tagColor?->textColor(),
+            fields: $this->fields->valuesFrom($page, $texts),
+            provenance: $content->draftProvenance,
+            ogTitle: $this->nullIfBlank($texts->ogTitle),
+            ogDescription: $this->nullIfBlank($texts->ogDescription),
+            ogImage: $this->libraryImage($texts->ogImageId, $locale),
+            twitterCard: self::knownCard($texts->twitterCard),
+            canonical: $this->nullIfBlank($texts->canonical),
+            titleBand: 0 !== $page->titleBand,
         );
     }
 
@@ -407,18 +410,13 @@ final readonly class PublishedPageRepository
      */
     public function isReachable(int $pageId, string $locale, ?\DateTimeInterface $now = null): bool
     {
-        $page = CmsPageQuery::create()->findPk($pageId);
+        $page = $this->pageRows->find($pageId);
 
-        if (!$page instanceof CmsPage || !$this->isLive($page, $now ?? new \DateTimeImmutable())) {
+        if (null === $page || !$page->isLive($now ?? new \DateTimeImmutable())) {
             return false;
         }
 
-        return 0 < CmsPageContentQuery::create()
-            ->filterByPageId($pageId)
-            ->filterByLocale($locale)
-            ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-            ->filterByPublishedHtml(null, Criteria::ISNOTNULL)
-            ->count();
+        return $this->contentRows->isPublished($pageId, $locale);
     }
 
     /**
@@ -429,14 +427,7 @@ final readonly class PublishedPageRepository
      */
     public function publishedLocales(int $pageId): array
     {
-        $contents = CmsPageContentQuery::create()
-            ->filterByPageId($pageId)
-            ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-            ->select(['Locale'])
-            ->find()
-            ->toArray();
-
-        return array_values(array_map(strval(...), $contents));
+        return $this->contentRows->publishedLocales($pageId);
     }
 
     /**
@@ -449,21 +440,10 @@ final readonly class PublishedPageRepository
     {
         $now ??= new \DateTimeImmutable();
 
-        if (null !== $page->getDeletedAt() || 1 !== $page->getVisible() || 0 !== $page->getModel()) {
-            return false;
-        }
-
-        $publishAt = $page->getPublishAt();
-        if (null !== $publishAt && $publishAt > $now) {
-            return false;
-        }
-
-        $unpublishAt = $page->getUnpublishAt();
-
-        return null === $unpublishAt || $unpublishAt > $now;
+        return StoredPage::liveAt($page->getDeletedAt(), $page->getVisible(), $page->getModel(), $page->getPublishAt(), $page->getUnpublishAt(), $now);
     }
 
-    private function tagOf(CmsPage $page): ?string
+    private function tagOfPage(CmsPage $page): ?string
     {
         if (null === $page->getTagId()) {
             return null;
@@ -472,6 +452,11 @@ final readonly class PublishedPageRepository
         $tag = $page->getCmsTag();
 
         return null === $tag ? null : (string) $tag->getName();
+    }
+
+    private function tagOf(StoredPage $page): ?StoredTag
+    {
+        return null === $page->tagId ? null : $this->tagRows->find($page->tagId);
     }
 
     /**
@@ -527,10 +512,8 @@ final readonly class PublishedPageRepository
      * The card a share shows, when the page names one the networks know: a
      * value an import or an older version left in the row is no choice.
      */
-    private function twitterCardOf(CmsPage $page): ?string
+    private static function knownCard(?string $card): ?string
     {
-        $card = $page->getTwitterCard();
-
         return \in_array($card, self::TWITTER_CARDS, true) ? $card : null;
     }
 

@@ -1368,6 +1368,217 @@ The content and the versions of catalogue items (lot I, 2026-11-23):
   index dropped from the `test` database (`sabotage-storage-4i-schema.out`; `SHOW CREATE TABLE` before and after identical but
   for the counter, `schema-4i-before.txt` and `schema-4i-after.txt`).
 
+Cartography of lot J (the page aggregate, 2026-11-23):
+
+Measured with the command of the brief (`grep -rlE 'Model\\(CmsPage|CmsPageContent|CmsPageSearch)(Query|I18n|I18nQuery)?\b|Map\\CmsPage(Content|Search)?TableMap'`
+over the module, `Model/`, `vendor/` and `Tests/` left out): 72 files, not 74. Seven more files read the tables by raw SQL and
+name no model (found by `grep -rn 'cms_page\b\|cms_page_i18n\|cms_page_content\|cms_page_search'`): `Search/PageSearch.php`,
+`Search/Tnt/CmsPageIndex.php`, `Sitemap/SitemapThemeHook.php`, `Page/ScheduledChanges.php`, `Page/PublishedAccessibilityFinder.php`,
+`Page/StalePages.php`, `Media/Icon/IconCitations.php`; the two other files of lot K that the brief names (`SampleRecords`,
+`SiteImporter`) name nothing of the aggregate. 81 files in all. `Content/Editing/DraftLock.php` takes `cms_page_content` as a
+parameter of its own `FOR UPDATE` SQL: it follows `PageContentRow` (J2). The files that call `PublishedPageRepository` and name no
+model (`CmsPageViewListener`, `CmsHomeViewListener`, `Vitrine/*`, `Locale/AlternateUrls`, `Twig/CmsExtension`, `Form/FormCatalog`,
+`Partial/Definition/PageListPartial`, `Preview/CmsPagePreviewController`) are not in the table: they do not change while the
+repository keeps its signatures.
+
+Criterion: J1 is what a visitor or a theme reaches without being signed in (the page, its published content, its header, its
+address, the menus resolved, the search of the site, the sitemap, the zone, the SEO, a webhook that reads, a generation tool that
+only reads); J2 is anything that writes, or a screen, command or seeder that writes, and the files that carry a `CmsPage` as a
+parameter only for such a path; J3 is the lists, filters, counters and reports of the back-office; K is the six transverse files.
+A file that does both is put where its heavier half is, and says so.
+
+Count: J1 12, J2 46, J3 17, K 6 (81). The first pass said J1 14, J2 44: `Generation/PageHeader.php` and `Zone/HeaderZone.php` have only J2 or J3 callers and moved when J1a was coded. The four classifications left open at the first pass are settled: `Page/CmsUrlService.php` J2 (every caller writes: writer, header translator, seeders, import steps), `Page/Document/PageDocumentRepository.php` J1 (done in J1a), `Page/Admin/PageStatus.php` J3 (callers: the admin repository and the linked pages list), `Page/FoundPageNamer.php` J3 (callers: the two report finders).
+
+| File | Lot | Why |
+|---|---|---|
+| `Catalogue/Admin/ContentTargets.php` | J2 | builds the page `ContentTarget` from a `CmsPage` |
+| `Component/Admin/CmsSiteComponentController.php` | J2 | `findPk` of the page of a draft, in a screen that writes |
+| `Content/Admin/SectionUsageFinder.php` | J3 | where a section is used: content joined to page (report screen) |
+| `Content/Kind/ContentKind.php` | J2 | interface typed `CmsPage` (hidden pages of a kind) |
+| `Content/Kind/ContentKinds.php` | J2 | `of()`, `isOrphan()` on `CmsPage` |
+| `Content/Site/SiteComponentUsage.php` | J3 | where a component is used (back-office report) |
+| `Dashboard/ShowcaseStats.php` | J3 | counters of the dashboard |
+| `Generation/Admin/CmsPageComponentController.php` | J2 | generation screen, `livePageOrFail()` |
+| `Generation/Admin/ContentTargetResolver.php` | J2 | `instanceof CmsPage` of the generation target |
+| `Generation/Admin/PageScreenTarget.php` | J2 | target holding a `CmsPage` |
+| `Generation/Admin/TranslationSources.php` | J2 | reads content and header of the source language to translate (feeds a write) |
+| `Generation/Component/SampleRecords.php` | K | names no model, no table of the aggregate (grep `CmsPage`, `cms_page`): nothing to port; kept in the list because the brief names it |
+| `Generation/DocumentChecker.php` | K | existence of the pages a document links to |
+| `Generation/GenerateCommand.php` | J2 | command that generates and publishes |
+| `Generation/GenerationTarget.php` | J2 | `GenerationTarget::page(CmsPage ...)` |
+| `Generation/GenerationTargets.php` | J2 | reads the model document of a type to generate from |
+| `Generation/PageHeader.php` | J2 | `PageHeader::of(CmsPageI18n)`, the header held: every caller is a J2 or J3 path (`TranslationSources`, `PageContentRow`, `CmsPageWriter`, `StalePages`), none serves a visitor; classified J1 in the first pass, moved to J2 when J1a was coded |
+| `Generation/Tool/SearchPagesTool.php` | J1 | J1b: the generation tool that looks pages up by title (read only) |
+| `Generation/TranslationBackfill.php` | J2 | command that translates and writes |
+| `ImportExport/SiteExporter.php` | K | export of pages, contents, tags |
+| `ImportExport/SiteImporter.php` | K | names no model itself (grep): its page work is in `Step/PagesStep`, `Step/PageAddresses`, `Step/PageTaxonomy` (J2) |
+| `ImportExport/Step/PageAddresses.php` | J2 | import: finds the page held, refreshes its addresses |
+| `ImportExport/Step/PageTaxonomy.php` | J2 | import: tag and type of an imported page |
+| `ImportExport/Step/PagesStep.php` | J2 | import: creates pages, contents and search rows |
+| `Install/HomePageSeeder.php` | J2 | seeder |
+| `Install/LegalPagesSeeder.php` | J2 | seeder |
+| `Media/Admin/MediaUsageFinder.php` | K | where a media is used |
+| `Media/Icon/IconCitations.php` | K | raw SQL on `cms_page_content` and `cms_page`, table names only |
+| `Menu/MenuTargetResolver.php` | J1 | J1a (done): resolves a menu target to a page: exists, not in the bin, title in the language |
+| `Page/Admin/CmsPageAdminController.php` | J2 | settings screen: create, save, publish, hide |
+| `Page/Admin/CmsPageAdminRepository.php` | J3 | lists, trash, counters, branch, filters (65 mentions); also `findLive()`/`findOrdinary()`, which J2 screens call |
+| `Page/Admin/CmsPageBulkController.php` | J2 | bulk actions (bin, tag, type) |
+| `Page/Admin/CmsPageDocumentController.php` | J2 | `livePageOrFail()` of the document screen |
+| `Page/Admin/CmsPageWriter.php` | J2 | every write of `cms_page` and `cms_page_i18n` (72 mentions) |
+| `Page/Admin/KindContentTarget.php` | J2 | `ContentTarget` of a hidden page of a kind |
+| `Page/Admin/LinkedPagesFinder.php` | J3 | pages of a tag, of a type, with their status (list) |
+| `Page/Admin/PageContentRow.php` | J2 | `ContentRow` over `CmsPageContent`: draft, publish, claim |
+| `Page/Admin/PageContentTarget.php` | J2 | `ContentTarget`: content row and search row, written at publish |
+| `Page/Admin/PageDate.php` | J3 | raw SQL fragment on `cms_page` for date filters |
+| `Page/Admin/PageHeaderTranslator.php` | J2 | writes a translated header |
+| `Page/Admin/PageListPresenter.php` | J3 | the list screen |
+| `Page/Admin/PageListRow.php` | J3 | row of the list, holds a `CmsPage` |
+| `Page/Admin/PageOnlineMessage.php` | J2 | message after a publish (reads the status of the page just written) |
+| `Page/Admin/PagePlacement.php` | J2 | parent of a page moved under a target |
+| `Page/Admin/PageRevisionStore.php` | J2 | reads the content row to store a revision before a write |
+| `Page/Admin/PageStatus.php` | J3 | status of a page from `CmsPage` and `CmsPageContent` (lists and badges; J2 screens read it too) |
+| `Page/Admin/PageStatusCriteria.php` | J3 | joins and criteria of the status filter (SQL on both tables) |
+| `Page/CmsUrlService.php` | J2 | builds and writes addresses; reads the parent and the children (`descendantsOf()`, `parent`) to rebuild a subtree |
+| `Page/Document/PageDocumentRepository.php` | J1 | J1a (done): `pageIsLive()`, the check of the public document download |
+| `Page/Document/PageDocumentWriter.php` | J2 | `findPk` to refuse a document on a missing page |
+| `Page/Field/PageFields.php` | J1 | J1a (done): `valuesFrom()` over the stored rows next to `valuesOf(CmsPage)`; `write()` is J2; takes a `CmsPage` |
+| `Page/FoundPageNamer.php` | J3 | names the pages found by a report |
+| `Page/Kind/KindContents.php` | J2 | create, find, restore, adopt, delete the contents of a kind (hidden pages) |
+| `Page/PageAuthorship.php` | J2 | stamps `updated_by` |
+| `Page/PageTagRepository.php` | J3 | pages of a tag, counts by tag (left for J by lot H) |
+| `Page/PageTagWriter.php` | J2 | typed `CmsPage` for the cache purge of a tag |
+| `Page/PageTypeRepository.php` | J3 | pages of a type, counts by type, `modelOf()`, `modelIds()` (left for J by lot H) |
+| `Page/PageTypeWriter.php` | J2 | models of a deleted type |
+| `Page/PublishPagesCommand.php` | J2 | command that publishes |
+| `Page/PublishedAccessibilityFinder.php` | J3 | raw SQL: scan of published HTML for the accessibility report |
+| `Page/PublishedPageRepository.php` | J1 | J1a: `find`, `draft`, `isReachable`, `publishedLocales`, `isLive` (done); J1b: `withTag`, `ofType`, `under` and their helpers. The one front read path; reads `cms_page`, `cms_page_i18n`, `cms_page_content` |
+| `Page/RenderPagesCommand.php` | J2 | command that renders drafts |
+| `Page/RenderPublishedCommand.php` | J2 | command that re-renders the published pages |
+| `Page/SampleTextPageFinder.php` | J3 | scan of the published HTML for sample text, for the list |
+| `Page/ScheduledChanges.php` | J1 | J1b: raw SQL on `cms_page`: next scheduled publication and removal (sitemap cache) |
+| `Page/StalePages.php` | J3 | raw SQL: translations older than their source, for the list and the dashboard |
+| `Page/TrashPurger.php` | J2 | purge of the bin |
+| `Partial/Catalogue/PickablePages.php` | J3 | raw SQL, the page picker of the editors |
+| `Search/PageSearch.php` | J1 | J1b: raw SQL, no model: `MATCH ... AGAINST` over `cms_page_search` joined to page, content, i18n |
+| `Search/Tnt/CmsPageIndex.php` | J1 | J1b: SQL text handed to TntSearch; no model, not run by the module. Stays SQL (a third party runs it): listed so J1b does not forget it |
+| `Seo/CmsPageSeoElement.php` | J1 | J1a (done): head of a page: page and texts by id, ancestors, breadcrumb |
+| `Sitemap/SitemapThemeHook.php` | J1 | J1b: raw SQL: published pages of the active languages, with `noindex` |
+| `TheliaCMS.php` | J2 | activation: `count()` of pages, locales of the seeded pages; the FULLTEXT index (`:697-713`) |
+| `Webhook/PagePayload.php` | J1 | J1a (done, partly): `published_at` of the content through the port; the class is a Propel API resource and keeps `CmsPage` and `CmsPageTableMap` by design |
+| `Webhook/PageWebhooks.php` | J2 | fired by publish and unpublish with the `CmsPage` written |
+| `Zone/Admin/HeaderZoneController.php` | J2 | screen of the header zone |
+| `Zone/Admin/ZoneScreenNotes.php` | J2 | notes of the zone screen |
+| `Zone/HeaderHighlightsImporter.php` | J2 | writes the highlights into the zone content |
+| `Zone/HeaderZone.php` | J2 | `find()` and `ensure()` return and create the model of the zone, `publishedLocales(CmsPage)` is read by the zone screen: all J2; the public read of the zone is `HeaderZoneReader` (J1a). Classified J1 in the first pass, moved to J2 when J1a was coded |
+| `Zone/HeaderZoneKind.php` | J2 | `ContentKind` of the zone |
+| `Zone/HeaderZoneReader.php` | J1 | J1a (done): published HTML of the header zone (what the theme reads) |
+
+Why J1 is split (measured, nothing coded): J1 as briefed needs three interfaces, about four value objects, three Propel and three DBAL
+adapters, the wiring (`TheliaCMS.php`, `SymfonyServices.php`, `StorageTableListener.php`, `Kernel.php` of the demo), the 13 J1 files
+(`CmsPageIndex` stays SQL) and the callers of `PageFields` (below): about 30 production files, over the limit of 25 (J1a came to 22). Two facts make
+it worse than the count. `PageFields::valuesOf(CmsPage ...)` is called by J1 (`PublishedPageRepository`) and by four J2 files
+(`CmsPageAdminController`, `PageContentTarget`, `GenerationTargets`, `ContentTargets`), and `PublishedPageRepository::isLive(CmsPage)` by
+`KindContents` (J2): the model is the currency between the sub-lots. And `PageSearch`, `SitemapThemeHook`, `ScheduledChanges`
+are raw SQL that a DBAL adapter has to answer too (`MATCH ... AGAINST`, the FULLTEXT index, commits in the contract).
+
+Proposed ports (names to settle with the dev): `Page/Storage/PageRows` for `cms_page` and `cms_page_i18n` (read back as a
+`StoredPage` with the columns of the page and `StoredPageTexts` of one language, nulls when the language has no row, no fallback),
+`Page/Storage/PageContentRows` for `cms_page_content` (`StoredPageContent`: draft and published columns, dates as
+`DateTimeImmutable` by `StoredTime`), `Page/Storage/PageSearchRows` for `cms_page_search` (the search of the site and, in J2, the one
+row written at publication). Three ports because the three have different keys (page id, page id + locale, page id + locale with a
+FULLTEXT index) and because the search alone needs the commit-visible contract and the index in the Symfony schema.
+
+Proposed split (each PR under 25 production files):
+
+- J1a, single-page reads: `PageRows::find()`, `texts()`, `PageContentRows::find()`, `publishedLocales()`, `isReachable()`; the three
+  tables of `cms_page`, `cms_page_i18n`, `cms_page_content` on Symfony with `fk_cms_page_document_page`, `fk_cms_page_revision_page`,
+  `fk_cms_page_tag` (out of `KEYS_TO_COME`). Callers: `PublishedPageRepository::find()`, `draft()`, `isReachable()`,
+  `publishedLocales()`, `isLive()` (over `StoredPage`), `PageFields` (a `valuesFrom()` over the two stored JSON strings next to the
+  `CmsPage` form, which J2 removes), `PageDocumentRepository`, `MenuTargetResolver`, `CmsPageSeoElement`, `PagePayload`, `PageHeader`,
+  `HeaderZone`, `HeaderZoneReader`. About 21 files.
+- J1b, public lists and search: the listing gestures of `withTag()`, `ofType()`, `under()` (batch reads: the cost tests stay flat),
+  `PageSearchRows::search()` and the FULLTEXT index `ft_cms_page_search_content` in the listener and `StorageSchemaTest` with its
+  reason, `SitemapThemeHook`, `ScheduledChanges`, `SearchPagesTool`. The four-byte cases of the guarded models (`CmsPage`,
+  `CmsPageI18n`, `CmsPageContent`, `CmsPageSearch` carry `EncodesSupplementaryCharacters`; checked in `Model/`) are split by
+  adapter: J1a for the three tables, J1b for the search row. About 12 files.
+- J2 and J3 as the table above, J2 taking the writes and the `CmsPage` parameter of `PageFields::write()`, `ContentKind`, `PageStatus`.
+
+J1a is coded (block below, 22 production files: 9 new, 12 changed, the demo kernel); J1b follows.
+
+The page, its public reading (lot J1a, 2026-11-23):
+
+- Two ports of the core, `Page/Storage/` (`PageRows`, `PageContentRows`), read only. `PageRows` holds `cms_page` and `cms_page_i18n`: `find()` (a
+  `StoredPage`, every column, dates as `DateTimeImmutable` in the time zone of PHP, a page in the bin read like any other) and `textsIn()` (a
+  `StoredPageTexts`: a language without a row, and a page that does not exist, read as nulls with both robots flags at 0, no other language
+  answers). `PageContentRows` holds `cms_page_content`: `find()` (a `StoredPageContent`, every column), `isPublished()` (a date and a HTML, the
+  HTML unread: what `isReachable()` asks), `publishedLocales()` (a date, ordered by language) and `publishedHtmlOfKind()` (the header zone: the
+  published HTML of the page of a model and a kind, the first by id, bin and unpublished ones skipped). Choice of the split: three keys (page id,
+  page id + language, and for the next lot the search row with its index), so `PageRows` takes the two tables read together by the site and
+  `PageContentRows` the one the editor writes; `PageSearchRows` is J1b. Only the gestures the J1a files read were written: no writer, no list.
+- The rule of what is online is one function (`StoredPage::liveAt()`, `isLive()` on a row): visible, out of the bin, an ordinary page (`model = 0`),
+  inside its window (a publication date reached counts, a removal date reached does not). `PublishedPageRepository::isLive(CmsPage)` keeps its
+  signature for `KindContents` (lot J2) and calls the same function.
+- What stays in the services: the repository builds `PublishedPage` (blank texts read as none, the card of a share known or none, the tag read through
+  `PageTagRows::find()`, the image through the library), `PageFields::valuesFrom()` reads the two JSON columns through the definitions of the type
+  (next to `valuesOf(CmsPage)`, which lot J2 removes with `write()`). `PublishedPageRepository` now takes both ports; `MenuTargetResolver`,
+  `PageDocumentRepository` and `CmsPageSeoElement` take `PageRows`; `HeaderZoneReader` takes `PageContentRows`. `PagePayload` reads the publication
+  date through `PropelPageContentRows`: it is a Propel API resource and keeps `CmsPage` and `CmsPageTableMap` by design (Thelia only).
+- Pool: the Propel adapters read by `select()` (arrays), never an object of the instance pool, so an object modified in memory and never saved
+  (a refused write leaves one) is not read back; `testAPageModifiedInMemoryAndNeverSavedIsReadAsTheTableHoldsIt` and the twin on contents play it with
+  the pool on. The immutable rows end the code that set the language on a pooled page in `find()` and `draft()`; `withTag()` and `listed()` (J1b)
+  still do it on their own models, and no caller of `find()`/`draft()` read the language back from a page (checked: the callers read the `PublishedPage`).
+- Four-byte characters: `CmsPage`, `CmsPageI18n`, `CmsPageContent` and `CmsPageSearch` carry `EncodesSupplementaryCharacters` (checked in `Model/`; the
+  search row is J1b). The two Propel adapters read with `select()`, so each text column is decoded by `SupplementaryCharacters::fromNumericReferences()`;
+  `PropelPageRowsTest::testFourByteCharactersStoredAsReferencesAreReadAsCharacters` and the one of the content write `&#128512;` by `UPDATE` on every
+  text column and read it back through the port (also through `publishedHtmlOfKind()`); `Storage/EmojiRoundTripTest` is unchanged and green. Symfony stores
+  the characters as they are (`DbalPageRowsTest`, `DbalPageContentRowsTest`).
+- Symfony tables: `cms_page`, `cms_page_i18n`, `cms_page_content` (`DbalPageRows::withTables()`, `DbalPageContentRows::withTable()`, declared by
+  `StorageTableListener`), identical to `TheliaMain.sql`, with `fk_cms_page_tag`, `cms_page_i18n_fk_058391` and `fk_cms_page_content_page`; the keys
+  `fk_cms_page_document_page` and `fk_cms_page_revision_page` are created now (`DbalPageDocuments`, `DbalPageRevisionRows`), `KEYS_TO_COME` is empty,
+  the three tables are in `COMPARED`. The index DBAL adds behind each key to the pages is listed in `KEY_INDEXES_OF_DBAL` (`cms_page_content`,
+  `cms_page_document`, `cms_page_i18n`, `cms_page_revision`), as for the other tables. `cms_page_search` and its FULLTEXT index
+  `ft_cms_page_search_content` are NOT created here: they come with J1b (the index is made by Thelia at activation, `TheliaCMS.php`, and absent
+  from `TheliaMain.sql`; J1b declares it in the listener and allows it by name in `StorageSchemaTest`, with its reason). The key of `cms_page_search`
+  to `cms_page` comes with that table. DBAL accepts a key to a table declared later (tried: moving the pages after the documents in the listener
+  changes nothing), the order of the listener is for the reader. With the table of the pages the Symfony tests of the documents, the versions and the unit
+  of work insert a page before attaching a row to it (`aPage()`).
+- Contracts: `PageRowsContract` (16 cases) and `PageContentRowsContract` (18), played by `PropelPageRowsTest` (+2 cases of its own: four bytes, the pool)
+  and `PropelPageContentRowsTest` (+2) on Thelia, `DbalPageRowsTest` (+1: four bytes) and `DbalPageContentRowsTest` (+2: four bytes, one row per
+  page and language held by the index) on Symfony, and `InMemoryPageRows` / `InMemoryPageContentRows` (the second over the first, to tell the zone).
+  The rows are put in by an abstract set-up of each test (`storePage()`, `storeTexts()`, `storeContent()`, `aTag()`): models on Thelia, SQL on
+  Symfony, arrays in memory; the writes of J2 will replace them where they can. Services: `PublishedPageReadTest` (14 cases, Thelia: the published
+  snapshot, the flags, the tag, what is out of the rules, the languages, the draft, the fields, the menu entry, the zone, the head of a page),
+  `PageFieldsStoredValuesTest` (7, unit), one case added to `PageImageTest` (the image of a draft) and one to `PagePayloadTest` (the publication date).
+  The cost tests (`PublishedPageCostTest`, `ReachabilityCostTest`, `PageListingCostTest`) are unchanged and green: `find()` is four statements as before
+  (page, content, texts, tag), `isReachable()` two. Texts are compared with `assertSame`.
+- Behaviour that changes: `publishedLocales()` and `HeaderZoneReader` now order their answer (by language, by page id; they did not order);
+  `PagePayload::$publishedAt` is a `DateTimeImmutable` (the format of the payload is the same); `isLive()` of a row is read from the table, not from a
+  pooled object; the dates read by the new ports are `DateTimeImmutable`.
+- Left on the models: for the page (`CmsPage*` named outside the Propel adapters), the J1b files `PublishedPageRepository` (lists), `SearchPagesTool`,
+  the raw SQL of `PageSearch`, `SitemapThemeHook`, `ScheduledChanges`; all the J2 and J3 files and the K files of the cartography, `PagePayload` by design.
+  The integration tests keep the models for their fixtures.
+- Classifications settled when coding (table above): `PageHeader` and `HeaderZone` moved to J2, `CmsUrlService` J2, `PageDocumentRepository` J1 (done),
+  `PageStatus` J3, `FoundPageNamer` J3.
+- Sabotage, `var/measure/sabotage-storage-4j1a.py` (`demo|thelia|unit`, `--check` at "not applying: 0" for the three: 101, 172 and 39 mutations).
+  Final journals: `sabotage-storage-4j1a-demo.fourth.out` (101 mutations on the DBAL adapters, the declaration of the tables and the keys, the
+  alias: 100 red, 1 equivalent; 77 of 77 cases seen red), `sabotage-storage-4j1a-thelia.second.out` (171, on the two Propel adapters, the live rule, `StoredPageContent` and the services over the ports; 167 red, 4 equivalent; one more played by name afterwards, red) and `sabotage-storage-4j1a-unit.out` (38 on the doubles, `StoredPage`, `StoredPageContent` and `PageFields`: all red; one more played by name afterwards, red).
+  The first runs are kept: `sabotage-storage-4j1a-demo.out` (81 mutations, 6 unseen: two flags read for each other, the id of a content read
+  as its page, an empty published HTML, an empty zone HTML, and a mutation that did not parse), `sabotage-storage-4j1a-demo.second.out` (101; two schema mutations that
+  could not build, the one SET NULL on a NOT NULL column), `sabotage-storage-4j1a-demo.third.out` (their replay), `sabotage-storage-4j1a-thelia.out` (177: 136 red, 41
+  green, the services read through the ports had no case: the published snapshot, the draft, the flags, the menu, the zone, the head) with
+  `.replay.out` and `.replay2.out`, then the second run. Cases added or tightened from those runs: the flags of a page and of a language each in their
+  own column, the id of a content, an empty zone HTML, `PublishedPageReadTest` (14), `PageFieldsStoredValuesTest` (7), the image of a draft, the
+  publication date of the payload. One mutation (`published on the date alone`) came back green in the replay and red when replayed alone (`.replay2.out`) and
+  in the second run; the cause of that one green is not established (the first service run of the replay), the case that kills it exists.
+  Equivalent mutations, each tried: the published languages and the zone read without `ORDER BY` / without `LIMIT 1` on Thelia
+  (the unique index of the language and the scan by page id give the order, and the first element of the array is taken: the doubles' and DBAL's order
+  mutations are red); `CmsPageSeoElement` asked for the page 0 (`find(0)` is null, as the guard); the pages declared after the documents in
+  `StorageTableListener` (DBAL accepts a key to a later table). Two cases stayed green in these journals and were seen red by a mutation added afterwards, played by name:
+  `PropelPageContentRowsTest::testAZoneWithADateButNoHtmlReadsNull` (a null HTML read as empty), `PageFieldsStoredValuesTest::testAPageWhoseTypeHasNoFieldsHasNoValues`
+  (the stored values given for a type without fields). The one case held by the schema alone on Symfony (`DbalPageContentRowsTest::testOnePerPageAndLanguageIsKeptByTheIndex`)
+  is red when the declaration of the unique index is dropped from `DbalPageContentRows`; the test database of the demo is rebuilt by each run, so it
+  cannot be sabotaged by `DROP INDEX`. No case of J1a is held by the schema alone on Thelia (the contract only reads).
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

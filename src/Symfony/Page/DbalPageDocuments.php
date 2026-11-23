@@ -124,7 +124,7 @@ final readonly class DbalPageDocuments implements PageDocuments
         $this->connection->delete(self::TABLE, ['id' => $documentId]);
     }
 
-    /** The two tables, added to the schema the application generates or migrates. */
+    /** The two tables, added to the schema the application generates or migrates, the key to `cms_page` included. */
     public static function withTables(Schema $schema): Schema
     {
         if ($schema->hasTable(self::TABLE)) {
@@ -148,6 +148,16 @@ final readonly class DbalPageDocuments implements PageDocuments
             ->setIndexes(
                 Index::editor()->setUnquotedName('unq_cms_page_document_file')->setType(IndexType::UNIQUE)->setUnquotedColumnNames('file')->create(),
                 Index::editor()->setUnquotedName('idx_cms_page_document_page_position')->setUnquotedColumnNames('page_id', 'position')->create(),
+            )
+            ->setForeignKeyConstraints(
+                ForeignKeyConstraint::editor()
+                    ->setUnquotedName('fk_cms_page_document_page')
+                    ->setUnquotedReferencingColumnNames('page_id')
+                    ->setUnquotedReferencedTableName(DbalPageRows::TABLE)
+                    ->setUnquotedReferencedColumnNames('id')
+                    ->setOnUpdateAction(ReferentialAction::RESTRICT)
+                    ->setOnDeleteAction(ReferentialAction::CASCADE)
+                    ->create(),
             )
             ->setOptions(CmsTables::OPTIONS)
             ->create();

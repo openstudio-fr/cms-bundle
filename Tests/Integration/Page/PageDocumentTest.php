@@ -22,6 +22,7 @@ use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -208,7 +209,7 @@ final class PageDocumentTest extends CmsIntegrationTestCase
 
     private function repository(): PageDocumentRepository
     {
-        return new PageDocumentRepository(new PropelPageDocuments());
+        return new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows());
     }
 
     private function documents(): PageDocumentWriter

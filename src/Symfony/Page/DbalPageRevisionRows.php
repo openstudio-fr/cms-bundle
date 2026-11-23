@@ -16,6 +16,8 @@ namespace OpenStudio\CmsBundle\Symfony\Page;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\ForeignKeyConstraint;
+use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
@@ -29,7 +31,7 @@ use OpenStudio\CmsBundle\Symfony\Storage\CmsTables;
 
 /**
  * The versions of the pages in `cms_page_revision`, the table of `Config/TheliaMain.sql`. Four-byte characters are
- * stored as they are. The key to `cms_page` comes with the table of the pages.
+ * stored as they are.
  */
 final readonly class DbalPageRevisionRows implements PageRevisionRows
 {
@@ -80,7 +82,7 @@ final readonly class DbalPageRevisionRows implements PageRevisionRows
     }
 
     /**
-     * The table, as `Config/TheliaMain.sql` makes it, but for the key to `cms_page`: the pages have no table here yet.
+     * The table, as `Config/TheliaMain.sql` makes it, the key to `cms_page` included.
      */
     public static function withTable(Schema $schema): Schema
     {
@@ -106,6 +108,16 @@ final readonly class DbalPageRevisionRows implements PageRevisionRows
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
             ->setIndexes(Index::editor()->setUnquotedName('idx_cms_page_revision_page_locale')->setUnquotedColumnNames('page_id', 'locale')->create())
+            ->setForeignKeyConstraints(
+                ForeignKeyConstraint::editor()
+                    ->setUnquotedName('fk_cms_page_revision_page')
+                    ->setUnquotedReferencingColumnNames('page_id')
+                    ->setUnquotedReferencedTableName(DbalPageRows::TABLE)
+                    ->setUnquotedReferencedColumnNames('id')
+                    ->setOnUpdateAction(ReferentialAction::RESTRICT)
+                    ->setOnDeleteAction(ReferentialAction::CASCADE)
+                    ->create(),
+            )
             ->setOptions(CmsTables::OPTIONS)
             ->create();
 

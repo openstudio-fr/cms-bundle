@@ -34,7 +34,9 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
@@ -100,7 +102,9 @@ use TheliaCMS\Notice\NativeContentConsoleNotice;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\Kind\KindContents;
+use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRevisionRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\PropelPageTagRows;
 use TheliaCMS\Page\PropelPageTypeRows;
 use TheliaCMS\Partial\PartialFragmentRenderer;
@@ -589,6 +593,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(ContentStepRows::class, PropelContentStepRows::class);
         $servicesConfigurator->alias(PageTypeRows::class, PropelPageTypeRows::class);
         $servicesConfigurator->alias(PageTagRows::class, PropelPageTagRows::class);
+        $servicesConfigurator->alias(PageRows::class, PropelPageRows::class);
+        $servicesConfigurator->alias(PageContentRows::class, PropelPageContentRows::class);
         $servicesConfigurator->alias(ItemContentRows::class, PropelItemContentRows::class);
         $servicesConfigurator->alias(ItemRevisionRows::class, PropelItemRevisionRows::class);
 

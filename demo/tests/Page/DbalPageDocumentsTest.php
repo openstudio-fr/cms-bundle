@@ -17,6 +17,7 @@ namespace App\Tests\Page;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use TheliaCMS\Tests\Contract\Page\PageDocumentsContract;
@@ -31,10 +32,10 @@ final class DbalPageDocumentsTest extends KernelTestCase
     use ClockSensitiveTrait;
     use PageDocumentsContract;
 
-    private int $lastPage = 0;
-
     protected function setUp(): void
     {
+        // The pages go with what holds a key to them.
+        $this->connection()->executeStatement('DELETE FROM '.DbalPageRows::TABLE);
         $this->connection()->executeStatement('DELETE FROM '.DbalPageDocuments::TABLE);
     }
 
@@ -48,8 +49,9 @@ final class DbalPageDocumentsTest extends KernelTestCase
 
     protected function aPage(): int
     {
-        // No table of the pages yet in a Symfony application: any id is one.
-        return ++$this->lastPage;
+        $this->connection()->insert(DbalPageRows::TABLE, ['page_type' => 'contract']);
+
+        return (int) $this->connection()->lastInsertId();
     }
 
     protected function storedDates(int $documentId): array

@@ -18,6 +18,7 @@ use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use TheliaCMS\Tests\Contract\Page\PageRevisionRowsContract;
@@ -31,10 +32,10 @@ final class DbalPageRevisionRowsTest extends KernelTestCase
     use ClockSensitiveTrait;
     use PageRevisionRowsContract;
 
-    private int $lastPage = 0;
-
     protected function setUp(): void
     {
+        // The pages go with what holds a key to them.
+        $this->connection()->executeStatement('DELETE FROM '.DbalPageRows::TABLE);
         $this->connection()->executeStatement('DELETE FROM '.DbalPageRevisionRows::TABLE);
     }
 
@@ -56,8 +57,9 @@ final class DbalPageRevisionRowsTest extends KernelTestCase
 
     protected function aPage(): int
     {
-        // No table of the pages yet in a Symfony application: any id is one.
-        return ++$this->lastPage;
+        $this->connection()->insert(DbalPageRows::TABLE, ['page_type' => 'contract']);
+
+        return (int) $this->connection()->lastInsertId();
     }
 
     protected function storedRevisionDates(int $id): array
