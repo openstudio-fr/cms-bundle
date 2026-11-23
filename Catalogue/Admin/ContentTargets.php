@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use OpenStudio\CmsBundle\Content\Pipeline\PlaceholderContentChecker;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Search\SearchTextExtractor;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Model\CmsPage;
@@ -48,7 +48,7 @@ final readonly class ContentTargets
         private PlaceholderContentChecker $placeholders,
         private SearchTextExtractor $searchText,
         private PageRevisionStore $pageRevisions,
-        private ItemContentRepository $itemContents,
+        private ItemContentRows $itemContents,
         private CachePurger $httpCache,
         private ItemRevisionStore $itemRevisions,
         private CmsUrlService $urls,

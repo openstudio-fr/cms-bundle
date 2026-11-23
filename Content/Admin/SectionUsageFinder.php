@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPageContentQuery;
 
 /**
@@ -31,6 +31,11 @@ use TheliaCMS\Model\CmsPageContentQuery;
  */
 final readonly class SectionUsageFinder
 {
+    public function __construct(
+        private ItemContentRows $itemContents,
+    ) {
+    }
+
     /**
      * @return array<string, int> number of pages and catalogue items, keyed by component name; a component nothing uses is absent
      */
@@ -75,17 +80,10 @@ final readonly class SectionUsageFinder
             }
         }
 
-        $items = CmsItemContentQuery::create()
-            ->select(['ItemType', 'ItemId', 'DraftDocument', 'PublishedDocument'])
-            ->orderByItemType()
-            ->orderByItemId()
-            ->find()
-            ->toArray();
-
-        foreach ($items as $row) {
-            foreach ([$row['DraftDocument'], $row['PublishedDocument']] as $json) {
+        foreach ($this->itemContents->documents() as $row) {
+            foreach ([$row->draftDocument, $row->publishedDocument] as $json) {
                 foreach (self::components((string) $json) as $component) {
-                    $usersByComponent[$component][$row['ItemType'].'-'.$row['ItemId']] = ['type' => (string) $row['ItemType'], 'id' => (int) $row['ItemId']];
+                    $usersByComponent[$component][$row->itemType.'-'.$row->itemId] = ['type' => $row->itemType, 'id' => $row->itemId];
                 }
             }
         }

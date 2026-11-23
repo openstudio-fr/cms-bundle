@@ -33,6 +33,7 @@ use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
 use Thelia\Domain\Ai\Stream\TextDelta;
 use Thelia\Model\AiUsageLog;
+use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Content\DocumentSchema;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\SectionCatalog;
@@ -541,7 +542,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
             $this->getService(GenerationLog::class),
             $this->logger,
             $this->failures(),
-            new SiteComponentUsage(),
+            new SiteComponentUsage(new PropelItemContentRows()),
             $this->getService(SectionCatalog::class),
         );
     }

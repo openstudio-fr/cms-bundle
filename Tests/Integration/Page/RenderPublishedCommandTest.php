@@ -24,6 +24,7 @@ use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
+use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
@@ -114,9 +115,8 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
         $writer = $this->getService(ContentWriter::class);
         $writer->saveContent($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()), Document::richText('<h2>Questions</h2><p>Online.</p>'));
         $writer->publish($this->itemTarget(CatalogueItemType::Product, $id, $this->locale()));
-        $repository = $this->getService(ItemContentRepository::class);
         $rendered = $this->publishedHtmlOf($id);
-        $repository->find(CatalogueItemType::Product, $id, $this->locale())?->setPublishedHtml('<p>old</p>')->save();
+        CmsItemContentQuery::create()->filterByItemType('product')->filterByItemId($id)->filterByLocale($this->locale())->findOne()?->setPublishedHtml('<p>old</p>')->save();
 
         $output = $this->render(['--all' => true, '--dry-run' => true]);
         self::assertStringContainsString('product #'.$id, $output);
@@ -125,6 +125,29 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
         $this->render(['--all' => true]);
 
         self::assertSame($rendered, $this->publishedHtmlOf($id));
+    }
+
+    public function testAnItemIsRenderedAgainUnderItsOwnFamilyAndOnlyInTheLanguagesAsked(): void
+    {
+        $factory = new FixtureFactory($this->getPropelConnection());
+        $id = (int) $factory->category()->getId();
+        $other = 'en_US' === $this->locale() ? 'fr_FR' : 'en_US';
+        $writer = $this->getService(ContentWriter::class);
+
+        foreach ([$this->locale(), $other] as $locale) {
+            $writer->saveContent($this->itemTarget(CatalogueItemType::Category, $id, $locale), Document::richText('<h2>Gamme</h2><p>Online.</p>'));
+            $writer->publish($this->itemTarget(CatalogueItemType::Category, $id, $locale));
+            CmsItemContentQuery::create()->filterByItemType('category')->filterByItemId($id)->filterByLocale($locale)->findOne()?->setPublishedHtml('<p>old</p>')->save();
+        }
+
+        $both = $this->render(['--all' => true, '--dry-run' => true]);
+        $one = $this->render(['--all' => true, '--dry-run' => true, '--locale' => [$other]]);
+
+        self::assertStringContainsString(\sprintf('category #%d %s', $id, $this->locale()), $both);
+        self::assertStringContainsString(\sprintf('category #%d %s', $id, $other), $both);
+        self::assertStringContainsString(\sprintf('category #%d %s', $id, $other), $one);
+        self::assertStringNotContainsString(\sprintf('category #%d %s', $id, $this->locale()), $one);
+        self::assertStringNotContainsString(\sprintf('product #%d ', $id), $both, 'The family of the item is its own.');
     }
 
     /**
@@ -162,7 +185,7 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
 
     private function publishedHtmlOf(int $productId): ?string
     {
-        return $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, $productId, $this->locale())?->getPublishedHtml();
+        return $this->getService(ItemContentRepository::class)->find(CatalogueItemType::Product, $productId, $this->locale())?->publishedHtml;
     }
 
     /**

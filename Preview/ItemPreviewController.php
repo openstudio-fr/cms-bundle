@@ -65,7 +65,7 @@ final readonly class ItemPreviewController
 
         $item = $this->items->find($itemType, $id, $locale);
         $content = $this->contents->find($itemType, $id, $locale);
-        $html = $content?->getDraftHtml();
+        $html = $content?->draftHtml;
 
         if (!$item instanceof CatalogueItem || null === $html) {
             throw new NotFoundHttpException();
@@ -74,7 +74,7 @@ final readonly class ItemPreviewController
         $response = new Response($this->templates->render(self::THEME_TEMPLATE, self::MODULE_TEMPLATE, [
             'cms_item' => $item,
             'cms_item_html' => (string) $this->partials->substitute($html, $locale),
-            'cms_item_provenance' => $content?->getDraftProvenance(),
+            'cms_item_provenance' => $content->draftProvenance,
         ]));
 
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');

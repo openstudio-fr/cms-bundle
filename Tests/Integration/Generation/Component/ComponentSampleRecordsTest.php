@@ -24,6 +24,7 @@ use Thelia\Model\Category;
 use Thelia\Model\Lang;
 use Thelia\Model\Product;
 use Thelia\Test\FixtureFactory;
+use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentUsage;
@@ -205,7 +206,7 @@ final class ComponentSampleRecordsTest extends CmsIntegrationTestCase
             $this->getService(GenerationLog::class),
             new NullLogger(),
             new GatewayFailures($this->getService(TranslatorInterface::class)),
-            new SiteComponentUsage(),
+            new SiteComponentUsage(new PropelItemContentRows()),
             $this->getService(SectionCatalog::class),
             records: $this->getService(SampleRecords::class),
         );
