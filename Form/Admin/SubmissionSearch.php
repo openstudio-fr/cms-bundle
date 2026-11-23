@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Form\Admin;
 
 use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
-use TheliaCMS\Model\CmsForm;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 
 /**
  * The answers of one form narrowed by the filters of the list, with the answers
@@ -29,7 +29,7 @@ final readonly class SubmissionSearch
      *                            status; null when no answer is asked for
      */
     public function __construct(
-        public CmsForm $form,
+        public StoredForm $form,
         public SubmissionFilters $filters,
         public ?array $ids = null,
     ) {

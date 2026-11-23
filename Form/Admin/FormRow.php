@@ -14,18 +14,25 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
-use TheliaCMS\Model\CmsForm;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 
 /**
- * A line of the form list: the record, and the two numbers that say whether the
+ * A line of the form list: the form, and the two numbers that say whether the
  * form is finished and whether anyone is using it.
  */
 final readonly class FormRow
 {
     public function __construct(
-        public CmsForm $form,
+        public StoredForm $form,
+        public string $locale,
         public int $fieldCount,
         public int $submissionCount,
     ) {
+    }
+
+    /** The title in the language of the list, null when none was written in it. */
+    public function title(): ?string
+    {
+        return $this->form->textIn($this->locale)->title;
     }
 }

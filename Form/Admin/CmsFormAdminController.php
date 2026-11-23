@@ -20,6 +20,8 @@ use OpenStudio\CmsBundle\Form\FieldChoices;
 use OpenStudio\CmsBundle\Form\FieldOptions;
 use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\RetentionPolicy;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
@@ -33,8 +35,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsForm;
-use TheliaCMS\Model\CmsFormField;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
@@ -86,15 +86,16 @@ final readonly class CmsFormAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $record = new CmsForm();
+            $id = $this->saveSettings($form, null, $lang);
 
-            if ($this->saveSettings($form, $record, $lang)) {
-                return $this->backToEdit((int) $record->getId(), $lang);
+            if (null !== $id) {
+                return $this->backToEdit($id, $lang);
             }
         }
 
         return new Response($this->twig->render(self::EDIT_TEMPLATE, [
             'cms_form' => null,
+            'cms_form_title' => null,
             'settings_form' => $form->createView(),
             'rows' => [],
             'field_form' => null,
@@ -115,7 +116,7 @@ final readonly class CmsFormAdminController
         $form = $this->settingsForm($record, $lang);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid() && $this->saveSettings($form, $record, $lang)) {
+        if ($form->isSubmitted() && $form->isValid() && null !== $this->saveSettings($form, $record, $lang)) {
             return $this->backToEdit($id, $lang);
         }
 
@@ -184,17 +185,18 @@ final readonly class CmsFormAdminController
     }
 
     private function screen(
-        CmsForm $record,
+        StoredForm $record,
         Lang $lang,
         ?FormInterface $settingsForm = null,
         ?FormInterface $fieldForm = null,
-        ?CmsFormField $editedField = null,
+        ?StoredFormField $editedField = null,
     ): Response {
         $locale = $lang->getLocale();
         $rows = $this->repository->fieldRows($record, $locale);
 
         return new Response($this->twig->render(self::EDIT_TEMPLATE, [
             'cms_form' => $record,
+            'cms_form_title' => $record->textIn($locale)->title,
             'settings_form' => ($settingsForm ?? $this->settingsForm($record, $lang))->createView(),
             'rows' => $rows,
             'field_form' => ($fieldForm ?? $this->fieldForm($record, $lang, null))->createView(),
@@ -207,56 +209,56 @@ final readonly class CmsFormAdminController
         ]));
     }
 
-    private function settingsForm(?CmsForm $record, Lang $lang): FormInterface
+    private function settingsForm(?StoredForm $record, Lang $lang): FormInterface
     {
         $locale = $lang->getLocale();
-        $record?->setLocale($locale);
+        $texts = $record?->textIn($locale);
 
         return $this->forms->create(CmsFormType::class, [
-            'code' => $record?->getCode(),
-            'active' => null === $record || 1 === (int) $record->getActive(),
-            'recipients' => $record?->getRecipients(),
-            'storeSubmissions' => null === $record || 1 === (int) $record->getStoreSubmissions(),
-            'retentionDays' => (int) ($record?->getRetentionDays() ?? RetentionPolicy::DEFAULT_DAYS),
-            'sendReceipt' => 1 === (int) $record?->getSendReceipt(),
-            'privacyPolicyPageId' => $record?->getPrivacyPolicyPageId(),
-            'leadEvent' => null === $record || 1 === (int) $record->getLeadEvent(),
-            'title' => $record?->getTitle(),
-            'description' => $record?->getDescription(),
-            'submitLabel' => $record?->getSubmitLabel(),
-            'successMessage' => $record?->getSuccessMessage(),
-            'legalNotice' => $record?->getLegalNotice(),
-            'receiptSubject' => $record?->getReceiptSubject(),
-            'receiptBody' => $record?->getReceiptBody(),
+            'code' => $record?->code,
+            'active' => null === $record || $record->active,
+            'recipients' => $record?->recipients,
+            'storeSubmissions' => null === $record || $record->storeSubmissions,
+            'retentionDays' => $record->retentionDays ?? RetentionPolicy::DEFAULT_DAYS,
+            'sendReceipt' => true === $record?->sendReceipt,
+            'privacyPolicyPageId' => $record?->privacyPolicyPageId,
+            'leadEvent' => null === $record || $record->leadEvent,
+            'title' => $texts?->title,
+            'description' => $texts?->description,
+            'submitLabel' => $texts?->submitLabel,
+            'successMessage' => $texts?->successMessage,
+            'legalNotice' => $texts?->legalNotice,
+            'receiptSubject' => $texts?->receiptSubject,
+            'receiptBody' => $texts?->receiptBody,
         ], [
             'page_source' => $this->urls->generate('admin.cms.partials.sources.pages', ['locale' => $locale]),
             // Explicit: this form is also rendered on the screen editing a
             // single field, whose URL it must not post to.
             'action' => null === $record
                 ? $this->urls->generate('admin.cms.forms.create', [EditLanguage::PARAMETER => $lang->getId()])
-                : $this->urls->generate('admin.cms.forms.edit', ['id' => $record->getId(), EditLanguage::PARAMETER => $lang->getId()]),
+                : $this->urls->generate('admin.cms.forms.edit', ['id' => $record->id, EditLanguage::PARAMETER => $lang->getId()]),
         ]);
     }
 
-    private function fieldForm(CmsForm $record, Lang $lang, ?CmsFormField $field): FormInterface
+    private function fieldForm(StoredForm $record, Lang $lang, ?StoredFormField $field): FormInterface
     {
         $locale = $lang->getLocale();
-        $field?->setLocale($locale);
-        $options = FieldOptions::decode($field?->getOptions());
+        $texts = $field?->textIn($locale);
+        $options = FieldOptions::decode($field?->options);
 
         return $this->forms->create(CmsFormFieldType::class, [
-            'type' => FieldType::fromStorage($field?->getType())->value,
-            'name' => $field?->getName(),
-            'label' => $field?->getLabel(),
-            'required' => 1 === (int) $field?->getRequired(),
-            'placeholder' => $field?->getPlaceholder(),
-            'help' => $field?->getHelp(),
-            'choices' => $field?->getChoices(),
+            'type' => FieldType::fromStorage($field?->type)->value,
+            'name' => $field?->name,
+            'label' => $texts?->label,
+            'required' => true === $field?->required,
+            'placeholder' => $texts?->placeholder,
+            'help' => $texts?->help,
+            'choices' => $texts?->choices,
             'rows' => $options->rows,
         ], [
             'action' => $this->urls->generate('admin.cms.forms.field_save', [
-                'id' => $record->getId(),
-                'fieldId' => $field?->getId() ?? 'new',
+                'id' => $record->id,
+                'fieldId' => $field->id ?? 'new',
                 EditLanguage::PARAMETER => $lang->getId(),
             ]),
         ]);
@@ -279,14 +281,17 @@ final readonly class CmsFormAdminController
         );
     }
 
-    private function saveSettings(FormInterface $form, CmsForm $record, Lang $lang): bool
+    /**
+     * @return int|null the id of the form saved, null when the code was refused
+     */
+    private function saveSettings(FormInterface $form, ?StoredForm $record, Lang $lang): ?int
     {
-        $this->denyUnless($record->isNew() ? AccessLevel::Create : AccessLevel::Update);
+        $this->denyUnless(null === $record ? AccessLevel::Create : AccessLevel::Update);
 
         $data = $form->getData();
 
         try {
-            $this->writer->save($record, $lang->getLocale(), new FormSettings(
+            return $this->writer->save($record, $lang->getLocale(), new FormSettings(
                 code: (string) $data['code'],
                 active: (bool) $data['active'],
                 recipients: trim((string) $data['recipients']),
@@ -306,28 +311,26 @@ final readonly class CmsFormAdminController
         } catch (\DomainException $exception) {
             $form->get('code')->addError(new FormError($this->support->translate($exception->getMessage())));
 
-            return false;
+            return null;
         }
-
-        return true;
     }
 
-    private function formOrFail(int $id): CmsForm
+    private function formOrFail(int $id): StoredForm
     {
         $record = $this->repository->find($id);
 
-        if (!$record instanceof CmsForm) {
+        if (!$record instanceof StoredForm) {
             throw new NotFoundHttpException();
         }
 
         return $record;
     }
 
-    private function fieldOrFail(CmsForm $record, int $fieldId): CmsFormField
+    private function fieldOrFail(StoredForm $record, int $fieldId): StoredFormField
     {
         $field = $this->repository->findField($record, $fieldId);
 
-        if (!$field instanceof CmsFormField) {
+        if (!$field instanceof StoredFormField) {
             throw new NotFoundHttpException();
         }
 

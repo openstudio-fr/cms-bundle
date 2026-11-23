@@ -48,12 +48,12 @@
                             <tr data-testid="cms-form-row-{{ record.id }}">
                                 <td>
                                     <a href="{{ path('admin.cms.forms.edit', { id: record.id, edit_language_id: edit_language_id }) }}">
-                                        {{ record.title|default('#' ~ record.id) }}
+                                        {{ row.title|default('#' ~ record.id) }}
                                     </a>
                                 </td>
                                 <td><code>{{ record.code }}</code></td>
                                 <td>
-                                    {% if record.active == 1 %}
+                                    {% if record.active %}
                                         <span class="badge text-bg-success">{{ 'Open'|trans({}, 'theliacms') }}</span>
                                     {% else %}
                                         <span class="badge text-bg-secondary">{{ 'Closed'|trans({}, 'theliacms') }}</span>

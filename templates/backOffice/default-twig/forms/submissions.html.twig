@@ -17,7 +17,7 @@
     {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
             {{ 'Answers'|trans({}, 'theliacms') }}
-            <span class="text-muted fs-6 ms-2">{{ cms_form.title|default(cms_form.code) }}</span>
+            <span class="text-muted fs-6 ms-2">{{ cms_form_title|default(cms_form.code) }}</span>
         {% endblock %}
 
         {% block actions %}

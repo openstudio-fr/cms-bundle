@@ -17,9 +17,9 @@ namespace TheliaCMS\Form\Admin;
 use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
 use OpenStudio\CmsBundle\Form\FieldChoices;
 use OpenStudio\CmsBundle\Form\FieldType;
-use TheliaCMS\Model\CmsForm;
-use TheliaCMS\Model\CmsFormField;
-use TheliaCMS\Model\CmsFormFieldQuery;
+use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
 
 /**
  * What the list of the answers can be narrowed to, question by question: the
@@ -33,13 +33,14 @@ final readonly class SubmissionChoices
 {
     public function __construct(
         private SubmissionRepository $submissions,
+        private FormRows $rows,
     ) {
     }
 
     /**
      * @return list<array{name: string, label: string, asked: string, values: list<array{value: string, offered: bool}>}>
      */
-    public function questions(CmsForm $form, string $locale, SubmissionFilters $filters): array
+    public function questions(StoredForm $form, string $locale, SubmissionFilters $filters): array
     {
         $answered = $this->submissions->choiceAnswers($form);
 
@@ -59,7 +60,7 @@ final readonly class SubmissionChoices
         foreach ($answered as $name => $question) {
             $field = $fields[$name] ?? null;
             $offered = $this->offered($field);
-            $label = null === $field ? '' : trim((string) $field->setLocale($locale)->getLabel());
+            $label = null === $field ? '' : trim((string) $field->textIn($locale)->label);
 
             $questions[] = [
                 'name' => $name,
@@ -76,14 +77,14 @@ final readonly class SubmissionChoices
     }
 
     /**
-     * @return array<string, CmsFormField>
+     * @return array<string, StoredFormField>
      */
-    private function fieldsByName(CmsForm $form): array
+    private function fieldsByName(StoredForm $form): array
     {
         $fields = [];
 
-        foreach (CmsFormFieldQuery::create()->filterByFormId($form->getId())->find() as $field) {
-            $fields[(string) $field->getName()] = $field;
+        foreach ($this->rows->fields($form->id) as $field) {
+            $fields[$field->name] = $field;
         }
 
         return $fields;
@@ -95,14 +96,14 @@ final readonly class SubmissionChoices
      *
      * @return list<string>|null
      */
-    private function offered(?CmsFormField $field): ?array
+    private function offered(?StoredFormField $field): ?array
     {
         // A question removed offers nothing.
         if (null === $field) {
             return [];
         }
 
-        $type = FieldType::fromStorage($field->getType());
+        $type = FieldType::fromStorage($field->type);
 
         if (FieldType::Country === $type) {
             return null;
@@ -115,8 +116,8 @@ final readonly class SubmissionChoices
 
         $choices = [];
 
-        foreach ($field->getCmsFormFieldI18ns() as $translation) {
-            array_push($choices, ...FieldChoices::parse($translation->getChoices()));
+        foreach ($field->texts as $texts) {
+            array_push($choices, ...FieldChoices::parse($texts->choices));
         }
 
         return $choices;

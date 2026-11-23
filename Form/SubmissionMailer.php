@@ -18,12 +18,12 @@ use OpenStudio\CmsBundle\Form\Answer;
 use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\FormDefinition;
 use OpenStudio\CmsBundle\Form\Recipients;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Mailer\MailerFactory;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -54,9 +54,9 @@ final readonly class SubmissionMailer
      * @param list<Answer> $answers
      * @param int|null     $submissionId the answer kept, linked from the mail; none when the form keeps nothing
      */
-    public function notifyRecipients(CmsForm $form, FormDefinition $definition, array $answers, string $locale, ?int $submissionId = null): void
+    public function notifyRecipients(StoredForm $form, FormDefinition $definition, array $answers, string $locale, ?int $submissionId = null): void
     {
-        $recipients = Recipients::parse($form->getRecipients());
+        $recipients = Recipients::parse($form->recipients);
 
         if ([] === $recipients) {
             return;
@@ -74,7 +74,7 @@ final readonly class SubmissionMailer
             // So that hitting reply in a mail client answers the person rather
             // than the shop itself.
             replyTo: $this->replyTo($answers),
-            answerUrl: null === $submissionId ? null : $this->answerUrl((int) $form->getId(), $submissionId),
+            answerUrl: null === $submissionId ? null : $this->answerUrl($form->id, $submissionId),
         );
     }
 
@@ -93,12 +93,10 @@ final readonly class SubmissionMailer
         }
     }
 
-    public function sendReceipt(CmsForm $form, string $to, string $locale): void
+    public function sendReceipt(StoredForm $form, string $to, string $locale): void
     {
-        $form->setLocale($locale);
-
-        $subject = trim((string) $form->getReceiptSubject());
-        $text = trim((string) $form->getReceiptBody());
+        $subject = trim((string) $form->textIn($locale)->receiptSubject);
+        $text = trim((string) $form->textIn($locale)->receiptBody);
         $text = '' !== $text ? $text : $this->trans('Thank you for writing to us. We have received your message.', [], $locale);
 
         $this->deliver(

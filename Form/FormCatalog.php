@@ -20,11 +20,9 @@ use OpenStudio\CmsBundle\Form\FieldChoices;
 use OpenStudio\CmsBundle\Form\FieldOptions;
 use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\FormDefinition;
-use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsForm;
-use TheliaCMS\Model\CmsFormField;
-use TheliaCMS\Model\CmsFormFieldQuery;
-use TheliaCMS\Model\CmsFormQuery;
+use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
 use TheliaCMS\Page\PublishedPageRepository;
 
 /**
@@ -40,50 +38,45 @@ final readonly class FormCatalog
         private PublishedPageRepository $pages,
         private CountryChoices $countries,
         private PublicPageUrls $urls,
+        private FormRows $rows,
     ) {
     }
 
     public function find(int $id, string $locale): ?FormDefinition
     {
-        $form = CmsFormQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->findPk($id);
+        $form = $this->rows->liveForm($id);
 
-        return $form instanceof CmsForm ? $this->definitionOf($form, $locale) : null;
+        return null === $form ? null : $this->definitionOf($form, $locale);
     }
 
     public function findByCode(string $code, string $locale): ?FormDefinition
     {
-        $form = CmsFormQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->findOneByCode($code);
+        $form = $this->rows->liveFormByCode($code);
 
-        return $form instanceof CmsForm ? $this->definitionOf($form, $locale) : null;
+        return null === $form ? null : $this->definitionOf($form, $locale);
     }
 
     /**
      * The record itself, for the code that has to read what a page must never
      * see: the recipients, the retention, whether submissions are stored.
      */
-    public function record(string $code): ?CmsForm
+    public function record(string $code): ?StoredForm
     {
-        return CmsFormQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->findOneByCode($code);
+        return $this->rows->liveFormByCode($code);
     }
 
-    public function definitionOf(CmsForm $form, string $locale): FormDefinition
+    public function definitionOf(StoredForm $form, string $locale): FormDefinition
     {
-        $form->setLocale($locale);
+        $texts = $form->textIn($locale);
 
         return new FormDefinition(
-            id: (int) $form->getId(),
-            code: (string) $form->getCode(),
-            title: (string) $form->getTitle(),
-            description: (string) $form->getDescription(),
-            submitLabel: (string) $form->getSubmitLabel(),
-            successMessage: (string) $form->getSuccessMessage(),
-            legalNotice: (string) $form->getLegalNotice(),
+            id: $form->id,
+            code: $form->code,
+            title: (string) $texts->title,
+            description: (string) $texts->description,
+            submitLabel: (string) $texts->submitLabel,
+            successMessage: (string) $texts->successMessage,
+            legalNotice: (string) $texts->legalNotice,
             privacyPolicyUrl: $this->privacyPolicyUrl($form, $locale),
             fields: $this->fieldsOf($form, $locale),
         );
@@ -92,36 +85,24 @@ final readonly class FormCatalog
     /**
      * @return list<Field>
      */
-    public function fieldsOf(CmsForm $form, string $locale): array
+    public function fieldsOf(StoredForm $form, string $locale): array
     {
-        $rows = CmsFormFieldQuery::create()
-            ->filterByFormId($form->getId())
-            ->orderByPosition()
-            ->orderById()
-            ->find();
-
-        $fields = [];
-
-        foreach ($rows as $row) {
-            $fields[] = $this->fieldOf($row, $locale);
-        }
-
-        return $fields;
+        return array_map(fn (StoredFormField $row): Field => $this->fieldOf($row, $locale), $this->rows->fields($form->id));
     }
 
-    public function fieldOf(CmsFormField $row, string $locale): Field
+    public function fieldOf(StoredFormField $row, string $locale): Field
     {
-        $row->setLocale($locale);
-        $type = FieldType::fromStorage($row->getType());
-        $options = FieldOptions::decode($row->getOptions());
+        $type = FieldType::fromStorage($row->type);
+        $options = FieldOptions::decode($row->options);
+        $texts = $row->textIn($locale);
 
         return new Field(
-            name: (string) $row->getName(),
+            name: $row->name,
             type: $type,
-            label: (string) $row->getLabel(),
-            required: 1 === (int) $row->getRequired(),
-            placeholder: (string) $row->getPlaceholder(),
-            help: (string) $row->getHelp(),
+            label: (string) $texts->label,
+            required: $row->required,
+            placeholder: (string) $texts->placeholder,
+            help: (string) $texts->help,
             choices: $this->choicesOf($type, $row, $locale),
             rows: $options->rows,
         );
@@ -130,13 +111,13 @@ final readonly class FormCatalog
     /**
      * @return list<string>
      */
-    private function choicesOf(FieldType $type, CmsFormField $row, string $locale): array
+    private function choicesOf(FieldType $type, StoredFormField $row, string $locale): array
     {
         if (FieldType::Country === $type) {
             return $this->countries->forLocale($locale);
         }
 
-        return $type->hasChoices() ? FieldChoices::parse($row->getChoices()) : [];
+        return $type->hasChoices() ? FieldChoices::parse($row->textIn($locale)->choices) : [];
     }
 
     /**
@@ -147,9 +128,9 @@ final readonly class FormCatalog
      * does not exist outside an HTTP request, and a form is also rendered from
      * a command.
      */
-    private function privacyPolicyUrl(CmsForm $form, string $locale): ?string
+    private function privacyPolicyUrl(StoredForm $form, string $locale): ?string
     {
-        $pageId = (int) $form->getPrivacyPolicyPageId();
+        $pageId = (int) $form->privacyPolicyPageId;
 
         if ($pageId <= 0 || !$this->pages->isReachable($pageId, $locale)) {
             return null;

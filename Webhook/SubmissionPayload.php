@@ -20,7 +20,7 @@ use Propel\Runtime\Map\TableMap;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Thelia\Api\Resource\PropelResourceInterface;
 use Thelia\Api\Resource\PropelResourceTrait;
-use TheliaCMS\Model\CmsFormQuery;
+use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;
 
@@ -100,7 +100,7 @@ final class SubmissionPayload implements PropelResourceInterface
             return;
         }
 
-        $this->form = CmsFormQuery::create()->findPk($submission->getFormId())?->getCode();
+        $this->form = (new PropelFormRows())->form((int) $submission->getFormId())?->code;
         $this->answers = SubmissionData::decode($submission->getData());
 
         foreach ($this->answers as $answer) {

@@ -1041,6 +1041,59 @@ The scripts, components and skills (lot E, 2026-11-23):
   under a change of the test database (column narrowed, indexes made plain, key dropped, then put back). The mutation
   of `UniqueViolation` of the core only shows on Thelia. The doubles are not sabotaged.
 
+The forms and their fields (lot F1, 2026-11-23):
+
+- `Form/Storage/FormRows` holds `cms_form`, `cms_form_i18n`, `cms_form_field` and `cms_form_field_i18n`: 21 named gestures,
+  `StoredForm` and `StoredFormField` read back (texts by locale, `FormTexts` for the seven translated columns of a form,
+  `FieldTexts` for the four of a field, a column written as null read as null, dates `?DateTimeImmutable`),
+  `FormValues` and `FieldValues` written. A form is read by id or by code, `liveForm*` leaving the bin out and
+  `form()`/`formByCode()` reading it; the fields come by position, then by id. A form in the bin keeps its code
+  (`deleted_at`): `binForm()` stamps the deletion and the update, `restoreForm()` clears the one and stamps the other,
+  `changeForm()` leaves the bin as it is. The recipients, the options of a field and its choices are the strings given,
+  never decoded; `created_by` and `updated_by` are not read, no code writes them. A language with no row reads as
+  null, no fallback; writing a language replaces what was written in it, the languages not named keep theirs.
+  A write stamps both dates of what it adds and `updated_at` of what it changes, also when only a text changes
+  (Propel stamped the parent only when one of its own columns changed); `arrangeFields()` leaves the fields whose
+  position stays, dates included.
+- Two refusals, built by each adapter from the unique index: `FormCodeTakenException` (the code, a form in the bin
+  included) and `FieldNameTakenException` (one name per form). On Propel the second is raised only when the name is
+  then found in the table: the key of `form_id` refuses with the same SQLSTATE (23000), and a form that does not exist
+  must not read as a name taken (`FormRowsContract::testAFieldOfAFormThatDoesNotExistIsRefusedButNotAsANameTaken`).
+  `CmsFormWriter` maps both to the `\DomainException` messages it always gave and no longer checks first: the index
+  answers, also when another request took the code a moment before.
+- What stays in the services: the retention and the settings the form screen normalises, the type and the choices of a
+  field (`CmsFormWriter`), the definition a page shows (`FormCatalog`), the mail (`SubmissionMailer`), the next position
+  of a new field (asked of the port). `CmsFormWriter` writes in `Transactions::run()`; cache purge and activity log
+  go through `afterCommit()`. `CmsFormRepository`, `FormCatalog`, `SubmissionPurger` (every form, the bin included, so
+  that a deleted form keeps ageing out its answers), `KindContents` (a page a form links to cannot be adopted),
+  `FormsStep` (import), `SampleRecords`, `SearchFormsTool`, `CmsPartialController` and the answer screens read through
+  the port; the admin screens now take a `StoredForm`, and the templates read the title in the language of the
+  screen (`cms_form_title`, `FormRow::title()`, `FieldRow::label`), proved by `FormScreensTest`.
+- Left on the models until lot K: `Generation/DocumentChecker.php` (ids of the forms) and `ImportExport/SiteExporter.php`
+  (export of forms and fields). `Webhook/SubmissionPayload.php` reads the code of the form through `PropelFormRows` (a
+  payload built by the core of Thelia, with no container); it names no form model. Everything about the answers
+  (`CmsFormSubmission*`, `Throttle`) stays on the models for lot F2.
+- The four models are among the nineteen guarded ones, and `PropelFormRows` writes through them. The connection of the
+  test host carries four-byte characters on its own (`EmojiRoundTripTest` skips its premise), so a round trip of such
+  characters passes with or without the guard: the contract plays it (titles, labels, choices, recipients, options)
+  and the removal of the guard from each of the four models stays green, by name, as an equivalent mutation here.
+- The Symfony tables are those of `TheliaMain.sql` (`DbalFormRows::withTables()`, `CmsTables::flag()` for the TINYINT(4)
+  columns, `CmsTables::timestamp()` for `deleted_at`). `StorageSchemaTest` compares the four tables with no key to list;
+  the indexes DBAL adds behind a key on its columns alone are named: `cms_form_field` (`form_id`, which the composite
+  indexes start with), `cms_form_i18n` and `cms_form_field_i18n` (primary key `id, locale`).
+- `FormRowsContract` (40 cases) is played by `PropelFormRowsTest`, `DbalFormRowsTest` and the double `InMemoryFormRows`
+  (which refuses a field of a form it does not hold, as the key does). After a refusal a case only reads. Texts are
+  compared with `assertSame` over the properties of the text (`assertEquals` reads a null as an empty text).
+- Each case was seen red under a sabotage of each adapter (166 mutations on Symfony, 124 on Thelia, the core played on
+  both): `var/measure/sabotage-storage-4f1.py`. Ten mutations of the Symfony adapter, one of the core and two of the Thelia
+  adapter first stayed green (a text null read as empty, a restore of every form, a text of a field read from another
+  language, a change of an unknown form or field that adds a row), because the cases compared with `assertEquals` or
+  never held a second form in the bin or counted the rows; the cases were tightened. On Thelia the cases that the
+  schema alone holds were seen red under a change of the test database (unique code and unique name made plain, then the
+  three cascades dropped, then put back; `SHOW CREATE TABLE` of the four tables identical but for the counters). The
+  mutation of `UniqueViolation` of the core only shows on Thelia, the four removals of the guard are the equivalent
+  ones above. The double is not sabotaged.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

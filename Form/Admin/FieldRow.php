@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Form\Admin;
 
 use OpenStudio\CmsBundle\Form\FieldType;
-use TheliaCMS\Model\CmsFormField;
+use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
 
 /**
  * A line of the field list of a form.
@@ -23,7 +23,8 @@ use TheliaCMS\Model\CmsFormField;
 final readonly class FieldRow
 {
     public function __construct(
-        public CmsFormField $field,
+        public StoredFormField $field,
+        public ?string $label,
         public FieldType $type,
         public bool $canMoveUp,
         public bool $canMoveDown,

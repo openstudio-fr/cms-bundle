@@ -14,18 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Form\Storage\FormTexts;
+use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use TheliaCMS\Form\FormCatalog;
+use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Menu\MenuTargetResolver;
 use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Menu\PropelMenuRows;
-use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuQuery;
@@ -55,6 +57,8 @@ use TheliaLibrary\Model\Map\LibraryImageTableMap;
 final class ReachabilityCostTest extends CmsIntegrationTestCase
 {
     use CountsStatements;
+
+    use \TheliaCMS\Tests\Integration\Form\ReadsStoredForms;
 
     private const MAPS = [
         CmsPageTableMap::class,
@@ -130,9 +134,10 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
     public function testThePrivacyLinkOfAFormDoesNotReadThePage(): void
     {
         $check = function (CmsPage $page): ?string {
-            $form = (new CmsForm())->setCode('reachability-'.bin2hex(random_bytes(4)))->setPrivacyPolicyPageId((int) $page->getId());
-            $form->setLocale($this->locale())->setTitle('Contact');
-            $form->save();
+            $form = $this->storedForm((new PropelFormRows())->addForm(
+                new FormValues('reachability-'.bin2hex(random_bytes(4)), privacyPolicyPageId: (int) $page->getId()),
+                [$this->locale() => new FormTexts('Contact')],
+            ));
 
             return $this->getService(FormCatalog::class)->definitionOf($form, $this->locale())->privacyPolicyUrl;
         };
