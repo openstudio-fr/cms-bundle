@@ -38,9 +38,9 @@
                             <tr data-testid="cms-menu-row-{{ menu.id }}">
                                 <td>
                                     <a href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_language_id: edit_language_id }) }}">
-                                        {{ menu.title|default('#' ~ menu.id) }}
+                                        {{ menu.titleIn(edit_locale)|default('#' ~ menu.id) }}
                                     </a>
-                                    {% if menu.visible != 1 %}
+                                    {% if not menu.visible %}
                                         <span class="badge text-bg-secondary ms-1" data-testid="cms-menu-hidden-{{ menu.id }}"
                                               title="{{ 'Nothing of this menu is shown on the site.'|trans({}, 'theliacms') }}">
                                             <i class="bi bi-eye-slash" aria-hidden="true"></i> {{ 'Hidden'|trans({}, 'theliacms') }}

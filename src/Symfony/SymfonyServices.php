@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
@@ -38,6 +39,7 @@ use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
+use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
@@ -108,6 +110,7 @@ final class SymfonyServices
         $services->alias(IconNameRows::class, DbalIconNameRows::class);
         $services->alias(VideoConversionRows::class, DbalVideoConversionRows::class);
         $services->alias(GenerationLedger::class, DbalGenerationLedger::class);
+        $services->alias(MenuRows::class, DbalMenuRows::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)

@@ -28,7 +28,7 @@
 
     {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
-            {{ is_new ? 'New menu'|trans({}, 'theliacms') : menu.title|default('#' ~ menu.id) }}
+            {{ is_new ? 'New menu'|trans({}, 'theliacms') : menu.titleIn(edit_locale)|default('#' ~ menu.id) }}
             {% if not is_new %}<code class="ms-2 fs-6">{{ menu.code }}</code>{% endif %}
         {% endblock %}
 
@@ -49,7 +49,7 @@
         </div>
     {% endif %}
 
-    {% if not is_new and menu.visible != 1 %}
+    {% if not is_new and not menu.visible %}
         <div class="alert alert-secondary d-flex gap-2" role="alert" data-testid="cms-menu-hidden">
             <i class="bi bi-eye-slash" aria-hidden="true"></i>
             <div>
@@ -159,7 +159,7 @@
                                                         {% if row.hiddenByParent %}{{ 'Hidden by the entry above'|trans({}, 'theliacms') }}{% else %}{{ 'Hidden'|trans({}, 'theliacms') }}{% endif %}
                                                     </span>
                                                 {% endif %}
-                                                {% if row.item.openNewTab == 1 %}
+                                                {% if row.item.openNewTab %}
                                                     <i class="bi bi-box-arrow-up-right ms-1 text-secondary" aria-hidden="true"
                                                        title="{{ 'Opens in a new tab'|trans({}, 'theliacms') }}"></i>
                                                 {% endif %}

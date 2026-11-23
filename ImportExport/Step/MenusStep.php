@@ -17,7 +17,9 @@ namespace TheliaCMS\ImportExport\Step;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\Locale\Languages;
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Menu\Storage\MenuEntryValues;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentQuery;
@@ -26,10 +28,6 @@ use Thelia\Model\ProductQuery;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\DealerStores;
 use TheliaCMS\ImportExport\SiteDocument;
-use TheliaCMS\Model\CmsMenu;
-use TheliaCMS\Model\CmsMenuItem;
-use TheliaCMS\Model\CmsMenuItemQuery;
-use TheliaCMS\Model\CmsMenuQuery;
 
 /**
  * The menus of a file, with their entries.
@@ -38,6 +36,7 @@ final readonly class MenusStep
 {
     public function __construct(
         private Languages $languages,
+        private MenuRows $rows,
     ) {
     }
 
@@ -54,7 +53,7 @@ final readonly class MenusStep
         $menus = $document->menus();
         // The shared menus first, whatever order the file is in: the menu of
         // a language is only taken in beside the shared menu of its code.
-        usort($menus, static fn (array $a, array $b): int => (CmsMenuQuery::SHARED === self::menuLocale($b)) <=> (CmsMenuQuery::SHARED === self::menuLocale($a)));
+        usort($menus, static fn (array $a, array $b): int => (StoredMenu::SHARED === self::menuLocale($b)) <=> (StoredMenu::SHARED === self::menuLocale($a)));
 
         foreach ($menus as $menu) {
             $code = trim((string) ($menu['code'] ?? ''));
@@ -67,7 +66,7 @@ final readonly class MenusStep
 
             $menuLocale = self::menuLocale($menu);
 
-            if (CmsMenuQuery::SHARED !== $menuLocale) {
+            if (StoredMenu::SHARED !== $menuLocale) {
                 if (null === $this->languages->find($menuLocale)) {
                     $report->warn(\sprintf('The menu "%s" of the language %s was left out: this site has no such language.', $code, $menuLocale));
                     $report->skipped('menus');
@@ -77,7 +76,7 @@ final readonly class MenusStep
 
                 // Nothing on this site would list it, and nothing would remove
                 // it with the menu of its code.
-                if (null === CmsMenuQuery::findShared($code, $connection)) {
+                if (null === $this->rows->menuOf($code, StoredMenu::SHARED)) {
                     $report->warn(\sprintf('The menu "%s" of the language %s was left out: neither the file nor this site has the shared menu of that code.', $code, $menuLocale));
                     $report->skipped('menus');
 
@@ -85,7 +84,7 @@ final readonly class MenusStep
                 }
             }
 
-            $existing = CmsMenuQuery::findForLocale($code, $menuLocale, $connection);
+            $existing = $this->rows->menuOf($code, $menuLocale);
 
             if (null !== $existing && !$options->replace) {
                 $report->skipped('menus');
@@ -93,19 +92,24 @@ final readonly class MenusStep
                 continue;
             }
 
-            $model = $existing ?? (new CmsMenu())->setCode($code)->setMenuLocale($menuLocale);
             // A file written before menus could be hidden has no key: visible.
-            $model->setVisible(($menu['visible'] ?? true) ? 1 : 0);
+            $visible = (bool) ($menu['visible'] ?? true);
+            $titles = [];
 
             foreach ($menu['translations'] ?? [] as $locale => $translation) {
-                $model->setLocale((string) $locale)->setTitle((string) ($translation['title'] ?? $code));
+                $titles[(string) $locale] = (string) ($translation['title'] ?? $code);
             }
 
-            $model->save($connection);
+            if (null === $existing) {
+                $menuId = $this->rows->addMenu($code, $menuLocale, $visible, $titles);
+            } else {
+                $menuId = $existing->id;
+                $this->rows->changeMenu($menuId, $code, $visible, $titles);
+            }
 
             // The entries of a replaced menu are rebuilt rather than merged:
             // merging two trees by position produces an order nobody asked for.
-            CmsMenuItemQuery::create()->filterByMenuId($model->getId())->delete($connection);
+            $this->rows->clearEntries($menuId);
 
             $itemIds = [];
 
@@ -121,28 +125,27 @@ final readonly class MenusStep
 
                 $parentUid = null === ($item['parent'] ?? null) ? null : (string) $item['parent'];
 
-                $entry = (new CmsMenuItem())
-                    ->setMenuId($model->getId())
-                    ->setParent(null !== $parentUid ? ($itemIds[$parentUid] ?? 0) : 0)
-                    ->setPosition((int) ($item['position'] ?? 0))
-                    ->setTargetType($targetType)
-                    ->setTargetId($targetId)
-                    ->setUrl($item['url'] ?? null)
-                    ->setOpenNewTab(($item['open_new_tab'] ?? false) ? 1 : 0)
-                    ->setVisible(($item['visible'] ?? true) ? 1 : 0);
+                $labels = [];
 
                 foreach ($item['translations'] ?? [] as $locale => $translation) {
-                    $entry->setLocale((string) $locale)->setLabel($translation['label'] ?? null);
+                    $labels[(string) $locale] = $translation['label'] ?? null;
                 }
 
-                $entry->save($connection);
-                $itemIds[(string) ($item['uid'] ?? '')] = (int) $entry->getId();
+                $itemIds[(string) ($item['uid'] ?? '')] = $this->rows->addEntry($menuId, new MenuEntryValues(
+                    parent: null !== $parentUid ? ($itemIds[$parentUid] ?? 0) : 0,
+                    position: (int) ($item['position'] ?? 0),
+                    targetType: $targetType,
+                    targetId: $targetId,
+                    url: $item['url'] ?? null,
+                    openNewTab: (bool) ($item['open_new_tab'] ?? false),
+                    visible: (bool) ($item['visible'] ?? true),
+                ), $labels);
             }
 
             null !== $existing ? $report->replaced('menus') : $report->created('menus');
 
-            if (null !== $existing && CmsMenuQuery::SHARED === $menuLocale) {
-                $this->warnAboutKeptMenus($code, $menus, $report, $connection);
+            if (null !== $existing && StoredMenu::SHARED === $menuLocale) {
+                $this->warnAboutKeptMenus($code, $menus, $report);
             }
         }
     }
@@ -153,23 +156,14 @@ final readonly class MenusStep
      *
      * @param list<array<mixed>> $menus
      */
-    private function warnAboutKeptMenus(string $code, array $menus, ImportReport $report, ConnectionInterface $connection): void
+    private function warnAboutKeptMenus(string $code, array $menus, ImportReport $report): void
     {
         $inFile = array_map(
             static fn (array $menu): string => self::menuLocale($menu),
             array_filter($menus, static fn (array $menu): bool => trim((string) ($menu['code'] ?? '')) === $code),
         );
 
-        $kept = array_values(array_diff(array_map(
-            'strval',
-            CmsMenuQuery::create()
-                ->filterByCode($code)
-                ->filterByMenuLocale(CmsMenuQuery::SHARED, Criteria::NOT_EQUAL)
-                ->orderByMenuLocale()
-                ->select(['MenuLocale'])
-                ->find($connection)
-                ->toArray(),
-        ), $inFile));
+        $kept = array_values(array_diff($this->rows->detachedLocales($code), $inFile));
 
         if ([] !== $kept) {
             $report->warn(\sprintf('The shared menu "%s" was replaced, but the language(s) %s keep a menu of their own that the file does not carry.', $code, implode(', ', $kept)));
@@ -186,7 +180,7 @@ final readonly class MenusStep
     {
         $locale = $menu['locale'] ?? null;
 
-        return \is_string($locale) ? trim($locale) : CmsMenuQuery::SHARED;
+        return \is_string($locale) ? trim($locale) : StoredMenu::SHARED;
     }
 
     /**

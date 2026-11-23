@@ -328,7 +328,11 @@ final class LocaleMenuScreenTest extends AdminScreenTestCase
 
     private function entries(CmsMenu $menu): int
     {
-        return $this->getService(CmsMenuRepository::class)->entryCount($menu);
+        $repository = $this->getService(CmsMenuRepository::class);
+        $stored = $repository->find((int) $menu->getId());
+        self::assertNotNull($stored);
+
+        return $repository->entryCount($stored);
     }
 
     private function forgetMenus(): void
@@ -341,8 +345,10 @@ final class LocaleMenuScreenTest extends AdminScreenTestCase
     {
         $detached = $this->getService(CmsMenuWriter::class)->detach((string) $shared->getCode(), $this->other);
         $this->forgetMenus();
+        $model = CmsMenuQuery::create()->findPk($detached->id);
+        self::assertInstanceOf(CmsMenu::class, $model);
 
-        return $detached;
+        return $model;
     }
 
     /**

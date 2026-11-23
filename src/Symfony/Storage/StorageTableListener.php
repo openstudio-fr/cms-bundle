@@ -20,6 +20,7 @@ use Doctrine\ORM\Tools\ToolEvents;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
+use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 
 /**
@@ -35,6 +36,7 @@ final readonly class StorageTableListener
         $schema = DbalPageDocuments::withTables($event->getSchema());
         $schema = DbalIconNameRows::withTable($schema);
         $schema = DbalGenerationLedger::withTable($schema);
+        $schema = DbalMenuRows::withTables($schema);
 
         $event->setSchema(DbalVideoConversionRows::withTable($schema));
     }

@@ -30,6 +30,10 @@ final class StorageSchemaTest extends KernelTestCase
     /** The tables of TheliaMain.sql the Symfony adapter holds so far. */
     private const array COMPARED = [
         'cms_icon',
+        'cms_menu',
+        'cms_menu_i18n',
+        'cms_menu_item',
+        'cms_menu_item_i18n',
         'cms_page_document',
         'cms_page_document_i18n',
         'cms_page_generation',
@@ -50,6 +54,9 @@ final class StorageSchemaTest extends KernelTestCase
      * does. Redundant, never read; listed so that no other index slips in.
      */
     private const array KEY_INDEXES_OF_DBAL = [
+        'cms_menu_i18n' => ['IDX_F47F88B5BF396750' => ['id']],
+        'cms_menu_item' => ['IDX_1432B53DCCD7E912' => ['menu_id']],
+        'cms_menu_item_i18n' => ['IDX_D82F4CB9BF396750' => ['id']],
         'cms_page_document_i18n' => ['IDX_CBE537B3BF396750' => ['id']],
     ];
 

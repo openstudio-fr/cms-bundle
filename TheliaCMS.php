@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -73,6 +74,7 @@ use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaMediaTags;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
+use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
@@ -552,6 +554,7 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(IconNameRows::class, PropelIconNameRows::class);
         $servicesConfigurator->alias(VideoConversionRows::class, PropelVideoConversionRows::class);
         $servicesConfigurator->alias(GenerationLedger::class, PropelGenerationLedger::class);
+        $servicesConfigurator->alias(MenuRows::class, PropelMenuRows::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

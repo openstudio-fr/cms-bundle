@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Partial\Admin;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Partial\MissingPartialPropException;
 use OpenStudio\CmsBundle\Partial\UnknownPartialException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -107,12 +108,10 @@ final readonly class CmsPartialController
         $locale = $request->getLocale();
 
         return new JsonResponse(array_map(
-            static function ($menu) use ($locale): array {
-                $menu->setLocale($locale);
+            static function (StoredMenu $menu) use ($locale): array {
+                $title = trim((string) $menu->titleIn($locale));
 
-                $title = trim((string) $menu->getTitle());
-
-                return ['id' => (int) $menu->getId(), 'name' => '' === $title ? (string) $menu->getCode() : $title];
+                return ['id' => $menu->id, 'name' => '' === $title ? $menu->code : $title];
             },
             $this->menus->sharedMenus(),
         ));

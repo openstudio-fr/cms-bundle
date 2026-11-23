@@ -22,15 +22,14 @@ use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use TheliaCMS\Content\Kind\ContentKind;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Model\CmsFormQuery;
-use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
@@ -57,6 +56,7 @@ final readonly class KindContents
         private CachePurger $httpCache,
         private PageInvalidator $invalidator,
         private MenuCache $menuCache,
+        private MenuRows $menuRows,
         private CmsActivityLog $activityLog,
         private PublishedPageRepository $published,
         private CmsSettings $settings,
@@ -277,7 +277,7 @@ final readonly class KindContents
 
             $removed = $this->addresses->removeOfPages([$id]);
             CmsPageSearchQuery::create()->filterByPageId($id)->delete($connection);
-            $menuEntries = $this->removeFromMenus($id, $connection);
+            $menuEntries = $this->menuRows->deleteEntriesPointingAt(MenuTargetType::Page->value, $id);
 
             $connection->commit();
         } catch (\Throwable $throwable) {
@@ -297,34 +297,6 @@ final readonly class KindContents
         $this->activityLog->record('UPDATE', $id, \sprintf('CMS page #%d adopted as %s%s', $id, $kind->activityName(), $removed->logNote()));
 
         return $page;
-    }
-
-    /**
-     * @return int how many entries were removed
-     */
-    private function removeFromMenus(int $pageId, ConnectionInterface $connection): int
-    {
-        $entryIds = array_map(intval(...), CmsMenuItemQuery::create()
-            ->filterByTargetType(MenuTargetType::Page->value)
-            ->filterByTargetId($pageId)
-            ->orderById()
-            ->select(['Id'])
-            ->find($connection)
-            ->toArray());
-
-        foreach ($entryIds as $entryId) {
-            // Read again: an entry above this one may have been removed since.
-            $entry = CmsMenuItemQuery::create()->findPk($entryId, $connection);
-
-            if (null === $entry) {
-                continue;
-            }
-
-            CmsMenuItemQuery::create()->filterByParent($entryId)->update(['Parent' => $entry->getParent()], $connection);
-            $entry->delete($connection);
-        }
-
-        return \count($entryIds);
     }
 
     private function hasAPublishedVersion(int $pageId): bool

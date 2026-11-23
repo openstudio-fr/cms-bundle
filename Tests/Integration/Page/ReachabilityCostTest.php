@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
@@ -23,6 +24,7 @@ use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Menu\MenuTargetResolver;
 use TheliaCMS\Menu\MenuTargetType;
+use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
@@ -219,7 +221,7 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
         $stack->push($request);
     }
 
-    private function entryTo(CmsPage $page): CmsMenuItem
+    private function entryTo(CmsPage $page): StoredMenuEntry
     {
         $menu = CmsMenuQuery::findShared('footer');
         self::assertInstanceOf(CmsMenu::class, $menu);
@@ -232,6 +234,9 @@ final class ReachabilityCostTest extends CmsIntegrationTestCase
             ->setTargetId((int) $page->getId());
         $entry->save();
 
-        return $entry;
+        $stored = (new PropelMenuRows())->entry((int) $menu->getId(), (int) $entry->getId());
+        self::assertNotNull($stored);
+
+        return $stored;
     }
 }
