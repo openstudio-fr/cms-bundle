@@ -59,6 +59,13 @@ final class ScheduledChangesTest extends CmsIntegrationTestCase
         self::assertEquals($this->now->modify('+2 days'), $this->changes()->nextAfter($this->now));
     }
 
+    public function testAPublicationAloneIsTheNextChangeAndSoIsARemovalAlone(): void
+    {
+        $this->createPage('Page qui arrive seule')->setPublishAt($this->now->modify('+3 days'))->save();
+
+        self::assertEquals($this->now->modify('+3 days'), $this->changes()->nextAfter($this->now));
+    }
+
     /**
      * A hidden page, a page in the bin and a page model are never shown, so
      * their dates change nothing a visitor sees.

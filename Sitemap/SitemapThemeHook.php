@@ -16,9 +16,9 @@ namespace TheliaCMS\Sitemap;
 
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Sitemap\SitemapEntry;
-use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
 use TheliaCMS\Http\CoreUrls;
@@ -49,6 +49,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
         private RequestStack $requestStack,
         private ScheduledChanges $scheduledChanges,
         private PublicPageUrls $pageUrls,
+        private PageRows $pages,
     ) {
     }
 
@@ -104,7 +105,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
             return null;
         }
 
-        $published = $this->publishedPages($now);
+        $published = $this->publishedPages($now, $this->locales(''));
         $addresses = $this->addresses($published);
 
         $out = [];
@@ -149,41 +150,26 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
 
     /**
      * Pages a visitor may reach, and when each language of them went live, in
-     * one statement and without reading any content.
+     * one read and without reading any content.
      *
      * The same conditions as `PublishedPageRepository::isReachable()`: online,
      * in the language, with an HTML to serve. The languages are the active ones
      * only, entries and alternates alike. A language marked noindex is left out
-     * of both.
+     * of both. The storage leaves out what no date brings back; the window of
+     * publication is the rule of `StoredPage::liveAt()`, at `$now`.
+     *
+     * @param list<string> $activeLocales
      *
      * @return array<int, array<string, \DateTimeImmutable>> page id, then locale
      */
-    private function publishedPages(\DateTimeImmutable $now): array
+    private function publishedPages(\DateTimeImmutable $now, array $activeLocales): array
     {
-        $bound = $now->format('Y-m-d H:i:s');
-
-        $statement = Propel::getConnection()->prepare(<<<'SQL'
-            SELECT p.id AS page_id, c.locale, c.published_at
-            FROM cms_page p
-            INNER JOIN cms_page_content c ON c.page_id = p.id
-            INNER JOIN lang l ON l.locale = c.locale AND l.active = 1
-            LEFT JOIN cms_page_i18n i ON i.id = p.id AND i.locale = c.locale
-            WHERE p.deleted_at IS NULL
-              AND p.visible = 1
-              AND p.model = 0
-              AND (p.publish_at IS NULL OR p.publish_at <= :now)
-              AND (p.unpublish_at IS NULL OR p.unpublish_at > :now_removal)
-              AND c.published_at IS NOT NULL
-              AND c.published_html IS NOT NULL
-              AND COALESCE(i.noindex, 0) = 0
-            ORDER BY p.id, c.locale
-            SQL);
-        $statement->execute(['now' => $bound, 'now_removal' => $bound]);
-
         $published = [];
 
-        foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
-            $published[(int) $row['page_id']][(string) $row['locale']] = new \DateTimeImmutable((string) $row['published_at']);
+        foreach ($this->pages->indexableLocales($activeLocales) as $row) {
+            if ($row->isOnline($now)) {
+                $published[$row->pageId][$row->locale] = $row->publishedAt;
+            }
         }
 
         return $published;

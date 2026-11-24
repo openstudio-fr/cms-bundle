@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
@@ -37,7 +38,6 @@ use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
-use TheliaCMS\Page\PublishedPageRepository;
 
 /**
  * What a module does with its contents of a kind: make one, find them, read
@@ -59,7 +59,6 @@ final readonly class KindContents
         private MenuRows $menuRows,
         private FormRows $forms,
         private CmsActivityLog $activityLog,
-        private PublishedPageRepository $published,
         private CmsSettings $settings,
         private PageAddresses $addresses,
     ) {
@@ -244,7 +243,7 @@ final readonly class KindContents
             throw PageCannotBeAdoptedException::inTheBin($id);
         }
 
-        if (!$this->published->isLive($page) && $this->hasAPublishedVersion($id)) {
+        if (!StoredPage::liveAt($page->getDeletedAt(), $page->getVisible(), $page->getModel(), $page->getPublishAt(), $page->getUnpublishAt(), new \DateTimeImmutable()) && $this->hasAPublishedVersion($id)) {
             throw PageCannotBeAdoptedException::offlineWithAPublishedVersion($id);
         }
 

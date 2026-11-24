@@ -16,9 +16,11 @@ namespace App\Tests\Page;
 
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use TheliaCMS\Tests\Contract\Page\PageListingContract;
 use TheliaCMS\Tests\Contract\Page\PageRowsContract;
 
 /**
@@ -27,6 +29,7 @@ use TheliaCMS\Tests\Contract\Page\PageRowsContract;
  */
 final class DbalPageRowsTest extends KernelTestCase
 {
+    use PageListingContract;
     use PageRowsContract;
 
     private int $lastTag = 0;
@@ -67,6 +70,11 @@ final class DbalPageRowsTest extends KernelTestCase
     protected function storeTexts(int $pageId, string $locale, array $columns): void
     {
         $this->connection()->insert(DbalPageRows::TEXTS, ['id' => $pageId, 'locale' => $locale] + $columns);
+    }
+
+    protected function storeContent(int $pageId, string $locale, array $columns): void
+    {
+        $this->connection()->insert(DbalPageContentRows::TABLE, ['page_id' => $pageId, 'locale' => $locale] + $columns);
     }
 
     protected function aTag(): int

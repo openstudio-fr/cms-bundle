@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
+use OpenStudio\CmsBundle\Page\Storage\IndexablePageLocale;
+use OpenStudio\CmsBundle\Page\Storage\ListedPage;
+use OpenStudio\CmsBundle\Page\Storage\NextScheduledDates;
+use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
@@ -32,6 +36,8 @@ final class InMemoryPageRows implements PageRows
     private array $texts = [];
 
     private int $lastId = 0;
+
+    private ?InMemoryPageContentRows $contents = null;
 
     /**
      * @param array<string, int|string|null> $columns
@@ -104,6 +110,99 @@ final class InMemoryPageRows implements PageRows
     public function textsIn(int $id, string $locale): StoredPageTexts
     {
         return $this->texts[$id][$locale] ?? new StoredPageTexts($locale);
+    }
+
+    /** The contents the lists read: given by InMemoryPageContentRows, which is built over these pages. */
+    public function readContentsFrom(InMemoryPageContentRows $contents): void
+    {
+        $this->contents = $contents;
+    }
+
+    public function publishedListing(string $locale, PageListingFilter $filter = new PageListingFilter()): array
+    {
+        $listed = [];
+
+        foreach ($this->pages as $id => $page) {
+            $content = $this->contents?->find($id, $locale);
+            $texts = $this->textsIn($id, $locale);
+
+            if (null !== $page->deletedAt || 1 !== $page->visible || 0 !== $page->model || null === $content || !$content->isPublished()) {
+                continue;
+            }
+
+            if (null !== $filter->pageType && $page->pageType !== $filter->pageType
+                || null !== $filter->tagId && $page->tagId !== $filter->tagId
+                || null !== $filter->ids && !\in_array($id, $filter->ids, true)
+                || $id === $filter->excludingId
+                || null !== $filter->titleContains && (null === $texts->title || false === mb_stripos($texts->title, $filter->titleContains))) {
+                continue;
+            }
+
+            $listed[] = new ListedPage($page, $texts, $content->publishedAt);
+        }
+
+        return $listed;
+    }
+
+    public function childrenOf(array $parents): array
+    {
+        $ids = [];
+
+        foreach ($this->pages as $id => $page) {
+            if (\in_array($page->parent, $parents, true)) {
+                $ids[] = $id;
+            }
+        }
+
+        return $ids;
+    }
+
+    public function indexableLocales(array $locales): array
+    {
+        $rows = [];
+
+        foreach ($this->pages as $id => $page) {
+            if (null !== $page->deletedAt || 1 !== $page->visible || 0 !== $page->model) {
+                continue;
+            }
+
+            foreach ($locales as $locale) {
+                $content = $this->contents?->find($id, $locale);
+
+                if (null === $content || !$content->isPublished() || 0 !== $this->textsIn($id, $locale)->noindex) {
+                    continue;
+                }
+
+                $rows[] = [$id, $locale, new IndexablePageLocale($id, $locale, $content->publishedAt, $page->publishAt, $page->unpublishAt)];
+            }
+        }
+
+        usort($rows, static fn (array $a, array $b): int => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+
+        return array_column($rows, 2);
+    }
+
+    public function nextScheduledDates(\DateTimeInterface $after): NextScheduledDates
+    {
+        $after = StoredTime::read(StoredTime::of($after));
+        $publication = null;
+        $removal = null;
+
+        foreach ($this->pages as $page) {
+            if (null !== $page->deletedAt || 1 !== $page->visible || 0 !== $page->model) {
+                continue;
+            }
+
+            if (null !== $page->publishAt && $page->publishAt > $after && (null === $publication || $page->publishAt < $publication)) {
+                $publication = $page->publishAt;
+            }
+
+            if (null !== $page->unpublishAt && $page->unpublishAt > $after && (null === $removal || $page->unpublishAt < $removal)) {
+                $removal = $page->unpublishAt;
+            }
+        }
+
+        return new NextScheduledDates($publication, $removal);
     }
 
     private static function text(int|string|null $value): ?string

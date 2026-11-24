@@ -32,6 +32,7 @@ final class InMemoryPageContentRows implements PageContentRows
     public function __construct(
         private readonly InMemoryPageRows $pages,
     ) {
+        $pages->readContentsFrom($this);
     }
 
     /**

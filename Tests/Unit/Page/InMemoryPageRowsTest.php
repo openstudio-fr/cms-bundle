@@ -16,20 +16,26 @@ namespace TheliaCMS\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use PHPUnit\Framework\TestCase;
+use TheliaCMS\Tests\Contract\Page\PageListingContract;
 use TheliaCMS\Tests\Contract\Page\PageRowsContract;
+use TheliaCMS\Tests\Support\InMemoryPageContentRows;
 use TheliaCMS\Tests\Support\InMemoryPageRows;
 
 final class InMemoryPageRowsTest extends TestCase
 {
+    use PageListingContract;
     use PageRowsContract;
 
     private InMemoryPageRows $rows;
+
+    private InMemoryPageContentRows $contents;
 
     private int $lastTag = 0;
 
     protected function setUp(): void
     {
         $this->rows = new InMemoryPageRows();
+        $this->contents = new InMemoryPageContentRows($this->rows);
     }
 
     protected function pageRows(): PageRows
@@ -45,6 +51,11 @@ final class InMemoryPageRowsTest extends TestCase
     protected function storeTexts(int $pageId, string $locale, array $columns): void
     {
         $this->rows->storeTexts($pageId, $locale, $columns);
+    }
+
+    protected function storeContent(int $pageId, string $locale, array $columns): void
+    {
+        $this->contents->store($pageId, $locale, $columns);
     }
 
     protected function aTag(): int
