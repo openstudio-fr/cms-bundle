@@ -16,13 +16,17 @@ namespace TheliaCMS\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use TheliaCMS\Tests\Contract\Page\PageContentRowsContract;
+use TheliaCMS\Tests\Contract\Page\PageContentWritesContract;
 use TheliaCMS\Tests\Support\InMemoryPageContentRows;
 use TheliaCMS\Tests\Support\InMemoryPageRows;
 
 final class InMemoryPageContentRowsTest extends TestCase
 {
+    use ClockSensitiveTrait;
     use PageContentRowsContract;
+    use PageContentWritesContract;
 
     private InMemoryPageRows $pages;
 
@@ -42,6 +46,29 @@ final class InMemoryPageContentRowsTest extends TestCase
     protected function storePage(array $columns = []): int
     {
         return $this->pages->store($columns);
+    }
+
+    protected function storedColumn(int $pageId, string $locale, string $column): ?string
+    {
+        $content = $this->rows->find($pageId, $locale);
+
+        if (null === $content) {
+            return null;
+        }
+
+        $date = static fn (?\DateTimeImmutable $date): ?string => $date?->format('Y-m-d H:i:s');
+
+        return match ($column) {
+            'created_at' => $date($content->createdAt),
+            'updated_at' => $date($content->updatedAt),
+            'published_at' => $date($content->publishedAt),
+            default => throw new \LogicException($column),
+        };
+    }
+
+    protected function storedRowCount(int $pageId): int
+    {
+        return \count($this->rows->locales($pageId));
     }
 
     protected function storeContent(int $pageId, string $locale, array $columns): void

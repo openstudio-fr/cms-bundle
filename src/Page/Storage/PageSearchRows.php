@@ -18,7 +18,8 @@ namespace OpenStudio\CmsBundle\Page\Storage;
  * The search of the site over `cms_page_search`: the plain text of a page extracted when it was published, one row
  * per page and language, with a FULLTEXT index on the text.
  *
- * Read only here: the row is written at publication (lot J2). A row is searchable once the transaction that wrote it
+ * The row is written at publication (lot J2b1) and kept when the page is unpublished: the search itself leaves a page that
+ * is not published in the language out. A row is searchable once the transaction that wrote it
  * has committed (InnoDB): the contract plays outside the transaction of the suite.
  */
 interface PageSearchRows
@@ -34,4 +35,13 @@ interface PageSearchRows
      * stored.
      */
     public function search(string $expression, string $locale, \DateTimeInterface $now, int $limit, int $offset): PageSearchHits;
+
+    /**
+     * Writes the text of the page in a language: one row per page and language, replaced when it exists. A page that
+     * does not exist is refused (an exception, nothing written). Called inside the unit of work of the publication.
+     */
+    public function index(int $pageId, string $locale, string $text): void;
+
+    /** The text held for the page in the language; null when there is no row. */
+    public function textOf(int $pageId, string $locale): ?string;
 }

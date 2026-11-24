@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Propel;
 use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Content\Document;
@@ -55,6 +56,7 @@ final readonly class ContentWriter
         private AccessibilityChecker $accessibility,
         private CmsSettings $settings,
         private ContentVersions $versions,
+        private Transactions $transactions,
     ) {
     }
 
@@ -87,9 +89,8 @@ final readonly class ContentWriter
         $html = $this->sanitizer->html($this->normalizer->html($this->renderer->render($document, $target->key()->locale)), $this->mayPublishCustomCode());
 
         $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
 
-        try {
+        $this->transactions->run(function () use ($target, $document, $html, $provenance, $readVersion, $connection): void {
             $row = $target->row();
             $version = $row->claimDraft($connection, $readVersion);
             $row->saveDraft(
@@ -100,14 +101,9 @@ final readonly class ContentWriter
                 $version + 1,
                 $connection,
             );
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
-
-        $target->afterSaved();
+            // After the commit of the outermost unit: a refused save, or a restore that fails after it, leaves no trace.
+            $this->transactions->afterCommit($target->afterSaved(...));
+        });
     }
 
     /**
@@ -164,21 +160,15 @@ final readonly class ContentWriter
         }
 
         $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
 
-        try {
+        $this->transactions->run(function () use ($target, $restorable, $readVersion, $connection): void {
             // Refused before the current draft is kept: a stale restore keeps nothing.
             $target->row()->claimDraft($connection, $readVersion);
             $this->keepDraft($target);
             $this->saveContent($target, $restorable->document, null, $readVersion);
             // The draft put back brings its own mark, or none.
             $target->row()->replaceDraftProvenance($restorable->provenance);
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
+        });
     }
 
     /**
@@ -247,9 +237,8 @@ final readonly class ContentWriter
     public function publish(ContentTarget $target, ?int $readVersion = null): array
     {
         $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
 
-        try {
+        return $this->transactions->run(function () use ($target, $readVersion, $connection): array {
             $withCustomCode = $this->mayPublishCustomCode();
 
             $row = $target->row();
@@ -263,16 +252,11 @@ final readonly class ContentWriter
             $target->duringPublication($html, $connection);
             $this->versions->keepPublication($target, $snapshot, $connection);
 
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
+            // After the commit, with the page written: the cache purge, the log and the webhook of a publication that was rolled back never happen.
+            $this->transactions->afterCommit(static fn () => $target->afterPublished($wasOnline, $withCustomCode));
 
-            throw $throwable;
-        }
-
-        $target->afterPublished($wasOnline, $withCustomCode);
-
-        return $warnings;
+            return $warnings;
+        });
     }
 
     /**
@@ -297,14 +281,16 @@ final readonly class ContentWriter
      */
     public function unpublish(ContentTarget $target): void
     {
-        $row = $target->row();
-        $wasOnline = $row->isOnline();
+        $this->transactions->run(function () use ($target): void {
+            $row = $target->row();
+            $wasOnline = $row->isOnline();
 
-        if (!$row->isNew()) {
-            $row->takeOffline();
-        }
+            if (!$row->isNew()) {
+                $row->takeOffline();
+            }
 
-        $target->afterUnpublished($wasOnline);
+            $this->transactions->afterCommit(static fn () => $target->afterUnpublished($wasOnline));
+        });
     }
 
     /**

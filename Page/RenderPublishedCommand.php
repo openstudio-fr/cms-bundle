@@ -16,6 +16,7 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -29,7 +30,6 @@ use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 
@@ -64,6 +64,7 @@ final class RenderPublishedCommand extends Command
         private readonly ConsoleRequest $request,
         private readonly ContentKinds $kinds,
         private readonly ItemContentRows $itemContents,
+        private readonly PageContentRows $contents,
     ) {
         parent::__construct();
     }
@@ -191,15 +192,7 @@ final class RenderPublishedCommand extends Command
      */
     private function pageLocales(CmsPage $page, array $wanted): array
     {
-        $query = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByPublishedDocument(null, Criteria::ISNOTNULL);
-
-        if ([] !== $wanted) {
-            $query->filterByLocale($wanted, Criteria::IN);
-        }
-
-        return array_values(array_map('strval', $query->select(['Locale'])->find()->toArray()));
+        return $this->contents->localesWithPublishedDocument((int) $page->getId(), $wanted);
     }
 
     /**

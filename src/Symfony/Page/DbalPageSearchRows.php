@@ -77,6 +77,21 @@ final readonly class DbalPageSearchRows implements PageSearchRows
         ));
     }
 
+    public function index(int $pageId, string $locale, string $text): void
+    {
+        $this->connection->executeStatement(
+            'INSERT INTO '.self::TABLE.' (page_id, locale, content) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE content = VALUES(content)',
+            [$pageId, $locale, $text],
+        );
+    }
+
+    public function textOf(int $pageId, string $locale): ?string
+    {
+        $text = $this->connection->fetchOne('SELECT content FROM '.self::TABLE.' WHERE page_id = ? AND locale = ?', [$pageId, $locale]);
+
+        return \is_string($text) ? $text : null;
+    }
+
     /**
      * The table, as `Config/TheliaMain.sql` makes it, the key to `cms_page` included, and the FULLTEXT index on the
      * text that Thelia makes when the module is activated (it is not in that file).

@@ -20,6 +20,9 @@ use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Storage\StoredTime;
 use OpenStudio\CmsBundle\Storage\SupplementaryCharacters;
 use Propel\Runtime\Propel;
+use TheliaCMS\Model\CmsPageSearch;
+use TheliaCMS\Model\CmsPageSearchQuery;
+use TheliaCMS\Model\Map\CmsPageSearchTableMap;
 
 /**
  * The search of the site on Thelia: `MATCH ... AGAINST` over `cms_page_search`, joined to the page, its content and
@@ -83,5 +86,27 @@ final readonly class PropelPageSearchRows implements PageSearchRows
         }
 
         return new PageSearchHits($total, $hits);
+    }
+
+    public function index(int $pageId, string $locale, string $text): void
+    {
+        $row = CmsPageSearchQuery::create()->filterByPageId($pageId)->filterByLocale($locale)->findOne()
+            ?? (new CmsPageSearch())->setPageId($pageId)->setLocale($locale);
+
+        try {
+            $row->setContent($text)->save();
+        } catch (\Throwable $throwable) {
+            // The pooled instance holds what was refused: a later read of the request must see the table.
+            CmsPageSearchTableMap::removeInstanceFromPool($row);
+
+            throw $throwable;
+        }
+    }
+
+    public function textOf(int $pageId, string $locale): ?string
+    {
+        $texts = CmsPageSearchQuery::create()->filterByPageId($pageId)->filterByLocale($locale)->select(['Content'])->find()->toArray();
+
+        return isset($texts[0]) ? SupplementaryCharacters::fromNumericReferences((string) $texts[0]) : null;
     }
 }

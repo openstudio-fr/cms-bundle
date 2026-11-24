@@ -16,14 +16,16 @@ namespace TheliaCMS\Install;
 
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Storage\PropelTransactionBoundary;
 
@@ -41,6 +43,7 @@ final readonly class LegalPagesSeeder
         private CmsUrlService $urls = new CmsUrlService(),
         private PageRows $pages = new PropelPageRows(),
         private Transactions $transactions = new Transactions(new PropelTransactionBoundary()),
+        private PageContentRows $contents = new PropelPageContentRows(),
     ) {
     }
 
@@ -94,12 +97,7 @@ final readonly class LegalPagesSeeder
                 // renders and publishes later, the same as any other page.
                 $html = LegalPageTemplates::html($translation);
 
-                (new CmsPageContent())
-                    ->setPageId($pageId)
-                    ->setLocale($locale)
-                    ->setDraftDocument(Document::richText($html)->toJson())
-                    ->setDraftHtml($html)
-                    ->save();
+                $this->contents->create(new NewPageContent($pageId, $locale, Document::richText($html)->toJson(), $html));
 
                 // No explicit slug: the URL is derived from the localized
                 // title, exactly as it is on every later save. Forcing the

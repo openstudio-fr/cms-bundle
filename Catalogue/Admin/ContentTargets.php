@@ -18,6 +18,9 @@ use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use OpenStudio\CmsBundle\Content\Pipeline\PlaceholderContentChecker;
 use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Search\SearchTextExtractor;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItemType;
@@ -55,6 +58,9 @@ final readonly class ContentTargets
         private PageAuthorship $authorship,
         private ContentKinds $kinds,
         private PageWebhooks $webhooks,
+        private PageContentRows $pageContents,
+        private PageRows $pages,
+        private PageSearchRows $pageSearch,
     ) {
     }
 
@@ -81,7 +87,7 @@ final readonly class ContentTargets
 
     private function pageTarget(CmsPage $page, string $locale): PageContentTarget
     {
-        return new PageContentTarget($page, $locale, $this->activityLog, $this->invalidator, $this->fields, $this->placeholders, $this->searchText, $this->pageRevisions, $this->urls, $this->authorship, $this->webhooks);
+        return new PageContentTarget($page, $locale, $this->activityLog, $this->invalidator, $this->fields, $this->placeholders, $this->searchText, $this->pageRevisions, $this->urls, $this->authorship, $this->webhooks, $this->pageContents, $this->pages, $this->pageSearch);
     }
 
     public function forItem(CatalogueItem $item): ItemContentTarget

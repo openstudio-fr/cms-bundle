@@ -17,10 +17,10 @@ namespace TheliaCMS\Page\Admin;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\Revision;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Content\Editing\RevisionStore;
-use TheliaCMS\Model\CmsPageContentQuery;
 
 /**
  * The versions of the pages: the draft a page holds now, and the revisions kept in `cms_page_revision` through
@@ -30,14 +30,15 @@ final readonly class PageRevisionStore implements RevisionStore
 {
     public function __construct(
         private PageRevisionRows $rows,
+        private PageContentRows $contents,
     ) {
     }
 
     public function draftOf(ContentKey $key): ?ContentSnapshot
     {
-        $content = CmsPageContentQuery::create()->filterByPageId($key->id)->filterByLocale($key->locale)->findOne();
+        $content = $this->contents->find($key->id, $key->locale);
 
-        return null === $content ? null : new ContentSnapshot($content->getDraftDocument(), $content->getDraftHtml(), $content->getDraftProvenance());
+        return null === $content ? null : new ContentSnapshot($content->draftDocument, $content->draftHtml, $content->draftProvenance);
     }
 
     public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy, ?ConnectionInterface $connection = null): void

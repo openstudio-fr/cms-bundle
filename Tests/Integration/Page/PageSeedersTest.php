@@ -17,8 +17,10 @@ namespace TheliaCMS\Tests\Integration\Page;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Address\TheliaPageAddresses;
+use TheliaCMS\Content\Document;
 use TheliaCMS\Install\HomePageSeeder;
 use TheliaCMS\Install\LegalPagesSeeder;
+use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
@@ -56,13 +58,26 @@ final class PageSeedersTest extends CmsIntegrationTestCase
         self::assertSame([0, 1, 0, 'default', 0], [$page?->titleBand, $page?->visible, $page?->parent, $page?->pageType, $page?->model]);
         self::assertSame((string) $id, (string) TheliaCMS::getConfigValue('home_page_id', '0'));
         $addresses = new TheliaPageAddresses();
+        $contents = new PropelPageContentRows();
         $seeded = 0;
 
         foreach ($this->seededLocales(HomePageSeeder::PAGES) as $locale) {
             self::assertNotSame('', trim((string) $rows->textsIn($id, $locale)->title), 'The title in '.$locale);
             self::assertNotNull($addresses->current($id, $locale), 'The address in '.$locale);
+
+            $content = $contents->find($id, $locale);
+            $document = HomePageSeeder::document(HomePageSeeder::PAGES[$locale])->toJson();
+            self::assertSame($document, $content?->draftDocument, 'The draft in '.$locale);
+            self::assertNotSame('', (string) $content->draftHtml);
+            self::assertSame($document, $content->publishedDocument, 'Online in '.$locale);
+            self::assertSame($content->draftHtml, $content->publishedHtml);
+            self::assertNotNull($content->publishedAt);
+            self::assertEquals($content->publishedAt, $content->updatedAt, 'Not changed since its publication.');
+            self::assertSame(0, $content->draftVersion);
             ++$seeded;
         }
+
+        self::assertEqualsCanonicalizing($this->seededLocales(HomePageSeeder::PAGES), $contents->locales($id), 'A content in each language seeded, and no other.');
 
         self::assertGreaterThan(0, $seeded);
     }
@@ -70,6 +85,7 @@ final class PageSeedersTest extends CmsIntegrationTestCase
     public function testTheLegalPagesAreSeededOnlineInOrderWithTheirTitlesAndAddresses(): void
     {
         $rows = new PropelPageRows();
+        $contents = new PropelPageContentRows();
         $addresses = new TheliaPageAddresses();
         $known = array_map(static fn ($page): int => $page->id, $rows->ordinaryChildrenOf(0));
 
@@ -88,7 +104,16 @@ final class PageSeedersTest extends CmsIntegrationTestCase
             foreach ($this->seededLocales($templates[$index]) as $locale) {
                 self::assertSame($templates[$index][$locale]['title'], $rows->textsIn($page->id, $locale)->title);
                 self::assertNotNull($addresses->current($page->id, $locale), 'The address in '.$locale);
+
+                $html = LegalPageTemplates::html($templates[$index][$locale]);
+                $content = $contents->find($page->id, $locale);
+                self::assertSame(Document::richText($html)->toJson(), $content?->draftDocument, 'The draft in '.$locale);
+                self::assertSame($html, $content->draftHtml);
+                self::assertNull($content->publishedHtml, 'A draft until someone writes the real text.');
+                self::assertNull($content->publishedAt);
             }
+
+            self::assertEqualsCanonicalizing($this->seededLocales($templates[$index]), $contents->locales($page->id));
         }
     }
 
