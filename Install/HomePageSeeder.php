@@ -14,21 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Install;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
-use Symfony\Component\Clock\Clock;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\HighlightsSection;
 use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
 use TheliaCMS\Storage\PropelTransactionBoundary;
@@ -81,6 +83,7 @@ final readonly class HomePageSeeder
         private CmsSettings $settings = new CmsSettings(new ModuleConfigSettingStore()),
         private PageRows $pages = new PropelPageRows(),
         private Transactions $transactions = new Transactions(new PropelTransactionBoundary()),
+        private PageContentRows $contents = new PropelPageContentRows(),
     ) {
     }
 
@@ -115,20 +118,12 @@ final readonly class HomePageSeeder
         foreach ($locales as $locale) {
             $document = self::document(self::PAGES[$locale]);
             $html = $this->renderer->render($document, $locale);
-            // One instant for the draft and its publication: the page is not "changed since".
-            $now = Clock::get()->now();
 
-            (new CmsPageContent())
-                ->setPageId($pageId)
-                ->setLocale($locale)
-                ->setDraftDocument($document->toJson())
-                ->setDraftHtml($html)
-                ->setPublishedDocument($document->toJson())
-                ->setPublishedHtml($html)
-                ->setPublishedAt($now)
-                ->setCreatedAt($now)
-                ->setUpdatedAt($now)
-                ->save();
+            // The draft and its publication in one unit: the publication stamps its date and the one of the last change from one reading of the clock, so the page is not "changed since".
+            $this->transactions->run(function () use ($pageId, $locale, $document, $html): void {
+                $this->contents->create(new NewPageContent($pageId, $locale, $document->toJson(), $html));
+                $this->contents->publish($pageId, $locale, new ContentSnapshot($document->toJson(), $html, null));
+            });
 
             $this->urls->refreshPage($pageId, $locale);
         }

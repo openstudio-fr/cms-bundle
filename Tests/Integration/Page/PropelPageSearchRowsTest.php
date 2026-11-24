@@ -22,7 +22,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\CmsPageSearch;
 use TheliaCMS\Page\PropelPageSearchRows;
 use TheliaCMS\Tests\Contract\Page\PageSearchRowsContract;
 
@@ -95,6 +94,16 @@ final class PropelPageSearchRowsTest extends IntegrationTestCase
         self::assertSame("texte \u{1F600} emojir", $found->hits[0]->content);
     }
 
+    /** The text held is read by the port as characters: the model spelled them out as references. */
+    public function testTheTextOfARowIsReadAsCharacters(): void
+    {
+        $page = $this->storePage();
+        $this->searchRows()->index($page, 'fr_FR', 'texte');
+        Propel::getConnection('TheliaMain')->prepare('UPDATE cms_page_search SET content = ? WHERE page_id = ?')->execute(['texte &#128512; lu', $page]);
+
+        self::assertSame("texte \u{1F600} lu", $this->searchRows()->textOf($page, 'fr_FR'));
+    }
+
     protected function searchRows(): PageSearchRows
     {
         return new PropelPageSearchRows();
@@ -121,10 +130,5 @@ final class PropelPageSearchRowsTest extends IntegrationTestCase
         $content = new CmsPageContent();
         $content->fromArray(['page_id' => $pageId, 'locale' => $locale] + $columns, TableMap::TYPE_FIELDNAME);
         $content->save();
-    }
-
-    protected function storeSearch(int $pageId, string $locale, string $content): void
-    {
-        (new CmsPageSearch())->setPageId($pageId)->setLocale($locale)->setContent($content)->save();
     }
 }

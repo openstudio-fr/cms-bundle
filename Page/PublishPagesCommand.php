@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
 use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -30,7 +31,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 
@@ -59,6 +59,7 @@ final class PublishPagesCommand extends Command
     public function __construct(
         private readonly CmsPageWriter $writer,
         private readonly ConsoleRequest $request,
+        private readonly PageContentRows $contents,
     ) {
         parent::__construct();
     }
@@ -185,14 +186,6 @@ final class PublishPagesCommand extends Command
      */
     private function localesOf(CmsPage $page, array $wanted): array
     {
-        $query = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByDraftDocument(null, Criteria::ISNOTNULL);
-
-        if ([] !== $wanted) {
-            $query->filterByLocale($wanted, Criteria::IN);
-        }
-
-        return array_values(array_map('strval', $query->select(['Locale'])->find()->toArray()));
+        return $this->contents->localesWithDraft((int) $page->getId(), $wanted);
     }
 }

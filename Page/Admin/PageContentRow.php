@@ -15,146 +15,124 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use Propel\Runtime\Connection\ConnectionInterface;
-use Symfony\Component\Clock\Clock;
 use TheliaCMS\Content\Editing\ContentRow;
-use TheliaCMS\Content\Editing\DraftLock;
 use TheliaCMS\Generation\PageHeader;
-use TheliaCMS\Model\CmsPageContent;
-use TheliaCMS\Model\CmsPageI18nQuery;
 
 /**
- * The row of a page in one language, seen by the shared writer.
+ * The content of a page in a language as the shared writer sees it: what the row held when it was read, and the
+ * gestures of the storage port for what it writes. The unit of work is the writer's (`Storage/Transactions`), so the
+ * connection the writer hands in is not used: the port writes on the connection of the unit in progress.
  */
 final readonly class PageContentRow implements ContentRow
 {
     public function __construct(
-        private CmsPageContent $content,
+        private int $pageId,
+        private string $locale,
+        private ?StoredPageContent $content,
+        private PageContentRows $rows,
+        private PageRows $pages,
     ) {
     }
 
     public function isNew(): bool
     {
-        return $this->content->isNew();
+        return null === $this->content;
     }
 
     public function draftDocument(): ?string
     {
-        return $this->content->getDraftDocument();
+        return $this->content?->draftDocument;
     }
 
     public function draftProvenance(): ?string
     {
-        return $this->content->getDraftProvenance();
+        return $this->content?->draftProvenance;
     }
 
     public function publishedDocument(): ?string
     {
-        return $this->content->getPublishedDocument();
+        return $this->content?->publishedDocument;
     }
 
     public function publishedHtml(): ?string
     {
-        return $this->content->getPublishedHtml();
+        return $this->content?->publishedHtml;
     }
 
     public function isOnline(): bool
     {
-        return null !== $this->content->getPublishedAt();
+        return null !== $this->content?->publishedAt;
     }
 
     public function updatedAt(): ?\DateTimeInterface
     {
-        return $this->content->getUpdatedAt();
+        return $this->content?->updatedAt;
     }
 
     public function draftVersion(): int
     {
-        return (int) $this->content->getDraftVersion();
+        return $this->content->draftVersion ?? 0;
     }
 
     public function draftAuthor(): ?int
     {
-        return $this->content->getDraftUpdatedBy();
+        return $this->content?->draftUpdatedBy;
     }
 
     public function claimDraft(ConnectionInterface $connection, ?int $readVersion): int
     {
-        return DraftLock::claim($connection, 'cms_page_content', $this->content->isNew() ? null : (int) $this->content->getId(), $readVersion);
+        return $this->rows->claimDraft($this->pageId, $this->locale, $readVersion);
     }
 
     public function saveDraft(string $document, string $html, ?int $updatedBy, ?string $provenance, int $version, ConnectionInterface $connection): void
     {
-        $this->content
-            ->setDraftDocument($document)
-            ->setDraftHtml($html)
-            ->setDraftUpdatedBy($updatedBy)
-            ->setDraftVersion($version);
-
-        if (null !== $provenance) {
-            $this->content->setDraftProvenance($provenance);
-        }
-
-        $this->content->save($connection);
+        $this->rows->saveDraft($this->pageId, $this->locale, $document, $html, $updatedBy, $provenance, $version);
     }
 
     public function replaceDraftProvenance(?string $provenance): void
     {
-        $this->content->setDraftProvenance($provenance)->save();
+        $this->rows->replaceDraftProvenance($this->pageId, $this->locale, $provenance);
     }
 
     public function publish(string $html, ConnectionInterface $connection): ContentSnapshot
     {
-        // One instant for both columns: left to itself, the timestampable
-        // behaviour reads the clock again on save, and a second turning in
-        // between would date the edit after the publication.
-        $now = Clock::get()->now();
+        $snapshot = new ContentSnapshot($this->draftDocument(), $html, $this->draftProvenance());
+        $this->rows->publish($this->pageId, $this->locale, $snapshot);
 
-        $this->content->setPublishedDocument($this->content->getDraftDocument())
-            ->setPublishedHtml($html)
-            ->setPublishedProvenance($this->content->getDraftProvenance())
-            ->setPublishedAt($now)
-            ->setUpdatedAt($now)
-            ->save($connection);
-
-        return new ContentSnapshot($this->content->getPublishedDocument(), $this->content->getPublishedHtml(), $this->content->getPublishedProvenance());
+        return $snapshot;
     }
 
     public function rewritePublishedHtml(string $html): void
     {
-        // `updated_at` follows the draft: this is not an edit.
-        $this->content->setPublishedHtml($html)->keepUpdateDateUnchanged()->save();
+        $this->rows->rewritePublishedHtml($this->pageId, $this->locale, $html);
     }
 
     public function followedSource(): ?array
     {
-        $locale = (string) $this->content->getTranslatedFrom();
-        $fingerprint = (string) $this->content->getSourceFingerprint();
+        $locale = (string) $this->content?->translatedFrom;
+        $fingerprint = (string) $this->content?->sourceFingerprint;
 
         return '' === $locale || '' === $fingerprint ? null : ['locale' => $locale, 'fingerprint' => $fingerprint];
     }
 
     public function headerWords(): array
     {
-        $held = CmsPageI18nQuery::create()->filterById($this->content->getPageId())->filterByLocale($this->content->getLocale())->findOne();
-        $header = null === $held ? new PageHeader() : PageHeader::of($held);
+        $held = $this->pages->textsIn($this->pageId, $this->locale);
 
-        return $header->byColumn();
+        return (new PageHeader($held->title, $held->chapo, $held->description, $held->ogTitle, $held->ogDescription))->byColumn();
     }
 
     public function followSource(string $locale, string $fingerprint): void
     {
-        // Following a source is not an edit: `updated_at` is what tells that
-        // a page changed since its publication.
-        $this->content->setTranslatedFrom($locale)->setSourceFingerprint($fingerprint)->keepUpdateDateUnchanged()->save();
+        $this->rows->followSource($this->pageId, $this->locale, $locale, $fingerprint);
     }
 
     public function takeOffline(): void
     {
-        $this->content->setPublishedAt(null)
-            ->setPublishedDocument(null)
-            ->setPublishedHtml(null)
-            ->setPublishedProvenance(null)
-            ->save();
+        $this->rows->takeOffline($this->pageId, $this->locale);
     }
 }

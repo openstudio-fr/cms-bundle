@@ -28,30 +28,28 @@ use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PagePlace;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSettings;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use Propel\Runtime\Propel;
 use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\DraftLock;
 use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContent;
-use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\CmsUrlService;
@@ -66,13 +64,12 @@ use TheliaCMS\Page\PageTypeRepository;
  * with a change — rewritten URLs, revision snapshots, search payload — cannot
  * be forgotten by a caller.
  *
- * The rows of `cms_page` and `cms_page_i18n` are written through PageRows,
- * inside one unit of work (Storage\Transactions), and the cache purge and the
- * activity log run once it has committed. The `CmsPage` a caller hands in is
- * the carrier of what a screen set (and of the page it holds), never saved
- * here: its values go to the port as objects. The content row stays on its
- * model until lot J2b (`contentFor()`, `renderDraftAgain()`,
- * `removeProvenance()`, the contents of a copy, `publishedLocalesOf()`).
+ * The rows of `cms_page` and `cms_page_i18n` are written through PageRows and
+ * the content rows through PageContentRows, inside one unit of work
+ * (Storage\Transactions), and the cache purge and the activity log run once it
+ * has committed. The `CmsPage` a caller hands in is the carrier of what a
+ * screen set (and of the page it holds), never saved here: its values go to
+ * the port as objects.
  */
 final readonly class CmsPageWriter
 {
@@ -99,6 +96,7 @@ final readonly class CmsPageWriter
         private PageAddresses $addresses,
         private PageRows $pages,
         private Transactions $transactions,
+        private PageContentRows $contents,
     ) {
     }
 
@@ -140,11 +138,7 @@ final readonly class CmsPageWriter
             // The content itself belongs to the builder screen. The row is
             // still created here: it is what tells the module which locales a
             // page exists in, when URLs are regenerated.
-            $content = $this->contentFor($page, $locale);
-
-            if ($content->isNew()) {
-                $content->save(Propel::getConnection('TheliaMain'));
-            }
+            $this->contents->ensure((int) $page->getId(), $locale);
 
             $address = $this->urls->refresh($page, $locale, $draft->slug);
 
@@ -326,14 +320,14 @@ final readonly class CmsPageWriter
      */
     public function renderDraftAgain(CmsPage $page, string $locale): DraftRendering
     {
-        $content = $this->contentFor($page, $locale);
-        $document = Document::fromJson($content->getDraftDocument());
+        $content = $this->contents->find((int) $page->getId(), $locale);
+        $document = Document::fromJson($content?->draftDocument);
 
         if (null === $document) {
             return DraftRendering::NoDraft;
         }
 
-        $stored = $content->getDraftHtml();
+        $stored = $content->draftHtml;
         $html = $this->sanitizer->html($this->normalizer->html($this->renderer->render($this->validator->validate($document), $locale)), $this->mayPublishCustomCode());
 
         if ($html === $stored) {
@@ -347,21 +341,13 @@ final readonly class CmsPageWriter
         // Written on the version the document was read at, without moving it:
         // the document is the same. A save in between wrote the rendering of
         // its own document, which this one must not replace.
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-
         try {
-            DraftLock::claim($connection, CmsPageContentTableMap::TABLE_NAME, (int) $content->getId(), (int) $content->getDraftVersion());
-            $content->setDraftHtml($html)->save($connection);
-            $connection->commit();
+            $this->transactions->run(function () use ($page, $locale, $content, $html): void {
+                $this->contents->claimDraft((int) $page->getId(), $locale, $content->draftVersion);
+                $this->contents->rewriteDraftHtml((int) $page->getId(), $locale, $html);
+            });
         } catch (StaleDraftException) {
-            $connection->rollBack();
-
             return DraftRendering::ChangedMeanwhile;
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
         }
 
         return DraftRendering::Rendered;
@@ -449,31 +435,18 @@ final readonly class CmsPageWriter
      */
     public function removeProvenance(CmsPage $page, string $locale, ?int $readVersion = null): bool
     {
-        $content = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByLocale($locale)
-            ->findOne();
+        $content = $this->contents->find((int) $page->getId(), $locale);
 
-        if (null === $content || (null === $content->getDraftProvenance() && null === $content->getPublishedProvenance())) {
+        if (null === $content || (null === $content->draftProvenance && null === $content->publishedProvenance)) {
             return false;
         }
 
-        $wasOnline = null !== $content->getPublishedProvenance();
+        $wasOnline = null !== $content->publishedProvenance;
 
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-
-        try {
-            DraftLock::claim($connection, CmsPageContentTableMap::TABLE_NAME, (int) $content->getId(), $readVersion);
-            $content->setDraftProvenance(null)
-                ->setPublishedProvenance(null)
-                ->save($connection);
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
+        $this->transactions->run(function () use ($page, $locale, $readVersion): void {
+            $this->contents->claimDraft((int) $page->getId(), $locale, $readVersion);
+            $this->contents->removeProvenance((int) $page->getId(), $locale);
+        });
         $this->authorship->sign([(int) $page->getId()]);
 
         if ($wasOnline) {
@@ -673,27 +646,25 @@ final readonly class CmsPageWriter
             }
 
             $copy = CmsPageQuery::create()->findPk($copyId) ?? throw new \LogicException(\sprintf('CMS page #%d was not written.', $copyId));
-            $contents = CmsPageContentQuery::create()->filterByPageId($page->getId())->find();
-
-            foreach ($contents as $content) {
-                $copied = (new CmsPageContent())
-                    ->setPageId($copyId)
-                    ->setLocale($content->getLocale())
-                    ->setDraftDocument($content->getDraftDocument() ?? $content->getPublishedDocument())
-                    ->setDraftHtml($content->getDraftHtml() ?? $content->getPublishedHtml())
-                    ->setDraftProvenance(null !== $content->getDraftDocument() ? $content->getDraftProvenance() : $content->getPublishedProvenance())
-                    ->setDraftUpdatedBy($author);
+            foreach ($this->contents->locales((int) $page->getId()) as $contentLocale) {
+                $content = $this->contents->find((int) $page->getId(), $contentLocale) ?? throw new \LogicException(\sprintf('CMS page #%d holds no content in %s.', $page->getId(), $contentLocale));
+                $hasDraft = null !== $content->draftDocument;
 
                 // The copy of a translation is a translation of the copy of its
                 // source: same words, same source language. Only when the draft
                 // is the one the link was taken from.
-                if (null !== $content->getDraftDocument()) {
-                    $copied->setTranslatedFrom($content->getTranslatedFrom())->setSourceFingerprint($this->fingerprintForCopy($content, $copyId));
-                }
+                $this->contents->create(new NewPageContent(
+                    $copyId,
+                    $contentLocale,
+                    $content->draftDocument ?? $content->publishedDocument,
+                    $content->draftHtml ?? $content->publishedHtml,
+                    $hasDraft ? $content->draftProvenance : $content->publishedProvenance,
+                    $author,
+                    $hasDraft ? $content->translatedFrom : null,
+                    $hasDraft ? $this->fingerprintForCopy($content, $copyId) : null,
+                ));
 
-                $copied->save(Propel::getConnection('TheliaMain'));
-
-                $this->urls->refresh($copy, (string) $content->getLocale());
+                $this->urls->refresh($copy, $contentLocale);
             }
 
             // Last before the commit: the files it copies are not undone by a
@@ -711,15 +682,15 @@ final readonly class CmsPageWriter
      * and the header of the copy of the source, which is not the original's
      * (the title of a copy carries a suffix).
      */
-    private function fingerprintForCopy(CmsPageContent $content, int $copyId): ?string
+    private function fingerprintForCopy(StoredPageContent $content, int $copyId): ?string
     {
-        $recorded = $content->getSourceFingerprint();
+        $recorded = $content->sourceFingerprint;
 
-        if (null === $recorded || '' === (string) $content->getTranslatedFrom()) {
+        if (null === $recorded || '' === (string) $content->translatedFrom) {
             return $recorded;
         }
 
-        $held = $this->pages->textsIn($copyId, (string) $content->getTranslatedFrom());
+        $held = $this->pages->textsIn($copyId, (string) $content->translatedFrom);
 
         return $this->freshness->withHeader($recorded, (new PageHeader($held->title, $held->chapo, $held->description, $held->ogTitle, $held->ogDescription))->byColumn());
     }
@@ -827,19 +798,13 @@ final readonly class CmsPageWriter
     }
 
     /**
-     * The languages the page holds a content row in (the content stays on its model until lot J2b).
+     * The languages the page holds a content row in.
      *
      * @return list<string>
      */
     private function localesOfContents(int $pageId): array
     {
-        $locales = CmsPageContentQuery::create()
-            ->filterByPageId($pageId)
-            ->select(['Locale'])
-            ->find()
-            ->toArray();
-
-        return array_values(array_unique(array_map(strval(...), $locales)));
+        return $this->contents->locales($pageId);
     }
 
     /**
@@ -1153,16 +1118,6 @@ final readonly class CmsPageWriter
         $translation = $page->getTranslation($locale);
         $translation->setNew(false);
         $translation->resetModified();
-    }
-
-    private function contentFor(CmsPage $page, string $locale): CmsPageContent
-    {
-        $content = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByLocale($locale)
-            ->findOne();
-
-        return $content ?? (new CmsPageContent())->setPageId($page->getId())->setLocale($locale);
     }
 
     /**

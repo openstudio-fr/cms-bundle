@@ -22,16 +22,15 @@ use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
 use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Search\SearchTextExtractor;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Content\Editing\ContentRow;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\RevisionStore;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContent;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageSearch;
-use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Page\PageAuthorship;
@@ -60,6 +59,9 @@ final readonly class PageContentTarget implements ContentTarget
         private CmsUrlService $urls,
         private PageAuthorship $authorship,
         private PageWebhooks $webhooks,
+        private PageContentRows $contents,
+        private PageRows $pages,
+        private PageSearchRows $search,
     ) {
     }
 
@@ -70,12 +72,7 @@ final readonly class PageContentTarget implements ContentTarget
 
     public function row(): ContentRow
     {
-        $content = CmsPageContentQuery::create()
-            ->filterByPageId($this->page->getId())
-            ->filterByLocale($this->locale)
-            ->findOne();
-
-        return new PageContentRow($content ?? (new CmsPageContent())->setPageId($this->page->getId())->setLocale($this->locale));
+        return new PageContentRow($this->id(), $this->locale, $this->contents->find($this->id(), $this->locale), $this->contents, $this->pages);
     }
 
     public function revisions(): RevisionStore
@@ -142,16 +139,9 @@ final readonly class PageContentTarget implements ContentTarget
     {
         $this->addressIfMissing();
 
-        $index = CmsPageSearchQuery::create()
-            ->filterByPageId($this->page->getId())
-            ->filterByLocale($this->locale)
-            ->findOne()
-            ?? (new CmsPageSearch())->setPageId($this->page->getId())->setLocale($this->locale);
-
         $this->page->setLocale($this->locale);
 
-        $index->setContent(trim($this->page->getTitle().' '.$this->searchText->extract($html)))
-            ->save($connection);
+        $this->search->index($this->id(), $this->locale, trim($this->page->getTitle().' '.$this->searchText->extract($html)));
     }
 
     /**

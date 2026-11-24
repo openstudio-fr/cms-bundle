@@ -24,6 +24,9 @@ use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Storage\StoredTime;
@@ -104,6 +107,159 @@ final readonly class DbalPageContentRows implements PageContentRows
         );
 
         return \is_string($html) ? $html : null;
+    }
+
+    public function locales(int $pageId): array
+    {
+        return array_map('strval', $this->connection->fetchFirstColumn('SELECT locale FROM '.self::TABLE.' WHERE page_id = ? ORDER BY id', [$pageId]));
+    }
+
+    public function localesWithDraft(int $pageId, array $wanted): array
+    {
+        return $this->localesWhere($pageId, 'draft_document IS NOT NULL', $wanted);
+    }
+
+    public function localesWithPublishedDocument(int $pageId, array $wanted): array
+    {
+        return $this->localesWhere($pageId, 'published_document IS NOT NULL', $wanted);
+    }
+
+    public function ensure(int $pageId, string $locale): void
+    {
+        $now = StoredTime::now();
+
+        $this->connection->executeStatement(
+            'INSERT INTO '.self::TABLE.' (page_id, locale, created_at, updated_at) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE page_id = page_id',
+            [$pageId, $locale, $now, $now],
+        );
+    }
+
+    public function create(NewPageContent $content): void
+    {
+        $now = StoredTime::now();
+
+        $this->connection->insert(self::TABLE, [
+            'page_id' => $content->pageId,
+            'locale' => $content->locale,
+            'draft_document' => $content->draftDocument,
+            'draft_html' => $content->draftHtml,
+            'draft_provenance' => $content->draftProvenance,
+            'draft_updated_by' => $content->draftUpdatedBy,
+            'translated_from' => $content->translatedFrom,
+            'source_fingerprint' => $content->sourceFingerprint,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+    }
+
+    public function claimDraft(int $pageId, string $locale, ?int $readVersion): int
+    {
+        // The row is found without a lock and locked by its key: a lock on the missing row of a unique index would block the writers that create it.
+        $id = $this->connection->fetchOne('SELECT id FROM '.self::TABLE.' WHERE page_id = ? AND locale = ?', [$pageId, $locale]);
+        $current = ['draft_version' => 0, 'draft_updated_by' => null, 'updated_at' => null];
+
+        if (false !== $id) {
+            $row = $this->connection->fetchAssociative('SELECT draft_version, draft_updated_by, updated_at FROM '.self::TABLE.' WHERE id = ? FOR UPDATE', [$id]);
+            $current = \is_array($row) ? $row : $current;
+        }
+
+        $version = (int) $current['draft_version'];
+
+        if (null !== $readVersion && $readVersion !== $version) {
+            throw new StaleDraftException($readVersion, $version, null === $current['draft_updated_by'] ? null : (int) $current['draft_updated_by'], null === $current['updated_at'] ? null : StoredTime::read((string) $current['updated_at']));
+        }
+
+        return $version;
+    }
+
+    public function saveDraft(int $pageId, string $locale, string $document, string $html, ?int $updatedBy, ?string $provenance, int $version): void
+    {
+        $now = StoredTime::now();
+
+        $this->connection->executeStatement(
+            'INSERT INTO '.self::TABLE.' (page_id, locale, draft_document, draft_html, draft_updated_by, draft_provenance, draft_version, created_at, updated_at)'
+            .' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            .' ON DUPLICATE KEY UPDATE draft_document = VALUES(draft_document), draft_html = VALUES(draft_html), draft_updated_by = VALUES(draft_updated_by),'
+            .' draft_version = VALUES(draft_version), draft_provenance = COALESCE(VALUES(draft_provenance), draft_provenance), updated_at = VALUES(updated_at)',
+            [$pageId, $locale, $document, $html, $updatedBy, $provenance, $version, $now, $now],
+        );
+    }
+
+    public function rewriteDraftHtml(int $pageId, string $locale, string $html): void
+    {
+        $this->connection->update(self::TABLE, ['draft_html' => $html, 'updated_at' => StoredTime::now()], ['page_id' => $pageId, 'locale' => $locale]);
+    }
+
+    public function replaceDraftProvenance(int $pageId, string $locale, ?string $provenance): void
+    {
+        $held = $this->connection->fetchAssociative('SELECT draft_provenance FROM '.self::TABLE.' WHERE page_id = ? AND locale = ?', [$pageId, $locale]);
+
+        if (false === $held || ($held['draft_provenance'] ?? null) === $provenance) {
+            return;
+        }
+
+        $this->connection->update(self::TABLE, ['draft_provenance' => $provenance, 'updated_at' => StoredTime::now()], ['page_id' => $pageId, 'locale' => $locale]);
+    }
+
+    public function removeProvenance(int $pageId, string $locale): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE '.self::TABLE.' SET draft_provenance = NULL, published_provenance = NULL, updated_at = ?'
+            .' WHERE page_id = ? AND locale = ? AND (draft_provenance IS NOT NULL OR published_provenance IS NOT NULL)',
+            [StoredTime::now(), $pageId, $locale],
+        );
+    }
+
+    public function publish(int $pageId, string $locale, ContentSnapshot $snapshot): void
+    {
+        // One instant for both columns: a second turning between two reads of the clock would date the edit after the publication.
+        $now = StoredTime::now();
+
+        $this->connection->executeStatement(
+            'INSERT INTO '.self::TABLE.' (page_id, locale, published_document, published_html, published_provenance, published_at, created_at, updated_at)'
+            .' VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            .' ON DUPLICATE KEY UPDATE published_document = VALUES(published_document), published_html = VALUES(published_html),'
+            .' published_provenance = VALUES(published_provenance), published_at = VALUES(published_at), updated_at = VALUES(updated_at)',
+            [$pageId, $locale, $snapshot->document, $snapshot->html, $snapshot->provenance, $now, $now, $now],
+        );
+    }
+
+    public function rewritePublishedHtml(int $pageId, string $locale, string $html): void
+    {
+        $this->connection->update(self::TABLE, ['published_html' => $html], ['page_id' => $pageId, 'locale' => $locale]);
+    }
+
+    public function followSource(int $pageId, string $locale, string $sourceLocale, string $fingerprint): void
+    {
+        $this->connection->update(self::TABLE, ['translated_from' => $sourceLocale, 'source_fingerprint' => $fingerprint], ['page_id' => $pageId, 'locale' => $locale]);
+    }
+
+    public function takeOffline(int $pageId, string $locale): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE '.self::TABLE.' SET published_at = NULL, published_document = NULL, published_html = NULL, published_provenance = NULL, updated_at = ?'
+            .' WHERE page_id = ? AND locale = ?'
+            .' AND (published_at IS NOT NULL OR published_document IS NOT NULL OR published_html IS NOT NULL OR published_provenance IS NOT NULL)',
+            [StoredTime::now(), $pageId, $locale],
+        );
+    }
+
+    /**
+     * @param list<string> $wanted
+     *
+     * @return list<string>
+     */
+    private function localesWhere(int $pageId, string $condition, array $wanted): array
+    {
+        $sql = 'SELECT locale FROM '.self::TABLE.' WHERE page_id = ? AND '.$condition;
+        $bindings = [$pageId];
+
+        if ([] !== $wanted) {
+            $sql .= ' AND locale IN ('.implode(', ', array_fill(0, \count($wanted), '?')).')';
+            $bindings = [...$bindings, ...$wanted];
+        }
+
+        return array_map('strval', $this->connection->fetchFirstColumn($sql.' ORDER BY id', $bindings));
     }
 
     /**

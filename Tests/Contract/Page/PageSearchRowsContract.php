@@ -48,8 +48,45 @@ trait PageSearchRowsContract
      */
     abstract protected function storeContent(int $pageId, string $locale, array $columns): void;
 
-    /** Stores the row of the index of a page in a language. */
-    abstract protected function storeSearch(int $pageId, string $locale, string $content): void;
+    public function testTheTextOfAPageIsIndexedOncePerLanguageAndReplaced(): void
+    {
+        $page = $this->storePage();
+        self::assertNull($this->searchRows()->textOf($page, 'fr_FR'));
+
+        $this->searchRows()->index($page, 'fr_FR', 'premier texte');
+        $this->searchRows()->index($page, 'en_US', 'first text');
+        $this->searchRows()->index($page, 'fr_FR', 'second texte');
+
+        self::assertSame('second texte', $this->searchRows()->textOf($page, 'fr_FR'));
+        self::assertSame('first text', $this->searchRows()->textOf($page, 'en_US'));
+        self::assertNull($this->searchRows()->textOf($page + 1000, 'fr_FR'));
+    }
+
+    public function testAReplacedTextIsFoundByItsNewWordsOnly(): void
+    {
+        $page = $this->aSearchablePage([], 'Remplacée', 'ancienix mot');
+
+        self::assertSame(1, $this->find('+ancienix')->total);
+
+        $this->searchRows()->index($page, 'fr_FR', 'nouvelix mot');
+
+        self::assertSame(0, $this->find('+ancienix')->total);
+        self::assertSame(1, $this->find('+nouvelix')->total);
+    }
+
+    public function testTheTextOfAPageThatDoesNotExistIsRefusedAndWritesNothing(): void
+    {
+        $missing = $this->storePage() + 1000;
+
+        try {
+            $this->searchRows()->index($missing, 'fr_FR', 'orphelinix');
+            self::fail('The index of a page that does not exist is refused.');
+        } catch (\Throwable) {
+            // Refused by the key.
+        }
+
+        self::assertNull($this->searchRows()->textOf($missing, 'fr_FR'));
+    }
 
     public function testAPageIsFoundByAWordOfItsText(): void
     {
@@ -252,6 +289,11 @@ trait PageSearchRowsContract
         self::assertSame(1, $found->total);
         self::assertSame("Café \u{1F600}", $found->hits[0]->title);
         self::assertSame("texte \u{1F600} avec emojix", $found->hits[0]->content);
+    }
+
+    private function storeSearch(int $pageId, string $locale, string $content): void
+    {
+        $this->searchRows()->index($pageId, $locale, $content);
     }
 
     /**

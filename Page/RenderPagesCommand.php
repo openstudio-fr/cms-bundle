@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Page\Admin\DraftRendering;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -24,7 +25,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 
@@ -49,6 +49,7 @@ final class RenderPagesCommand extends Command
     public function __construct(
         private readonly CmsPageWriter $writer,
         private readonly ConsoleRequest $request,
+        private readonly PageContentRows $contents,
     ) {
         parent::__construct();
     }
@@ -145,14 +146,6 @@ final class RenderPagesCommand extends Command
      */
     private function localesOf(CmsPage $page, array $wanted): array
     {
-        $query = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByDraftDocument(null, Criteria::ISNOTNULL);
-
-        if ([] !== $wanted) {
-            $query->filterByLocale($wanted, Criteria::IN);
-        }
-
-        return array_values(array_map('strval', $query->select(['Locale'])->find()->toArray()));
+        return $this->contents->localesWithDraft((int) $page->getId(), $wanted);
     }
 }

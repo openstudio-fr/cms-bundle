@@ -16,10 +16,10 @@ namespace TheliaCMS\Tests\Unit\Search;
 
 use OpenStudio\CmsBundle\Page\Storage\PageSearchHit;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchHits;
-use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Search\SearchTerms;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Search\PageSearch;
+use TheliaCMS\Tests\Support\ReadOnlyPageSearchRows;
 
 /**
  * What the service asks of the storage and what it makes of the answer: the expression of the words, the language, the
@@ -29,7 +29,7 @@ final class PageSearchTest extends TestCase
 {
     public function testItAsksTheExpressionTheLanguageTheSliceAndTheInstant(): void
     {
-        $rows = new class implements PageSearchRows {
+        $rows = new class extends ReadOnlyPageSearchRows {
             /** @var list<array{string, string, \DateTimeInterface, int, int}> */
             public array $asked = [];
 
@@ -54,7 +54,7 @@ final class PageSearchTest extends TestCase
 
     public function testItAsksNothingForWordsTooShortToBeSearched(): void
     {
-        $rows = new class implements PageSearchRows {
+        $rows = new class extends ReadOnlyPageSearchRows {
             public int $calls = 0;
 
             public function search(string $expression, string $locale, \DateTimeInterface $now, int $limit, int $offset): PageSearchHits
@@ -73,7 +73,7 @@ final class PageSearchTest extends TestCase
 
     public function testEachAnswerBecomesAResultWithItsExcerptAndTheTotalIsTheOneOfTheStorage(): void
     {
-        $rows = new class implements PageSearchRows {
+        $rows = new class extends ReadOnlyPageSearchRows {
             public function search(string $expression, string $locale, \DateTimeInterface $now, int $limit, int $offset): PageSearchHits
             {
                 return new PageSearchHits(12, [

@@ -97,7 +97,6 @@ use TheliaCMS\Media\Library\TheliaMediaTags;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Menu\PropelMenuRows;
-use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
 use TheliaCMS\Page\CmsUrlService;
@@ -363,14 +362,8 @@ class TheliaCMS extends BaseModule
             ->find();
 
         foreach ($pages as $page) {
-            $locales = CmsPageContentQuery::create()
-                ->filterByPageId($page->getId())
-                ->select(['Locale'])
-                ->find()
-                ->toArray();
-
-            foreach (array_unique($locales) as $locale) {
-                $urls->rebuild($page, (string) $locale);
+            foreach ((new PropelPageContentRows())->locales((int) $page->getId()) as $locale) {
+                $urls->rebuild($page, $locale);
             }
         }
     }

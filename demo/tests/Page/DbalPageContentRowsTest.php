@@ -15,11 +15,16 @@ declare(strict_types=1);
 namespace App\Tests\Page;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\LockWaitTimeoutException;
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use TheliaCMS\Tests\Contract\Page\PageContentRowsContract;
+use TheliaCMS\Tests\Contract\Page\PageContentWritesContract;
 
 /**
  * The content of the pages on a Symfony application: rows of `cms_page_content` through DBAL, four-byte characters
@@ -27,7 +32,9 @@ use TheliaCMS\Tests\Contract\Page\PageContentRowsContract;
  */
 final class DbalPageContentRowsTest extends KernelTestCase
 {
+    use ClockSensitiveTrait;
     use PageContentRowsContract;
+    use PageContentWritesContract;
 
     protected function setUp(): void
     {
@@ -53,6 +60,72 @@ final class DbalPageContentRowsTest extends KernelTestCase
         $this->expectException(\Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
 
         $this->storeContent($page, 'fr_FR', []);
+    }
+
+    public function testFourByteCharactersAreWrittenAsTheyAre(): void
+    {
+        $page = $this->storePage();
+        $this->contentRows()->saveDraft($page, 'fr_FR', "{\"d\":\"\u{1F600}\"}", "<p>D\u{1F600}</p>", null, null, 1);
+        $this->contentRows()->publish($page, 'fr_FR', new ContentSnapshot('doc', "<p>P\u{1F600}</p>", null));
+
+        self::assertSame("<p>D\u{1F600}</p>", $this->storedColumn($page, 'fr_FR', 'draft_html'));
+        self::assertSame("<p>P\u{1F600}</p>", $this->storedColumn($page, 'fr_FR', 'published_html'));
+    }
+
+    /** The key to the page refuses a row for a page that does not exist, and the page takes its rows with it. */
+    public function testTheKeyOfThePageRefusesAnOrphanAndCascades(): void
+    {
+        $page = $this->storePage();
+        $this->contentRows()->saveDraft($page, 'fr_FR', 'd', '<p>d</p>', null, null, 1);
+
+        $this->connection()->executeStatement('DELETE FROM '.DbalPageRows::TABLE.' WHERE id = ?', [$page]);
+
+        self::assertSame(0, $this->storedRowCount($page));
+
+        $this->expectException(\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException::class);
+
+        $this->contentRows()->saveDraft($page, 'fr_FR', 'd', '<p>d</p>', null, null, 1);
+    }
+
+    /** The claim holds the row until the unit ends: a second connection that claims it waits, and gives up. */
+    public function testTheClaimLocksTheRowForAnotherConnection(): void
+    {
+        $page = $this->storePage();
+        $this->contentRows()->saveDraft($page, 'fr_FR', 'd', '<p>d</p>', null, null, 1);
+        $other = DriverManager::getConnection($this->connection()->getParams());
+        $other->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
+        $this->connection()->beginTransaction();
+
+        try {
+            $this->contentRows()->claimDraft($page, 'fr_FR', 1);
+
+            $other->beginTransaction();
+
+            try {
+                (new DbalPageContentRows($other))->claimDraft($page, 'fr_FR', 1);
+                self::fail('The row is locked by the first claim.');
+            } catch (LockWaitTimeoutException) {
+                // The first writer holds the draft.
+            } finally {
+                $other->rollBack();
+            }
+        } finally {
+            $this->connection()->rollBack();
+        }
+
+        self::assertSame(1, (new DbalPageContentRows($other))->claimDraft($page, 'fr_FR', 1), 'Free once the first unit ended.');
+    }
+
+    protected function storedColumn(int $pageId, string $locale, string $column): ?string
+    {
+        $value = $this->connection()->fetchOne('SELECT '.$column.' FROM '.DbalPageContentRows::TABLE.' WHERE page_id = ? AND locale = ?', [$pageId, $locale]);
+
+        return \is_string($value) ? $value : null;
+    }
+
+    protected function storedRowCount(int $pageId): int
+    {
+        return (int) $this->connection()->fetchOne('SELECT COUNT(*) FROM '.DbalPageContentRows::TABLE.' WHERE page_id = ?', [$pageId]);
     }
 
     protected function contentRows(): PageContentRows

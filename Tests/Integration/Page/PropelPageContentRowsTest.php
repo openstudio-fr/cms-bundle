@@ -14,15 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Tests\Contract\Page\PageContentRowsContract;
+use TheliaCMS\Tests\Contract\Page\PageContentWritesContract;
 
 /**
  * The content of the pages on Thelia, through the Propel model of `cms_page_content`. The rows of the cases are
@@ -32,7 +36,9 @@ use TheliaCMS\Tests\Contract\Page\PageContentRowsContract;
  */
 final class PropelPageContentRowsTest extends IntegrationTestCase
 {
+    use ClockSensitiveTrait;
     use PageContentRowsContract;
+    use PageContentWritesContract;
 
     protected function setUp(): void
     {
@@ -82,6 +88,108 @@ final class PropelPageContentRowsTest extends IntegrationTestCase
 
         self::assertSame('<p>saved</p>', $this->contentRows()->find($page, 'fr_FR')?->draftHtml);
         self::assertSame(2, $this->contentRows()->find($page, 'fr_FR')->draftVersion);
+    }
+
+    /** The model spells four-byte characters out: the adapter writes through it, and the raw table holds the references. */
+    public function testFourByteCharactersAreWrittenAsReferences(): void
+    {
+        $page = $this->storePage();
+        $this->contentRows()->saveDraft($page, 'fr_FR', "{\"d\":\"\u{1F600}\"}", "<p>D\u{1F600}</p>", null, "{\"x\":\"\u{1F600}\"}", 1);
+        $this->contentRows()->publish($page, 'fr_FR', new ContentSnapshot("{\"p\":\"\u{1F600}\"}", "<p>P\u{1F600}</p>", "{\"y\":\"\u{1F600}\"}"));
+        $this->contentRows()->followSource($page, 'fr_FR', 'en_US', "f\u{1F600}");
+
+        self::assertSame('{"d":"&#128512;"}', $this->storedColumn($page, 'fr_FR', 'draft_document'));
+        self::assertSame('<p>D&#128512;</p>', $this->storedColumn($page, 'fr_FR', 'draft_html'));
+        self::assertSame('{"x":"&#128512;"}', $this->storedColumn($page, 'fr_FR', 'draft_provenance'));
+        self::assertSame('{"p":"&#128512;"}', $this->storedColumn($page, 'fr_FR', 'published_document'));
+        self::assertSame('<p>P&#128512;</p>', $this->storedColumn($page, 'fr_FR', 'published_html'));
+        self::assertSame('{"y":"&#128512;"}', $this->storedColumn($page, 'fr_FR', 'published_provenance'));
+        self::assertSame('f&#128512;', $this->storedColumn($page, 'fr_FR', 'source_fingerprint'));
+
+        $this->contentRows()->create(new NewPageContent($page, 'en_US', "\u{1F600}", "<p>\u{1F600}</p>", "\u{1F600}", null, 'fr_FR', "\u{1F600}"));
+        $this->contentRows()->rewriteDraftHtml($page, 'en_US', "<i>\u{1F600}</i>");
+        $this->contentRows()->rewritePublishedHtml($page, 'fr_FR', "<i>\u{1F600}</i>");
+
+        self::assertSame('&#128512;', $this->storedColumn($page, 'en_US', 'draft_document'));
+        self::assertSame('&#128512;', $this->storedColumn($page, 'en_US', 'draft_provenance'));
+        self::assertSame('&#128512;', $this->storedColumn($page, 'en_US', 'source_fingerprint'));
+        self::assertSame('<i>&#128512;</i>', $this->storedColumn($page, 'en_US', 'draft_html'));
+        self::assertSame('<i>&#128512;</i>', $this->storedColumn($page, 'fr_FR', 'published_html'));
+    }
+
+    /** The pool of a site is on: a model read before a write of the port holds the values the table holds after it. */
+    public function testAModelReadBeforeAWriteOfThePortIsReadAsTheTableHoldsItAfter(): void
+    {
+        $page = $this->storePage();
+        $this->storeContent($page, 'fr_FR', ['draft_html' => '<p>one</p>', 'draft_version' => 1]);
+        Propel::enableInstancePooling();
+
+        $model = static fn (): CmsPageContent => CmsPageContentQuery::create()->filterByPageId($page)->filterByLocale('fr_FR')->findOne();
+        self::assertSame('<p>one</p>', $model()->getDraftHtml());
+
+        $this->contentRows()->saveDraft($page, 'fr_FR', 'doc', '<p>two</p>', 4, null, 2);
+
+        self::assertSame('<p>two</p>', $model()->getDraftHtml());
+        self::assertSame(2, $model()->getDraftVersion());
+
+        $this->contentRows()->publish($page, 'fr_FR', new ContentSnapshot('doc', '<p>online</p>', null));
+
+        self::assertSame('<p>online</p>', $model()->getPublishedHtml());
+        self::assertNotNull($model()->getPublishedAt());
+
+        $this->contentRows()->takeOffline($page, 'fr_FR');
+
+        self::assertNull($model()->getPublishedHtml());
+        self::assertNull($model()->getPublishedAt());
+
+        $this->contentRows()->removeProvenance($page, 'fr_FR');
+        $this->contentRows()->rewriteDraftHtml($page, 'fr_FR', '<p>three</p>');
+
+        self::assertSame('<p>three</p>', $model()->getDraftHtml());
+    }
+
+    /** A write refused by the unique index or the key, with the pool on, leaves the table and the models as they were. */
+    public function testRefusedWritesLeaveNothingInThePool(): void
+    {
+        $page = $this->storePage();
+        $this->storeContent($page, 'fr_FR', ['draft_document' => 'kept', 'draft_version' => 1]);
+        Propel::enableInstancePooling();
+        $held = CmsPageContentQuery::create()->filterByPageId($page)->filterByLocale('fr_FR')->findOne();
+        self::assertSame('kept', $held?->getDraftDocument());
+        $missing = $page + 1000;
+
+        foreach ([
+            fn () => $this->contentRows()->create(new NewPageContent($page, 'fr_FR', 'refused')),
+            fn () => $this->contentRows()->create(new NewPageContent($missing, 'fr_FR', 'refused')),
+            fn () => $this->contentRows()->saveDraft($missing, 'fr_FR', 'refused', 'refused', null, null, 1),
+            fn () => $this->contentRows()->publish($missing, 'fr_FR', new ContentSnapshot('refused', 'refused', null)),
+        ] as $write) {
+            try {
+                $write();
+                self::fail('Refused.');
+            } catch (\Throwable) {
+                // Refused by the unique index or the key.
+            }
+        }
+
+        self::assertSame('kept', CmsPageContentQuery::create()->filterByPageId($page)->filterByLocale('fr_FR')->findOne()?->getDraftDocument());
+        self::assertSame('kept', $this->contentRows()->find($page, 'fr_FR')?->draftDocument);
+        self::assertSame(0, CmsPageContentQuery::create()->filterByPageId($missing)->count());
+        self::assertNull($this->contentRows()->find($missing, 'fr_FR'));
+    }
+
+    protected function storedColumn(int $pageId, string $locale, string $column): ?string
+    {
+        $statement = Propel::getConnection('TheliaMain')->prepare('SELECT `'.$column.'` FROM cms_page_content WHERE page_id = ? AND locale = ?');
+        $statement->execute([$pageId, $locale]);
+        $value = $statement->fetchColumn();
+
+        return \is_string($value) ? $value : null;
+    }
+
+    protected function storedRowCount(int $pageId): int
+    {
+        return CmsPageContentQuery::create()->filterByPageId($pageId)->count();
     }
 
     protected function contentRows(): PageContentRows

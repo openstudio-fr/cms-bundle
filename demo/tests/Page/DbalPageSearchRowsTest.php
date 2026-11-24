@@ -80,11 +80,6 @@ final class DbalPageSearchRowsTest extends KernelTestCase
         $this->connection()->insert(DbalPageContentRows::TABLE, ['page_id' => $pageId, 'locale' => $locale] + $columns);
     }
 
-    protected function storeSearch(int $pageId, string $locale, string $content): void
-    {
-        $this->connection()->insert(DbalPageSearchRows::TABLE, ['page_id' => $pageId, 'locale' => $locale, 'content' => $content]);
-    }
-
     private function connection(): Connection
     {
         $connection = self::getContainer()->get('doctrine.dbal.default_connection');
