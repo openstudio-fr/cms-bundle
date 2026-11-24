@@ -316,4 +316,24 @@ trait PageSearchRowsContract
     {
         return $this->searchRows()->search($expression, $locale, $now ?? new \DateTimeImmutable(), $limit, $offset);
     }
+
+    public function testRemovingAPageFromTheSearchTakesItsRowsInEveryLanguageAndNoOtherPage(): void
+    {
+        $page = $this->storePage();
+        $other = $this->storePage();
+        $this->searchRows()->index($page, 'fr_FR', 'premier texte');
+        $this->searchRows()->index($page, 'en_US', 'first text');
+        $this->searchRows()->index($other, 'fr_FR', 'texte voisin');
+
+        $this->searchRows()->remove($page);
+
+        self::assertNull($this->searchRows()->textOf($page, 'fr_FR'));
+        self::assertNull($this->searchRows()->textOf($page, 'en_US'));
+        self::assertSame('texte voisin', $this->searchRows()->textOf($other, 'fr_FR'));
+
+        $this->searchRows()->remove($page);
+        $this->searchRows()->remove($page + 1000);
+
+        self::assertSame('texte voisin', $this->searchRows()->textOf($other, 'fr_FR'), 'Nothing to remove removes nothing.');
+    }
 }

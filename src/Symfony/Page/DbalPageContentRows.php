@@ -26,6 +26,7 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
@@ -232,6 +233,25 @@ final readonly class DbalPageContentRows implements PageContentRows
     public function followSource(int $pageId, string $locale, string $sourceLocale, string $fingerprint): void
     {
         $this->connection->update(self::TABLE, ['translated_from' => $sourceLocale, 'source_fingerprint' => $fingerprint], ['page_id' => $pageId, 'locale' => $locale]);
+    }
+
+    public function overwrite(int $pageId, string $locale, ImportedPageContent $content): void
+    {
+        $now = StoredTime::now();
+        $published = null === $content->publishedAt ? null : StoredTime::of($content->publishedAt);
+        $updated = StoredTime::of($content->updatedAt);
+
+        $this->connection->executeStatement(
+            'INSERT INTO '.self::TABLE.' (page_id, locale, draft_document, draft_html, draft_provenance, draft_version, published_document, published_html,'
+            .' published_provenance, published_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)'
+            .' ON DUPLICATE KEY UPDATE draft_document = VALUES(draft_document), draft_html = VALUES(draft_html), draft_provenance = VALUES(draft_provenance),'
+            .' draft_version = draft_version + 1, published_document = VALUES(published_document), published_html = VALUES(published_html),'
+            .' published_provenance = VALUES(published_provenance), published_at = VALUES(published_at), updated_at = VALUES(updated_at)',
+            [
+                $pageId, $locale, $content->draftDocument, $content->draftHtml, $content->draftProvenance, $content->publishedDocument, $content->publishedHtml,
+                $content->publishedProvenance, $published, $now, $updated,
+            ],
+        );
     }
 
     public function takeOffline(int $pageId, string $locale): void

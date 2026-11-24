@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
@@ -224,6 +225,25 @@ final readonly class PropelPageContentRows implements PageContentRows
         if (null !== $row) {
             $this->save($row->setTranslatedFrom($sourceLocale)->setSourceFingerprint($fingerprint));
         }
+    }
+
+    public function overwrite(int $pageId, string $locale, ImportedPageContent $content): void
+    {
+        $row = $this->query($pageId, $locale)->findOne();
+        $version = null === $row ? 0 : (int) $row->getDraftVersion() + 1;
+
+        $this->save(
+            ($row ?? $this->newRow($pageId, $locale, StoredTime::now()))
+                ->setDraftDocument($content->draftDocument)
+                ->setDraftHtml($content->draftHtml)
+                ->setDraftProvenance($content->draftProvenance)
+                ->setDraftVersion($version)
+                ->setPublishedDocument($content->publishedDocument)
+                ->setPublishedHtml($content->publishedHtml)
+                ->setPublishedProvenance($content->publishedProvenance)
+                ->setPublishedAt(null === $content->publishedAt ? null : StoredTime::of($content->publishedAt))
+                ->setUpdatedAt(StoredTime::of($content->updatedAt)),
+        );
     }
 
     public function takeOffline(int $pageId, string $locale): void

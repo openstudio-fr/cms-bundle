@@ -25,7 +25,9 @@ use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
+use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Kind\DeclaresTestKinds;
 use TheliaCMS\TheliaCMS;
 use TheliaCMS\Zone\HeaderZone;
 
@@ -37,6 +39,8 @@ use TheliaCMS\Zone\HeaderZone;
  */
 final class PageAuthorshipTest extends CmsIntegrationTestCase
 {
+    use DeclaresTestKinds;
+
     private Admin $writer;
 
     private Admin $editor;
@@ -208,7 +212,7 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         CmsPageQuery::create()->filterByModel(HeaderZone::MODEL)->delete();
         $this->actAs($this->editor);
 
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
 
         self::assertSame((int) $this->editor->getId(), $this->createdBy($zone));
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($zone));
@@ -223,6 +227,57 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions(replace: true));
 
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($page));
+    }
+
+    public function testAContentOfAKindIsCreatedByWhoeverMadeIt(): void
+    {
+        $this->declareTestKinds();
+
+        $content = $this->getService(KindContents::class)->create('test_guide', [$this->locale() => 'Guide signé']);
+
+        self::assertSame([(int) $this->writer->getId(), (int) $this->writer->getId()], [$content->createdBy, $content->updatedBy]);
+    }
+
+    public function testBinningRestoringAndAdoptingAContentOfAKindSignTheirAuthor(): void
+    {
+        $this->declareTestKinds();
+        $contents = $this->getService(KindContents::class);
+        $id = $contents->create('test_guide', [$this->locale() => 'Guide changé'])->id;
+        $this->actAs($this->editor);
+
+        $contents->moveToBin('test_guide', $id);
+        self::assertSame((int) $this->editor->getId(), $contents->binned('test_guide')[0]->updatedBy, 'The bin is signed.');
+
+        $this->actAs($this->writer);
+        $restored = $contents->restore('test_guide', $id);
+        self::assertSame((int) $this->writer->getId(), $restored->updatedBy, 'The restore is signed.');
+
+        $page = $this->createPage('Page adoptée', published: false);
+        $this->actAs($this->editor);
+        $adopted = $contents->adopt((int) $page->getId(), 'test_guide');
+
+        self::assertSame((int) $this->editor->getId(), $adopted->updatedBy, 'The adoption is signed.');
+        self::assertSame((int) $this->writer->getId(), $adopted->createdBy, 'The page keeps the author of its creation.');
+    }
+
+    public function testAPageTheFileBringsInIsCreatedByWhoeverRanTheImportEvenWhenItsAddressIsRefused(): void
+    {
+        $locale = $this->locale();
+        $this->getPropelConnection()->exec(\sprintf("INSERT INTO rewriting_url (url, redirected, view, view_id, view_locale, created_at, updated_at) VALUES ('adresse-d-un-produit-signe', NULL, 'product', 987655, '%s', NOW(), NOW())", $locale));
+        $this->actAs($this->editor);
+
+        $this->getService(SiteImporter::class)->import(SiteDocument::fromArray([
+            'format' => \TheliaCMS\ImportExport\ExportFormat::NAME,
+            'version' => \TheliaCMS\ImportExport\ExportFormat::VERSION,
+            'module_version' => '2.3.1',
+            'locales' => [$locale],
+            'pages' => [['uid' => 'signed', 'parent' => null, 'translations' => [$locale => ['title' => 'Page signée par l’import', 'slug' => 'page-signee-par-l-import', 'fixed_url' => 'adresse-d-un-produit-signe']]]],
+        ]), new ImportOptions());
+
+        $id = (int) $this->getPropelConnection()->query(\sprintf("SELECT MAX(id) FROM cms_page_i18n WHERE locale = '%s' AND title = 'Page signée par l’import'", $locale))->fetchColumn();
+        $row = $this->getService(\OpenStudio\CmsBundle\Page\Storage\PageRows::class)->find($id);
+
+        self::assertSame([(int) $this->editor->getId(), (int) $this->editor->getId()], [$row?->createdBy, $row?->updatedBy]);
     }
 
     /**

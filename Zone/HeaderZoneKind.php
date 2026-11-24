@@ -18,7 +18,6 @@ use OpenStudio\CmsBundle\Http\CacheTags;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Content\Kind\ContentKind;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Zone\Admin\ZoneScreenNotes;
 
@@ -42,7 +41,7 @@ final readonly class HeaderZoneKind implements ContentKind
         return HeaderZone::KIND;
     }
 
-    public function backUrl(CmsPage $content, int $languageId): string
+    public function backUrl(int $contentId, int $languageId): string
     {
         return $this->urls->generate('admin.cms.pages.list', [EditLanguage::PARAMETER => $languageId]);
     }
@@ -67,12 +66,12 @@ final readonly class HeaderZoneKind implements ContentKind
         return $this->support->translate('The header zone is never online as a page: it is drawn in the header of the site once published.');
     }
 
-    public function notes(CmsPage $content, string $locale): array
+    public function notes(int $contentId, string $locale): array
     {
-        return $this->notes->for($content);
+        return $this->notes->for($contentId);
     }
 
-    public function cacheTags(CmsPage $content): array
+    public function cacheTags(int $contentId): array
     {
         return [CacheTags::SITE];
     }

@@ -53,11 +53,11 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
         $report = $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions());
 
         self::assertSame([], $report->warnings());
-        $zone = $this->getService(HeaderZone::class)->find();
+        $zone = $this->foundZone();
         self::assertNotNull($zone, 'The zone is found by its kind.');
         self::assertSame(HeaderZone::MODEL, $zone->getModel());
         self::assertSame(0, $zone->getVisible(), 'The zone is hidden.');
-        self::assertSame([$this->locale()], $this->getService(HeaderZone::class)->publishedLocales($zone), 'Its published version is kept.');
+        self::assertSame([$this->locale()], $this->getService(HeaderZone::class)->publishedLocales((int) $zone->getId()), 'Its published version is kept.');
         self::assertStringContainsString('Bandeau aller-retour.', $this->getService(HeaderZoneThemeHook::class)->render('layout.header.bottom', []));
         self::assertSame(0, (int) $this->getPropelConnection()->query(\sprintf("SELECT COUNT(*) FROM rewriting_url WHERE view = 'cmspage' AND view_id = %d", $zone->getId()))->fetchColumn(), 'No address written for the zone.');
         self::assertSame(0, CmsPageSearchQuery::create()->filterByPageId($zone->getId())->count(), 'The zone is not in the search.');
@@ -84,7 +84,7 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
 
         $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions());
 
-        $zone = $this->getService(HeaderZone::class)->find();
+        $zone = $this->foundZone();
         self::assertNotNull($zone);
         self::assertSame(0, $zone->getVisible(), 'Hidden whatever the file says.');
         self::assertSame(0, $zone->getParent(), 'At the root, under no page.');
@@ -137,7 +137,7 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
 
     private function publishedZone(string $html): CmsPage
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $this->writer()->saveContent($zone, $this->locale(), Document::richText($html));
         $this->writer()->publish($zone, $this->locale());
 

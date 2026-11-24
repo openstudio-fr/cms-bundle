@@ -196,6 +196,23 @@ final class PropelPageRowsTest extends IntegrationTestCase
     }
 
     /** A tag that does not exist is refused by the key, with the pool on, and the page is read as it was. */
+    public function testAnOverwriteWritesFourByteCharactersAsReferencesAndEmptiesThePool(): void
+    {
+        $emoji = "\u{1F600}";
+        $id = $this->pageRows()->create(new NewPage(visible: 1, position: 1));
+        Propel::enableInstancePooling();
+        CmsPageQuery::create()->findPk($id)?->getPosition();
+
+        $this->pageRows()->overwrite($id, new NewPage(position: 7, visible: 0, model: 2, contentKind: 'kind', fields: '{"a":"'.$emoji.'"}'), 3);
+
+        $raw = Propel::getConnection('TheliaMain')->prepare('SELECT fields FROM cms_page WHERE id = ?');
+        $raw->execute([$id]);
+        self::assertSame('{"a":"&#128512;"}', $raw->fetchColumn(), 'The raw table holds the references.');
+        self::assertSame('{"a":"'.$emoji.'"}', $this->pageRows()->find($id)?->fields);
+        $model = CmsPageQuery::create()->findPk($id);
+        self::assertSame([7, 0, 2, 'kind'], [$model?->getPosition(), $model?->getVisible(), $model?->getModel(), $model?->getContentKind()], 'A model read before holds the values of after.');
+    }
+
     public function testATagThatDoesNotExistIsRefusedAndLeavesNothingInThePool(): void
     {
         $tag = $this->aTag();
@@ -210,6 +227,7 @@ final class PropelPageRowsTest extends IntegrationTestCase
             fn () => $this->pageRows()->create(new NewPage(tagId: 987654)),
             fn () => $this->pageRows()->saveSettings($id, new PageSettings(0, 'recipe', 0, 1, null, null, 987654, null, null, 5)),
             fn () => $this->pageRows()->setTag([$id, $other], 987654, 5),
+            fn () => $this->pageRows()->overwrite($id, new NewPage(pageType: 'recipe', model: 2, contentKind: 'guide', tagId: 987654), 5),
         ] as $refused) {
             try {
                 $refused();

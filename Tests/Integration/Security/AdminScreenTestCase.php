@@ -28,6 +28,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
+use TheliaCMS\Tests\Integration\ReadsTheHeaderZone;
 use TheliaCMS\Tests\Support\FakeAiAvailability;
 
 /**
@@ -40,6 +41,8 @@ use TheliaCMS\Tests\Support\FakeAiAvailability;
 abstract class AdminScreenTestCase extends WebIntegrationTestCase
 {
     use BuildsItemTargets;
+
+    use ReadsTheHeaderZone;
 
     /**
      * What a browser adds to a request sent by a page of the same site. The

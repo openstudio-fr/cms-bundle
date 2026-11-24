@@ -96,6 +96,14 @@ interface PageRows
     public function modelsOf(string $pageType): array;
 
     /**
+     * The hidden pages of a kind (`model` 2 and this `content_kind`): those out of the bin by id, or, with `$inBin`,
+     * those in the bin, the latest binned first, then the highest id first.
+     *
+     * @return list<StoredPage>
+     */
+    public function ofKind(string $kind, bool $inBin = false): array;
+
+    /**
      * Adds a page and gives its id. Both dates are the clock of the core; the author of the change is the author of
      * the creation. A tag that does not exist is refused by the key, and nothing is written.
      */
@@ -106,6 +114,14 @@ interface PageRows
      * its model and its kind included. A tag that does not exist is refused by the key, and the page is left as it was.
      */
     public function saveSettings(int $id, PageSettings $settings): void;
+
+    /**
+     * Rewrites every column the values of a new page carry (parent, position, visibility, type, model, kind, band,
+     * fields, image, tag, window) and puts the author and `updated_at` on the page; the bin, the creation and the texts
+     * are not touched. What an import does to a page it replaces, and what turns a page into a content of a kind.
+     * A tag that does not exist is refused by the key, and the page is left as it was.
+     */
+    public function overwrite(int $id, NewPage $values, ?int $changedBy): void;
 
     /**
      * Sets the values of the fields of the page (the JSON text of `fields`) and nothing else of it, then puts the

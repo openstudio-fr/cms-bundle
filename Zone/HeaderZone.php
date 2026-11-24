@@ -15,13 +15,14 @@ declare(strict_types=1);
 namespace TheliaCMS\Zone;
 
 use OpenStudio\CmsBundle\Locale\Languages;
-use Propel\Runtime\ActiveQuery\Criteria as PropelCriteria;
-use Propel\Runtime\Connection\ConnectionInterface;
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\TheliaCMS;
 
@@ -48,63 +49,54 @@ final readonly class HeaderZone
         private Languages $languages,
         private TranslatorInterface $translator,
         private PageAuthorship $authorship,
+        private PageRows $pages,
+        private PageContentRows $contents,
+        private Transactions $transactions,
     ) {
     }
 
-    public function find(?ConnectionInterface $connection = null): ?CmsPage
+    /**
+     * The zone: the first hidden page of the kind out of the bin, by id. One zone is the rule of this code alone
+     * (`ensure()` makes one when `find()` finds none): no key of the table holds it.
+     */
+    public function find(): ?StoredPage
     {
-        return CmsPageQuery::create()
-            ->filterByModel(self::MODEL)
-            ->filterByContentKind(self::KIND)
-            ->filterByDeletedAt(null, PropelCriteria::ISNULL)
-            ->orderById()
-            ->findOne($connection);
+        return $this->pages->ofKind(self::KIND)[0] ?? null;
     }
 
     /**
      * The zone, made when there is none. Written by hand rather than through
      * `CmsPageWriter::saveDraft()`, which gives a page its address.
      */
-    public function ensure(): CmsPage
+    public function ensure(): StoredPage
     {
         $zone = $this->find();
 
-        if ($zone instanceof CmsPage) {
+        if ($zone instanceof StoredPage) {
             return $zone;
         }
 
-        $zone = (new CmsPage())
-            ->setParent(0)
-            ->setPosition(0)
-            ->setVisible(0)
-            ->setPageType('default')
-            ->setModel(self::MODEL)
-            ->setContentKind(self::KIND);
+        $author = $this->authorship->author();
 
-        // Named in every active language, in its own words, so the content screen of each one has a title.
-        foreach ($this->languages->active() as $language) {
-            $locale = $language->locale;
-            $zone->setLocale($locale)->setTitle($this->translator->trans('Header zone', [], TheliaCMS::DOMAIN_NAME, $locale));
-        }
+        $id = $this->transactions->run(function () use ($author): int {
+            $id = $this->pages->create(new NewPage(visible: 0, model: self::MODEL, contentKind: self::KIND, createdBy: $author));
 
-        $this->authorship->stamp($zone)->save();
+            // Named in every active language, in its own words, so the content screen of each one has a title.
+            foreach ($this->languages->active() as $language) {
+                $this->pages->writeTexts($id, new StoredPageTexts($language->locale, title: $this->translator->trans('Header zone', [], TheliaCMS::DOMAIN_NAME, $language->locale)), $author);
+            }
 
-        return $zone;
+            return $id;
+        });
+
+        return $this->pages->find($id) ?? throw new \LogicException(\sprintf('The header zone #%d was written and is gone.', $id));
     }
 
     /**
      * @return list<string> the languages the zone is published in
      */
-    public function publishedLocales(CmsPage $zone): array
+    public function publishedLocales(int $zoneId): array
     {
-        $locales = CmsPageContentQuery::create()
-            ->filterByPageId($zone->getId())
-            ->filterByPublishedAt(null, PropelCriteria::ISNOTNULL)
-            ->orderByLocale()
-            ->select(['Locale'])
-            ->find()
-            ->toArray();
-
-        return array_values(array_map(strval(...), $locales));
+        return $this->contents->publishedLocales($zoneId);
     }
 }

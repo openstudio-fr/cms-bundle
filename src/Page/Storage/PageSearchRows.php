@@ -42,6 +42,9 @@ interface PageSearchRows
      */
     public function index(int $pageId, string $locale, string $text): void;
 
+    /** Removes the rows of the page, in every language; nothing when it has none. */
+    public function remove(int $pageId): void;
+
     /** The text held for the page in the language; null when there is no row. */
     public function textOf(int $pageId, string $locale): ?string;
 }

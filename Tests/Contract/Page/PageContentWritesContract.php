@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Contract\Page;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 
@@ -562,5 +563,72 @@ trait PageContentWritesContract
         self::assertSame([], $this->contentRows()->localesWithPublishedDocument($other, []));
         self::assertSame(['es_ES'], $this->contentRows()->locales($other));
         self::assertSame([], $this->contentRows()->locales($page + 1000));
+    }
+
+    public function testAnImportCreatesTheRowAtVersionZeroWithTheDatesItCarries(): void
+    {
+        self::mockTime('2026-06-01 10:00:00');
+        $page = $this->storePage();
+
+        $this->contentRows()->overwrite($page, 'fr_FR', new ImportedPageContent('{"d":1}', '<p>d</p>', '{"by":"d"}', '{"p":1}', '<p>p</p>', '{"by":"p"}', new \DateTimeImmutable('2026-03-04 10:20:30'), new \DateTimeImmutable('2026-03-05 11:21:31')));
+
+        $row = $this->contentRows()->find($page, 'fr_FR');
+
+        self::assertNotNull($row);
+        self::assertSame(['{"d":1}', '<p>d</p>', '{"by":"d"}', '{"p":1}', '<p>p</p>', '{"by":"p"}', 0, null], [
+            $row->draftDocument, $row->draftHtml, $row->draftProvenance, $row->publishedDocument, $row->publishedHtml, $row->publishedProvenance, $row->draftVersion, $row->draftUpdatedBy,
+        ]);
+        self::assertSame('2026-03-04 10:20:30', $this->storedColumn($page, 'fr_FR', 'published_at'));
+        self::assertSame('2026-03-05 11:21:31', $this->storedColumn($page, 'fr_FR', 'updated_at'), 'The date the file carries.');
+        self::assertSame('2026-06-01 10:00:00', $this->storedColumn($page, 'fr_FR', 'created_at'), 'The row is created now.');
+        self::assertSame(1, $this->storedRowCount($page));
+    }
+
+    public function testAnImportOverARowMovesItsVersionByOneAndKeepsWhatItDoesNotCarry(): void
+    {
+        self::mockTime('2026-06-01 10:00:00');
+        $page = $this->storePage();
+        $this->contentRows()->create(new NewPageContent($page, 'fr_FR', 'old', '<p>old</p>', null, 8, 'en_US', 'fingerprint'));
+        $this->contentRows()->publish($page, 'fr_FR', new ContentSnapshot('pub', '<p>pub</p>', '{"by":"x"}'));
+
+        self::mockTime('2026-06-02 10:00:00');
+        $this->contentRows()->overwrite($page, 'fr_FR', new ImportedPageContent('new', '<p>new</p>', null, null, null, null, null, new \DateTimeImmutable('2026-01-02 03:04:05')));
+
+        $row = $this->contentRows()->find($page, 'fr_FR');
+
+        self::assertNotNull($row);
+        self::assertSame(['new', '<p>new</p>', null, null, null, null, null, 1], [
+            $row->draftDocument, $row->draftHtml, $row->draftProvenance, $row->publishedDocument, $row->publishedHtml, $row->publishedProvenance, $row->publishedAt, $row->draftVersion,
+        ], 'What the file does not carry online goes: it carries nothing.');
+        self::assertSame([8, 'en_US', 'fingerprint'], [$row->draftUpdatedBy, $row->translatedFrom, $row->sourceFingerprint], 'The author of the draft and the language followed stay.');
+        self::assertSame('2026-01-02 03:04:05', $this->storedColumn($page, 'fr_FR', 'updated_at'));
+        self::assertSame('2026-06-01 10:00:00', $this->storedColumn($page, 'fr_FR', 'created_at'), 'The row is not created again.');
+
+        $this->contentRows()->overwrite($page, 'fr_FR', new ImportedPageContent('again', '<p>again</p>', null, null, null, null, null, new \DateTimeImmutable('2026-01-02 03:04:05')));
+
+        self::assertSame(2, $this->contentRows()->find($page, 'fr_FR')?->draftVersion);
+        self::assertSame(1, $this->storedRowCount($page));
+    }
+
+    public function testAnImportWritesItsLanguageOnlyAndRefusesAPageThatDoesNotExist(): void
+    {
+        $page = $this->storePage();
+        $this->contentRows()->saveDraft($page, 'en_US', 'english', '<p>e</p>', null, null, 1);
+
+        $this->contentRows()->overwrite($page, 'fr_FR', new ImportedPageContent('fr', '<p>f</p>', null, null, null, null, null, new \DateTimeImmutable('2026-01-02 03:04:05')));
+
+        $english = $this->contentRows()->find($page, 'en_US');
+        self::assertSame(['english', 1], [$english?->draftDocument, $english?->draftVersion]);
+
+        $missing = $page + 1000;
+
+        try {
+            $this->contentRows()->overwrite($missing, 'fr_FR', new ImportedPageContent('x', 'x', null, null, null, null, null, new \DateTimeImmutable('2026-01-02 03:04:05')));
+            self::fail('A row for a page that does not exist is refused.');
+        } catch (\Throwable) {
+            // Refused by the key.
+        }
+
+        self::assertSame(0, $this->storedRowCount($missing));
     }
 }

@@ -77,6 +77,11 @@ final readonly class DbalPageSearchRows implements PageSearchRows
         ));
     }
 
+    public function remove(int $pageId): void
+    {
+        $this->connection->executeStatement('DELETE FROM '.self::TABLE.' WHERE page_id = ?', [$pageId]);
+    }
+
     public function index(int $pageId, string $locale, string $text): void
     {
         $this->connection->executeStatement(

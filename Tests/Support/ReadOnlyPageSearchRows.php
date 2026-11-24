@@ -24,6 +24,11 @@ abstract class ReadOnlyPageSearchRows implements PageSearchRows
         throw new \LogicException('Not written by this test.');
     }
 
+    public function remove(int $pageId): void
+    {
+        throw new \LogicException('Not written by this test.');
+    }
+
     public function textOf(int $pageId, string $locale): ?string
     {
         return null;

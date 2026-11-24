@@ -24,17 +24,17 @@ use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
-use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\Propel;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use TheliaCMS\Content\Kind\ContentKind;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
@@ -46,7 +46,10 @@ use TheliaCMS\Page\PageInvalidator;
  *
  * A content is the hidden page of the kind (`ContentKind`); it is written on
  * the content screen of the pages, so nothing here writes a document. Every
- * read leaves out the other kinds, the pages and the bin.
+ * read leaves out the other kinds, the pages and the bin. A content is handed
+ * over as the row of the table (`StoredPage`), its texts are read by `PageRows::textsIn()`.
+ * Every gesture is one unit of work (`Storage\Transactions`); the purge of the
+ * cache and the line of the log wait for its end.
  */
 final readonly class KindContents
 {
@@ -61,6 +64,10 @@ final readonly class KindContents
         private CmsActivityLog $activityLog,
         private CmsSettings $settings,
         private PageAddresses $addresses,
+        private PageRows $pages,
+        private PageContentRows $contents,
+        private PageSearchRows $search,
+        private Transactions $transactions,
     ) {
     }
 
@@ -73,7 +80,7 @@ final readonly class KindContents
      * @throws UnknownContentKindException when no active module declares the code
      * @throws \InvalidArgumentException   when no title is given
      */
-    public function create(string $code, array $titles): CmsPage
+    public function create(string $code, array $titles): StoredPage
     {
         $kind = $this->kinds->get($code);
         $titles = array_filter($titles, static fn (string $title): bool => '' !== trim($title));
@@ -82,48 +89,39 @@ final readonly class KindContents
             throw new \InvalidArgumentException('A content of a kind needs a title in at least one language.');
         }
 
-        $content = (new CmsPage())
-            ->setParent(0)
-            ->setPosition(0)
-            ->setVisible(0)
-            ->setPageType('default')
-            ->setModel(ContentKinds::MODEL)
-            ->setContentKind($kind->code());
+        $author = $this->authorship->author();
 
-        foreach ($titles as $locale => $title) {
-            $content->setLocale((string) $locale)->setTitle($title);
-        }
+        $id = $this->transactions->run(function () use ($kind, $titles, $author): int {
+            $id = $this->pages->create(new NewPage(visible: 0, model: ContentKinds::MODEL, contentKind: $kind->code(), createdBy: $author));
 
-        $this->authorship->stamp($content)->save();
-        $this->activityLog->record('CREATE', (int) $content->getId(), \sprintf('%s created', $kind->activityName()));
+            foreach ($titles as $locale => $title) {
+                $this->pages->writeTexts($id, new StoredPageTexts((string) $locale, title: $title), $author);
+            }
 
-        return $content;
+            $this->transactions->afterCommit(fn () => $this->activityLog->record('CREATE', $id, \sprintf('%s created', $kind->activityName())));
+
+            return $id;
+        });
+
+        return $this->read($id);
     }
 
     /**
      * @throws UnknownContentKindException when no active module declares the code
      */
-    public function find(string $code, int $id): ?CmsPage
+    public function find(string $code, int $id): ?StoredPage
     {
-        return $this->query($this->kinds->get($code))->filterById($id)->findOne();
+        return $this->contentOf($this->kinds->get($code), $id);
     }
 
     /**
-     * @param string|null $locale the language the titles are read in, in the same query; they cost one query each without it
-     *
-     * @return list<CmsPage> by id
+     * @return list<StoredPage> by id
      *
      * @throws UnknownContentKindException when no active module declares the code
      */
-    public function all(string $code, ?string $locale = null): array
+    public function all(string $code): array
     {
-        $query = $this->query($this->kinds->get($code))->orderById();
-
-        if (null !== $locale) {
-            $query->joinWithI18n($locale, Criteria::LEFT_JOIN);
-        }
-
-        return iterator_to_array($query->find(), false);
+        return $this->pages->ofKind($this->kinds->get($code)->code());
     }
 
     /**
@@ -131,13 +129,13 @@ final readonly class KindContents
      * of the bin of the pages leaves them out, the module that owns them lists
      * them to offer `restore()`.
      *
-     * @return list<CmsPage>
+     * @return list<StoredPage>
      *
      * @throws UnknownContentKindException when no active module declares the code
      */
     public function binned(string $code): array
     {
-        return iterator_to_array($this->query($this->kinds->get($code), binned: true)->orderByDeletedAt(Criteria::DESC)->orderById(Criteria::DESC)->find(), false);
+        return $this->pages->ofKind($this->kinds->get($code)->code(), inBin: true);
     }
 
     /**
@@ -147,17 +145,22 @@ final readonly class KindContents
      * @throws UnknownContentKindException  when no active module declares the code
      * @throws KindContentNotFoundException when there is no such content in the bin
      */
-    public function restore(string $code, int $id): CmsPage
+    public function restore(string $code, int $id): StoredPage
     {
         $kind = $this->kinds->get($code);
-        $content = $this->query($kind, binned: true)->filterById($id)->findOne() ?? throw KindContentNotFoundException::for($code, $id);
+        $content = $this->contentOf($kind, $id, binned: true) ?? throw KindContentNotFoundException::for($code, $id);
+        $author = $this->authorship->author();
 
-        $this->authorship->stamp($content->setDeletedAt(null))->save();
+        $this->transactions->run(function () use ($kind, $id, $author): void {
+            $this->pages->restore([$id], $author);
 
-        $this->httpCache->purge($kind->cacheTags($content));
-        $this->activityLog->record('RESTORE', $id, \sprintf('%s restored from the bin', $kind->activityName()));
+            $this->transactions->afterCommit(function () use ($kind, $id): void {
+                $this->httpCache->purge($kind->cacheTags($id));
+                $this->activityLog->record('RESTORE', $id, \sprintf('%s restored from the bin', $kind->activityName()));
+            });
+        });
 
-        return $content;
+        return $this->read($content->id);
     }
 
     /**
@@ -168,24 +171,14 @@ final readonly class KindContents
      */
     public function publishedHtml(string $code, int $id, string $locale): ?string
     {
-        $kind = $this->kinds->get($code);
+        if (null === $this->contentOf($this->kinds->get($code), $id)) {
+            return null;
+        }
 
-        $rows = CmsPageContentQuery::create()
-            ->filterByLocale($locale)
-            ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-            ->useCmsPageQuery()
-                ->filterById($id)
-                ->filterByModel(ContentKinds::MODEL)
-                ->filterByContentKind($kind->code())
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->endUse()
-            ->select(['PublishedHtml'])
-            ->limit(1)
-            ->find()
-            ->toArray();
-        $html = $rows[0] ?? null;
+        $row = $this->contents->find($id, $locale);
+        $html = null === $row || null === $row->publishedAt ? null : $row->publishedHtml;
 
-        return \is_string($html) && '' !== trim($html) ? $html : null;
+        return null !== $html && '' !== trim($html) ? $html : null;
     }
 
     /**
@@ -200,17 +193,27 @@ final readonly class KindContents
     public function moveToBin(string $code, int $id): void
     {
         $kind = $this->kinds->get($code);
-        $content = $this->query($kind)->filterById($id)->findOne() ?? throw KindContentNotFoundException::for($code, $id);
+
+        if (null === $this->contentOf($kind, $id)) {
+            throw KindContentNotFoundException::for($code, $id);
+        }
+
         $refusal = $kind->deletionRefusal();
 
         if (null !== $refusal) {
             throw new KindContentDeletionRefusedException($refusal, $code, $id);
         }
 
-        $this->authorship->stamp($content->setDeletedAt(new \DateTimeImmutable()))->save();
+        $author = $this->authorship->author();
 
-        $this->httpCache->purge($kind->cacheTags($content));
-        $this->activityLog->record('DELETE', $id, \sprintf('%s moved to the bin', $kind->activityName()));
+        $this->transactions->run(function () use ($kind, $id, $author): void {
+            $this->pages->moveToBin([$id], $author);
+
+            $this->transactions->afterCommit(function () use ($kind, $id): void {
+                $this->httpCache->purge($kind->cacheTags($id));
+                $this->activityLog->record('DELETE', $id, \sprintf('%s moved to the bin', $kind->activityName()));
+            });
+        });
     }
 
     /**
@@ -230,20 +233,20 @@ final readonly class KindContents
      * @throws UnknownContentKindException  when no active module declares the code
      * @throws PageCannotBeAdoptedException when the page is a model, already a content of a kind, in the bin, offline with a published version, the home page, the page shown for a missing address or for maintenance, the privacy policy of a form, or has pages under it
      */
-    public function adopt(CmsPage $page, string $code): CmsPage
+    public function adopt(int $id, string $code): StoredPage
     {
         $kind = $this->kinds->get($code);
-        $id = (int) $page->getId();
+        $page = $this->pages->find($id) ?? throw new \InvalidArgumentException(\sprintf('CMS page #%d does not exist.', $id));
 
-        if (0 !== $page->getModel()) {
+        if (0 !== $page->model) {
             throw PageCannotBeAdoptedException::notAnOrdinaryPage($id);
         }
 
-        if (null !== $page->getDeletedAt()) {
+        if (null !== $page->deletedAt) {
             throw PageCannotBeAdoptedException::inTheBin($id);
         }
 
-        if (!StoredPage::liveAt($page->getDeletedAt(), $page->getVisible(), $page->getModel(), $page->getPublishAt(), $page->getUnpublishAt(), new \DateTimeImmutable()) && $this->hasAPublishedVersion($id)) {
+        if (!$page->isLive(new \DateTimeImmutable()) && [] !== $this->contents->publishedLocales($id)) {
             throw PageCannotBeAdoptedException::offlineWithAPublishedVersion($id);
         }
 
@@ -263,55 +266,62 @@ final readonly class KindContents
             throw PageCannotBeAdoptedException::isAPrivacyPolicy($id);
         }
 
-        if (CmsPageQuery::create()->filterByParent($id)->exists()) {
+        if ([] !== $this->pages->childrenOf([$id])) {
             throw PageCannotBeAdoptedException::hasChildren($id);
         }
 
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
+        $author = $this->authorship->author();
 
-        try {
-            $this->authorship->stamp(
-                $page->setModel(ContentKinds::MODEL)->setContentKind($kind->code())->setParent(0)->setPosition(0)->setVisible(0)->setPublishAt(null)->setUnpublishAt(null),
-            )->save($connection);
+        $this->transactions->run(function () use ($page, $kind, $id, $author): void {
+            $this->pages->overwrite($id, new NewPage(
+                parent: 0,
+                position: 0,
+                visible: 0,
+                pageType: $page->pageType,
+                model: ContentKinds::MODEL,
+                contentKind: $kind->code(),
+                titleBand: $page->titleBand,
+                fields: $page->fields,
+                imageId: $page->imageId,
+                tagId: $page->tagId,
+            ), $author);
 
             $removed = $this->addresses->removeOfPages([$id]);
-            CmsPageSearchQuery::create()->filterByPageId($id)->delete($connection);
+            $this->search->remove($id);
             $menuEntries = $this->menuRows->deleteEntriesPointingAt(MenuTargetType::Page->value, $id);
 
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
+            $this->transactions->afterCommit(function () use ($kind, $id, $removed, $menuEntries): void {
+                $this->invalidator->presenceChanged($id);
 
-            throw $throwable;
+                if ($menuEntries > 0) {
+                    $this->menuCache->invalidate();
+                    $this->httpCache->purge([CacheTags::MENUS]);
+                }
+
+                $this->httpCache->purge($kind->cacheTags($id));
+                $this->activityLog->record('UPDATE', $id, \sprintf('CMS page #%d adopted as %s%s', $id, $kind->activityName(), $removed->logNote()));
+            });
+        });
+
+        return $this->read($id);
+    }
+
+    /**
+     * The hidden page of this kind with this id, out of the bin or, with `$binned`, in it.
+     */
+    private function contentOf(ContentKind $kind, int $id, bool $binned = false): ?StoredPage
+    {
+        $page = $this->pages->find($id);
+
+        if (null === $page || ContentKinds::MODEL !== $page->model || $kind->code() !== $page->contentKind || $binned !== (null !== $page->deletedAt)) {
+            return null;
         }
-
-        $this->invalidator->presenceChanged($id);
-
-        if ($menuEntries > 0) {
-            $this->menuCache->invalidate();
-            $this->httpCache->purge([CacheTags::MENUS]);
-        }
-
-        $this->httpCache->purge($kind->cacheTags($page));
-        $this->activityLog->record('UPDATE', $id, \sprintf('CMS page #%d adopted as %s%s', $id, $kind->activityName(), $removed->logNote()));
 
         return $page;
     }
 
-    private function hasAPublishedVersion(int $pageId): bool
+    private function read(int $id): StoredPage
     {
-        return CmsPageContentQuery::create()
-            ->filterByPageId($pageId)
-            ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-            ->exists();
-    }
-
-    private function query(ContentKind $kind, bool $binned = false): CmsPageQuery
-    {
-        return CmsPageQuery::create()
-            ->filterByModel(ContentKinds::MODEL)
-            ->filterByContentKind($kind->code())
-            ->filterByDeletedAt(null, $binned ? Criteria::ISNOTNULL : Criteria::ISNULL);
+        return $this->pages->find($id) ?? throw new \LogicException(\sprintf('CMS page #%d was written and is gone.', $id));
     }
 }

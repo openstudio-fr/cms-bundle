@@ -83,6 +83,7 @@ final class DbalPageRowsTest extends KernelTestCase
             fn () => $this->pageRows()->create(new NewPage(tagId: 987654)),
             fn () => $this->pageRows()->saveSettings($id, new PageSettings(0, 'recipe', 0, 1, null, null, 987654, null, null, 5)),
             fn () => $this->pageRows()->setTag([$id, $other], 987654, 5),
+            fn () => $this->pageRows()->overwrite($id, new NewPage(pageType: 'recipe', model: 2, contentKind: 'guide', tagId: 987654), 5),
         ] as $refused) {
             try {
                 $refused();

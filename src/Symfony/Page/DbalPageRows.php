@@ -398,6 +398,14 @@ final readonly class DbalPageRows implements PageRows
         return array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM '.self::TABLE.' WHERE page_type = ? AND model = 1 ORDER BY id', [$pageType]));
     }
 
+    public function ofKind(string $kind, bool $inBin = false): array
+    {
+        return array_map($this->page(...), $this->connection->fetchAllAssociative(
+            'SELECT '.self::PAGE_COLUMNS.' FROM '.self::TABLE.' WHERE model = 2 AND content_kind = ? AND deleted_at IS '.($inBin ? 'NOT NULL ORDER BY deleted_at DESC, id DESC' : 'NULL ORDER BY id'),
+            [$kind],
+        ));
+    }
+
     public function create(NewPage $page): int
     {
         $now = StoredTime::now();
@@ -436,6 +444,26 @@ final readonly class DbalPageRows implements PageRows
             'publish_at' => self::stored($settings->publishAt),
             'unpublish_at' => self::stored($settings->unpublishAt),
             'updated_by' => $settings->changedBy,
+            'updated_at' => StoredTime::now(),
+        ], ['id' => $id]);
+    }
+
+    public function overwrite(int $id, NewPage $values, ?int $changedBy): void
+    {
+        $this->connection->update(self::TABLE, [
+            'parent' => $values->parent,
+            'position' => $values->position,
+            'visible' => $values->visible,
+            'page_type' => $values->pageType,
+            'model' => $values->model,
+            'content_kind' => $values->contentKind,
+            'title_band' => $values->titleBand,
+            'fields' => $values->fields,
+            'image_id' => $values->imageId,
+            'tag_id' => $values->tagId,
+            'publish_at' => self::stored($values->publishAt),
+            'unpublish_at' => self::stored($values->unpublishAt),
+            'updated_by' => $changedBy,
             'updated_at' => StoredTime::now(),
         ], ['id' => $id]);
     }

@@ -53,16 +53,16 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
         $first = $zones->ensure();
         $second = $zones->ensure();
 
-        self::assertSame((int) $first->getId(), (int) $second->getId());
+        self::assertSame($first->id, $second->id);
         self::assertSame(1, CmsPageQuery::create()->filterByModel(2)->count(), 'One zone, however many times it is asked for.');
-        self::assertSame(2, $first->getModel());
-        self::assertSame(0, $first->getVisible(), 'The zone is hidden.');
-        self::assertSame((int) $first->getId(), (int) CmsPageQuery::create()->filterByModel(2)->findOne()?->getId());
+        self::assertSame(2, $first->model);
+        self::assertSame(0, $first->visible, 'The zone is hidden.');
+        self::assertSame($first->id, (int) CmsPageQuery::create()->filterByModel(2)->findOne()?->getId());
     }
 
     public function testTheZoneIsNamedInTheWordsOfEachLanguage(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
 
         self::assertSame('Zone d’en-tête', $zone->getTranslation('fr_FR')->getTitle(), 'The content screen in French is titled in French.');
         self::assertSame('Header zone', $zone->getTranslation('en_US')->getTitle());
@@ -70,7 +70,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
 
     public function testPublishingTheZoneDropsTheSiteAndWritesNoAddress(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Trente pourcents sur les tirages cyanotypes.</p>'));
         $this->purger->purged = [];
 
@@ -89,7 +89,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
 
     public function testUnpublishingAndRenderingAgainDropTheSiteToo(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
         $writer = $this->writerPurgingWith($this->purger);
         $writer->publish($zone, $this->locale());
@@ -105,7 +105,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
 
     public function testTheZoneIsNeitherTrashedNorSetOnline(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
 
         try {
             $this->writer()->moveToTrash($zone);
@@ -143,7 +143,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
     {
         self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'No zone page yet.');
 
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Brouillon</h2><p>Pas en ligne.</p>'));
 
         self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'A draft is drawn nowhere.');
@@ -163,7 +163,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
 
         self::assertNotNull($reader->publishedHtml($this->locale()));
         self::assertNull($reader->publishedHtml($other), 'No fallback on the default language: the banner would be in the wrong one.');
-        self::assertSame([$this->locale()], $this->getService(HeaderZone::class)->publishedLocales($zone));
+        self::assertSame([$this->locale()], $this->getService(HeaderZone::class)->publishedLocales((int) $zone->getId()));
     }
 
     public function testTheReaderLeavesAnOrdinaryPageAlone(): void
@@ -176,7 +176,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
 
     private function publishedZone(string $html): CmsPage
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $this->writer()->saveContent($zone, $this->locale(), Document::richText($html));
         $this->getService(CmsPageWriter::class)->publish($zone, $this->locale());
 

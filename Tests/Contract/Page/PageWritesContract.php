@@ -454,4 +454,99 @@ trait PageWritesContract
             $texts->ogDescription, $texts->ogImageId, $texts->twitterCard, $texts->canonical, $texts->noindex, $texts->nofollow, $texts->translatedFields,
         ];
     }
+
+    public function testTheHiddenPagesOfAKindAreTheOnesOfThatKindOutOfTheBinByIdOrInTheBinTheLatestFirst(): void
+    {
+        $first = $this->pageRows()->create(new NewPage(visible: 0, model: 2, contentKind: 'guide'));
+        $second = $this->pageRows()->create(new NewPage(visible: 0, model: 2, contentKind: 'guide'));
+        $third = $this->pageRows()->create(new NewPage(visible: 0, model: 2, contentKind: 'guide'));
+        $other = $this->pageRows()->create(new NewPage(visible: 0, model: 2, contentKind: 'other'));
+        $ordinary = $this->pageRows()->create(new NewPage(contentKind: 'guide'));
+        $model = $this->pageRows()->create(new NewPage(model: 1, contentKind: 'guide'));
+
+        $ids = static fn (array $pages): array => array_map(static fn ($page): int => $page->id, $pages);
+
+        self::assertSame([$first, $second, $third], $ids($this->pageRows()->ofKind('guide')));
+        self::assertSame([$other], $ids($this->pageRows()->ofKind('other')), 'Another kind, the pages and the models of a type are left out.');
+        self::assertSame([], $this->pageRows()->ofKind('ghost'));
+        self::assertSame([], $this->pageRows()->ofKind('guide', inBin: true));
+
+        self::mockTime(self::FIRST);
+        $this->pageRows()->moveToBin([$second], null);
+        self::mockTime(self::SECOND);
+        $this->pageRows()->moveToBin([$first, $third], null);
+
+        self::assertSame([$third, $first, $second], $ids($this->pageRows()->ofKind('guide', inBin: true)), 'The latest binned first, then the highest id first.');
+        self::assertSame([], $this->pageRows()->ofKind('guide'));
+        self::assertSame([$other], $ids($this->pageRows()->ofKind('other')));
+    }
+
+    public function testOverwritingAPageSetsEveryColumnOfTheValuesAndKeepsTheBinTheCreationAndTheTexts(): void
+    {
+        self::mockTime(self::FIRST);
+        $tag = $this->aTag();
+        $id = $this->pageRows()->create(new NewPage(parent: 4, position: 8, visible: 1, pageType: 'article', fields: '{"a":1}', imageId: 5, createdBy: 4));
+        $this->pageRows()->writeTexts($id, new StoredPageTexts('fr_FR', title: 'Titre'), 4);
+        self::mockTime('2026-06-01 12:00:00');
+        $this->pageRows()->moveToBin([$id], 4);
+
+        self::mockTime(self::SECOND);
+        $this->pageRows()->overwrite($id, new NewPage(
+            parent: 3,
+            position: 2,
+            visible: 0,
+            pageType: 'recipe',
+            model: 2,
+            contentKind: 'guide',
+            titleBand: 0,
+            fields: '{"b":2}',
+            imageId: 9,
+            tagId: $tag,
+            publishAt: new \DateTimeImmutable('2026-07-08 09:10:11'),
+            unpublishAt: new \DateTimeImmutable('2026-08-09 10:11:12'),
+            createdBy: 99,
+        ), 6);
+
+        $page = $this->pageRows()->find($id);
+
+        self::assertNotNull($page);
+        self::assertSame([3, 2, 0, 'recipe', 2, 'guide', 0, '{"b":2}', 9, $tag, 6], [
+            $page->parent, $page->position, $page->visible, $page->pageType, $page->model, $page->contentKind, $page->titleBand,
+            $page->fields, $page->imageId, $page->tagId, $page->updatedBy,
+        ]);
+        self::assertEquals(new \DateTimeImmutable('2026-07-08 09:10:11'), $page->publishAt);
+        self::assertEquals(new \DateTimeImmutable('2026-08-09 10:11:12'), $page->unpublishAt);
+        self::assertEquals(new \DateTimeImmutable(self::SECOND), $page->updatedAt, 'The clock of the core moves it.');
+        self::assertSame(4, $page->createdBy, 'The values say who creates; an overwrite does not create.');
+        self::assertEquals(new \DateTimeImmutable(self::FIRST), $page->createdAt);
+        self::assertEquals(new \DateTimeImmutable('2026-06-01 12:00:00'), $page->deletedAt, 'The bin is not touched.');
+        self::assertSame('Titre', $this->pageRows()->textsIn($id, 'fr_FR')->title, 'Nor the texts.');
+
+        // Values that carry nothing clear what the page held.
+        $this->pageRows()->overwrite($id, new NewPage(), null);
+
+        $cleared = $this->pageRows()->find($id);
+
+        self::assertNotNull($cleared);
+        self::assertSame([0, 0, 1, 'default', 0, null, 1, null, null, null, null], [
+            $cleared->parent, $cleared->position, $cleared->visible, $cleared->pageType, $cleared->model, $cleared->contentKind, $cleared->titleBand,
+            $cleared->fields, $cleared->imageId, $cleared->tagId, $cleared->updatedBy,
+        ]);
+        self::assertNull($cleared->publishAt);
+        self::assertNull($cleared->unpublishAt);
+    }
+
+    public function testOverwritingAPageLeavesTheOthersAloneAndOneThatDoesNotExistWritesNothing(): void
+    {
+        $first = $this->pageRows()->create(new NewPage(position: 1, createdBy: 2));
+        $second = $this->pageRows()->create(new NewPage(position: 2, createdBy: 2));
+        $before = $this->pageRows()->find($second);
+
+        $this->pageRows()->overwrite($first, new NewPage(position: 9, model: 2, contentKind: 'guide'), 5);
+        $this->pageRows()->overwrite($second + 1000, new NewPage(model: 2, contentKind: 'guide'), 1);
+
+        self::assertEquals($before, $this->pageRows()->find($second), 'The next page is as it was.');
+        self::assertNull($this->pageRows()->find($second + 1000));
+        self::assertSame([$first], array_map(static fn ($page): int => $page->id, $this->pageRows()->ofKind('guide')));
+    }
 }

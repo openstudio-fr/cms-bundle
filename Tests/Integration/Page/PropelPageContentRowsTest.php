@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use Propel\Runtime\Map\TableMap;
@@ -148,6 +149,26 @@ final class PropelPageContentRowsTest extends IntegrationTestCase
         self::assertSame('<p>three</p>', $model()->getDraftHtml());
     }
 
+    public function testAnImportWritesFourByteCharactersAsReferencesAndEmptiesThePool(): void
+    {
+        $page = $this->storePage();
+        $this->storeContent($page, 'fr_FR', ['draft_html' => '<p>one</p>', 'draft_version' => 1]);
+        Propel::enableInstancePooling();
+        $model = static fn (): CmsPageContent => CmsPageContentQuery::create()->filterByPageId($page)->filterByLocale('fr_FR')->findOne();
+        self::assertSame('<p>one</p>', $model()->getDraftHtml());
+
+        $this->contentRows()->overwrite($page, 'fr_FR', new ImportedPageContent("{\"d\":\"\u{1F600}\"}", "<p>D\u{1F600}</p>", "\u{1F600}", "{\"p\":\"\u{1F600}\"}", "<p>P\u{1F600}</p>", "\u{1F600}", new \DateTimeImmutable('2026-03-04 10:20:30'), new \DateTimeImmutable('2026-03-05 10:20:30')));
+
+        self::assertSame('{"d":"&#128512;"}', $this->storedColumn($page, 'fr_FR', 'draft_document'));
+        self::assertSame('<p>D&#128512;</p>', $this->storedColumn($page, 'fr_FR', 'draft_html'));
+        self::assertSame('&#128512;', $this->storedColumn($page, 'fr_FR', 'draft_provenance'));
+        self::assertSame('{"p":"&#128512;"}', $this->storedColumn($page, 'fr_FR', 'published_document'));
+        self::assertSame('<p>P&#128512;</p>', $this->storedColumn($page, 'fr_FR', 'published_html'));
+        self::assertSame('&#128512;', $this->storedColumn($page, 'fr_FR', 'published_provenance'));
+        self::assertSame("<p>D\u{1F600}</p>", $this->contentRows()->find($page, 'fr_FR')?->draftHtml, 'Read back as characters.');
+        self::assertSame(2, $model()->getDraftVersion(), 'A model read before holds the values of after.');
+    }
+
     /** A write refused by the unique index or the key, with the pool on, leaves the table and the models as they were. */
     public function testRefusedWritesLeaveNothingInThePool(): void
     {
@@ -163,6 +184,7 @@ final class PropelPageContentRowsTest extends IntegrationTestCase
             fn () => $this->contentRows()->create(new NewPageContent($missing, 'fr_FR', 'refused')),
             fn () => $this->contentRows()->saveDraft($missing, 'fr_FR', 'refused', 'refused', null, null, 1),
             fn () => $this->contentRows()->publish($missing, 'fr_FR', new ContentSnapshot('refused', 'refused', null)),
+            fn () => $this->contentRows()->overwrite($missing, 'fr_FR', new ImportedPageContent('refused', 'refused', null, null, null, null, null, new \DateTimeImmutable('2026-03-05 10:20:30'))),
         ] as $write) {
             try {
                 $write();

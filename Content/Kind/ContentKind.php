@@ -15,7 +15,6 @@ declare(strict_types=1);
 namespace TheliaCMS\Content\Kind;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use TheliaCMS\Model\CmsPage;
 
 /**
  * A family of contents a module declares, written on the content screen of
@@ -37,7 +36,7 @@ interface ContentKind
     public function code(): string;
 
     /** Where the content screen links back to, in the language being edited. */
-    public function backUrl(CmsPage $content, int $languageId): string;
+    public function backUrl(int $contentId, int $languageId): string;
 
     /** Translated: the label of that link. */
     public function backLabel(): string;
@@ -56,7 +55,7 @@ interface ContentKind
      *
      * @return list<string>
      */
-    public function notes(CmsPage $content, string $locale): array;
+    public function notes(int $contentId, string $locale): array;
 
     /**
      * Keys of the shared cache that show the content, purged after a publication,
@@ -64,7 +63,7 @@ interface ContentKind
      *
      * @return list<string>
      */
-    public function cacheTags(CmsPage $content): array;
+    public function cacheTags(int $contentId): array;
 
     /** How the activity log names one content of the kind, untranslated: `CMS header zone`. */
     public function activityName(): string;
