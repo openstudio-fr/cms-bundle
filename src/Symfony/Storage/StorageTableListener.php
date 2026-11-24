@@ -30,6 +30,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageSearchRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
@@ -50,6 +51,7 @@ final readonly class StorageTableListener
         $schema = DbalPageTagRows::withTable($event->getSchema());
         $schema = DbalPageRows::withTables($schema);
         $schema = DbalPageContentRows::withTable($schema);
+        $schema = DbalPageSearchRows::withTable($schema);
         $schema = DbalPageDocuments::withTables($schema);
         $schema = DbalIconNameRows::withTable($schema);
         $schema = DbalGenerationLedger::withTable($schema);

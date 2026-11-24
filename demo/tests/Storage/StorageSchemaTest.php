@@ -49,6 +49,7 @@ final class StorageSchemaTest extends KernelTestCase
         'cms_page_generation',
         'cms_page_i18n',
         'cms_page_revision',
+        'cms_page_search',
         'cms_page_type',
         'cms_page_type_i18n',
         'cms_script',
@@ -60,7 +61,7 @@ final class StorageSchemaTest extends KernelTestCase
     /**
      * Keys of TheliaMain.sql to a table the Symfony adapter does not hold yet,
      * by table: they come with the table they point to. None now that the pages
-     * are held; the key of `cms_page_search` comes with its table (lot J1b).
+     * are held, the search table included.
      */
     private const array KEYS_TO_COME = [];
 
@@ -81,8 +82,19 @@ final class StorageSchemaTest extends KernelTestCase
         'cms_page_document' => ['IDX_E8A73683C4663E4' => ['page_id']],
         'cms_page_i18n' => ['IDX_BBF46421BF396750' => ['id']],
         'cms_page_revision' => ['IDX_5DADA939C4663E4' => ['page_id']],
+        'cms_page_search' => ['IDX_46C79A6DC4663E4' => ['page_id']],
         'cms_page_document_i18n' => ['IDX_CBE537B3BF396750' => ['id']],
         'cms_page_type_i18n' => ['IDX_E5BE15B1BF396750' => ['id']],
+    ];
+
+    /**
+     * Indexes the application has and `Config/TheliaMain.sql` has not, by table and name: Thelia makes the FULLTEXT index of
+     * the search when the module is activated (`TheliaCMS::createSearchIndex()`), because Propel has no portable
+     * declaration of one, so the file never holds it. The search (`MATCH ... AGAINST`) needs it: the application
+     * declares it, and the test below asks for it by name, on its column, of the FULLTEXT type.
+     */
+    private const array INDEXES_OF_ACTIVATION = [
+        'cms_page_search' => ['ft_cms_page_search_content' => ['content']],
     ];
 
     private static ?string $reference = null;
@@ -123,16 +135,21 @@ final class StorageSchemaTest extends KernelTestCase
         }
     }
 
-    public function testTheIndexesAreThoseOfTheModuleButForTheKeyIndexesOfDbal(): void
+    public function testTheIndexesAreThoseOfTheModuleButForTheKeyIndexesOfDbalAndTheFulltextOfActivation(): void
     {
         foreach (self::COMPARED as $table) {
             $ofDbal = self::KEY_INDEXES_OF_DBAL[$table] ?? [];
+            $ofActivation = self::INDEXES_OF_ACTIVATION[$table] ?? [];
             $application = [];
             $seenOfDbal = [];
+            $seenOfActivation = [];
 
             foreach ($this->indexes($this->application(), $table) as $index) {
                 if (isset($ofDbal[$index['INDEX_NAME']])) {
                     $seenOfDbal[$index['INDEX_NAME']][] = $index['COLUMN_NAME'];
+                } elseif (isset($ofActivation[$index['INDEX_NAME']])) {
+                    $seenOfActivation[$index['INDEX_NAME']][] = $index['COLUMN_NAME'];
+                    self::assertSame('FULLTEXT', $index['INDEX_TYPE'], $table.': the index made at activation.');
                 } else {
                     $application[] = $index;
                 }
@@ -140,6 +157,7 @@ final class StorageSchemaTest extends KernelTestCase
 
             self::assertSame($this->indexes($this->reference(), $table), $application, $table);
             self::assertSame($ofDbal, $seenOfDbal, $table.': the indexes DBAL adds behind a key, on its columns.');
+            self::assertSame($ofActivation, $seenOfActivation, $table.': the indexes Thelia makes at activation, on their columns.');
         }
     }
 

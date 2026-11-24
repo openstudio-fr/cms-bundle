@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony\Page;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
@@ -23,6 +24,10 @@ use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
+use OpenStudio\CmsBundle\Page\Storage\IndexablePageLocale;
+use OpenStudio\CmsBundle\Page\Storage\ListedPage;
+use OpenStudio\CmsBundle\Page\Storage\NextScheduledDates;
+use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
@@ -108,6 +113,163 @@ final readonly class DbalPageRows implements PageRows
             (int) $row['nofollow'],
             self::text($row['translated_fields']),
         );
+    }
+
+    public function publishedListing(string $locale, PageListingFilter $filter = new PageListingFilter()): array
+    {
+        if ([] === $filter->ids) {
+            return [];
+        }
+
+        $where = ['p.deleted_at IS NULL', 'p.visible = 1', 'p.model = 0', 'c.published_at IS NOT NULL', 'c.published_html IS NOT NULL'];
+        $parameters = [$locale, $locale];
+        $types = [];
+
+        if (null !== $filter->pageType) {
+            $where[] = 'p.page_type = ?';
+            $parameters[] = $filter->pageType;
+        }
+
+        if (null !== $filter->tagId) {
+            $where[] = 'p.tag_id = ?';
+            $parameters[] = $filter->tagId;
+        }
+
+        if (null !== $filter->ids) {
+            $where[] = 'p.id IN ('.implode(',', array_map(intval(...), $filter->ids)).')';
+        }
+
+        if (null !== $filter->titleContains) {
+            $where[] = 'i.title LIKE ?';
+            $parameters[] = '%'.addcslashes($filter->titleContains, '%_\\').'%';
+        }
+
+        if (null !== $filter->excludingId) {
+            $where[] = 'p.id <> ?';
+            $parameters[] = $filter->excludingId;
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT p.id, p.parent, p.position, p.visible, p.page_type, p.model, p.content_kind, p.title_band, p.fields, p.image_id, p.tag_id,'
+            .' p.publish_at, p.unpublish_at, p.deleted_at, p.created_by, p.updated_by, p.created_at, p.updated_at,'
+            .' i.title, i.slug, i.fixed_url, i.chapo, i.description, i.meta_title, i.meta_description, i.og_title, i.og_description,'
+            .' i.og_image_id, i.twitter_card, i.canonical, i.noindex, i.nofollow, i.translated_fields, c.published_at AS content_published_at'
+            .' FROM '.self::TABLE.' p'
+            .' INNER JOIN '.DbalPageContentRows::TABLE.' c ON c.page_id = p.id AND c.locale = ?'
+            .' LEFT JOIN '.self::TEXTS.' i ON i.id = p.id AND i.locale = ?'
+            .' WHERE '.implode(' AND ', $where).' ORDER BY p.id',
+            $parameters,
+            $types,
+        );
+
+        $listed = [];
+
+        foreach ($rows as $row) {
+            $listed[] = new ListedPage(
+                new StoredPage(
+                    (int) $row['id'],
+                    (int) $row['parent'],
+                    (int) $row['position'],
+                    (int) $row['visible'],
+                    (string) $row['page_type'],
+                    (int) $row['model'],
+                    self::text($row['content_kind']),
+                    (int) $row['title_band'],
+                    self::text($row['fields']),
+                    self::number($row['image_id']),
+                    self::number($row['tag_id']),
+                    self::date($row['publish_at']),
+                    self::date($row['unpublish_at']),
+                    self::date($row['deleted_at']),
+                    self::number($row['created_by']),
+                    self::number($row['updated_by']),
+                    self::date($row['created_at']),
+                    self::date($row['updated_at']),
+                ),
+                new StoredPageTexts(
+                    $locale,
+                    self::text($row['title']),
+                    self::text($row['slug']),
+                    self::text($row['fixed_url']),
+                    self::text($row['chapo']),
+                    self::text($row['description']),
+                    self::text($row['meta_title']),
+                    self::text($row['meta_description']),
+                    self::text($row['og_title']),
+                    self::text($row['og_description']),
+                    self::number($row['og_image_id']),
+                    self::text($row['twitter_card']),
+                    self::text($row['canonical']),
+                    (int) $row['noindex'],
+                    (int) $row['nofollow'],
+                    self::text($row['translated_fields']),
+                ),
+                self::date($row['content_published_at']),
+            );
+        }
+
+        return $listed;
+    }
+
+    public function childrenOf(array $parents): array
+    {
+        if ([] === $parents) {
+            return [];
+        }
+
+        return array_map(intval(...), $this->connection->fetchFirstColumn(
+            'SELECT id FROM '.self::TABLE.' WHERE parent IN (?) ORDER BY id',
+            [array_map(intval(...), $parents)],
+            [ArrayParameterType::INTEGER],
+        ));
+    }
+
+    public function indexableLocales(array $locales): array
+    {
+        if ([] === $locales) {
+            return [];
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT p.id, c.locale, c.published_at, p.publish_at, p.unpublish_at'
+            .' FROM '.self::TABLE.' p'
+            .' INNER JOIN '.DbalPageContentRows::TABLE.' c ON c.page_id = p.id'
+            .' LEFT JOIN '.self::TEXTS.' i ON i.id = p.id AND i.locale = c.locale'
+            .' WHERE p.deleted_at IS NULL AND p.visible = 1 AND p.model = 0'
+            .' AND c.locale IN (?) AND c.published_at IS NOT NULL AND c.published_html IS NOT NULL'
+            .' AND COALESCE(i.noindex, 0) = 0 ORDER BY p.id, c.locale',
+            [$locales],
+            [ArrayParameterType::STRING],
+        );
+
+        $found = [];
+
+        foreach ($rows as $row) {
+            $found[] = new IndexablePageLocale(
+                (int) $row['id'],
+                (string) $row['locale'],
+                StoredTime::read((string) $row['published_at']),
+                self::date($row['publish_at']),
+                self::date($row['unpublish_at']),
+            );
+        }
+
+        return $found;
+    }
+
+    public function nextScheduledDates(\DateTimeInterface $after): NextScheduledDates
+    {
+        $bound = StoredTime::of($after);
+        $row = $this->connection->fetchAssociative(
+            'SELECT MIN(CASE WHEN publish_at > ? THEN publish_at END) AS next_publication,'
+            .' MIN(CASE WHEN unpublish_at > ? THEN unpublish_at END) AS next_removal'
+            .' FROM '.self::TABLE.' WHERE deleted_at IS NULL AND visible = 1 AND model = 0',
+            [$bound, $bound],
+        );
+
+        return false === $row
+            ? new NextScheduledDates(null, null)
+            : new NextScheduledDates(self::date($row['next_publication']), self::date($row['next_removal']));
     }
 
     /**

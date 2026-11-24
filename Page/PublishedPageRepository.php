@@ -21,16 +21,14 @@ use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagName;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PublishedPage;
+use OpenStudio\CmsBundle\Page\Storage\ListedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
-use Propel\Runtime\ActiveQuery\Criteria;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\PageFields;
 
@@ -129,51 +127,37 @@ final readonly class PublishedPageRepository
 
         $now ??= new \DateTimeImmutable();
 
-        $pages = CmsPageQuery::create()
-            ->filterByTagId($tag->id)
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->filterByVisible(1)
-            ->useCmsPageContentQuery()
-                ->filterByLocale($locale)
-                ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-                ->filterByPublishedHtml(null, Criteria::ISNOTNULL)
-            ->endUse()
-            ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-            ->withColumn(CmsPageContentTableMap::COL_PUBLISHED_AT, 'content_published_at')
-            ->addDescendingOrderByColumn('content_published_at')
-            ->find();
+        $live = $this->online($this->pageRows->publishedListing($locale, new PageListingFilter(tagId: $tag->id)), $now);
 
-        $live = array_values(array_filter(
-            iterator_to_array($pages, false),
-            fn (CmsPage $page): bool => $this->isLive($page, $now),
-        ));
-        $urls = $this->urlsOf($live, $locale);
+        // The most recently published first; pages published at the same second by page id.
+        usort($live, static fn (ListedPage $a, ListedPage $b): int => ($b->publishedAt <=> $a->publishedAt) ?: $a->page->id <=> $b->page->id);
+
+        $urls = $this->urlsOf(array_map(static fn (ListedPage $listed): int => $listed->page->id, $live), $locale);
+        $color = PageTagColor::fromStored($tag->color, $tag->textColor);
 
         $cards = [];
         /** @var array<string, FieldDefinitions> $definitions read once per type */
         $definitions = [];
 
-        foreach ($live as $page) {
-            $type = PageTypeCode::orDefault($page->getPageType());
-            $definitions[$type] ??= $this->fields->definitionsOf($page);
-
-            $page->setLocale($locale);
-            $publishedAt = $page->getVirtualColumn('content_published_at');
+        foreach ($live as $listed) {
+            $page = $listed->page;
+            $type = PageTypeCode::orDefault($page->pageType);
+            $definitions[$type] ??= $this->fields->definitionsOfStored($page);
 
             $cards[] = new PageCard(
-                id: (int) $page->getId(),
+                id: $page->id,
                 locale: $locale,
-                title: (string) $page->getTitle(),
-                url: $urls[(int) $page->getId()] ?? '',
-                pageType: PageTypeCode::orDefault($page->getPageType()),
-                chapo: $this->nullIfBlank($page->getChapo()),
-                description: $this->nullIfBlank($page->getDescription()),
-                image: $this->imageOf($page, $locale),
+                title: (string) $listed->texts->title,
+                url: $urls[$page->id] ?? '',
+                pageType: $type,
+                chapo: $this->nullIfBlank($listed->texts->chapo),
+                description: $this->nullIfBlank($listed->texts->description),
+                image: $this->libraryImage($page->imageId, $locale),
                 tag: $tag->name,
-                tagColor: PageTagColor::fromStored($tag->color, $tag->textColor)?->background,
-                tagTextColor: PageTagColor::fromStored($tag->color, $tag->textColor)?->textColor(),
-                publishedAt: \is_string($publishedAt) ? new \DateTimeImmutable($publishedAt) : null,
-                fields: $this->fields->valuesOf($page, $locale, $definitions[$type]),
+                tagColor: $color?->background,
+                tagTextColor: $color?->textColor(),
+                publishedAt: $listed->publishedAt,
+                fields: $this->fields->valuesFrom($page, $listed->texts, $definitions[$type]),
             );
         }
 
@@ -235,55 +219,27 @@ final readonly class PublishedPageRepository
      */
     private function listed(?string $pageType, ?array $ids, string $locale, PageListQuery $query, \DateTimeInterface $now): array
     {
-        $select = CmsPageQuery::create();
-
-        if (null !== $pageType) {
-            $select->filterByPageType($pageType);
-        }
-
-        if (null !== $ids) {
-            $select->filterById($ids, Criteria::IN);
-        }
-
-        $pages = $select
-            ->filterByModel(0)
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->filterByVisible(1)
-            ->useCmsPageContentQuery()
-                ->filterByLocale($locale)
-                ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-                ->filterByPublishedHtml(null, Criteria::ISNOTNULL)
-            ->endUse()
-            ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-            ->withColumn(CmsPageContentTableMap::COL_PUBLISHED_AT, 'content_published_at')
-            ->find();
+        $online = $this->online($this->pageRows->publishedListing($locale, new PageListingFilter(pageType: $pageType, ids: $ids)), $now);
 
         /** @var array<string, FieldDefinitions> $definitionsByType */
         $definitionsByType = [];
         $rows = [];
 
-        foreach ($pages as $page) {
-            if (!$this->isLive($page, $now)) {
-                continue;
-            }
-
-            $type = PageTypeCode::orDefault($page->getPageType());
-            $definitions = $definitionsByType[$type] ??= $this->fields->definitionsOf($page);
-            $values = $this->fields->valuesOf($page, $locale, $definitions);
+        foreach ($online as $listed) {
+            $type = PageTypeCode::orDefault($listed->page->pageType);
+            $definitions = $definitionsByType[$type] ??= $this->fields->definitionsOfStored($listed->page);
+            $values = $this->fields->valuesFrom($listed->page, $listed->texts, $definitions);
 
             if (!$query->matches($values, $definitions)) {
                 continue;
             }
 
-            $page->setLocale($locale);
-            $publishedAt = $page->getVirtualColumn('content_published_at');
-
             $rows[] = [
-                'page' => $page,
+                'listed' => $listed,
                 'type' => $type,
-                'title' => (string) $page->getTitle(),
-                'position' => (int) $page->getPosition(),
-                'published_at' => \is_string($publishedAt) ? new \DateTimeImmutable($publishedAt) : null,
+                'title' => (string) $listed->texts->title,
+                'position' => $listed->page->position,
+                'published_at' => $listed->publishedAt,
                 'values' => $values,
             ];
         }
@@ -295,23 +251,28 @@ final readonly class PublishedPageRepository
         $sortedBy = null === $pageType ? FieldDefinitions::none() : $definitionsByType[$pageType];
         usort($rows, static fn (array $a, array $b): int => $query->compare($a, $b, $sortedBy));
         $rows = \array_slice($rows, $query->offset, $query->limit);
-        $urls = $this->urlsOf(array_column($rows, 'page'), $locale);
+        $urls = $this->urlsOf(array_map(static fn (array $row): int => $row['listed']->page->id, $rows), $locale);
+        /** @var array<int, StoredTag|null> $tags read once per tag */
+        $tags = [];
 
-        return array_map(function (array $row) use ($locale, $urls): PageCard {
-            $page = $row['page'];
+        return array_map(function (array $row) use ($locale, $urls, &$tags): PageCard {
+            $listed = $row['listed'];
+            $page = $listed->page;
+            $tag = null === $page->tagId ? null : ($tags[$page->tagId] ??= $this->tagRows->find($page->tagId));
+            $color = null === $tag ? null : PageTagColor::fromStored($tag->color, $tag->textColor);
 
             return new PageCard(
-                id: (int) $page->getId(),
+                id: $page->id,
                 locale: $locale,
                 title: $row['title'],
-                url: $urls[(int) $page->getId()] ?? '',
+                url: $urls[$page->id] ?? '',
                 pageType: $row['type'],
-                chapo: $this->nullIfBlank($page->getChapo()),
-                description: $this->nullIfBlank($page->getDescription()),
-                image: $this->imageOf($page, $locale),
-                tag: $this->tagOfPage($page),
-                tagColor: $this->tagColorOf($page)?->background,
-                tagTextColor: $this->tagColorOf($page)?->textColor(),
+                chapo: $this->nullIfBlank($listed->texts->chapo),
+                description: $this->nullIfBlank($listed->texts->description),
+                image: $this->libraryImage($page->imageId, $locale),
+                tag: $tag?->name,
+                tagColor: $color?->background,
+                tagTextColor: $color?->textColor(),
                 publishedAt: $row['published_at'],
                 fields: $row['values'],
             );
@@ -319,11 +280,25 @@ final readonly class PublishedPageRepository
     }
 
     /**
+     * What the lists show out of the pages the storage listed: the ones online at this instant (`StoredPage::isLive()`).
+     *
+     * @param list<ListedPage> $listed
+     *
+     * @return list<ListedPage>
+     */
+    private function online(array $listed, ?\DateTimeInterface $now): array
+    {
+        $now ??= new \DateTimeImmutable();
+
+        return array_values(array_filter($listed, static fn (ListedPage $row): bool => $row->page->isLive($now)));
+    }
+
+    /**
      * @return list<int>
      */
     private function childIds(int $parentId): array
     {
-        return array_map(intval(...), CmsPageQuery::create()->filterByParent($parentId)->select(['Id'])->find()->toArray());
+        return $this->pageRows->childrenOf([$parentId]);
     }
 
     /**
@@ -338,9 +313,8 @@ final readonly class PublishedPageRepository
         $frontier = [$parentId];
 
         while ([] !== $frontier) {
-            $children = array_map(intval(...), CmsPageQuery::create()->filterByParent($frontier, Criteria::IN)->select(['Id'])->find()->toArray());
             // A page written by hand under one of its own children would loop.
-            $frontier = array_values(array_diff($children, $ids, [$parentId]));
+            $frontier = array_values(array_diff($this->pageRows->childrenOf($frontier), $ids, [$parentId]));
             array_push($ids, ...$frontier);
         }
 
@@ -430,61 +404,21 @@ final readonly class PublishedPageRepository
         return $this->contentRows->publishedLocales($pageId);
     }
 
-    /**
-     * Visible, not in the bin, inside its publication window, and an ordinary
-     * page: the model of a type is a reference for new pages and the header
-     * zone is drawn by its own reader, neither is a page of the site, even set
-     * visible and holding a published version an import brought in.
-     */
-    public function isLive(CmsPage $page, ?\DateTimeInterface $now = null): bool
-    {
-        $now ??= new \DateTimeImmutable();
-
-        return StoredPage::liveAt($page->getDeletedAt(), $page->getVisible(), $page->getModel(), $page->getPublishAt(), $page->getUnpublishAt(), $now);
-    }
-
-    private function tagOfPage(CmsPage $page): ?string
-    {
-        if (null === $page->getTagId()) {
-            return null;
-        }
-
-        $tag = $page->getCmsTag();
-
-        return null === $tag ? null : (string) $tag->getName();
-    }
-
     private function tagOf(StoredPage $page): ?StoredTag
     {
         return null === $page->tagId ? null : $this->tagRows->find($page->tagId);
     }
 
     /**
-     * A code or a name of the former palette: anything else in the table reads
-     * as no color.
-     */
-    private function tagColorOf(CmsPage $page): ?PageTagColor
-    {
-        if (null === $page->getTagId()) {
-            return null;
-        }
-
-        $tag = $page->getCmsTag();
-
-        return PageTagColor::fromStored($tag?->getColor(), $tag?->getTextColor());
-    }
-
-    /**
      * The addresses of the pages, read in one query per batch rather than one
      * per card.
      *
-     * @param list<CmsPage> $pages
+     * @param list<int> $ids
      *
      * @return array<int, string> by page id
      */
-    private function urlsOf(array $pages, string $locale): array
+    private function urlsOf(array $ids, string $locale): array
     {
-        $ids = array_map(static fn (CmsPage $page): int => (int) $page->getId(), $pages);
         $urls = [];
 
         foreach (array_chunk($ids, self::ADDRESSES_PER_QUERY) as $batch) {
@@ -500,15 +434,6 @@ final readonly class PublishedPageRepository
     }
 
     /**
-     * Null for a page without an image, and for one whose image has since been
-     * deleted from the library: there is no foreign key to keep the id honest.
-     */
-    private function imageOf(CmsPage $page, string $locale): ?PageImage
-    {
-        return $this->libraryImage($page->getImageId(), $locale);
-    }
-
-    /**
      * The card a share shows, when the page names one the networks know: a
      * value an import or an older version left in the row is no choice.
      */
@@ -517,6 +442,10 @@ final readonly class PublishedPageRepository
         return \in_array($card, self::TWITTER_CARDS, true) ? $card : null;
     }
 
+    /**
+     * Null for a page without an image, and for one whose image has since been
+     * deleted from the library: there is no foreign key to keep the id honest.
+     */
     private function libraryImage(?int $imageId, string $locale): ?PageImage
     {
         if (null === $imageId) {

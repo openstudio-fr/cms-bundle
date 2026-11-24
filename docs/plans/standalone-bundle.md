@@ -1408,7 +1408,7 @@ Count: J1 12, J2 46, J3 17, K 6 (81). The first pass said J1 14, J2 44: `Generat
 | `Generation/GenerationTarget.php` | J2 | `GenerationTarget::page(CmsPage ...)` |
 | `Generation/GenerationTargets.php` | J2 | reads the model document of a type to generate from |
 | `Generation/PageHeader.php` | J2 | `PageHeader::of(CmsPageI18n)`, the header held: every caller is a J2 or J3 path (`TranslationSources`, `PageContentRow`, `CmsPageWriter`, `StalePages`), none serves a visitor; classified J1 in the first pass, moved to J2 when J1a was coded |
-| `Generation/Tool/SearchPagesTool.php` | J1 | J1b: the generation tool that looks pages up by title (read only) |
+| `Generation/Tool/SearchPagesTool.php` | J1 | J1b (done): the generation tool that looks pages up by title (read only); reads `PageRows::publishedListing()` (title filter) and `PageUrls` |
 | `Generation/TranslationBackfill.php` | J2 | command that translates and writes |
 | `ImportExport/SiteExporter.php` | K | export of pages, contents, tags |
 | `ImportExport/SiteImporter.php` | K | names no model itself (grep): its page work is in `Step/PagesStep`, `Step/PageAddresses`, `Step/PageTaxonomy` (J2) |
@@ -1451,18 +1451,18 @@ Count: J1 12, J2 46, J3 17, K 6 (81). The first pass said J1 14, J2 44: `Generat
 | `Page/PageTypeWriter.php` | J2 | models of a deleted type |
 | `Page/PublishPagesCommand.php` | J2 | command that publishes |
 | `Page/PublishedAccessibilityFinder.php` | J3 | raw SQL: scan of published HTML for the accessibility report |
-| `Page/PublishedPageRepository.php` | J1 | J1a: `find`, `draft`, `isReachable`, `publishedLocales`, `isLive` (done); J1b: `withTag`, `ofType`, `under` and their helpers. The one front read path; reads `cms_page`, `cms_page_i18n`, `cms_page_content` |
+| `Page/PublishedPageRepository.php` | J1 | J1a: `find`, `draft`, `isReachable`, `publishedLocales`, `isLive` (done); J1b (done): `withTag`, `ofType`, `under` and their helpers, over `PageRows::publishedListing()` and `childrenOf()`; names no model any more (`isLive(CmsPage)` is gone: its one caller, `KindContents` of J2, calls `StoredPage::liveAt()`). The one front read path |
 | `Page/RenderPagesCommand.php` | J2 | command that renders drafts |
 | `Page/RenderPublishedCommand.php` | J2 | command that re-renders the published pages |
 | `Page/SampleTextPageFinder.php` | J3 | scan of the published HTML for sample text, for the list |
-| `Page/ScheduledChanges.php` | J1 | J1b: raw SQL on `cms_page`: next scheduled publication and removal (sitemap cache) |
+| `Page/ScheduledChanges.php` | J1 | J1b (done): next scheduled publication and removal (sitemap cache), through `PageRows::nextScheduledDates()` |
 | `Page/StalePages.php` | J3 | raw SQL: translations older than their source, for the list and the dashboard |
 | `Page/TrashPurger.php` | J2 | purge of the bin |
 | `Partial/Catalogue/PickablePages.php` | J3 | raw SQL, the page picker of the editors |
-| `Search/PageSearch.php` | J1 | J1b: raw SQL, no model: `MATCH ... AGAINST` over `cms_page_search` joined to page, content, i18n |
-| `Search/Tnt/CmsPageIndex.php` | J1 | J1b: SQL text handed to TntSearch; no model, not run by the module. Stays SQL (a third party runs it): listed so J1b does not forget it |
+| `Search/PageSearch.php` | J1 | J1b (done): the words, the slice and the excerpt; the query is `PageSearchRows::search()` (`MATCH ... AGAINST` over `cms_page_search` joined to page, content, i18n, in each adapter) |
+| `Search/Tnt/CmsPageIndex.php` | J1 | J1b (done, left as it is): SQL text handed to TntSearch; no model, not run by the module. Stays SQL (a third party runs it) |
 | `Seo/CmsPageSeoElement.php` | J1 | J1a (done): head of a page: page and texts by id, ancestors, breadcrumb |
-| `Sitemap/SitemapThemeHook.php` | J1 | J1b: raw SQL: published pages of the active languages, with `noindex` |
+| `Sitemap/SitemapThemeHook.php` | J1 | J1b (done): published pages of the active languages, with `noindex`, through `PageRows::indexableLocales()` and `StoredPage::liveAt()` |
 | `TheliaCMS.php` | J2 | activation: `count()` of pages, locales of the seeded pages; the FULLTEXT index (`:697-713`) |
 | `Webhook/PagePayload.php` | J1 | J1a (done, partly): `published_at` of the content through the port; the class is a Propel API resource and keeps `CmsPage` and `CmsPageTableMap` by design |
 | `Webhook/PageWebhooks.php` | J2 | fired by publish and unpublish with the `CmsPage` written |
@@ -1503,7 +1503,7 @@ Proposed split (each PR under 25 production files):
   adapter: J1a for the three tables, J1b for the search row. About 12 files.
 - J2 and J3 as the table above, J2 taking the writes and the `CmsPage` parameter of `PageFields::write()`, `ContentKind`, `PageStatus`.
 
-J1a is coded (block below, 22 production files: 9 new, 12 changed, the demo kernel); J1b follows.
+J1a is coded (block below, 22 production files: 9 new, 12 changed, the demo kernel); J1b is coded after it (second block below).
 
 The page, its public reading (lot J1a, 2026-11-23):
 
@@ -1578,6 +1578,65 @@ The page, its public reading (lot J1a, 2026-11-23):
   (the stored values given for a type without fields). The one case held by the schema alone on Symfony (`DbalPageContentRowsTest::testOnePerPageAndLanguageIsKeptByTheIndex`)
   is red when the declaration of the unique index is dropped from `DbalPageContentRows`; the test database of the demo is rebuilt by each run, so it
   cannot be sabotaged by `DROP INDEX`. No case of J1a is held by the schema alone on Thelia (the contract only reads).
+
+The page, its public lists and the search (lot J1b, 2026-11-23):
+
+- Where the gestures went. The lists stay on `PageRows` (the port already holds `cms_page` and `cms_page_i18n`, and a list is a page with its texts in
+  one language, plus the publication date of its content): `publishedListing(locale, PageListingFilter)` gives `ListedPage` rows (the `StoredPage`, the
+  `StoredPageTexts` of the language, the publication date) of the pages out of the bin, visible, ordinary (`model` 0) and published in the language,
+  by page id; the filter takes a type, a tag, a list of ids (an empty list reads none), a part of the title and a page to leave out. `childrenOf(parents)`
+  gives the ids of the children of a whole level, the bin included (one read per level, as the repository read one per level before). `indexableLocales(locales)`
+  gives the sitemap its rows (`IndexablePageLocale`: page, language, publication date, the two dates of the page; `isOnline($now)`) and
+  `nextScheduledDates($after)` the next publication and removal (`NextScheduledDates`). The search is a port of its own, `PageSearchRows::search()`
+  (`PageSearchHits` of `PageSearchHit`): it has a key of its own (page + language over a FULLTEXT index), its own table, and a contract that plays outside the
+  transaction of the suite. The write of the index row (publication) stays with J2: the contract writes the row by fixture.
+- What is online, once. The lists and the sitemap do not copy the rule in SQL: the port leaves out what no date brings back (bin, hidden, model, no
+  published content) and the service applies `StoredPage::isLive()` / `IndexablePageLocale::isOnline()` at the instant it chooses, so a test can give
+  `$now`. The search has to filter in SQL (the slice and the total must agree), so it repeats the window; `PageSearchRowsContract::testTheWindowOfPublicationIsTheRuleOfWhatIsOnline`
+  puts a date on each edge (publication reached, removal reached, one second either side) and compares the answer with `StoredPage::liveAt()` itself.
+- What stays in the services: `PublishedPageRepository` builds the cards (tag read once per tag, image through the library, addresses by batch of 500, fields
+  by `PageFields::valuesFrom()`), filters by `isLive()`, sorts (`withTag`: most recent first, then page id) and cuts; `PageSearch` makes the expression, the slice and
+  the excerpt; `SearchPagesTool` takes the first 20 pages online (the title filter is the port's) and their addresses from `PageUrls`; `SitemapThemeHook`
+  gives the active languages (`Languages`) instead of joining `lang`; `ScheduledChanges` keeps its cache and reads the dates through the port. After J1b none of these
+  files names a model of the page, a table or a `Query`: `Page/PublishedPageRepository.php`, `Search/PageSearch.php`, `Sitemap/SitemapThemeHook.php`,
+  `Page/ScheduledChanges.php`, `Generation/Tool/SearchPagesTool.php`. `Search/Tnt/CmsPageIndex.php` stays SQL, as the cartography said.
+- One SQL statement per gesture and per adapter: raw in `PropelPageRows` / `PropelPageSearchRows` (no model holds a score or a MIN over two columns; by
+  PDO, no pooled object), written again in `DbalPageRows` / `DbalPageSearchRows`.
+- Four-byte characters: the search row (`CmsPageSearch`) is guarded like the three others. `PropelPageRows` decodes every text of a list (`self::text()`),
+  `PropelPageSearchRows` decodes the title and the text, and writes the expression the way the column stores it (`toNumericReferences()`: an expression with an emoji
+  on the `utf8mb3` connection of Thelia is refused by the engine otherwise); the title filter of a list is encoded the same way (a title with an emoji is found: it was not
+  before, `filterByTitle()` of the tool took the character as it was). Symfony stores and reads the characters.
+- Symfony: `cms_page_search` is declared by `StorageTableListener` (`DbalPageSearchRows::withTable()`), identical to `TheliaMain.sql` with the key
+  `fk_cms_page_search_page`, and `StorageSchemaTest` compares it (`COMPARED`; the index DBAL adds behind the key is in `KEY_INDEXES_OF_DBAL`). The FULLTEXT index
+  `ft_cms_page_search_content` is declared in the listener too and allowed by name in `StorageSchemaTest::INDEXES_OF_ACTIVATION`: Thelia makes it at activation
+  (`TheliaCMS::createSearchIndex()`), the file `TheliaMain.sql` does not hold it, so the comparison with the file would see one index more; the test asks for it by
+  name, on `content`, of the FULLTEXT type. `KEYS_TO_COME` stays empty.
+- The search after the commit: `PageSearchRowsContract` plays outside the transaction of the suite (`PropelPageSearchRowsTest` with `$useTransaction = false`, the
+  pages deleted at `tearDown()` and the rows of the index, the texts and the contents going with them by their keys; the Symfony connection commits each
+  statement and the test starts by emptying `cms_page`), as `TransactionsContract` does. The words of the cases are made up (`zorglubix`, `exclusix`...) and no
+  case rests on what MySQL 8 and MariaDB differ on (words under three letters, stop words, the 50 % threshold of the natural mode): the one case on the score
+  puts six occurrences against one.
+- Contracts: `PageListingContract` (20 cases: what a list takes, every column read back, the filters, the title taken literally and with an emoji, the window left to the rule,
+  the children, the indexable languages and their window, the next dates), played by `PropelPageRowsTest`, `DbalPageRowsTest` and `InMemoryPageRowsTest` (the double reads the
+  contents through `InMemoryPageContentRows`, which is built over it); `PageSearchRowsContract` (14 cases), played by `PropelPageSearchRowsTest` (+2 of its own: the
+  expression with an emoji, the references of the columns) and `DbalPageSearchRowsTest` (+2: the key to the page, the characters as they are); no double for the search (a FULLTEXT
+  index is not worth a copy; `PageSearch` is tried against a fake of the port, `Tests/Unit/Search/PageSearchTest`, 3 cases). Services: `PublishedPageListsTest` (6: the tie
+  by page id, the recency order, the instant given, the tag and the other columns of each card, the fields) and `SearchPagesToolTest` (6), both on Thelia. Texts are compared with `assertSame`.
+- Behaviour that changes: a list of the pages of a tag orders the pages published at the same second by page id (they were in the order the engine gave); the search orders equal
+  scores and titles by page id; the tool `search_pages` gives `""` as the address of a page that has none (it gave the core's `?view=` fallback, which the module never serves) and a page that has a
+  published content but no row of texts in the language is listed with an empty title when the query is empty (the inner join on the texts is gone); the sitemap reads the active languages
+  from `Languages` (`lang.active`, as before) and the lists and the tool apply the window at one instant per call; `PublishedPageRepository::isLive(CmsPage)` is removed, `KindContents::adopt()` (J2) calls
+  `StoredPage::liveAt()` itself and no longer takes the repository; `ScheduledChanges` takes `PageRows`.
+- Left on the models for the page (`CmsPage*` named outside the Propel adapters): all the J2 and J3 files and the K files of the cartography, `PagePayload` by design, `Search/Tnt/CmsPageIndex.php` (SQL for TntSearch);
+  nothing of J1 remains. `PageSearch`, `SitemapThemeHook`, `ScheduledChanges` and `PublishedPageRepository` could now move to the core on their own account once their other dependencies do.
+- Sabotage, `var/measure/sabotage-storage-4j1b.py` (`demo|thelia|unit`; `--check` at "not applying: 0": 134, 187 and 55 mutations). Final journals: `sabotage-storage-4j1b-demo.second.out`
+  (134 mutations on the DBAL adapters, the declaration of the two tables and of the FULLTEXT index, the alias: 130 red, 4 equivalent) and `sabotage-storage-4j1b-unit.second.out` (55 on the double,
+  `StoredPage`, `IndexablePageLocale` and `PageSearch`: 54 red, 1 equivalent). The first runs are kept: `sabotage-storage-4j1b-demo.out` (134: 20 listing columns and two search windows unseen, two mutations that
+  did not parse because of a quote in a PHP string; the cases added after it: every column of a list, a published HTML without a date for the sitemap and for the search) and `sabotage-storage-4j1b-unit.first.out`.
+  Equivalent mutations, each tried: a list read without `ORDER BY p.id` (InnoDB reads `cms_page` by its primary key), the children and the indexable languages read for an empty list
+  (DBAL writes an empty `IN` as `IN (NULL)`: nothing is read either way; the guard is for Propel, where an empty `IN ()` is a syntax error), the search without the page id as last sort key (ties come in the
+  index order, which is the id on this engine; the case that asks for it stays), the moment of `nextScheduledDates()` not cut to the second in the double (the dates are whole seconds).
+- Thelia side: integration suite `integration-4j1b-final.out` (2736 tests, 15326 assertions, 7 skipped, 1 incomplete: the same skips and the incomplete of J1a; the first run, `integration-4j1b-first.out`, was green too at 2731). The `testAnExpressionWithAFourByteCharacterIsWrittenAsTheTextIsStored` case is green on MariaDB: the stored reference `&#128512;` is indexed as the word `128512`, and `+&#128512;` finds it. Sabotage on Thelia: 187 mutations (the `--check` count), final journals `sabotage-storage-4j1b-thelia.third.out` (180: 176 red, 4 green) and `sabotage-storage-4j1b-thelia.fourth.out` (the 7 added since and the one green that a new case killed: all 8 red), i.e. 184 red and 3 equivalent. The first runs are kept: `sabotage-storage-4j1b-thelia.out` (179: 17 green, the services had no case on the fields, images, blank texts, dates and positions of a card, the order of a tag list, the one-tag-per-card memo, and the publication-only change), `sabotage-storage-4j1b-thelia.second.out` (their replay by name, with a mutation of mine that numbered the wrong occurrence of a line: the image of `find()` for the image of a list). Cases added from those runs: `PublishedPageListsTest` (6), `SearchPagesToolTest::testAnEmptyQuery…` (6 in all), `ScheduledChangesTest::testAPublicationAloneIsTheNextChange…`. Equivalent mutations, each tried: a list or the indexable languages read without `ORDER BY` and the search without the page id as last key (MariaDB gives the primary key or index order on these joins; the cases that ask for the order stay, and the `ORDER BY` mutations that reverse it are red). The alias of `PageSearchRows` to a wrong class is not a mutation the script can play (the compiled container is kept): played by hand with `cache:clear` before and after, `PageSearchTest` and `ZonePageOfflineTest` red on the `TypeError` (`alias-4j1b-mutated.out`), file put back, green again. The FULLTEXT index is the one thing on Thelia only the schema holds: `ALTER TABLE cms_page_search DROP INDEX ft_cms_page_search_content` on the test database turns all 16 cases of `PropelPageSearchRowsTest` red (`schema-4j1b-fulltext-dropped.out`), the index added back, `SHOW CREATE TABLE` before and after identical but for `AUTO_INCREMENT` (`schema-4j1b-search-before.txt`, `…-after.txt`). The unit, demo and Thelia journals end at `--check` « not applying: 0 » (55, 134, 187).
 
 ## Contract of the head of a page (step 5)
 

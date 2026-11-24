@@ -37,6 +37,7 @@ use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
@@ -105,6 +106,7 @@ use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRevisionRows;
 use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Page\PropelPageSearchRows;
 use TheliaCMS\Page\PropelPageTagRows;
 use TheliaCMS\Page\PropelPageTypeRows;
 use TheliaCMS\Partial\PartialFragmentRenderer;
@@ -595,6 +597,7 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(PageTagRows::class, PropelPageTagRows::class);
         $servicesConfigurator->alias(PageRows::class, PropelPageRows::class);
         $servicesConfigurator->alias(PageContentRows::class, PropelPageContentRows::class);
+        $servicesConfigurator->alias(PageSearchRows::class, PropelPageSearchRows::class);
         $servicesConfigurator->alias(ItemContentRows::class, PropelItemContentRows::class);
         $servicesConfigurator->alias(ItemRevisionRows::class, PropelItemRevisionRows::class);
 

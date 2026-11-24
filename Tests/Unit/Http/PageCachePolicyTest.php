@@ -25,6 +25,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use TheliaCMS\Http\PageCachePolicy;
 use TheliaCMS\Page\ScheduledChanges;
+use TheliaCMS\Tests\Support\InMemoryPageRows;
 use TheliaCMS\Tests\Support\InMemorySettingStore;
 
 /**
@@ -37,7 +38,7 @@ final class PageCachePolicyTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->policy = new PageCachePolicy(new InMemorySettingStore(), new ScheduledChanges(new TagAwareAdapter(new ArrayAdapter())));
+        $this->policy = new PageCachePolicy(new InMemorySettingStore(), new ScheduledChanges(new TagAwareAdapter(new ArrayAdapter()), new InMemoryPageRows()));
     }
 
     public function testAPlainReadFromSomebodyWithNoSessionMayBeShared(): void

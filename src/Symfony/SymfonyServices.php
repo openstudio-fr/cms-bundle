@@ -33,6 +33,7 @@ use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
@@ -61,6 +62,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageSearchRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
@@ -147,6 +149,7 @@ final class SymfonyServices
         $services->alias(PageTagRows::class, DbalPageTagRows::class);
         $services->alias(PageRows::class, DbalPageRows::class);
         $services->alias(PageContentRows::class, DbalPageContentRows::class);
+        $services->alias(PageSearchRows::class, DbalPageSearchRows::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)

@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Sitemap\SitemapBoundary;
-use Propel\Runtime\Propel;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
@@ -42,6 +42,7 @@ final readonly class ScheduledChanges
 
     public function __construct(
         private TagAwareCacheInterface $cache,
+        private PageRows $pages,
     ) {
     }
 
@@ -53,30 +54,9 @@ final readonly class ScheduledChanges
      */
     public function nextAfter(\DateTimeImmutable $now): ?\DateTimeImmutable
     {
-        $bound = $now->format('Y-m-d H:i:s');
+        $dates = $this->pages->nextScheduledDates($now);
 
-        $statement = Propel::getConnection()->prepare(<<<'SQL'
-            SELECT MIN(CASE WHEN publish_at > :now THEN publish_at END) AS next_publication,
-                   MIN(CASE WHEN unpublish_at > :now_removal THEN unpublish_at END) AS next_removal
-            FROM cms_page
-            WHERE deleted_at IS NULL
-              AND visible = 1
-              AND model = 0
-            SQL);
-        $statement->execute(['now' => $bound, 'now_removal' => $bound]);
-        $row = $statement->fetch(\PDO::FETCH_ASSOC);
-
-        if (!\is_array($row)) {
-            return null;
-        }
-
-        return SitemapBoundary::nextAfter(
-            array_map(
-                static fn (mixed $date): ?\DateTimeImmutable => \is_string($date) ? new \DateTimeImmutable($date) : null,
-                [$row['next_publication'], $row['next_removal']],
-            ),
-            $now,
-        );
+        return SitemapBoundary::nextAfter([$dates->publication, $dates->removal], $now);
     }
 
     /**

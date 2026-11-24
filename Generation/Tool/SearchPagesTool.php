@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\PublishedPageRepository;
 
 /**
  * The pages of the site a page may link to: the ones online in the language
@@ -31,7 +30,8 @@ final readonly class SearchPagesTool implements GeneratorToolInterface
     private const int LIMIT = 20;
 
     public function __construct(
-        private PublishedPageRepository $published,
+        private PageRows $pages,
+        private PageUrls $urls,
     ) {
     }
 
@@ -60,37 +60,29 @@ final readonly class SearchPagesTool implements GeneratorToolInterface
         $query = trim((string) ($input['query'] ?? ''));
         $locale = $request->locale;
 
-        $pages = CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            // The page being written is not one to link to; the document of a
-            // catalogue item is not a page, and its id names no page.
-            ->_if(GenerationTarget::TYPE_PAGE === $request->target->type)
-                ->filterById($request->target->id, Criteria::NOT_EQUAL)
-            ->_endif()
-            ->useCmsPageI18nQuery()
-                ->filterByLocale($locale)
-                ->_if('' !== $query)
-                    ->filterByTitle('%'.addcslashes($query, '%_\\').'%', Criteria::LIKE)
-                ->_endif()
-            ->endUse()
-            ->orderById()
-            ->find();
+        // The page being written is not one to link to; the document of a
+        // catalogue item is not a page, and its id names no page.
+        $excluding = GenerationTarget::TYPE_PAGE === $request->target->type ? $request->target->id : null;
+        $now = new \DateTimeImmutable();
+        $live = [];
 
-        $found = [];
-
-        foreach ($pages as $page) {
-            \assert($page instanceof CmsPage);
-
-            if (!$this->published->isReachable((int) $page->getId(), $locale)) {
+        foreach ($this->pages->publishedListing($locale, new PageListingFilter(titleContains: '' === $query ? null : $query, excludingId: $excluding)) as $listed) {
+            if (!$listed->page->isLive($now)) {
                 continue;
             }
 
-            $page->setLocale($locale);
-            $found[] = ['id' => (int) $page->getId(), 'title' => (string) $page->getTitle(), 'url' => $page->getUrl($locale)];
+            $live[] = $listed;
 
-            if (\count($found) >= self::LIMIT) {
+            if (\count($live) >= self::LIMIT) {
                 break;
             }
+        }
+
+        $urls = $this->urls->urls(array_map(static fn ($listed): int => $listed->page->id, $live), $locale);
+        $found = [];
+
+        foreach ($live as $listed) {
+            $found[] = ['id' => $listed->page->id, 'title' => (string) $listed->texts->title, 'url' => $urls[$listed->page->id] ?? ''];
         }
 
         if ([] === $found) {
