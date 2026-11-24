@@ -15,7 +15,6 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Support;
 
 use TheliaCMS\Content\Kind\ContentKind;
-use TheliaCMS\Model\CmsPage;
 
 /**
  * A kind of content a module could declare (the size guides of a shop), with
@@ -45,7 +44,7 @@ final readonly class GuideKind implements ContentKind
         return $this->code;
     }
 
-    public function backUrl(CmsPage $content, int $languageId): string
+    public function backUrl(int $contentId, int $languageId): string
     {
         return \sprintf('/admin/guides-of-the-test?edit_language_id=%d', $languageId);
     }
@@ -70,14 +69,14 @@ final readonly class GuideKind implements ContentKind
         return self::NOT_A_PAGE;
     }
 
-    public function notes(CmsPage $content, string $locale): array
+    public function notes(int $contentId, string $locale): array
     {
-        return [\sprintf('Guide #%d read in %s.', $content->getId(), $locale)];
+        return [\sprintf('Guide #%d read in %s.', $contentId, $locale)];
     }
 
-    public function cacheTags(CmsPage $content): array
+    public function cacheTags(int $contentId): array
     {
-        return [self::tagOf((int) $content->getId())];
+        return [self::tagOf($contentId)];
     }
 
     public static function tagOf(int $id): string

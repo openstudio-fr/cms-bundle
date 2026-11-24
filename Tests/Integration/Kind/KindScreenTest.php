@@ -28,7 +28,6 @@ use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\GuideKind;
 use TheliaCMS\TheliaCMS;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * The content screen of a content of a kind a module declares, which is the
@@ -100,7 +99,7 @@ final class KindScreenTest extends AdminScreenTestCase
      */
     public function testTheHeaderZoneStillSpeaksAndLogsAsBefore(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
         $id = (int) $zone->getId();
         $this->forgetTheLog();

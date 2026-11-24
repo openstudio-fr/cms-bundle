@@ -19,6 +19,7 @@ use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Support\GuideKind;
@@ -60,7 +61,9 @@ trait DeclaresTestKinds
      */
     protected function kindContent(string $code, string $title, string $html = '<h2>Guide</h2><p>Mesurez votre tour de poitrine.</p>', bool $published = true): CmsPage
     {
-        $content = $this->getService(KindContents::class)->create($code, [$this->locale() => $title]);
+        $stored = $this->getService(KindContents::class)->create($code, [$this->locale() => $title]);
+        // The writer takes the page as the screens hold it: the model is its carrier.
+        $content = CmsPageQuery::create()->findPk($stored->id) ?? throw new \LogicException('The content was written and is gone.');
         $this->writer()->saveContent($content, $this->locale(), Document::richText($html));
 
         if ($published) {

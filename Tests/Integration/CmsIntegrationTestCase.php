@@ -47,6 +47,8 @@ abstract class CmsIntegrationTestCase extends IntegrationTestCase
 {
     use BuildsItemTargets;
 
+    use ReadsTheHeaderZone;
+
     /** Checked once per run: the answer cannot change between two test cases. */
     private static ?string $checkedDatabase = null;
 

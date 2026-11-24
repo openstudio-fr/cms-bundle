@@ -142,7 +142,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
             languageId: (int) $this->lang->getId(),
             statusLabel: $status->label(),
             statusBadgeClass: $status->badgeClass(),
-            backUrl: null === $kind ? $this->urls->generate('admin.cms.pages.edit', $parameters) : $kind->backUrl($this->page, (int) $this->lang->getId()),
+            backUrl: null === $kind ? $this->urls->generate('admin.cms.pages.edit', $parameters) : $kind->backUrl((int) $this->page->getId(), (int) $this->lang->getId()),
             // A content of a kind has no settings tab: its settings are those of a page.
             backLabel: null === $kind ? $this->support->translate('Back to settings') : $kind->backLabel(),
             draftPreviewUrl: $this->previewLinks->contentUrlFor((int) $this->page->getId(), $locale),
@@ -159,7 +159,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
             template: $this->template($locale),
             previousDrafts: $this->writer->previousDrafts($this->contentTarget()),
             translationLink: $this->translationLink(),
-            notes: $kind?->notes($this->page, $locale) ?? [],
+            notes: $kind?->notes((int) $this->page->getId(), $locale) ?? [],
             draftVersion: $row->draftVersion(),
             draftAuthor: $row->draftAuthor(),
             draftChangedAt: $row->updatedAt(),

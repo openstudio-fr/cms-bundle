@@ -55,7 +55,7 @@ final class HeaderZoneScreenTest extends AdminScreenTestCase
 
     public function testTheContentScreenOfTheZoneTellsWhereItIsDrawnAndInWhichLanguages(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $url = \sprintf('/admin/cms/pages/%d/content', $zone->getId());
 
         $notes = $this->screen($url)->filter('[data-testid="cms-content-notes"]')->text();
@@ -75,7 +75,7 @@ final class HeaderZoneScreenTest extends AdminScreenTestCase
 
     public function testTheScreenWarnsWhileHeaderHighlightsIsActive(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $url = \sprintf('/admin/cms/pages/%d/content', $zone->getId());
 
         ModuleQuery::create()->filterByCode('HeaderHighlights')->update(['Activate' => 0]);
@@ -93,7 +93,7 @@ final class HeaderZoneScreenTest extends AdminScreenTestCase
 
     public function testTheZoneCannotBeTrashedNorSetOnlineFromTheScreens(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $token = $this->tokenOfTheScripts($this->screen('/admin/cms/pages'));
 
         self::assertSame(302, $this->send('POST', \sprintf('/admin/cms/pages/%d/delete', $zone->getId()), ['_token' => $token]));
@@ -124,7 +124,7 @@ final class HeaderZoneScreenTest extends AdminScreenTestCase
 
     public function testThePublishedZoneIsDrawnOnAPageOfTheCmsAndOnAPageOfTheShop(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau cyanotype de la zone.</p>'));
         $page = $this->createPage('Page qui porte la zone');
         $path = (string) parse_url((string) $page->getUrl($this->locale()), \PHP_URL_PATH);
@@ -164,7 +164,7 @@ final class HeaderZoneScreenTest extends AdminScreenTestCase
     {
         CmsPageTableMap::clearInstancePool();
 
-        return $this->getService(HeaderZone::class)->find();
+        return $this->foundZone();
     }
 
     private function writer(): \TheliaCMS\Page\Admin\CmsPageWriter

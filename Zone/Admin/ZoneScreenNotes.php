@@ -17,7 +17,6 @@ namespace TheliaCMS\Zone\Admin;
 use OpenStudio\CmsBundle\Locale\Languages;
 use Thelia\Model\ModuleQuery;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Zone\HeaderZone;
 
 /**
@@ -40,13 +39,13 @@ final readonly class ZoneScreenNotes
     /**
      * @return list<string>
      */
-    public function for(CmsPage $zone): array
+    public function for(int $zoneId): array
     {
         $notes = [
             $this->support->translate('This is the header zone: what is published here is drawn under the header of every page of the site, the shop included. Any section can go in it; a section of highlights is the usual one.'),
         ];
 
-        $locales = $this->zones->publishedLocales($zone);
+        $locales = $this->zones->publishedLocales($zoneId);
         $notes[] = [] === $locales
             ? $this->support->translate('The zone is online in no language: nothing is drawn.')
             : $this->support->translate('The zone is online in: %languages%. A language without a published zone draws nothing.', ['%languages%' => implode(', ', $this->languageNames($locales))]);

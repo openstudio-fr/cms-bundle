@@ -88,6 +88,12 @@ final readonly class PropelPageSearchRows implements PageSearchRows
         return new PageSearchHits($total, $hits);
     }
 
+    public function remove(int $pageId): void
+    {
+        CmsPageSearchQuery::create()->filterByPageId($pageId)->delete();
+        CmsPageSearchTableMap::clearInstancePool();
+    }
+
     public function index(int $pageId, string $locale, string $text): void
     {
         $row = CmsPageSearchQuery::create()->filterByPageId($pageId)->filterByLocale($locale)->findOne()

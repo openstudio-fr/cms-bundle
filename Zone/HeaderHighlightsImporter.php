@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Locale\DefaultFirst;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Zone\HeaderHighlightsImport;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -31,7 +32,7 @@ use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\Section;
 use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Model\CmsPageContentQuery;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 
 /**
@@ -72,6 +73,7 @@ final readonly class HeaderHighlightsImporter
         private MediaLibrary $images,
         private DocumentValidator $validator,
         private ConsoleRequest $request,
+        private PageContentRows $contents,
     ) {
     }
 
@@ -116,7 +118,7 @@ final readonly class HeaderHighlightsImporter
                 continue;
             }
 
-            if (!$replace && null !== $zone && $this->holdsADraft((int) $zone->getId(), $locale)) {
+            if (!$replace && null !== $zone && $this->holdsADraft($zone->id, $locale)) {
                 $outcomes[$locale] = ['status' => HeaderHighlightsImport::KEPT, 'blocks' => \count($items)];
 
                 continue;
@@ -138,7 +140,8 @@ final readonly class HeaderHighlightsImporter
         $failures = [];
 
         if (!$dryRun && [] !== $plans) {
-            $zone = $this->zones->ensure();
+            // The writer takes the page as the screens hold it: the model of the zone is its carrier.
+            $zone = CmsPageQuery::create()->findPk($this->zones->ensure()->id) ?? throw new \LogicException('The header zone was written and is gone.');
 
             foreach ($plans as $locale => $items) {
                 try {
@@ -343,8 +346,8 @@ final readonly class HeaderHighlightsImporter
 
     private function holdsADraft(int $zoneId, string $locale): bool
     {
-        $content = CmsPageContentQuery::create()->filterByPageId($zoneId)->filterByLocale($locale)->findOne();
-        $document = null === $content ? null : Document::fromJson($content->getDraftDocument());
+        $content = $this->contents->find($zoneId, $locale);
+        $document = null === $content ? null : Document::fromJson($content->draftDocument);
 
         return null !== $document && !$document->isEmpty();
     }

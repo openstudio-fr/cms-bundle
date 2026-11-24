@@ -22,6 +22,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Model\CmsPageQuery;
+use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Page\PropelPageSearchRows;
 use TheliaCMS\Tests\Contract\Page\PageSearchRowsContract;
 
@@ -102,6 +103,21 @@ final class PropelPageSearchRowsTest extends IntegrationTestCase
         Propel::getConnection('TheliaMain')->prepare('UPDATE cms_page_search SET content = ? WHERE page_id = ?')->execute(['texte &#128512; lu', $page]);
 
         self::assertSame("texte \u{1F600} lu", $this->searchRows()->textOf($page, 'fr_FR'));
+    }
+
+    public function testRemovingTheRowsEmptiesThePoolOfTheModel(): void
+    {
+        $page = $this->storePage();
+        $this->searchRows()->index($page, 'fr_FR', 'texte');
+        Propel::enableInstancePooling();
+        $row = CmsPageSearchQuery::create()->filterByPageId($page)->filterByLocale('fr_FR')->findOne();
+        self::assertNotNull($row);
+        $id = $row->getId();
+        self::assertNotNull(CmsPageSearchQuery::create()->findPk($id), 'The row is in the pool.');
+
+        $this->searchRows()->remove($page);
+
+        self::assertNull(CmsPageSearchQuery::create()->findPk($id), 'A model read before is not served from the pool after the removal.');
     }
 
     protected function searchRows(): PageSearchRows

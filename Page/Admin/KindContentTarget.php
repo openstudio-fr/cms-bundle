@@ -102,19 +102,19 @@ final readonly class KindContentTarget implements ContentTarget
     public function afterPublished(bool $wasOnline, bool $withCustomCode): void
     {
         $this->page->sign();
-        $this->httpCache->purge($this->kind->cacheTags($this->content));
+        $this->httpCache->purge($this->kind->cacheTags((int) $this->content->getId()));
         $this->activityLog->record('PUBLISH', $this->id(), \sprintf('%s published in %s%s', $this->kind->activityName(), $this->locale, $withCustomCode ? ' (custom code allowed)' : ''));
     }
 
     public function afterRenderedAgain(): void
     {
-        $this->httpCache->purge($this->kind->cacheTags($this->content));
+        $this->httpCache->purge($this->kind->cacheTags((int) $this->content->getId()));
     }
 
     public function afterUnpublished(bool $wasOnline): void
     {
         $this->page->sign();
-        $this->httpCache->purge($this->kind->cacheTags($this->content));
+        $this->httpCache->purge($this->kind->cacheTags((int) $this->content->getId()));
         $this->activityLog->record('UNPUBLISH', $this->id(), \sprintf('%s unpublished in %s', $this->kind->activityName(), $this->locale));
     }
 

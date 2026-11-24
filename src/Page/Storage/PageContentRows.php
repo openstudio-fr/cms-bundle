@@ -118,6 +118,14 @@ interface PageContentRows
     /** Ties the row to the language it was written from and the fingerprint of its words; `updated_at` stays. */
     public function followSource(int $pageId, string $locale, string $sourceLocale, string $fingerprint): void;
 
+    /**
+     * Replaces the draft and the published side with what an import carries and dates the row by `updatedAt`. A row
+     * held moves its draft version by one and keeps what the import does not carry (the author of the draft, the
+     * language followed); a new row starts at version 0 and is created now. Creates the row when the page holds none in
+     * this language; refused for a page that does not exist.
+     */
+    public function overwrite(int $pageId, string $locale, ImportedPageContent $content): void;
+
     /** Takes it offline: the published document, HTML, mark and date go, the draft stays. `updated_at` moves only when something was online. */
     public function takeOffline(int $pageId, string $locale): void;
 }

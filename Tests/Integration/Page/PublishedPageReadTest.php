@@ -29,7 +29,6 @@ use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
-use TheliaCMS\Zone\HeaderZone;
 use TheliaCMS\Zone\HeaderZoneReader;
 
 /**
@@ -240,7 +239,7 @@ final class PublishedPageReadTest extends CmsIntegrationTestCase
 
     public function testTheHeaderZoneIsTheBlankedPublishedHtmlOfTheZoneInTheLanguage(): void
     {
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $reader = $this->getService(HeaderZoneReader::class);
         $this->sql('DELETE FROM cms_page_content WHERE page_id = ?', [$zone->getId()]);
         $this->sql('INSERT INTO cms_page_content (page_id, locale, draft_version, published_at, published_html) VALUES (?, ?, 0, ?, ?)', [$zone->getId(), $this->locale(), '2026-03-04 10:20:30', '<p>Zone</p>']);

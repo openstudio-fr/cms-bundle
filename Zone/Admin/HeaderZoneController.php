@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone\Admin;
 
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Zone\HeaderZone;
 use Twig\Environment;
@@ -68,8 +68,8 @@ final readonly class HeaderZoneController
         ]));
     }
 
-    private function open(CmsPage $zone, int $languageId): Response
+    private function open(StoredPage $zone, int $languageId): Response
     {
-        return $this->support->redirectInLanguage('admin.cms.pages.content.edit', $languageId, ['id' => $zone->getId()]);
+        return $this->support->redirectInLanguage('admin.cms.pages.content.edit', $languageId, ['id' => $zone->id]);
     }
 }

@@ -69,7 +69,7 @@ final class AdoptRollbackTest extends CmsIntegrationTestCase
         $failed = false;
 
         try {
-            $this->getService(KindContents::class)->adopt($page, 'test_guide');
+            $this->getService(KindContents::class)->adopt((int) $page->getId(), 'test_guide');
         } catch (\Throwable) {
             $failed = true;
         }

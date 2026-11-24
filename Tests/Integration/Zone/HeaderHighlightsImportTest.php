@@ -131,7 +131,7 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     public function testALanguageWithADraftIsSkippedAndTheOthersAreWritten(): void
     {
         $this->banner();
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $this->writer()->saveContent($zone, 'en_US', Document::richText('<p>Written by hand.</p>'));
         $before = $this->draft('en_US');
 
@@ -146,7 +146,7 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     public function testReplaceWritesOverTheDraftAndKeepsItAsAPreviousDraft(): void
     {
         $this->banner();
-        $zone = $this->getService(HeaderZone::class)->ensure();
+        $zone = $this->ensuredZone();
         $this->writer()->saveContent($zone, 'en_US', Document::richText('<p>Written by hand.</p>'));
 
         $this->import(['--replace' => true]);
@@ -192,9 +192,9 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
 
         $this->import([]);
 
-        $zone = $this->getService(HeaderZone::class)->find();
+        $zone = $this->foundZone();
         self::assertNotNull($zone);
-        self::assertSame([], $this->getService(HeaderZone::class)->publishedLocales($zone), 'Published in no language.');
+        self::assertSame([], $this->getService(HeaderZone::class)->publishedLocales((int) $zone->getId()), 'Published in no language.');
         $content = $this->content('en_US');
         self::assertNotNull($content);
         self::assertNull($content->getPublishedHtml());

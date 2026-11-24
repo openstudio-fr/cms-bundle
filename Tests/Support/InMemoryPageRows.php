@@ -229,6 +229,39 @@ final class InMemoryPageRows implements PageRows
         return $binned;
     }
 
+    public function ofKind(string $kind, bool $inBin = false): array
+    {
+        $found = array_values(array_filter($this->pages, static fn (StoredPage $page): bool => 2 === $page->model && $page->contentKind === $kind && $inBin === (null !== $page->deletedAt)));
+
+        if ($inBin) {
+            usort($found, static fn (StoredPage $a, StoredPage $b): int => [$b->deletedAt, $b->id] <=> [$a->deletedAt, $a->id]);
+        } else {
+            usort($found, static fn (StoredPage $a, StoredPage $b): int => $a->id <=> $b->id);
+        }
+
+        return $found;
+    }
+
+    public function overwrite(int $id, NewPage $values, ?int $changedBy): void
+    {
+        $this->change($id, [
+            'parent' => $values->parent,
+            'position' => $values->position,
+            'visible' => $values->visible,
+            'page_type' => $values->pageType,
+            'model' => $values->model,
+            'content_kind' => $values->contentKind,
+            'title_band' => $values->titleBand,
+            'fields' => $values->fields,
+            'image_id' => $values->imageId,
+            'tag_id' => $values->tagId,
+            'publish_at' => self::moment($values->publishAt),
+            'unpublish_at' => self::moment($values->unpublishAt),
+            'updated_by' => $changedBy,
+            'updated_at' => StoredTime::now(),
+        ]);
+    }
+
     public function modelsOf(string $pageType): array
     {
         return array_keys(array_filter($this->pages, static fn (StoredPage $page): bool => $page->pageType === $pageType && 1 === $page->model));

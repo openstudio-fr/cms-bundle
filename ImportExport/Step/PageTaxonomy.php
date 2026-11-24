@@ -19,7 +19,6 @@ use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagName;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
@@ -43,7 +42,7 @@ final readonly class PageTaxonomy
      *
      * @param array<string, mixed> $page
      */
-    public function isModel(array $page, ?CmsPage $existing, ImportReport $report, ConnectionInterface $connection): bool
+    public function isModel(array $page, ?int $existingId, ImportReport $report, ConnectionInterface $connection): bool
     {
         if (true !== ($page['model'] ?? false)) {
             return false;
@@ -51,7 +50,7 @@ final readonly class PageTaxonomy
 
         $model = $this->pageTypes->modelOf(PageTypeCode::orDefault(\is_string($page['page_type'] ?? null) ? $page['page_type'] : null), $connection);
 
-        if (null === $model || (null !== $existing && (int) $model->getId() === (int) $existing->getId())) {
+        if (null === $model || (null !== $existingId && (int) $model->getId() === $existingId)) {
             return true;
         }
 

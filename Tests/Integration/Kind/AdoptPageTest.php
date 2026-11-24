@@ -18,6 +18,9 @@ use OpenStudio\CmsBundle\Content\Kind\PageCannotBeAdoptedException;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Page\Storage\PagePlace;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSettings;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Content\Document;
@@ -30,6 +33,7 @@ use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
+use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Kind\KindContents;
@@ -91,9 +95,9 @@ final class AdoptPageTest extends CmsIntegrationTestCase
         self::assertNotEmpty($drafts, 'and a version.');
         $purger = new RecordingCachePurger();
 
-        $adopted = $this->purgingWith(KindContents::class, $purger)->adopt($page, 'test_guide');
+        $adopted = $this->purgingWith(KindContents::class, $purger)->adopt((int) $page->getId(), 'test_guide');
 
-        self::assertSame($id, (int) $adopted->getId(), 'Same id.');
+        self::assertSame($id, $adopted->id, 'Same id.');
         CmsPageTableMap::clearInstancePool();
         CmsPageContentTableMap::clearInstancePool();
         $stored = CmsPageQuery::create()->findPk($id);
@@ -163,12 +167,39 @@ final class AdoptPageTest extends CmsIntegrationTestCase
         $this->assertRefused(CmsPageQuery::create()->findPk($binned->getId()) ?? new CmsPage(), 'test_guide', 'in the bin');
     }
 
+    /**
+     * Sabotage: let `KindContents::adopt()` write the type, the band, the fields, the image or the tag as a default, or keep the
+     * parent or the position: the content comes out other than the page it was, and the matching assertion is red.
+     */
+    public function testWhatIsNotOfThePageSiteIsKeptByTheContent(): void
+    {
+        $parent = $this->createPage('Parent de la page adoptée');
+        $page = $this->createPage('Page à garder presque entière');
+        $rows = $this->getService(PageRows::class);
+        $tag = (new CmsTag())->setName('Étiquette adoptée');
+        $tag->save();
+        $rows->saveSettings((int) $page->getId(), new PageSettings((int) $parent->getId(), 'full-width', 1, 0, '{"champ":"valeur"}', 7, (int) $tag->getId(), null, null, null));
+        $rows->arrange([new PagePlace((int) $page->getId(), (int) $parent->getId(), 5)], null);
+
+        $adopted = $this->getService(KindContents::class)->adopt((int) $page->getId(), 'test_guide');
+
+        self::assertSame([0, 0, 0, 2, 'test_guide'], [$adopted->parent, $adopted->position, $adopted->visible, $adopted->model, $adopted->contentKind], 'Out of the tree.');
+        self::assertSame(['full-width', 0, '{"champ":"valeur"}', 7, (int) $tag->getId()], [$adopted->pageType, $adopted->titleBand, $adopted->fields, $adopted->imageId, $adopted->tagId], 'What a content keeps of the page.');
+    }
+
+    public function testAPageThatDoesNotExistCannotBeAdopted(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->getService(KindContents::class)->adopt(987654, 'test_guide');
+    }
+
     public function testAnUnknownKindIsRefusedAndLeavesThePageAlone(): void
     {
         $page = $this->createPage('Pour un genre fantôme');
 
         try {
-            $this->getService(KindContents::class)->adopt($page, 'ghost');
+            $this->getService(KindContents::class)->adopt((int) $page->getId(), 'ghost');
             self::fail('No module declares the kind.');
         } catch (UnknownContentKindException) {
             CmsPageTableMap::clearInstancePool();
@@ -198,7 +229,7 @@ final class AdoptPageTest extends CmsIntegrationTestCase
 
         // Nothing published, nothing that could come out published: a hidden draft is adopted.
         $draft = $this->createPage('Brouillon caché', published: false, visible: false);
-        $this->getService(KindContents::class)->adopt($draft, 'test_guide');
+        $this->getService(KindContents::class)->adopt((int) $draft->getId(), 'test_guide');
         CmsPageTableMap::clearInstancePool();
         self::assertSame(2, CmsPageQuery::create()->findPk($draft->getId())?->getModel());
     }
@@ -213,7 +244,7 @@ final class AdoptPageTest extends CmsIntegrationTestCase
         $this->getPropelConnection()->exec(\sprintf('UPDATE cms_page SET publish_at = DATE_SUB(NOW(), INTERVAL 1 DAY), unpublish_at = DATE_ADD(NOW(), INTERVAL 30 DAY) WHERE id = %d', $page->getId()));
         CmsPageTableMap::clearInstancePool();
 
-        $this->getService(KindContents::class)->adopt(CmsPageQuery::create()->findPk($page->getId()) ?? new CmsPage(), 'test_guide');
+        $this->getService(KindContents::class)->adopt((int) $page->getId(), 'test_guide');
 
         CmsPageTableMap::clearInstancePool();
         $stored = CmsPageQuery::create()->findPk($page->getId());
@@ -247,7 +278,7 @@ final class AdoptPageTest extends CmsIntegrationTestCase
         $addresses = $this->countRows("SELECT COUNT(*) FROM rewriting_url WHERE view = 'cmspage' AND view_id = %d", $id);
 
         try {
-            $this->getService(KindContents::class)->adopt($page, $code);
+            $this->getService(KindContents::class)->adopt((int) $page->getId(), $code);
             self::fail(\sprintf('Page #%d should have been refused (%s).', $id, $reason));
         } catch (PageCannotBeAdoptedException $exception) {
             self::assertStringContainsString($reason, $exception->getMessage());

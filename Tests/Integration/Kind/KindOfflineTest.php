@@ -86,7 +86,7 @@ final class KindOfflineTest extends CmsIntegrationTestCase
         self::assertContains($id, array_map(static fn ($item): int => $item->id, $this->getService(PickablePages::class)->search('Quadrillage', $this->locale())));
         self::assertStringContainsString($this->listing($id), $this->dryRunOfPublishingEverything());
 
-        $this->getService(KindContents::class)->adopt($page, 'test_guide');
+        $this->getService(KindContents::class)->adopt((int) $page->getId(), 'test_guide');
         CmsPageTableMap::clearInstancePool();
         $this->getService(SitemapCache::class)->invalidate();
 

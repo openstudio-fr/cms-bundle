@@ -321,6 +321,20 @@ final readonly class PropelPageRows implements PageRows
         return array_map(intval(...), $ids);
     }
 
+    public function ofKind(string $kind, bool $inBin = false): array
+    {
+        $query = CmsPageQuery::create()
+            ->filterByModel(2)
+            ->filterByContentKind($kind)
+            ->filterByDeletedAt(null, $inBin ? Criteria::ISNOTNULL : Criteria::ISNULL);
+        $query = $inBin ? $query->orderByDeletedAt(Criteria::DESC)->orderById(Criteria::DESC) : $query->orderById();
+
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $query->select(self::PAGE_COLUMNS)->find()->toArray();
+
+        return array_map($this->page(...), $rows);
+    }
+
     public function create(NewPage $page): int
     {
         $now = StoredTime::now();
@@ -344,6 +358,19 @@ final readonly class PropelPageRows implements PageRows
             [
                 $settings->parent, $settings->pageType, $settings->visible, $settings->titleBand, self::encoded($settings->fields), $settings->imageId,
                 $settings->tagId, self::stored($settings->publishAt), self::stored($settings->unpublishAt), $settings->changedBy, StoredTime::now(), $id,
+            ],
+        );
+    }
+
+    public function overwrite(int $id, NewPage $values, ?int $changedBy): void
+    {
+        $this->run(
+            'UPDATE cms_page SET parent = ?, position = ?, visible = ?, page_type = ?, model = ?, content_kind = ?, title_band = ?, fields = ?, image_id = ?, tag_id = ?,'
+            .' publish_at = ?, unpublish_at = ?, updated_by = ?, updated_at = ? WHERE id = ?',
+            [
+                $values->parent, $values->position, $values->visible, $values->pageType, $values->model, self::encoded($values->contentKind), $values->titleBand,
+                self::encoded($values->fields), $values->imageId, $values->tagId, self::stored($values->publishAt), self::stored($values->unpublishAt),
+                $changedBy, StoredTime::now(), $id,
             ],
         );
     }

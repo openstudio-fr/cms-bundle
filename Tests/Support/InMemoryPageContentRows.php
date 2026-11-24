@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Support;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
@@ -213,6 +214,35 @@ final class InMemoryPageContentRows implements PageContentRows
     public function followSource(int $pageId, string $locale, string $sourceLocale, string $fingerprint): void
     {
         $this->change($pageId, $locale, false, ['translated_from' => $sourceLocale, 'source_fingerprint' => $fingerprint], null);
+    }
+
+    public function overwrite(int $pageId, string $locale, ImportedPageContent $content): void
+    {
+        $held = $this->find($pageId, $locale);
+
+        if (null === $held) {
+            $this->assertPageExists($pageId);
+        }
+
+        $columns = [
+            'draft_document' => $content->draftDocument,
+            'draft_html' => $content->draftHtml,
+            'draft_provenance' => $content->draftProvenance,
+            'draft_version' => null === $held ? 0 : $held->draftVersion + 1,
+            'published_document' => $content->publishedDocument,
+            'published_html' => $content->publishedHtml,
+            'published_provenance' => $content->publishedProvenance,
+            'published_at' => null === $content->publishedAt ? null : StoredTime::of($content->publishedAt),
+            'updated_at' => StoredTime::of($content->updatedAt),
+        ];
+
+        if (null === $held) {
+            $this->store($pageId, $locale, $columns + ['created_at' => StoredTime::now()]);
+
+            return;
+        }
+
+        $this->change($pageId, $locale, false, $columns, StoredTime::of($content->updatedAt));
     }
 
     public function takeOffline(int $pageId, string $locale): void

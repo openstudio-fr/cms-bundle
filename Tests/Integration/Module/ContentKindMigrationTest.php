@@ -74,7 +74,7 @@ final class ContentKindMigrationTest extends CmsIntegrationTestCase
     {
         $zones = $this->getService(HeaderZone::class);
         $existed = null !== $zones->find();
-        $zone = (int) $zones->ensure()->getId();
+        $zone = $zones->ensure()->id;
         $this->zone = $zone;
         $this->zoneMadeHere = $existed ? null : $zone;
         $page = (int) $this->createPage('Page ordinaire de la montée', published: false)->getId();
