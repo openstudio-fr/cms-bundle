@@ -16,15 +16,19 @@ namespace TheliaCMS\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use TheliaCMS\Tests\Contract\Page\PageListingContract;
 use TheliaCMS\Tests\Contract\Page\PageRowsContract;
+use TheliaCMS\Tests\Contract\Page\PageWritesContract;
 use TheliaCMS\Tests\Support\InMemoryPageContentRows;
 use TheliaCMS\Tests\Support\InMemoryPageRows;
 
 final class InMemoryPageRowsTest extends TestCase
 {
+    use ClockSensitiveTrait;
     use PageListingContract;
     use PageRowsContract;
+    use PageWritesContract;
 
     private InMemoryPageRows $rows;
 

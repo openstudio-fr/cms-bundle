@@ -26,9 +26,11 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use OpenStudio\CmsBundle\Page\Storage\IndexablePageLocale;
 use OpenStudio\CmsBundle\Page\Storage\ListedPage;
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\NextScheduledDates;
 use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSettings;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\StoredTime;
@@ -49,18 +51,21 @@ final readonly class DbalPageRows implements PageRows
     ) {
     }
 
+    private const string PAGE_COLUMNS = 'id, parent, position, visible, page_type, model, content_kind, title_band, fields, image_id, tag_id,'
+        .' publish_at, unpublish_at, deleted_at, created_by, updated_by, created_at, updated_at';
+
     public function find(int $id): ?StoredPage
     {
-        $row = $this->connection->fetchAssociative(
-            'SELECT id, parent, position, visible, page_type, model, content_kind, title_band, fields, image_id, tag_id,'
-            .' publish_at, unpublish_at, deleted_at, created_by, updated_by, created_at, updated_at FROM '.self::TABLE.' WHERE id = ?',
-            [$id],
-        );
+        $row = $this->connection->fetchAssociative('SELECT '.self::PAGE_COLUMNS.' FROM '.self::TABLE.' WHERE id = ?', [$id]);
 
-        if (false === $row) {
-            return null;
-        }
+        return false === $row ? null : $this->page($row);
+    }
 
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function page(array $row): StoredPage
+    {
         return new StoredPage(
             (int) $row['id'],
             (int) $row['parent'],
@@ -211,14 +216,14 @@ final readonly class DbalPageRows implements PageRows
         return $listed;
     }
 
-    public function childrenOf(array $parents): array
+    public function childrenOf(array $parents, bool $inBin = true): array
     {
         if ([] === $parents) {
             return [];
         }
 
         return array_map(intval(...), $this->connection->fetchFirstColumn(
-            'SELECT id FROM '.self::TABLE.' WHERE parent IN (?) ORDER BY id',
+            'SELECT id FROM '.self::TABLE.' WHERE parent IN (?)'.($inBin ? '' : ' AND deleted_at IS NULL').' ORDER BY id',
             [array_map(intval(...), $parents)],
             [ArrayParameterType::INTEGER],
         ));
@@ -365,6 +370,170 @@ final readonly class DbalPageRows implements PageRows
             ->create();
 
         return $schema->edit()->addTable($pages)->addTable($texts)->create();
+    }
+
+    public function count(): int
+    {
+        return (int) $this->connection->fetchOne('SELECT COUNT(*) FROM '.self::TABLE);
+    }
+
+    public function ordinaryChildrenOf(int $parent): array
+    {
+        return array_map($this->page(...), $this->connection->fetchAllAssociative(
+            'SELECT '.self::PAGE_COLUMNS.' FROM '.self::TABLE.' WHERE parent = ? AND deleted_at IS NULL AND model = 0 ORDER BY position, id',
+            [$parent],
+        ));
+    }
+
+    public function binnedBefore(\DateTimeInterface $cutoff): array
+    {
+        return array_map($this->page(...), $this->connection->fetchAllAssociative(
+            'SELECT '.self::PAGE_COLUMNS.' FROM '.self::TABLE.' WHERE deleted_at < ? ORDER BY deleted_at, id',
+            [StoredTime::of($cutoff)],
+        ));
+    }
+
+    public function modelsOf(string $pageType): array
+    {
+        return array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM '.self::TABLE.' WHERE page_type = ? AND model = 1 ORDER BY id', [$pageType]));
+    }
+
+    public function create(NewPage $page): int
+    {
+        $now = StoredTime::now();
+        $this->connection->insert(self::TABLE, [
+            'parent' => $page->parent,
+            'position' => $page->position,
+            'visible' => $page->visible,
+            'page_type' => $page->pageType,
+            'model' => $page->model,
+            'content_kind' => $page->contentKind,
+            'title_band' => $page->titleBand,
+            'fields' => $page->fields,
+            'image_id' => $page->imageId,
+            'tag_id' => $page->tagId,
+            'publish_at' => self::stored($page->publishAt),
+            'unpublish_at' => self::stored($page->unpublishAt),
+            'created_by' => $page->createdBy,
+            'updated_by' => $page->createdBy,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return (int) $this->connection->lastInsertId();
+    }
+
+    public function saveSettings(int $id, PageSettings $settings): void
+    {
+        $this->connection->update(self::TABLE, [
+            'parent' => $settings->parent,
+            'page_type' => $settings->pageType,
+            'visible' => $settings->visible,
+            'title_band' => $settings->titleBand,
+            'fields' => $settings->fields,
+            'image_id' => $settings->imageId,
+            'tag_id' => $settings->tagId,
+            'publish_at' => self::stored($settings->publishAt),
+            'unpublish_at' => self::stored($settings->unpublishAt),
+            'updated_by' => $settings->changedBy,
+            'updated_at' => StoredTime::now(),
+        ], ['id' => $id]);
+    }
+
+    public function writeFields(int $id, ?string $fields, ?int $changedBy): void
+    {
+        $this->connection->update(self::TABLE, ['fields' => $fields, 'updated_by' => $changedBy, 'updated_at' => StoredTime::now()], ['id' => $id]);
+    }
+
+    public function writeTexts(int $id, StoredPageTexts $texts, ?int $changedBy): void
+    {
+        $this->connection->executeStatement(
+            'INSERT INTO '.self::TEXTS.' (id, locale, title, slug, fixed_url, chapo, description, meta_title, meta_description, og_title, og_description, og_image_id, twitter_card, canonical, noindex, nofollow, translated_fields)'
+            .' SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM '.self::TABLE.' WHERE id = ?'
+            .' ON DUPLICATE KEY UPDATE title = VALUES(title), slug = VALUES(slug), fixed_url = VALUES(fixed_url), chapo = VALUES(chapo), description = VALUES(description),'
+            .' meta_title = VALUES(meta_title), meta_description = VALUES(meta_description), og_title = VALUES(og_title), og_description = VALUES(og_description),'
+            .' og_image_id = VALUES(og_image_id), twitter_card = VALUES(twitter_card), canonical = VALUES(canonical), noindex = VALUES(noindex),'
+            .' nofollow = VALUES(nofollow), translated_fields = VALUES(translated_fields)',
+            [
+                $texts->locale, $texts->title, $texts->slug, $texts->fixedUrl, $texts->chapo, $texts->description, $texts->metaTitle, $texts->metaDescription,
+                $texts->ogTitle, $texts->ogDescription, $texts->ogImageId, $texts->twitterCard, $texts->canonical, $texts->noindex, $texts->nofollow,
+                $texts->translatedFields, $id,
+            ],
+        );
+        $this->connection->update(self::TABLE, ['updated_by' => $changedBy, 'updated_at' => StoredTime::now()], ['id' => $id]);
+    }
+
+    public function writeSlug(int $id, string $locale, string $slug): void
+    {
+        $this->connection->executeStatement(
+            'INSERT INTO '.self::TEXTS.' (id, locale, slug) SELECT id, ?, ? FROM '.self::TABLE.' WHERE id = ? ON DUPLICATE KEY UPDATE slug = VALUES(slug)',
+            [$locale, $slug, $id],
+        );
+    }
+
+    public function arrange(array $places, ?int $changedBy): void
+    {
+        $now = StoredTime::now();
+
+        foreach ($places as $place) {
+            $this->connection->update(self::TABLE, ['parent' => $place->parent, 'position' => $place->position, 'updated_by' => $changedBy, 'updated_at' => $now], ['id' => $place->pageId]);
+        }
+    }
+
+    public function setVisibility(array $ids, bool $visible, ?int $changedBy): void
+    {
+        $this->ofPages('visible = ?, updated_by = ?, updated_at = ?', [$visible ? 1 : 0, $changedBy, StoredTime::now()], $ids);
+    }
+
+    public function setTag(array $ids, ?int $tagId, ?int $changedBy): void
+    {
+        $this->ofPages('tag_id = ?, updated_by = ?, updated_at = ?', [$tagId, $changedBy, StoredTime::now()], $ids);
+    }
+
+    public function moveToBin(array $ids, ?int $changedBy): void
+    {
+        $now = StoredTime::now();
+        $this->ofPages('deleted_at = ?, updated_by = ?, updated_at = ?', [$now, $changedBy, $now], $ids);
+    }
+
+    public function restore(array $ids, ?int $changedBy): void
+    {
+        $this->ofPages('deleted_at = NULL, updated_by = ?, updated_at = ?', [$changedBy, StoredTime::now()], $ids);
+    }
+
+    public function purge(array $ids): void
+    {
+        if ([] === $ids) {
+            return;
+        }
+
+        $this->connection->executeStatement('DELETE FROM '.self::TABLE.' WHERE id IN (?)', [array_map(intval(...), $ids)], [ArrayParameterType::INTEGER]);
+    }
+
+    public function signAs(array $ids, ?int $changedBy): void
+    {
+        $this->ofPages('updated_by = ?', [$changedBy], $ids);
+    }
+
+    /**
+     * @param list<int|string|null> $bindings
+     * @param list<int>             $ids
+     */
+    private function ofPages(string $set, array $bindings, array $ids): void
+    {
+        if ([] === $ids) {
+            return;
+        }
+
+        $this->connection->executeStatement(
+            'UPDATE '.self::TABLE.' SET '.$set.' WHERE id IN ('.implode(',', array_map(intval(...), $ids)).')',
+            $bindings,
+        );
+    }
+
+    private static function stored(?\DateTimeInterface $date): ?string
+    {
+        return null === $date ? null : StoredTime::of($date);
     }
 
     private static function text(mixed $value): ?string

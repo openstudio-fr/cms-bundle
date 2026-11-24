@@ -14,8 +14,6 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
-use TheliaCMS\Model\CmsPage;
-
 /**
  * Where a page dropped on another one of the tree goes: just before it, just
  * after it, among the same siblings, or inside it, first of its pages.
@@ -31,10 +29,10 @@ enum PagePlacement: string
     case Inside = 'inside';
 
     /**
-     * The page the moved one goes under.
+     * The page the moved one goes under, given the id and the parent of the page it was dropped on.
      */
-    public function parentUnder(CmsPage $target): int
+    public function parentUnder(int $targetId, int $targetParent): int
     {
-        return self::Inside === $this ? (int) $target->getId() : (int) $target->getParent();
+        return self::Inside === $this ? $targetId : $targetParent;
     }
 }

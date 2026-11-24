@@ -333,7 +333,7 @@ final readonly class CmsPageAdminController
             return new JsonResponse(['error' => $this->support->translate('This page is not on the list any more. Load the list again.')], Response::HTTP_CONFLICT);
         }
 
-        $refusal = $this->parents->refusal($id, $where->parentUnder($target), $lang->getLocale());
+        $refusal = $this->parents->refusal($id, $where->parentUnder((int) $target->getId(), (int) $target->getParent()), $lang->getLocale());
 
         if (null !== $refusal) {
             return new JsonResponse(['error' => $this->support->translate($refusal)], Response::HTTP_CONFLICT);

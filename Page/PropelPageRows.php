@@ -16,16 +16,21 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\IndexablePageLocale;
 use OpenStudio\CmsBundle\Page\Storage\ListedPage;
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\NextScheduledDates;
 use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSettings;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\StoredTime;
 use OpenStudio\CmsBundle\Storage\SupplementaryCharacters;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageQuery;
+use TheliaCMS\Model\Map\CmsPageI18nTableMap;
+use TheliaCMS\Model\Map\CmsPageTableMap;
 
 /**
  * The pages through the Propel models of `cms_page` and `cms_page_i18n`, which spell out four-byte characters on the
@@ -34,21 +39,32 @@ use TheliaCMS\Model\CmsPageQuery;
  * Every read selects the columns, as an array: it never gives back the object an earlier save left in the instance
  * pool (which a refused write can leave modified), and it passes the guard of the models by, so each text column is
  * decoded here by SupplementaryCharacters::fromNumericReferences().
+ *
+ * Every write is one SQL statement (the key to the page, the one of the tag, refuses it whole): no object is built,
+ * so none is left in the instance pool with the values a refused write carried, and a text column is encoded here by
+ * SupplementaryCharacters::toNumericReferences() as the guard of the models would. The pool of both models is
+ * emptied after a write: an object read before it would hold the values of before.
  */
 final readonly class PropelPageRows implements PageRows
 {
+    private const array PAGE_COLUMNS = ['Id', 'Parent', 'Position', 'Visible', 'PageType', 'Model', 'ContentKind', 'TitleBand', 'Fields', 'ImageId', 'TagId', 'PublishAt', 'UnpublishAt', 'DeletedAt', 'CreatedBy', 'UpdatedBy', 'CreatedAt', 'UpdatedAt'];
+
     public function find(int $id): ?StoredPage
     {
         /** @var array<string, mixed>|null $row */
         $row = CmsPageQuery::create()
             ->filterById($id)
-            ->select(['Id', 'Parent', 'Position', 'Visible', 'PageType', 'Model', 'ContentKind', 'TitleBand', 'Fields', 'ImageId', 'TagId', 'PublishAt', 'UnpublishAt', 'DeletedAt', 'CreatedBy', 'UpdatedBy', 'CreatedAt', 'UpdatedAt'])
+            ->select(self::PAGE_COLUMNS)
             ->findOne();
 
-        if (!\is_array($row)) {
-            return null;
-        }
+        return \is_array($row) ? $this->page($row) : null;
+    }
 
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function page(array $row): StoredPage
+    {
         return new StoredPage(
             (int) $row['Id'],
             (int) $row['Parent'],
@@ -200,14 +216,14 @@ final readonly class PropelPageRows implements PageRows
         return $listed;
     }
 
-    public function childrenOf(array $parents): array
+    public function childrenOf(array $parents, bool $inBin = true): array
     {
         if ([] === $parents) {
             return [];
         }
 
         $statement = Propel::getConnection('TheliaMain')->prepare(
-            'SELECT id FROM cms_page WHERE parent IN ('.implode(',', array_map(intval(...), $parents)).') ORDER BY id'
+            'SELECT id FROM cms_page WHERE parent IN ('.implode(',', array_map(intval(...), $parents)).')'.($inBin ? '' : ' AND deleted_at IS NULL').' ORDER BY id'
         );
         $statement->execute();
 
@@ -261,6 +277,182 @@ final readonly class PropelPageRows implements PageRows
         return \is_array($row)
             ? new NextScheduledDates(self::date($row['next_publication']), self::date($row['next_removal']))
             : new NextScheduledDates(null, null);
+    }
+
+    public function count(): int
+    {
+        return (int) CmsPageQuery::create()->count();
+    }
+
+    public function ordinaryChildrenOf(int $parent): array
+    {
+        /** @var list<array<string, mixed>> $rows */
+        $rows = CmsPageQuery::create()
+            ->filterByParent($parent)
+            ->filterByDeletedAt(null, Criteria::ISNULL)
+            ->filterByModel(0)
+            ->orderByPosition()
+            ->orderById()
+            ->select(self::PAGE_COLUMNS)
+            ->find()
+            ->toArray();
+
+        return array_map($this->page(...), $rows);
+    }
+
+    public function binnedBefore(\DateTimeInterface $cutoff): array
+    {
+        /** @var list<array<string, mixed>> $rows */
+        $rows = CmsPageQuery::create()
+            ->filterByDeletedAt(StoredTime::of($cutoff), Criteria::LESS_THAN)
+            ->orderByDeletedAt()
+            ->orderById()
+            ->select(self::PAGE_COLUMNS)
+            ->find()
+            ->toArray();
+
+        return array_map($this->page(...), $rows);
+    }
+
+    public function modelsOf(string $pageType): array
+    {
+        $ids = CmsPageQuery::create()->filterByPageType($pageType)->filterByModel(1)->orderById()->select(['Id'])->find()->toArray();
+
+        return array_map(intval(...), $ids);
+    }
+
+    public function create(NewPage $page): int
+    {
+        $now = StoredTime::now();
+        $this->run(
+            'INSERT INTO cms_page (parent, position, visible, page_type, model, content_kind, title_band, fields, image_id, tag_id, publish_at, unpublish_at, created_by, updated_by, created_at, updated_at)'
+            .' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $page->parent, $page->position, $page->visible, $page->pageType, $page->model, self::encoded($page->contentKind), $page->titleBand,
+                self::encoded($page->fields), $page->imageId, $page->tagId, self::stored($page->publishAt), self::stored($page->unpublishAt),
+                $page->createdBy, $page->createdBy, $now, $now,
+            ],
+        );
+
+        return (int) Propel::getConnection('TheliaMain')->lastInsertId();
+    }
+
+    public function saveSettings(int $id, PageSettings $settings): void
+    {
+        $this->run(
+            'UPDATE cms_page SET parent = ?, page_type = ?, visible = ?, title_band = ?, fields = ?, image_id = ?, tag_id = ?, publish_at = ?, unpublish_at = ?, updated_by = ?, updated_at = ? WHERE id = ?',
+            [
+                $settings->parent, $settings->pageType, $settings->visible, $settings->titleBand, self::encoded($settings->fields), $settings->imageId,
+                $settings->tagId, self::stored($settings->publishAt), self::stored($settings->unpublishAt), $settings->changedBy, StoredTime::now(), $id,
+            ],
+        );
+    }
+
+    public function writeFields(int $id, ?string $fields, ?int $changedBy): void
+    {
+        $this->run('UPDATE cms_page SET fields = ?, updated_by = ?, updated_at = ? WHERE id = ?', [self::encoded($fields), $changedBy, StoredTime::now(), $id]);
+    }
+
+    public function writeTexts(int $id, StoredPageTexts $texts, ?int $changedBy): void
+    {
+        $this->run(
+            'INSERT INTO cms_page_i18n (id, locale, title, slug, fixed_url, chapo, description, meta_title, meta_description, og_title, og_description, og_image_id, twitter_card, canonical, noindex, nofollow, translated_fields)'
+            .' SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM cms_page WHERE id = ?'
+            .' ON DUPLICATE KEY UPDATE title = VALUES(title), slug = VALUES(slug), fixed_url = VALUES(fixed_url), chapo = VALUES(chapo), description = VALUES(description),'
+            .' meta_title = VALUES(meta_title), meta_description = VALUES(meta_description), og_title = VALUES(og_title), og_description = VALUES(og_description),'
+            .' og_image_id = VALUES(og_image_id), twitter_card = VALUES(twitter_card), canonical = VALUES(canonical), noindex = VALUES(noindex),'
+            .' nofollow = VALUES(nofollow), translated_fields = VALUES(translated_fields)',
+            [
+                $texts->locale, self::encoded($texts->title), self::encoded($texts->slug), self::encoded($texts->fixedUrl), self::encoded($texts->chapo),
+                self::encoded($texts->description), self::encoded($texts->metaTitle), self::encoded($texts->metaDescription), self::encoded($texts->ogTitle),
+                self::encoded($texts->ogDescription), $texts->ogImageId, self::encoded($texts->twitterCard), self::encoded($texts->canonical),
+                $texts->noindex, $texts->nofollow, self::encoded($texts->translatedFields), $id,
+            ],
+        );
+        $this->run('UPDATE cms_page SET updated_by = ?, updated_at = ? WHERE id = ?', [$changedBy, StoredTime::now(), $id]);
+    }
+
+    public function writeSlug(int $id, string $locale, string $slug): void
+    {
+        $this->run(
+            'INSERT INTO cms_page_i18n (id, locale, slug) SELECT id, ?, ? FROM cms_page WHERE id = ? ON DUPLICATE KEY UPDATE slug = VALUES(slug)',
+            [$locale, self::encoded($slug), $id],
+        );
+    }
+
+    public function arrange(array $places, ?int $changedBy): void
+    {
+        $now = StoredTime::now();
+
+        foreach ($places as $place) {
+            $this->run('UPDATE cms_page SET parent = ?, position = ?, updated_by = ?, updated_at = ? WHERE id = ?', [$place->parent, $place->position, $changedBy, $now, $place->pageId]);
+        }
+    }
+
+    public function setVisibility(array $ids, bool $visible, ?int $changedBy): void
+    {
+        $this->ofPages('UPDATE cms_page SET visible = ?, updated_by = ?, updated_at = ?', [$visible ? 1 : 0, $changedBy, StoredTime::now()], $ids);
+    }
+
+    public function setTag(array $ids, ?int $tagId, ?int $changedBy): void
+    {
+        $this->ofPages('UPDATE cms_page SET tag_id = ?, updated_by = ?, updated_at = ?', [$tagId, $changedBy, StoredTime::now()], $ids);
+    }
+
+    public function moveToBin(array $ids, ?int $changedBy): void
+    {
+        $now = StoredTime::now();
+        $this->ofPages('UPDATE cms_page SET deleted_at = ?, updated_by = ?, updated_at = ?', [$now, $changedBy, $now], $ids);
+    }
+
+    public function restore(array $ids, ?int $changedBy): void
+    {
+        $this->ofPages('UPDATE cms_page SET deleted_at = NULL, updated_by = ?, updated_at = ?', [$changedBy, StoredTime::now()], $ids);
+    }
+
+    public function purge(array $ids): void
+    {
+        $this->ofPages('DELETE FROM cms_page', [], $ids);
+    }
+
+    public function signAs(array $ids, ?int $changedBy): void
+    {
+        $this->ofPages('UPDATE cms_page SET updated_by = ?', [$changedBy], $ids);
+    }
+
+    /**
+     * @param list<int|string|null> $bindings
+     * @param list<int>             $ids
+     */
+    private function ofPages(string $statement, array $bindings, array $ids): void
+    {
+        if ([] === $ids) {
+            return;
+        }
+
+        $this->run($statement.' WHERE id IN ('.implode(',', array_map(intval(...), $ids)).')', $bindings);
+    }
+
+    /**
+     * @param list<int|string|null> $bindings
+     */
+    private function run(string $statement, array $bindings): void
+    {
+        Propel::getConnection('TheliaMain')->prepare($statement)->execute($bindings);
+
+        // What a model read before holds the values of before; the next read goes to the table.
+        CmsPageTableMap::clearInstancePool();
+        CmsPageI18nTableMap::clearInstancePool();
+    }
+
+    private static function encoded(?string $value): ?string
+    {
+        return SupplementaryCharacters::toNumericReferences($value);
+    }
+
+    private static function stored(?\DateTimeInterface $date): ?string
+    {
+        return null === $date ? null : StoredTime::of($date);
     }
 
     private static function text(mixed $value): ?string

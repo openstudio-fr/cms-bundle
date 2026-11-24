@@ -19,13 +19,13 @@ use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
 use OpenStudio\CmsBundle\Page\RemovedAddresses;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeDescription;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Locale\TranslatableText;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Field\FieldDefinitions;
@@ -45,6 +45,7 @@ final readonly class PageTypeWriter
         private PageDocumentWriter $documents,
         private PageAddresses $addresses,
         private PageTypeRows $rows,
+        private PageRows $pages,
         private Transactions $transactions,
     ) {
     }
@@ -91,14 +92,14 @@ final readonly class PageTypeWriter
 
             // The model goes with its type, binned or not: it is the demo of
             // the type, and a page of a type the site no longer has.
-            foreach (CmsPageQuery::create()->filterByPageType($code)->filterByModel(1)->find() as $model) {
-                $ofOtherViews += $this->addresses->removeOfPages([(int) $model->getId()])->ofOtherViews;
+            foreach ($this->pages->modelsOf($code) as $modelId) {
+                $ofOtherViews += $this->addresses->removeOfPages([$modelId])->ofOtherViews;
 
                 // The rows of its documents cascade, their files do not: they
                 // are removed once the deletion is committed.
-                array_push($files, ...$this->documents->filesOf((int) $model->getId()));
+                array_push($files, ...$this->documents->filesOf($modelId));
 
-                $model->delete();
+                $this->pages->purge([$modelId]);
             }
 
             $this->rows->delete($code);

@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Thelia package.
+ * http://www.thelia.net
+ *
+ * (c) OpenStudio <info@thelia.net>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace TheliaCMS\Tests\Integration\Page;
+
+use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
+use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Storage\Transactions;
+use Propel\Runtime\Connection\ConnectionWrapper;
+use Propel\Runtime\Propel;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use TheliaCMS\Address\TheliaPageAddresses;
+use TheliaCMS\Content\Editing\PropelContentStepRows;
+use TheliaCMS\Page\Admin\PageDraft;
+use TheliaCMS\Page\Document\PageDocumentStorage;
+use TheliaCMS\Page\Document\PageDocumentWriter;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Page\TrashPurger;
+use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+
+/**
+ * The unit of work of the writes of a page: what the bin and the settings write goes in one transaction with the
+ * addresses, and the purge of the cache and the log come after the commit, never after a failure.
+ *
+ * Runs outside the transaction of the suite: a nested rollback of Propel only marks the outer one and undoes
+ * nothing. The failure is a trigger of the test database that refuses the deletion of an address, which the bin
+ * asks for after it wrote the pages.
+ */
+final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
+{
+    private const string TRIGGER = 'cms_test_refuse_address_deletion';
+
+    protected bool $useTransaction = false;
+
+    protected function tearDown(): void
+    {
+        $this->getPropelConnection()->exec('DROP TRIGGER IF EXISTS '.self::TRIGGER);
+
+        parent::tearDown();
+    }
+
+    public function testTheBinTakesTheAddressesOutInTheSameUnitAndThePurgeComesAfterTheCommit(): void
+    {
+        $page = $this->createPage('Page qui part à la corbeille');
+        $id = (int) $page->getId();
+        $addresses = new TheliaPageAddresses();
+        self::assertNotNull($addresses->current($id, $this->locale()), 'The page has an address.');
+        $purger = $this->spy();
+        $depth = $this->depth();
+
+        $this->writerPurgingWith($purger)->moveToTrash($page);
+
+        self::assertNotNull((new PropelPageRows())->find($id)?->deletedAt);
+        self::assertNull($addresses->current($id, $this->locale()), 'The address went with the page, in the same unit.');
+        self::assertNotSame([], $purger->purged);
+        self::assertSame(array_fill(0, \count($purger->depths), $depth), $purger->depths, 'The purge ran once the unit was committed.');
+    }
+
+    public function testARefusedRemovalOfTheAddressesLeavesTheBranchOutOfTheBinAndPurgesNothing(): void
+    {
+        $parent = $this->createPage('Page parente');
+        $child = $this->createPage('Page enfant', null, (int) $parent->getId());
+        $addresses = new TheliaPageAddresses();
+        $this->getPropelConnection()->exec('DROP TRIGGER IF EXISTS '.self::TRIGGER);
+        $this->getPropelConnection()->exec(\sprintf("CREATE TRIGGER %s BEFORE DELETE ON rewriting_url FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused by the test'", self::TRIGGER));
+        $purger = $this->spy();
+
+        try {
+            $this->writerPurgingWith($purger)->moveToTrash($parent);
+            self::fail('The removal of the addresses is refused, so the bin fails.');
+        } catch (\Throwable $throwable) {
+            self::assertStringContainsString('rewriting_url', $throwable->getMessage());
+        }
+
+        $rows = new PropelPageRows();
+        self::assertNull($rows->find((int) $parent->getId())?->deletedAt, 'The parent stays out of the bin.');
+        self::assertNull($rows->find((int) $child->getId())?->deletedAt, 'The child stays out of the bin.');
+        self::assertNotNull($addresses->current((int) $parent->getId(), $this->locale()));
+        self::assertNotNull($addresses->current((int) $child->getId(), $this->locale()));
+        self::assertSame([], $purger->purged, 'A failed unit purges nothing.');
+    }
+
+    public function testTheSettingsOfAPageArePurgedOnceTheyAreCommitted(): void
+    {
+        $page = $this->createPage('Page réglée');
+        $purger = $this->spy();
+        $depth = $this->depth();
+
+        $this->writerPurgingWith($purger)->saveDraft($page, $this->locale(), new PageDraft(title: 'Page réglée autrement'));
+
+        self::assertSame('Page réglée autrement', (new PropelPageRows())->textsIn((int) $page->getId(), $this->locale())->title);
+        self::assertNotSame([], $purger->purged);
+        self::assertSame(array_fill(0, \count($purger->depths), $depth), $purger->depths);
+    }
+
+    public function testThePurgeDeletesWhatWasBinnedBeforeTheRetentionWithItsStepsAndKeepsTheRest(): void
+    {
+        $old = $this->createPage('Page vieille corbeille');
+        $recent = $this->createPage('Page corbeille récente');
+        $writer = $this->writer();
+        $writer->moveToTrash($old);
+        $writer->moveToTrash($recent);
+        $this->getPropelConnection()->prepare('UPDATE cms_page SET deleted_at = ? WHERE id = ?')->execute(['2000-01-01 00:00:00', $old->getId()]);
+        $steps = new PropelContentStepRows();
+        $steps->add(ContentKey::page((int) $old->getId(), $this->locale()), new StepValues('add', null, null, null, '{}', null, null));
+        $steps->add(ContentKey::page((int) $recent->getId(), $this->locale()), new StepValues('add', null, null, null, '{}', null, null));
+
+        $purged = $this->getService(TrashPurger::class)->purge();
+
+        self::assertSame(1, $purged);
+        $rows = new PropelPageRows();
+        self::assertNull($rows->find((int) $old->getId()));
+        self::assertNotNull($rows->find((int) $recent->getId()));
+        self::assertNull($steps->latestDone(ContentKey::page((int) $old->getId(), $this->locale())), 'The steps of Undo of a purged page go with it.');
+        self::assertNotNull($steps->latestDone(ContentKey::page((int) $recent->getId(), $this->locale())));
+    }
+
+    public function testAFailedPurgeKeepsTheFilesOfTheDocumentsBecauseTheyAreDeletedAfterTheCommit(): void
+    {
+        $page = $this->createPage('Page dont la purge échoue');
+        $path = tempnam(sys_get_temp_dir(), 'cms-page-document-');
+        file_put_contents($path, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
+        $stored = $this->getService(PageDocumentWriter::class)->add((int) $page->getId(), [new UploadedFile($path, 'fiche.pdf', null, \UPLOAD_ERR_OK, test: true)])->stored[0];
+        $file = (new PageDocumentStorage())->path($stored->file);
+        $this->writer()->moveToTrash($page);
+        $this->getPropelConnection()->prepare('UPDATE cms_page SET deleted_at = ? WHERE id = ?')->execute(['2000-01-01 00:00:00', $page->getId()]);
+        $this->getPropelConnection()->exec('DROP TRIGGER IF EXISTS '.self::TRIGGER);
+        $this->getPropelConnection()->exec(\sprintf("CREATE TRIGGER %s BEFORE DELETE ON cms_page FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused by the test'", self::TRIGGER));
+
+        try {
+            $this->getService(TrashPurger::class)->purge();
+            self::fail('The deletion of the page is refused, so the purge fails.');
+        } catch (\Throwable) {
+        }
+
+        self::assertFileExists($file, 'The file is deleted once the rows are, never before.');
+        self::assertNotNull((new PropelPageRows())->find((int) $page->getId()));
+
+        $this->getPropelConnection()->exec('DROP TRIGGER IF EXISTS '.self::TRIGGER);
+        $this->getService(TrashPurger::class)->purge();
+
+        self::assertFileDoesNotExist($file);
+        @unlink($path);
+    }
+
+    public function testTheFilesOfAPurgedPageSurviveWhenTheUnitThePurgeJoinedIsRolledBack(): void
+    {
+        $page = $this->createPage('Page purgée dans une unité qui échoue');
+        $path = tempnam(sys_get_temp_dir(), 'cms-page-document-');
+        file_put_contents($path, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
+        $stored = $this->getService(PageDocumentWriter::class)->add((int) $page->getId(), [new UploadedFile($path, 'fiche.pdf', null, \UPLOAD_ERR_OK, test: true)])->stored[0];
+        $file = (new PageDocumentStorage())->path($stored->file);
+        $this->writer()->moveToTrash($page);
+        $this->getPropelConnection()->prepare('UPDATE cms_page SET deleted_at = ? WHERE id = ?')->execute(['2000-01-01 00:00:00', $page->getId()]);
+        $purger = $this->getService(TrashPurger::class);
+
+        try {
+            $this->getService(Transactions::class)->run(static function () use ($purger): void {
+                self::assertSame(1, $purger->purge());
+
+                throw new \RuntimeException('The unit the purge joined fails after it.');
+            });
+        } catch (\RuntimeException $failure) {
+            self::assertSame('The unit the purge joined fails after it.', $failure->getMessage());
+        }
+
+        self::assertNotNull((new PropelPageRows())->find((int) $page->getId()), 'The rows are back.');
+        self::assertFileExists($file, 'The files are deleted once the outermost unit has committed, never after a rollback.');
+
+        $purger->purge();
+
+        self::assertFileDoesNotExist($file);
+        @unlink($path);
+    }
+
+    private function depth(): int
+    {
+        $connection = Propel::getConnection('TheliaMain');
+
+        return $connection instanceof ConnectionWrapper ? $connection->getNestedTransactionCount() : -1;
+    }
+
+    /**
+     * @return CachePurgerInterface&object{purged: list<string>, depths: list<int>}
+     */
+    private function spy(): CachePurgerInterface
+    {
+        return new class implements CachePurgerInterface {
+            /** @var list<string> */
+            public array $purged = [];
+
+            /** @var list<int> transaction depth of the connection at each call */
+            public array $depths = [];
+
+            public function purge(array $tags): void
+            {
+                $connection = Propel::getConnection('TheliaMain');
+                $this->depths[] = $connection instanceof ConnectionWrapper ? $connection->getNestedTransactionCount() : -1;
+                array_push($this->purged, ...$tags);
+            }
+        };
+    }
+}

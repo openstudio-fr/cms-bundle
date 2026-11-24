@@ -180,10 +180,7 @@ class TheliaCMS extends BaseModule
             // A site that lost this flag but kept its pages (a config purged by
             // hand, a restored dump) already has its home and legal pages, or
             // chose not to.
-            if (0 === CmsPageQuery::create()->count()) {
-                (new HomePageSeeder())->seed();
-                (new LegalPagesSeeder())->seed();
-            }
+            self::seedWhenNoPage();
 
             self::setConfigValue('is_initialized', '1');
         }
@@ -193,6 +190,24 @@ class TheliaCMS extends BaseModule
         (new MenuSeeder())->seed();
         $this->regenerateRewrittenUrls();
         $this->tellTheConsoleAboutTheExistingContents();
+    }
+
+    /**
+     * The home page and the legal pages, when the site holds no page at all: a site that lost its flag but kept its
+     * pages (a config purged by hand, a restored dump) has them already, or chose not to.
+     *
+     * @return bool whether the pages were seeded
+     */
+    public static function seedWhenNoPage(): bool
+    {
+        if (0 !== (new PropelPageRows())->count()) {
+            return false;
+        }
+
+        (new HomePageSeeder())->seed();
+        (new LegalPagesSeeder())->seed();
+
+        return true;
     }
 
     /**

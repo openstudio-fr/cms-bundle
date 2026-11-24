@@ -19,12 +19,11 @@ use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
 use OpenStudio\CmsBundle\Maintenance\PurgeReport;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 
 /**
@@ -41,6 +40,7 @@ final readonly class TrashPurger implements MaintenancePurge
         private PageDocumentWriter $documents,
         private PageAddresses $addresses,
         private ContentStepRows $steps,
+        private PageRows $pages,
         private Transactions $transactions,
     ) {
     }
@@ -56,12 +56,9 @@ final readonly class TrashPurger implements MaintenancePurge
             return 0;
         }
 
-        $pages = CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNOTNULL)
-            ->filterByDeletedAt($cutoff, Criteria::LESS_THAN)
-            ->find();
+        $pages = $this->pages->binnedBefore($cutoff);
 
-        if (0 === $pages->count()) {
+        if ([] === $pages) {
             return 0;
         }
 
@@ -71,7 +68,7 @@ final readonly class TrashPurger implements MaintenancePurge
             // route — a leftover address would route a visitor to a page that
             // no longer resolves, which is a 500 and not a 404.
             $this->addresses->removeOfPages(
-                array_map(static fn (CmsPage $page): int => (int) $page->getId(), iterator_to_array($pages, false)),
+                array_map(static fn (StoredPage $page): int => $page->id, $pages),
             );
 
             $files = [];
@@ -80,27 +77,27 @@ final readonly class TrashPurger implements MaintenancePurge
                 // The rows of its documents cascade, their files do not: they
                 // are removed once the deletion is committed, so a rollback
                 // keeps a page whose documents still open.
-                array_push($files, ...$this->documents->filesOf((int) $page->getId()));
+                array_push($files, ...$this->documents->filesOf($page->id));
 
                 // The steps of Undo name the page without a foreign key.
-                $this->steps->removeOfContent(ContentKey::PAGE, (int) $page->getId());
+                $this->steps->removeOfContent(ContentKey::PAGE, $page->id);
 
                 // Contents, revisions, search payload, documents and
                 // translations go with the page: the foreign keys cascade.
-                $page->delete();
+                $this->pages->purge([$page->id]);
             }
 
             $this->transactions->afterCommit(fn () => $this->documents->deleteFiles($files));
         });
 
-        return $pages->count();
+        return \count($pages);
     }
 
     /**
      * The pages the next purge is going to delete, so a caller can say what it
      * is about to do before doing it.
      *
-     * @return list<CmsPage>
+     * @return list<StoredPage>
      */
     public function due(?\DateTimeImmutable $now = null): array
     {
@@ -110,14 +107,7 @@ final readonly class TrashPurger implements MaintenancePurge
             return [];
         }
 
-        return iterator_to_array(
-            CmsPageQuery::create()
-                ->filterByDeletedAt(null, Criteria::ISNOTNULL)
-                ->filterByDeletedAt($cutoff, Criteria::LESS_THAN)
-                ->orderByDeletedAt()
-                ->find(),
-            preserve_keys: false,
-        );
+        return $this->pages->binnedBefore($cutoff);
     }
 
     /**

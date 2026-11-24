@@ -19,11 +19,11 @@ use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
 use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PageInvalidator;
 
 /**
@@ -37,6 +37,7 @@ final readonly class PageDocumentWriter
 
     public function __construct(
         private PageDocuments $documents,
+        private PageRows $pages,
         private Transactions $transactions,
         private PageDocumentStorage $storage,
         private PageInvalidator $invalidator,
@@ -268,7 +269,7 @@ final readonly class PageDocumentWriter
 
     private function assertPageExists(int $pageId): void
     {
-        if (null === CmsPageQuery::create()->findPk($pageId)) {
+        if (null === $this->pages->find($pageId)) {
             throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $pageId));
         }
     }

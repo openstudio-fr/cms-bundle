@@ -1415,16 +1415,16 @@ Count: J1 12, J2 46, J3 17, K 6 (81). The first pass said J1 14, J2 44: `Generat
 | `ImportExport/Step/PageAddresses.php` | J2 | import: finds the page held, refreshes its addresses |
 | `ImportExport/Step/PageTaxonomy.php` | J2 | import: tag and type of an imported page |
 | `ImportExport/Step/PagesStep.php` | J2 | import: creates pages, contents and search rows |
-| `Install/HomePageSeeder.php` | J2 | seeder |
-| `Install/LegalPagesSeeder.php` | J2 | seeder |
+| `Install/HomePageSeeder.php` | J2a (done): `PageRows::create()` + `writeTexts()` in a unit of work, `CmsUrlService::refreshPage()`; returns the id of the page. Its content row stays on `CmsPageContent` (J2b) | seeder |
+| `Install/LegalPagesSeeder.php` | J2a (done): the same; the content row stays on `CmsPageContent` (J2b) | seeder |
 | `Media/Admin/MediaUsageFinder.php` | K | where a media is used |
 | `Media/Icon/IconCitations.php` | K | raw SQL on `cms_page_content` and `cms_page`, table names only |
 | `Menu/MenuTargetResolver.php` | J1 | J1a (done): resolves a menu target to a page: exists, not in the bin, title in the language |
-| `Page/Admin/CmsPageAdminController.php` | J2 | settings screen: create, save, publish, hide |
+| `Page/Admin/CmsPageAdminController.php` | J2a (done, left on the model): the screen builds and reads a `CmsPage` fed by `CmsPageAdminRepository` (J3); one line changed, `PagePlacement::parentUnder()` takes ids | settings screen: create, save, publish, hide |
 | `Page/Admin/CmsPageAdminRepository.php` | J3 | lists, trash, counters, branch, filters (65 mentions); also `findLive()`/`findOrdinary()`, which J2 screens call |
-| `Page/Admin/CmsPageBulkController.php` | J2 | bulk actions (bin, tag, type) |
+| `Page/Admin/CmsPageBulkController.php` | J2a (done, left on the model): carries the `CmsPage` of `CmsPageAdminRepository` (J3), unchanged | bulk actions (bin, tag, type) |
 | `Page/Admin/CmsPageDocumentController.php` | J2 | `livePageOrFail()` of the document screen |
-| `Page/Admin/CmsPageWriter.php` | J2 | every write of `cms_page` and `cms_page_i18n` (72 mentions) |
+| `Page/Admin/CmsPageWriter.php` | J2a (done): every write of `cms_page` and `cms_page_i18n` goes through `PageRows` in `Transactions::run()`; keeps `CmsPage` as carrier and `CmsPageContent` for the five content places (J2b) | every write of `cms_page` and `cms_page_i18n` (72 mentions) |
 | `Page/Admin/KindContentTarget.php` | J2 | `ContentTarget` of a hidden page of a kind |
 | `Page/Admin/LinkedPagesFinder.php` | J3 | pages of a tag, of a type, with their status (list) |
 | `Page/Admin/PageContentRow.php` | J2 | `ContentRow` over `CmsPageContent`: draft, publish, claim |
@@ -1433,22 +1433,22 @@ Count: J1 12, J2 46, J3 17, K 6 (81). The first pass said J1 14, J2 44: `Generat
 | `Page/Admin/PageHeaderTranslator.php` | J2 | writes a translated header |
 | `Page/Admin/PageListPresenter.php` | J3 | the list screen |
 | `Page/Admin/PageListRow.php` | J3 | row of the list, holds a `CmsPage` |
-| `Page/Admin/PageOnlineMessage.php` | J2 | message after a publish (reads the status of the page just written) |
-| `Page/Admin/PagePlacement.php` | J2 | parent of a page moved under a target |
+| `Page/Admin/PageOnlineMessage.php` | J2a (done, left on the model): reads the status through `CmsPageAdminRepository` (J3), unchanged | message after a publish (reads the status of the page just written) |
+| `Page/Admin/PagePlacement.php` | J2a (done): `parentUnder(int $targetId, int $targetParent)`, names no model | parent of a page moved under a target |
 | `Page/Admin/PageRevisionStore.php` | J2 | reads the content row to store a revision before a write |
 | `Page/Admin/PageStatus.php` | J3 | status of a page from `CmsPage` and `CmsPageContent` (lists and badges; J2 screens read it too) |
 | `Page/Admin/PageStatusCriteria.php` | J3 | joins and criteria of the status filter (SQL on both tables) |
-| `Page/CmsUrlService.php` | J2 | builds and writes addresses; reads the parent and the children (`descendantsOf()`, `parent`) to rebuild a subtree |
+| `Page/CmsUrlService.php` | J2a (done): the parent, the ancestors and the children are read through `PageRows`, the segment is written by `writeSlug()`; `refresh(CmsPage)` and `rebuild(CmsPage)` keep the carrier (J2c moves them to ids), `refreshPage()` and `rebuildStored()` take an id | builds and writes addresses; reads the parent and the children (`descendantsOf()`, `parent`) to rebuild a subtree |
 | `Page/Document/PageDocumentRepository.php` | J1 | J1a (done): `pageIsLive()`, the check of the public document download |
-| `Page/Document/PageDocumentWriter.php` | J2 | `findPk` to refuse a document on a missing page |
+| `Page/Document/PageDocumentWriter.php` | J2a (done): `PageRows::find()`, names no model | `findPk` to refuse a document on a missing page |
 | `Page/Field/PageFields.php` | J1 | J1a (done): `valuesFrom()` over the stored rows next to `valuesOf(CmsPage)`; `write()` is J2; takes a `CmsPage` |
 | `Page/FoundPageNamer.php` | J3 | names the pages found by a report |
 | `Page/Kind/KindContents.php` | J2 | create, find, restore, adopt, delete the contents of a kind (hidden pages) |
-| `Page/PageAuthorship.php` | J2 | stamps `updated_by` |
+| `Page/PageAuthorship.php` | J2a (done): `sign()` through `PageRows::signAs()`; `stamp(CmsPage)` stays on the model for the J2b and J2c files that save a `CmsPage` | stamps `updated_by` |
 | `Page/PageTagRepository.php` | J3 | pages of a tag, counts by tag (left for J by lot H) |
-| `Page/PageTagWriter.php` | J2 | typed `CmsPage` for the cache purge of a tag |
+| `Page/PageTagWriter.php` | J2a (done, left on the model): the `CmsPage` is a typed parameter of a purge, nothing is written; goes with its callers in J3 | typed `CmsPage` for the cache purge of a tag |
 | `Page/PageTypeRepository.php` | J3 | pages of a type, counts by type, `modelOf()`, `modelIds()` (left for J by lot H) |
-| `Page/PageTypeWriter.php` | J2 | models of a deleted type |
+| `Page/PageTypeWriter.php` | J2a (done): `PageRows::modelsOf()` and `purge()`, names no model | models of a deleted type |
 | `Page/PublishPagesCommand.php` | J2 | command that publishes |
 | `Page/PublishedAccessibilityFinder.php` | J3 | raw SQL: scan of published HTML for the accessibility report |
 | `Page/PublishedPageRepository.php` | J1 | J1a: `find`, `draft`, `isReachable`, `publishedLocales`, `isLive` (done); J1b (done): `withTag`, `ofType`, `under` and their helpers, over `PageRows::publishedListing()` and `childrenOf()`; names no model any more (`isLive(CmsPage)` is gone: its one caller, `KindContents` of J2, calls `StoredPage::liveAt()`). The one front read path |
@@ -1457,21 +1457,53 @@ Count: J1 12, J2 46, J3 17, K 6 (81). The first pass said J1 14, J2 44: `Generat
 | `Page/SampleTextPageFinder.php` | J3 | scan of the published HTML for sample text, for the list |
 | `Page/ScheduledChanges.php` | J1 | J1b (done): next scheduled publication and removal (sitemap cache), through `PageRows::nextScheduledDates()` |
 | `Page/StalePages.php` | J3 | raw SQL: translations older than their source, for the list and the dashboard |
-| `Page/TrashPurger.php` | J2 | purge of the bin |
+| `Page/TrashPurger.php` | J2a (done): `PageRows::binnedBefore()` and `purge()`, `due()` gives `StoredPage`; names no model | purge of the bin |
 | `Partial/Catalogue/PickablePages.php` | J3 | raw SQL, the page picker of the editors |
 | `Search/PageSearch.php` | J1 | J1b (done): the words, the slice and the excerpt; the query is `PageSearchRows::search()` (`MATCH ... AGAINST` over `cms_page_search` joined to page, content, i18n, in each adapter) |
 | `Search/Tnt/CmsPageIndex.php` | J1 | J1b (done, left as it is): SQL text handed to TntSearch; no model, not run by the module. Stays SQL (a third party runs it) |
 | `Seo/CmsPageSeoElement.php` | J1 | J1a (done): head of a page: page and texts by id, ancestors, breadcrumb |
 | `Sitemap/SitemapThemeHook.php` | J1 | J1b (done): published pages of the active languages, with `noindex`, through `PageRows::indexableLocales()` and `StoredPage::liveAt()` |
-| `TheliaCMS.php` | J2 | activation: `count()` of pages, locales of the seeded pages; the FULLTEXT index (`:697-713`) |
+| `TheliaCMS.php` | J2a (done): the guard "no page yet" is `TheliaCMS::seedWhenNoPage()` over `PropelPageRows::count()`, called by `postActivation()` and tested; `regenerateRewrittenUrls()` stays on `CmsPageQuery` and `CmsPageContentQuery` (lists the pages and the content languages: J2b) | activation: `count()` of pages, locales of the seeded pages; the FULLTEXT index (`:697-713`) |
 | `Webhook/PagePayload.php` | J1 | J1a (done, partly): `published_at` of the content through the port; the class is a Propel API resource and keeps `CmsPage` and `CmsPageTableMap` by design |
-| `Webhook/PageWebhooks.php` | J2 | fired by publish and unpublish with the `CmsPage` written |
+| `Webhook/PageWebhooks.php` | J2a (done, left on the model): fired with the `CmsPage` of `PageContentTarget` (J2b1), unchanged | fired by publish and unpublish with the `CmsPage` written |
 | `Zone/Admin/HeaderZoneController.php` | J2 | screen of the header zone |
 | `Zone/Admin/ZoneScreenNotes.php` | J2 | notes of the zone screen |
 | `Zone/HeaderHighlightsImporter.php` | J2 | writes the highlights into the zone content |
 | `Zone/HeaderZone.php` | J2 | `find()` and `ensure()` return and create the model of the zone, `publishedLocales(CmsPage)` is read by the zone screen: all J2; the public read of the zone is `HeaderZoneReader` (J1a). Classified J1 in the first pass, moved to J2 when J1a was coded |
 | `Zone/HeaderZoneKind.php` | J2 | `ContentKind` of the zone |
 | `Zone/HeaderZoneReader.php` | J1 | J1a (done): published HTML of the header zone (what the theme reads) |
+
+Split of J2 (2026-11-24, measured on the files, nothing coded). The first proposal (J2a the page and its texts, J2b the content and the search
+row, J2c generation and the screens) is not kept: J2b comes to about 31 production files (19 of the table, 6 changed adapter or port files of
+`PageContentRows` and `PageSearchRows`, about 5 new objects for the draft, the publication, the claim and the search entry, the content half of
+`CmsPageWriter`, the wiring), over the limit of 25. Two facts read in the code decide the cut:
+
+- `Page/Admin/CmsPageWriter.php` (1109 lines) straddles the two tables. Ten of its public methods are content gestures that already go through
+  `ContentWriter` and `ContentTargets::forPage()` (`saveContent`, `keepDraft`, `previousDrafts`, `restoreDraft`, `renderPublishedAgain`, `publish`,
+  `assertPublishable`, `unpublish`, plus the two below); five places name `CmsPageContent` directly: `renderDraftAgain()` (`:296-336`, with
+  `DraftLock::claim()`), `removeProvenance()` (`:419-455`), `copyOf()` (`:661-682`, the contents of the copy), `contentFor()` (`:1090`, the row
+  created by `saveDraft()`) and `publishedLocalesOf()` (`:829`). Those five are J2b: the writer cannot name no model after J2a alone.
+- The model is the screen's data carrier, not only a parameter: `CmsPageAdminController::applyTo()` (`:646-682`) sets the columns on a `CmsPage`
+  the form was built from, then calls `saveDraft($page, ...)`; the pages reach it from `CmsPageAdminRepository::findLive()/findOrdinary()` (J3).
+  `CmsPageAdminController`, `CmsPageBulkController` and `PageOnlineMessage` stay typed `CmsPage` until J3 moves the repository.
+
+Proposed split, four sub-lots in this order (each fed by the previous one; the count is files of the table that really change, new objects
+estimated, wiring included; tests not counted):
+
+| Sub-lot | Content | Files |
+|---|---|---|
+| J2a, the page and its texts | `cms_page` and `cms_page_i18n` written through gestures on `PageRows` (`create`, `saveSettings`, `writeTexts`, `moveToBin`, `restore`, `copy`, `purge`, `setVisibility`, `setTag`, `place`/`move` of the positions, the author stamp). Files that change (10): `Page/Admin/CmsPageWriter.php` (page half), `Page/CmsUrlService.php`, `Page/Admin/PagePlacement.php`, `Page/PageAuthorship.php`, `Page/TrashPurger.php`, `Page/PageTypeWriter.php`, `Page/Document/PageDocumentWriter.php`, `Install/HomePageSeeder.php`, `Install/LegalPagesSeeder.php`, `TheliaCMS.php`. Left on the model, carriers: `CmsPageAdminController`, `CmsPageBulkController`, `PageOnlineMessage` (J3 repository), `PageTagWriter` (typed parameter only), `PageWebhooks` (fed by `PageContentTarget`, J2b1). The writer keeps `CmsPageContent` for its five places above | 18, coded (block "The page, its writes (lot J2a)"): 3 new (`NewPage`, `PageSettings`, `PagePlace`) and 15 changed (`PageRows`, `PropelPageRows`, `DbalPageRows`, the 10 files above, and two forced by a signature: `CmsPageAdminController`, `PurgeTrashCommand`); no wiring changed |
+| J2b1, the content row and the search row | gestures on `PageContentRows` (create the row, `saveDraft` with the claimed version, `keepDraft`, `restoreDraft`, render the draft, `publish`, `unpublish`, render the published HTML, `removeProvenance`, copy the contents) and on `PageSearchRows` (the index row written at publication, deleted at unpublication): `Page/Admin/PageContentRow.php`, `Content/Editing/DraftLock.php`, `Page/Admin/PageContentTarget.php`, `Page/Admin/KindContentTarget.php`, `Page/Admin/PageRevisionStore.php`, `Webhook/PageWebhooks.php`, the content half of `CmsPageWriter`, the three commands `PublishPagesCommand`, `RenderPagesCommand`, `RenderPublishedCommand` | about 23: 10 + 6 port and adapter files + about 5 objects + `TheliaCMS.php`, `SymfonyServices.php` |
+| J2b2, the kinds, the zone, the import | `Content/Kind/ContentKind.php`, `Content/Kind/ContentKinds.php`, `Page/Kind/KindContents.php`, `Zone/HeaderZone.php`, `Zone/HeaderZoneKind.php`, `Zone/HeaderHighlightsImporter.php`, `Zone/Admin/HeaderZoneController.php`, `Zone/Admin/ZoneScreenNotes.php`, `ImportExport/Step/{PagesStep,PageAddresses,PageTaxonomy}.php`; the gestures of J2a and J2b1 are reused, a few added | about 15 |
+| J2c, generation and the screens that carry a `CmsPage` | the 14 files of the first proposal (`Generation/*`, `Generation/Admin/*`, `PageHeaderTranslator`, `CmsPageDocumentController`, `CmsSiteComponentController`, `ContentTargets`); the signatures that took a `CmsPage` (`CmsUrlService`, `PageAuthorship`, `PageWebhooks`, `PagePlacement`) take an id here, with their callers | about 18 |
+
+`CmsPage` stays the currency between files until J2c: a sub-lot leaves a file on the model for the next one and says so in its block. Nothing here
+changes a behaviour; the "Behaviour that changes" of each sub-lot lists what it does. J2a is coded (second block after the J1b one): 18 production
+files, 3 created (`src/Page/Storage/NewPage.php`, `PagePlace.php`, `PageSettings.php`) and 15 changed (`src/Page/Storage/PageRows.php`, `Page/PropelPageRows.php`,
+`src/Symfony/Page/DbalPageRows.php`, `Page/Admin/CmsPageWriter.php`, `Page/CmsUrlService.php`, `Page/Admin/PagePlacement.php`, `Page/PageAuthorship.php`,
+`Page/TrashPurger.php`, `Page/PageTypeWriter.php`, `Page/Document/PageDocumentWriter.php`, `Install/HomePageSeeder.php`, `Install/LegalPagesSeeder.php`,
+`TheliaCMS.php`, and the two a signature forced: `Page/Admin/CmsPageAdminController.php` for `PagePlacement::parentUnder()`, `Page/PurgeTrashCommand.php` for
+`TrashPurger::due()`); `SymfonyServices.php`, `StorageTableListener.php`, `StorageSchemaTest` and the demo kernel are unchanged (the two tables were declared by J1a).
 
 Why J1 is split (measured, nothing coded): J1 as briefed needs three interfaces, about four value objects, three Propel and three DBAL
 adapters, the wiring (`TheliaCMS.php`, `SymfonyServices.php`, `StorageTableListener.php`, `Kernel.php` of the demo), the 13 J1 files
@@ -1637,6 +1669,73 @@ The page, its public lists and the search (lot J1b, 2026-11-23):
   (DBAL writes an empty `IN` as `IN (NULL)`: nothing is read either way; the guard is for Propel, where an empty `IN ()` is a syntax error), the search without the page id as last sort key (ties come in the
   index order, which is the id on this engine; the case that asks for it stays), the moment of `nextScheduledDates()` not cut to the second in the double (the dates are whole seconds).
 - Thelia side: integration suite `integration-4j1b-final.out` (2736 tests, 15326 assertions, 7 skipped, 1 incomplete: the same skips and the incomplete of J1a; the first run, `integration-4j1b-first.out`, was green too at 2731). The `testAnExpressionWithAFourByteCharacterIsWrittenAsTheTextIsStored` case is green on MariaDB: the stored reference `&#128512;` is indexed as the word `128512`, and `+&#128512;` finds it. Sabotage on Thelia: 187 mutations (the `--check` count), final journals `sabotage-storage-4j1b-thelia.third.out` (180: 176 red, 4 green) and `sabotage-storage-4j1b-thelia.fourth.out` (the 7 added since and the one green that a new case killed: all 8 red), i.e. 184 red and 3 equivalent. The first runs are kept: `sabotage-storage-4j1b-thelia.out` (179: 17 green, the services had no case on the fields, images, blank texts, dates and positions of a card, the order of a tag list, the one-tag-per-card memo, and the publication-only change), `sabotage-storage-4j1b-thelia.second.out` (their replay by name, with a mutation of mine that numbered the wrong occurrence of a line: the image of `find()` for the image of a list). Cases added from those runs: `PublishedPageListsTest` (6), `SearchPagesToolTest::testAnEmptyQuery…` (6 in all), `ScheduledChangesTest::testAPublicationAloneIsTheNextChange…`. Equivalent mutations, each tried: a list or the indexable languages read without `ORDER BY` and the search without the page id as last key (MariaDB gives the primary key or index order on these joins; the cases that ask for the order stay, and the `ORDER BY` mutations that reverse it are red). The alias of `PageSearchRows` to a wrong class is not a mutation the script can play (the compiled container is kept): played by hand with `cache:clear` before and after, `PageSearchTest` and `ZonePageOfflineTest` red on the `TypeError` (`alias-4j1b-mutated.out`), file put back, green again. The FULLTEXT index is the one thing on Thelia only the schema holds: `ALTER TABLE cms_page_search DROP INDEX ft_cms_page_search_content` on the test database turns all 16 cases of `PropelPageSearchRowsTest` red (`schema-4j1b-fulltext-dropped.out`), the index added back, `SHOW CREATE TABLE` before and after identical but for `AUTO_INCREMENT` (`schema-4j1b-search-before.txt`, `…-after.txt`). The unit, demo and Thelia journals end at `--check` « not applying: 0 » (55, 134, 187).
+
+The page, its writes (lot J2a, 2026-11-24):
+
+- Where the gestures went. On `PageRows` (the port already holds `cms_page` and `cms_page_i18n`, and a write needs the same two keys), named for what they do, none
+  saves an object that was changed: `create(NewPage)`, `saveSettings(id, PageSettings)`, `writeFields(id, fields, author)`, `writeTexts(id, StoredPageTexts, author)` (replaces what the
+  language held, adds the row when there is none), `writeSlug(id, locale, slug)` (the segment of the address and nothing else), `arrange(list<PagePlace>, author)` (parent and position),
+  `setVisibility`, `setTag`, `moveToBin`, `restore`, `purge`, `signAs` (the author alone, no date). Reads added for the writers: `count()`, `ordinaryChildrenOf(parent)` (the tree order),
+  `modelsOf(type)`, `binnedBefore(moment)`, and a flag on `childrenOf(parents, inBin)`. The objects are `final readonly` (`NewPage`, `PageSettings`, `PagePlace`; the texts are the `StoredPageTexts` of
+  J1a). No `copy()` gesture: a copy is `create()` and one `writeTexts()` per language, composed by `CmsPageWriter::copyOf()` (the rule of what a copy keeps is the writer's: the address, the
+  fixed address and the canonical point at the exact page and are not copied). A gesture on a page that does not exist writes nothing, and no text is stored without its page (the texts are written
+  by `INSERT ... SELECT ... FROM cms_page WHERE id = ?`).
+- Transactions. A gesture opens no unit of its own (`PageRows` says so, as `MenuRows`); the services open it with `Storage/Transactions::run()`. Inside one: `saveDraft()` (page, texts, content row, address of the
+  language and of the subtree), `saveSeo()`, `saveFields()`, `moveToTrash()` (the pages of the branch go to the bin and `PageAddresses::removeOfPages()` takes their addresses in the same unit),
+  `restore()` (the pages, then the address of each in every language of its contents and in the language of the editor), `toggleVisibility()`, `setVisibility()`, `setTag()`, `move()`, `place()` (positions, then
+  `rebuildSubtree()`), `copyOf()` (page, texts, contents, addresses, and the copy of the document files last), `TrashPurger::purge()`, `PageTypeWriter::delete()`, the two seeders (page and texts). Through
+  `afterCommit()`: the purge of the cache (`PageInvalidator`), the activity log, the deletion of the files of a purged page. Proof: `PageWriterUnitOfWorkTest` (outside the transaction of the suite, a trigger of the test
+  database refuses the deletion of an address): the bin takes the addresses out in the same unit and the purge sees the connection back at its depth from before the call; a refused removal leaves the parent and the
+  child out of the bin, both addresses there and nothing purged; a failed purge of the bin keeps the file of a document, and so does a purge that joined an outer `Transactions::run()` which throws after it returned (the files are deleted after the outermost commit, never after a rollback); `PageWriterEffectsTest` reads the log of the back office and the tags purged for the bin, the restore, the toggle, the bulk, the tag, the move, the SEO, the fields and the creation.
+- Dates. `created_at` and `updated_at` are written by the adapters from `StoredTime::now()`, never by the timestampable behaviour of the models nor `NOW()`: the Propel adapter writes by one SQL statement per gesture,
+  the DBAL one by `insert()`/`update()`. `PageWritesContract` fixes the clock (`ClockSensitiveTrait::mockTime()`) on both adapters and the double: a creation stamps both dates and the author twice, a settings write moves
+  `updated_at` and keeps `created_at`, the bin, the restore, the visibility, the tag and the arrangement move `updated_at` of the pages given only, `signAs()` and `writeSlug()` move no date, the bin stamps all its pages at one instant,
+  and `binnedBefore()` cuts its moment to the second.
+- Propel pool. The Propel adapter builds no model: a write is one SQL statement (the key of the tag, `fk_cms_page_tag`, refuses it whole), so a refused write leaves nothing in the instance pool, and each write empties the pool of
+  `CmsPage` and `CmsPageI18n` (a model read before holds the values of before). Both are played with the pool ON in `PropelPageRowsTest`: `testATagThatDoesNotExistIsRefusedAndLeavesNothingInThePool` replays the three refusals
+  (`create`, `saveSettings`, `setTag` with a tag that does not exist) after two pages were read by `CmsPageQuery::findPk()`, and finds the tag, the type and the author as they were, by the model and by the port; `testAModelReadBeforeAWriteOfThePortIsReadAsTheTableHoldsItAfter`
+  warms the pool of the page and of its texts, writes by the port (`saveSettings`, `arrange`, `writeTexts`, `moveToBin`) and reads the model: the new values. The contract itself runs with the pool off, as the others.
+- Four-byte characters. `CmsPage` and `CmsPageI18n` carry `EncodesSupplementaryCharacters` and the adapter writes by SQL: each text column goes through `SupplementaryCharacters::toNumericReferences()` (`content_kind`, `fields`, the twelve
+  texts of a language, the slug). `PropelPageRowsTest::testFourByteCharactersAreWrittenAsReferencesAndReadBackAsCharacters` reads the RAW table after `create`, `saveSettings`, `writeFields`, `writeTexts` and `writeSlug` (`&#128512;`) and the port
+  decodes it; the test connection carries utf8mb4, so only the raw read proves the encoding. Symfony stores the characters as they are (`DbalPageRowsTest`).
+- What stays in the services. `CmsPageWriter` keeps the rules (what a copy keeps, the model of a type is binned with its type only, a bin takes the branch and the restore refuses a parent in the bin, the walk of a branch stops on a page it
+  has seen, one purge of the cache and one entry of the log per gesture, the positions written for the pages whose place changed) and reads the page through `PageRows`; `CmsUrlService` reads the parent, the ancestors and the children through
+  the port (the walk of the children stops on a page it has seen) and stores the segment through `writeSlug()`; `PageAuthorship::sign()` is `signAs()`; `TrashPurger` takes the pages from `binnedBefore()`; `PageTypeWriter` the models from
+  `modelsOf()`; `PageDocumentWriter` asks `find()`; the seeders create the page and its texts by the port in a unit of their own (`new PropelPageRows()` and `new Transactions(new PropelTransactionBoundary())` as defaults: they run at activation with no container).
+  `PagePlacement::parentUnder(int $targetId, int $targetParent)` takes ids. The page in hand follows the table after a write (`followWrite()`: no longer new, texts of the language no longer new, columns reloaded; the slug, the visibility and the parent are set on it).
+- Symfony. No table, key or index changed: J1a declared `cms_page` and `cms_page_i18n` and `StorageSchemaTest` compares them. `DbalPageRows` writes with `insert()`, `update()` and one `INSERT ... SELECT ... ON DUPLICATE KEY UPDATE` for the texts; the
+  tag refusal is `ForeignKeyConstraintViolationException` (`DbalPageRowsTest::testATagThatDoesNotExistIsRefusedAndNoPageChanges`: held by `fk_cms_page_tag`). The writer, the services and the seeders are Thelia only for now (root folders): the DBAL adapter is proved by
+  the contract. `SymfonyServices.php`, `StorageTableListener.php` and the kernel of the demo are unchanged.
+- Contracts and counts. `PageWritesContract` (24 cases: creation and defaults, settings and what is not a setting, nulls, a missing page, the texts in a language with every column, replaced and the others kept, the slug alone, the fields alone, the arrangement,
+  visibility, tag, the bin and the restore at one instant, the purge with the texts, the author alone, the count, the tree order of the children, the children with and without the bin, the models of a type, the pages binned before a moment) played with `PageRowsContract`
+  by `PropelPageRowsTest` (+3 of its own: four bytes, the pool after a write, the refusals with the pool on), `DbalPageRowsTest` (+2: four bytes, the refusals) and `InMemoryPageRowsTest` (the double, `InMemoryPageRows`: the tag key is not played by it, a double does not know the tags).
+  Services, on Thelia: `PageWriterUnitOfWorkTest` (6), `PageWriterEffectsTest` (23: the bin of a branch and what was binned before, the restore with its addresses in every language, under a parent in the bin and with a parent gone, the toggle, the bulk and the
+  tag, the move and the place and their purge, a copy, a page started from a model, one model per type, a fixed address and its segment, a binned child not re-addressed, a reorder under the same parent that rewrites no address and logs no move, a stored page addressed from its title, a document on a missing page, the SEO, the fields, the creation not purged),
+  `PageSeedersTest` (4: the two seeders, and `TheliaCMS::seedWhenNoPage()` on a site that holds a page and on one that holds none), and cases added to `PageAuthorshipTest` (the SEO, the fields, the bulk visibility and the tag sign the pages). Suites: unit 3320 (`unit-4j2a-final.out`, 3296 at J1b), integration 2797 with 7 skipped and 1 incomplete
+  (`integration-4j2a-final2.out`; `integration-4j2a-final.out` is the run before the last three cases, 2793; 2736 at J1b; the first run, `integration-4j2a-1.out`, had 11 failures: the page in hand kept its texts of the language as new and the next `save()` of it wrote nothing, fixed by `followWrite()`), demo 1210 (`demo-4j2a-final.out`, 1184 at J1b), `composer stan`
+  and `composer cs` clean, `lint:container` clean. Texts are compared with `assertSame`.
+- Behaviour that changes. A write of the texts replaces every column of the language from the page in hand (Propel wrote the modified columns). `updated_at` and `updated_by` move on every gesture that changes the page (a save with the same author used to leave
+  `updated_at` where it was when no column of the page row changed). The purge of the cache and the log of the writer run after the commit and a failure of theirs no longer rolls back a committed write (they ran inside the `try` that rolled back). The bin stamps its pages from
+  the clock of the core (it read `new \DateTimeImmutable()`). A restore writes every page of the branch, then rebuilds the addresses (it did both page by page), and rebuilds them from the table, not from the page in hand. A copy is read from the table, not from the page in hand.
+  `CmsUrlService` stores the segment alone (a `save()` of the page in hand wrote with it whatever else the page in hand had changed). The children of a page are read in the order of the tree (`position`, `id`), and a branch by id. Signatures: `PageAuthorship::sign()` loses its connection, `TrashPurger::due()` gives
+  `list<StoredPage>`, `PagePlacement::parentUnder()` takes two ids, `HomePageSeeder::seed()` returns the id of the page, `CmsPageWriter`, `PageAuthorship`, `TrashPurger`, `PageTypeWriter` and `PageDocumentWriter` take `PageRows` (autowired).
+- Left on the models, for the page (`CmsPage*` named outside the Propel adapter), with the reason: `CmsPageWriter` (the `CmsPage` of its signatures is the carrier of what a screen set, fed by `CmsPageAdminRepository` of J3; `CmsPageContent*` for `renderDraftAgain()`, `removeProvenance()`, `contentFor()`, the contents of a copy and
+  `localesOfContents()`: J2b; `CmsPageTableMap`/`CmsPageI18nTableMap` for `presenceChanges()`, which reads what the carrier changed; `CmsPageQuery` to give back the page copied: J2c); `CmsUrlService` (`refresh()`, `rebuild()`, `slugOf()`, `fixedAddressOf()` read the page in hand, which five J2b and J2c files hold: J2c moves them to ids);
+  `PageAuthorship::stamp()` (the J2b and J2c files that save a `CmsPage`); `CmsPageAdminController`, `CmsPageBulkController`, `PageOnlineMessage` (the screen holds the model that the J3 repository gives), `PageTagWriter` (a typed parameter of a purge), `PageWebhooks` (fed by `PageContentTarget`, J2b1); the two seeders and `TheliaCMS.php`
+  keep `CmsPageContent*` and `CmsPageQuery` (`regenerateRewrittenUrls()` lists the pages and the languages of their contents: J2b). Names no model any more: `PagePlacement`, `TrashPurger`, `PageTypeWriter`, `PageDocumentWriter`, `PurgeTrashCommand`.
+  `PageFields::write(CmsPage)` is not in the cartography of J2a and stays on the model (the writer calls it before it reads the carrier).
+- Sabotage, `var/measure/sabotage-storage-4j2a.py` (`demo|thelia|unit`; `--check` at "not applying: 0": 132, 296 and 99 mutations: the adapters, the objects `NewPage`, the double and the services). Journals kept. Unit: `sabotage-storage-4j2a-unit.out` (88: 78 red, 10 green: the bin not kept by `saveSettings`, five columns of
+  the slug, the author and the date of `setTag`, the order of `binnedBefore()`, its moment not cut), `-unit.second.out` (88, all red after the cases were tightened), `-unit.third.out` (99, all red: the defaults of `NewPage` and the ids of the double added). Demo: `-demo.out` (130: 126 red, 3 green, 1 that did not parse),
+  `-demo.second.out` (130: 129 red, 1 equivalent), `-demo.third.out` (the 2 added since, four-byte characters spelled out by the adapter: red): 131 red, 1 equivalent. Thelia: `-thelia.first.out` (147 played, 139 red, 8 green; stopped by me to fix the cases), `-thelia.second-aborted.out` (a mutation that loops for ever hung the run: the script now cuts a run
+  after four minutes and counts it red), `-thelia.second.out` (49: 36 red, 13 green), `-thelia.third.out` (100: 61 red, 39 green), `-thelia.fourth.out` (the 60 green ones replayed after the cases added: 51 red, 9 green), `-thelia.fifth.out` (3 more tightened: red), `-thelia.sixth.out` (3 more: the reorder under the same parent that must rewrite no address, the purge joined to an outer unit that rolls back, and the guard of `TheliaCMS::seedWhenNoPage()` moved out of `postActivation()` to be tested: all red): 293 red, 3 not red (equivalent), i.e. 296. The service mutations run the tests that name the writer first and are
+  replayed on the wide set (`Integration\Page\`, `Kind`, `Zone`, the import, the seeders) when they stay green. Cases added from those runs: `PageWriterEffectsTest` (23), `PageSeedersTest` (4), the purge cases of `PageWriterUnitOfWorkTest`, the author cases of `PageAuthorshipTest`, the raw read after `create()`, and in the contract the bin kept by `saveSettings()`, every column of the slug, the
+  author and the date of `setTag()`, the order and the moment of `binnedBefore()`, the two robots flags. Two mutations are red because the run was cut after four minutes (a walk of the children without its guard against a cycle, `service: branch: a page walked twice` and `service: address: a descendant walked twice`): a test of the suite hangs on them, which would fail a CI run too, but no case names the cycle by an assertion.
+- Equivalent mutations, each tried (the three of Thelia: the ids over 0, the segment written again, the binned descendants; the DBAL one first): `purge([])` on DBAL read as `DELETE ... IN (NULL)` (an empty `IN` is written `IN (NULL)` by DBAL: nothing deleted either way; the guard is for Propel); `PageAuthorship::sign()` without filtering the ids over 0 (a page 0 does not exist: nothing is written either way); the segment written again when it is the stored one
+  (`CmsUrlService::remember()`: the same value goes in); the children of a binned page read with the bin in `descendantsOf()` (a binned page has no address, so no language to rebuild).
+- Nothing is left unverified. The two that were (`activation: the count of the pages ignored`, `purge: the files deleted before the commit`) are tested now: the guard of `postActivation()` is `TheliaCMS::seedWhenNoPage()` (static, called by `postActivation()`), played on a database that holds a page (nothing seeded, no second home page) and, in the transaction of the test, on one emptied of its pages (home and legal pages seeded, the first page of the tree is the home page); the files are checked by a purge that joins an outer unit made to fail.
+- Schema-held cases on Thelia: the refusal of a tag that does not exist (`PropelPageRowsTest::testATagThatDoesNotExistIsRefusedAndLeavesNothingInThePool`) is held by `fk_cms_page_tag`: `ALTER TABLE cms_page DROP FOREIGN KEY fk_cms_page_tag` on the `test` database turns it red (`schema-4j2a-tag-key-dropped.out`), the key added back; the cascade of the texts and
+  the purge of the page with them (`testPurgedPagesAreGoneWithTheirTextsAndTheOthersStay`) is held by `cms_page_i18n_fk_058391`: dropped, it is red (`schema-4j2a-i18n-key-dropped.out`), added back. `SHOW CREATE TABLE cms_page` and `cms_page_i18n` before and after are identical but for `AUTO_INCREMENT`
+  (`schema-4j2a-page-before.txt`, `schema-4j2a-page-after.txt`). On Symfony the key of the tag is declared in `DbalPageRows::withTables()`: its sabotage (`schema: the key of the tag dropped`, `not setting null`, the cascade of the texts) is in the demo journals, red.
 
 ## Contract of the head of a page (step 5)
 

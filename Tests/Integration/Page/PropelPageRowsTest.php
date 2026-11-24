@@ -14,10 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSettings;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
@@ -27,6 +31,7 @@ use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\PropelPageTagRows;
 use TheliaCMS\Tests\Contract\Page\PageListingContract;
 use TheliaCMS\Tests\Contract\Page\PageRowsContract;
+use TheliaCMS\Tests\Contract\Page\PageWritesContract;
 
 /**
  * The pages on Thelia, through the Propel models of `cms_page` and `cms_page_i18n`. The rows of the cases are written
@@ -36,8 +41,10 @@ use TheliaCMS\Tests\Contract\Page\PageRowsContract;
  */
 final class PropelPageRowsTest extends IntegrationTestCase
 {
+    use ClockSensitiveTrait;
     use PageListingContract;
     use PageRowsContract;
+    use PageWritesContract;
 
     private int $lastTag = 0;
 
@@ -129,6 +136,99 @@ final class PropelPageRowsTest extends IntegrationTestCase
         self::assertSame(1, $this->pageRows()->find($id)?->visible);
         self::assertSame('saved', $this->pageRows()->find($id)->pageType);
         self::assertSame('Enregistré', $this->pageRows()->textsIn($id, 'fr_FR')->title);
+    }
+
+    /** The models spell four-byte characters out on the way in; the writes of the port, by SQL, do it themselves. */
+    public function testFourByteCharactersAreWrittenAsReferencesAndReadBackAsCharacters(): void
+    {
+        $emoji = "\u{1F600}";
+        $id = $this->pageRows()->create(new NewPage(contentKind: 'k'.$emoji, fields: '{"a":"'.$emoji.'"}'));
+        $afterCreation = Propel::getConnection('TheliaMain')->prepare('SELECT content_kind, fields FROM cms_page WHERE id = ?');
+        $afterCreation->execute([$id]);
+        self::assertSame(['content_kind' => 'k&#128512;', 'fields' => '{"a":"&#128512;"}'], $afterCreation->fetch(\PDO::FETCH_ASSOC));
+        $this->pageRows()->saveSettings($id, new PageSettings(0, 'default', 1, 1, '{"b":"'.$emoji.'"}', null, null, null, null, null));
+        $afterSettings = Propel::getConnection('TheliaMain')->prepare('SELECT fields FROM cms_page WHERE id = ?');
+        $afterSettings->execute([$id]);
+        self::assertSame('{"b":"&#128512;"}', $afterSettings->fetchColumn());
+        $this->pageRows()->writeFields($id, '{"w":"'.$emoji.'"}', null);
+        $this->pageRows()->writeTexts($id, new StoredPageTexts('fr_FR', 'T'.$emoji, 's'.$emoji, 'f'.$emoji, 'C'.$emoji, 'D'.$emoji, 'MT'.$emoji, 'MD'.$emoji, 'OT'.$emoji, 'OD'.$emoji, null, 'tc'.$emoji, 'https://example.test/'.$emoji, 0, 0, '{"c":"'.$emoji.'"}'), null);
+        $this->pageRows()->writeSlug($id, 'en_US', 'slug'.$emoji);
+
+        $connection = Propel::getConnection('TheliaMain');
+        $page = $connection->prepare('SELECT content_kind, fields FROM cms_page WHERE id = ?');
+        $page->execute([$id]);
+        $texts = $connection->prepare('SELECT title, slug, fixed_url, chapo, description, meta_title, meta_description, og_title, og_description, twitter_card, canonical, translated_fields FROM cms_page_i18n WHERE id = ? AND locale = ?');
+        $texts->execute([$id, 'fr_FR']);
+        $slug = $connection->prepare('SELECT slug FROM cms_page_i18n WHERE id = ? AND locale = ?');
+        $slug->execute([$id, 'en_US']);
+
+        // The raw table holds the references, as a site stores them.
+        self::assertSame(['content_kind' => 'k&#128512;', 'fields' => '{"w":"&#128512;"}'], $page->fetch(\PDO::FETCH_ASSOC));
+        self::assertSame([
+            'title' => 'T&#128512;', 'slug' => 's&#128512;', 'fixed_url' => 'f&#128512;', 'chapo' => 'C&#128512;', 'description' => 'D&#128512;',
+            'meta_title' => 'MT&#128512;', 'meta_description' => 'MD&#128512;', 'og_title' => 'OT&#128512;', 'og_description' => 'OD&#128512;',
+            'twitter_card' => 'tc&#128512;', 'canonical' => 'https://example.test/&#128512;', 'translated_fields' => '{"c":"&#128512;"}',
+        ], $texts->fetch(\PDO::FETCH_ASSOC));
+        self::assertSame('slug&#128512;', $slug->fetchColumn());
+        self::assertSame('k'.$emoji, $this->pageRows()->find($id)?->contentKind);
+        self::assertSame('T'.$emoji, $this->pageRows()->textsIn($id, 'fr_FR')->title);
+        self::assertSame('slug'.$emoji, $this->pageRows()->textsIn($id, 'en_US')->slug);
+    }
+
+    /** The instance pool of a site is on: a model read before a write does not hold the values of before. */
+    public function testAModelReadBeforeAWriteOfThePortIsReadAsTheTableHoldsItAfter(): void
+    {
+        $id = $this->pageRows()->create(new NewPage(visible: 1, position: 1));
+        $this->pageRows()->writeTexts($id, new StoredPageTexts('fr_FR', 'Avant'), null);
+        Propel::enableInstancePooling();
+        CmsPageQuery::create()->findPk($id)?->setLocale('fr_FR')->getTitle();
+
+        $this->pageRows()->saveSettings($id, new PageSettings(3, 'recipe', 0, 1, null, null, null, null, null, 8));
+        $this->pageRows()->arrange([new \OpenStudio\CmsBundle\Page\Storage\PagePlace($id, 3, 6)], 8);
+        $this->pageRows()->writeTexts($id, new StoredPageTexts('fr_FR', 'Après'), 8);
+        $this->pageRows()->moveToBin([$id], 8);
+
+        $model = CmsPageQuery::create()->findPk($id);
+
+        self::assertSame([3, 6, 0, 'recipe'], [$model?->getParent(), $model?->getPosition(), $model?->getVisible(), $model?->getPageType()]);
+        self::assertNotNull($model?->getDeletedAt());
+        self::assertSame('Après', $model->setLocale('fr_FR')->getTitle());
+    }
+
+    /** A tag that does not exist is refused by the key, with the pool on, and the page is read as it was. */
+    public function testATagThatDoesNotExistIsRefusedAndLeavesNothingInThePool(): void
+    {
+        $tag = $this->aTag();
+        $id = $this->pageRows()->create(new NewPage(tagId: $tag, pageType: 'article'));
+        $other = $this->pageRows()->create(new NewPage(tagId: $tag));
+        $before = $this->pageRows()->count();
+        Propel::enableInstancePooling();
+        CmsPageQuery::create()->findPk($id);
+        CmsPageQuery::create()->findPk($other);
+
+        foreach ([
+            fn () => $this->pageRows()->create(new NewPage(tagId: 987654)),
+            fn () => $this->pageRows()->saveSettings($id, new PageSettings(0, 'recipe', 0, 1, null, null, 987654, null, null, 5)),
+            fn () => $this->pageRows()->setTag([$id, $other], 987654, 5),
+        ] as $refused) {
+            try {
+                $refused();
+                self::fail('A tag that does not exist was accepted.');
+            } catch (\Throwable $throwable) {
+                self::assertNotInstanceOf(\PHPUnit\Framework\AssertionFailedError::class, $throwable);
+            }
+        }
+
+        self::assertSame($before, $this->pageRows()->count());
+
+        foreach ([$id, $other] as $pageId) {
+            $model = CmsPageQuery::create()->findPk($pageId);
+            self::assertSame($tag, $model?->getTagId());
+            self::assertSame($tag, $this->pageRows()->find($pageId)?->tagId);
+        }
+
+        self::assertSame('article', CmsPageQuery::create()->findPk($id)->getPageType());
+        self::assertNull($this->pageRows()->find($id)?->updatedBy);
     }
 
     protected function pageRows(): PageRows
