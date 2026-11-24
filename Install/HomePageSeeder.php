@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Install;
 
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Clock\Clock;
 use Thelia\Model\LangQuery;
@@ -23,10 +27,11 @@ use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\HighlightsSection;
 use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
+use TheliaCMS\Storage\PropelTransactionBoundary;
 
 /**
  * Creates an example home page on the first activation, published and set as
@@ -74,13 +79,15 @@ final readonly class HomePageSeeder
         private CmsUrlService $urls = new CmsUrlService(),
         private DocumentRenderer $renderer = new DocumentRenderer(new SectionCatalog([new RichTextSection(), new HighlightsSection()])),
         private CmsSettings $settings = new CmsSettings(new ModuleConfigSettingStore()),
+        private PageRows $pages = new PropelPageRows(),
+        private Transactions $transactions = new Transactions(new PropelTransactionBoundary()),
     ) {
     }
 
     /**
-     * @return CmsPage|null the home page, or null when no active language has a text
+     * @return int|null the id of the home page, or null when no active language has a text
      */
-    public function seed(): ?CmsPage
+    public function seed(): ?int
     {
         // Default language first: it takes the clean address.
         $locales = [];
@@ -95,18 +102,15 @@ final readonly class HomePageSeeder
             return null;
         }
 
-        $page = (new CmsPage())
-            ->setParent(0)
-            ->setPosition(0)
-            ->setVisible(1)
-            ->setPageType('default')
-            ->setTitleBand(0);
+        $pageId = $this->transactions->run(function () use ($locales): int {
+            $pageId = $this->pages->create(new NewPage(titleBand: 0));
 
-        foreach ($locales as $locale) {
-            $page->setLocale($locale)->setTitle(self::PAGES[$locale]['title']);
-        }
+            foreach ($locales as $locale) {
+                $this->pages->writeTexts($pageId, new StoredPageTexts($locale, self::PAGES[$locale]['title']), null);
+            }
 
-        $page->save();
+            return $pageId;
+        });
 
         foreach ($locales as $locale) {
             $document = self::document(self::PAGES[$locale]);
@@ -115,7 +119,7 @@ final readonly class HomePageSeeder
             $now = Clock::get()->now();
 
             (new CmsPageContent())
-                ->setPageId($page->getId())
+                ->setPageId($pageId)
                 ->setLocale($locale)
                 ->setDraftDocument($document->toJson())
                 ->setDraftHtml($html)
@@ -126,12 +130,12 @@ final readonly class HomePageSeeder
                 ->setUpdatedAt($now)
                 ->save();
 
-            $this->urls->refresh($page, $locale);
+            $this->urls->refreshPage($pageId, $locale);
         }
 
-        $this->settings->saveHomePageId((int) $page->getId());
+        $this->settings->saveHomePageId($pageId);
 
-        return $page;
+        return $pageId;
     }
 
     /**

@@ -43,13 +43,14 @@ interface PageRows
     public function publishedListing(string $locale, PageListingFilter $filter = new PageListingFilter()): array;
 
     /**
-     * The ids of the pages whose parent is one of these, the bin included, by id: one read for a whole level.
+     * The ids of the pages whose parent is one of these, by id: one read for a whole level. The bin is included, unless
+     * `$inBin` is false.
      *
      * @param list<int> $parents
      *
      * @return list<int>
      */
-    public function childrenOf(array $parents): array;
+    public function childrenOf(array $parents, bool $inBin = true): array;
 
     /**
      * What the sitemap lists: every language, among those given, in which an ordinary page, visible and out of the
@@ -66,4 +67,113 @@ interface PageRows
      * the bin and ordinary; null for each when none is planned.
      */
     public function nextScheduledDates(\DateTimeInterface $after): NextScheduledDates;
+
+    /**
+     * How many pages the table holds, the bin and the models included.
+     */
+    public function count(): int;
+
+    /**
+     * The pages of a parent that a visitor could be served as pages (out of the bin, `model` 0), in the order of the
+     * tree: by position, then by id.
+     *
+     * @return list<StoredPage>
+     */
+    public function ordinaryChildrenOf(int $parent): array;
+
+    /**
+     * The pages that went to the bin strictly before this moment, the oldest first, then by id.
+     *
+     * @return list<StoredPage>
+     */
+    public function binnedBefore(\DateTimeInterface $cutoff): array;
+
+    /**
+     * The ids of the models of a page type (`model` 1), the bin included, by id.
+     *
+     * @return list<int>
+     */
+    public function modelsOf(string $pageType): array;
+
+    /**
+     * Adds a page and gives its id. Both dates are the clock of the core; the author of the change is the author of
+     * the creation. A tag that does not exist is refused by the key, and nothing is written.
+     */
+    public function create(NewPage $page): int;
+
+    /**
+     * Sets the settings of a page, as given, and moves `updated_at`. Nothing else of the page changes, its position,
+     * its model and its kind included. A tag that does not exist is refused by the key, and the page is left as it was.
+     */
+    public function saveSettings(int $id, PageSettings $settings): void;
+
+    /**
+     * Sets the values of the fields of the page (the JSON text of `fields`) and nothing else of it, then puts the
+     * author and `updated_at` on it.
+     */
+    public function writeFields(int $id, ?string $fields, ?int $changedBy): void;
+
+    /**
+     * Replaces what the page holds in this language with these texts (the row is added when there is none) and puts
+     * the author and `updated_at` on the page. The other languages are not touched.
+     */
+    public function writeTexts(int $id, StoredPageTexts $texts, ?int $changedBy): void;
+
+    /**
+     * Stores the segment of the address of a page in this language and nothing else of it: the other columns of the
+     * language are kept (a row is added, with the defaults of the table, when there is none), the dates of the page
+     * are not moved.
+     */
+    public function writeSlug(int $id, string $locale, string $slug): void;
+
+    /**
+     * Puts each page under its parent at its position, and nothing else of it; `updated_at` and the author move for
+     * the pages given, never for the others.
+     *
+     * @param list<PagePlace> $places
+     */
+    public function arrange(array $places, ?int $changedBy): void;
+
+    /**
+     * Puts the pages online or takes them off (`visible`).
+     *
+     * @param list<int> $ids
+     */
+    public function setVisibility(array $ids, bool $visible, ?int $changedBy): void;
+
+    /**
+     * Gives the pages this tag, or none. A tag that does not exist is refused by the key, and no page is changed.
+     *
+     * @param list<int> $ids
+     */
+    public function setTag(array $ids, ?int $tagId, ?int $changedBy): void;
+
+    /**
+     * Sends the pages to the bin, all at the same instant (`deleted_at`).
+     *
+     * @param list<int> $ids
+     */
+    public function moveToBin(array $ids, ?int $changedBy): void;
+
+    /**
+     * Takes the pages out of the bin.
+     *
+     * @param list<int> $ids
+     */
+    public function restore(array $ids, ?int $changedBy): void;
+
+    /**
+     * Deletes the pages for good. Their texts go with them, and what the tables below hold by a key to the page
+     * (contents, revisions, search rows, documents).
+     *
+     * @param list<int> $ids
+     */
+    public function purge(array $ids): void;
+
+    /**
+     * Puts the author on the pages, and nothing else: neither the dates of the page nor its other columns move.
+     *
+     * @param list<int> $ids
+     */
+    public function signAs(array $ids, ?int $changedBy): void;
 }

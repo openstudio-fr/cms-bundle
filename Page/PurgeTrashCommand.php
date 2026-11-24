@@ -56,7 +56,7 @@ final class PurgeTrashCommand extends Command
         }
 
         $io->listing(array_map(
-            static fn ($page): string => \sprintf('#%d, binned on %s', $page->getId(), $page->getDeletedAt()?->format('Y-m-d') ?? '?'),
+            static fn ($page): string => \sprintf('#%d, binned on %s', $page->id, $page->deletedAt?->format('Y-m-d') ?? '?'),
             $due,
         ));
 

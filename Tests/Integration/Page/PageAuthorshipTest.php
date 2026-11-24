@@ -138,6 +138,34 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($child), 'Restored with its parent.');
     }
 
+    public function testTheSeoTheFieldsTheBulkVisibilityAndTheTagSignThePages(): void
+    {
+        $seo = $this->createPage('Page de la référence');
+        $fields = $this->createPage('Page des champs');
+        $other = $this->createPage('Autre page');
+        $tag = (new \TheliaCMS\Page\PropelPageTagRows())->add('Étiquette de signature '.uniqid(), null, null)->id;
+        $this->actAs($this->editor);
+
+        $this->writer()->saveSeo($seo, $this->locale(), ['meta_title' => 'Titre', 'meta_description' => 'Description']);
+        $this->writer()->saveFields($fields, $this->locale(), []);
+
+        self::assertSame((int) $this->editor->getId(), $this->updatedBy($seo), 'The SEO written.');
+        self::assertSame((int) $this->editor->getId(), $this->updatedBy($fields), 'The fields written.');
+
+        $this->actAs($this->writer);
+        $this->writer()->setVisibility([$seo, $fields], false);
+
+        self::assertSame((int) $this->writer->getId(), $this->updatedBy($seo), 'Taken offline.');
+        self::assertSame((int) $this->writer->getId(), $this->updatedBy($fields), 'Taken offline.');
+        self::assertSame((int) $this->writer->getId(), $this->updatedBy($other), 'Left alone.');
+
+        $this->actAs($this->editor);
+        $this->writer()->setTag([$seo], $tag);
+
+        self::assertSame((int) $this->editor->getId(), $this->updatedBy($seo), 'Tagged.');
+        self::assertSame((int) $this->writer->getId(), $this->updatedBy($fields), 'Not tagged.');
+    }
+
     public function testSettingTheHomePageSignsIt(): void
     {
         $page = $this->createPage('Accueil des recettes');

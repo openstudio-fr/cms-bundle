@@ -14,10 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
 
 /**
  * Who created a page and who changed it last: the administrator acting, and
@@ -29,6 +28,7 @@ final readonly class PageAuthorship
 {
     public function __construct(
         private AdministratorAccess $access,
+        private PageRows $pages,
     ) {
     }
 
@@ -41,7 +41,10 @@ final readonly class PageAuthorship
 
     /**
      * On a page about to be saved: created by the administrator acting when
-     * it is new, changed by them in any case.
+     * it is new, changed by them in any case. The one gesture still on the
+     * model: the files of lots J2b and J2c that save a `CmsPage` by itself
+     * (the zone, the kinds, the header translation, the import) call it; the
+     * writes that go through `PageRows` pass `author()` instead.
      */
     public function stamp(CmsPage $page): CmsPage
     {
@@ -62,14 +65,8 @@ final readonly class PageAuthorship
      *
      * @param list<int> $pageIds
      */
-    public function sign(array $pageIds, ?ConnectionInterface $connection = null): void
+    public function sign(array $pageIds): void
     {
-        $pageIds = array_values(array_filter($pageIds, static fn (int $id): bool => $id > 0));
-
-        if ([] === $pageIds) {
-            return;
-        }
-
-        CmsPageQuery::create()->filterById($pageIds)->update(['UpdatedBy' => $this->author()], $connection);
+        $this->pages->signAs(array_values(array_filter($pageIds, static fn (int $id): bool => $id > 0)), $this->author());
     }
 }

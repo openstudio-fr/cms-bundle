@@ -27,9 +27,13 @@ use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
+use OpenStudio\CmsBundle\Page\Storage\PagePlace;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSettings;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
-use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\Connection\ConnectionInterface;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Propel;
 use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
@@ -46,7 +50,6 @@ use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
@@ -62,6 +65,14 @@ use TheliaCMS\Page\PageTypeRepository;
  * Every write to a page goes through here, so the side effects that must travel
  * with a change — rewritten URLs, revision snapshots, search payload — cannot
  * be forgotten by a caller.
+ *
+ * The rows of `cms_page` and `cms_page_i18n` are written through PageRows,
+ * inside one unit of work (Storage\Transactions), and the cache purge and the
+ * activity log run once it has committed. The `CmsPage` a caller hands in is
+ * the carrier of what a screen set (and of the page it holds), never saved
+ * here: its values go to the port as objects. The content row stays on its
+ * model until lot J2b (`contentFor()`, `renderDraftAgain()`,
+ * `removeProvenance()`, the contents of a copy, `publishedLocalesOf()`).
  */
 final readonly class CmsPageWriter
 {
@@ -86,22 +97,20 @@ final readonly class CmsPageWriter
         private PageHeaderTranslator $headers,
         private TranslationFreshness $freshness,
         private PageAddresses $addresses,
+        private PageRows $pages,
+        private Transactions $transactions,
     ) {
     }
 
     public function saveDraft(CmsPage $page, string $locale, PageDraft $draft): void
     {
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-
-        try {
+        $this->transactions->run(function () use ($page, $locale, $draft): void {
             $wasNew = $page->isNew();
             // Read before anything is written: it is what says whether this save
             // moved the page, and therefore whether the pages under it have to
             // follow.
             $formerAddress = $wasNew ? null : $this->addresses->current((int) $page->getId(), $locale);
 
-            $this->authorship->stamp($page);
             // The summary and the description are HTML a theme prints as it
             // is: they go through the filter the page content goes through.
             $mayPublishCustomCode = $this->mayPublishCustomCode();
@@ -109,14 +118,24 @@ final readonly class CmsPageWriter
                 ->setTitle($draft->title)
                 ->setChapo($this->sanitizer->html($page->getChapo(), $mayPublishCustomCode))
                 ->setDescription($this->sanitizer->html($page->getDescription(), $mayPublishCustomCode));
-            // Read before the save clears it: whether the menus and the
+            // Read before the write clears it: whether the menus and the
             // breadcrumbs that name this page have to follow.
             $presenceChanged = $this->presenceChanges($page);
-            $this->assertSoleModel($page, $connection);
+            $this->assertSoleModel($page);
             // Written on every save, values or not: a page whose type changed
             // drops here the values the new type does not define.
             $this->fields->write($page, $locale, $draft->fields ?? []);
-            $page->save($connection);
+
+            $author = $this->authorship->author();
+
+            if ($wasNew) {
+                $page->setId($this->pages->create($this->newPageOf($page, $author)));
+            } else {
+                $this->pages->saveSettings((int) $page->getId(), $this->settingsOf($page, $author));
+            }
+
+            $this->pages->writeTexts((int) $page->getId(), $this->textsOf($page, $locale), $author);
+            $this->followWrite($page, $locale);
 
             // The content itself belongs to the builder screen. The row is
             // still created here: it is what tells the module which locales a
@@ -124,7 +143,7 @@ final readonly class CmsPageWriter
             $content = $this->contentFor($page, $locale);
 
             if ($content->isNew()) {
-                $content->save($connection);
+                $content->save(Propel::getConnection('TheliaMain'));
             }
 
             $address = $this->urls->refresh($page, $locale, $draft->slug);
@@ -142,29 +161,28 @@ final readonly class CmsPageWriter
                 $this->urls->rebuildDescendants($page, $locale);
             }
 
-            $connection->commit();
+            $id = (int) $page->getId();
+            $moved = !$wasNew && $formerAddress !== $address ? $this->branchIdsOf($id) : [];
 
             // The settings of a page are live as soon as they are saved — its
             // type picks the template it is served with, its SEO fields are in
             // its head — so the copy a shared cache holds is stale already. A
             // new page was served nowhere yet.
-            if ($wasNew) {
-                // Nothing to drop.
-            } elseif ($formerAddress !== $address) {
-                // The pages under it moved with it.
-                $this->invalidator->presenceChanged(...array_map(static fn (CmsPage $node): int => (int) $node->getId(), $this->branchOf($page)));
-            } elseif ($presenceChanged) {
-                $this->invalidator->presenceChanged((int) $page->getId());
-            } else {
-                $this->invalidator->contentChanged((int) $page->getId());
-            }
+            $this->transactions->afterCommit(function () use ($wasNew, $moved, $presenceChanged, $id, $draft, $locale): void {
+                if ($wasNew) {
+                    // Nothing to drop.
+                } elseif ([] !== $moved) {
+                    // The pages under it moved with it.
+                    $this->invalidator->presenceChanged(...$moved);
+                } elseif ($presenceChanged) {
+                    $this->invalidator->presenceChanged($id);
+                } else {
+                    $this->invalidator->contentChanged($id);
+                }
 
-            $this->activityLog->record($wasNew ? 'CREATE' : 'UPDATE', (int) $page->getId(), \sprintf('CMS page "%s" saved in %s', $draft->title, $locale));
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
+                $this->activityLog->record($wasNew ? 'CREATE' : 'UPDATE', $id, \sprintf('CMS page "%s" saved in %s', $draft->title, $locale));
+            });
+        });
     }
 
     /**
@@ -212,10 +230,15 @@ final readonly class CmsPageWriter
             return [];
         }
 
-        $this->authorship->stamp($page)->save();
+        $this->transactions->run(function () use ($page, $locale, $written): void {
+            $this->pages->writeTexts((int) $page->getId(), $this->textsOf($page, $locale), $this->authorship->author());
+            $this->followWrite($page, $locale);
 
-        $this->invalidator->contentChanged((int) $page->getId());
-        $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page #%d %s written in %s', $page->getId(), implode(' and ', $written), $locale));
+            $this->transactions->afterCommit(function () use ($page, $locale, $written): void {
+                $this->invalidator->contentChanged((int) $page->getId());
+                $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page #%d %s written in %s', $page->getId(), implode(' and ', $written), $locale));
+            });
+        });
 
         return $written;
     }
@@ -274,11 +297,19 @@ final readonly class CmsPageWriter
      */
     public function saveFields(CmsPage $page, string $locale, array $values): void
     {
-        $this->fields->write($page, $locale, $values);
-        $this->authorship->stamp($page)->save();
+        $this->transactions->run(function () use ($page, $locale, $values): void {
+            $this->fields->write($page, $locale, $values);
 
-        $this->invalidator->contentChanged((int) $page->getId());
-        $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page #%d fields written in %s', $page->getId(), $locale));
+            // The values of the language go with its texts (`translated_fields`), the values shared by the languages are the page's.
+            $this->pages->writeFields((int) $page->getId(), $page->getFields(), $this->authorship->author());
+            $this->pages->writeTexts((int) $page->getId(), $this->textsOf($page, $locale), $this->authorship->author());
+            $this->followWrite($page, $locale);
+
+            $this->transactions->afterCommit(function () use ($page, $locale): void {
+                $this->invalidator->contentChanged((int) $page->getId());
+                $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page #%d fields written in %s', $page->getId(), $locale));
+            });
+        });
     }
 
     /**
@@ -481,31 +512,19 @@ final readonly class CmsPageWriter
             throw ModelPageSettingException::trash((int) $page->getId());
         }
 
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-
-        try {
-            $deletedAt = new \DateTimeImmutable();
-            $branch = $this->branchOf($page);
-
-            foreach ($branch as $node) {
-                $this->authorship->stamp($node->setDeletedAt($deletedAt))->save($connection);
-            }
-
-            $ids = array_map(static fn (CmsPage $node): int => (int) $node->getId(), $branch);
+        return $this->transactions->run(function () use ($page): array {
+            $ids = $this->branchIdsOf((int) $page->getId());
+            $this->pages->moveToBin($ids, $this->authorship->author());
+            // In the unit of the bin: a page that leaves the tree and keeps its addresses would route visitors to nothing.
             $removed = $this->addresses->removeOfPages($ids);
 
-            $connection->commit();
-
-            $this->invalidator->presenceChanged(...$ids);
-            $this->activityLog->record('DELETE', (int) $page->getId(), \sprintf('CMS pages moved to the bin: %s%s', implode(', ', $ids), $removed->logNote()));
+            $this->transactions->afterCommit(function () use ($ids, $page, $removed): void {
+                $this->invalidator->presenceChanged(...$ids);
+                $this->activityLog->record('DELETE', (int) $page->getId(), \sprintf('CMS pages moved to the bin: %s%s', implode(', ', $ids), $removed->logNote()));
+            });
 
             return $ids;
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
+        });
     }
 
     /**
@@ -519,35 +538,26 @@ final readonly class CmsPageWriter
             throw new \DomainException('Restore the parent page first: this page would come back under a page that is still in the bin.');
         }
 
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
+        $this->transactions->run(function () use ($page, $locale): void {
+            $restored = $this->branchIdsOf((int) $page->getId(), includeDeleted: true);
+            $this->pages->restore($restored, $this->authorship->author());
 
-        try {
-            $restored = [];
-
-            foreach ($this->branchOf($page, includeDeleted: true) as $node) {
-                $this->authorship->stamp($node->setDeletedAt(null))->save($connection);
-                $restored[] = (int) $node->getId();
-
+            foreach ($restored as $nodeId) {
                 // Put back on the address it had, not on one derived from its
                 // title: a page comes out of the bin the way it went in, edited
                 // slug included.
-                foreach ($this->publishedLocalesOf($node) as $contentLocale) {
-                    $this->urls->rebuild($node, $contentLocale);
+                foreach ($this->localesOfContents($nodeId) as $contentLocale) {
+                    $this->urls->rebuildStored($nodeId, $contentLocale);
                 }
 
-                $this->urls->rebuild($node, $locale);
+                $this->urls->rebuildStored($nodeId, $locale);
             }
 
-            $connection->commit();
-
-            $this->invalidator->presenceChanged(...$restored);
-            $this->activityLog->record('RESTORE', (int) $page->getId(), \sprintf('CMS page #%d restored from the bin', $page->getId()));
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
+            $this->transactions->afterCommit(function () use ($page, $restored): void {
+                $this->invalidator->presenceChanged(...$restored);
+                $this->activityLog->record('RESTORE', (int) $page->getId(), \sprintf('CMS page #%d restored from the bin', $page->getId()));
+            });
+        });
     }
 
     /**
@@ -617,82 +627,83 @@ final readonly class CmsPageWriter
      */
     private function copyOf(CmsPage $page, string $titleSuffix, bool $visible, array $titles = []): CmsPage
     {
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
+        $copyId = $this->transactions->run(function () use ($page, $titleSuffix, $visible, $titles): int {
+            $source = $this->pages->find((int) $page->getId()) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $page->getId()));
+            $author = $this->authorship->author();
 
-        try {
-            $copy = new CmsPage();
-            $copy->setParent($page->getParent())
-                ->setPosition($page->getPosition() + 1)
-                ->setVisible($visible ? 1 : 0)
-                ->setPageType($page->getPageType())
-                ->setTitleBand($page->getTitleBand())
-                ->setFields($page->getFields())
-                ->setTagId($page->getTagId())
-                ->setImageId($page->getImageId());
-            $this->authorship->stamp($copy);
+            $copyId = $this->pages->create(new NewPage(
+                parent: $source->parent,
+                position: $source->position + 1,
+                visible: $visible ? 1 : 0,
+                pageType: $source->pageType,
+                titleBand: $source->titleBand,
+                fields: $source->fields,
+                imageId: $source->imageId,
+                tagId: $source->tagId,
+                createdBy: $author,
+            ));
 
             foreach ($this->languages->active() as $language) {
-                $source = $page->setLocale($language->locale);
-                $title = trim((string) $source->getTitle());
+                $texts = $this->pages->textsIn($source->id, $language->locale);
+                $title = trim((string) $texts->title);
 
                 if ('' === $title && !isset($titles[$language->locale])) {
                     continue;
                 }
 
-                $copy->setLocale($language->locale)
-                    ->setTitle($titles[$language->locale] ?? $title.$titleSuffix)
-                    ->setChapo($source->getChapo())
-                    ->setDescription($source->getDescription())
-                    ->setMetaTitle($source->getMetaTitle())
-                    ->setMetaDescription($source->getMetaDescription())
-                    ->setOgTitle($source->getOgTitle())
-                    ->setOgDescription($source->getOgDescription())
-                    ->setOgImageId($source->getOgImageId())
-                    ->setTwitterCard($source->getTwitterCard())
-                    ->setNoindex($source->getNoindex())
-                    ->setNofollow($source->getNofollow())
-                    ->setTranslatedFields($source->getTranslatedFields());
-                // `canonical` is not copied: it points at this exact page.
+                // `slug`, `fixed_url` and `canonical` are not copied: they point at this exact page.
+                $this->pages->writeTexts($copyId, new StoredPageTexts(
+                    $language->locale,
+                    $titles[$language->locale] ?? $title.$titleSuffix,
+                    null,
+                    null,
+                    $texts->chapo,
+                    $texts->description,
+                    $texts->metaTitle,
+                    $texts->metaDescription,
+                    $texts->ogTitle,
+                    $texts->ogDescription,
+                    $texts->ogImageId,
+                    $texts->twitterCard,
+                    null,
+                    $texts->noindex,
+                    $texts->nofollow,
+                    $texts->translatedFields,
+                ), $author);
             }
 
-            $copy->save($connection);
-
+            $copy = CmsPageQuery::create()->findPk($copyId) ?? throw new \LogicException(\sprintf('CMS page #%d was not written.', $copyId));
             $contents = CmsPageContentQuery::create()->filterByPageId($page->getId())->find();
 
             foreach ($contents as $content) {
                 $copied = (new CmsPageContent())
-                    ->setPageId($copy->getId())
+                    ->setPageId($copyId)
                     ->setLocale($content->getLocale())
                     ->setDraftDocument($content->getDraftDocument() ?? $content->getPublishedDocument())
                     ->setDraftHtml($content->getDraftHtml() ?? $content->getPublishedHtml())
                     ->setDraftProvenance(null !== $content->getDraftDocument() ? $content->getDraftProvenance() : $content->getPublishedProvenance())
-                    ->setDraftUpdatedBy($this->authorship->author());
+                    ->setDraftUpdatedBy($author);
 
                 // The copy of a translation is a translation of the copy of its
                 // source: same words, same source language. Only when the draft
                 // is the one the link was taken from.
                 if (null !== $content->getDraftDocument()) {
-                    $copied->setTranslatedFrom($content->getTranslatedFrom())->setSourceFingerprint($this->fingerprintForCopy($content, $copy));
+                    $copied->setTranslatedFrom($content->getTranslatedFrom())->setSourceFingerprint($this->fingerprintForCopy($content, $copyId));
                 }
 
-                $copied->save($connection);
+                $copied->save(Propel::getConnection('TheliaMain'));
 
                 $this->urls->refresh($copy, (string) $content->getLocale());
             }
 
             // Last before the commit: the files it copies are not undone by a
             // rollback, so nothing that may still fail comes after it.
-            $this->documents->copyAll((int) $page->getId(), (int) $copy->getId());
+            $this->documents->copyAll((int) $page->getId(), $copyId);
 
-            $connection->commit();
+            return $copyId;
+        });
 
-            return $copy;
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
+        return CmsPageQuery::create()->findPk($copyId) ?? throw new \LogicException(\sprintf('CMS page #%d was not written.', $copyId));
     }
 
     /**
@@ -700,7 +711,7 @@ final readonly class CmsPageWriter
      * and the header of the copy of the source, which is not the original's
      * (the title of a copy carries a suffix).
      */
-    private function fingerprintForCopy(CmsPageContent $content, CmsPage $copy): ?string
+    private function fingerprintForCopy(CmsPageContent $content, int $copyId): ?string
     {
         $recorded = $content->getSourceFingerprint();
 
@@ -708,22 +719,22 @@ final readonly class CmsPageWriter
             return $recorded;
         }
 
-        $held = CmsPageI18nQuery::create()->filterById($copy->getId())->filterByLocale($content->getTranslatedFrom())->findOne();
+        $held = $this->pages->textsIn($copyId, (string) $content->getTranslatedFrom());
 
-        return $this->freshness->withHeader($recorded, (null === $held ? new PageHeader() : PageHeader::of($held))->byColumn());
+        return $this->freshness->withHeader($recorded, (new PageHeader($held->title, $held->chapo, $held->description, $held->ogTitle, $held->ogDescription))->byColumn());
     }
 
     /**
      * A type has one model: two would leave the site guessing which one new
      * pages start from.
      */
-    private function assertSoleModel(CmsPage $page, ConnectionInterface $connection): void
+    private function assertSoleModel(CmsPage $page): void
     {
         if (1 !== $page->getModel()) {
             return;
         }
 
-        $model = $this->types->modelOf((string) $page->getPageType(), $connection);
+        $model = $this->types->modelOf((string) $page->getPageType());
 
         if (null !== $model && (int) $model->getId() !== (int) $page->getId()) {
             throw new \LogicException(\sprintf('The page type "%s" has a model already.', $page->getPageType()));
@@ -774,9 +785,9 @@ final readonly class CmsPageWriter
             return true;
         }
 
-        $parent = CmsPageQuery::create()->findPk($parentId);
+        $parent = $this->pages->find($parentId);
 
-        return null === $parent || null === $parent->getDeletedAt();
+        return null === $parent || null === $parent->deletedAt;
     }
 
     /**
@@ -789,33 +800,25 @@ final readonly class CmsPageWriter
      * bounded is a tree holding a cycle, which no depth a site could reach ever
      * describes.
      *
-     * @return list<CmsPage>
+     * @return list<int>
      */
-    private function branchOf(CmsPage $page, bool $includeDeleted = false): array
+    private function branchIdsOf(int $pageId, bool $includeDeleted = false): array
     {
-        $branch = [$page];
-        $walked = [(int) $page->getId() => true];
-        $frontier = [(int) $page->getId()];
+        $branch = [$pageId];
+        $walked = [$pageId => true];
+        $frontier = [$pageId];
 
         while ([] !== $frontier) {
-            $query = CmsPageQuery::create()->filterByParent($frontier);
-
-            if (!$includeDeleted) {
-                $query->filterByDeletedAt(null, Criteria::ISNULL);
-            }
-
-            $children = iterator_to_array($query->find(), false);
+            $children = $this->pages->childrenOf($frontier, inBin: $includeDeleted);
             $frontier = [];
 
-            foreach ($children as $child) {
-                $id = (int) $child->getId();
-
+            foreach ($children as $id) {
                 if (isset($walked[$id])) {
                     continue;
                 }
 
                 $walked[$id] = true;
-                $branch[] = $child;
+                $branch[] = $id;
                 $frontier[] = $id;
             }
         }
@@ -824,12 +827,14 @@ final readonly class CmsPageWriter
     }
 
     /**
+     * The languages the page holds a content row in (the content stays on its model until lot J2b).
+     *
      * @return list<string>
      */
-    private function publishedLocalesOf(CmsPage $page): array
+    private function localesOfContents(int $pageId): array
     {
         $locales = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
+            ->filterByPageId($pageId)
             ->select(['Locale'])
             ->find()
             ->toArray();
@@ -846,14 +851,24 @@ final readonly class CmsPageWriter
             throw ModelPageSettingException::visibility((int) $page->getId());
         }
 
-        $this->authorship->stamp($page->setVisible(1 === $page->getVisible() ? 0 : 1))->save();
-        $this->invalidator->presenceChanged((int) $page->getId());
+        $visible = 1 === $page->getVisible() ? 0 : 1;
 
-        $this->activityLog->record(
-            'UPDATE',
-            (int) $page->getId(),
-            \sprintf('CMS page #%d is now %s', $page->getId(), 1 === $page->getVisible() ? 'online' : 'offline')
-        );
+        $this->transactions->run(function () use ($page, $visible): void {
+            $this->pages->setVisibility([(int) $page->getId()], 1 === $visible, $this->authorship->author());
+
+            $this->transactions->afterCommit(function () use ($page, $visible): void {
+                $this->invalidator->presenceChanged((int) $page->getId());
+
+                $this->activityLog->record(
+                    'UPDATE',
+                    (int) $page->getId(),
+                    \sprintf('CMS page #%d is now %s', $page->getId(), 1 === $visible ? 'online' : 'offline')
+                );
+            });
+        });
+
+        // The page in hand follows the table.
+        $page->setVisible($visible);
     }
 
     /**
@@ -877,9 +892,16 @@ final readonly class CmsPageWriter
             return [];
         }
 
-        $ids = $this->saveEach($changed, static fn (CmsPage $page): CmsPage => $page->setVisible($visible ? 1 : 0));
-        $this->invalidator->presenceChanged(...$ids);
-        $this->activityLog->record('UPDATE', $ids[0], \sprintf('CMS pages now %s: %s', $visible ? 'online' : 'offline', implode(', ', $ids)));
+        $ids = array_map(static fn (CmsPage $page): int => (int) $page->getId(), $changed);
+
+        $this->transactions->run(function () use ($ids, $visible): void {
+            $this->pages->setVisibility($ids, $visible, $this->authorship->author());
+
+            $this->transactions->afterCommit(function () use ($ids, $visible): void {
+                $this->invalidator->presenceChanged(...$ids);
+                $this->activityLog->record('UPDATE', $ids[0], \sprintf('CMS pages now %s: %s', $visible ? 'online' : 'offline', implode(', ', $ids)));
+            });
+        });
 
         return $ids;
     }
@@ -903,10 +925,17 @@ final readonly class CmsPageWriter
             return [];
         }
 
-        $ids = $this->saveEach($changed, static fn (CmsPage $page): CmsPage => $page->setTagId($tagId));
-        // A tag is drawn by the lists of pages of the site, not by the links to a page.
-        $this->invalidator->contentChanged(...$ids);
-        $this->activityLog->record('UPDATE', $ids[0], \sprintf('CMS pages tagged %s: %s', null === $tagId ? 'with nothing' : '#'.$tagId, implode(', ', $ids)));
+        $ids = array_map(static fn (CmsPage $page): int => (int) $page->getId(), $changed);
+
+        $this->transactions->run(function () use ($ids, $tagId): void {
+            $this->pages->setTag($ids, $tagId, $this->authorship->author());
+
+            $this->transactions->afterCommit(function () use ($ids, $tagId): void {
+                // A tag is drawn by the lists of pages of the site, not by the links to a page.
+                $this->invalidator->contentChanged(...$ids);
+                $this->activityLog->record('UPDATE', $ids[0], \sprintf('CMS pages tagged %s: %s', null === $tagId ? 'with nothing' : '#'.$tagId, implode(', ', $ids)));
+            });
+        });
 
         return $ids;
     }
@@ -928,8 +957,8 @@ final readonly class CmsPageWriter
                 continue;
             }
 
-            foreach ($this->branchOf($page) as $node) {
-                $ids[(int) $node->getId()] = (int) $node->getId();
+            foreach ($this->branchIdsOf((int) $page->getId()) as $id) {
+                $ids[$id] = $id;
             }
         }
 
@@ -937,52 +966,15 @@ final readonly class CmsPageWriter
     }
 
     /**
-     * Applies one change to several pages and saves them in one transaction,
-     * stamped with the admin acting: half a selection changed is not a state
-     * anybody asked for.
-     *
-     * @param non-empty-list<CmsPage>    $pages
-     * @param callable(CmsPage): CmsPage $change
-     *
-     * @return non-empty-list<int>
-     */
-    private function saveEach(array $pages, callable $change): array
-    {
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-
-        try {
-            foreach ($pages as $page) {
-                $this->authorship->stamp($change($page))->save($connection);
-            }
-
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
-
-            throw $throwable;
-        }
-
-        return array_map(static fn (CmsPage $page): int => (int) $page->getId(), $pages);
-    }
-
-    /**
      * Moves a page one slot up or down among its siblings.
      */
     public function move(CmsPage $page, int $direction): void
     {
-        $siblings = CmsPageQuery::create()
-            ->filterByParent($page->getParent())
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->filterByModel(0)
-            ->orderByPosition()
-            ->find();
-
-        $ordered = iterator_to_array($siblings, false);
+        $ordered = $this->pages->ordinaryChildrenOf((int) $page->getParent());
         $index = null;
 
         foreach ($ordered as $offset => $sibling) {
-            if ($sibling->getId() === $page->getId()) {
+            if ($sibling->id === (int) $page->getId()) {
                 $index = $offset;
                 break;
             }
@@ -998,16 +990,20 @@ final readonly class CmsPageWriter
 
         // Only the pages whose place changed are written, and they are the
         // ones changed by whoever moved this one.
-        foreach ($ordered as $offset => $sibling) {
-            $sibling->setPosition($offset + 1);
+        $places = [];
 
-            if ($sibling->isModified()) {
-                $this->authorship->stamp($sibling)->save();
+        foreach ($ordered as $offset => $sibling) {
+            if ($sibling->position !== $offset + 1) {
+                $places[] = new PagePlace($sibling->id, $sibling->parent, $offset + 1);
             }
         }
 
-        // A list of pages may run in the order of the tree.
-        $this->invalidator->listsChanged();
+        $this->transactions->run(function () use ($places): void {
+            $this->pages->arrange($places, $this->authorship->author());
+
+            // A list of pages may run in the order of the tree.
+            $this->transactions->afterCommit($this->invalidator->listsChanged(...));
+        });
     }
 
     /**
@@ -1027,64 +1023,136 @@ final readonly class CmsPageWriter
             return;
         }
 
-        $parentId = $where->parentUnder($target);
+        $parentId = $where->parentUnder((int) $target->getId(), (int) $target->getParent());
         $formerParentId = (int) $page->getParent();
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
 
-        try {
-            $siblings = iterator_to_array(
-                CmsPageQuery::create()
-                    ->filterByParent($parentId)
-                    ->filterByDeletedAt(null, Criteria::ISNULL)
-                    ->filterByModel(0)
-                    ->filterById($page->getId(), Criteria::NOT_EQUAL)
-                    // The order the tree shows them in.
-                    ->orderByPosition()
-                    ->orderById()
-                    ->find($connection),
-                false,
-            );
+        $rewritten = $this->transactions->run(function () use ($page, $target, $where, $parentId, $formerParentId): int {
+            $moved = (int) $page->getId();
+            // The order the tree shows them in.
+            $siblings = array_values(array_filter(
+                $this->pages->ordinaryChildrenOf($parentId),
+                static fn ($sibling): bool => $sibling->id !== $moved,
+            ));
 
-            $targetIndex = array_search((int) $target->getId(), array_map(static fn (CmsPage $sibling): int => (int) $sibling->getId(), $siblings), true);
+            $targetIndex = array_search((int) $target->getId(), array_map(static fn ($sibling): int => $sibling->id, $siblings), true);
             $index = match ($where) {
                 PagePlacement::Inside => 0,
                 PagePlacement::Before => false === $targetIndex ? 0 : $targetIndex,
                 PagePlacement::After => false === $targetIndex ? \count($siblings) : $targetIndex + 1,
             };
 
-            array_splice($siblings, $index, 0, [$page->setParent($parentId)]);
+            $ordered = array_map(static fn ($sibling): array => [$sibling->id, $sibling->position], $siblings);
+            array_splice($ordered, $index, 0, [[$moved, (int) $page->getPosition()]]);
 
             // Only the pages whose place changed are written, and they are the
             // ones changed by whoever moved this one.
-            foreach ($siblings as $offset => $sibling) {
-                $sibling->setPosition($offset + 1);
+            $places = [];
 
-                if ($sibling->isModified()) {
-                    $this->authorship->stamp($sibling)->save($connection);
+            foreach ($ordered as $offset => [$id, $position]) {
+                if ($position !== $offset + 1 || ($id === $moved && $formerParentId !== $parentId)) {
+                    $places[] = new PagePlace($id, $parentId, $offset + 1);
                 }
             }
 
+            $this->pages->arrange($places, $this->authorship->author());
+
             $rewritten = $formerParentId === $parentId ? 0 : $this->urls->rebuildSubtree($page);
 
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
+            $this->transactions->afterCommit(function () use ($page, $parentId, $formerParentId, $rewritten): void {
+                if ($formerParentId === $parentId) {
+                    // A list of pages may run in the order of the tree.
+                    $this->invalidator->listsChanged();
 
-            throw $throwable;
-        }
+                    return;
+                }
 
-        if ($formerParentId === $parentId) {
-            // A list of pages may run in the order of the tree.
-            $this->invalidator->listsChanged();
+                // The page and the pages under it answer elsewhere, and the breadcrumbs
+                // and menus that name them go through a new parent.
+                $this->invalidator->presenceChanged((int) $page->getId());
+                $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page moved from under page %d to under page %d, %d address(es) rewritten', $formerParentId, $parentId, $rewritten));
+            });
 
-            return;
-        }
+            return $rewritten;
+        });
 
-        // The page and the pages under it answer elsewhere, and the breadcrumbs
-        // and menus that name them go through a new parent.
-        $this->invalidator->presenceChanged((int) $page->getId());
-        $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page moved from under page %d to under page %d, %d address(es) rewritten', $formerParentId, $parentId, $rewritten));
+        // The page in hand follows the table.
+        $page->setParent($parentId);
+    }
+
+    private function newPageOf(CmsPage $page, ?int $author): NewPage
+    {
+        return new NewPage(
+            parent: (int) $page->getParent(),
+            position: (int) $page->getPosition(),
+            visible: (int) $page->getVisible(),
+            pageType: (string) $page->getPageType(),
+            model: (int) $page->getModel(),
+            contentKind: $page->getContentKind(),
+            titleBand: (int) $page->getTitleBand(),
+            fields: $page->getFields(),
+            imageId: null === $page->getImageId() ? null : (int) $page->getImageId(),
+            tagId: null === $page->getTagId() ? null : (int) $page->getTagId(),
+            publishAt: $page->getPublishAt(),
+            unpublishAt: $page->getUnpublishAt(),
+            createdBy: $author,
+        );
+    }
+
+    private function settingsOf(CmsPage $page, ?int $author): PageSettings
+    {
+        return new PageSettings(
+            (int) $page->getParent(),
+            (string) $page->getPageType(),
+            (int) $page->getVisible(),
+            (int) $page->getTitleBand(),
+            $page->getFields(),
+            null === $page->getImageId() ? null : (int) $page->getImageId(),
+            null === $page->getTagId() ? null : (int) $page->getTagId(),
+            $page->getPublishAt(),
+            $page->getUnpublishAt(),
+            $author,
+        );
+    }
+
+    /**
+     * What the page in hand holds in a language, as one row of texts.
+     */
+    private function textsOf(CmsPage $page, string $locale): StoredPageTexts
+    {
+        $page->setLocale($locale);
+
+        return new StoredPageTexts(
+            $locale,
+            $page->getTitle(),
+            $page->getSlug(),
+            $page->getFixedUrl(),
+            $page->getChapo(),
+            $page->getDescription(),
+            $page->getMetaTitle(),
+            $page->getMetaDescription(),
+            $page->getOgTitle(),
+            $page->getOgDescription(),
+            null === $page->getOgImageId() ? null : (int) $page->getOgImageId(),
+            $page->getTwitterCard(),
+            $page->getCanonical(),
+            (int) $page->getNoindex(),
+            (int) $page->getNofollow(),
+            $page->getTranslatedFields(),
+        );
+    }
+
+    /**
+     * The page in hand reads what the table now holds: it is no longer new, and the texts of the language it carried
+     * as unsaved are the ones just written (a later save of the page in hand writes only what is changed after it).
+     */
+    private function followWrite(CmsPage $page, string $locale): void
+    {
+        $page->setNew(false);
+        $page->reload();
+        $page->setLocale($locale);
+        $translation = $page->getTranslation($locale);
+        $translation->setNew(false);
+        $translation->resetModified();
     }
 
     private function contentFor(CmsPage $page, string $locale): CmsPageContent

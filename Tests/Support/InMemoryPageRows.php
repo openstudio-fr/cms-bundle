@@ -16,9 +16,11 @@ namespace TheliaCMS\Tests\Support;
 
 use OpenStudio\CmsBundle\Page\Storage\IndexablePageLocale;
 use OpenStudio\CmsBundle\Page\Storage\ListedPage;
+use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\NextScheduledDates;
 use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\PageSettings;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\StoredTime;
@@ -144,12 +146,12 @@ final class InMemoryPageRows implements PageRows
         return $listed;
     }
 
-    public function childrenOf(array $parents): array
+    public function childrenOf(array $parents, bool $inBin = true): array
     {
         $ids = [];
 
         foreach ($this->pages as $id => $page) {
-            if (\in_array($page->parent, $parents, true)) {
+            if (\in_array($page->parent, $parents, true) && ($inBin || null === $page->deletedAt)) {
                 $ids[] = $id;
             }
         }
@@ -203,6 +205,219 @@ final class InMemoryPageRows implements PageRows
         }
 
         return new NextScheduledDates($publication, $removal);
+    }
+
+    public function count(): int
+    {
+        return \count($this->pages);
+    }
+
+    public function ordinaryChildrenOf(int $parent): array
+    {
+        $children = array_values(array_filter($this->pages, static fn (StoredPage $page): bool => $page->parent === $parent && null === $page->deletedAt && 0 === $page->model));
+        usort($children, static fn (StoredPage $a, StoredPage $b): int => [$a->position, $a->id] <=> [$b->position, $b->id]);
+
+        return $children;
+    }
+
+    public function binnedBefore(\DateTimeInterface $cutoff): array
+    {
+        $cutoff = StoredTime::read(StoredTime::of($cutoff));
+        $binned = array_values(array_filter($this->pages, static fn (StoredPage $page): bool => null !== $page->deletedAt && $page->deletedAt < $cutoff));
+        usort($binned, static fn (StoredPage $a, StoredPage $b): int => [$a->deletedAt, $a->id] <=> [$b->deletedAt, $b->id]);
+
+        return $binned;
+    }
+
+    public function modelsOf(string $pageType): array
+    {
+        return array_keys(array_filter($this->pages, static fn (StoredPage $page): bool => $page->pageType === $pageType && 1 === $page->model));
+    }
+
+    public function create(NewPage $page): int
+    {
+        $now = StoredTime::now();
+
+        return $this->store([
+            'parent' => $page->parent,
+            'position' => $page->position,
+            'visible' => $page->visible,
+            'page_type' => $page->pageType,
+            'model' => $page->model,
+            'content_kind' => $page->contentKind,
+            'title_band' => $page->titleBand,
+            'fields' => $page->fields,
+            'image_id' => $page->imageId,
+            'tag_id' => $page->tagId,
+            'publish_at' => self::moment($page->publishAt),
+            'unpublish_at' => self::moment($page->unpublishAt),
+            'created_by' => $page->createdBy,
+            'updated_by' => $page->createdBy,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+    }
+
+    public function saveSettings(int $id, PageSettings $settings): void
+    {
+        $this->change($id, [
+            'parent' => $settings->parent,
+            'page_type' => $settings->pageType,
+            'visible' => $settings->visible,
+            'title_band' => $settings->titleBand,
+            'fields' => $settings->fields,
+            'image_id' => $settings->imageId,
+            'tag_id' => $settings->tagId,
+            'publish_at' => self::moment($settings->publishAt),
+            'unpublish_at' => self::moment($settings->unpublishAt),
+            'updated_by' => $settings->changedBy,
+            'updated_at' => StoredTime::now(),
+        ]);
+    }
+
+    public function writeFields(int $id, ?string $fields, ?int $changedBy): void
+    {
+        $this->change($id, ['fields' => $fields, 'updated_by' => $changedBy, 'updated_at' => StoredTime::now()]);
+    }
+
+    public function writeTexts(int $id, StoredPageTexts $texts, ?int $changedBy): void
+    {
+        if (!isset($this->pages[$id])) {
+            return;
+        }
+
+        $this->texts[$id][$texts->locale] = $texts;
+        $this->change($id, ['updated_by' => $changedBy, 'updated_at' => StoredTime::now()]);
+    }
+
+    public function writeSlug(int $id, string $locale, string $slug): void
+    {
+        if (!isset($this->pages[$id])) {
+            return;
+        }
+
+        $held = $this->textsIn($id, $locale);
+        $this->texts[$id][$locale] = new StoredPageTexts(
+            $locale,
+            $held->title,
+            $slug,
+            $held->fixedUrl,
+            $held->chapo,
+            $held->description,
+            $held->metaTitle,
+            $held->metaDescription,
+            $held->ogTitle,
+            $held->ogDescription,
+            $held->ogImageId,
+            $held->twitterCard,
+            $held->canonical,
+            $held->noindex,
+            $held->nofollow,
+            $held->translatedFields,
+        );
+    }
+
+    public function arrange(array $places, ?int $changedBy): void
+    {
+        $now = StoredTime::now();
+
+        foreach ($places as $place) {
+            $this->change($place->pageId, ['parent' => $place->parent, 'position' => $place->position, 'updated_by' => $changedBy, 'updated_at' => $now]);
+        }
+    }
+
+    public function setVisibility(array $ids, bool $visible, ?int $changedBy): void
+    {
+        $now = StoredTime::now();
+
+        foreach ($ids as $id) {
+            $this->change($id, ['visible' => $visible ? 1 : 0, 'updated_by' => $changedBy, 'updated_at' => $now]);
+        }
+    }
+
+    public function setTag(array $ids, ?int $tagId, ?int $changedBy): void
+    {
+        $now = StoredTime::now();
+
+        foreach ($ids as $id) {
+            $this->change($id, ['tag_id' => $tagId, 'updated_by' => $changedBy, 'updated_at' => $now]);
+        }
+    }
+
+    public function moveToBin(array $ids, ?int $changedBy): void
+    {
+        $now = StoredTime::now();
+
+        foreach ($ids as $id) {
+            $this->change($id, ['deleted_at' => $now, 'updated_by' => $changedBy, 'updated_at' => $now]);
+        }
+    }
+
+    public function restore(array $ids, ?int $changedBy): void
+    {
+        $now = StoredTime::now();
+
+        foreach ($ids as $id) {
+            $this->change($id, ['deleted_at' => null, 'updated_by' => $changedBy, 'updated_at' => $now]);
+        }
+    }
+
+    public function purge(array $ids): void
+    {
+        foreach ($ids as $id) {
+            unset($this->pages[$id], $this->texts[$id]);
+        }
+    }
+
+    public function signAs(array $ids, ?int $changedBy): void
+    {
+        foreach ($ids as $id) {
+            $this->change($id, ['updated_by' => $changedBy]);
+        }
+    }
+
+    /**
+     * Puts the columns given on a page that exists, the others as they were.
+     *
+     * @param array<string, int|string|null> $columns
+     */
+    private function change(int $id, array $columns): void
+    {
+        $page = $this->pages[$id] ?? null;
+
+        if (null === $page) {
+            return;
+        }
+
+        $held = [
+            'parent' => $page->parent,
+            'position' => $page->position,
+            'visible' => $page->visible,
+            'page_type' => $page->pageType,
+            'model' => $page->model,
+            'content_kind' => $page->contentKind,
+            'title_band' => $page->titleBand,
+            'fields' => $page->fields,
+            'image_id' => $page->imageId,
+            'tag_id' => $page->tagId,
+            'publish_at' => self::moment($page->publishAt),
+            'unpublish_at' => self::moment($page->unpublishAt),
+            'deleted_at' => self::moment($page->deletedAt),
+            'created_by' => $page->createdBy,
+            'updated_by' => $page->updatedBy,
+            'created_at' => self::moment($page->createdAt),
+            'updated_at' => self::moment($page->updatedAt),
+        ];
+        // `store()` numbers the page it is given: it is made to number this one again.
+        $lastId = $this->lastId;
+        $this->lastId = $id - 1;
+        $this->store($columns + $held);
+        $this->lastId = $lastId;
+    }
+
+    private static function moment(?\DateTimeInterface $date): ?string
+    {
+        return null === $date ? null : StoredTime::of($date);
     }
 
     private static function text(int|string|null $value): ?string

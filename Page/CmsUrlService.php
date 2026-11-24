@@ -17,11 +17,10 @@ namespace TheliaCMS\Page;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Page\AddressProposal;
 use OpenStudio\CmsBundle\Page\PageSlugSource;
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Locale\TranslatableText;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
 
 /**
  * Builds the hierarchical URL of a page and keeps the store of addresses
@@ -62,6 +61,7 @@ final class CmsUrlService
     public function __construct(
         private readonly PageSlugSource $slugSource = new PageSlugSource(),
         private readonly PageAddresses $addresses = new TheliaPageAddresses(),
+        private readonly PageRows $pages = new PropelPageRows(),
     ) {
     }
 
@@ -74,28 +74,81 @@ final class CmsUrlService
     {
         $page->setLocale($locale);
 
-        $fixed = $this->fixedAddressOf($page, $locale);
+        [$address, $slug] = $this->addressFor(
+            (int) $page->getId(),
+            (int) $page->getParent(),
+            $locale,
+            $this->fixedAddressOf($page, $locale),
+            (string) $page->getTitle(),
+            $page->getSlug(),
+            $requestedSlug,
+        );
 
+        // The slug is stored through the port; the page in hand follows, which a save of it later keeps as it is.
+        if (null !== $slug) {
+            $page->setLocale($locale)->setSlug($slug);
+        }
+
+        return $address;
+    }
+
+    /**
+     * `refresh()` for a page held in the table, which no caller carries: the seeders and the import give a page its
+     * address this way, from the texts the table holds.
+     */
+    public function refreshPage(int $pageId, string $locale, ?string $requestedSlug = null): string
+    {
+        return $this->refreshStored($pageId, $locale, $requestedSlug)[0];
+    }
+
+    /**
+     * The address of a page held in the table, written the way `refresh()` writes the one of a page in hand: for the
+     * pages under another one, which are read, never carried.
+     *
+     * @return array{string, string|null} the address, and the segment stored for it when it changed
+     */
+    private function refreshStored(int $pageId, string $locale, ?string $requestedSlug): array
+    {
+        $texts = $this->pages->textsIn($pageId, $locale);
+
+        return $this->addressFor(
+            $pageId,
+            $this->pages->find($pageId)->parent ?? 0,
+            $locale,
+            $this->fixedAddressFrom($texts->fixedUrl),
+            (string) $texts->title,
+            $texts->slug,
+            $requestedSlug,
+        );
+    }
+
+    /**
+     * Writes the address, and the segment beside it when it is not the one stored.
+     *
+     * @return array{string, string|null}
+     */
+    private function addressFor(int $pageId, int $parentId, string $locale, ?string $fixed, string $title, ?string $storedSlug, ?string $requestedSlug): array
+    {
         // A fixed address is the address, as it was typed: no ancestor prefix,
         // no slugifying. The slug is still kept, for the day it is cleared.
         if (null !== $fixed) {
-            $this->assertFree($fixed, (int) $page->getId(), $locale);
+            $this->assertFree($fixed, $pageId, $locale);
+            $segment = null !== $requestedSlug && '' !== ($segment = $this->normalizeSegment($requestedSlug)) ? $segment : null;
 
-            if (null !== $requestedSlug && '' !== ($segment = $this->normalizeSegment($requestedSlug))) {
-                $page->setSlug($segment)->save();
+            if (null !== $segment) {
+                $this->pages->writeSlug($pageId, $locale, $segment);
             }
 
-            $this->addresses->write((int) $page->getId(), $locale, $fixed);
+            $this->addresses->write($pageId, $locale, $fixed);
 
-            return $fixed;
+            return [$fixed, $segment];
         }
 
-        $proposal = $this->propose((int) $page->getId(), (int) $page->getParent(), $locale, (string) $page->getTitle(), $requestedSlug);
+        $proposal = $this->propose($pageId, $parentId, $locale, $title, $requestedSlug);
 
-        $this->addresses->write((int) $page->getId(), $locale, $proposal->address);
-        $this->remember($page, $locale, $proposal->segment);
+        $this->addresses->write($pageId, $locale, $proposal->address);
 
-        return $proposal->address;
+        return [$proposal->address, $this->remember($pageId, $locale, $proposal->segment, $storedSlug)];
     }
 
     /**
@@ -142,6 +195,16 @@ final class CmsUrlService
     }
 
     /**
+     * `rebuild()` for a page held in the table, which no caller carries: the bin brings pages back this way.
+     */
+    public function rebuildStored(int $pageId, string $locale): string
+    {
+        $slug = trim((string) $this->pages->textsIn($pageId, $locale)->slug);
+
+        return $this->refreshStored($pageId, $locale, '' !== $slug ? $slug : $this->lastSegment((string) $this->addresses->current($pageId, $locale)))[0];
+    }
+
+    /**
      * Puts back the address of a page and of every page under it, in each locale
      * they already answer in.
      *
@@ -171,9 +234,9 @@ final class CmsUrlService
     {
         $rewritten = 0;
 
-        foreach ([$page, ...$this->descendantsOf($page)] as $node) {
-            foreach ($this->addressedLocales($node) as $locale) {
-                $this->rebuild($node, $locale);
+        foreach ([(int) $page->getId(), ...$this->descendantsOf((int) $page->getId())] as $nodeId) {
+            foreach ($this->addressedLocales($nodeId) as $locale) {
+                $this->rebuildStored($nodeId, $locale);
                 ++$rewritten;
             }
         }
@@ -196,9 +259,9 @@ final class CmsUrlService
     {
         $rewritten = 0;
 
-        foreach ($this->descendantsOf($page) as $node) {
-            if (\in_array($locale, $this->addressedLocales($node), true)) {
-                $this->rebuild($node, $locale);
+        foreach ($this->descendantsOf((int) $page->getId()) as $nodeId) {
+            if (\in_array($locale, $this->addressedLocales($nodeId), true)) {
+                $this->rebuildStored($nodeId, $locale);
                 ++$rewritten;
             }
         }
@@ -218,32 +281,25 @@ final class CmsUrlService
      * parent choices of a page leave out its own descendants, but an import or a
      * hand-written row can, and following parents on trust never comes back.
      *
-     * @return list<CmsPage>
+     * @return list<int>
      */
-    private function descendantsOf(CmsPage $page): array
+    private function descendantsOf(int $pageId): array
     {
         $descendants = [];
-        $walked = [(int) $page->getId() => true];
-        $level = [(int) $page->getId()];
+        $walked = [$pageId => true];
+        $level = [$pageId];
 
         while ([] !== $level) {
-            $children = CmsPageQuery::create()
-                ->filterByParent($level)
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-                ->orderById()
-                ->find();
-
+            $children = $this->pages->childrenOf($level, inBin: false);
             $level = [];
 
-            foreach ($children as $child) {
-                $id = (int) $child->getId();
-
+            foreach ($children as $id) {
                 if (isset($walked[$id])) {
                     continue;
                 }
 
                 $walked[$id] = true;
-                $descendants[] = $child;
+                $descendants[] = $id;
                 $level[] = $id;
             }
         }
@@ -260,9 +316,9 @@ final class CmsUrlService
      *
      * @return list<string>
      */
-    private function addressedLocales(CmsPage $page): array
+    private function addressedLocales(int $pageId): array
     {
-        return $this->addresses->locales((int) $page->getId());
+        return $this->addresses->locales($pageId);
     }
 
     /** The address the page answers on in this locale, or null when it has none. */
@@ -300,13 +356,15 @@ final class CmsUrlService
      * and `cookies-2`, and a slug that kept the `-2` would bring it back on every
      * rebuild, after the address it dodged is gone.
      */
-    private function remember(CmsPage $page, string $locale, string $slug): void
+    private function remember(int $pageId, string $locale, string $slug, ?string $storedSlug): ?string
     {
-        if ('' === $slug || $slug === $page->setLocale($locale)->getSlug()) {
-            return;
+        if ('' === $slug || $slug === $storedSlug) {
+            return null;
         }
 
-        $page->setLocale($locale)->setSlug($slug)->save();
+        $this->pages->writeSlug($pageId, $locale, $slug);
+
+        return $slug;
     }
 
     private function lastSegment(string $url): ?string
@@ -330,7 +388,12 @@ final class CmsUrlService
     {
         // Lowercase, as every address of a page: a fixed address imported, or typed before
         // the rule, may hold capitals the store refuses.
-        $fixed = mb_strtolower(trim((string) $page->setLocale($locale)->getFixedUrl(), '/'), 'UTF-8');
+        return $this->fixedAddressFrom($page->setLocale($locale)->getFixedUrl());
+    }
+
+    private function fixedAddressFrom(?string $fixedUrl): ?string
+    {
+        $fixed = mb_strtolower(trim((string) $fixedUrl, '/'), 'UTF-8');
 
         return '' === $fixed ? null : $fixed;
     }
@@ -439,15 +502,17 @@ final class CmsUrlService
         // 0 is the root, mirroring `category.parent` / `folder.parent`.
         while ($parentId > 0 && !isset($climbed[$parentId])) {
             $climbed[$parentId] = true;
-            $parent = CmsPageQuery::create()->findPk($parentId);
+            $parent = $this->pages->find($parentId);
 
-            if (!$parent instanceof CmsPage) {
+            if (null === $parent) {
                 break;
             }
 
+            $texts = $this->pages->textsIn($parentId, $locale);
+
             // A fixed address is the parent's alone (`about-us.html`): its children
             // are addressed from the path it would have, its slug under its ancestors.
-            $url = null === $this->fixedAddressOf($parent, $locale) ? trim((string) $this->addresses->current($parentId, $locale), '/') : '';
+            $url = null === $this->fixedAddressFrom($texts->fixedUrl) ? trim((string) $this->addresses->current($parentId, $locale), '/') : '';
 
             if ('' !== $url) {
                 // That address already carries its own ancestors.
@@ -456,10 +521,9 @@ final class CmsUrlService
                 break;
             }
 
-            $parent->setLocale($locale);
-            $ownSegment = trim((string) $parent->getSlug());
-            array_unshift($segments, $this->slugSource->slugify('' !== $ownSegment ? $ownSegment : (string) $parent->getTitle()));
-            $parentId = (int) $parent->getParent();
+            $ownSegment = trim((string) $texts->slug);
+            array_unshift($segments, $this->slugSource->slugify('' !== $ownSegment ? $ownSegment : (string) $texts->title));
+            $parentId = $parent->parent;
         }
 
         return implode('/', array_filter($segments));
