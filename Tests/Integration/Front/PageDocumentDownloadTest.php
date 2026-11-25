@@ -28,6 +28,7 @@ use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use Twig\Environment;
 
 /**
@@ -260,7 +261,7 @@ final class PageDocumentDownloadTest extends WebIntegrationTestCase
         $page = new CmsPage();
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
 
-        $writer->saveDraft($page, $locale, new PageDraft(title: $title));
+        SavedDraft::of($writer, $page, $locale, new PageDraft(title: $title));
         $writer->saveContent((int) $page->getId(), $locale, Document::richText(\sprintf('<h1>%s</h1>', htmlspecialchars($title))));
 
         if ($published) {

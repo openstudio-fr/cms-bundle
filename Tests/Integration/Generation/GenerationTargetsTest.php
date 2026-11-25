@@ -25,6 +25,7 @@ use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**
  * What a generation is handed for a page: read from the table by the id of the page, in the language asked for and
@@ -102,7 +103,7 @@ final class GenerationTargetsTest extends CmsIntegrationTestCase
     public function testThePageFollowsTheDraftOfTheModelOfItsTypeInTheLanguage(): void
     {
         $this->getService(PageTypeWriter::class)->add('target-model');
-        $model = $this->writer()->createModel('target-model', $this->locale(), 'Modèle');
+        $model = SavedDraft::model($this->writer(), 'target-model', $this->locale(), 'Modèle');
         $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h2>Le modèle</h2>'));
         $this->writer()->saveContent((int) $model->getId(), self::OTHER, Document::richText('<h2>The model</h2>'));
         $page = $this->pageOfType('target-model');
@@ -120,7 +121,7 @@ final class GenerationTargetsTest extends CmsIntegrationTestCase
     public function testTheModelItselfAndAnEmptyModelFollowNothing(): void
     {
         $this->getService(PageTypeWriter::class)->add('target-empty');
-        $model = $this->writer()->createModel('target-empty', $this->locale(), 'Modèle');
+        $model = SavedDraft::model($this->writer(), 'target-empty', $this->locale(), 'Modèle');
         $page = $this->pageOfType('target-empty');
 
         self::assertNull($this->targets()->forPage((int) $page->getId(), $this->locale())->modelDocument, 'A model that holds no document.');
@@ -134,7 +135,7 @@ final class GenerationTargetsTest extends CmsIntegrationTestCase
     public function testAModelInTheBinIsNotFollowed(): void
     {
         $this->getService(PageTypeWriter::class)->add('target-binned');
-        $model = $this->writer()->createModel('target-binned', $this->locale(), 'Modèle');
+        $model = SavedDraft::model($this->writer(), 'target-binned', $this->locale(), 'Modèle');
         $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h2>Le modèle</h2>'));
         $page = $this->pageOfType('target-binned');
         (new PropelPageRows())->moveToBin([(int) $model->getId()], null);
@@ -149,7 +150,7 @@ final class GenerationTargetsTest extends CmsIntegrationTestCase
         $writer->describe('target-fields', $this->locale(), 'Recette', null, new Brief('Une recette de saison.'));
         $writer->saveField('target-fields', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
         $page = $this->pageOfType('target-fields');
-        $this->writer()->saveFields($page, $this->locale(), ['servings' => 4]);
+        $this->writer()->saveFields((int) $page->getId(), $this->locale(), ['servings' => 4]);
 
         $target = $this->targets()->forPage((int) $page->getId(), $this->locale());
 
@@ -165,7 +166,7 @@ final class GenerationTargetsTest extends CmsIntegrationTestCase
         $writer->add('target-translated');
         $writer->saveField('target-translated', null, $this->locale(), ['code' => 'tip', 'kind' => 'text', 'label' => 'Astuce', 'translated' => true]);
         $page = $this->pageOfType('target-translated');
-        $this->writer()->saveFields($page, $this->locale(), ['tip' => 'Servir tiède.']);
+        $this->writer()->saveFields((int) $page->getId(), $this->locale(), ['tip' => 'Servir tiède.']);
 
         self::assertSame('Servir tiède.', $this->targets()->forPage((int) $page->getId(), $this->locale())->fieldValues['tip'] ?? null);
         self::assertNull($this->targets()->forPage((int) $page->getId(), self::OTHER)->fieldValues['tip'] ?? null, 'The value of another language is not read.');
@@ -174,7 +175,7 @@ final class GenerationTargetsTest extends CmsIntegrationTestCase
     public function testAnEmptyDocumentOfTheModelIsNotFollowed(): void
     {
         $this->getService(PageTypeWriter::class)->add('target-blank');
-        $model = $this->writer()->createModel('target-blank', $this->locale(), 'Modèle');
+        $model = SavedDraft::model($this->writer(), 'target-blank', $this->locale(), 'Modèle');
         $this->writer()->saveContent((int) $model->getId(), $this->locale(), new Document([]));
         $page = $this->pageOfType('target-blank');
 
@@ -184,7 +185,7 @@ final class GenerationTargetsTest extends CmsIntegrationTestCase
     public function testAContentOfAKindFollowsNoModel(): void
     {
         $this->getService(PageTypeWriter::class)->add('target-kind');
-        $model = $this->writer()->createModel('target-kind', $this->locale(), 'Modèle');
+        $model = SavedDraft::model($this->writer(), 'target-kind', $this->locale(), 'Modèle');
         $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h2>Le modèle</h2>'));
         $content = (new PropelPageRows())->create(new NewPage(pageType: 'target-kind', model: 2, contentKind: 'target-kind'));
 
@@ -195,7 +196,7 @@ final class GenerationTargetsTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Une page', published: false);
         $page->setPageType($type);
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: 'Une page'));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: 'Une page'));
 
         return $page;
     }

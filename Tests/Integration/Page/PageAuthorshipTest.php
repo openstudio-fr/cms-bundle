@@ -162,8 +162,8 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         $tag = (new \TheliaCMS\Page\PropelPageTagRows())->add('Étiquette de signature '.uniqid(), null, null)->id;
         $this->actAs($this->editor);
 
-        $this->writer()->saveSeo($seo, $this->locale(), ['meta_title' => 'Titre', 'meta_description' => 'Description']);
-        $this->writer()->saveFields($fields, $this->locale(), []);
+        $this->writer()->saveSeo((int) $seo->getId(), $this->locale(), ['meta_title' => 'Titre', 'meta_description' => 'Description']);
+        $this->writer()->saveFields((int) $fields->getId(), $this->locale(), []);
 
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($seo), 'The SEO written.');
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($fields), 'The fields written.');

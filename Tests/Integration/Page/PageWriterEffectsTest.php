@@ -100,7 +100,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $other = 'fr_FR' === $locale ? 'en_US' : 'fr_FR';
         $parent = $this->createPage('Parent restauré');
         $child = $this->createPage('Enfant restauré', null, (int) $parent->getId());
-        $this->writer->saveDraft($parent, $other, new PageDraft(title: 'Parent restored'));
+        SavedDraft::of($this->writer, $parent, $other, new PageDraft(title: 'Parent restored'));
         $addresses = new TheliaPageAddresses();
         $before = [$addresses->current((int) $parent->getId(), $locale), $addresses->current((int) $parent->getId(), $other), $addresses->current((int) $child->getId(), $locale)];
         self::assertNotContains(null, $before);
@@ -206,7 +206,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         self::assertSame([['CREATE', $id]], $this->entriesStartingWith('CMS page "Journal de la page" saved in '));
         $this->purger->purged = [];
 
-        $this->writer->saveDraft($page, $this->locale(), new PageDraft(title: 'Journal changé'));
+        SavedDraft::of($this->writer, $page, $this->locale(), new PageDraft(title: 'Journal changé'));
 
         self::assertSame([['UPDATE', $id]], $this->entriesStartingWith('CMS page "Journal changé" saved in '));
         self::assertContains(CacheTags::page($id), $this->purger->purged);
@@ -311,7 +311,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $page = new \TheliaCMS\Model\CmsPage();
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
 
-        $this->writer->saveDraft($page, $this->locale(), new PageDraft(title: 'Page toute neuve'));
+        SavedDraft::of($this->writer, $page, $this->locale(), new PageDraft(title: 'Page toute neuve'));
 
         self::assertNotNull($page->getId());
         self::assertSame([], $this->purger->purged);
@@ -325,7 +325,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $this->purger->purged = [];
         AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->delete();
 
-        $written = $this->writer->saveSeo($page, $locale, ['meta_title' => 'Un titre', 'meta_description' => 'Une description']);
+        $written = $this->writer->saveSeo((int) $page->getId(), $locale, ['meta_title' => 'Un titre', 'meta_description' => 'Une description']);
 
         self::assertSame(['meta_title', 'meta_description'], $written);
         $texts = (new PropelPageRows())->textsIn($id, $locale);
@@ -335,7 +335,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
 
         $this->purger->purged = [];
 
-        self::assertSame([], $this->writer->saveSeo($page, $locale, ['meta_title' => 'Autre', 'meta_description' => 'Autre']), 'What an editor wrote is never replaced.');
+        self::assertSame([], $this->writer->saveSeo((int) $page->getId(), $locale, ['meta_title' => 'Autre', 'meta_description' => 'Autre']), 'What an editor wrote is never replaced.');
         self::assertSame([], $this->purger->purged);
         self::assertSame('Un titre', (new PropelPageRows())->textsIn($id, $locale)->metaTitle);
     }
@@ -347,7 +347,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $this->purger->purged = [];
         AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->delete();
 
-        $this->writer->saveFields($page, $this->locale(), []);
+        $this->writer->saveFields((int) $page->getId(), $this->locale(), []);
 
         self::assertContains(CacheTags::page($id), $this->purger->purged);
         self::assertSame([['UPDATE', $id]], $this->entriesStartingWith(\sprintf('CMS page #%d fields written in %s', $id, $this->locale())));
@@ -404,14 +404,14 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $type = 'modele-unique-'.uniqid();
         $first = new \TheliaCMS\Model\CmsPage();
         $first->setParent(0)->setPosition(0)->setVisible(0)->setPageType($type)->setModel(1);
-        $this->writer->saveDraft($first, $this->locale(), new PageDraft(title: 'Premier modèle'));
+        SavedDraft::of($this->writer, $first, $this->locale(), new PageDraft(title: 'Premier modèle'));
 
         $second = new \TheliaCMS\Model\CmsPage();
         $second->setParent(0)->setPosition(0)->setVisible(0)->setPageType($type)->setModel(1);
 
         $this->expectException(\LogicException::class);
 
-        $this->writer->saveDraft($second, $this->locale(), new PageDraft(title: 'Second modèle'));
+        SavedDraft::of($this->writer, $second, $this->locale(), new PageDraft(title: 'Second modèle'));
     }
 
     public function testAFixedAddressKeepsTheSegmentTypedForTheDayItIsCleared(): void
@@ -420,7 +420,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page à adresse fixe');
         $page->setLocale($locale)->setFixedUrl('Ancien/Fixe.html');
 
-        $this->writer->saveDraft($page, $locale, new PageDraft(title: 'Page à adresse fixe', slug: 'Segment Tapé'));
+        SavedDraft::of($this->writer, $page, $locale, new PageDraft(title: 'Page à adresse fixe', slug: 'Segment Tapé'));
 
         self::assertSame('segment-tape', (new PropelPageRows())->textsIn((int) $page->getId(), $locale)->slug);
         self::assertSame('ancien/fixe.html', (new TheliaPageAddresses())->current((int) $page->getId(), $locale));

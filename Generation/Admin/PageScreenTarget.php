@@ -230,12 +230,12 @@ final readonly class PageScreenTarget implements ContentScreenTarget
         $locale = $this->locale();
 
         if (null !== $alongside->fields && [] !== $alongside->fields) {
-            $this->pageWriter->saveFields($this->page, $locale, $alongside->fields);
+            $this->pageWriter->saveFields((int) $this->page->getId(), $locale, $alongside->fields);
         }
 
         // Only where the page has none in this language.
         if ([] !== $alongside->seo) {
-            $this->pageWriter->saveSeo($this->page, $locale, $alongside->seo);
+            $this->pageWriter->saveSeo((int) $this->page->getId(), $locale, $alongside->seo);
         }
 
         // Only the columns the page holds nothing in, and an address only where

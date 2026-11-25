@@ -85,7 +85,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
 
         $shown = $this->getService(CmsUrlService::class)->slugOf((int) $child->getId(), $this->locale());
 
-        $this->writer()->saveDraft($child, $this->locale(), new PageDraft(title: 'Conseil et accompagnement', slug: $shown));
+        SavedDraft::of($this->writer(), $child, $this->locale(), new PageDraft(title: 'Conseil et accompagnement', slug: $shown));
 
         self::assertSame(
             'nos-services/conseil-et-accompagnement',
@@ -357,7 +357,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
 
         self::assertSame('poterie', $child->getRewrittenUrl($second), 'Before the parent is translated, the child answers at the root.');
 
-        $this->writer()->saveDraft($parent, $second, new PageDraft(title: 'Nos ateliers'));
+        SavedDraft::of($this->writer(), $parent, $second, new PageDraft(title: 'Nos ateliers'));
 
         self::assertSame('nos-ateliers', $parent->getRewrittenUrl($second));
         self::assertSame(
@@ -421,7 +421,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
     private function bilingualPage(string $title, string $otherTitle, string $otherLocale, int $parent = 0): CmsPage
     {
         $page = $this->createPage($title, parent: $parent);
-        $this->writer()->saveDraft($page, $otherLocale, new PageDraft(title: $otherTitle));
+        SavedDraft::of($this->writer(), $page, $otherLocale, new PageDraft(title: $otherTitle));
 
         return $page;
     }
@@ -450,7 +450,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
         $page = $this->createPage('Notre café');
         $locale = $this->locale();
         $page->setLocale($locale)->setFixedUrl('Ancien-Site/Café-Crème.html');
-        $this->writer()->saveDraft($page, $locale, new PageDraft(title: 'Notre café'));
+        SavedDraft::of($this->writer(), $page, $locale, new PageDraft(title: 'Notre café'));
 
         self::assertSame('ancien-site/café-crème.html', $this->getService(CmsUrlService::class)->currentAddress((int) $page->getId(), $locale));
     }
@@ -545,13 +545,13 @@ final class PageAddressTest extends CmsIntegrationTestCase
         $urls = $this->getService(CmsUrlService::class);
 
         $page->setLocale($locale)->setFixedUrl($urls->normalizeFixedAddress($address));
-        $this->writer()->saveDraft($page, $locale, new PageDraft(title: (string) $page->getTitle(), slug: $urls->slugOf((int) $page->getId(), $locale)));
+        SavedDraft::of($this->writer(), $page, $locale, new PageDraft(title: (string) $page->getTitle(), slug: $urls->slugOf((int) $page->getId(), $locale)));
     }
 
     private function pageWithSlug(string $title, string $slug, int $parent = 0): CmsPage
     {
         $page = $this->createPage($title, parent: $parent);
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title, slug: $slug));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title, slug: $slug));
 
         return $page;
     }
@@ -567,7 +567,7 @@ final class PageAddressTest extends CmsIntegrationTestCase
 
         $page->setParent($parent);
 
-        $this->writer()->saveDraft($page, $locale, new PageDraft(
+        SavedDraft::of($this->writer(), $page, $locale, new PageDraft(
             title: (string) $page->setLocale($locale)->getTitle(),
             slug: $urls->slugOf((int) $page->getId(), $locale),
         ));

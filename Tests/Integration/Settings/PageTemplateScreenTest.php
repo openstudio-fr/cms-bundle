@@ -24,6 +24,7 @@ use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
@@ -128,12 +129,27 @@ final class PageTemplateScreenTest extends AdminScreenTestCase
         self::assertSame(0, $this->screen('/admin/cms/pages')->filter(\sprintf('[data-testid="cms-page-row-%d"]', $model->getId()))->count(), 'A model is not listed with the pages.');
     }
 
+    public function testTheModelIsMadeOnceAndNamedAfterItsType(): void
+    {
+        $action = $this->typeUrl().'/model';
+        $token = $this->tokenOfTheForm($this->screen($this->typeUrl()), $action);
+        self::assertSame(302, $this->send('POST', $action, ['_token' => $token]));
+        $model = $this->types()->modelOf(self::TYPE);
+        self::assertNotNull($model);
+        self::assertStringContainsString(self::TYPE, (string) $model->setLocale($this->locale())->getTitle(), 'The title of the model names its type.');
+
+        self::assertSame(302, $this->send('POST', $action, ['_token' => $token]), 'A second click opens the model it made.');
+
+        self::assertStringContainsString(\sprintf('/admin/cms/pages/%d/content', $model->getId()), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertSame((int) $model->getId(), (int) $this->types()->modelOf(self::TYPE)?->getId());
+    }
+
     public function testAPageIsStartedFromTheTemplateUnderItsOwnTitle(): void
     {
         $this->typeWriter()->saveField(self::TYPE, null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
-        $model = $this->writer()->createModel(self::TYPE, $this->locale(), 'Recette (modèle)');
+        $model = SavedDraft::model($this->writer(), self::TYPE, $this->locale(), 'Recette (modèle)');
         $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
-        $this->writer()->saveFields($model, $this->locale(), ['servings' => 4]);
+        $this->writer()->saveFields((int) $model->getId(), $this->locale(), ['servings' => 4]);
 
         $list = $this->screen('/admin/cms/pages');
         $form = $list->filter('[data-testid="cms-pages-from-type"]')->form();

@@ -346,7 +346,7 @@ final class PageBulkTest extends AdminScreenTestCase
     {
         $page = new CmsPage();
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title));
 
         return $page;
     }

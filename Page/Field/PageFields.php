@@ -103,25 +103,26 @@ final readonly class PageFields
     }
 
     /**
-     * Sets the values given on the page, in this language for the translated
-     * fields, without saving it. A code left out keeps its value, a null
-     * empties it; a code the type does not define is dropped, here and in
-     * what the page held.
+     * What the fields of a page of this type hold once the values given are set, in this language for the translated
+     * fields, nothing written. A code left out keeps its value (the ones in `$fields` and `$translatedFields`, the
+     * strings the page holds), a null empties it; a code the type does not define is dropped, here and in what the
+     * page held.
      *
      * @param array<mixed> $values
      *
      * @throws InvalidFieldsException when a value is not one its field takes
      */
-    public function write(CmsPage $page, string $locale, array $values, ?FieldDefinitions $definitions = null): void
+    public function merged(string $pageType, ?string $fields, ?string $translatedFields, string $locale, array $values): WrittenFields
     {
-        $definitions ??= $this->definitionsOf($page);
+        $definitions = $this->types->fieldsOf($pageType);
         $normalized = $definitions->normalize($values, $locale);
-        $current = $this->valuesOf($page, $locale, $definitions);
+        $current = $definitions->isEmpty() ? [] : self::normalized($definitions, $fields, $translatedFields);
         $merged = [...$current, ...$normalized];
 
-        $page->setLocale($locale);
-        $page->setFields(self::encode(self::only($merged, $definitions->filter(translated: false))));
-        $page->setTranslatedFields(self::encode(self::only($merged, $definitions->filter(translated: true))));
+        return new WrittenFields(
+            self::encode(self::only($merged, $definitions->filter(translated: false))),
+            self::encode(self::only($merged, $definitions->filter(translated: true))),
+        );
     }
 
     /**

@@ -88,7 +88,7 @@ final class PageSummaryTest extends CmsIntegrationTestCase
             ->setChapo('<p>Le résumé.</p><script>alert(1)</script>')
             ->setDescription('<p>La description.</p><iframe src="https://example.com"></iframe>');
 
-        $this->writer()->saveDraft($page, $locale, new PageDraft(title: 'Page filtrée'));
+        SavedDraft::of($this->writer(), $page, $locale, new PageDraft(title: 'Page filtrée'));
 
         $saved = $this->reloaded($page)->setLocale($locale);
 

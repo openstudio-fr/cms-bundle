@@ -52,6 +52,7 @@ use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
@@ -122,7 +123,7 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
         $types->saveField('command-fields', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
         $page = $this->createPage('Une recette', published: false);
         $page->setPageType('command-fields');
-        $this->getService(CmsPageWriter::class)->saveDraft($page, $this->locale(), new \TheliaCMS\Page\Admin\PageDraft(title: 'Une recette'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $this->locale(), new \TheliaCMS\Page\Admin\PageDraft(title: 'Une recette'));
         $this->answerWith('<h2>Une recette</h2>', ['fields' => json_encode(['servings' => 6], \JSON_THROW_ON_ERROR)]);
 
         $tester = $this->generate(['--page' => (string) $page->getId(), '--locale' => $this->locale(), '--brief' => 'Une recette.']);

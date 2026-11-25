@@ -33,6 +33,7 @@ use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Partial\PartialCache;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**
  * Shared ground for the integration tests of the module: a booted shop, a
@@ -289,7 +290,7 @@ abstract class CmsIntegrationTestCase extends IntegrationTestCase
             ->setPageType('default');
 
         $writer = $this->writer();
-        $writer->saveDraft($page, $locale, new PageDraft(title: $title));
+        SavedDraft::of($writer, $page, $locale, new PageDraft(title: $title));
         $writer->saveContent((int) $page->getId(), $locale, Document::richText($html ?? \sprintf('<h2>%s</h2>', htmlspecialchars($title))));
 
         if ($published) {

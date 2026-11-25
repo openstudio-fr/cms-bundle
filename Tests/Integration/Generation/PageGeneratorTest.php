@@ -62,6 +62,7 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaLibrary\Model\LibraryImage;
 
@@ -901,7 +902,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         $page = $this->createPage('Nos services', published: false);
         $locale = $this->locale();
         $otherLocale = 'fr_FR' === $locale ? 'en_US' : 'fr_FR';
-        $this->writer()->saveDraft($page, $otherLocale, new PageDraft(title: 'Titre cible déjà là'));
+        SavedDraft::of($this->writer(), $page, $otherLocale, new PageDraft(title: 'Titre cible déjà là'));
         $source = new Document([new Section('intro', RichTextSection::NAME, ['html' => '<h2>Bonjour</h2>'])]);
         $this->api->answer(FakeAiGateway::response(self::withHeader(['title' => 'Our services'])));
 

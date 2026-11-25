@@ -38,6 +38,7 @@ use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;
@@ -363,11 +364,11 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         $types->describe('recipe-round-trip', $this->locale(), 'Recette', 'Les recettes.', new Brief('Une recette de saison.', 'chaleureux'), instructions: '- 300 mots au plus.');
         $types->saveField('recipe-round-trip', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
         $types->saveField('recipe-round-trip', null, $this->locale(), ['code' => 'tip', 'kind' => 'text', 'label' => 'Astuce', 'translated' => true]);
-        $model = $this->writer()->createModel('recipe-round-trip', $this->locale(), 'Recette (modèle)');
-        $this->writer()->saveFields($model, $this->locale(), ['servings' => 4]);
+        $model = SavedDraft::model($this->writer(), 'recipe-round-trip', $this->locale(), 'Recette (modèle)');
+        $this->writer()->saveFields((int) $model->getId(), $this->locale(), ['servings' => 4]);
         $page = $this->createPage('Tarte aux pommes');
         $page->setPageType('recipe-round-trip');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: 'Tarte aux pommes', fields: ['servings' => 6, 'tip' => 'Servir tiède.']));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: 'Tarte aux pommes', fields: ['servings' => 6, 'tip' => 'Servir tiède.']));
 
         $document = $this->getService(SiteExporter::class)->export();
 
@@ -404,7 +405,7 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
     public function testAModelImportedWithAPublishedVersionIsNotOnline(): void
     {
         $this->getService(PageTypeWriter::class)->add('recipe-model-online');
-        $model = $this->writer()->createModel('recipe-model-online', $this->locale(), 'Recette (modèle) en ligne');
+        $model = SavedDraft::model($this->writer(), 'recipe-model-online', $this->locale(), 'Recette (modèle) en ligne');
 
         $document = $this->getService(SiteExporter::class)->export();
 

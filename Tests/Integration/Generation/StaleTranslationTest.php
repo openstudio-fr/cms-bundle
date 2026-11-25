@@ -45,6 +45,7 @@ use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\StalePages;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaCMS\TheliaCMS;
@@ -412,7 +413,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
         self::assertSame(\sprintf('/admin/cms/pages/%d?edit_language_id=%d', $page->getId(), $target->getId()), (string) $settings->attr('href'), 'One leads to the settings.');
         self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_language_id=%d', $page->getId(), $target->getId()), (string) $content->attr('href'), 'The other to the content.');
 
-        $this->getService(CmsPageWriter::class)->saveDraft($page, $target->getLocale(), new PageDraft(title: 'Our opening hours'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $target->getLocale(), new PageDraft(title: 'Our opening hours'));
 
         self::assertSame(0, $this->listOf($target)->filter(\sprintf('[data-testid="cms-page-untranslated-%d"]', $page->getId()))->count(), 'Named, the settings are no longer to translate.');
         self::assertSame(1, $this->listOf($target)->filter(\sprintf('[data-testid="cms-page-stale-%d"]', $page->getId()))->count(), 'The content still is: one reason does not settle the other.');

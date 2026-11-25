@@ -62,7 +62,7 @@ final class RenderPagesCommandTest extends CmsIntegrationTestCase
 
     public function testEveryPageMeansTheModelOfATypeToo(): void
     {
-        $model = $this->getService(CmsPageWriter::class)->createModel('render-model-'.uniqid(), $this->locale(), 'Modèle');
+        $model = SavedDraft::model($this->getService(CmsPageWriter::class), 'render-model-'.uniqid(), $this->locale(), 'Modèle');
         $this->getService(CmsPageWriter::class)->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h2>Modèle</h2>'));
         $this->contentOf((int) $model->getId())->setDraftHtml('<p>rendered by an older module</p>')->save();
 

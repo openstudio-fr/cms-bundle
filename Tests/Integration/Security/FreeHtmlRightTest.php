@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Security\CmsResources;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**
  * Free HTML in a page (an iframe, essentially) takes the right to custom
@@ -51,26 +52,26 @@ final class FreeHtmlRightTest extends CmsIntegrationTestCase
     {
         $this->signInWith([CmsResources::PAGE => self::PAGES]);
 
-        self::assertStringNotContainsString('<iframe', $this->descriptionSaved());
+        self::assertSame(0, substr_count($this->descriptionSaved(), '<iframe'), 'Neither the summary nor the description keeps it.');
     }
 
     public function testTheRightToCustomCodeOnTopKeepsIt(): void
     {
         $this->signInWith([CmsResources::PAGE => self::PAGES, CmsResources::CUSTOM_CODE => [AccessLevel::View, AccessLevel::Update]]);
 
-        self::assertStringContainsString('<iframe', $this->descriptionSaved());
+        self::assertSame(2, substr_count($this->descriptionSaved(), '<iframe'), 'The summary and the description keep it.');
     }
 
     private function descriptionSaved(): string
     {
         $locale = $this->locale();
         $page = $this->createPage('Plan d’accès', $locale);
-        $page->setLocale($locale)->setDescription('<p>Venir.</p>'.self::IFRAME);
+        $page->setLocale($locale)->setDescription('<p>Venir.</p>'.self::IFRAME)->setChapo('<p>Plan.</p>'.self::IFRAME);
 
-        $this->writer()->saveDraft($page, $locale, new PageDraft(title: 'Plan d’accès'));
+        SavedDraft::of($this->writer(), $page, $locale, new PageDraft(title: 'Plan d’accès'));
 
         $fresh = CmsPageQuery::create()->findPk($page->getId()) ?? throw new \LogicException('The page exists.');
 
-        return (string) $fresh->setLocale($locale)->getDescription();
+        return $fresh->setLocale($locale)->getDescription().$fresh->getChapo();
     }
 }

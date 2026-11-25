@@ -203,7 +203,7 @@ final class PublishPipelineTest extends CmsIntegrationTestCase
             ->setVisible(1)
             ->setPageType('default');
 
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title));
 
         return $page;
     }

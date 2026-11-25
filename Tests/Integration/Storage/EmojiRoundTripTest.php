@@ -21,6 +21,7 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**
  * An emoji typed into a page, from the editor to the database and back.
@@ -145,7 +146,7 @@ final class EmojiRoundTripTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Nos services', published: false);
 
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(
             title: 'Nos services '.self::EMOJI,
             slug: 'nos-services',
         ));

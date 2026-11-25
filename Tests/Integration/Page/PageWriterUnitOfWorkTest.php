@@ -92,13 +92,37 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
         self::assertSame([], $purger->purged, 'A failed unit purges nothing.');
     }
 
+    public function testANewPageRefusedAtItsAddressLeavesNoRowAnywhere(): void
+    {
+        $connection = $this->getPropelConnection();
+        $count = static fn (): array => [
+            (int) $connection->query('SELECT COUNT(*) FROM cms_page')->fetchColumn(),
+            (int) $connection->query('SELECT COUNT(*) FROM cms_page_i18n')->fetchColumn(),
+            (int) $connection->query('SELECT COUNT(*) FROM cms_page_content')->fetchColumn(),
+        ];
+        $before = $count();
+        $connection->exec('DROP TRIGGER IF EXISTS '.self::TRIGGER);
+        $connection->exec(\sprintf("CREATE TRIGGER %s BEFORE INSERT ON rewriting_url FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused by the test'", self::TRIGGER));
+        $purger = $this->spy();
+
+        try {
+            $this->writerPurgingWith($purger)->saveDraft(null, $this->locale(), new PageDraft(title: 'Page refusée'));
+            self::fail('The address is refused, so the save fails.');
+        } catch (\Throwable $throwable) {
+            self::assertStringContainsString('rewriting_url', $throwable->getMessage());
+        }
+
+        self::assertSame($before, $count(), 'The page, its texts and its content row were written in the unit that the address broke.');
+        self::assertSame([], $purger->purged);
+    }
+
     public function testTheSettingsOfAPageArePurgedOnceTheyAreCommitted(): void
     {
         $page = $this->createPage('Page réglée');
         $purger = $this->spy();
         $depth = $this->depth();
 
-        $this->writerPurgingWith($purger)->saveDraft($page, $this->locale(), new PageDraft(title: 'Page réglée autrement'));
+        SavedDraft::of($this->writerPurgingWith($purger), $page, $this->locale(), new PageDraft(title: 'Page réglée autrement'));
 
         self::assertSame('Page réglée autrement', (new PropelPageRows())->textsIn((int) $page->getId(), $this->locale())->title);
         self::assertNotSame([], $purger->purged);
