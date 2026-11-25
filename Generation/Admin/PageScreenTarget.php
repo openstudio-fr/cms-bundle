@@ -173,7 +173,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
 
     public function generationTarget(): GenerationTarget
     {
-        return $this->generationTargets->forPage($this->page, $this->locale());
+        return $this->generationTargets->forPage((int) $this->page->getId(), $this->locale());
     }
 
     public function draftDocument(): ?Document

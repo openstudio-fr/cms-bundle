@@ -257,7 +257,7 @@ final class MakeComponentToolTest extends CmsIntegrationTestCase
 
     private function target(CmsPage $page): GenerationTarget
     {
-        return GenerationTarget::page($page, $this->locale());
+        return TargetOfPage::of($page, $this->locale());
     }
 
     /**

@@ -49,7 +49,6 @@ use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionAppearance;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\Tool\ReadUrlTool;
@@ -435,7 +434,7 @@ final class ContentScreenTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Labels', published: false);
         $log = $this->getService(GenerationLog::class);
-        $target = GenerationTarget::page($page, $this->locale());
+        $target = TargetOfPage::of($page, $this->locale());
         $request = GenerationRequest::fromBrief($target, $this->locale(), new Brief('A brief.'));
         $log->begin($request, 'prompt');
         $dead = $log->begin($request, 'prompt');

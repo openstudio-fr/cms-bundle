@@ -16,7 +16,6 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
 use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Tool\SearchPagesTool;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -90,7 +89,7 @@ final class SearchPagesToolTest extends CmsIntegrationTestCase
     public function testAnEmptyQueryOnASiteWithoutPagesInTheLanguageIsSaidInWords(): void
     {
         $current = $this->createPage('Linkvoid courante', published: false);
-        $request = GenerationRequest::fromBrief(GenerationTarget::page($current, 'xx_XX'), 'xx_XX', new Brief('A page.'));
+        $request = GenerationRequest::fromBrief(TargetOfPage::of($current, 'xx_XX'), 'xx_XX', new Brief('A page.'));
 
         self::assertSame('The site has no other page online in this language yet.', $this->getService(SearchPagesTool::class)->run(['query' => ''], $request));
         self::assertSame('No page online matches.', $this->getService(SearchPagesTool::class)->run(['query' => 'quelquechose'], $request));
@@ -109,6 +108,6 @@ final class SearchPagesToolTest extends CmsIntegrationTestCase
 
     private function request(\TheliaCMS\Model\CmsPage $current): GenerationRequest
     {
-        return GenerationRequest::fromBrief(GenerationTarget::page($current, $this->locale()), $this->locale(), new Brief('A page.'));
+        return GenerationRequest::fromBrief(TargetOfPage::of($current, $this->locale()), $this->locale(), new Brief('A page.'));
     }
 }

@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Page\PageTypeRepository;
 
@@ -30,14 +31,21 @@ final readonly class GenerationTargets
     public function __construct(
         private PageTypeRepository $types,
         private PageFields $fields,
+        private PageRows $pages,
+        private PageContentRows $contents,
     ) {
     }
 
-    public function forPage(CmsPage $page, string $locale): GenerationTarget
+    /**
+     * @throws \InvalidArgumentException when the page does not exist
+     */
+    public function forPage(int $pageId, string $locale): GenerationTarget
     {
-        $details = $this->types->details((string) $page->getPageType());
+        $page = $this->pages->find($pageId) ?? throw new \InvalidArgumentException(\sprintf('No page #%d.', $pageId));
+        $texts = $this->pages->textsIn($pageId, $locale);
+        $details = $this->types->details($page->pageType);
 
-        return GenerationTarget::page($page, $locale, $details, $this->fields->valuesOf($page, $locale, $details->fields()), $this->modelDocument($page, $locale));
+        return GenerationTarget::page($page, $texts, $details, $this->fields->valuesFrom($page, $texts, $details->fields()), $this->modelDocument($page, $locale));
     }
 
     public function forItem(CatalogueItem $item): GenerationTarget
@@ -49,20 +57,20 @@ final readonly class GenerationTargets
      * The demo of the type, in this language: what a page of the type
      * written from a brief follows the structure of.
      */
-    private function modelDocument(CmsPage $page, string $locale): ?Document
+    private function modelDocument(StoredPage $page, string $locale): ?Document
     {
         // The model of a type is the demo others follow, the header zone follows none.
-        if (0 !== $page->getModel()) {
+        if (0 !== $page->model) {
             return null;
         }
 
-        $model = $this->types->modelOf((string) $page->getPageType());
+        $modelId = $this->types->modelIds()[$page->pageType] ?? null;
 
-        if (null === $model) {
+        if (null === $modelId) {
             return null;
         }
 
-        $document = Document::fromJson(CmsPageContentQuery::create()->filterByPageId($model->getId())->filterByLocale($locale)->findOne()?->getDraftDocument());
+        $document = Document::fromJson($this->contents->find($modelId, $locale)?->draftDocument);
 
         return null === $document || $document->isEmpty() ? null : $document;
     }

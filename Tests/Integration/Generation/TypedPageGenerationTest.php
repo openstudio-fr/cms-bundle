@@ -69,7 +69,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
 
         $this->api->answer(self::answer(['servings' => 6, 'tip' => 'Servir tiède.']));
 
-        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         self::assertSame(['servings' => 6, 'tip' => 'Servir tiède.'], $result->fields);
 
@@ -88,7 +88,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
 
         $this->api->answer(self::answer(['servings' => 6]));
 
-        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         $message = $this->api->requests[0]->messages[0]->content;
         self::assertStringContainsString("Rules for every page of this type, read as a skill: follow them in everything you write for this page, and where a brief says otherwise, these rules win.\n\n- 300 mots au plus.\n- Mentionner les allergènes.", $message);
@@ -101,7 +101,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
 
         $this->api->answer(self::answer(['servings' => 6]));
 
-        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         self::assertStringNotContainsString('Rules for every page of this type', $this->api->requests[0]->messages[0]->content);
     }
@@ -114,7 +114,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
             ->answer(self::answer(['servings' => 'six']))
             ->answer(self::answer(['servings' => 6]));
 
-        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $result = $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         self::assertSame(['servings' => 6], $result->fields);
         self::assertCount(2, $this->api->requests);
@@ -129,7 +129,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
             ->answer(self::answer(['tip' => 'Servir tiède.']))
             ->answer(self::answer(['servings' => 4]));
 
-        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage($page, $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
+        $this->generator()->generate(GenerationRequest::fromBrief($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), new Brief('La tarte de grand-mère.')));
 
         self::assertStringContainsString('The field `servings` is required.', $this->api->requests[1]->messages[2]->content);
     }
@@ -141,7 +141,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
 
         $this->api->answer(FakeAiGateway::response(json_encode(['id' => $current->sections[0]->id, 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Tarte</h2><p>Encore.</p>'], \JSON_THROW_ON_ERROR)], \JSON_THROW_ON_ERROR)));
 
-        $result = $this->generator()->generate(GenerationRequest::section($this->targets()->forPage($page, $this->locale()), $this->locale(), $current, $current->sections[0]->id, new Brief('Plus long.')));
+        $result = $this->generator()->generate(GenerationRequest::section($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), $current, $current->sections[0]->id, new Brief('Plus long.')));
 
         self::assertNull($result->fields);
         self::assertSame(['id', 'component', 'props'], $this->api->requests[0]->outputSchema?->schema['required'], 'A section alone is asked for: no envelope, so no `fields` either.');

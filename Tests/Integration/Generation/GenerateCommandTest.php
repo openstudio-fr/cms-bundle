@@ -47,7 +47,10 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
+use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
+use TheliaCMS\Page\PropelPageContentRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
@@ -58,6 +61,8 @@ use TheliaCMS\Tests\Support\FakeAiGateway;
  */
 final class GenerateCommandTest extends CmsIntegrationTestCase
 {
+    use \TheliaCMS\Tests\Integration\Kind\DeclaresTestKinds;
+
     private FakeAiGateway $api;
 
     protected function setUp(): void
@@ -108,6 +113,95 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
 
         $saved = CmsPageQuery::create()->findPk($page->getId())->setLocale($locale);
         self::assertSame(['Notre atelier à Lyon', 'Un atelier de menuiserie.'], [$saved->getMetaTitle(), $saved->getMetaDescription()]);
+    }
+
+    public function testTheFieldsOfATypedPageAreWrittenWithItsDraft(): void
+    {
+        $types = $this->getService(\TheliaCMS\Page\PageTypeWriter::class);
+        $types->add('command-fields');
+        $types->saveField('command-fields', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
+        $page = $this->createPage('Une recette', published: false);
+        $page->setPageType('command-fields');
+        $this->getService(CmsPageWriter::class)->saveDraft($page, $this->locale(), new \TheliaCMS\Page\Admin\PageDraft(title: 'Une recette'));
+        $this->answerWith('<h2>Une recette</h2>', ['fields' => json_encode(['servings' => 6], \JSON_THROW_ON_ERROR)]);
+
+        $tester = $this->generate(['--page' => (string) $page->getId(), '--locale' => $this->locale(), '--brief' => 'Une recette.']);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        self::assertSame(['servings' => 6], $this->getService(\TheliaCMS\Page\Field\PageFields::class)->valuesOf(CmsPageQuery::create()->findPk($page->getId()), $this->locale()));
+    }
+
+    public function testAPageBinnedWhileTheModelWritesFailsWithNothingWritten(): void
+    {
+        $page = $this->createPage('Notre atelier', html: '<h2>Notre atelier</h2><p>Avant.</p>', published: false);
+        $id = (int) $page->getId();
+        $this->answerWith('<h2>Notre atelier</h2><p>Après.</p>', ['meta_title' => 'Un atelier', 'meta_description' => 'Un atelier à Lyon.']);
+        $this->api->meanwhile(static fn () => (new PropelPageRows())->moveToBin([$id], null));
+
+        try {
+            $this->generate(['--page' => (string) $id, '--locale' => $this->locale(), '--brief' => 'Présente l\'atelier.']);
+            self::fail('A page that is gone has nothing to write.');
+        } catch (\LogicException $exception) {
+            self::assertStringContainsString(\sprintf('#%d', $id), $exception->getMessage());
+        }
+
+        \TheliaCMS\Model\Map\CmsPageContentTableMap::clearInstancePool();
+        self::assertStringContainsString('Avant.', (string) CmsPageContentQuery::create()->filterByPageId($id)->findOne()?->getDraftHtml(), 'The draft is as it was.');
+        self::assertSame(0, CmsPageRevisionQuery::create()->filterByPageId($id)->count(), 'No draft was kept.');
+    }
+
+    public function testAContentWhoseKindNoModuleDeclaresIsRefusedBeforeAnythingIsWritten(): void
+    {
+        $this->declareTestKinds();
+        $content = $this->kindContent('test_guide', 'Guide orphelin', '<h2>Guide</h2><p>Avant.</p>', published: false);
+        $id = (int) $content->getId();
+        $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page SET content_kind = 'module_gone' WHERE id = %d", $id));
+        \TheliaCMS\Model\Map\CmsPageTableMap::clearInstancePool();
+        $this->answerWith('<h2>Guide</h2><p>Après.</p>', ['meta_title' => 'Un guide', 'meta_description' => 'Un guide de tailles.']);
+
+        try {
+            $this->generate(['--page' => (string) $id, '--locale' => $this->locale(), '--brief' => 'Un guide.']);
+            self::fail('A content whose kind is not declared has no target to write.');
+        } catch (\OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException) {
+        }
+
+        \TheliaCMS\Model\Map\CmsPageContentTableMap::clearInstancePool();
+        self::assertStringContainsString('Avant.', (string) CmsPageContentQuery::create()->filterByPageId($id)->findOne()?->getDraftHtml(), 'The draft is as it was.');
+        self::assertSame(0, CmsPageRevisionQuery::create()->filterByPageId($id)->count(), 'No draft was kept.');
+        $held = CmsPageQuery::create()->findPk($id)?->setLocale($this->locale());
+        self::assertNull($held?->getMetaTitle(), 'No search text was written.');
+    }
+
+    public function testAPageInTheBinOrThatDoesNotExistIsRefused(): void
+    {
+        $page = $this->createPage('Notre atelier', published: false);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $page->getId());
+
+        $binned = $this->generate(['--page' => (string) $page->getId(), '--locale' => $this->locale(), '--brief' => 'Présente l\'atelier.', '--dry-run' => true]);
+        $missing = $this->generate(['--page' => '2000000000', '--locale' => $this->locale(), '--brief' => 'Présente l\'atelier.', '--dry-run' => true]);
+
+        self::assertSame(Command::FAILURE, $binned->getStatusCode());
+        self::assertStringContainsString(\sprintf('No page #%d.', $page->getId()), $binned->getDisplay());
+        self::assertSame(Command::FAILURE, $missing->getStatusCode());
+        self::assertStringContainsString('No page #2000000000.', $missing->getDisplay());
+        self::assertSame([], $this->api->requests, 'Nothing is asked of the model for a page that is not there.');
+    }
+
+    public function testARevisionReadsTheDraftThePageHoldsInTheLanguage(): void
+    {
+        $page = $this->createPage('Notre atelier', html: '<h1>Notre atelier</h1><p>Fondé en 1987 à Lyon.</p>', published: false);
+        $other = 'fr_FR' === $this->locale() ? 'en_US' : 'fr_FR';
+
+        $none = $this->generate(['--page' => (string) $page->getId(), '--locale' => $other, '--brief' => 'Plus court.', '--revise' => true, '--dry-run' => true]);
+
+        self::assertSame(Command::FAILURE, $none->getStatusCode());
+        self::assertStringContainsString('The target holds no document to revise in this language.', $none->getDisplay());
+
+        $this->answerWith('<h1>Notre atelier</h1><p>Fondé en 1987.</p>');
+        $revised = $this->generate(['--page' => (string) $page->getId(), '--locale' => $this->locale(), '--brief' => 'Plus court.', '--revise' => true, '--dry-run' => true]);
+
+        self::assertSame(Command::SUCCESS, $revised->getStatusCode(), $revised->getDisplay());
+        self::assertStringContainsString('Fondé en 1987 à Lyon.', $this->api->requests[0]->messages[0]->content, 'The revision starts from the draft the page holds.');
     }
 
     public function testALanguageIsWrittenFromTheDraftOfAnother(): void
@@ -277,6 +371,9 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
             $this->getService(ContentTargets::class),
             $this->getService(TranslationSources::class),
             $this->getService(TranslationFreshness::class),
+            $this->getService(PropelPageRows::class),
+            $this->getService(PropelPageContentRows::class),
+            $this->getService(CmsPageAdminRepository::class),
         );
 
         $tester = new CommandTester($command);

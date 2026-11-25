@@ -252,12 +252,24 @@ final readonly class CmsPageAdminRepository
      */
     public function findLive(int $id): ?CmsPage
     {
+        $page = $this->findOutOfTheBin($id);
+
+        return null !== $page && !$this->kinds->isOrphan($page) ? $page : null;
+    }
+
+    /**
+     * A page out of the bin whatever its kind, a content whose kind no active
+     * module declares included: what a command that writes a page by its
+     * number needs as the carrier of its writes.
+     */
+    public function findOutOfTheBin(int $id): ?CmsPage
+    {
         $page = CmsPageQuery::create()
             ->filterById($id)
             ->filterByDeletedAt(null, Criteria::ISNULL)
             ->findOne();
 
-        return $page instanceof CmsPage && !$this->kinds->isOrphan($page) ? $page : null;
+        return $page instanceof CmsPage ? $page : null;
     }
 
     /**
