@@ -16,12 +16,12 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
 use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Locale\AlternateUrls;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTypeDetails;
 use TheliaCMS\Page\PageTypeRepository;
@@ -328,19 +328,19 @@ final readonly class PageListPresenter
      * On the pages of one page, a page that went inside another one is no longer
      * on it: the list lands on the page it went into.
      */
-    public function listShowing(CmsPage $page, PageFilters $filters, Lang $lang): string
+    public function listShowing(StoredPage $page, PageFilters $filters, Lang $lang): string
     {
-        $id = (int) $page->getId();
+        $id = $page->id;
         $languageId = (int) $lang->getId();
 
         if ($filters->isFiltering()) {
-            $row = null === $filters->inside || $filters->inside === (int) $page->getParent() ? $id : (int) $page->getParent();
+            $row = null === $filters->inside || $filters->inside === $page->parent ? $id : $page->parent;
 
             return $this->filterBar->listUrl($filters, $languageId).'#'.self::rowAnchor($row);
         }
 
         $folded = array_values(array_filter(
-            array_map(static fn (CmsPage $ancestor): int => (int) $ancestor->getId(), $this->pages->ancestorsOf($page, $lang->getLocale())),
+            array_map(static fn (StoredPage $ancestor): int => $ancestor->id, $this->pages->ancestorsOf($page)),
             static fn (int $ancestor): bool => !$filters->isOpen($ancestor),
         ));
         $everythingShown = !$filters->foldChosen && $this->pages->countLive() <= PageFilters::OPEN_EVERYTHING_UNDER;

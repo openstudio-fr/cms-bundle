@@ -31,6 +31,7 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageStatus;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Model\Map\LibraryImageTableMap;
@@ -169,7 +170,7 @@ final class WriteNeedsTheTokenTest extends AdminScreenTestCase
 
     private function statusOf(int $id): PageStatus
     {
-        return $this->getService(CmsPageAdminRepository::class)->statusOf($this->freshPage($id), $this->locale());
+        return $this->getService(CmsPageAdminRepository::class)->statusOf((new PropelPageRows())->find($id) ?? self::fail('The page is stored.'), $this->locale());
     }
 
     private function freshPage(int $id): CmsPage

@@ -88,7 +88,7 @@ final class KindGuardsTest extends CmsIntegrationTestCase
         self::assertNull($repository->findOrdinary((int) $guide->getId()), 'A content of a kind is not moved, copied nor made the home page.');
         self::assertNull($repository->findOrdinary((int) $model->getId()), 'Nor is the model of a type.');
         self::assertNull($repository->findOrdinary((int) $binned->getId()), 'Nor a page in the bin.');
-        self::assertSame((int) $page->getId(), (int) $repository->findOrdinary((int) $page->getId())?->getId());
+        self::assertSame((int) $page->getId(), $repository->findOrdinary((int) $page->getId())?->id);
     }
 
     /**

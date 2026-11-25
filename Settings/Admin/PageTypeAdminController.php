@@ -250,7 +250,7 @@ final readonly class PageTypeAdminController
         $details = $this->typeOrFail($code);
         $lang = $this->languages->resolve($request);
 
-        $modelId = $this->pageTypes->modelOf($code)?->getId() ?? $this->pages->createModel(
+        $modelId = $this->pageTypes->modelOf($code)->id ?? $this->pages->createModel(
             $code,
             $lang->getLocale(),
             $this->support->translate('%type% (model)', ['%type%' => $details->title($lang->getLocale())]),

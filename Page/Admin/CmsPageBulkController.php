@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageBulkAction;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -24,7 +26,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\PageTagRepository;
 use Twig\Environment;
 
@@ -53,6 +54,7 @@ final readonly class CmsPageBulkController
         private EditLanguage $languages,
         private PageTagRepository $tags,
         private PublicationRefusal $refusals,
+        private PageRows $rows,
     ) {
     }
 
@@ -88,11 +90,11 @@ final readonly class CmsPageBulkController
     }
 
     /**
-     * @param non-empty-list<CmsPage> $pages
+     * @param non-empty-list<StoredPage> $pages
      */
     private function setVisibility(Request $request, Lang $lang, array $pages, bool $visible): RedirectResponse
     {
-        $changed = \count($this->writer->setVisibility($pages, $visible));
+        $changed = \count($this->writer->setVisibility($this->idsOf($pages), $visible));
 
         return 0 === $changed
             ? $this->nothingToChange($request, $lang)
@@ -103,7 +105,7 @@ final readonly class CmsPageBulkController
     }
 
     /**
-     * @param non-empty-list<CmsPage> $pages
+     * @param non-empty-list<StoredPage> $pages
      */
     private function setTag(Request $request, Lang $lang, array $pages): RedirectResponse
     {
@@ -114,7 +116,7 @@ final readonly class CmsPageBulkController
             return $this->backToList($request, $lang, 'warning', $this->support->translate('Choose the tag to give.'));
         }
 
-        $changed = \count($this->writer->setTag($pages, $tag?->id));
+        $changed = \count($this->writer->setTag($this->idsOf($pages), $tag?->id));
 
         if (0 === $changed) {
             return $this->nothingToChange($request, $lang);
@@ -129,18 +131,18 @@ final readonly class CmsPageBulkController
      * Each page with what is under it; a page already gone with its parent is
      * not sent again.
      *
-     * @param non-empty-list<CmsPage> $pages
+     * @param non-empty-list<StoredPage> $pages
      */
     private function trash(Request $request, Lang $lang, array $pages): RedirectResponse
     {
         $binned = [];
 
         foreach ($pages as $page) {
-            if (isset($binned[(int) $page->getId()])) {
+            if (isset($binned[$page->id])) {
                 continue;
             }
 
-            foreach ($this->writer->moveToTrash((int) $page->getId()) as $id) {
+            foreach ($this->writer->moveToTrash($page->id) as $id) {
                 $binned[$id] = true;
             }
         }
@@ -152,17 +154,18 @@ final readonly class CmsPageBulkController
      * Each page in its own transaction: what went online stays online when the
      * next one is refused, and the report names both.
      *
-     * @param non-empty-list<CmsPage> $pages
+     * @param non-empty-list<StoredPage> $pages
      */
     private function publish(Request $request, Lang $lang, array $pages): RedirectResponse
     {
         $published = 0;
+        $titles = $this->titlesOf($pages, $lang->getLocale());
 
         foreach ($pages as $page) {
-            $title = $this->titleOf($page, $lang->getLocale());
+            $title = $titles[$page->id];
 
             try {
-                $warnings = $this->writer->publish((int) $page->getId(), $lang->getLocale());
+                $warnings = $this->writer->publish($page->id, $lang->getLocale());
                 ++$published;
 
                 foreach ($warnings as $warning) {
@@ -183,16 +186,16 @@ final readonly class CmsPageBulkController
     }
 
     /**
-     * @param non-empty-list<CmsPage> $pages
+     * @param non-empty-list<StoredPage> $pages
      */
     private function unpublish(Request $request, Lang $lang, array $pages): RedirectResponse
     {
-        $online = $this->pages->onlineIn(array_map(static fn (CmsPage $page): int => (int) $page->getId(), $pages), $lang->getLocale());
+        $online = $this->pages->onlineIn($this->idsOf($pages), $lang->getLocale());
         $unpublished = 0;
 
         foreach ($pages as $page) {
-            if (isset($online[(int) $page->getId()])) {
-                $this->writer->unpublish((int) $page->getId(), $lang->getLocale());
+            if (isset($online[$page->id])) {
+                $this->writer->unpublish($page->id, $lang->getLocale());
                 ++$unpublished;
             }
         }
@@ -209,13 +212,14 @@ final readonly class CmsPageBulkController
      * What the action will do, counted on the pages and not on the boxes: the
      * whole branches for the bin, the refusals of each page for a publication.
      *
-     * @param non-empty-list<CmsPage> $pages
+     * @param non-empty-list<StoredPage> $pages
      */
     private function confirm(Request $request, Lang $lang, PageBulkAction $action, array $pages): Response
     {
         $locale = $lang->getLocale();
         $filters = PageFilters::fromRequest($request)->toQueryParams();
-        $selected = array_map(static fn (CmsPage $page): int => (int) $page->getId(), $pages);
+        $selected = $this->idsOf($pages);
+        $titles = $this->titlesOf($pages, $locale);
         $context = [
             'action' => $action->value,
             'page_ids' => $selected,
@@ -230,7 +234,7 @@ final readonly class CmsPageBulkController
             $inside = array_values(array_diff($branches, $selected));
 
             return new Response($this->twig->render(self::CONFIRM_TEMPLATE, $context + [
-                'selected' => array_map(fn (CmsPage $page): string => $this->titleOf($page, $locale), $pages),
+                'selected' => array_values($titles),
                 'inside' => array_values($this->pages->titles($inside, $locale)),
                 'total' => \count($branches),
             ]));
@@ -241,9 +245,9 @@ final readonly class CmsPageBulkController
 
         foreach ($pages as $page) {
             try {
-                $ready[] = ['title' => $this->titleOf($page, $locale), 'warnings' => $this->writer->assertPublishable((int) $page->getId(), $locale)];
+                $ready[] = ['title' => $titles[$page->id], 'warnings' => $this->writer->assertPublishable($page->id, $locale)];
             } catch (\Throwable $throwable) {
-                $refused[] = ['title' => $this->titleOf($page, $locale), 'reasons' => $this->refusals->messages($throwable) ?? throw $throwable];
+                $refused[] = ['title' => $titles[$page->id], 'reasons' => $this->refusals->messages($throwable) ?? throw $throwable];
             }
         }
 
@@ -253,11 +257,33 @@ final readonly class CmsPageBulkController
         ]));
     }
 
-    private function titleOf(CmsPage $page, string $locale): string
+    /**
+     * @param list<StoredPage> $pages
+     *
+     * @return list<int>
+     */
+    private function idsOf(array $pages): array
     {
-        $title = trim((string) $page->setLocale($locale)->getTitle());
+        return array_map(static fn (StoredPage $page): int => $page->id, $pages);
+    }
 
-        return '' === $title ? '#'.$page->getId() : $title;
+    /**
+     * The name of each page in the language of the list, in one read, in the order of the pages; the number
+     * of a page without one.
+     *
+     * @param list<StoredPage> $pages
+     *
+     * @return array<int, string> by id
+     */
+    private function titlesOf(array $pages, string $locale): array
+    {
+        $titles = [];
+
+        foreach ($this->rows->titlesIn($this->idsOf($pages), $locale) as $id => $title) {
+            $titles[$id] = '' === trim((string) $title) ? '#'.$id : trim((string) $title);
+        }
+
+        return array_replace(array_fill_keys($this->idsOf($pages), ''), $titles);
     }
 
     private function nothingToChange(Request $request, Lang $lang): RedirectResponse

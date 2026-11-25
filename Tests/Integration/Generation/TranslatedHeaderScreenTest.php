@@ -261,7 +261,7 @@ final class TranslatedHeaderScreenTest extends AdminScreenTestCase
         $this->api->answer($this->answer([]));
         $this->translate($page, $target);
 
-        $copy = $this->getService(CmsPageWriter::class)->duplicate($page, $this->locale(), 'copie');
+        $copy = CmsPageQuery::create()->findPk($this->getService(CmsPageWriter::class)->duplicate((int) $page->getId(), $this->locale(), 'copie'));
 
         self::assertFalse($this->link($copy, $target)->isStale(), 'The title of a copy carries a suffix: it is not a change of the header the translation was written from.');
 

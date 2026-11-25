@@ -177,21 +177,22 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $this->purger->purged = [];
         AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->delete();
 
-        $this->writer->toggleVisibility($first);
+        $this->writer->toggleVisibility((int) $first->getId());
 
-        self::assertSame(0, $first->getVisible());
+        self::assertSame(0, (new PropelPageRows())->find((int) $first->getId())?->visible, 'The page is offline in the table.');
+        self::assertSame(1, $first->getVisible(), 'The page in hand does not follow the table.');
         self::assertContains(CacheTags::page((int) $first->getId()), $this->purger->purged);
         self::assertSame([['UPDATE', (int) $first->getId()]], $this->entriesStartingWith(\sprintf('CMS page #%d is now offline', $first->getId())));
 
         $this->purger->purged = [];
-        $ids = $this->writer->setVisibility([$first, $second], false);
+        $ids = $this->writer->setVisibility([(int) $first->getId(), (int) $second->getId()], false);
 
         self::assertSame([(int) $second->getId()], $ids, 'The page already offline is not written.');
         self::assertContains(CacheTags::page((int) $second->getId()), $this->purger->purged);
         self::assertSame([['UPDATE', (int) $second->getId()]], $this->entriesStartingWith(\sprintf('CMS pages now offline: %d', $second->getId())));
 
         $this->purger->purged = [];
-        $tagged = $this->writer->setTag([$first, $second], $tag);
+        $tagged = $this->writer->setTag([(int) $first->getId(), (int) $second->getId()], $tag);
 
         self::assertSame([(int) $first->getId(), (int) $second->getId()], $tagged);
         self::assertContains(CacheTags::page((int) $first->getId()), $this->purger->purged);
@@ -222,17 +223,17 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $page->reload();
         self::assertNotNull($model);
 
-        self::assertSame([(int) $page->getId()], $this->writer->setVisibility([$model, $page], true), 'The model is left out.');
+        self::assertSame([(int) $page->getId()], $this->writer->setVisibility([$modelId, (int) $page->getId()], true), 'The model is left out.');
         self::assertSame(0, $rows->find($modelId)?->visible);
-        self::assertSame([(int) $page->getId()], $this->writer->setTag([$model, $page], $tag), 'The model is left out.');
+        self::assertSame([(int) $page->getId()], $this->writer->setTag([$modelId, (int) $page->getId()], $tag), 'The model is left out.');
         self::assertNull($rows->find($modelId)->tagId);
 
         self::mockTime('2026-06-01 10:00:00');
         $rows->signAs([(int) $page->getId()], null);
         $page->reload();
 
-        self::assertSame([], $this->writer->setTag([$page], $tag), 'The page already holds the tag.');
-        self::assertSame([], $this->writer->setVisibility([$page], true), 'The page is already online.');
+        self::assertSame([], $this->writer->setTag([(int) $page->getId()], $tag), 'The page already holds the tag.');
+        self::assertSame([], $this->writer->setVisibility([(int) $page->getId()], true), 'The page is already online.');
     }
 
     public function testAPageMovedPastTheEdgeOfItsSiblingsStaysWhereItIsAndInTheMiddleItSwaps(): void
@@ -240,12 +241,12 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         [$parent, $a, $b, $c] = $this->familyOfThree();
         $rows = new PropelPageRows();
 
-        $this->writer->move($this->carrier($c), 1);
-        $this->writer->move($this->carrier($a), -1);
+        $this->writer->move($c, 1);
+        $this->writer->move($a, -1);
 
         self::assertSame([[$a, 1], [$b, 2], [$c, 3]], $this->placesUnder($parent));
 
-        $this->writer->move($this->carrier($b), -1);
+        $this->writer->move($b, -1);
 
         self::assertSame([[$b, 1], [$a, 2], [$c, 3]], $this->placesUnder($parent));
         self::assertNotNull($rows->find($a));
@@ -257,14 +258,14 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $rows = new PropelPageRows();
         self::mockTime('2026-06-05 09:00:00');
 
-        $this->writer->place($this->carrier($a), $this->carrier($a), PagePlacement::After);
-        $this->writer->place($this->carrier($c), $this->carrier($b), PagePlacement::After);
+        $this->writer->place($a, $a, PagePlacement::After);
+        $this->writer->place($c, $b, PagePlacement::After);
 
         self::assertSame([[$a, 1], [$b, 2], [$c, 3]], $this->placesUnder($parent));
         self::assertNotEquals(new \DateTimeImmutable('2026-06-05 09:00:00'), $rows->find($a)?->updatedAt, 'Nothing moved, nothing is written.');
         self::assertNotEquals(new \DateTimeImmutable('2026-06-05 09:00:00'), $rows->find($c)?->updatedAt);
 
-        $this->writer->place($this->carrier($c), $this->carrier($a), PagePlacement::Before);
+        $this->writer->place($c, $a, PagePlacement::Before);
 
         self::assertSame([[$c, 1], [$a, 2], [$b, 3]], $this->placesUnder($parent));
     }
@@ -279,7 +280,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $this->purger->purged = [];
         AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->delete();
 
-        $this->writer->place($this->carrier($b), $this->carrier($a), PagePlacement::Before);
+        $this->writer->place($b, $a, PagePlacement::Before);
 
         self::assertSame('adresse-posee-a-la-main', $addresses->current($b, $locale), 'The parent did not change: no address is rebuilt.');
         self::assertSame([], $this->entriesStartingWith('CMS page moved from under page'), 'A reorder under the same parent logs no move.');
@@ -292,13 +293,13 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $elsewhere = $this->createPage('Ailleurs');
         $this->purger->purged = [];
 
-        $this->writer->place($this->carrier($a), $this->carrier($b), PagePlacement::After);
+        $this->writer->place($a, $b, PagePlacement::After);
 
         self::assertContains(CacheTags::partial(\TheliaCMS\Partial\Definition\PageListPartial::NAME), $this->purger->purged, 'The lists follow the order of the tree.');
         self::assertNotContains(CacheTags::page($a), $this->purger->purged);
 
         $this->purger->purged = [];
-        $this->writer->place($this->carrier($a), $this->carrier((int) $elsewhere->getId()), PagePlacement::Inside);
+        $this->writer->place($a, (int) $elsewhere->getId(), PagePlacement::Inside);
 
         self::assertContains(CacheTags::page($a), $this->purger->purged);
         self::assertSame([['UPDATE', $a]], $this->entriesStartingWith(\sprintf('CMS page moved from under page %d to under page %d', $parent, $elsewhere->getId())));
@@ -364,12 +365,10 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $rows->saveSettings($id, new \OpenStudio\CmsBundle\Page\Storage\PageSettings((int) $parent->getId(), 'article', 1, 0, '{"a":1}', 41, $tag, null, null, null));
         $rows->arrange([new PagePlace($id, (int) $parent->getId(), 4)], null);
         $rows->writeTexts($id, new StoredPageTexts($locale, 'Page copiée', 'slug-copie', 'a/fixe.html', '<p>Résumé</p>', '<p>Description</p>', 'MT', 'MD', 'OT', 'OD', 42, 'summary', 'https://example.test/canon', 1, 1, '{"t":2}'), null);
-        $source = $this->carrier($id);
+        $copyId = $this->writer->duplicate($id, $locale, '(copie)');
 
-        $copy = $this->writer->duplicate($source, $locale, '(copie)');
-
-        $page = $rows->find((int) $copy->getId());
-        $texts = $rows->textsIn((int) $copy->getId(), $locale);
+        $page = $rows->find($copyId);
+        $texts = $rows->textsIn($copyId, $locale);
         self::assertSame([(int) $parent->getId(), 5, 0, 'article', 0, '{"a":1}', 41, $tag], [$page?->parent, $page?->position, $page?->visible, $page?->pageType, $page?->titleBand, $page?->fields, $page?->imageId, $page?->tagId]);
         self::assertSame(['Page copiée (copie)', '<p>Résumé</p>', '<p>Description</p>', 'MT', 'MD', 'OT', 'OD', 42, 'summary', 1, 1, '{"t":2}'], [
             $texts->title, $texts->chapo, $texts->description, $texts->metaTitle, $texts->metaDescription, $texts->ogTitle, $texts->ogDescription,
@@ -380,7 +379,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         self::assertSame([0, 4], [$rows->find($id)?->titleBand, $rows->find($id)?->position], 'The source keeps its settings.');
 
         foreach ($this->otherActiveLocales($locale) as $other) {
-            self::assertNull($rows->textsIn((int) $copy->getId(), $other)->title, 'A language the source has no title in is not copied.');
+            self::assertNull($rows->textsIn($copyId, $other)->title, 'A language the source has no title in is not copied.');
         }
     }
 
@@ -388,15 +387,15 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
     {
         $locale = $this->locale();
         $rows = new PropelPageRows();
-        $model = $this->carrier($rows->create(new NewPage(visible: 0, model: 1, pageType: 'modele-'.uniqid())));
-        $rows->writeTexts((int) $model->getId(), new StoredPageTexts($locale, 'Titre du modèle', null, null, '<p>R</p>'), null);
+        $modelId = $rows->create(new NewPage(visible: 0, model: 1, pageType: 'modele-'.uniqid()));
+        $rows->writeTexts($modelId, new StoredPageTexts($locale, 'Titre du modèle', null, null, '<p>R</p>'), null);
 
-        $page = $this->writer->startFromModel($model, $locale, '  Mon titre  ');
+        $pageId = $this->writer->startFromModel($modelId, $locale, '  Mon titre  ');
 
-        $row = $rows->find((int) $page->getId());
+        $row = $rows->find($pageId);
         self::assertSame([1, 0], [$row?->visible, $row?->model], 'Online once published, and no model itself.');
-        self::assertSame(['Mon titre', '<p>R</p>'], [$rows->textsIn((int) $page->getId(), $locale)->title, $rows->textsIn((int) $page->getId(), $locale)->chapo]);
-        self::assertSame([['CREATE', (int) $page->getId()]], $this->entriesStartingWith(\sprintf('CMS page #%d started from the model of the type', $page->getId())));
+        self::assertSame(['Mon titre', '<p>R</p>'], [$rows->textsIn($pageId, $locale)->title, $rows->textsIn($pageId, $locale)->chapo]);
+        self::assertSame([['CREATE', $pageId]], $this->entriesStartingWith(\sprintf('CMS page #%d started from the model of the type', $pageId)));
     }
 
     public function testATypeKeepsASingleModelWhateverPageSaysItIsOne(): void
@@ -438,7 +437,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $binned = $this->createPage('Enfant corbeille', null, (int) $page->getId());
         $this->writer->moveToTrash((int) $this->carrier((int) $binned->getId())->getId());
 
-        $this->writer->place($this->carrier((int) $page->getId()), $this->carrier((int) $newParent->getId()), PagePlacement::Inside);
+        $this->writer->place((int) $page->getId(), (int) $newParent->getId(), PagePlacement::Inside);
 
         self::assertStringStartsWith($addresses->current((int) $newParent->getId(), $locale).'/', (string) $addresses->current((int) $kept->getId(), $locale));
         self::assertNull($addresses->current((int) $binned->getId(), $locale), 'A page in the bin has no address to rebuild.');

@@ -25,6 +25,7 @@ use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\CmsPageRenderer;
@@ -196,7 +197,7 @@ final class ProvenanceTest extends AdminScreenTestCase
         $mark = $this->content($page->getId())?->getDraftProvenance();
         self::assertNotNull($mark, 'The generation wrote the mark of the call.');
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), ' (copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), ' (copie)'));
 
         self::assertSame($mark, $this->content($copy->getId())?->getDraftProvenance());
     }

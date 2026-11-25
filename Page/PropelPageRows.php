@@ -60,6 +60,86 @@ final readonly class PropelPageRows implements PageRows
         return \is_array($row) ? $this->page($row) : null;
     }
 
+    public function findMany(array $ids, ?string $orderedByTitleIn = null): array
+    {
+        $ids = array_values(array_unique($ids));
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        if (null !== $orderedByTitleIn) {
+            return $this->orderedByTitle($ids, $orderedByTitleIn);
+        }
+
+        /** @var list<array<string, mixed>> $rows */
+        $rows = CmsPageQuery::create()
+            ->filterById($ids, Criteria::IN)
+            ->orderById()
+            ->select(self::PAGE_COLUMNS)
+            ->find()
+            ->toArray();
+
+        $pages = [];
+
+        foreach ($rows as $row) {
+            $page = $this->page($row);
+            $pages[$page->id] = $page;
+        }
+
+        return $pages;
+    }
+
+    /**
+     * @param list<int> $ids
+     *
+     * @return array<int, StoredPage>
+     */
+    private function orderedByTitle(array $ids, string $locale): array
+    {
+        $statement = Propel::getConnection('TheliaMain')->prepare(
+            'SELECT p.id AS Id, p.parent AS Parent, p.position AS Position, p.visible AS Visible, p.page_type AS PageType, p.model AS Model,'
+            .' p.content_kind AS ContentKind, p.title_band AS TitleBand, p.fields AS Fields, p.image_id AS ImageId, p.tag_id AS TagId,'
+            .' p.publish_at AS PublishAt, p.unpublish_at AS UnpublishAt, p.deleted_at AS DeletedAt, p.created_by AS CreatedBy,'
+            .' p.updated_by AS UpdatedBy, p.created_at AS CreatedAt, p.updated_at AS UpdatedAt'
+            .' FROM cms_page p LEFT JOIN cms_page_i18n i ON i.id = p.id AND i.locale = ?'
+            .' WHERE p.id IN ('.implode(',', array_map(intval(...), $ids)).') ORDER BY i.title, p.id'
+        );
+        $statement->execute([$locale]);
+
+        $pages = [];
+
+        foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $page = $this->page($row);
+            $pages[$page->id] = $page;
+        }
+
+        return $pages;
+    }
+
+    public function titlesIn(array $ids, string $locale): array
+    {
+        $ids = array_values(array_unique($ids));
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        $statement = Propel::getConnection('TheliaMain')->prepare(
+            'SELECT p.id, i.title FROM cms_page p LEFT JOIN cms_page_i18n i ON i.id = p.id AND i.locale = ?'
+            .' WHERE p.id IN ('.implode(',', array_map(intval(...), $ids)).') ORDER BY p.id'
+        );
+        $statement->execute([$locale]);
+
+        $titles = [];
+
+        foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $titles[(int) $row['id']] = self::text($row['title']);
+        }
+
+        return $titles;
+    }
+
     /**
      * @param array<string, mixed> $row
      */

@@ -25,6 +25,7 @@ use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Generation\PageHeader;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -63,7 +64,7 @@ final class PageContentCopyTest extends CmsIntegrationTestCase
         $freshness->record($this->getService(ContentTargets::class)->forPage((int) $source->getId(), $first), $second, $freshness->source(Document::richText('<h2>x</h2>'), ['title' => 'Header of the source']));
         $recorded = (string) $contents->find($id, $first)?->sourceFingerprint;
 
-        $copy = $this->writer()->duplicate($source, $first, '(copy)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $source->getId(), $first, '(copy)'));
         $copyId = (int) $copy->getId();
 
         self::assertSame([$first, $second], $contents->locales($copyId), 'Every language of the source, in its order.');
@@ -107,7 +108,7 @@ final class PageContentCopyTest extends CmsIntegrationTestCase
         $contents->saveDraft($id, $first, 'doc', '<p>doc</p>', null, null, 1);
         $contents->publish($id, $first, new ContentSnapshot('doc', '<p>doc</p>', '{"online":1}'));
 
-        $copy = $this->writer()->duplicate($source, $first, '(copy)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $source->getId(), $first, '(copy)'));
 
         self::assertNull($contents->find((int) $copy->getId(), $first)?->draftProvenance, 'A draft without a mark stays without, whatever is online.');
     }
@@ -124,7 +125,7 @@ final class PageContentCopyTest extends CmsIntegrationTestCase
         $recorded = (string) $contents->find($id, $first)?->sourceFingerprint;
         $this->getPropelConnection()->prepare('UPDATE cms_page_content SET translated_from = NULL WHERE page_id = ? AND locale = ?')->execute([$id, $first]);
 
-        $copy = $this->writer()->duplicate($source, $first, '(copy)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $source->getId(), $first, '(copy)'));
 
         $row = $contents->find((int) $copy->getId(), $first);
         self::assertNotSame('', $recorded);

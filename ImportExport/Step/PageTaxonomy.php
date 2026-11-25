@@ -50,7 +50,7 @@ final readonly class PageTaxonomy
 
         $model = $this->pageTypes->modelOf(PageTypeCode::orDefault(\is_string($page['page_type'] ?? null) ? $page['page_type'] : null), $connection);
 
-        if (null === $model || (null !== $existingId && (int) $model->getId() === $existingId)) {
+        if (null === $model || (null !== $existingId && $model->id === $existingId)) {
             return true;
         }
 

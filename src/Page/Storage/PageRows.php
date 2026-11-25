@@ -27,6 +27,28 @@ interface PageRows
     public function find(int $id): ?StoredPage;
 
     /**
+     * Several pages in one read, by id, the bin and the models included. An id the table does not hold is left out.
+     * The order is the one of the ids, ascending; with a language, the title in that language comes first, as the
+     * collation of the column orders it (a page without a title first), then the id: one read either way.
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, StoredPage> by id, in the order above
+     */
+    public function findMany(array $ids, ?string $orderedByTitleIn = null): array;
+
+    /**
+     * The title of each of these pages in a language, in one read: null for a page that holds no row of texts in it,
+     * or a null title. An id the table does not hold is left out. No other language answers for a missing one; the
+     * caller names such a page as it sees fit. The order is the one of the ids, ascending.
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, string|null>
+     */
+    public function titlesIn(array $ids, string $locale): array;
+
+    /**
      * The texts of the page in a language; nulls when the page has no row in it, whatever the other languages hold,
      * and for a page that does not exist.
      */

@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use TheliaCMS\Media\Admin\MediaUsageFinder;
 use TheliaCMS\Media\CmsMediaLibrary;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;
@@ -97,7 +98,7 @@ final class PageImageTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page illustrée à copier');
         $page->setImageId((int) $image->getId())->save();
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), '(copie)'));
 
         self::assertSame((int) $image->getId(), $copy->getImageId());
     }

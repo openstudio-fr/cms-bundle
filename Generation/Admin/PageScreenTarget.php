@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
@@ -40,7 +41,6 @@ use TheliaCMS\Generation\GenerationTargets;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\EditLanguage;
@@ -79,7 +79,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
      * @param array<string, string> $returnQuery the list the editor came from, carried by every route of the screen
      */
     public function __construct(
-        private CmsPage $page,
+        private StoredPage $page,
         private Lang $lang,
         private UrlGeneratorInterface $urls,
         private AdminControllerSupport $support,
@@ -117,7 +117,6 @@ final readonly class PageScreenTarget implements ContentScreenTarget
     public function subject(): ContentSubject
     {
         $locale = $this->locale();
-        $this->page->setLocale($locale);
         $kind = $this->kinds->of($this->page);
         // The header zone keeps the state it has always shown, read from the visibility of its page
         // (hidden, so "unpublished" once online); the other kinds read the content alone.
@@ -142,24 +141,24 @@ final readonly class PageScreenTarget implements ContentScreenTarget
             languageId: (int) $this->lang->getId(),
             statusLabel: $status->label(),
             statusBadgeClass: $status->badgeClass(),
-            backUrl: null === $kind ? $this->urls->generate('admin.cms.pages.edit', $parameters) : $kind->backUrl((int) $this->page->getId(), (int) $this->lang->getId()),
+            backUrl: null === $kind ? $this->urls->generate('admin.cms.pages.edit', $parameters) : $kind->backUrl($this->page->id, (int) $this->lang->getId()),
             // A content of a kind has no settings tab: its settings are those of a page.
             backLabel: null === $kind ? $this->support->translate('Back to settings') : $kind->backLabel(),
-            draftPreviewUrl: $this->previewLinks->contentUrlFor((int) $this->page->getId(), $locale),
-            previewUrl: null === $kind ? ($this->page->getUrl($locale) ?: null) : null,
+            draftPreviewUrl: $this->previewLinks->contentUrlFor($this->page->id, $locale),
+            previewUrl: null === $kind ? ($this->pages->addressOf($this->page, $locale) ?: null) : null,
             document: $this->draftDocument(),
             publishHint: null === $kind ? $this->support->translate('Publishing puts the draft online at the address of the page.') : $kind->publishHint(),
             routes: $routes,
             testId: 'cms-page-content',
             translationSources: $this->translationSources(),
-            publishable: 1 !== $this->page->getModel(),
+            publishable: 1 !== $this->page->model,
             // A content of a kind is no page: its draft is read alone, the page it
             // would be shown on is the business of the module that draws it.
-            draftPagePreviewUrl: null === $kind ? $this->previewLinks->urlFor((int) $this->page->getId(), $locale) : null,
+            draftPagePreviewUrl: null === $kind ? $this->previewLinks->urlFor($this->page->id, $locale) : null,
             template: $this->template($locale),
             previousDrafts: $this->writer->previousDrafts($this->contentTarget()),
             translationLink: $this->translationLink(),
-            notes: $kind?->notes((int) $this->page->getId(), $locale) ?? [],
+            notes: $kind?->notes($this->page->id, $locale) ?? [],
             draftVersion: $row->draftVersion(),
             draftAuthor: $row->draftAuthor(),
             draftChangedAt: $row->updatedAt(),
@@ -168,12 +167,12 @@ final readonly class PageScreenTarget implements ContentScreenTarget
 
     public function contentTarget(): ContentTarget
     {
-        return $this->contentTargets->forPage((int) $this->page->getId(), $this->locale());
+        return $this->contentTargets->forPage($this->page->id, $this->locale());
     }
 
     public function generationTarget(): GenerationTarget
     {
-        return $this->generationTargets->forPage((int) $this->page->getId(), $this->locale());
+        return $this->generationTargets->forPage($this->page->id, $this->locale());
     }
 
     public function draftDocument(): ?Document
@@ -188,22 +187,22 @@ final readonly class PageScreenTarget implements ContentScreenTarget
 
     public function translationSources(): array
     {
-        return $this->translationSources->forPage((int) $this->page->getId(), $this->locale());
+        return $this->translationSources->forPage($this->page->id, $this->locale());
     }
 
     public function translationSource(string $sourceLocale): ?TranslationSource
     {
-        return $this->translationSources->pageSource((int) $this->page->getId(), $sourceLocale);
+        return $this->translationSources->pageSource($this->page->id, $sourceLocale);
     }
 
     public function translationLink(): ?TranslationLink
     {
-        return $this->freshness->link($this->contentTarget(), fn (string $locale): ContentTarget => $this->contentTargets->forPage((int) $this->page->getId(), $locale));
+        return $this->freshness->link($this->contentTarget(), fn (string $locale): ContentTarget => $this->contentTargets->forPage($this->page->id, $locale));
     }
 
     public function followTranslation(string $sourceLocale): bool
     {
-        return $this->freshness->follow($this->contentTarget(), $this->contentTargets->forPage((int) $this->page->getId(), $sourceLocale));
+        return $this->freshness->follow($this->contentTarget(), $this->contentTargets->forPage($this->page->id, $sourceLocale));
     }
 
     public function recordTranslation(string $sourceLocale, TranslationSource $source): void
@@ -222,7 +221,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
 
     public function translationHeader(string $sourceLocale): ?PageHeader
     {
-        return $this->translationSources->pageHeader((int) $this->page->getId(), $sourceLocale);
+        return $this->translationSources->pageHeader($this->page->id, $sourceLocale);
     }
 
     public function saveAlongside(Alongside $alongside): ?HeaderOutcome
@@ -230,17 +229,17 @@ final readonly class PageScreenTarget implements ContentScreenTarget
         $locale = $this->locale();
 
         if (null !== $alongside->fields && [] !== $alongside->fields) {
-            $this->pageWriter->saveFields((int) $this->page->getId(), $locale, $alongside->fields);
+            $this->pageWriter->saveFields($this->page->id, $locale, $alongside->fields);
         }
 
         // Only where the page has none in this language.
         if ([] !== $alongside->seo) {
-            $this->pageWriter->saveSeo((int) $this->page->getId(), $locale, $alongside->seo);
+            $this->pageWriter->saveSeo($this->page->id, $locale, $alongside->seo);
         }
 
         // Only the columns the page holds nothing in, and an address only where
         // the language has none.
-        return null === $alongside->header ? null : $this->pageWriter->saveTranslatedHeader((int) $this->page->getId(), $locale, $alongside->header);
+        return null === $alongside->header ? null : $this->pageWriter->saveTranslatedHeader($this->page->id, $locale, $alongside->header);
     }
 
     public function nothingToChange(): string
@@ -282,7 +281,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
      */
     private function parameters(): array
     {
-        return ['id' => $this->page->getId(), EditLanguage::PARAMETER => $this->lang->getId(), ...$this->returnQuery];
+        return ['id' => $this->page->id, EditLanguage::PARAMETER => $this->lang->getId(), ...$this->returnQuery];
     }
 
     /**
@@ -293,7 +292,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
      */
     private function template(string $locale): ?array
     {
-        $code = (string) $this->page->getPageType();
+        $code = $this->page->pageType;
 
         if ('' === $code || PageTypeCode::DEFAULT === $code || !$this->pageTypes->exists($code)) {
             return null;

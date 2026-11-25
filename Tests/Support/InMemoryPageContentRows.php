@@ -74,6 +74,17 @@ final class InMemoryPageContentRows implements PageContentRows
         return $this->find($pageId, $locale)?->isPublished() ?? false;
     }
 
+    public function publishedAmong(array $pageIds, string $locale): array
+    {
+        $published = array_filter(
+            array_unique($pageIds),
+            fn (int $id): bool => null !== ($this->contents[$id][$locale] ?? null)?->publishedAt,
+        );
+        sort($published);
+
+        return $published;
+    }
+
     public function publishedLocales(int $pageId): array
     {
         $locales = [];

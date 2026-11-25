@@ -20,6 +20,8 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\Admin\PageForm;
+use TheliaCMS\Page\Field\PageFields;
+use TheliaCMS\Page\PropelPageRows;
 
 /**
  * The tests build a page the way they always did, as a `CmsPage` with the columns they want set, and save it here: the
@@ -61,6 +63,19 @@ final class SavedDraft
     public static function model(CmsPageWriter $writer, string $type, string $locale, string $title): CmsPage
     {
         return CmsPageQuery::create()->findPk($writer->createModel($type, $locale, $title)) ?? throw new \LogicException('The model was not written.');
+    }
+
+    /**
+     * The values of the fields of a page in a language, as the table holds them.
+     *
+     * @return array<string, int|float|string|bool|null>
+     */
+    public static function fieldValues(PageFields $fields, int $id, string $locale): array
+    {
+        $rows = new PropelPageRows();
+        $page = $rows->find($id) ?? throw new \LogicException('No page '.$id);
+
+        return $fields->valuesFrom($page, $rows->textsIn($id, $locale));
     }
 
     private static function formOf(CmsPage $page): PageForm

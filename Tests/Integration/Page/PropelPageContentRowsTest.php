@@ -28,6 +28,7 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Tests\Contract\Page\PageContentRowsContract;
 use TheliaCMS\Tests\Contract\Page\PageContentWritesContract;
+use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**
  * The content of the pages on Thelia, through the Propel model of `cms_page_content`. The rows of the cases are
@@ -38,6 +39,7 @@ use TheliaCMS\Tests\Contract\Page\PageContentWritesContract;
 final class PropelPageContentRowsTest extends IntegrationTestCase
 {
     use ClockSensitiveTrait;
+    use CountsStatements;
     use PageContentRowsContract;
     use PageContentWritesContract;
 
@@ -212,6 +214,20 @@ final class PropelPageContentRowsTest extends IntegrationTestCase
     protected function storedRowCount(int $pageId): int
     {
         return CmsPageContentQuery::create()->filterByPageId($pageId)->count();
+    }
+
+    /** One statement for the whole selection, never one per page. */
+    public function testThePagesPublishedAmongSeveralCostOneStatement(): void
+    {
+        $ids = [];
+
+        foreach (range(1, 5) as $unused) {
+            $ids[] = $id = $this->storePage();
+            $this->storeContent($id, 'fr_FR', ['published_at' => '2026-03-04 10:20:30']);
+        }
+
+        self::assertSame(1, $this->statementsFor(fn () => $this->contentRows()->publishedAmong($ids, 'fr_FR')));
+        self::assertSame(0, $this->statementsFor(fn () => $this->contentRows()->publishedAmong([], 'fr_FR')));
     }
 
     protected function contentRows(): PageContentRows

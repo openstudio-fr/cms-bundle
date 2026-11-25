@@ -129,7 +129,7 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
         $tester = $this->generate(['--page' => (string) $page->getId(), '--locale' => $this->locale(), '--brief' => 'Une recette.']);
 
         self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
-        self::assertSame(['servings' => 6], $this->getService(\TheliaCMS\Page\Field\PageFields::class)->valuesOf(CmsPageQuery::create()->findPk($page->getId()), $this->locale()));
+        self::assertSame(['servings' => 6], SavedDraft::fieldValues($this->getService(\TheliaCMS\Page\Field\PageFields::class), (int) $page->getId(), $this->locale()));
     }
 
     public function testAPageBinnedWhileTheModelWritesFailsWithNothingWritten(): void

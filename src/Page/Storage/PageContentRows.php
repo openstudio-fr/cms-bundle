@@ -35,6 +35,16 @@ interface PageContentRows
     public function isPublished(int $pageId, string $locale): bool;
 
     /**
+     * Which of these pages hold a publication date in this language, in one read, ascending. Whether the published
+     * HTML is there is not asked (isPublished() does).
+     *
+     * @param list<int> $pageIds
+     *
+     * @return list<int>
+     */
+    public function publishedAmong(array $pageIds, string $locale): array;
+
+    /**
      * The languages the page is published in (a publication date), in the order the column sorts them. A published
      * HTML that is null still counts: the date is what says it.
      *

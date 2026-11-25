@@ -17,11 +17,15 @@ namespace TheliaCMS\Page\Admin;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
 use OpenStudio\CmsBundle\Page\Admin\PageSort;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Thelia\Model\Map\AdminTableMap;
+use Thelia\Tools\URL;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Model\CmsPage;
@@ -30,6 +34,7 @@ use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
+use TheliaCMS\TheliaCMS;
 
 /**
  * Reads the page tree for the back office. Kept apart from the front-office
@@ -47,6 +52,8 @@ final readonly class CmsPageAdminRepository
         private CmsSettings $settings,
         private ContentKinds $kinds,
         private PageAddresses $addresses,
+        private PageRows $rows,
+        private PageContentRows $contents,
     ) {
     }
 
@@ -223,23 +230,21 @@ final readonly class CmsPageAdminRepository
      */
     public function section(int $id, string $locale): ?PageSection
     {
-        $page = CmsPageQuery::create()
-            ->filterById($id)
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->filterByModel(0)
-            ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-            ->findOne();
+        $page = $this->rows->find($id);
 
-        if (null === $page) {
+        if (null === $page || null !== $page->deletedAt || 0 !== $page->model) {
             return null;
         }
 
+        $ancestors = $this->ancestorsOf($page);
+        $titles = $this->rows->titlesIn([$id, ...array_map(static fn (StoredPage $ancestor): int => $ancestor->id, $ancestors)], $locale);
+
         return new PageSection(
             id: $id,
-            title: $this->label($page, $locale),
+            title: self::labelOf($id, $titles[$id] ?? null),
             trail: array_reverse(array_map(
-                fn (CmsPage $ancestor): array => ['id' => (int) $ancestor->getId(), 'title' => $this->label($ancestor, $locale)],
-                $this->ancestorsOf($page, $locale),
+                static fn (StoredPage $ancestor): array => ['id' => $ancestor->id, 'title' => self::labelOf($ancestor->id, $titles[$ancestor->id] ?? null)],
+                $ancestors,
             )),
         );
     }
@@ -250,7 +255,7 @@ final readonly class CmsPageAdminRepository
      * written and published nowhere, so every screen that opens a page by its
      * number answers 404 for it through this one guard.
      */
-    public function findLive(int $id): ?CmsPage
+    public function findLive(int $id): ?StoredPage
     {
         $page = $this->findOutOfTheBin($id);
 
@@ -260,16 +265,13 @@ final readonly class CmsPageAdminRepository
     /**
      * A page out of the bin whatever its kind, a content whose kind no active
      * module declares included: what a command that writes a page by its
-     * number needs as the carrier of its writes.
+     * number needs to know it is there.
      */
-    public function findOutOfTheBin(int $id): ?CmsPage
+    public function findOutOfTheBin(int $id): ?StoredPage
     {
-        $page = CmsPageQuery::create()
-            ->filterById($id)
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->findOne();
+        $page = $this->rows->find($id);
 
-        return $page instanceof CmsPage ? $page : null;
+        return null !== $page && null === $page->deletedAt ? $page : null;
     }
 
     /**
@@ -277,11 +279,11 @@ final readonly class CmsPageAdminRepository
      * duplicate, home page) are allowed to act on, never a model or a content
      * of a kind, which the list does not show.
      */
-    public function findOrdinary(int $id): ?CmsPage
+    public function findOrdinary(int $id): ?StoredPage
     {
         $page = $this->findLive($id);
 
-        return $page instanceof CmsPage && 0 === $page->getModel() ? $page : null;
+        return null !== $page && 0 === $page->model ? $page : null;
     }
 
     /**
@@ -290,24 +292,19 @@ final readonly class CmsPageAdminRepository
      * its visibility and its dates, which say whether a page is shown, do not
      * enter into it.
      */
-    public function statusOfContent(CmsPage $page, string $locale): PageStatus
+    public function statusOfContent(StoredPage $page, string $locale): PageStatus
     {
-        $content = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByLocale($locale)
-            ->findOne();
-
-        return PageStatus::resolveContent($content);
+        return PageStatus::resolveContent($this->contents->find($page->id, $locale));
     }
 
     /**
-     * The pages a selection of the list names, in one query: live pages only,
-     * and none of the models or the contents of a kind, which the list never shows.
-     * Any other id is left out.
+     * The pages a selection of the list names: live pages only, and none of
+     * the models or the contents of a kind, which the list never shows. Any
+     * other id is left out. One read whatever the number of pages.
      *
      * @param list<int> $ids
      *
-     * @return list<CmsPage> by title in this language, then by id
+     * @return list<StoredPage> by title in this language, then by id
      */
     public function selected(array $ids, string $locale): array
     {
@@ -317,17 +314,10 @@ final readonly class CmsPageAdminRepository
             return [];
         }
 
-        return iterator_to_array(
-            CmsPageQuery::create()
-                ->filterById($ids, Criteria::IN)
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-                ->filterByModel(0)
-                ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-                ->addAscendingOrderByColumn(CmsPageI18nTableMap::COL_TITLE)
-                ->orderById()
-                ->find(),
-            false,
-        );
+        return array_values(array_filter(
+            $this->rows->findMany($ids, $locale),
+            static fn (StoredPage $page): bool => null === $page->deletedAt && 0 === $page->model,
+        ));
     }
 
     /**
@@ -346,8 +336,8 @@ final readonly class CmsPageAdminRepository
 
         $titles = [];
 
-        foreach (CmsPageQuery::create()->filterById($ids, Criteria::IN)->joinWithI18n($locale, Criteria::LEFT_JOIN)->find() as $page) {
-            $titles[(int) $page->getId()] = $this->label($page, $locale);
+        foreach ($this->rows->titlesIn($ids, $locale) as $id => $title) {
+            $titles[$id] = self::labelOf($id, $title);
         }
 
         asort($titles, \SORT_NATURAL | \SORT_FLAG_CASE);
@@ -364,53 +354,48 @@ final readonly class CmsPageAdminRepository
      */
     public function onlineIn(array $ids, string $locale): array
     {
-        if ([] === $ids) {
-            return [];
-        }
-
         $online = [];
 
-        foreach (CmsPageContentQuery::create()->filterByPageId($ids, Criteria::IN)->filterByLocale($locale)->filterByPublishedAt(null, Criteria::ISNOTNULL)->select(['PageId'])->find() as $pageId) {
-            $online[(int) $pageId] = true;
+        foreach ($this->contents->publishedAmong($ids, $locale) as $id) {
+            $online[$id] = true;
         }
 
         return $online;
     }
 
-    public function findDeleted(int $id): ?CmsPage
+    /**
+     * A page in the bin, a model never: the bin of the screen is the one of the ordinary pages.
+     */
+    public function findDeleted(int $id): ?StoredPage
     {
-        return CmsPageQuery::create()
-            ->filterById($id)
-            ->filterByDeletedAt(null, Criteria::ISNOTNULL)
-            ->filterByModel(0)
-            ->findOne();
+        $page = $this->rows->find($id);
+
+        return null !== $page && null !== $page->deletedAt && 0 === $page->model ? $page : null;
     }
 
     /**
      * The chain of pages above this one, closest first, so a screen can say where
-     * a page sits without walking the tree itself.
+     * a page sits without walking the tree itself. The pages in the bin are part
+     * of it.
      *
-     * @return list<CmsPage>
+     * @return list<StoredPage>
      */
-    public function ancestorsOf(CmsPage $page, string $locale): array
+    public function ancestorsOf(StoredPage $page): array
     {
         $ancestors = [];
-        $seen = [(int) $page->getId() => true];
-        $parentId = (int) $page->getParent();
+        $seen = [$page->id => true];
+        $parentId = $page->parent;
 
         while ($parentId > 0 && !isset($seen[$parentId])) {
             $seen[$parentId] = true;
-            $parent = CmsPageQuery::create()
-                ->filterById($parentId)
-                ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-                ->findOne();
+            $parent = $this->rows->find($parentId);
 
             if (null === $parent) {
                 break;
             }
 
             $ancestors[] = $parent;
-            $parentId = (int) $parent->getParent();
+            $parentId = $parent->parent;
         }
 
         return $ancestors;
@@ -420,13 +405,11 @@ final readonly class CmsPageAdminRepository
      * Whether the draft or what is online in this language carries the mark
      * of a generated content.
      */
-    public function isAiMarked(CmsPage $page, string $locale): bool
+    public function isAiMarked(StoredPage $page, string $locale): bool
     {
-        return CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByLocale($locale)
-            ->where('(CmsPageContent.DraftProvenance IS NOT NULL OR CmsPageContent.PublishedProvenance IS NOT NULL)')
-            ->exists();
+        $content = $this->contents->find($page->id, $locale);
+
+        return null !== $content && (null !== $content->draftProvenance || null !== $content->publishedProvenance);
     }
 
     /**
@@ -437,42 +420,46 @@ final readonly class CmsPageAdminRepository
      *
      * @return array{author: int|null, at: \DateTimeInterface|null, version: int}
      */
-    public function lastChange(CmsPage $page, string $locale): array
+    public function lastChange(StoredPage $page, string $locale): array
     {
-        $content = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($locale)->findOne();
-        $dates = array_filter([$page->getUpdatedAt(), $content?->getUpdatedAt()]);
+        $content = $this->contents->find($page->id, $locale);
+        $dates = array_filter([$page->updatedAt, $content?->updatedAt]);
 
         return [
-            'author' => $page->getUpdatedBy(),
+            'author' => $page->updatedBy,
             'at' => [] === $dates ? null : max($dates),
-            'version' => (int) $content?->getDraftVersion(),
+            'version' => $content->draftVersion ?? 0,
         ];
     }
 
     /**
      * The draft of the page in this language; null while none was written.
      */
-    public function draftDocument(CmsPage $page, string $locale): ?Document
+    public function draftDocument(StoredPage $page, string $locale): ?Document
     {
-        return Document::fromJson(CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($locale)->findOne()?->getDraftDocument());
+        return Document::fromJson($this->contents->find($page->id, $locale)?->draftDocument);
     }
 
     /**
      * The rendering of the draft of the page in this language; null while none was written.
      */
-    public function draftHtml(CmsPage $page, string $locale): ?string
+    public function draftHtml(StoredPage $page, string $locale): ?string
     {
-        return CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($locale)->findOne()?->getDraftHtml();
+        return $this->contents->find($page->id, $locale)?->draftHtml;
     }
 
-    public function statusOf(CmsPage $page, string $locale): PageStatus
+    /**
+     * The address of the page in this language as the core gives it, a path (the number of the page when it has
+     * none): where the preview of the screens goes.
+     */
+    public function addressOf(StoredPage $page, string $locale): string
     {
-        $content = CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByLocale($locale)
-            ->findOne();
+        return URL::getInstance()->retrieve(TheliaCMS::PAGE_VIEW, $page->id, $locale)->toString();
+    }
 
-        return PageStatus::resolve($page, $content);
+    public function statusOf(StoredPage $page, string $locale): PageStatus
+    {
+        return PageStatus::resolve($page, $this->contents->find($page->id, $locale));
     }
 
     /**
@@ -959,6 +946,13 @@ final readonly class CmsPageAdminRepository
         }
 
         return $ids;
+    }
+
+    private static function labelOf(int $id, ?string $title): string
+    {
+        $title = trim((string) $title);
+
+        return '' === $title ? '#'.$id : $title;
     }
 
     private function label(CmsPage $page, string $locale): string

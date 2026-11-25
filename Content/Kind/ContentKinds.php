@@ -18,7 +18,6 @@ use OpenStudio\CmsBundle\Content\Kind\InvalidContentKindException;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use TheliaCMS\Model\CmsPage;
 
 /**
  * The kinds of content the active modules declare, by code.
@@ -74,15 +73,13 @@ final readonly class ContentKinds
      * The kind of a hidden page; null for a page, the model of a type, and a
      * content whose kind no active module declares.
      */
-    public function of(CmsPage|StoredPage $page): ?ContentKind
+    public function of(StoredPage $page): ?ContentKind
     {
-        [$model, $code] = $page instanceof StoredPage ? [$page->model, $page->contentKind] : [$page->getModel(), $page->getContentKind()];
-
-        if (self::MODEL !== $model) {
+        if (self::MODEL !== $page->model) {
             return null;
         }
 
-        return null === $code ? null : ($this->kinds[$code] ?? null);
+        return null === $page->contentKind ? null : ($this->kinds[$page->contentKind] ?? null);
     }
 
     /**
@@ -97,11 +94,9 @@ final readonly class ContentKinds
      * A hidden content whose kind no active module declares: it stays in the
      * database and is shown, written and published nowhere.
      */
-    public function isOrphan(CmsPage|StoredPage $page): bool
+    public function isOrphan(StoredPage $page): bool
     {
-        $model = $page instanceof StoredPage ? $page->model : $page->getModel();
-
-        return self::MODEL === $model && null === $this->of($page);
+        return self::MODEL === $page->model && null === $this->of($page);
     }
 
     public function has(string $code): bool

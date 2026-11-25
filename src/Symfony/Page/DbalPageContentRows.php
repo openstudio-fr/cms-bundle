@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony\Page;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
@@ -88,6 +90,19 @@ final readonly class DbalPageContentRows implements PageContentRows
             'SELECT 1 FROM '.self::TABLE.' WHERE page_id = ? AND locale = ? AND published_at IS NOT NULL AND published_html IS NOT NULL LIMIT 1',
             [$pageId, $locale],
         );
+    }
+
+    public function publishedAmong(array $pageIds, string $locale): array
+    {
+        if ([] === $pageIds) {
+            return [];
+        }
+
+        return array_map(intval(...), $this->connection->fetchFirstColumn(
+            'SELECT page_id FROM '.self::TABLE.' WHERE page_id IN (?) AND locale = ? AND published_at IS NOT NULL ORDER BY page_id',
+            [array_values(array_unique($pageIds)), $locale],
+            [ArrayParameterType::INTEGER, ParameterType::STRING],
+        ));
     }
 
     public function publishedLocales(int $pageId): array

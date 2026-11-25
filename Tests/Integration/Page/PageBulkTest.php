@@ -48,7 +48,7 @@ final class PageBulkTest extends AdminScreenTestCase
     {
         $shown = $this->createPage('Bulkpage shown');
         $hidden = $this->createPage('Bulkpage hidden');
-        $this->writer()->setVisibility([$hidden], false);
+        $this->writer()->setVisibility([(int) $hidden->getId()], false);
 
         self::assertSame(302, $this->bulk('hide', [$shown, $hidden]));
 
@@ -134,6 +134,41 @@ final class PageBulkTest extends AdminScreenTestCase
         }
 
         self::assertContains($this->say('%count% page(s) moved to the bin.', ['%count%' => 4]), $this->flashesAfterRedirect('success'), 'The pages that went, not the boxes ticked.');
+    }
+
+    public function testAPageSelectedWithItsParentIsBinnedOnceAndLoggedOnce(): void
+    {
+        $parent = $this->createPage('Bulkpage once a parent');
+        $child = $this->under($this->createPage('Bulkpage once b child'), $parent);
+        $other = $this->createPage('Bulkpage once other');
+        $other2 = $this->under($this->createPage('Bulkpage once other child'), $other);
+        $log = static fn (): int => \Thelia\Model\AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->filterByAction('DELETE')->count();
+        $before = $log();
+
+        self::assertSame(302, $this->bulk('trash', [$other], ['confirmed' => '1']));
+        $alone = $log() - $before;
+
+        $before = $log();
+        self::assertSame(302, $this->bulk('trash', [$parent, $child], ['confirmed' => '1']));
+
+        self::assertSame($alone, $log() - $before, 'The child went with its parent: it is not sent to the bin again, nor logged.');
+        self::assertNotNull($this->reloaded($other2)->getDeletedAt());
+    }
+
+    public function testTheConfirmationNamesThePagesInTheOrderOfTheListAndAPageWithoutATitleByItsNumber(): void
+    {
+        $zeta = $this->createPage('Bulkpage zeta');
+        $alpha = $this->createPage('Bulkpage alpha');
+        $nameless = $this->createPage('Bulkpage nameless');
+        $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page_i18n SET title = '' WHERE id = %d", $nameless->getId()));
+
+        $screen = $this->confirmation('trash', [$zeta, $alpha, $nameless]);
+
+        self::assertSame(
+            ['#'.$nameless->getId(), 'Bulkpage alpha', 'Bulkpage zeta'],
+            $screen->filter('[data-testid="cms-pages-bulk-selected"] li')->each(static fn (Crawler $item): string => trim($item->text())),
+            'By title as the column orders it, the page with none first, named by its number.',
+        );
     }
 
     public function testTheBinTakesTheRightToDeletePages(): void

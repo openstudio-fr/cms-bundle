@@ -69,7 +69,7 @@ final class PageSummaryTest extends CmsIntegrationTestCase
             ->setDescription('<p>Description copiée.</p>')
             ->save();
 
-        $copy = $this->writer()->duplicate($page, $locale, '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $locale, '(copie)'));
         $copy->setLocale($locale);
 
         self::assertSame('<p>Résumé copié.</p>', $copy->getChapo());

@@ -26,6 +26,7 @@ use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
+use TheliaCMS\Page\Admin\PagePlacement;
 use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Kind\DeclaresTestKinds;
@@ -101,7 +102,7 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         $page = $this->createPage('Tarte au citron');
         $this->actAs($this->editor);
 
-        $this->writer()->toggleVisibility($page);
+        $this->writer()->toggleVisibility((int) $page->getId());
 
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($page));
     }
@@ -118,11 +119,24 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         }
 
         $this->actAs($this->editor);
-        $this->writer()->move($third, -1);
+        $this->writer()->move((int) $third->getId(), -1);
 
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($third), 'Moved.');
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($second), 'Moved down by it.');
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($first), 'Left where it was.');
+    }
+
+    public function testPlacingAPageSignsThePagesWhosePlaceChanged(): void
+    {
+        $parent = $this->createPage('Desserts placés');
+        $page = $this->createPage('Brioche');
+        $left = $this->createPage('Pain');
+        $this->actAs($this->editor);
+
+        $this->writer()->place((int) $page->getId(), (int) $parent->getId(), PagePlacement::Inside);
+
+        self::assertSame((int) $this->editor->getId(), $this->updatedBy($page), 'Placed.');
+        self::assertSame((int) $this->writer->getId(), $this->updatedBy($left), 'Left where it was.');
     }
 
     public function testATranslatedHeaderSignsThePageWithTheAdministratorWhoWroteIt(): void
@@ -169,14 +183,14 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($fields), 'The fields written.');
 
         $this->actAs($this->writer);
-        $this->writer()->setVisibility([$seo, $fields], false);
+        $this->writer()->setVisibility([(int) $seo->getId(), (int) $fields->getId()], false);
 
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($seo), 'Taken offline.');
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($fields), 'Taken offline.');
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($other), 'Left alone.');
 
         $this->actAs($this->editor);
-        $this->writer()->setTag([$seo], $tag);
+        $this->writer()->setTag([(int) $seo->getId()], $tag);
 
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($seo), 'Tagged.');
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($fields), 'Not tagged.');
@@ -202,7 +216,7 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         $page = $this->createPage('Quiche');
         $this->actAs($this->editor);
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), '(copie)'));
 
         self::assertSame((int) $this->editor->getId(), $this->createdBy($copy));
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($copy));

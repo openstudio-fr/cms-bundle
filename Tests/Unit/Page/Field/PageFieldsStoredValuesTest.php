@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Page\PageTypeRepository;
+use TheliaCMS\Tests\Support\InMemoryPageRows;
 use TheliaCMS\Tests\Support\InMemoryPageTypeRows;
 
 /**
@@ -36,7 +37,7 @@ final class PageFieldsStoredValuesTest extends TestCase
             ['code' => 'servings', 'kind' => 'integer', 'labels' => ['fr_FR' => 'Nombre de personnes'], 'min' => 1, 'max' => 20],
             ['code' => 'origin', 'kind' => 'text', 'labels' => ['fr_FR' => 'Origine'], 'translated' => true],
         ], \JSON_THROW_ON_ERROR));
-        $this->fields = new PageFields(new PageTypeRepository($rows));
+        $this->fields = new PageFields(new PageTypeRepository($rows, new InMemoryPageRows()));
     }
 
     public function testTheFieldsOfThePageAndTheOnesOfTheLanguageAreReadTogether(): void

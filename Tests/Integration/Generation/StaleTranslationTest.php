@@ -40,6 +40,7 @@ use TheliaCMS\Dashboard\ShowcaseStats;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Page\Admin\CmsPageWriter;
@@ -206,7 +207,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
         $target = $this->otherLanguage();
         $this->translatePage($page, $target);
 
-        $copy = $this->getService(CmsPageWriter::class)->duplicate($page, $this->locale(), 'copie');
+        $copy = CmsPageQuery::create()->findPk($this->getService(CmsPageWriter::class)->duplicate((int) $page->getId(), $this->locale(), 'copie'));
 
         $link = $this->pageLink($copy, $target->getLocale());
         self::assertSame($this->locale(), $link?->sourceLocale, 'The copy of a translation is a translation of the copy of its source.');

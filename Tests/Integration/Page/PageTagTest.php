@@ -245,7 +245,7 @@ final class PageTagTest extends CmsIntegrationTestCase
         $tag = $this->tagWriter()->add('Recette');
         $page = $this->tagged('Gratin de pâtes', $tag);
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), '(copie)'));
 
         self::assertSame((int) $tag->id, (int) $copy->getTagId());
     }

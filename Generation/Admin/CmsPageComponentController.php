@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -50,7 +51,6 @@ use TheliaCMS\Generation\GenerationTargets;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Http\Admin\DraftNotice;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\EditLanguage;
@@ -187,7 +187,7 @@ final readonly class CmsPageComponentController
         try {
             $section = new Section($current->freeSectionId($component->name()), $component->name(), $definition->normalizeProps($definition->sample()));
             $document = $current->withSectionAppended($section);
-            $this->steps->record($this->contentTargets->forPage((int) $page->getId(), $locale), 'component', $section->id, fn () => $this->writer->saveContent((int) $page->getId(), $locale, $document, null, DraftNotice::posted($request)));
+            $this->steps->record($this->contentTargets->forPage($page->id, $locale), 'component', $section->id, fn () => $this->writer->saveContent($page->id, $locale, $document, null, DraftNotice::posted($request)));
         } catch (StaleDraftException $stale) {
             // The component is kept in the catalogue all the same: only its
             // place in a draft that moved is refused.
@@ -202,7 +202,7 @@ final readonly class CmsPageComponentController
             return new RedirectResponse($screen);
         }
 
-        $this->log->recordManual($this->targets->forPage((int) $page->getId(), $locale), $locale, $document->toJson(), \sprintf('Section "%s" added from the component prototyped on this page (%s).', $section->id, $component->name()));
+        $this->log->recordManual($this->targets->forPage($page->id, $locale), $locale, $document->toJson(), \sprintf('Section "%s" added from the component prototyped on this page (%s).', $section->id, $component->name()));
         $this->support->flash($request, 'success', $this->support->translate('"%label%" is a prototype of this site, added at the end of the draft with example text: edit it by hand. CMS > Components keeps it for the whole site.', ['%label%' => $component->label]));
 
         return new RedirectResponse($screen);
@@ -305,13 +305,13 @@ final readonly class CmsPageComponentController
         }
     }
 
-    private function livePageOrFail(int $id): CmsPage
+    private function livePageOrFail(int $id): StoredPage
     {
         return $this->pages->findLive($id) ?? throw new NotFoundHttpException();
     }
 
-    private function screenUrl(CmsPage $page, Lang $lang): string
+    private function screenUrl(StoredPage $page, Lang $lang): string
     {
-        return $this->urls->generate('admin.cms.pages.content.edit', ['id' => $page->getId(), EditLanguage::PARAMETER => $lang->getId()]);
+        return $this->urls->generate('admin.cms.pages.content.edit', ['id' => $page->id, EditLanguage::PARAMETER => $lang->getId()]);
     }
 }
