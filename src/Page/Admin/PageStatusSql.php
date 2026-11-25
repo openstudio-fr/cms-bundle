@@ -12,13 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
-use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\ActiveQuery\Join;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\Map\CmsPageContentTableMap;
-use TheliaCMS\Model\Map\CmsPageTableMap;
+use OpenStudio\CmsBundle\Storage\StoredTime;
 
 /**
  * The publication state of a page, expressed for the database.
@@ -33,73 +29,57 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
  * loading the whole site to show fifty lines of it, which is the problem the
  * filter was added to solve.
  *
- * What keeps the two honest is not care, it is
- * TheliaCMS\Tests\Integration\Page\PageStatusCriteriaTest, which builds a page in
- * each of the five states and asserts that both answers name the same one. Change
- * the rule in either place without the other and it goes red.
+ * Both adapters of the list run these conditions as they are, and what keeps the
+ * two descriptions honest is the contract of the port (PageListRowsContract),
+ * which stores a page in each of the states and at each boundary of the dates,
+ * and asserts that the rows kept are the ones PageStatus::resolve() names.
+ *
+ * The instant is the one of the core's clock, to the second (StoredTime), written
+ * into the clause: never the database's NOW().
  */
-final readonly class PageStatusCriteria
+final readonly class PageStatusSql
 {
+    /** The table of the pages, as the conditions name it. */
+    public const string PAGE = 'cms_page';
+
     /** Alias of the content row joined for the locale being listed. */
     public const string CONTENT_ALIAS = 'state_content';
 
-    private const string JOIN_NAME = 'state_content_join';
-
     /**
-     * Attaches the content row of one locale, left joined: a page with no
-     * translation in that locale is a draft there, not an absent page.
+     * The join of the content row of one locale, left: a page with no translation
+     * in that locale is a draft there, not an absent page. One `?` to bind, the
+     * locale.
      */
-    public static function joinContent(CmsPageQuery $query, string $locale): CmsPageQuery
+    public static function joinContent(): string
     {
-        $join = new Join();
-        $join->addExplicitCondition(
-            CmsPageTableMap::TABLE_NAME,
-            'id',
-            null,
-            CmsPageContentTableMap::TABLE_NAME,
-            'page_id',
-            self::CONTENT_ALIAS,
-        );
-        $join->setJoinType(Criteria::LEFT_JOIN);
-
-        $query->addJoinObject($join, self::JOIN_NAME)
-            ->addJoinCondition(self::JOIN_NAME, '`'.self::CONTENT_ALIAS.'`.`locale` = ?', $locale, null, \PDO::PARAM_STR);
-
-        return $query;
+        return ' LEFT JOIN `cms_page_content` `'.self::CONTENT_ALIAS.'` ON `'.self::CONTENT_ALIAS.'`.`page_id` = `'.self::PAGE.'`.`id` AND `'.self::CONTENT_ALIAS.'`.`locale` = ?';
     }
 
     /**
-     * Keeps only the pages in one of the given states. An empty list keeps
-     * everything, so a filter nobody set does not have to be special-cased by the
-     * caller.
+     * The condition that keeps only the pages in one of the given states: an
+     * empty string for an empty list, which the caller does not ask for.
      *
      * @param list<PageStatus> $statuses
      */
-    public static function restrictTo(CmsPageQuery $query, array $statuses, \DateTimeInterface $now): CmsPageQuery
+    public static function restrictTo(array $statuses, \DateTimeInterface $now): string
     {
-        if ([] === $statuses) {
-            return $query;
-        }
-
-        $clauses = array_map(static fn (PageStatus $status): string => '('.self::sqlFor($status, $now).')', $statuses);
-
-        return $query->where(implode(' OR ', $clauses));
+        return implode(' OR ', array_map(static fn (PageStatus $status): string => '('.self::sqlFor($status, $now).')', $statuses));
     }
 
     /**
      * The condition that holds for exactly the pages PageStatus::resolve() would
      * name with this state.
      *
-     * `$now` is written into the clause rather than bound, because Propel binds
-     * one value per `where()` and these clauses need several. It is formatted to
-     * `Y-m-d H:i:s`, which can only produce digits, dashes, colons and spaces: no
-     * caller can put anything else in there, whatever it passes.
+     * `$now` is written into the clause rather than bound, because the same clause
+     * is used in a sum of five conditions. It is formatted by StoredTime, which can
+     * only produce digits, dashes, colons and spaces: no caller can put anything
+     * else in there, whatever it passes.
      */
     public static function sqlFor(PageStatus $status, \DateTimeInterface $now): string
     {
-        $page = '`'.CmsPageTableMap::TABLE_NAME.'`';
+        $page = '`'.self::PAGE.'`';
         $content = '`'.self::CONTENT_ALIAS.'`';
-        $stamp = "'".$now->format('Y-m-d H:i:s')."'";
+        $stamp = "'".StoredTime::of($now)."'";
 
         $live = $content.'.`published_at` IS NOT NULL';
         $hidden = '('.$page.'.`visible` <> 1)';

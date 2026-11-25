@@ -12,9 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
-
-use TheliaCMS\Model\Map\CmsPageTableMap;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 /**
  * The dates the page listing can keep a period of. The publication is the one
@@ -54,8 +52,8 @@ enum PageDate: string
      */
     public function sql(): string
     {
-        $page = '`'.CmsPageTableMap::TABLE_NAME.'`';
-        $content = '`'.PageStatusCriteria::CONTENT_ALIAS.'`';
+        $page = '`'.PageStatusSql::PAGE.'`';
+        $content = '`'.PageStatusSql::CONTENT_ALIAS.'`';
 
         return match ($this) {
             // The latest of the page and of its content, as the column shows it.

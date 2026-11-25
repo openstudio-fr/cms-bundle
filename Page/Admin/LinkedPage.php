@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+
 /**
  * One row of the list of the pages of an element: a page, or a catalogue item
  * whose document holds the element (the number counts both).

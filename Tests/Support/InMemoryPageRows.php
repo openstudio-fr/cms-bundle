@@ -126,13 +126,35 @@ final class InMemoryPageRows implements PageRows
         }
 
         // The order of the column: utf8mb4_general_ci, a title with no case, no accent and no trailing space, nulls first.
-        $key = fn (int $id): ?string => null === ($title = $this->texts[$id][$orderedByTitleIn]->title ?? null)
-            ? null
-            : rtrim(mb_strtoupper((string) preg_replace('/\p{Mn}/u', '', (string) \Normalizer::normalize($title, \Normalizer::FORM_D))), ' ');
+        $key = fn (int $id): ?string => self::collated($this->texts[$id][$orderedByTitleIn]->title ?? null);
 
         uksort($pages, static fn (int $one, int $other): int => [$key($one) ?? '', null !== $key($one), $one] <=> [$key($other) ?? '', null !== $key($other), $other]);
 
         return $pages;
+    }
+
+    /**
+     * A text as `utf8mb4_general_ci` compares it for `LIKE`: no case and no accent, the spaces at the end kept.
+     */
+    public static function folded(string $text): string
+    {
+        return mb_strtoupper((string) preg_replace('/\p{Mn}/u', '', (string) \Normalizer::normalize($text, \Normalizer::FORM_D)));
+    }
+
+    /**
+     * A title as `utf8mb4_general_ci` orders it: folded, with no space at the end; null for no title.
+     */
+    public static function collated(?string $title): ?string
+    {
+        return null === $title ? null : rtrim(self::folded($title), ' ');
+    }
+
+    /**
+     * @return array<string, StoredPageTexts> the texts of a page by language
+     */
+    public function textsOf(int $id): array
+    {
+        return $this->texts[$id] ?? [];
     }
 
     public function titlesIn(array $ids, string $locale): array

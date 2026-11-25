@@ -1,0 +1,205 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Thelia package.
+ * http://www.thelia.net
+ *
+ * (c) OpenStudio <info@thelia.net>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace OpenStudio\CmsBundle\Symfony\Page;
+
+use Doctrine\DBAL\Connection;
+use OpenStudio\CmsBundle\Page\Storage\AdminListedPage;
+use OpenStudio\CmsBundle\Page\Storage\PageListCriteria;
+use OpenStudio\CmsBundle\Page\Storage\PageListRows;
+use OpenStudio\CmsBundle\Page\Storage\PageListSql;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Storage\StoredTime;
+
+/**
+ * The back-office list of the pages on a Symfony application: the statements of PageListSql, run through DBAL on
+ * `cms_page`, `cms_page_i18n` and `cms_page_content`. Text is stored as it is given: the connection carries
+ * four-byte characters.
+ */
+final readonly class DbalPageListRows implements PageListRows
+{
+    public function __construct(
+        private Connection $connection,
+    ) {
+    }
+
+    public function tree(string $locale, array $parents): array
+    {
+        if ([] === $parents) {
+            return [];
+        }
+
+        $byParent = [];
+
+        foreach ($this->rows(...PageListSql::tree($locale, array_values(array_unique($parents)))) as $row) {
+            $page = self::listed($row, $locale);
+            $byParent[$page->page->parent][] = $page;
+        }
+
+        return $byParent;
+    }
+
+    public function matching(string $locale, PageListCriteria $criteria, int $offset, int $limit): array
+    {
+        return array_map(static fn (array $row): AdminListedPage => self::listed($row, $locale), $this->rows(...PageListSql::matching($locale, $criteria, $offset, $limit)));
+    }
+
+    public function countMatching(string $locale, PageListCriteria $criteria): int
+    {
+        [$sql, $bindings] = PageListSql::count($locale, $criteria);
+
+        return (int) $this->connection->fetchOne($sql, $bindings);
+    }
+
+    public function contentsOf(array $ids, string $locale): array
+    {
+        $ids = array_values(array_unique($ids));
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        $contents = [];
+
+        foreach ($this->rows(...PageListSql::contents($ids, $locale)) as $row) {
+            $contents[(int) $row['page_id']] = new StoredPageContent(
+                (int) $row['id'],
+                (int) $row['page_id'],
+                (string) $row['locale'],
+                self::text($row['draft_document']),
+                self::text($row['draft_html']),
+                self::text($row['published_document']),
+                self::text($row['published_html']),
+                self::date($row['published_at']),
+                self::number($row['draft_updated_by']),
+                (int) $row['draft_version'],
+                self::text($row['draft_provenance']),
+                self::text($row['published_provenance']),
+                self::text($row['translated_from']),
+                self::text($row['source_fingerprint']),
+                self::date($row['created_at']),
+                self::date($row['updated_at']),
+            );
+        }
+
+        return $contents;
+    }
+
+    public function titlesInOtherLanguages(array $ids, string $locale): array
+    {
+        $ids = array_values(array_unique($ids));
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        $titles = [];
+
+        foreach ($this->rows(...PageListSql::otherTitles($ids, $locale)) as $row) {
+            $title = trim((string) self::text($row['title']));
+            $id = (int) $row['id'];
+
+            if ('' !== $title && !isset($titles[$id])) {
+                $titles[$id] = $title;
+            }
+        }
+
+        return $titles;
+    }
+
+    public function ancestorTitles(array $ids, string $locale): array
+    {
+        $pending = array_fill_keys($ids, true);
+        unset($pending[0]);
+        $known = [];
+
+        while ([] !== $pending) {
+            $found = $this->rows(...PageListSql::ancestors(array_keys($pending), $locale));
+            $pending = [];
+
+            foreach ($found as $row) {
+                $id = (int) $row['id'];
+
+                if (isset($known[$id])) {
+                    continue;
+                }
+
+                $known[$id] = ['parent' => (int) $row['parent'], 'title' => self::text($row['title'])];
+
+                if ($known[$id]['parent'] > 0 && !isset($known[$known[$id]['parent']])) {
+                    $pending[$known[$id]['parent']] = true;
+                }
+            }
+        }
+
+        return $known;
+    }
+
+    /**
+     * @param list<string> $bindings
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function rows(string $sql, array $bindings): array
+    {
+        return $this->connection->fetchAllAssociative($sql, $bindings);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function listed(array $row, string $locale): AdminListedPage
+    {
+        return new AdminListedPage(
+            new StoredPage(
+                (int) $row['id'],
+                (int) $row['parent'],
+                (int) $row['position'],
+                (int) $row['visible'],
+                (string) self::text($row['page_type']),
+                (int) $row['model'],
+                self::text($row['content_kind']),
+                (int) $row['title_band'],
+                self::text($row['fields']),
+                self::number($row['image_id']),
+                self::number($row['tag_id']),
+                self::date($row['publish_at']),
+                self::date($row['unpublish_at']),
+                self::date($row['deleted_at']),
+                self::number($row['created_by']),
+                self::number($row['updated_by']),
+                self::date($row['created_at']),
+                self::date($row['updated_at']),
+            ),
+            new StoredPageTexts($locale, self::text($row['text_title'])),
+        );
+    }
+
+    private static function text(mixed $value): ?string
+    {
+        return null === $value ? null : (string) $value;
+    }
+
+    private static function number(mixed $value): ?int
+    {
+        return null === $value ? null : (int) $value;
+    }
+
+    private static function date(mixed $value): ?\DateTimeImmutable
+    {
+        return null === $value ? null : StoredTime::read((string) $value);
+    }
+}

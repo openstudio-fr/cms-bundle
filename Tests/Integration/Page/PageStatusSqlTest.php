@@ -14,15 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\Storage\PageListCriteria;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageStatus;
-use TheliaCMS\Page\Admin\PageStatusCriteria;
 use TheliaCMS\Page\PropelPageContentRows;
+use TheliaCMS\Page\PropelPageListRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -30,12 +33,12 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
  * The two descriptions of the publication state have to agree.
  *
  * PageStatus::resolve() is the one the rest of the module trusts; the SQL in
- * PageStatusCriteria exists so the listing can keep only the drafts before it
+ * PageStatusSql exists so the listing can keep only the drafts before it
  * counts them and cuts a page of fifty rows. Two descriptions of one rule agree
  * until somebody changes one of them, so this builds a page in each of the five
  * states and asserts that both answers name the same one.
  */
-final class PageStatusCriteriaTest extends CmsIntegrationTestCase
+final class PageStatusSqlTest extends CmsIntegrationTestCase
 {
     use ClockSensitiveTrait;
 
@@ -60,40 +63,33 @@ final class PageStatusCriteriaTest extends CmsIntegrationTestCase
             // And the state resolved in PHP is the same one, on the same row.
             self::assertSame(
                 $state,
-                PageStatus::resolve($page, $this->contentOf($page, $locale)),
+                PageStatus::resolve($this->stored($page), $this->contentOf($page, $locale)),
                 \sprintf('PHP does not see page #%d as "%s"', $page->getId(), $expected),
             );
         }
     }
 
-    /** The state is read from the models (the list) and from the stored rows (the screens of one page): the same rules. */
-    public function testTheStoredRowsGiveTheStateTheModelsGive(): void
+    /** The state is read from the stored rows, as every screen reads it. */
+    public function testTheStoredRowsGiveTheStateOfEveryPage(): void
     {
         $locale = $this->locale();
         $pages = $this->onePageInEachState($locale);
         $ended = $this->createPage('Criteria ended', $locale);
         $ended->setUnpublishAt(new \DateTimeImmutable('-1 day'))->save();
         $pages[PageStatus::Unpublished->value.'-ended'] = $ended;
-        $rows = new PropelPageRows();
         $contents = new PropelPageContentRows();
 
         foreach ($pages as $expected => $page) {
             $state = PageStatus::from(explode('-', $expected)[0]);
-            $stored = $rows->find((int) $page->getId());
-            $content = $contents->find((int) $page->getId(), $locale);
 
-            self::assertNotNull($stored);
-            self::assertSame($state, PageStatus::resolve($page, $this->contentOf($page, $locale)), \sprintf('the models do not see page #%d as "%s"', $page->getId(), $expected));
-            self::assertSame($state, PageStatus::resolve($stored, $content), \sprintf('the stored rows do not see page #%d as "%s"', $page->getId(), $expected));
+            self::assertSame($state, PageStatus::resolve($this->stored($page), $contents->find((int) $page->getId(), $locale)), \sprintf('the stored rows do not see page #%d as "%s"', $page->getId(), $expected));
         }
 
-        self::assertSame(PageStatus::Draft, PageStatus::resolve($rows->find((int) $pages[PageStatus::Draft->value]->getId()) ?? self::fail('stored'), null), 'No content row: a draft.');
+        self::assertSame(PageStatus::Draft, PageStatus::resolve($this->stored($pages[PageStatus::Draft->value]), null), 'No content row: a draft.');
         self::assertSame(PageStatus::Draft, PageStatus::resolveContent(null));
-        self::assertSame(PageStatus::Published, PageStatus::resolveContent($this->contentOf($pages[PageStatus::Published->value], $locale)), 'The content as a model: online.');
-        self::assertSame(PageStatus::ModifiedSincePublish, PageStatus::resolveContent($this->contentOf($pages[PageStatus::ModifiedSincePublish->value], $locale)), 'The content as a model: changed since.');
-        self::assertSame(PageStatus::Draft, PageStatus::resolveContent($this->contentOf($pages[PageStatus::Draft->value], $locale)), 'The content as a model: a draft.');
         self::assertSame(PageStatus::Published, PageStatus::resolveContent($contents->find((int) $pages[PageStatus::Published->value]->getId(), $locale)), 'A content alone: online.');
         self::assertSame(PageStatus::ModifiedSincePublish, PageStatus::resolveContent($contents->find((int) $pages[PageStatus::ModifiedSincePublish->value]->getId(), $locale)));
+        self::assertSame(PageStatus::Draft, PageStatus::resolveContent($contents->find((int) $pages[PageStatus::Draft->value]->getId(), $locale)), 'A content with no publication: a draft.');
     }
 
     public function testTheCountersOfTheListAreThePhpStatesOfEveryLivePage(): void
@@ -112,7 +108,7 @@ final class PageStatusCriteriaTest extends CmsIntegrationTestCase
         $expected = array_fill_keys(array_map(static fn (PageStatus $status): string => $status->value, PageStatus::cases()), 0);
 
         foreach (CmsPageQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->filterByModel(0)->find() as $page) {
-            ++$expected[PageStatus::resolve($page, $this->contentOf($page, $locale))->value];
+            ++$expected[PageStatus::resolve($this->stored($page), $this->contentOf($page, $locale))->value];
         }
 
         $counts = $repository->statusCounts($locale);
@@ -149,8 +145,8 @@ final class PageStatusCriteriaTest extends CmsIntegrationTestCase
         $page = $this->createPage('Criteria instant', $locale);
         $content = $this->contentOf($page, $locale);
 
-        self::assertEquals($content?->getPublishedAt(), $content?->getUpdatedAt());
-        self::assertSame(PageStatus::Published, PageStatus::resolve($page, $content));
+        self::assertEquals($content?->publishedAt, $content?->updatedAt);
+        self::assertSame(PageStatus::Published, PageStatus::resolve($this->stored($page), $content));
         self::assertContains((int) $page->getId(), $this->idsSelectedBy(PageStatus::Published, $locale));
         self::assertNotContains((int) $page->getId(), $this->idsSelectedBy(PageStatus::ModifiedSincePublish, $locale));
     }
@@ -196,7 +192,7 @@ final class PageStatusCriteriaTest extends CmsIntegrationTestCase
         $modified = $this->createPage('Criteria modified', $locale);
         // Touched after the snapshot went live: what visitors see is no longer
         // what the editor last saved.
-        $this->contentOf($modified, $locale)
+        CmsPageContentQuery::create()->filterByPageId($modified->getId())->filterByLocale($locale)->findOne()
             ?->setDraftHtml('<p>rewritten</p>')
             ->setUpdatedAt($now->modify('+1 hour'))
             ->save();
@@ -225,22 +221,19 @@ final class PageStatusCriteriaTest extends CmsIntegrationTestCase
      */
     private function idsSelectedByAny(array $states, string $locale): array
     {
-        $query = CmsPageQuery::create()->filterByDeletedAt(null, Criteria::ISNULL);
+        $listing = new PropelPageListRows();
+        $criteria = new PageListCriteria(now: new \DateTimeImmutable(), statuses: $states);
 
-        PageStatusCriteria::restrictTo(
-            PageStatusCriteria::joinContent($query, $locale),
-            $states,
-            new \DateTimeImmutable(),
-        );
-
-        return array_map(intval(...), $query->select(['Id'])->find()->toArray());
+        return array_map(static fn ($listed): int => $listed->page->id, $listing->matching($locale, $criteria, 0, 100000));
     }
 
-    private function contentOf(CmsPage $page, string $locale): ?\TheliaCMS\Model\CmsPageContent
+    private function stored(CmsPage $page): StoredPage
     {
-        return CmsPageContentQuery::create()
-            ->filterByPageId($page->getId())
-            ->filterByLocale($locale)
-            ->findOne();
+        return (new PropelPageRows())->find((int) $page->getId()) ?? self::fail('The page is not stored.');
+    }
+
+    private function contentOf(CmsPage $page, string $locale): ?StoredPageContent
+    {
+        return (new PropelPageContentRows())->find((int) $page->getId(), $locale);
     }
 }
