@@ -206,11 +206,11 @@ final class GenerateCommand extends Command
         }
 
         \assert($page instanceof CmsPage);
-        $this->request->around(function () use ($page, $locale, $result, $sourceLocale, $source): void {
-            $contentTarget = $this->contentTargets->forPage($page, $locale);
+        $this->request->around(function () use ($page, $pageId, $locale, $result, $sourceLocale, $source): void {
+            $contentTarget = $this->contentTargets->forPage($pageId, $locale);
             // The draft the answer replaces is kept first: it can be put back.
             $this->contentWriter->keepDraft($contentTarget);
-            $this->writer->saveContent($page, $locale, $result->document, $result->provenance);
+            $this->writer->saveContent($pageId, $locale, $result->document, $result->provenance);
 
             if (null !== $source) {
                 $this->freshness->record($contentTarget, $sourceLocale, $source);
@@ -227,7 +227,7 @@ final class GenerateCommand extends Command
             // Only the columns the page holds nothing in, and an address only
             // where the language has none.
             if (null !== $result->header) {
-                $this->writer->saveTranslatedHeader($page, $locale, $result->header);
+                $this->writer->saveTranslatedHeader($pageId, $locale, $result->header);
             }
         }, $url);
         $io->success(\sprintf('Draft of page #%d saved in %s. Publish it with thelia_cms:publish --page %d.', $pageId, $locale, $pageId));

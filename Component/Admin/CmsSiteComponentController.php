@@ -48,7 +48,6 @@ use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use Twig\Environment;
 
@@ -423,14 +422,8 @@ final readonly class CmsSiteComponentController
         $left = [];
 
         foreach ($this->pagesUsing->drafts($name) as $draft) {
-            $page = CmsPageQuery::create()->findPk($draft['pageId']);
-
-            if (null === $page) {
-                continue;
-            }
-
             try {
-                $outcome = $this->writer->renderDraftAgain($page, $draft['locale']);
+                $outcome = $this->writer->renderDraftAgain($draft['pageId'], $draft['locale']);
             } catch (\Throwable) {
                 $outcome = null;
             }

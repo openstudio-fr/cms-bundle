@@ -26,7 +26,6 @@ use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Admin\KindContentTarget;
 use TheliaCMS\Page\Admin\PageContentTarget;
@@ -73,21 +72,23 @@ final readonly class ContentTargets
      *
      * @throws UnknownContentKindException when the page is a hidden content of a kind no active module declares
      */
-    public function forPage(CmsPage $page, string $locale): ContentTarget
+    public function forPage(int $pageId, string $locale): ContentTarget
     {
+        $page = $this->pages->find($pageId) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $pageId));
+
         if ($this->kinds->isOrphan($page)) {
-            throw UnknownContentKindException::forPage((int) $page->getId());
+            throw UnknownContentKindException::forPage($pageId);
         }
 
-        $target = $this->pageTarget($page, $locale);
+        $target = $this->pageTarget($pageId, $locale);
         $kind = $this->kinds->of($page);
 
-        return null === $kind ? $target : new KindContentTarget($target, $page, $kind, $locale, $this->activityLog, $this->httpCache);
+        return null === $kind ? $target : new KindContentTarget($target, $pageId, $kind, $locale, $this->activityLog, $this->httpCache);
     }
 
-    private function pageTarget(CmsPage $page, string $locale): PageContentTarget
+    private function pageTarget(int $pageId, string $locale): PageContentTarget
     {
-        return new PageContentTarget($page, $locale, $this->activityLog, $this->invalidator, $this->fields, $this->placeholders, $this->searchText, $this->pageRevisions, $this->urls, $this->authorship, $this->webhooks, $this->pageContents, $this->pages, $this->pageSearch);
+        return new PageContentTarget($pageId, $locale, $this->activityLog, $this->invalidator, $this->fields, $this->placeholders, $this->searchText, $this->pageRevisions, $this->urls, $this->authorship, $this->webhooks, $this->pageContents, $this->pages, $this->pageSearch);
     }
 
     public function forItem(CatalogueItem $item): ItemContentTarget

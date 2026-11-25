@@ -65,11 +65,11 @@ final class SiteComponentTest extends CmsIntegrationTestCase
             self::assertStringContainsString('name', implode(' ', $exception->problems));
         }
 
-        $this->writer()->saveContent($page, $this->locale(), new Document([
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('intro', 'cms:richtext', ['html' => '<h1>Tarifs</h1>']),
             new Section('plans', 'Site:PriceTable', ['title' => 'Nos formules', 'plans' => [['name' => 'Studio', 'price' => '40 €', 'details' => '<p>Une heure</p><script>alert(1)</script>']]]),
         ]));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $content = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
         self::assertNotNull($content);

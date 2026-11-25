@@ -77,7 +77,7 @@ final class TranslationsFollowCommandTest extends AdminScreenTestCase
         $rewritten = $this->untrackedTranslation('Réécrite depuis un brief', $target, sourceSavedBeforeTheCall: true);
         $this->ledgerEntryAfter($rewritten, $target, 'brief');
         $binned = $this->untrackedTranslation('À la corbeille', $target, sourceSavedBeforeTheCall: true);
-        $this->getService(CmsPageWriter::class)->moveToTrash($binned);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $binned->getId());
 
         $item = $this->untrackedItemTranslation($target);
 
@@ -94,7 +94,7 @@ final class TranslationsFollowCommandTest extends AdminScreenTestCase
         self::assertSame($this->locale(), $itemLink?->sourceLocale, 'The items of the catalogue are read the same way.');
 
         // What is tied is then followed like any translation.
-        $this->getService(CmsPageWriter::class)->saveContent($proven, $this->locale(), Document::richText('<h2>Nos tarifs, revus</h2>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $proven->getId(), $this->locale(), Document::richText('<h2>Nos tarifs, revus</h2>'));
         self::assertTrue($this->pageLink($proven, $target)?->isStale());
     }
 
@@ -121,7 +121,7 @@ final class TranslationsFollowCommandTest extends AdminScreenTestCase
         $before = $this->storedLink($page, $target);
 
         // Changed since, the ledger entry is older than the source: a second run must not take the new source as the one written from.
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), Document::richText('<h2>Suivie, modifiée</h2>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Suivie, modifiée</h2>'));
         $this->follow(['--apply' => true]);
 
         self::assertSame($before, $this->storedLink($page, $target));
@@ -138,7 +138,7 @@ final class TranslationsFollowCommandTest extends AdminScreenTestCase
     private function untrackedTranslation(string $title, Lang $target, bool $sourceSavedBeforeTheCall): CmsPage
     {
         $page = $this->createPage($title, published: false);
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), Document::richText(\sprintf('<h2>%s</h2>', $title)));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h2>%s</h2>', $title)));
         $this->api->answer(FakeAiGateway::response(json_encode(['version' => 1, 'sections' => [
             ['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Translated</h2>']],
         ]], \JSON_THROW_ON_ERROR)));
@@ -212,7 +212,7 @@ final class TranslationsFollowCommandTest extends AdminScreenTestCase
         CmsPageContentTableMap::clearInstancePool();
         $targets = $this->getService(ContentTargets::class);
 
-        return $this->getService(TranslationFreshness::class)->link($targets->forPage($page, $target->getLocale()), static fn (string $locale) => $targets->forPage($page, $locale));
+        return $this->getService(TranslationFreshness::class)->link($targets->forPage((int) $page->getId(), $target->getLocale()), static fn (string $locale) => $targets->forPage((int) $page->getId(), $locale));
     }
 
     private function itemLink(Content $item, Lang $target): ?TranslationLink

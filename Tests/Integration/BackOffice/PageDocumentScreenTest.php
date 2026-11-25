@@ -208,7 +208,7 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
     {
         $token = $this->tokenOfTheScripts($this->screen('/admin/cms/pages'));
         $binned = $this->createPage('Documents binned');
-        $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class)->moveToTrash($binned);
+        $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class)->moveToTrash((int) $binned->getId());
 
         foreach ([99999999, (int) $binned->getId()] as $id) {
             $this->client->request('POST', $this->url($id), ['_token' => $token], ['files' => [$this->file('Rien.pdf', self::PDF)]], self::SAME_SITE);

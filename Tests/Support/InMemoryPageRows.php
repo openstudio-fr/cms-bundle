@@ -267,6 +267,17 @@ final class InMemoryPageRows implements PageRows
         return array_keys(array_filter($this->pages, static fn (StoredPage $page): bool => $page->pageType === $pageType && 1 === $page->model));
     }
 
+    public function idsOutOfTheBin(array $only = [], ?int $model = null, ?int $exceptModel = null): array
+    {
+        $ids = array_keys(array_filter($this->pages, static fn (StoredPage $page): bool => null === $page->deletedAt
+            && ([] === $only || \in_array($page->id, $only, true))
+            && (null === $model || $page->model === $model)
+            && (null === $exceptModel || $page->model !== $exceptModel)));
+        sort($ids);
+
+        return $ids;
+    }
+
     public function create(NewPage $page): int
     {
         $now = StoredTime::now();

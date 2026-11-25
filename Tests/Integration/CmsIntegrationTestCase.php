@@ -290,10 +290,10 @@ abstract class CmsIntegrationTestCase extends IntegrationTestCase
 
         $writer = $this->writer();
         $writer->saveDraft($page, $locale, new PageDraft(title: $title));
-        $writer->saveContent($page, $locale, Document::richText($html ?? \sprintf('<h2>%s</h2>', htmlspecialchars($title))));
+        $writer->saveContent((int) $page->getId(), $locale, Document::richText($html ?? \sprintf('<h2>%s</h2>', htmlspecialchars($title))));
 
         if ($published) {
-            $writer->publish($page, $locale);
+            $writer->publish((int) $page->getId(), $locale);
         }
 
         $this->createdPages[] = (int) $page->getId();

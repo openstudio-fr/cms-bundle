@@ -444,6 +444,31 @@ trait PageWritesContract
         self::assertSame([], $this->pageRows()->modelsOf('nobody'));
     }
 
+    public function testTheIdsOutOfTheBinAreFilteredByTheModelTheWayTheCommandsAndTheRegenerationAskForThem(): void
+    {
+        $page = $this->pageRows()->create(new NewPage(pageType: 'article'));
+        $binnedPage = $this->pageRows()->create(new NewPage(pageType: 'article'));
+        $model = $this->pageRows()->create(new NewPage(pageType: 'article', model: 1));
+        $kind = $this->pageRows()->create(new NewPage(visible: 0, model: 2, contentKind: 'guide'));
+        $laterPage = $this->pageRows()->create(new NewPage(pageType: 'article'));
+        $this->pageRows()->moveToBin([$binnedPage], null);
+        $mine = [$laterPage, $kind, $model, $binnedPage, $page];
+        $none = $this->pageRows()->create(new NewPage(pageType: 'article'));
+        $ofMine = static fn (array $ids): array => array_values(array_intersect($ids, $mine));
+
+        // The pages the commands take: no model, out of the bin, by id.
+        self::assertSame([$page, $laterPage], $ofMine($this->pageRows()->idsOutOfTheBin(model: 0)));
+        // Every page out of the bin, the models and the contents of a kind with them.
+        self::assertSame([$page, $model, $kind, $laterPage], $ofMine($this->pageRows()->idsOutOfTheBin()));
+        // What the regeneration of the addresses takes: everything but the hidden contents of a kind.
+        self::assertSame([$page, $model, $laterPage], $ofMine($this->pageRows()->idsOutOfTheBin(exceptModel: 2)));
+        // Those asked for: the bin is out whatever the ids say, and the filter of the model still applies.
+        self::assertSame([$page, $kind], $this->pageRows()->idsOutOfTheBin([$kind, $binnedPage, $page]));
+        self::assertSame([$page], $this->pageRows()->idsOutOfTheBin([$kind, $binnedPage, $page], model: 0));
+        self::assertSame([$page], $this->pageRows()->idsOutOfTheBin([$kind, $binnedPage, $page], exceptModel: 2));
+        self::assertSame([], $this->pageRows()->idsOutOfTheBin([$none + 1000]));
+    }
+
     /**
      * @return list<int|string|null>
      */

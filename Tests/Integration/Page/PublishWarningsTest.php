@@ -45,7 +45,7 @@ final class PublishWarningsTest extends AdminScreenTestCase
         $page = $this->brokenPage();
 
         $this->withHeadingMode('warn', function () use ($page): void {
-            $warnings = $this->pages()->publish($page, $this->locale());
+            $warnings = $this->pages()->publish((int) $page->getId(), $this->locale());
 
             self::assertCount(1, $warnings);
             self::assertStringContainsString('level', $warnings[0]);
@@ -59,7 +59,7 @@ final class PublishWarningsTest extends AdminScreenTestCase
         $page = $this->createPage('Propre', published: false);
 
         $this->withHeadingMode('warn', function () use ($page): void {
-            self::assertSame([], $this->pages()->publish($page, $this->locale()));
+            self::assertSame([], $this->pages()->publish((int) $page->getId(), $this->locale()));
         });
     }
 
@@ -70,7 +70,7 @@ final class PublishWarningsTest extends AdminScreenTestCase
         $this->withHeadingMode('block', function () use ($page): void {
             $this->expectException(HeadingStructureException::class);
 
-            $this->pages()->publish($page, $this->locale());
+            $this->pages()->publish((int) $page->getId(), $this->locale());
         });
     }
 
@@ -163,7 +163,7 @@ final class PublishWarningsTest extends AdminScreenTestCase
     private function brokenPage(): CmsPage
     {
         $page = $this->createPage('Titres', published: false);
-        $this->pages()->saveContent($page, $this->locale(), Document::richText(self::BROKEN));
+        $this->pages()->saveContent((int) $page->getId(), $this->locale(), Document::richText(self::BROKEN));
 
         return $page;
     }

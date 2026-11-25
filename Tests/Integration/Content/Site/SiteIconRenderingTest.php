@@ -125,7 +125,7 @@ final class SiteIconRenderingTest extends CmsIntegrationTestCase
     private function storedHtml(string $icon): string
     {
         $page = $this->createPage('Icon page', published: false);
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('card', 'Site:IconCard', ['title' => 'Hello', 'icon' => $icon]),
         ]));
 

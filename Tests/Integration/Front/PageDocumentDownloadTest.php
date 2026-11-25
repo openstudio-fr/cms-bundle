@@ -261,10 +261,10 @@ final class PageDocumentDownloadTest extends WebIntegrationTestCase
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
 
         $writer->saveDraft($page, $locale, new PageDraft(title: $title));
-        $writer->saveContent($page, $locale, Document::richText(\sprintf('<h1>%s</h1>', htmlspecialchars($title))));
+        $writer->saveContent((int) $page->getId(), $locale, Document::richText(\sprintf('<h1>%s</h1>', htmlspecialchars($title))));
 
         if ($published) {
-            $writer->publish($page, $locale);
+            $writer->publish((int) $page->getId(), $locale);
         }
 
         return $page;

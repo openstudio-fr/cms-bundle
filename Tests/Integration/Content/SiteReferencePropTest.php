@@ -57,7 +57,7 @@ final class SiteReferencePropTest extends AdminScreenTestCase
         $page = $this->createPage('Shelf page', published: false);
         // A screen rendered before the sections are, as the screens of the module expect.
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('shelf', 'Site:ReferenceShelf', ['title' => 'Picked for you', 'category' => $category->getId(), 'products' => [['id' => $product->getId()]]]),
         ]));
 
@@ -97,7 +97,7 @@ final class SiteReferencePropTest extends AdminScreenTestCase
 
         $page = $this->createPage('Bare shelf page', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('bare', 'Site:BareShelf', ['products' => [['id' => $product->getId()]]]),
         ]));
 

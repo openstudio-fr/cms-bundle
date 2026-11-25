@@ -174,15 +174,15 @@ final class StaleTranslationTest extends AdminScreenTestCase
         $page = $this->createPage('Nos tarifs', published: false);
         $target = $this->otherLanguage();
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $target->getLocale(), Document::richText('<h2>Our prices</h2>'));
+        $writer->saveContent((int) $page->getId(), $target->getLocale(), Document::richText('<h2>Our prices</h2>'));
         $freshness = $this->getService(TranslationFreshness::class);
         $targets = $this->getService(ContentTargets::class);
 
-        self::assertFalse($freshness->follow($targets->forPage($page, $target->getLocale()), $targets->forPage($page, $target->getLocale())), 'A language is not the translation of itself.');
+        self::assertFalse($freshness->follow($targets->forPage((int) $page->getId(), $target->getLocale()), $targets->forPage((int) $page->getId(), $target->getLocale())), 'A language is not the translation of itself.');
 
-        $writer->saveContent($page, $this->locale(), new Document([]));
-        self::assertFalse($freshness->follow($targets->forPage($page, $target->getLocale()), $targets->forPage($page, $this->locale())), 'A source that holds nothing is nothing to follow.');
-        self::assertFalse($freshness->follow($targets->forPage($page, $target->getLocale()), $targets->forPage($page, 'xx_XX')), 'Neither is a language the page has no row in.');
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([]));
+        self::assertFalse($freshness->follow($targets->forPage((int) $page->getId(), $target->getLocale()), $targets->forPage((int) $page->getId(), $this->locale())), 'A source that holds nothing is nothing to follow.');
+        self::assertFalse($freshness->follow($targets->forPage((int) $page->getId(), $target->getLocale()), $targets->forPage((int) $page->getId(), 'xx_XX')), 'Neither is a language the page has no row in.');
         self::assertNull($this->pageLink($page, $target->getLocale()));
     }
 
@@ -190,7 +190,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
     {
         $page = $this->pageWithASource('Nos tarifs');
         $target = $this->otherLanguage();
-        $this->getService(CmsPageWriter::class)->saveContent($page, $target->getLocale(), Document::richText('<h2>Our prices</h2>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $target->getLocale(), Document::richText('<h2>Our prices</h2>'));
         $content = $this->content($page, $target);
         self::assertNotNull($content);
         // What the fingerprint of the whole draft of an earlier design looked like.
@@ -304,7 +304,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
     {
         $page = $this->pageWithASource('Nos engagements');
         $target = $this->otherLanguage();
-        $this->getService(CmsPageWriter::class)->saveContent($page, $target->getLocale(), Document::richText('<h2>Our commitments</h2>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $target->getLocale(), Document::richText('<h2>Our commitments</h2>'));
 
         $screen = $this->screen($this->pageUrl($page, $target));
         self::assertSame(0, $screen->filter('[data-testid="cms-content-translation-ok"], [data-testid="cms-content-translation-stale"]')->count(), 'Written by hand, it is not followed.');
@@ -429,7 +429,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
         $this->saveSource($model, [$this->intro('Changé')]);
         self::assertSame(2, $this->staleCount($target), 'Both are out of date for now.');
 
-        $this->getService(CmsPageWriter::class)->moveToTrash($binned);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $binned->getId());
         $model->setModel(1)->save();
 
         self::assertSame(0, $this->staleCount($target), 'A page in the bin and the model of a type are not pages of the site.');
@@ -451,7 +451,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
      */
     private function saveSource(CmsPage $page, array $sections): void
     {
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document($sections));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document($sections));
     }
 
     private function saveItemSource(int $id, string $html): void
@@ -557,7 +557,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
     {
         $targets = $this->getService(ContentTargets::class);
 
-        return $this->getService(TranslationFreshness::class)->link($targets->forPage($page, $locale), static fn (string $source) => $targets->forPage($page, $source));
+        return $this->getService(TranslationFreshness::class)->link($targets->forPage((int) $page->getId(), $locale), static fn (string $source) => $targets->forPage((int) $page->getId(), $source));
     }
 
     private function itemLink(int $id, string $locale): ?TranslationLink

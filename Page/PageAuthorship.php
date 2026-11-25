@@ -16,7 +16,6 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use TheliaCMS\Model\CmsPage;
 
 /**
  * Who created a page and who changed it last: the administrator acting, and
@@ -37,24 +36,6 @@ final readonly class PageAuthorship
         $id = $this->access->administratorId();
 
         return null === $id ? null : (int) $id;
-    }
-
-    /**
-     * On a page about to be saved: created by the administrator acting when
-     * it is new, changed by them in any case. The one gesture still on the
-     * model: the files of lots J2b and J2c that save a `CmsPage` by itself
-     * (the zone, the kinds, the header translation, the import) call it; the
-     * writes that go through `PageRows` pass `author()` instead.
-     */
-    public function stamp(CmsPage $page): CmsPage
-    {
-        $author = $this->author();
-
-        if ($page->isNew()) {
-            $page->setCreatedBy($author);
-        }
-
-        return $page->setUpdatedBy($author);
     }
 
     /**

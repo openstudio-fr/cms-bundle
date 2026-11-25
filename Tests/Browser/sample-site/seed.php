@@ -886,7 +886,7 @@ if (null !== $home) {
         $links = [];
 
         foreach ([$gear, $advice, $portraits] as $rank => $rubricPage) {
-            $slug = $addresses->slugOf($rubricPage, $locale) ?? $addresses->slugOf($rubricPage, 'fr_FR');
+            $slug = $addresses->slugOf((int) $rubricPage->getId(), $locale) ?? $addresses->slugOf((int) $rubricPage->getId(), 'fr_FR');
             $links[] = '<a href="/'.$html((string) $slug).'">'.$html($columns[$rank][0]).'</a>';
         }
 

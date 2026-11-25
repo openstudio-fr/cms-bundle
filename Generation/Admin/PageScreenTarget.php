@@ -168,7 +168,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
 
     public function contentTarget(): ContentTarget
     {
-        return $this->contentTargets->forPage($this->page, $this->locale());
+        return $this->contentTargets->forPage((int) $this->page->getId(), $this->locale());
     }
 
     public function generationTarget(): GenerationTarget
@@ -198,12 +198,12 @@ final readonly class PageScreenTarget implements ContentScreenTarget
 
     public function translationLink(): ?TranslationLink
     {
-        return $this->freshness->link($this->contentTarget(), fn (string $locale): ContentTarget => $this->contentTargets->forPage($this->page, $locale));
+        return $this->freshness->link($this->contentTarget(), fn (string $locale): ContentTarget => $this->contentTargets->forPage((int) $this->page->getId(), $locale));
     }
 
     public function followTranslation(string $sourceLocale): bool
     {
-        return $this->freshness->follow($this->contentTarget(), $this->contentTargets->forPage($this->page, $sourceLocale));
+        return $this->freshness->follow($this->contentTarget(), $this->contentTargets->forPage((int) $this->page->getId(), $sourceLocale));
     }
 
     public function recordTranslation(string $sourceLocale, TranslationSource $source): void
@@ -240,7 +240,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
 
         // Only the columns the page holds nothing in, and an address only where
         // the language has none.
-        return null === $alongside->header ? null : $this->pageWriter->saveTranslatedHeader($this->page, $locale, $alongside->header);
+        return null === $alongside->header ? null : $this->pageWriter->saveTranslatedHeader((int) $this->page->getId(), $locale, $alongside->header);
     }
 
     public function nothingToChange(): string

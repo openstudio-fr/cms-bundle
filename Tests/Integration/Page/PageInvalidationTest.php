@@ -75,7 +75,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Gratin de pâtes', published: false);
 
-        $this->writer->publish($page, $this->locale());
+        $this->writer->publish((int) $page->getId(), $this->locale());
 
         self::assertSame([CacheTags::partial(PageListPartial::NAME), CacheTags::page((int) $page->getId())], $this->purger->purged);
     }
@@ -85,7 +85,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
         $page = $this->createPage('Gratin de pâtes');
         $this->linkFromTheMainMenu($page);
 
-        $this->writer->publish($page, $this->locale());
+        $this->writer->publish((int) $page->getId(), $this->locale());
 
         self::assertNotContains(CacheTags::MENUS, $this->purger->purged, 'Its title and its address are the same: the menus did not change.');
         self::assertNotContains(CacheTags::SITE, $this->purger->purged);
@@ -97,7 +97,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
         $page = $this->createPage('Gratin de pâtes', published: false);
         $this->linkFromTheMainMenu($page);
 
-        $this->writer->publish($page, $this->locale());
+        $this->writer->publish((int) $page->getId(), $this->locale());
 
         self::assertContains(CacheTags::MENUS, $this->purger->purged);
         self::assertNotContains(CacheTags::SITE, $this->purger->purged);
@@ -172,7 +172,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
         $menus = $this->getService(CmsMenuProvider::class);
         self::assertSame(['Gratin de pâtes'], array_column($menus->menu('main', $this->locale()), 'label'));
 
-        $this->writer->moveToTrash($page);
+        $this->writer->moveToTrash((int) $page->getId());
 
         self::assertSame([], $menus->menu('main', $this->locale()));
         self::assertContains(CacheTags::MENUS, $this->purger->purged);
@@ -182,9 +182,9 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
     {
         $parent = $this->createPage('Recettes');
         $child = $this->createPage('Gratin de pâtes', parent: (int) $parent->getId());
-        $this->writer()->moveToTrash($parent);
+        $this->writer()->moveToTrash((int) $parent->getId());
 
-        $this->writer->restore($parent, $this->locale());
+        $this->writer->restore((int) $parent->getId(), $this->locale());
 
         self::assertContains(CacheTags::page((int) $parent->getId()), $this->purger->purged);
         self::assertContains(CacheTags::page((int) $child->getId()), $this->purger->purged);
@@ -198,7 +198,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
         TheliaCMS::setConfigValue('home_page_id', (string) $formerHome->getId());
 
         try {
-            $this->writer->setAsHome($home);
+            $this->writer->setAsHome((int) $home->getId());
         } finally {
             TheliaCMS::setConfigValue('home_page_id', (string) $setting);
         }

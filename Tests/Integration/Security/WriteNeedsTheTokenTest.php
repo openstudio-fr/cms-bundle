@@ -61,7 +61,7 @@ final class WriteNeedsTheTokenTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Token trash');
         $id = (int) $page->getId();
-        $this->getService(CmsPageWriter::class)->moveToTrash($page);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $page->getId());
         $action = \sprintf('/admin/cms/pages/%d/restore', $id);
 
         self::assertSame(403, $this->send('POST', $action));

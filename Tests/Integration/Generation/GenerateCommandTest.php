@@ -141,14 +141,14 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Notre atelier', html: '<h1>Notre atelier</h1><p>Fondé en 1987 à Lyon.</p>');
         $target = 'fr_FR' === $this->locale() ? 'en_US' : 'fr_FR';
-        $this->getService(CmsPageWriter::class)->saveContent($page, $target, Document::richText('<h1>Our workshop</h1><p>By hand.</p>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $target, Document::richText('<h1>Our workshop</h1><p>By hand.</p>'));
         $this->answerWith('<h1>Our workshop</h1><p>Founded in 1987 in Lyon.</p>');
 
         $tester = $this->generate(['--page' => (string) $page->getId(), '--locale' => $target, '--translate-from' => $this->locale()]);
 
         self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
         $targets = $this->getService(ContentTargets::class);
-        $link = $this->getService(TranslationFreshness::class)->link($targets->forPage($page, $target), static fn (string $locale) => $targets->forPage($page, $locale));
+        $link = $this->getService(TranslationFreshness::class)->link($targets->forPage((int) $page->getId(), $target), static fn (string $locale) => $targets->forPage((int) $page->getId(), $locale));
         self::assertSame($this->locale(), $link?->sourceLocale, 'The command records what it wrote from.');
         self::assertFalse($link->isStale());
         self::assertSame(1, CmsPageRevisionQuery::create()->filterByPageId($page->getId())->filterByLocale($target)->filterByLabel(ContentVersions::DRAFT_LABEL)->count(), 'The draft the command replaces is kept, as the screen keeps it.');

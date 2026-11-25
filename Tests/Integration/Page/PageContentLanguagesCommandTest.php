@@ -70,8 +70,8 @@ final class PageContentLanguagesCommandTest extends CmsIntegrationTestCase
     {
         [$id, $first, $second] = $this->pageWithTwoDrafts();
         $contents = new PropelPageContentRows();
-        $this->writer()->publish($this->page($id), $first);
-        $this->writer()->publish($this->page($id), $second);
+        $this->writer()->publish((int) $this->page($id)->getId(), $first);
+        $this->writer()->publish((int) $this->page($id)->getId(), $second);
         $contents->ensure($id, 'xx_XX');
         $contents->saveDraft($id, 'yy_YY', '{}', '<p>draft</p>', null, null, 1);
         $this->makePublishedStale($id, [$first, $second]);
@@ -93,7 +93,7 @@ final class PageContentLanguagesCommandTest extends CmsIntegrationTestCase
         $first = $this->locale();
         $second = $this->otherLocale($first);
         $page = $this->createPage('Deux langues', published: false);
-        $this->writer()->saveContent($page, $second, Document::richText('<h2>Second</h2><p>Un texte.</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $second, Document::richText('<h2>Second</h2><p>Un texte.</p>'));
 
         return [(int) $page->getId(), $first, $second];
     }

@@ -321,6 +321,25 @@ final readonly class PropelPageRows implements PageRows
         return array_map(intval(...), $ids);
     }
 
+    public function idsOutOfTheBin(array $only = [], ?int $model = null, ?int $exceptModel = null): array
+    {
+        $query = CmsPageQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->orderById();
+
+        if ([] !== $only) {
+            $query->filterById($only, Criteria::IN);
+        }
+
+        if (null !== $model) {
+            $query->filterByModel($model);
+        }
+
+        if (null !== $exceptModel) {
+            $query->filterByModel($exceptModel, Criteria::NOT_EQUAL);
+        }
+
+        return array_map(intval(...), $query->select(['Id'])->find()->toArray());
+    }
+
     public function ofKind(string $kind, bool $inBin = false): array
     {
         $query = CmsPageQuery::create()

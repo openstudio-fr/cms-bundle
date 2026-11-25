@@ -206,7 +206,7 @@ final class IconPropTest extends AdminScreenTestCase
         $page = $this->createPage('Icon page', published: false);
         // A screen rendered before the sections are, as the screens of the module expect.
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document($sections));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document($sections));
 
         return $page;
     }

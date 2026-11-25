@@ -36,7 +36,7 @@ final class ModelPageSettingsScreenTest extends AdminScreenTestCase
         $model = $this->givenTheModel();
 
         try {
-            $this->writer()->moveToTrash($model);
+            $this->writer()->moveToTrash((int) $model->getId());
             self::fail('A model went to the bin.');
         } catch (ModelPageSettingException) {
         }

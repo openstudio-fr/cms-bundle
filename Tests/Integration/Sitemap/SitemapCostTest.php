@@ -126,7 +126,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $this->emptyTheCache();
         self::assertStringContainsString('<lastmod>'.$yesterday->format('c').'</lastmod>', $this->render($this->languages[0]));
 
-        $this->writer()->publish($page, $this->languages[0]);
+        $this->writer()->publish((int) $page->getId(), $this->languages[0]);
 
         self::assertStringNotContainsString($yesterday->format('c'), $this->render($this->languages[0]));
     }
@@ -136,7 +136,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page dépubliée', $this->languages[0]);
         self::assertStringContainsString('page-depubliee', $this->render($this->languages[0]));
 
-        $this->writer()->unpublish($page, $this->languages[0]);
+        $this->writer()->unpublish((int) $page->getId(), $this->languages[0]);
 
         self::assertStringNotContainsString('page-depubliee', $this->render($this->languages[0]));
     }
@@ -156,7 +156,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page à la corbeille', $this->languages[0]);
         self::assertStringContainsString('page-a-la-corbeille', $this->render($this->languages[0]));
 
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
 
         self::assertStringNotContainsString('page-a-la-corbeille', $this->render($this->languages[0]));
     }
@@ -306,8 +306,8 @@ final class SitemapCostTest extends CmsIntegrationTestCase
 
             $title = $label.' (second language)';
             $this->writer()->saveDraft($page, $this->languages[1], new PageDraft(title: $title));
-            $this->writer()->saveContent($page, $this->languages[1], Document::richText('<h2>'.$title.'</h2>'));
-            $this->writer()->publish($page, $this->languages[1]);
+            $this->writer()->saveContent((int) $page->getId(), $this->languages[1], Document::richText('<h2>'.$title.'</h2>'));
+            $this->writer()->publish((int) $page->getId(), $this->languages[1]);
 
             $pages[] = $page;
         }

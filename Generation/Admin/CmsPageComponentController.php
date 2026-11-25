@@ -187,7 +187,7 @@ final readonly class CmsPageComponentController
         try {
             $section = new Section($current->freeSectionId($component->name()), $component->name(), $definition->normalizeProps($definition->sample()));
             $document = $current->withSectionAppended($section);
-            $this->steps->record($this->contentTargets->forPage($page, $locale), 'component', $section->id, fn () => $this->writer->saveContent($page, $locale, $document, null, DraftNotice::posted($request)));
+            $this->steps->record($this->contentTargets->forPage((int) $page->getId(), $locale), 'component', $section->id, fn () => $this->writer->saveContent((int) $page->getId(), $locale, $document, null, DraftNotice::posted($request)));
         } catch (StaleDraftException $stale) {
             // The component is kept in the catalogue all the same: only its
             // place in a draft that moved is refused.

@@ -97,8 +97,8 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
         $zone = $this->publishedZone('<h2>Soldes</h2><p>Premier texte.</p>');
         $document = $this->getService(SiteExporter::class)->export();
 
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Texte du site.</p>'));
-        $this->writer()->publish($zone, $this->locale());
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Texte du site.</p>'));
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
 
         $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($document), new ImportOptions());
         self::assertSame(1, CmsPageQuery::create()->filterByModel(HeaderZone::MODEL)->count(), 'No second zone.');
@@ -138,8 +138,8 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
     private function publishedZone(string $html): CmsPage
     {
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText($html));
-        $this->writer()->publish($zone, $this->locale());
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText($html));
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
 
         return $zone;
     }

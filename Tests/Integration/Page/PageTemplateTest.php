@@ -94,7 +94,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
         $this->expectException(ModelPagePublicationException::class);
 
-        $this->writer()->publish($model, $this->locale());
+        $this->writer()->publish((int) $model->getId(), $this->locale());
     }
 
     public function testATypeHasOneModel(): void
@@ -135,16 +135,27 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $page = $this->givenARecipe('Gratin', ['cooking_time' => 30], publish: false);
 
         try {
-            $this->writer()->publish($page, $this->locale());
+            $this->writer()->publish((int) $page->getId(), $this->locale());
             self::fail('The page is refused.');
         } catch (MissingPageFieldsException $exception) {
             self::assertSame(['Personnes'], $exception->labels);
         }
 
         $this->writer()->saveFields($page, $this->locale(), ['servings' => 2]);
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         self::assertNotNull($this->published()->find((int) $page->getId(), $this->locale()));
+    }
+
+    public function testARequiredTranslatedFieldIsReadInTheLanguageThePageIsPublishedIn(): void
+    {
+        $this->givenTheRecipeType();
+        $this->typeWriter()->saveField('recipe-test', null, $this->locale(), ['code' => 'note', 'kind' => 'text', 'label' => 'Note', 'translated' => true, 'required' => true]);
+        $page = $this->givenARecipe('Gratin', ['servings' => 2, 'note' => 'À servir chaud.'], publish: false);
+
+        $this->writer()->publish((int) $page->getId(), $this->locale());
+
+        self::assertNotNull($this->published()->find((int) $page->getId(), $this->locale()), 'The value is held in the language of the publication.');
     }
 
     public function testTheValuesOfAPageAreCheckedAgainstItsType(): void
@@ -337,7 +348,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
     private function givenTheModel(): CmsPage
     {
         $model = $this->writer()->createModel('recipe-test', $this->locale(), 'Recette (modèle)');
-        $this->writer()->saveContent($model, $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
+        $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
         $this->writer()->saveFields($model, $this->locale(), ['servings' => 4, 'cooking_time' => 45, 'tip' => 'Servir tiède.']);
 
         return $model;
@@ -353,7 +364,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title, fields: $fields));
 
         if ($publish) {
-            $this->writer()->publish($page, $this->locale());
+            $this->writer()->publish((int) $page->getId(), $this->locale());
         }
 
         return $page;

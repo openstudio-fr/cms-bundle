@@ -58,8 +58,8 @@ final class KindRoundTripTest extends CmsIntegrationTestCase
         $this->createPage('Page de la boutique');
         $content = $this->kindContent('test_guide', 'Guide aller-retour', html: '<h2>Tailles</h2><p>Guide aller-retour des mesures.</p>');
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau de la zone.</p>'));
-        $this->writer()->publish($zone, $this->locale());
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau de la zone.</p>'));
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
 
         $document = $this->getService(SiteExporter::class)->export();
 
@@ -152,8 +152,8 @@ final class KindRoundTripTest extends CmsIntegrationTestCase
     public function testAFileWrittenBeforeTheKindsStillImportsTheZone(): void
     {
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau ancien.</p>'));
-        $this->writer()->publish($zone, $this->locale());
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau ancien.</p>'));
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
         $document = $this->getService(SiteExporter::class)->export();
         $document['version'] = 4;
 

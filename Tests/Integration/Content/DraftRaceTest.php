@@ -78,7 +78,7 @@ final class DraftRaceTest extends CmsIntegrationTestCase
                     time_nanosleep(0, max(0, (int) (($start - microtime(true)) * 1e9)));
 
                     try {
-                        $this->writer()->saveContent($page, $this->locale(), Document::richText(\sprintf('<p>Rédacteur %d.</p>', $editor)), null, $read);
+                        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<p>Rédacteur %d.</p>', $editor)), null, $read);
 
                         return 'saved';
                     } catch (StaleDraftException) {
@@ -136,7 +136,7 @@ final class DraftRaceTest extends CmsIntegrationTestCase
 
         self::assertFileExists($this->results.'/written', 'The child never wrote.');
 
-        $outcome = $this->writer()->renderDraftAgain($page, $this->locale());
+        $outcome = $this->writer()->renderDraftAgain((int) $page->getId(), $this->locale());
         pcntl_waitpid($pid, $status);
 
         self::assertSame(DraftRendering::ChangedMeanwhile, $outcome);

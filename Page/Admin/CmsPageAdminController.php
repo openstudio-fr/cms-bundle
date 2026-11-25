@@ -262,7 +262,7 @@ final readonly class CmsPageAdminController
         $lang = $this->editLang($request);
 
         $page = $this->livePageOrFail($id);
-        $this->writer->unpublish($page, $lang->getLocale());
+        $this->writer->unpublish((int) $page->getId(), $lang->getLocale());
 
         // A content of a kind has no settings screen of its own: it is written on the content screen.
         return null !== $this->kinds->of($page)
@@ -277,7 +277,7 @@ final readonly class CmsPageAdminController
         $lang = $this->editLang($request);
 
         try {
-            if ($this->writer->removeProvenance($this->livePageOrFail($id), $lang->getLocale(), DraftNotice::posted($request))) {
+            if ($this->writer->removeProvenance((int) $this->livePageOrFail($id)->getId(), $lang->getLocale(), DraftNotice::posted($request))) {
                 $this->support->flash($request, 'success', $this->support->translate('The AI mark has been removed from this page in this language.'));
             }
         } catch (StaleDraftException $stale) {
@@ -365,7 +365,7 @@ final readonly class CmsPageAdminController
         // What the root of the site shows changes with it.
         $this->support->denyUnlessMayPublish();
 
-        $this->writer->setAsHome($this->ordinaryPageOrFail($id));
+        $this->writer->setAsHome((int) $this->ordinaryPageOrFail($id)->getId());
 
         return $this->backToList($request);
     }
@@ -378,7 +378,7 @@ final readonly class CmsPageAdminController
         $page = $this->livePageOrFail($id);
 
         try {
-            $this->writer->moveToTrash($page);
+            $this->writer->moveToTrash((int) $page->getId());
         } catch (ModelPageSettingException) {
             $this->support->flash($request, 'danger', $this->deletionRefusal($page));
         }
@@ -419,7 +419,7 @@ final readonly class CmsPageAdminController
         }
 
         try {
-            $this->writer->restore($page, $lang->getLocale());
+            $this->writer->restore((int) $page->getId(), $lang->getLocale());
         } catch (\DomainException $exception) {
             throw new BadRequestHttpException($exception->getMessage(), $exception);
         }
@@ -508,7 +508,7 @@ final readonly class CmsPageAdminController
     private function publishPage(Request $request, CmsPage $page, string $locale, int $readVersion): bool
     {
         try {
-            $warnings = $this->writer->publish($page, $locale, $readVersion);
+            $warnings = $this->writer->publish((int) $page->getId(), $locale, $readVersion);
 
             foreach ($warnings as $warning) {
                 $this->support->flash($request, 'warning', $warning);
@@ -583,8 +583,8 @@ final readonly class CmsPageAdminController
             // the ancestors are prefixed again on save, so showing the path
             // would fold it into the segment on the next save and move the page
             // to `parent/parent-child`.
-            'slug' => $page->isNew() ? null : $this->addresses->slugOf($page, $locale),
-            'fixedUrl' => $page->isNew() ? null : $this->addresses->fixedAddressOf($page, $locale),
+            'slug' => $page->isNew() ? null : $this->addresses->slugOf((int) $page->getId(), $locale),
+            'fixedUrl' => $page->isNew() ? null : $this->addresses->fixedAddressOf((int) $page->getId(), $locale),
             'chapo' => $page->isNew() ? null : $page->getChapo(),
             'description' => $page->isNew() ? null : $page->getDescription(),
             'parent' => (int) $page->getParent(),

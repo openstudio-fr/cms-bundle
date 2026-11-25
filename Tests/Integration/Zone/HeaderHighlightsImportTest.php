@@ -132,7 +132,7 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     {
         $this->banner();
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, 'en_US', Document::richText('<p>Written by hand.</p>'));
+        $this->writer()->saveContent((int) $zone->getId(), 'en_US', Document::richText('<p>Written by hand.</p>'));
         $before = $this->draft('en_US');
 
         $output = $this->import([]);
@@ -147,15 +147,15 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
     {
         $this->banner();
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, 'en_US', Document::richText('<p>Written by hand.</p>'));
+        $this->writer()->saveContent((int) $zone->getId(), 'en_US', Document::richText('<p>Written by hand.</p>'));
 
         $this->import(['--replace' => true]);
 
         self::assertCount(3, $this->draftBlocks('en_US'), 'The banner replaces the draft.');
-        $kept = $this->writer()->previousDrafts($zone, 'en_US');
+        $kept = $this->writer()->previousDrafts((int) $zone->getId(), 'en_US');
         self::assertCount(1, $kept, 'The draft it replaced is a revision of the content screen.');
         self::assertSame(1, $kept[0]['sections']);
-        self::assertSame([], $this->writer()->previousDrafts($zone, 'fr_FR'), 'Nothing to keep where there was no draft.');
+        self::assertSame([], $this->writer()->previousDrafts((int) $zone->getId(), 'fr_FR'), 'Nothing to keep where there was no draft.');
     }
 
     public function testADryRunWritesNothingAndSaysWhatWouldBeWritten(): void

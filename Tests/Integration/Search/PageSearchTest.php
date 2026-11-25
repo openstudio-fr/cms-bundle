@@ -94,7 +94,7 @@ final class PageSearchTest extends CmsIntegrationTestCase
 
         self::assertSame(1, $this->search('lithographie')['total']);
 
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
 
         self::assertSame(
             0,

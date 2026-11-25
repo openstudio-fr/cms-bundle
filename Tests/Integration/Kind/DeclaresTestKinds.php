@@ -64,10 +64,10 @@ trait DeclaresTestKinds
         $stored = $this->getService(KindContents::class)->create($code, [$this->locale() => $title]);
         // The writer takes the page as the screens hold it: the model is its carrier.
         $content = CmsPageQuery::create()->findPk($stored->id) ?? throw new \LogicException('The content was written and is gone.');
-        $this->writer()->saveContent($content, $this->locale(), Document::richText($html));
+        $this->writer()->saveContent($stored->id, $this->locale(), Document::richText($html));
 
         if ($published) {
-            $this->writer()->publish($content, $this->locale());
+            $this->writer()->publish($stored->id, $this->locale());
         }
 
         return $content;

@@ -58,7 +58,7 @@ final class ThemeHeadingTagTest extends CmsIntegrationTestCase
         $page = $this->createPage('Bandeau', published: false);
         $writer = $this->getService(CmsPageWriter::class);
 
-        $writer->saveContent($page, $this->locale(), new Document([new Section('band', self::BAND, ['title' => 'alert(2)', 'tag' => $tag])]));
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('band', self::BAND, ['title' => 'alert(2)', 'tag' => $tag])]));
         $draft = (string) $this->content($page)->getDraftHtml();
 
         self::assertDoesNotMatchRegularExpression(self::SCRIPT, $draft, 'The draft holds no script.');
@@ -70,7 +70,7 @@ final class ThemeHeadingTagTest extends CmsIntegrationTestCase
             $this->expectException(EmptyPageContentException::class);
         }
 
-        $writer->publish($page, $this->locale());
+        $writer->publish((int) $page->getId(), $this->locale());
 
         self::assertDoesNotMatchRegularExpression(self::SCRIPT, (string) $this->content($page)->getPublishedHtml(), 'The published page holds no script.');
     }

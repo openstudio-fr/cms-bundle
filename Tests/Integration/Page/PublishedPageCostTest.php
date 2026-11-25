@@ -121,7 +121,7 @@ final class PublishedPageCostTest extends CmsIntegrationTestCase
             $page = $this->createPage($title, published: false);
             $page->setPageType(self::TYPE);
             $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title, fields: ['servings' => $index, 'tip' => 'Servir chaud.']));
-            $this->writer()->publish($page, $this->locale());
+            $this->writer()->publish((int) $page->getId(), $this->locale());
             $pages[] = $page;
         }
 

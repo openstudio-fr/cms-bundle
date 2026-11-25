@@ -140,7 +140,7 @@ final readonly class CmsPageBulkController
                 continue;
             }
 
-            foreach ($this->writer->moveToTrash($page) as $id) {
+            foreach ($this->writer->moveToTrash((int) $page->getId()) as $id) {
                 $binned[$id] = true;
             }
         }
@@ -162,7 +162,7 @@ final readonly class CmsPageBulkController
             $title = $this->titleOf($page, $lang->getLocale());
 
             try {
-                $warnings = $this->writer->publish($page, $lang->getLocale());
+                $warnings = $this->writer->publish((int) $page->getId(), $lang->getLocale());
                 ++$published;
 
                 foreach ($warnings as $warning) {
@@ -192,7 +192,7 @@ final readonly class CmsPageBulkController
 
         foreach ($pages as $page) {
             if (isset($online[(int) $page->getId()])) {
-                $this->writer->unpublish($page, $lang->getLocale());
+                $this->writer->unpublish((int) $page->getId(), $lang->getLocale());
                 ++$unpublished;
             }
         }
@@ -226,7 +226,7 @@ final readonly class CmsPageBulkController
         ];
 
         if (PageBulkAction::Trash === $action) {
-            $branches = $this->writer->branchesOf($pages);
+            $branches = $this->writer->branchesOf($selected);
             $inside = array_values(array_diff($branches, $selected));
 
             return new Response($this->twig->render(self::CONFIRM_TEMPLATE, $context + [
@@ -241,7 +241,7 @@ final readonly class CmsPageBulkController
 
         foreach ($pages as $page) {
             try {
-                $ready[] = ['title' => $this->titleOf($page, $locale), 'warnings' => $this->writer->assertPublishable($page, $locale)];
+                $ready[] = ['title' => $this->titleOf($page, $locale), 'warnings' => $this->writer->assertPublishable((int) $page->getId(), $locale)];
             } catch (\Throwable $throwable) {
                 $refused[] = ['title' => $this->titleOf($page, $locale), 'reasons' => $this->refusals->messages($throwable) ?? throw $throwable];
             }

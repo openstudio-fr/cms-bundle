@@ -101,14 +101,14 @@ final class StaleTranslationCostTest extends CmsIntegrationTestCase
 
         for ($index = 1; $index <= $count; ++$index) {
             $page = $this->createPage(\sprintf('Translated %d-%d', $run, $index), published: false);
-            $source = $targets->forPage($page, $this->locale());
+            $source = $targets->forPage((int) $page->getId(), $this->locale());
             $read = $freshness->read($source);
             // Named in the other language too: a page that is not costs the list a query of its own to
             // find its name, which has nothing to do with what is measured here.
             $writer->saveDraft($page, $other, new PageDraft(title: \sprintf('Traduite %d-%d', $run, $index)));
-            $writer->saveContent($page, $other, Document::richText('<h2>Written for the test</h2>'));
-            $freshness->record($targets->forPage($page, $other), $this->locale(), $read ?? throw new \LogicException('The page holds a source.'));
-            $writer->saveContent($page, $this->locale(), Document::richText(\sprintf('<h2>Changed %d-%d</h2>', $run, $index)));
+            $writer->saveContent((int) $page->getId(), $other, Document::richText('<h2>Written for the test</h2>'));
+            $freshness->record($targets->forPage((int) $page->getId(), $other), $this->locale(), $read ?? throw new \LogicException('The page holds a source.'));
+            $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h2>Changed %d-%d</h2>', $run, $index)));
         }
     }
 

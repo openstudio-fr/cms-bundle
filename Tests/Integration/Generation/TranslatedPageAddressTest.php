@@ -97,12 +97,12 @@ final class TranslatedPageAddressTest extends AdminScreenTestCase
         $child = (new CmsPage())->setParent((int) $parent->getId())->setPosition(0)->setVisible(1)->setPageType('default');
         $writer->saveDraft($child, Lang::getDefaultLanguage()->getLocale(), new PageDraft(title: 'Agence de Lyon'));
         // The child is written and published first: it answers at the root of the language until its parent has an address there.
-        $writer->saveContent($child, $locale, Document::richText('<h2>Lyon agency</h2>'));
-        $writer->publish($child, $locale);
+        $writer->saveContent((int) $child->getId(), $locale, Document::richText('<h2>Lyon agency</h2>'));
+        $writer->publish((int) $child->getId(), $locale);
         $childAddress = $this->addressIn($child->getId(), $locale);
 
-        $writer->saveContent($parent, $locale, Document::richText('<h2>The group</h2>'));
-        $writer->publish($parent, $locale);
+        $writer->saveContent((int) $parent->getId(), $locale, Document::richText('<h2>The group</h2>'));
+        $writer->publish((int) $parent->getId(), $locale);
         $parentAddress = $this->addressIn($parent->getId(), $locale);
 
         self::assertSame('page-'.$parent->getId(), $parentAddress, 'A page with no title in the language is named after its id, as on the settings screen.');
@@ -115,9 +115,9 @@ final class TranslatedPageAddressTest extends AdminScreenTestCase
         $page = $this->createPage('Nos services');
         $writer = $this->getService(CmsPageWriter::class);
         $writer->saveDraft($page, $locale, new PageDraft(title: 'Our services', slug: 'what-we-do'));
-        $writer->saveContent($page, $locale, Document::richText('<h2>Our services</h2>'));
-        $writer->publish($page, $locale);
-        $writer->publish($page, $locale);
+        $writer->saveContent((int) $page->getId(), $locale, Document::richText('<h2>Our services</h2>'));
+        $writer->publish((int) $page->getId(), $locale);
+        $writer->publish((int) $page->getId(), $locale);
 
         self::assertSame('what-we-do', $this->addressIn($page->getId(), $locale));
     }

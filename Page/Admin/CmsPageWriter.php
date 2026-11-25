@@ -140,7 +140,10 @@ final readonly class CmsPageWriter
             // page exists in, when URLs are regenerated.
             $this->contents->ensure((int) $page->getId(), $locale);
 
-            $address = $this->urls->refresh($page, $locale, $draft->slug);
+            $address = $this->urls->refresh((int) $page->getId(), $locale, $draft->slug);
+            // The address wrote the segment of the language: the page in hand follows the table.
+            $page->setLocale($locale)->setSlug($this->pages->textsIn((int) $page->getId(), $locale)->slug);
+            $page->getTranslation($locale)->resetModified();
 
             // The page changed parent, or was renamed: either way the addresses
             // of the pages under it were built from the one it no longer has, and
@@ -148,11 +151,11 @@ final readonly class CmsPageWriter
             // transaction of the save, because a subtree half re-addressed is a
             // site where some pages answer and others do not.
             if (null !== $formerAddress && $formerAddress !== $address) {
-                $this->urls->rebuildSubtree($page);
+                $this->urls->rebuildSubtree((int) $page->getId());
             } elseif (null === $formerAddress && !$wasNew) {
                 // A first address in this locale: the pages under it translated
                 // before it answer at the root of that language until then.
-                $this->urls->rebuildDescendants($page, $locale);
+                $this->urls->rebuildDescendants((int) $page->getId(), $locale);
             }
 
             $id = (int) $page->getId();
@@ -190,9 +193,9 @@ final readonly class CmsPageWriter
      *
      * @throws InvalidDocumentException when the document cannot be stored
      */
-    public function saveContent(CmsPage $page, string $locale, Document $document, ?AiProvenance $provenance = null, ?int $readVersion = null): void
+    public function saveContent(int $pageId, string $locale, Document $document, ?AiProvenance $provenance = null, ?int $readVersion = null): void
     {
-        $this->content->saveContent($this->targets->forPage($page, $locale), $document, $provenance, $readVersion);
+        $this->content->saveContent($this->targets->forPage($pageId, $locale), $document, $provenance, $readVersion);
     }
 
     /**
@@ -244,18 +247,18 @@ final readonly class CmsPageWriter
      * has none: what an editor wrote, and an address a page is online at, are
      * never replaced.
      */
-    public function saveTranslatedHeader(CmsPage $page, string $locale, PageHeader $proposed): HeaderOutcome
+    public function saveTranslatedHeader(int $pageId, string $locale, PageHeader $proposed): HeaderOutcome
     {
-        return $this->headers->write($page, $locale, $proposed);
+        return $this->headers->write($pageId, $locale, $proposed);
     }
 
     /**
      * Keeps the draft as it is before a generation replaces it, which
      * `restoreDraft()` puts back.
      */
-    public function keepDraft(CmsPage $page, string $locale): void
+    public function keepDraft(int $pageId, string $locale): void
     {
-        $this->content->keepDraft($this->targets->forPage($page, $locale));
+        $this->content->keepDraft($this->targets->forPage($pageId, $locale));
     }
 
     /**
@@ -263,9 +266,9 @@ final readonly class CmsPageWriter
      *
      * @return list<array{id: int, date: \DateTimeInterface|null, sections: int}>
      */
-    public function previousDrafts(CmsPage $page, string $locale): array
+    public function previousDrafts(int $pageId, string $locale): array
     {
-        return $this->content->previousDrafts($this->targets->forPage($page, $locale));
+        return $this->content->previousDrafts($this->targets->forPage($pageId, $locale));
     }
 
     /**
@@ -275,9 +278,9 @@ final readonly class CmsPageWriter
      * @throws \InvalidArgumentException when the revision is not a kept draft of this page in this language
      * @throws InvalidDocumentException  when the kept document no longer passes
      */
-    public function restoreDraft(CmsPage $page, string $locale, int $revisionId, ?int $readVersion = null): void
+    public function restoreDraft(int $pageId, string $locale, int $revisionId, ?int $readVersion = null): void
     {
-        $this->content->restoreDraft($this->targets->forPage($page, $locale), $revisionId, $readVersion);
+        $this->content->restoreDraft($this->targets->forPage($pageId, $locale), $revisionId, $readVersion);
     }
 
     /**
@@ -318,9 +321,9 @@ final readonly class CmsPageWriter
      *
      * @throws InvalidDocumentException when the document is no longer accepted by the catalogue
      */
-    public function renderDraftAgain(CmsPage $page, string $locale): DraftRendering
+    public function renderDraftAgain(int $pageId, string $locale): DraftRendering
     {
-        $content = $this->contents->find((int) $page->getId(), $locale);
+        $content = $this->contents->find($pageId, $locale);
         $document = Document::fromJson($content?->draftDocument);
 
         if (null === $document) {
@@ -342,9 +345,9 @@ final readonly class CmsPageWriter
         // the document is the same. A save in between wrote the rendering of
         // its own document, which this one must not replace.
         try {
-            $this->transactions->run(function () use ($page, $locale, $content, $html): void {
-                $this->contents->claimDraft((int) $page->getId(), $locale, $content->draftVersion);
-                $this->contents->rewriteDraftHtml((int) $page->getId(), $locale, $html);
+            $this->transactions->run(function () use ($pageId, $locale, $content, $html): void {
+                $this->contents->claimDraft($pageId, $locale, $content->draftVersion);
+                $this->contents->rewriteDraftHtml($pageId, $locale, $html);
             });
         } catch (StaleDraftException) {
             return DraftRendering::ChangedMeanwhile;
@@ -368,9 +371,9 @@ final readonly class CmsPageWriter
      * @throws InvalidDocumentException  when the document is no longer accepted by the catalogue
      * @throws EmptyPageContentException when the new rendering would show nothing
      */
-    public function renderPublishedAgain(CmsPage $page, string $locale, bool $write = true): PublishedRendering
+    public function renderPublishedAgain(int $pageId, string $locale, bool $write = true): PublishedRendering
     {
-        return $this->content->renderPublishedAgain($this->targets->forPage($page, $locale), $write);
+        return $this->content->renderPublishedAgain($this->targets->forPage($pageId, $locale), $write);
     }
 
     /**
@@ -387,9 +390,9 @@ final readonly class CmsPageWriter
      * @throws MissingPageFieldsException      when a field the type requires is empty
      * @throws InvalidDocumentException        when the draft is not a document the catalogue accepts
      */
-    public function publish(CmsPage $page, string $locale, ?int $readVersion = null): array
+    public function publish(int $pageId, string $locale, ?int $readVersion = null): array
     {
-        return $this->content->publish($this->targets->forPage($page, $locale), $readVersion);
+        return $this->content->publish($this->targets->forPage($pageId, $locale), $readVersion);
     }
 
     /**
@@ -408,14 +411,14 @@ final readonly class CmsPageWriter
      * @throws MissingPageFieldsException      when a field the type requires is empty
      * @throws InvalidDocumentException        when the draft is not a document the catalogue accepts
      */
-    public function assertPublishable(CmsPage $page, string $locale): array
+    public function assertPublishable(int $pageId, string $locale): array
     {
-        return $this->content->assertPublishable($this->targets->forPage($page, $locale));
+        return $this->content->assertPublishable($this->targets->forPage($pageId, $locale));
     }
 
-    public function unpublish(CmsPage $page, string $locale): void
+    public function unpublish(int $pageId, string $locale): void
     {
-        $this->content->unpublish($this->targets->forPage($page, $locale));
+        $this->content->unpublish($this->targets->forPage($pageId, $locale));
     }
 
     /**
@@ -433,9 +436,9 @@ final readonly class CmsPageWriter
      *
      * @throws StaleDraftException when the draft moved since the version read
      */
-    public function removeProvenance(CmsPage $page, string $locale, ?int $readVersion = null): bool
+    public function removeProvenance(int $pageId, string $locale, ?int $readVersion = null): bool
     {
-        $content = $this->contents->find((int) $page->getId(), $locale);
+        $content = $this->contents->find($pageId, $locale);
 
         if (null === $content || (null === $content->draftProvenance && null === $content->publishedProvenance)) {
             return false;
@@ -443,17 +446,17 @@ final readonly class CmsPageWriter
 
         $wasOnline = null !== $content->publishedProvenance;
 
-        $this->transactions->run(function () use ($page, $locale, $readVersion): void {
-            $this->contents->claimDraft((int) $page->getId(), $locale, $readVersion);
-            $this->contents->removeProvenance((int) $page->getId(), $locale);
+        $this->transactions->run(function () use ($pageId, $locale, $readVersion): void {
+            $this->contents->claimDraft($pageId, $locale, $readVersion);
+            $this->contents->removeProvenance($pageId, $locale);
         });
-        $this->authorship->sign([(int) $page->getId()]);
+        $this->authorship->sign([$pageId]);
 
         if ($wasOnline) {
-            $this->invalidator->contentChanged((int) $page->getId());
+            $this->invalidator->contentChanged($pageId);
         }
 
-        $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page #%d: AI mark removed in %s', $page->getId(), $locale));
+        $this->activityLog->record('UPDATE', $pageId, \sprintf('CMS page #%d: AI mark removed in %s', $pageId, $locale));
 
         return true;
     }
@@ -478,22 +481,24 @@ final readonly class CmsPageWriter
      *
      * @throws ModelPageSettingException when the page is the model of its type or a content of a kind
      */
-    public function moveToTrash(CmsPage $page): array
+    public function moveToTrash(int $pageId): array
     {
+        $page = $this->pages->find($pageId) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $pageId));
+
         // The model of a type goes with its type, a content of a kind is not a page to remove.
-        if (0 !== $page->getModel()) {
-            throw ModelPageSettingException::trash((int) $page->getId());
+        if (0 !== $page->model) {
+            throw ModelPageSettingException::trash($pageId);
         }
 
-        return $this->transactions->run(function () use ($page): array {
-            $ids = $this->branchIdsOf((int) $page->getId());
+        return $this->transactions->run(function () use ($pageId): array {
+            $ids = $this->branchIdsOf($pageId);
             $this->pages->moveToBin($ids, $this->authorship->author());
             // In the unit of the bin: a page that leaves the tree and keeps its addresses would route visitors to nothing.
             $removed = $this->addresses->removeOfPages($ids);
 
-            $this->transactions->afterCommit(function () use ($ids, $page, $removed): void {
+            $this->transactions->afterCommit(function () use ($ids, $pageId, $removed): void {
                 $this->invalidator->presenceChanged(...$ids);
-                $this->activityLog->record('DELETE', (int) $page->getId(), \sprintf('CMS pages moved to the bin: %s%s', implode(', ', $ids), $removed->logNote()));
+                $this->activityLog->record('DELETE', $pageId, \sprintf('CMS pages moved to the bin: %s%s', implode(', ', $ids), $removed->logNote()));
             });
 
             return $ids;
@@ -505,14 +510,14 @@ final readonly class CmsPageWriter
      * own parent is still in the bin stays there: restoring it would put it
      * back in the tree under a page nobody can see.
      */
-    public function restore(CmsPage $page, string $locale): void
+    public function restore(int $pageId, string $locale): void
     {
-        if (!$this->isRestorable($page)) {
+        if (!$this->isRestorable($pageId)) {
             throw new \DomainException('Restore the parent page first: this page would come back under a page that is still in the bin.');
         }
 
-        $this->transactions->run(function () use ($page, $locale): void {
-            $restored = $this->branchIdsOf((int) $page->getId(), includeDeleted: true);
+        $this->transactions->run(function () use ($pageId, $locale): void {
+            $restored = $this->branchIdsOf($pageId, includeDeleted: true);
             $this->pages->restore($restored, $this->authorship->author());
 
             foreach ($restored as $nodeId) {
@@ -526,9 +531,9 @@ final readonly class CmsPageWriter
                 $this->urls->rebuildStored($nodeId, $locale);
             }
 
-            $this->transactions->afterCommit(function () use ($page, $restored): void {
+            $this->transactions->afterCommit(function () use ($pageId, $restored): void {
                 $this->invalidator->presenceChanged(...$restored);
-                $this->activityLog->record('RESTORE', (int) $page->getId(), \sprintf('CMS page #%d restored from the bin', $page->getId()));
+                $this->activityLog->record('RESTORE', $pageId, \sprintf('CMS page #%d restored from the bin', $pageId));
             });
         });
     }
@@ -645,7 +650,6 @@ final readonly class CmsPageWriter
                 ), $author);
             }
 
-            $copy = CmsPageQuery::create()->findPk($copyId) ?? throw new \LogicException(\sprintf('CMS page #%d was not written.', $copyId));
             foreach ($this->contents->locales((int) $page->getId()) as $contentLocale) {
                 $content = $this->contents->find((int) $page->getId(), $contentLocale) ?? throw new \LogicException(\sprintf('CMS page #%d holds no content in %s.', $page->getId(), $contentLocale));
                 $hasDraft = null !== $content->draftDocument;
@@ -664,7 +668,7 @@ final readonly class CmsPageWriter
                     $hasDraft ? $this->fingerprintForCopy($content, $copyId) : null,
                 ));
 
-                $this->urls->refresh($copy, $contentLocale);
+                $this->urls->refresh($copyId, $contentLocale);
             }
 
             // Last before the commit: the files it copies are not undone by a
@@ -727,30 +731,30 @@ final readonly class CmsPageWriter
     /**
      * Makes this page the site home page.
      */
-    public function setAsHome(CmsPage $page): void
+    public function setAsHome(int $pageId): void
     {
         $formerHome = (int) $this->settings->homePageId();
-        $this->settings->saveHomePageId((int) $page->getId());
-        $this->authorship->sign([(int) $page->getId()]);
+        $this->settings->saveHomePageId($pageId);
+        $this->authorship->sign([$pageId]);
 
         // The root of the site was filed under the former home page, and the
         // address of the new one now redirects there. Menus link the home page
         // to the root: the old home page would keep that link, the new one
         // would keep its own address.
-        if ($formerHome !== (int) $page->getId()) {
-            $this->invalidator->presenceChanged(...array_filter([$formerHome, (int) $page->getId()]));
+        if ($formerHome !== $pageId) {
+            $this->invalidator->presenceChanged(...array_filter([$formerHome, $pageId]));
         }
 
-        $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page #%d set as the home page', $page->getId()));
+        $this->activityLog->record('UPDATE', $pageId, \sprintf('CMS page #%d set as the home page', $pageId));
     }
 
     /**
      * A binned page can come back only if its parent is still in the tree —
      * otherwise it would reappear nowhere the editor can reach it.
      */
-    public function isRestorable(CmsPage $page): bool
+    public function isRestorable(int $pageId): bool
     {
-        $parentId = (int) $page->getParent();
+        $parentId = $this->pages->find($pageId)->parent ?? 0;
 
         if (0 === $parentId) {
             return true;
@@ -909,20 +913,20 @@ final readonly class CmsPageWriter
      * The pages `moveToTrash()` would put in the bin for each of these, each
      * counted once: a page selected with its parent goes with the parent.
      *
-     * @param list<CmsPage> $pages
+     * @param list<int> $pageIds
      *
      * @return list<int>
      */
-    public function branchesOf(array $pages): array
+    public function branchesOf(array $pageIds): array
     {
         $ids = [];
 
-        foreach ($pages as $page) {
-            if (isset($ids[(int) $page->getId()])) {
+        foreach ($pageIds as $pageId) {
+            if (isset($ids[$pageId])) {
                 continue;
             }
 
-            foreach ($this->branchIdsOf((int) $page->getId()) as $id) {
+            foreach ($this->branchIdsOf($pageId) as $id) {
                 $ids[$id] = $id;
             }
         }
@@ -1021,7 +1025,7 @@ final readonly class CmsPageWriter
 
             $this->pages->arrange($places, $this->authorship->author());
 
-            $rewritten = $formerParentId === $parentId ? 0 : $this->urls->rebuildSubtree($page);
+            $rewritten = $formerParentId === $parentId ? 0 : $this->urls->rebuildSubtree($moved);
 
             $this->transactions->afterCommit(function () use ($page, $parentId, $formerParentId, $rewritten): void {
                 if ($formerParentId === $parentId) {

@@ -196,7 +196,7 @@ final class PublishAccessibilityScreensTest extends AdminScreenTestCase
     private function pageHolding(LibraryImage $image): CmsPage
     {
         $page = $this->createPage('Image '.$image->getId(), published: false);
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), Document::richText($this->holding($image)));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), Document::richText($this->holding($image)));
 
         return $page;
     }

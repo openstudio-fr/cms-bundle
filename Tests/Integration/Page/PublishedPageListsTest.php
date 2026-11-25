@@ -155,7 +155,7 @@ final class PublishedPageListsTest extends CmsIntegrationTestCase
         $page = $this->createPage('Listfield one', published: false);
         $page->setPageType('listfield-test')->setTagId($tag->id)->save();
         $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: 'Listfield one', fields: ['servings' => 4]));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         self::assertSame(['servings' => 4], $this->repository()->withTag('Listfield', $this->locale())[0]->fields);
         self::assertSame(['servings' => 4], $this->repository()->ofType('listfield-test', $this->locale())[0]->fields);

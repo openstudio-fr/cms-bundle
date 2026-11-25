@@ -35,7 +35,7 @@ final class PageListImageTest extends CmsIntegrationTestCase
         $image = $this->libraryImage(1200, 800);
         $page = $this->createPage('Page with a picture');
         $page->setImageId((int) $image->getId())->save();
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
         $id = (int) $image->getId();
 
         $section = $this->getService(SectionCatalog::class)->find('Partial:'.PageListPartial::NAME);

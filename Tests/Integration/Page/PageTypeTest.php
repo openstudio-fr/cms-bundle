@@ -67,7 +67,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
         $this->typeWriter()->add('recipe');
         $page = $this->createPage('Gratin de pâtes');
         $page->setPageType('recipe')->save();
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
 
         try {
             $this->typeWriter()->delete('recipe');
@@ -121,7 +121,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
         $before = $this->types()->pageCountsByType()['recipe'] ?? 0;
         $binned = $this->createPage('Gratin de pâtes');
         $binned->setPageType('recipe')->save();
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
         $this->createPage('Tarte')->setPageType('recipe')->save();
 
         self::assertSame($before + 2, $this->types()->pageCountsByType()['recipe']);

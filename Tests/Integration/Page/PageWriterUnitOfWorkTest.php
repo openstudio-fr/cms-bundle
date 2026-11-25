@@ -60,7 +60,7 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
         $purger = $this->spy();
         $depth = $this->depth();
 
-        $this->writerPurgingWith($purger)->moveToTrash($page);
+        $this->writerPurgingWith($purger)->moveToTrash((int) $page->getId());
 
         self::assertNotNull((new PropelPageRows())->find($id)?->deletedAt);
         self::assertNull($addresses->current($id, $this->locale()), 'The address went with the page, in the same unit.');
@@ -78,7 +78,7 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
         $purger = $this->spy();
 
         try {
-            $this->writerPurgingWith($purger)->moveToTrash($parent);
+            $this->writerPurgingWith($purger)->moveToTrash((int) $parent->getId());
             self::fail('The removal of the addresses is refused, so the bin fails.');
         } catch (\Throwable $throwable) {
             self::assertStringContainsString('rewriting_url', $throwable->getMessage());
@@ -110,8 +110,8 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
         $old = $this->createPage('Page vieille corbeille');
         $recent = $this->createPage('Page corbeille récente');
         $writer = $this->writer();
-        $writer->moveToTrash($old);
-        $writer->moveToTrash($recent);
+        $writer->moveToTrash((int) $old->getId());
+        $writer->moveToTrash((int) $recent->getId());
         $this->getPropelConnection()->prepare('UPDATE cms_page SET deleted_at = ? WHERE id = ?')->execute(['2000-01-01 00:00:00', $old->getId()]);
         $steps = new PropelContentStepRows();
         $steps->add(ContentKey::page((int) $old->getId(), $this->locale()), new StepValues('add', null, null, null, '{}', null, null));
@@ -134,7 +134,7 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
         file_put_contents($path, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
         $stored = $this->getService(PageDocumentWriter::class)->add((int) $page->getId(), [new UploadedFile($path, 'fiche.pdf', null, \UPLOAD_ERR_OK, test: true)])->stored[0];
         $file = (new PageDocumentStorage())->path($stored->file);
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
         $this->getPropelConnection()->prepare('UPDATE cms_page SET deleted_at = ? WHERE id = ?')->execute(['2000-01-01 00:00:00', $page->getId()]);
         $this->getPropelConnection()->exec('DROP TRIGGER IF EXISTS '.self::TRIGGER);
         $this->getPropelConnection()->exec(\sprintf("CREATE TRIGGER %s BEFORE DELETE ON cms_page FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused by the test'", self::TRIGGER));
@@ -162,7 +162,7 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
         file_put_contents($path, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
         $stored = $this->getService(PageDocumentWriter::class)->add((int) $page->getId(), [new UploadedFile($path, 'fiche.pdf', null, \UPLOAD_ERR_OK, test: true)])->stored[0];
         $file = (new PageDocumentStorage())->path($stored->file);
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
         $this->getPropelConnection()->prepare('UPDATE cms_page SET deleted_at = ? WHERE id = ?')->execute(['2000-01-01 00:00:00', $page->getId()]);
         $purger = $this->getService(TrashPurger::class);
 

@@ -33,7 +33,7 @@ final class EmptySectionPlaceholderTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Image without picture', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('pic', ImageSection::NAME, ['image' => 0, 'alt' => '', 'width' => 'narrow']),
         ]));
 

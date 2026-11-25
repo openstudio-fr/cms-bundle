@@ -30,7 +30,6 @@ use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Content\Editing\ContentRow;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\RevisionStore;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Page\PageAuthorship;
@@ -46,7 +45,7 @@ use TheliaCMS\Webhook\PageWebhooks;
 final readonly class PageContentTarget implements ContentTarget
 {
     public function __construct(
-        private CmsPage $page,
+        private int $pageId,
         private string $locale,
         private CmsActivityLog $activityLog,
         // Menus, lists of pages and a shared cache in front of the site hold
@@ -82,14 +81,16 @@ final readonly class PageContentTarget implements ContentTarget
 
     public function refuseBeforeRendering(): void
     {
-        if (1 === $this->page->getModel()) {
+        $page = $this->pages->find($this->id()) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $this->id()));
+
+        if (1 === $page->model) {
             throw ModelPagePublicationException::for($this->id());
         }
 
         // Checked before the content: a list of the type sorts and filters
         // on these values, and a page without them has no place in it.
-        $definitions = $this->fields->definitionsOf($this->page);
-        $missing = $definitions->missingIn($this->fields->valuesOf($this->page, $this->locale, $definitions));
+        $definitions = $this->fields->definitionsOfStored($page);
+        $missing = $definitions->missingIn($this->fields->valuesFrom($page, $this->pages->textsIn($this->id(), $this->locale), $definitions));
 
         if ([] !== $missing) {
             throw MissingPageFieldsException::for($this->id(), $this->locale, array_map(fn ($field): string => $field->label($this->locale), $missing));
@@ -139,9 +140,7 @@ final readonly class PageContentTarget implements ContentTarget
     {
         $this->addressIfMissing();
 
-        $this->page->setLocale($this->locale);
-
-        $this->search->index($this->id(), $this->locale, trim($this->page->getTitle().' '.$this->searchText->extract($html)));
+        $this->search->index($this->id(), $this->locale, trim($this->pages->textsIn($this->id(), $this->locale)->title.' '.$this->searchText->extract($html)));
     }
 
     /**
@@ -152,14 +151,12 @@ final readonly class PageContentTarget implements ContentTarget
      */
     private function addressIfMissing(): void
     {
-        $this->page->setLocale($this->locale);
-
-        if ('' !== trim((string) $this->urls->currentAddress((int) $this->page->getId(), $this->locale))) {
+        if ('' !== trim((string) $this->urls->currentAddress($this->id(), $this->locale))) {
             return;
         }
 
-        $this->urls->refresh($this->page, $this->locale);
-        $this->urls->rebuildDescendants($this->page, $this->locale);
+        $this->urls->refresh($this->id(), $this->locale);
+        $this->urls->rebuildDescendants($this->id(), $this->locale);
     }
 
     public function afterSaved(): void
@@ -188,7 +185,7 @@ final readonly class PageContentTarget implements ContentTarget
             $withCustomCode ? ' (custom code allowed)' : '',
         ));
 
-        $this->webhooks->published($this->page, $this->locale);
+        $this->webhooks->published($this->id(), $this->locale);
     }
 
     public function afterRenderedAgain(): void
@@ -208,7 +205,7 @@ final readonly class PageContentTarget implements ContentTarget
 
         // Nothing went offline for a page that was not online in this language.
         if ($wasOnline) {
-            $this->webhooks->unpublished($this->page, $this->locale);
+            $this->webhooks->unpublished($this->id(), $this->locale);
         }
     }
 
@@ -224,6 +221,6 @@ final readonly class PageContentTarget implements ContentTarget
 
     private function id(): int
     {
-        return (int) $this->page->getId();
+        return $this->pageId;
     }
 }

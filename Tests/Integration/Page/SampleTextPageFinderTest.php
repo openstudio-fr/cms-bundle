@@ -139,7 +139,7 @@ final class SampleTextPageFinderTest extends CmsIntegrationTestCase
             'The fixture proves nothing unless the page was found before it was binned.',
         );
 
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
 
         self::assertNotContains(
             (int) $binned->getId(),

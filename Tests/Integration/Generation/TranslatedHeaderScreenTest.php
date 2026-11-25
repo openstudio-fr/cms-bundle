@@ -241,7 +241,7 @@ final class TranslatedHeaderScreenTest extends AdminScreenTestCase
         self::assertSame([], $this->getService(StalePages::class)->ids($target->getLocale(), [(int) $page->getId()]));
         self::assertSame(0, $this->screen($this->url($page, $target))->filter('[data-testid="cms-content-translation-stale"]')->count());
 
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([new Section('content', 'cms:richtext', ['html' => '<h1>Nos tarifs</h1><p>Changé.</p>'])]));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('content', 'cms:richtext', ['html' => '<h1>Nos tarifs</h1><p>Changé.</p>'])]));
         self::assertTrue($this->link($page, $target)->isStale(), 'A section of an old record is still followed.');
         self::assertFalse($this->link($page, $target)->header);
 
@@ -351,7 +351,7 @@ final class TranslatedHeaderScreenTest extends AdminScreenTestCase
     {
         $targets = $this->getService(ContentTargets::class);
 
-        return $this->getService(TranslationFreshness::class)->link($targets->forPage($page, $target->getLocale()), static fn (string $source) => $targets->forPage($page, $source)) ?? throw new \LogicException('The translation follows a source.');
+        return $this->getService(TranslationFreshness::class)->link($targets->forPage((int) $page->getId(), $target->getLocale()), static fn (string $source) => $targets->forPage((int) $page->getId(), $source)) ?? throw new \LogicException('The translation follows a source.');
     }
 
     private function otherLanguage(): Lang

@@ -132,7 +132,7 @@ final class PageTemplateScreenTest extends AdminScreenTestCase
     {
         $this->typeWriter()->saveField(self::TYPE, null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
         $model = $this->writer()->createModel(self::TYPE, $this->locale(), 'Recette (modèle)');
-        $this->writer()->saveContent($model, $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
+        $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
         $this->writer()->saveFields($model, $this->locale(), ['servings' => 4]);
 
         $list = $this->screen('/admin/cms/pages');

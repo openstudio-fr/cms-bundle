@@ -284,7 +284,7 @@ final class SectionVideoPickerTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Video choisie', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('clips', 'Site:ClipCard', ['clip' => $videoId, 'gallery' => [['title' => 'One', 'video' => null]]]),
         ]));
 

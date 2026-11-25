@@ -63,8 +63,8 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         // A page the generator wrote, then published: the file carries the mark
         // of its draft and of its publication.
         $generated = $this->createPage('Page générée', published: false);
-        $this->writer()->saveContent($generated, $this->locale(), Document::richText('<h1>Page générée</h1><p>Écrite par le modèle.</p>'), FakeAiGateway::provenance());
-        $this->writer()->publish($generated, $this->locale());
+        $this->writer()->saveContent((int) $generated->getId(), $this->locale(), Document::richText('<h1>Page générée</h1><p>Écrite par le modèle.</p>'), FakeAiGateway::provenance());
+        $this->writer()->publish((int) $generated->getId(), $this->locale());
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName('round-trip-page-image.jpg')->setTitle('Image de page');
         $image->save();
@@ -181,10 +181,10 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
     public function testThePreciseRoomOfASectionComesBackFromTheExport(): void
     {
         $page = $this->createPage('Page a l espace', published: false);
-        $this->writer()->saveContent($page, $this->locale(), new Document([
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('intro', RichTextSection::NAME, ['html' => '<p>Texte</p>'], new SectionAppearance(background: '#f8d7d7', padding_top: '0px', padding_bottom: '64px', margin_top: '2rem')),
         ]));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $before = $this->snapshot();
         self::assertStringContainsString('padding-top:0px;padding-bottom:64px;margin-top:2rem', (string) $before['page-a-l-espace']['published_html']);

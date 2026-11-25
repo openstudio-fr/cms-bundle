@@ -126,8 +126,8 @@ final class SitemapThemeHookTest extends CmsIntegrationTestCase
 
         $page = $this->createPage('Page en deux langues');
         $this->writer()->saveDraft($page, $other, new PageDraft(title: 'Page in two languages'));
-        $this->writer()->saveContent($page, $other, Document::richText('<h1>Page in two languages</h1>'));
-        $this->writer()->publish($page, $other);
+        $this->writer()->saveContent((int) $page->getId(), $other, Document::richText('<h1>Page in two languages</h1>'));
+        $this->writer()->publish((int) $page->getId(), $other);
 
         self::assertStringContainsString('hreflang="'.str_replace('_', '-', $other).'"', $this->render(), 'while the language is active, it is an alternate');
 

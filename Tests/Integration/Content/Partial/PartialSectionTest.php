@@ -91,11 +91,11 @@ final class PartialSectionTest extends CmsIntegrationTestCase
     public function testAPageHoldingAPartialSectionIsPublishedWithThePlaceholderAndServedResolved(): void
     {
         $page = $this->createPage('Page avec bloc dynamique', published: false);
-        $this->writer()->saveContent($page, $this->locale(), new Document([
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('intro', 'cms:richtext', ['html' => '<h1>Formulaire</h1>']),
             new Section('form', 'Partial:cms-form', ['form' => 1]),
         ]));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $content = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
 
