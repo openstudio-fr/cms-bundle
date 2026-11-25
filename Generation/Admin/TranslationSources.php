@@ -15,14 +15,14 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Content\Editing\TranslationSource;
 use TheliaCMS\Generation\PageHeader;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageI18nQuery;
 
 /**
  * The languages a target holds a draft in, other than the one on screen:
@@ -35,6 +35,8 @@ final readonly class TranslationSources
         private Languages $languages,
         private ItemContentRepository $items,
         private TranslationFreshness $freshness,
+        private PageRows $pages,
+        private PageContentRows $contents,
     ) {
     }
 
@@ -45,8 +47,8 @@ final readonly class TranslationSources
     {
         $drafts = [];
 
-        foreach (CmsPageContentQuery::create()->filterByPageId($pageId)->find() as $content) {
-            $drafts[(string) $content->getLocale()] = $content->getDraftDocument();
+        foreach ($this->contents->locales($pageId) as $contentLocale) {
+            $drafts[$contentLocale] = $this->contents->find($pageId, $contentLocale)?->draftDocument;
         }
 
         return $this->sources($drafts, $locale);
@@ -58,11 +60,9 @@ final readonly class TranslationSources
      */
     public function pageSource(int $pageId, string $sourceLocale): ?TranslationSource
     {
-        $held = CmsPageI18nQuery::create()->filterById($pageId)->filterByLocale($sourceLocale)->findOne();
-
         return $this->fingerprinted(
-            Document::fromJson(CmsPageContentQuery::create()->filterByPageId($pageId)->filterByLocale($sourceLocale)->findOne()?->getDraftDocument()),
-            (null === $held ? new PageHeader() : PageHeader::of($held))->byColumn(),
+            Document::fromJson($this->contents->find($pageId, $sourceLocale)?->draftDocument),
+            PageHeader::of($this->pages->textsIn($pageId, $sourceLocale))->byColumn(),
         );
     }
 
@@ -71,10 +71,9 @@ final readonly class TranslationSources
      */
     public function pageHeader(int $pageId, string $sourceLocale): ?PageHeader
     {
-        $held = CmsPageI18nQuery::create()->filterById($pageId)->filterByLocale($sourceLocale)->findOne();
-        $header = null === $held ? null : PageHeader::of($held);
+        $header = PageHeader::of($this->pages->textsIn($pageId, $sourceLocale));
 
-        return null === $header || $header->isEmpty() ? null : $header;
+        return $header->isEmpty() ? null : $header;
     }
 
     /**

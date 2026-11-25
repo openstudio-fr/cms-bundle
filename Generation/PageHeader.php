@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Model\CmsPageI18n;
 
 /**
  * The header of a page in one language: what a list, a card or a theme shows
@@ -46,9 +46,9 @@ final readonly class PageHeader
     ) {
     }
 
-    public static function of(CmsPageI18n $held): self
+    public static function of(StoredPageTexts $held): self
     {
-        return new self($held->getTitle(), $held->getChapo(), $held->getDescription(), $held->getOgTitle(), $held->getOgDescription());
+        return new self($held->title, $held->chapo, $held->description, $held->ogTitle, $held->ogDescription);
     }
 
     /**

@@ -147,6 +147,10 @@ final class ComponentPrototypeScreenTest extends AdminScreenTestCase
         $componentId = (int) CmsComponentQuery::create()->findOneByCode('PriceTable')?->getId();
         self::assertSame($componentId, (int) CmsPageGenerationQuery::create()->findPk($candidateId)?->getTargetId(), 'The call it came from starts its history.');
 
+        $manual = CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetType('page')->filterByTargetId($page->getId())->filterByLocale($this->locale())->count();
+        self::assertSame(1, $manual, 'The section added is told in the history of this page, in this language.');
+        self::assertSame(0, CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetId($other->getId())->count(), 'Not in the history of another page.');
+
         $document = json_decode((string) CmsPageContentQuery::create()->filterByPageId($page->getId())->findOne()?->getDraftDocument(), true);
         self::assertSame(['cms:richtext', 'Site:PriceTable'], array_column($document['sections'], 'component'), 'The component is added at the end of the draft.');
         self::assertSame('Our plans', $document['sections'][1]['props']['title'], 'With its sample.');

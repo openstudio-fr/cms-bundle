@@ -28,8 +28,8 @@ use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Generation\CatalogSheet;
 use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Tool\ReadSectionTool;
+use TheliaCMS\Tests\Integration\Generation\TargetOfPage;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -210,7 +210,7 @@ final class ComponentScreenTest extends AdminScreenTestCase
     {
         self::assertSame(302, $this->toggle(self::COMPONENT, false));
 
-        $target = GenerationTarget::page($this->createPage('Page revised with a disabled component'), $this->locale());
+        $target = TargetOfPage::of($this->createPage('Page revised with a disabled component'), $this->locale());
         $document = new Document([new Section('contact', self::COMPONENT, ['form' => 1])]);
         $request = GenerationRequest::revision($target, $this->locale(), $document, new Brief('Shorter.'));
 

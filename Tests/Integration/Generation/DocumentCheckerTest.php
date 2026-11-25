@@ -34,7 +34,6 @@ use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\SectionDefinitionInterface;
 use TheliaCMS\Generation\DocumentChecker;
 use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Media\Icon\ThemeIcons;
@@ -246,7 +245,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
     {
         $original = $this->section('needs', 'Test:Needs', ['must' => (int) $this->formId()]);
         $current = new Document([$this->section('first', 'Test:Checked', []), $original]);
-        $request = GenerationRequest::section(GenerationTarget::page($this->createPage('Section', published: false), $this->locale()), 'en_US', $current, 'needs', new Brief('Again.'));
+        $request = GenerationRequest::section(TargetOfPage::of($this->createPage('Section', published: false), $this->locale()), 'en_US', $current, 'needs', new Brief('Again.'));
         $answer = $current->withSection($this->section('needs', 'Test:Needs', ['must' => self::MISSING]));
 
         [$settled, $leftOut] = $this->checker()->settle($answer, $this->checker()->problems($answer, $request, $current), $request);
@@ -288,7 +287,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
     public function testATranslationKeepsEveryValueOfItsSourceWhateverTheSiteHolds(): void
     {
         $source = new Document([$this->section('card', 'Test:Checked', ['photo' => self::MISSING, 'link' => '/gone', 'html' => '<h2>Texte</h2>'])]);
-        $request = GenerationRequest::translation(GenerationTarget::page($this->createPage('Traduite', published: false), 'en_US'), 'en_US', $source, 'fr_FR');
+        $request = GenerationRequest::translation(TargetOfPage::of($this->createPage('Traduite', published: false), 'en_US'), 'en_US', $source, 'fr_FR');
 
         self::assertSame([], $this->checker()->problems($source, $request, $source));
     }
@@ -361,7 +360,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
     {
         $locale ??= $this->locale();
 
-        return GenerationRequest::fromBrief(GenerationTarget::page($this->createPage('Checked '.$locale, published: false), $locale), $locale, new Brief('A page.'));
+        return GenerationRequest::fromBrief(TargetOfPage::of($this->createPage('Checked '.$locale, published: false), $locale), $locale, new Brief('A page.'));
     }
 
     /**

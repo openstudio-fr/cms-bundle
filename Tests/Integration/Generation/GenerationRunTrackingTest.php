@@ -173,7 +173,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
     public function testARunningRowNotTouchedForThirtyMinutesIsReadAsInterrupted(): void
     {
         $page = $this->createPage('Nos services', published: false);
-        $target = GenerationTarget::page($page, $this->locale());
+        $target = TargetOfPage::of($page, $this->locale());
         $log = $this->getService(GenerationLog::class);
         $dead = $log->begin($this->request($page), 'prompt');
         $alive = $log->begin($this->request($page), 'prompt');
@@ -441,7 +441,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
 
     private function request(CmsPage $page, ?string $effort = null): GenerationRequest
     {
-        $request = GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Une page qui présente nos services de conseil.'));
+        $request = GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Une page qui présente nos services de conseil.'));
 
         return null === $effort ? $request : $request->withEffort($effort);
     }

@@ -114,7 +114,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page en panne', published: false);
         $this->api->answer($cause);
 
-        $failure = $this->catch(fn () => $this->pages()->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Something'))));
+        $failure = $this->catch(fn () => $this->pages()->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Something'))));
 
         $this->assertSaid($failure, $class, $sentence);
         $row = CmsPageGenerationQuery::create()->findPk($failure->logId);
@@ -162,7 +162,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
         $this->api->streamed([], FakeAiGateway::response('', finishReason: AiFinishReason::Other));
 
         $failures = [
-            $this->catch(fn () => $this->pages()->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Something')))),
+            $this->catch(fn () => $this->pages()->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Something')))),
             $this->catch(fn () => $this->texts()->generate(new TextRequest(GenerationRequest::text($target, $this->locale(), new Brief('Décris le bol.')), TextField::Description, ''))),
             $this->catch(fn () => $this->components()->generate(new ComponentRequest('Un tableau de prix.', $this->locale()))),
         ];
@@ -189,7 +189,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
     public function testTheRequestsOfOneCallShareACorrelationIdAndAnotherCallHasItsOwn(): void
     {
         $page = $this->createPage('Nos services', published: false);
-        $request = GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('Une page de services.'));
+        $request = GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('Une page de services.'));
         $document = json_encode(['version' => 1, 'sections' => [['id' => 'hero', 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Nos services</h2>'])]]], \JSON_THROW_ON_ERROR);
 
         $this->api

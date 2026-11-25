@@ -17,12 +17,12 @@ namespace TheliaCMS\Generation;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\TranslationBackfillOutcome;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Model\CmsPageQuery;
 
 /**
  * Ties the translations written before a site was updated to the draft they
@@ -47,6 +47,7 @@ final readonly class TranslationBackfill
         private ContentTargets $targets,
         private TranslationFreshness $freshness,
         private GenerationLedger $ledger,
+        private PageRows $pages,
     ) {
     }
 
@@ -139,9 +140,9 @@ final readonly class TranslationBackfill
     private function pair(string $type, int $id, string $locale, string $sourceLocale): ?array
     {
         if ('page' === $type) {
-            $page = CmsPageQuery::create()->findPk($id);
+            $page = $this->pages->find($id);
 
-            return null === $page || null !== $page->getDeletedAt() ? null : [$this->targets->forPage($id, $locale), $this->targets->forPage($id, $sourceLocale)];
+            return null === $page || null !== $page->deletedAt ? null : [$this->targets->forPage($id, $locale), $this->targets->forPage($id, $sourceLocale)];
         }
 
         $itemType = CatalogueItemType::tryFrom($type);

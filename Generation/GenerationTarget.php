@@ -15,9 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\PageTypeDetails;
 
@@ -55,20 +56,19 @@ final readonly class GenerationTarget
     /**
      * @param array<string, int|float|string|bool|null> $fieldValues
      */
-    public static function page(CmsPage $page, string $locale, ?PageTypeDetails $typeDetails = null, array $fieldValues = [], ?Document $modelDocument = null): self
+    public static function page(StoredPage $page, StoredPageTexts $texts, ?PageTypeDetails $typeDetails = null, array $fieldValues = [], ?Document $modelDocument = null): self
     {
-        $page->setLocale($locale);
-        $summary = trim(strip_tags((string) $page->getChapo()));
+        $summary = trim(strip_tags((string) $texts->chapo));
 
         return new self(
             self::TYPE_PAGE,
-            (int) $page->getId(),
-            trim((string) $page->getTitle()),
-            (string) $page->getPageType(),
+            $page->id,
+            trim((string) $texts->title),
+            $page->pageType,
             '' === $summary ? null : $summary,
             $typeDetails,
             $fieldValues,
-            $locale,
+            $texts->locale,
             $modelDocument,
         );
     }

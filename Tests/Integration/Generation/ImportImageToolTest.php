@@ -34,7 +34,6 @@ use TheliaCMS\Generation\DocumentChecker;
 use TheliaCMS\Generation\EditorValues;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\PromptBuilder;
 use TheliaCMS\Generation\Tool\GeneratorTools;
@@ -174,7 +173,7 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
             ->answer(FakeAiGateway::response(json_encode(['version' => 1, 'sections' => [['id' => 'content', 'component' => 'cms:richtext', 'props' => '{"html":"<p>Hi</p>"}']]], \JSON_THROW_ON_ERROR)));
 
         $locale = $this->locale();
-        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $locale), $locale, new Brief('Import this image: '.self::URL)));
+        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $locale), $locale, new Brief('Import this image: '.self::URL)));
 
         self::assertContains('import_image', array_column($api->requests[0]->tools, 'name'));
         self::assertStringContainsString('`import_image`', $api->requests[0]->messages[0]->content);
@@ -194,12 +193,12 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
 
         $this->readingOn(true);
         $api = (new FakeAiGateway())->answer(FakeAiGateway::response($document));
-        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $locale), $locale, new Brief('A page about the shop, no address.')));
+        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $locale), $locale, new Brief('A page about the shop, no address.')));
         self::assertNotContains('import_image', array_column($api->requests[0]->tools, 'name'), 'A brief citing no picture offers no import.');
 
         $this->readingOn(false);
         $api = (new FakeAiGateway())->answer(FakeAiGateway::response($document));
-        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(GenerationTarget::page($page, $locale), $locale, new Brief('Import this image: '.self::URL)));
+        $this->generator($api, $importer)->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $locale), $locale, new Brief('Import this image: '.self::URL)));
         self::assertNotContains('import_image', array_column($api->requests[0]->tools, 'name'), 'A site that did not allow the reading of the web offers no import.');
         self::assertStringNotContainsString('import_image', $api->requests[0]->messages[0]->content);
     }

@@ -202,7 +202,7 @@ final readonly class CmsPageComponentController
             return new RedirectResponse($screen);
         }
 
-        $this->log->recordManual($this->targets->forPage($page, $locale), $locale, $document->toJson(), \sprintf('Section "%s" added from the component prototyped on this page (%s).', $section->id, $component->name()));
+        $this->log->recordManual($this->targets->forPage((int) $page->getId(), $locale), $locale, $document->toJson(), \sprintf('Section "%s" added from the component prototyped on this page (%s).', $section->id, $component->name()));
         $this->support->flash($request, 'success', $this->support->translate('"%label%" is a prototype of this site, added at the end of the draft with example text: edit it by hand. CMS > Components keeps it for the whole site.', ['%label%' => $component->label]));
 
         return new RedirectResponse($screen);

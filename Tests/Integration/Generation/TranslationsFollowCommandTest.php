@@ -78,6 +78,8 @@ final class TranslationsFollowCommandTest extends AdminScreenTestCase
         $this->ledgerEntryAfter($rewritten, $target, 'brief');
         $binned = $this->untrackedTranslation('À la corbeille', $target, sourceSavedBeforeTheCall: true);
         $this->getService(CmsPageWriter::class)->moveToTrash((int) $binned->getId());
+        $gone = $this->untrackedTranslation('Effacée', $target, sourceSavedBeforeTheCall: true);
+        (new \TheliaCMS\Page\PropelPageRows())->purge([(int) $gone->getId()]);
 
         $item = $this->untrackedItemTranslation($target);
 
@@ -90,6 +92,7 @@ final class TranslationsFollowCommandTest extends AdminScreenTestCase
         self::assertNull($this->pageLink($edited, $target), 'The source was saved after the call: nothing proves it is what the translation was written from.');
         self::assertNull($this->pageLink($rewritten, $target), 'Written from a brief since, it is no longer a translation of the source.');
         self::assertNull($this->pageLink($binned, $target), 'A page in the bin is not touched.');
+        self::assertStringContainsString('The page is gone or in the bin', $this->follow([])->getDisplay(), 'A page that is gone from the table is told as such.');
         $itemLink = $this->itemLink($item, $target);
         self::assertSame($this->locale(), $itemLink?->sourceLocale, 'The items of the catalogue are read the same way.');
 

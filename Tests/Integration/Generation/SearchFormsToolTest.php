@@ -16,7 +16,6 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
 use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\SearchFormsTool;
 use TheliaCMS\Model\CmsForm;
@@ -55,6 +54,6 @@ final class SearchFormsToolTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Forms tool', published: false);
 
-        return GenerationRequest::fromBrief(GenerationTarget::page($page, $this->locale()), $this->locale(), new Brief('A contact page.'));
+        return GenerationRequest::fromBrief(TargetOfPage::of($page, $this->locale()), $this->locale(), new Brief('A contact page.'));
     }
 }

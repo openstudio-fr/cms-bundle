@@ -21,10 +21,10 @@ use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\MediaKind;
 use TheliaCMS\Content\ImageSource;
 use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Tool\SearchMediaTool;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
+use TheliaCMS\Tests\Integration\Generation\TargetOfPage;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;
 use TheliaLibrary\Model\LibraryImage;
@@ -102,7 +102,7 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
         $image = $this->image('Visite du salon');
         Mp4Videos::row($library, $this->locale(), 'Visite en vidéo');
         $tool = new SearchMediaTool($library);
-        $request = GenerationRequest::fromBrief(GenerationTarget::page($this->createPage('Brief', published: false), $this->locale()), $this->locale(), new Brief('A page.'));
+        $request = GenerationRequest::fromBrief(TargetOfPage::of($this->createPage('Brief', published: false), $this->locale()), $this->locale(), new Brief('A page.'));
 
         $latest = json_decode($tool->run(['query' => ''], $request), true);
         $found = json_decode($tool->run(['query' => 'Visite'], $request), true);
