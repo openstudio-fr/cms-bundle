@@ -29,7 +29,6 @@ use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Generation\GenerationTargets;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\EditLanguage;
@@ -84,12 +83,8 @@ final readonly class ContentTargetResolver
      */
     private function page(Request $request, int $id): PageScreenTarget
     {
-        $page = $this->pages->findLive($id);
-
         // `findLive()` answers none for a hidden content whose kind no active module declares.
-        if (!$page instanceof CmsPage) {
-            throw new NotFoundHttpException();
-        }
+        $page = $this->pages->findLive($id) ?? throw new NotFoundHttpException();
 
         return new PageScreenTarget(
             $page,

@@ -110,7 +110,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
         $menus = $this->getService(CmsMenuProvider::class);
         self::assertSame(['Gratin de pâtes'], array_column($menus->menu('main', $this->locale()), 'label'), 'The page is online: it is in the menu.');
 
-        $this->writer->toggleVisibility($page);
+        $this->writer->toggleVisibility((int) $page->getId());
 
         self::assertSame([], $menus->menu('main', $this->locale()), 'A hidden page is still offered by the menu.');
         self::assertContains(CacheTags::page((int) $page->getId()), $this->purger->purged, 'A hidden page is still served by the shared cache.');
@@ -121,7 +121,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Gratin de pâtes');
 
-        $this->writer->toggleVisibility($page);
+        $this->writer->toggleVisibility((int) $page->getId());
 
         self::assertContains(CacheTags::page((int) $page->getId()), $this->purger->purged);
         self::assertNotContains(CacheTags::MENUS, $this->purger->purged);
@@ -217,7 +217,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
         $page = $this->createPage('Tarte aux pommes', parent: (int) $parent->getId());
         $page->setPosition(2)->save();
 
-        $this->writer->move($page, -1);
+        $this->writer->move((int) $page->getId(), -1);
 
         self::assertSame([CacheTags::partial(PageListPartial::NAME)], $this->purger->purged);
     }

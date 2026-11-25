@@ -165,7 +165,7 @@ final class PageDocumentTest extends CmsIntegrationTestCase
         $document = $this->documents()->add((int) $page->getId(), [$this->upload('fiche.pdf', $this->pdf())])->stored[0];
         $this->documents()->describe($document->id, $this->locale(), 'Fiche', null);
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), '(copie)'));
 
         $copied = $this->repository()->forPage((int) $copy->getId(), $this->locale());
         $storage = $this->storage();

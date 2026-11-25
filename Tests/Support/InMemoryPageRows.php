@@ -109,6 +109,43 @@ final class InMemoryPageRows implements PageRows
         return $this->pages[$id] ?? null;
     }
 
+    public function findMany(array $ids, ?string $orderedByTitleIn = null): array
+    {
+        $pages = [];
+
+        foreach (array_unique($ids) as $id) {
+            if (isset($this->pages[$id])) {
+                $pages[$id] = $this->pages[$id];
+            }
+        }
+
+        ksort($pages);
+
+        if (null === $orderedByTitleIn) {
+            return $pages;
+        }
+
+        // The order of the column: utf8mb4_general_ci, a title with no case, no accent and no trailing space, nulls first.
+        $key = fn (int $id): ?string => null === ($title = $this->texts[$id][$orderedByTitleIn]->title ?? null)
+            ? null
+            : rtrim(mb_strtoupper((string) preg_replace('/\p{Mn}/u', '', (string) \Normalizer::normalize($title, \Normalizer::FORM_D))), ' ');
+
+        uksort($pages, static fn (int $one, int $other): int => [$key($one) ?? '', null !== $key($one), $one] <=> [$key($other) ?? '', null !== $key($other), $other]);
+
+        return $pages;
+    }
+
+    public function titlesIn(array $ids, string $locale): array
+    {
+        $titles = [];
+
+        foreach ($this->findMany($ids) as $id => $page) {
+            $titles[$id] = $this->texts[$id][$locale]->title ?? null;
+        }
+
+        return $titles;
+    }
+
     public function textsIn(int $id, string $locale): StoredPageTexts
     {
         return $this->texts[$id][$locale] ?? new StoredPageTexts($locale);

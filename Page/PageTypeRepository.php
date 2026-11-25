@@ -15,7 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageType;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -36,6 +38,7 @@ final readonly class PageTypeRepository
 {
     public function __construct(
         private PageTypeRows $rows,
+        private PageRows $pages,
     ) {
     }
 
@@ -158,14 +161,16 @@ final readonly class PageTypeRepository
      * The model of the type, out of the bin: the page new pages of the type
      * are copied from.
      */
-    public function modelOf(string $code, ?ConnectionInterface $connection = null): ?CmsPage
+    public function modelOf(string $code, ?ConnectionInterface $connection = null): ?StoredPage
     {
-        return CmsPageQuery::create()
-            ->filterByPageType($code)
-            ->filterByModel(1)
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->orderById()
-            ->findOne($connection);
+        // The lowest id of the models of the type that are out of the bin: two reads.
+        foreach ($this->pages->findMany($this->pages->modelsOf($code)) as $model) {
+            if (null === $model->deletedAt) {
+                return $model;
+            }
+        }
+
+        return null;
     }
 
     /**

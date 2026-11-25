@@ -24,6 +24,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
 use TheliaCMS\Page\Admin\PageDraft;
+use TheliaCMS\Page\Admin\PagePlacement;
 use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\PropelPageRows;
@@ -207,6 +208,60 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
 
         self::assertFileDoesNotExist($file);
         @unlink($path);
+    }
+
+    public function testTheVisibilityIsPurgedOnceTheOutermostUnitHasCommittedNeverBefore(): void
+    {
+        $page = $this->createPage('Page masquée dans une unité');
+        $id = (int) $page->getId();
+        $purger = $this->spy();
+        $writer = $this->writerPurgingWith($purger);
+
+        try {
+            $this->getService(Transactions::class)->run(static function () use ($writer, $id): void {
+                $writer->toggleVisibility($id);
+
+                throw new \RuntimeException('The unit the toggle joined fails after it.');
+            });
+        } catch (\RuntimeException) {
+        }
+
+        self::assertSame(1, (new PropelPageRows())->find($id)?->visible, 'The unit is rolled back.');
+        self::assertSame([], $purger->purged, 'The purge waits for the outermost unit: it did not run.');
+
+        $writer->toggleVisibility($id);
+
+        self::assertSame(0, (new PropelPageRows())->find($id)->visible);
+        self::assertNotSame([], $purger->purged);
+    }
+
+    public function testAPageMovedUnderAnotherIsRolledBackWithItsAddressesAndPurgesNothingWhenTheUnitFails(): void
+    {
+        $page = $this->createPage('Page à déplacer');
+        $target = $this->createPage('Page cible');
+        $id = (int) $page->getId();
+        $addresses = new TheliaPageAddresses();
+        $address = $addresses->current($id, $this->locale());
+        $purger = $this->spy();
+        $writer = $this->writerPurgingWith($purger);
+
+        try {
+            $this->getService(Transactions::class)->run(static function () use ($writer, $id, $target): void {
+                $writer->place($id, (int) $target->getId(), PagePlacement::Inside);
+
+                throw new \RuntimeException('The unit the move joined fails after it.');
+            });
+        } catch (\RuntimeException) {
+        }
+
+        self::assertSame(0, (new PropelPageRows())->find($id)?->parent, 'The move is rolled back.');
+        self::assertSame($address, $addresses->current($id, $this->locale()), 'The address too.');
+        self::assertSame([], $purger->purged, 'Nothing is purged before the outermost unit commits.');
+
+        $writer->place($id, (int) $target->getId(), PagePlacement::Inside);
+
+        self::assertSame((int) $target->getId(), (new PropelPageRows())->find($id)->parent);
+        self::assertNotSame([], $purger->purged);
     }
 
     private function depth(): int

@@ -261,6 +261,36 @@ final class PageActionsScreenTest extends AdminScreenTestCase
         self::assertContains($this->say('The page is online.'), $this->flashes($this->screen($this->editUrl($page)), 'success'));
     }
 
+    public function testDuplicatingAPageOpensTheCopyNotTheSource(): void
+    {
+        $page = $this->createPage('Page à copier', published: false);
+        $screen = $this->screen($this->editUrl($page));
+        $before = CmsPageQuery::create()->count();
+
+        self::assertSame(302, $this->send('POST', \sprintf('/admin/cms/pages/%d/duplicate', $page->getId()), ['_token' => $this->token($screen)]));
+
+        self::assertSame($before + 1, CmsPageQuery::create()->count());
+        $copy = (int) $this->getPropelConnection()->query('SELECT MAX(id) FROM cms_page')->fetchColumn();
+        self::assertNotSame((int) $page->getId(), $copy);
+        $location = (string) $this->client->getResponse()->headers->get('Location');
+        self::assertStringContainsString(\sprintf('/admin/cms/pages/%d', $copy), $location);
+        self::assertStringNotContainsString(\sprintf('/admin/cms/pages/%d?', $page->getId()), $location.'?');
+        self::assertStringStartsWith('Page à copier (', (string) $this->getService(\OpenStudio\CmsBundle\Page\Storage\PageRows::class)->textsIn($copy, $this->locale())->title);
+    }
+
+    public function testTheScreenOfAnExistingPageBuildsItsFormFromTheRowsAndTheContentScreenSaysTheStateOfAHiddenPage(): void
+    {
+        $page = $this->createPage('Page cachée publiée');
+        $this->writer()->setVisibility([(int) $page->getId()], false);
+
+        $content = $this->screen(\sprintf('/admin/cms/pages/%d/content', $page->getId()));
+
+        self::assertStringContainsString('Unpublished', $content->text(), 'A published content of a hidden page is not online: the state is the one of the page.');
+        $preview = $content->filter('[data-testid="cms-page-preview-btn"]');
+        self::assertSame(1, $preview->count(), 'A page offers its preview.');
+        self::assertStringContainsString((string) (new \TheliaCMS\Address\TheliaPageAddresses())->current((int) $page->getId(), $this->locale()), (string) $preview->attr('href'));
+    }
+
     private function editUrl(CmsPage $page): string
     {
         return \sprintf('/admin/cms/pages/%d', $page->getId());
@@ -313,7 +343,7 @@ final class PageActionsScreenTest extends AdminScreenTestCase
     {
         $fields = $this->getService(PageFields::class);
 
-        return $fields->valuesOf($this->reloaded($page), $this->locale());
+        return SavedDraft::fieldValues($fields, (int) $page->getId(), $this->locale());
     }
 
     private function content(CmsPage $page): CmsPageContent

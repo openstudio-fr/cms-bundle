@@ -21,7 +21,6 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
@@ -139,21 +138,17 @@ final class KindContentsTest extends CmsIntegrationTestCase
         $guide = $this->kindContent('test_guide', 'Un guide', published: false);
         $page = $this->createPage('Une page', published: false);
 
-        self::assertSame($this->kinds['guide'], $registry->of($guide));
-        self::assertNull($registry->of($page), 'A page has no kind.');
-        self::assertSame($this->kinds['guide'], $registry->of($this->stored((int) $guide->getId())), 'A row of the table names its kind as the model does.');
-        self::assertNull($registry->of($this->stored((int) $page->getId())));
+        self::assertSame($this->kinds['guide'], $registry->of($this->stored((int) $guide->getId())), 'A row of the table names its kind.');
+        self::assertNull($registry->of($this->stored((int) $page->getId())), 'A page has no kind.');
 
         $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page SET content_kind = 'ghost' WHERE id = %d", $guide->getId()));
         CmsPageTableMap::clearInstancePool();
-        self::assertNull($registry->of(CmsPageQuery::create()->findPk($guide->getId()) ?? new CmsPage()), 'A kind no module declares names nothing.');
-        self::assertNull($registry->of($this->stored((int) $guide->getId())));
+        self::assertNull($registry->of($this->stored((int) $guide->getId())), 'A kind no module declares names nothing.');
         self::assertTrue($registry->isOrphan($this->stored((int) $guide->getId())), 'It is an orphan.');
 
         $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page SET model = 0, content_kind = 'test_guide' WHERE id = %d", $guide->getId()));
         CmsPageTableMap::clearInstancePool();
-        self::assertNull($registry->of(CmsPageQuery::create()->findPk($guide->getId()) ?? new CmsPage()), 'The kind is read on a hidden page only.');
-        self::assertNull($registry->of($this->stored((int) $guide->getId())));
+        self::assertNull($registry->of($this->stored((int) $guide->getId())), 'The kind is read on a hidden page only.');
         self::assertFalse($registry->isOrphan($this->stored((int) $guide->getId())), 'A page is no orphan.');
     }
 
@@ -381,16 +376,16 @@ final class KindContentsTest extends CmsIntegrationTestCase
         $repository = $this->getService(CmsPageAdminRepository::class);
         $content = $this->kindContent('test_guide', 'Guide', published: false);
 
-        self::assertSame(PageStatus::Draft, $repository->statusOfContent($content, $this->locale()));
+        self::assertSame(PageStatus::Draft, $repository->statusOfContent($this->stored((int) $content->getId()), $this->locale()));
 
         $this->writer()->publish((int) $content->getId(), $this->locale());
         CmsPageContentTableMap::clearInstancePool();
         self::assertSame(0, $content->getVisible(), 'Hidden, as every content of a kind is.');
-        self::assertSame(PageStatus::Published, $repository->statusOfContent($content, $this->locale()));
+        self::assertSame(PageStatus::Published, $repository->statusOfContent($this->stored((int) $content->getId()), $this->locale()));
 
         $this->getPropelConnection()->exec(\sprintf('UPDATE cms_page_content SET updated_at = DATE_ADD(published_at, INTERVAL 1 HOUR) WHERE page_id = %d', $content->getId()));
         CmsPageContentTableMap::clearInstancePool();
-        self::assertSame(PageStatus::ModifiedSincePublish, $repository->statusOfContent($content, $this->locale()), 'Written since.');
+        self::assertSame(PageStatus::ModifiedSincePublish, $repository->statusOfContent($this->stored((int) $content->getId()), $this->locale()), 'Written since.');
     }
 
     private function stored(int $id): StoredPage

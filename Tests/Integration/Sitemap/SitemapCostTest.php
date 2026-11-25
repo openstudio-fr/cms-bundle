@@ -147,7 +147,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page masquée', $this->languages[0]);
         self::assertStringContainsString('page-masquee', $this->render($this->languages[0]));
 
-        $this->writer()->toggleVisibility($page);
+        $this->writer()->toggleVisibility((int) $page->getId());
 
         self::assertStringNotContainsString('page-masquee', $this->render($this->languages[0]));
     }

@@ -71,7 +71,7 @@ final class TitleBandTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page sans bandeau');
         $page->setTitleBand(0)->save();
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), ' (copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), ' (copie)'));
 
         self::assertSame(0, $this->reloaded($copy)->getTitleBand());
     }

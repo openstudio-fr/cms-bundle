@@ -182,7 +182,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
         $page = $this->createPage('Gratin de pâtes');
         $page->setPageType('landing')->save();
 
-        $copy = $this->writer()->duplicate($page, $this->locale(), '(copie)');
+        $copy = CmsPageQuery::create()->findPk($this->writer()->duplicate((int) $page->getId(), $this->locale(), '(copie)'));
 
         self::assertSame('landing', $copy->getPageType());
     }

@@ -393,7 +393,7 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         CmsPageTableMap::clearInstancePool();
         $imported = CmsPageQuery::create()->filterByPageType('recipe-round-trip')->filterByModel(0)->findOne();
         self::assertNotNull($imported);
-        self::assertSame(['servings' => 6, 'tip' => 'Servir tiède.'], $this->getService(PageFields::class)->valuesOf($imported, $this->locale()));
+        self::assertSame(['servings' => 6, 'tip' => 'Servir tiède.'], SavedDraft::fieldValues($this->getService(PageFields::class), (int) $imported->getId(), $this->locale()));
     }
 
     /**
@@ -429,12 +429,12 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         $imported = $this->getService(PageTypeRepository::class)->modelOf('recipe-model-online');
 
         self::assertNotNull($imported, 'The model comes back as the model.');
-        self::assertSame(0, $imported->getVisible(), 'A model comes in offline, whatever the file says.');
+        self::assertSame(0, $imported->visible, 'A model comes in offline, whatever the file says.');
         self::assertNull(
-            $this->getService(PublishedPageRepository::class)->find((int) $imported->getId(), $this->locale()),
+            $this->getService(PublishedPageRepository::class)->find($imported->id, $this->locale()),
             'The model of a type is never served to a visitor.',
         );
-        self::assertSame([], $this->getService(PublishedPageRepository::class)->publishedLocales((int) $imported->getId()), 'The model is published in no language.');
+        self::assertSame([], $this->getService(PublishedPageRepository::class)->publishedLocales($imported->id), 'The model is published in no language.');
         unset($model);
     }
 

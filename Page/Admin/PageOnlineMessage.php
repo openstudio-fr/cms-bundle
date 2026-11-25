@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsPage;
 
 /**
  * What a publication of a page says once it went through: the content is
@@ -31,12 +31,12 @@ final readonly class PageOnlineMessage
     ) {
     }
 
-    public function say(CmsPage $page, string $locale): string
+    public function say(StoredPage $page, string $locale): string
     {
         return match ($this->pages->statusOf($page, $locale)) {
             PageStatus::Unpublished => $this->support->translate('The content is published, but the page is hidden: show it to put it online.'),
             PageStatus::Scheduled => $this->support->translate('The content is published: the page goes online on %date%.', [
-                '%date%' => $this->dateOf($page->getPublishAt()),
+                '%date%' => $this->dateOf($page->publishAt),
             ]),
             default => $this->support->translate('The page is online.'),
         };

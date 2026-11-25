@@ -303,4 +303,22 @@ trait PageContentRowsContract
 
         self::assertNull($this->contentRows()->publishedHtmlOfKind('fr_FR', 2, self::KIND));
     }
+
+    public function testThePagesWithAPublicationDateInALanguageAreReadTogether(): void
+    {
+        $online = $this->storePage();
+        $draft = $this->storePage();
+        $otherLanguage = $this->storePage();
+        $noRow = $this->storePage();
+        $noHtml = $this->storePage();
+        $this->storeContent($online, 'fr_FR', ['published_at' => '2026-03-04 10:20:30', 'published_html' => '<p>x</p>']);
+        $this->storeContent($draft, 'fr_FR', ['draft_html' => '<p>y</p>']);
+        $this->storeContent($otherLanguage, 'en_US', ['published_at' => '2026-03-04 10:20:30', 'published_html' => '<p>z</p>']);
+        $this->storeContent($noHtml, 'fr_FR', ['published_at' => '2026-03-04 10:20:30']);
+
+        self::assertSame([$online, $noHtml], $this->contentRows()->publishedAmong([$noRow, $noHtml, $otherLanguage, $draft, $online, $online], 'fr_FR'), 'A date, whatever the HTML, ascending, once.');
+        self::assertSame([$otherLanguage], $this->contentRows()->publishedAmong([$online, $otherLanguage], 'en_US'));
+        self::assertSame([], $this->contentRows()->publishedAmong([], 'fr_FR'));
+        self::assertSame([], $this->contentRows()->publishedAmong([$draft, $noRow], 'fr_FR'));
+    }
 }

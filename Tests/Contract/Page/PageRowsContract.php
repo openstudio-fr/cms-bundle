@@ -151,6 +151,98 @@ trait PageRowsContract
         self::assertSame('second', $this->pageRows()->find($second)?->pageType);
     }
 
+    public function testSeveralPagesAreReadTogetherByTheirIdInTheOrderOfTheIds(): void
+    {
+        $first = $this->storePage(['position' => 1, 'page_type' => 'first']);
+        $second = $this->storePage(['position' => 2, 'page_type' => 'second', 'visible' => 0]);
+        $third = $this->storePage(['position' => 3, 'page_type' => 'third', 'model' => 1]);
+
+        $pages = $this->pageRows()->findMany([$third, $first, $second]);
+
+        self::assertSame([$first, $second, $third], array_keys($pages));
+        self::assertEquals($this->pageRows()->find($first), $pages[$first]);
+        self::assertEquals($this->pageRows()->find($second), $pages[$second]);
+        self::assertEquals($this->pageRows()->find($third), $pages[$third]);
+        self::assertSame('second', $pages[$second]->pageType);
+        self::assertSame(0, $pages[$second]->visible);
+        self::assertSame(1, $pages[$third]->model);
+    }
+
+    public function testAnIdTheTableDoesNotHoldIsLeftOutOfTheManyAndNoIdReadsNothing(): void
+    {
+        $id = $this->storePage();
+
+        self::assertSame([$id], array_keys($this->pageRows()->findMany([$id + 1000, $id])));
+        self::assertSame([], $this->pageRows()->findMany([$id + 1000]));
+        self::assertSame([], $this->pageRows()->findMany([]));
+    }
+
+    public function testAPageInTheBinAndAnIdGivenTwiceAreReadOnceByTheMany(): void
+    {
+        $live = $this->storePage();
+        $binned = $this->storePage(['deleted_at' => '2026-05-06 12:22:32']);
+
+        $pages = $this->pageRows()->findMany([$binned, $live, $binned]);
+
+        self::assertSame([$live, $binned], array_keys($pages));
+        self::assertNull($pages[$live]->deletedAt);
+        self::assertSame('2026-05-06 12:22:32', $pages[$binned]->deletedAt?->format(StoredTime::FORMAT));
+    }
+
+    public function testTheManyAreOrderedByTheTitleInTheLanguageAsTheColumnCollatesThenById(): void
+    {
+        $titles = ['zèbre', 'École', 'alpha', 'Beta', 'ecole', 'Fable ', null, 'fable'];
+        $ids = [];
+
+        foreach ($titles as $title) {
+            $ids[] = $id = $this->storePage();
+            $this->storeTexts($id, 'fr_FR', ['title' => $title]);
+        }
+
+        $noRow = $this->storePage();
+        $this->storeTexts($noRow, 'en_US', ['title' => 'Only English']);
+        [$zebra, $ecoleCapital, $alpha, $beta, $ecole, $fable, $untitled, $fableAgain] = $ids;
+
+        $ordered = array_keys($this->pageRows()->findMany([...array_reverse($ids), $noRow], 'fr_FR'));
+
+        // No case, no accent, no trailing space: a byte order would put "École" after "zèbre" and "Beta" before "alpha".
+        // Two spellings of one word, and the pages with no title (first), by id.
+        self::assertSame([$untitled, $noRow, $alpha, $beta, $ecoleCapital, $ecole, $fable, $fableAgain, $zebra], $ordered, 'No trailing space either: "Fable " and "fable" are one word.');
+        self::assertSame([...$ids, $noRow], array_keys($this->pageRows()->findMany([$noRow, ...array_reverse($ids)])), 'Without a language, by id.');
+    }
+
+    public function testTheTitlesOfSeveralPagesAreReadInOneLanguageAlone(): void
+    {
+        $first = $this->storePage();
+        $second = $this->storePage();
+        $this->storeTexts($first, 'fr_FR', ['title' => 'Premier']);
+        $this->storeTexts($first, 'en_US', ['title' => 'First']);
+        $this->storeTexts($second, 'fr_FR', ['title' => 'Second']);
+
+        self::assertSame([$first => 'Premier', $second => 'Second'], $this->pageRows()->titlesIn([$second, $first], 'fr_FR'));
+        self::assertSame([$first => 'First', $second => null], $this->pageRows()->titlesIn([$first, $second], 'en_US'));
+    }
+
+    public function testATitleWrittenNullIsNotReadEmptyAndAnEmptyOneIsNotReadNullByTheMany(): void
+    {
+        $none = $this->storePage();
+        $nullTitle = $this->storePage();
+        $emptyTitle = $this->storePage();
+        $this->storeTexts($nullTitle, 'fr_FR', ['title' => null, 'chapo' => 'Chapeau']);
+        $this->storeTexts($emptyTitle, 'fr_FR', ['title' => '']);
+
+        self::assertSame([$none => null, $nullTitle => null, $emptyTitle => ''], $this->pageRows()->titlesIn([$emptyTitle, $none, $nullTitle], 'fr_FR'));
+    }
+
+    public function testAnIdTheTableDoesNotHoldHasNoTitleAndNoIdReadsNothing(): void
+    {
+        $id = $this->storePage();
+        $this->storeTexts($id, 'fr_FR', ['title' => 'Titre']);
+
+        self::assertSame([$id => 'Titre'], $this->pageRows()->titlesIn([$id + 1000, $id, $id], 'fr_FR'));
+        self::assertSame([], $this->pageRows()->titlesIn([], 'fr_FR'));
+    }
+
     public function testAPageInTheBinIsReadAsAnyOtherAndItsDateTellsIt(): void
     {
         $id = $this->storePage(['deleted_at' => '2026-05-06 12:22:32']);

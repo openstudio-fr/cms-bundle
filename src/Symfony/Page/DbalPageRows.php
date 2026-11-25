@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Symfony\Page;
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
@@ -59,6 +60,60 @@ final readonly class DbalPageRows implements PageRows
         $row = $this->connection->fetchAssociative('SELECT '.self::PAGE_COLUMNS.' FROM '.self::TABLE.' WHERE id = ?', [$id]);
 
         return false === $row ? null : $this->page($row);
+    }
+
+    public function findMany(array $ids, ?string $orderedByTitleIn = null): array
+    {
+        $ids = array_values(array_unique($ids));
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        $rows = null === $orderedByTitleIn
+            ? $this->connection->fetchAllAssociative(
+                'SELECT '.self::PAGE_COLUMNS.' FROM '.self::TABLE.' WHERE id IN (?) ORDER BY id',
+                [$ids],
+                [ArrayParameterType::INTEGER],
+            )
+            : $this->connection->fetchAllAssociative(
+                'SELECT '.preg_replace('/\b(\w+)\b/', 'p.$1', self::PAGE_COLUMNS).' FROM '.self::TABLE.' p LEFT JOIN '.self::TEXTS.' i ON i.id = p.id AND i.locale = ?'
+                .' WHERE p.id IN (?) ORDER BY i.title, p.id',
+                [$orderedByTitleIn, $ids],
+                [ParameterType::STRING, ArrayParameterType::INTEGER],
+            );
+
+        $pages = [];
+
+        foreach ($rows as $row) {
+            $page = $this->page($row);
+            $pages[$page->id] = $page;
+        }
+
+        return $pages;
+    }
+
+    public function titlesIn(array $ids, string $locale): array
+    {
+        $ids = array_values(array_unique($ids));
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT p.id, i.title FROM '.self::TABLE.' p LEFT JOIN '.self::TEXTS.' i ON i.id = p.id AND i.locale = ? WHERE p.id IN (?) ORDER BY p.id',
+            [$locale, $ids],
+            [ParameterType::STRING, ArrayParameterType::INTEGER],
+        );
+
+        $titles = [];
+
+        foreach ($rows as $row) {
+            $titles[(int) $row['id']] = self::text($row['title']);
+        }
+
+        return $titles;
     }
 
     /**

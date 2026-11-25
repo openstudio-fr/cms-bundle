@@ -49,8 +49,6 @@ use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Field\PageFields;
@@ -67,9 +65,8 @@ use TheliaCMS\Page\PageTypeRepository;
  * The rows of `cms_page` and `cms_page_i18n` are written through PageRows and
  * the content rows through PageContentRows, inside one unit of work
  * (Storage\Transactions), and the cache purge and the activity log run once it
- * has committed. The `CmsPage` a caller hands in is the carrier of what a
- * screen set (and of the page it holds), never saved here: its values go to
- * the port as objects.
+ * has committed. A page is named by its id: the writer reads what it needs
+ * from the table, and the caller reads the page again where it shows it.
  */
 final readonly class CmsPageWriter
 {
@@ -577,13 +574,13 @@ final readonly class CmsPageWriter
      * publication window: duplicating a live page must not put a second live
      * page online behind the editor's back.
      */
-    public function duplicate(CmsPage $page, string $locale, string $titleSuffix): CmsPage
+    public function duplicate(int $pageId, string $locale, string $titleSuffix): int
     {
-        $copy = $this->copyOf($page, ' '.$titleSuffix, visible: false);
+        $copyId = $this->copyOf($pageId, ' '.$titleSuffix, visible: false);
 
-        $this->activityLog->record('CREATE', (int) $copy->getId(), \sprintf('CMS page #%d duplicated from #%d', $copy->getId(), $page->getId()));
+        $this->activityLog->record('CREATE', $copyId, \sprintf('CMS page #%d duplicated from #%d', $copyId, $pageId));
 
-        return $copy;
+        return $copyId;
     }
 
     /**
@@ -610,26 +607,28 @@ final readonly class CmsPageWriter
      *
      * @throws \LogicException when the page is not a model
      */
-    public function startFromModel(CmsPage $model, string $locale, string $title): CmsPage
+    public function startFromModel(int $modelId, string $locale, string $title): int
     {
-        if (1 !== $model->getModel()) {
-            throw new \LogicException(\sprintf('CMS page #%d is not the model of a type.', $model->getId()));
+        $model = $this->pages->find($modelId);
+
+        if (null === $model || 1 !== $model->model) {
+            throw new \LogicException(\sprintf('CMS page #%d is not the model of a type.', $modelId));
         }
 
-        $page = $this->copyOf($model, '', visible: true, titles: [$locale => trim($title)]);
+        $pageId = $this->copyOf($modelId, '', visible: true, titles: [$locale => trim($title)]);
 
-        $this->activityLog->record('CREATE', (int) $page->getId(), \sprintf('CMS page #%d started from the model of the type "%s"', $page->getId(), $model->getPageType()));
+        $this->activityLog->record('CREATE', $pageId, \sprintf('CMS page #%d started from the model of the type "%s"', $pageId, $model->pageType));
 
-        return $page;
+        return $pageId;
     }
 
     /**
      * @param array<string, string> $titles the title of the copy in a language, over the one of the page
      */
-    private function copyOf(CmsPage $page, string $titleSuffix, bool $visible, array $titles = []): CmsPage
+    private function copyOf(int $pageId, string $titleSuffix, bool $visible, array $titles = []): int
     {
-        $copyId = $this->transactions->run(function () use ($page, $titleSuffix, $visible, $titles): int {
-            $source = $this->pages->find((int) $page->getId()) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $page->getId()));
+        return $this->transactions->run(function () use ($pageId, $titleSuffix, $visible, $titles): int {
+            $source = $this->pages->find($pageId) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $pageId));
             $author = $this->authorship->author();
 
             $copyId = $this->pages->create(new NewPage(
@@ -673,8 +672,8 @@ final readonly class CmsPageWriter
                 ), $author);
             }
 
-            foreach ($this->contents->locales((int) $page->getId()) as $contentLocale) {
-                $content = $this->contents->find((int) $page->getId(), $contentLocale) ?? throw new \LogicException(\sprintf('CMS page #%d holds no content in %s.', $page->getId(), $contentLocale));
+            foreach ($this->contents->locales($pageId) as $contentLocale) {
+                $content = $this->contents->find($pageId, $contentLocale) ?? throw new \LogicException(\sprintf('CMS page #%d holds no content in %s.', $pageId, $contentLocale));
                 $hasDraft = null !== $content->draftDocument;
 
                 // The copy of a translation is a translation of the copy of its
@@ -696,12 +695,10 @@ final readonly class CmsPageWriter
 
             // Last before the commit: the files it copies are not undone by a
             // rollback, so nothing that may still fail comes after it.
-            $this->documents->copyAll((int) $page->getId(), $copyId);
+            $this->documents->copyAll($pageId, $copyId);
 
             return $copyId;
         });
-
-        return CmsPageQuery::create()->findPk($copyId) ?? throw new \LogicException(\sprintf('CMS page #%d was not written.', $copyId));
     }
 
     /**
@@ -734,7 +731,7 @@ final readonly class CmsPageWriter
 
         $existing = $this->types->modelOf($pageType);
 
-        if (null !== $existing && (int) $existing->getId() !== $pageId) {
+        if (null !== $existing && $existing->id !== $pageId) {
             throw new \LogicException(\sprintf('The page type "%s" has a model already.', $pageType));
         }
     }
@@ -850,30 +847,29 @@ final readonly class CmsPageWriter
     /**
      * @throws ModelPageSettingException when the page is the model of its type or a content of a kind
      */
-    public function toggleVisibility(CmsPage $page): void
+    public function toggleVisibility(int $pageId): void
     {
-        if (0 !== $page->getModel()) {
-            throw ModelPageSettingException::visibility((int) $page->getId());
-        }
+        $this->transactions->run(function () use ($pageId): void {
+            $page = $this->pages->find($pageId) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $pageId));
 
-        $visible = 1 === $page->getVisible() ? 0 : 1;
+            if (0 !== $page->model) {
+                throw ModelPageSettingException::visibility($pageId);
+            }
 
-        $this->transactions->run(function () use ($page, $visible): void {
-            $this->pages->setVisibility([(int) $page->getId()], 1 === $visible, $this->authorship->author());
+            $visible = 1 === $page->visible ? 0 : 1;
 
-            $this->transactions->afterCommit(function () use ($page, $visible): void {
-                $this->invalidator->presenceChanged((int) $page->getId());
+            $this->pages->setVisibility([$pageId], 1 === $visible, $this->authorship->author());
+
+            $this->transactions->afterCommit(function () use ($pageId, $visible): void {
+                $this->invalidator->presenceChanged($pageId);
 
                 $this->activityLog->record(
                     'UPDATE',
-                    (int) $page->getId(),
-                    \sprintf('CMS page #%d is now %s', $page->getId(), 1 === $visible ? 'online' : 'offline')
+                    $pageId,
+                    \sprintf('CMS page #%d is now %s', $pageId, 1 === $visible ? 'online' : 'offline')
                 );
             });
         });
-
-        // The page in hand follows the table.
-        $page->setVisible($visible);
     }
 
     /**
@@ -882,22 +878,21 @@ final readonly class CmsPageWriter
      * already in that state is not written, nor the model of a type or a
      * content of a kind, which are never online as pages.
      *
-     * @param list<CmsPage> $pages
+     * @param list<int> $pageIds
      *
      * @return list<int> the pages whose visibility changed
      */
-    public function setVisibility(array $pages, bool $visible): array
+    public function setVisibility(array $pageIds, bool $visible): array
     {
-        $changed = array_values(array_filter(
-            $pages,
-            static fn (CmsPage $page): bool => 0 === $page->getModel() && (1 === $page->getVisible()) !== $visible,
+        $found = $this->pages->findMany($pageIds);
+        $ids = array_values(array_filter(
+            array_unique($pageIds),
+            static fn (int $id): bool => isset($found[$id]) && 0 === $found[$id]->model && (1 === $found[$id]->visible) !== $visible,
         ));
 
-        if ([] === $changed) {
+        if ([] === $ids) {
             return [];
         }
-
-        $ids = array_map(static fn (CmsPage $page): int => (int) $page->getId(), $changed);
 
         $this->transactions->run(function () use ($ids, $visible): void {
             $this->pages->setVisibility($ids, $visible, $this->authorship->author());
@@ -915,22 +910,21 @@ final readonly class CmsPageWriter
      * Gives several pages the same tag, or none: the tag they had is replaced,
      * not added to, since a page carries one tag.
      *
-     * @param list<CmsPage> $pages
+     * @param list<int> $pageIds
      *
      * @return list<int> the pages whose tag changed
      */
-    public function setTag(array $pages, ?int $tagId): array
+    public function setTag(array $pageIds, ?int $tagId): array
     {
-        $changed = array_values(array_filter(
-            $pages,
-            static fn (CmsPage $page): bool => 0 === $page->getModel() && (null === $page->getTagId() ? null : (int) $page->getTagId()) !== $tagId,
+        $found = $this->pages->findMany($pageIds);
+        $ids = array_values(array_filter(
+            array_unique($pageIds),
+            static fn (int $id): bool => isset($found[$id]) && 0 === $found[$id]->model && $found[$id]->tagId !== $tagId,
         ));
 
-        if ([] === $changed) {
+        if ([] === $ids) {
             return [];
         }
-
-        $ids = array_map(static fn (CmsPage $page): int => (int) $page->getId(), $changed);
 
         $this->transactions->run(function () use ($ids, $tagId): void {
             $this->pages->setTag($ids, $tagId, $this->authorship->author());
@@ -973,13 +967,14 @@ final readonly class CmsPageWriter
     /**
      * Moves a page one slot up or down among its siblings.
      */
-    public function move(CmsPage $page, int $direction): void
+    public function move(int $pageId, int $direction): void
     {
-        $ordered = $this->pages->ordinaryChildrenOf((int) $page->getParent());
+        $page = $this->pages->find($pageId) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $pageId));
+        $ordered = $this->pages->ordinaryChildrenOf($page->parent);
         $index = null;
 
         foreach ($ordered as $offset => $sibling) {
-            if ($sibling->id === (int) $page->getId()) {
+            if ($sibling->id === $pageId) {
                 $index = $offset;
                 break;
             }
@@ -1022,24 +1017,26 @@ final readonly class CmsPageWriter
      * (under itself, under a page of its own branch, under a page in the bin) is
      * for the caller to check, as the settings screen does with the same check.
      */
-    public function place(CmsPage $page, CmsPage $target, PagePlacement $where): void
+    public function place(int $pageId, int $targetId, PagePlacement $where): void
     {
-        if ($target->getId() === $page->getId()) {
+        if ($targetId === $pageId) {
             return;
         }
 
-        $parentId = $where->parentUnder((int) $target->getId(), (int) $target->getParent());
-        $formerParentId = (int) $page->getParent();
+        $this->transactions->run(function () use ($pageId, $targetId, $where): void {
+            $found = $this->pages->findMany([$pageId, $targetId]);
+            $page = $found[$pageId] ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $pageId));
+            $target = $found[$targetId] ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $targetId));
 
-        $rewritten = $this->transactions->run(function () use ($page, $target, $where, $parentId, $formerParentId): int {
-            $moved = (int) $page->getId();
+            $parentId = $where->parentUnder($targetId, $target->parent);
+            $formerParentId = $page->parent;
             // The order the tree shows them in.
             $siblings = array_values(array_filter(
                 $this->pages->ordinaryChildrenOf($parentId),
-                static fn ($sibling): bool => $sibling->id !== $moved,
+                static fn ($sibling): bool => $sibling->id !== $pageId,
             ));
 
-            $targetIndex = array_search((int) $target->getId(), array_map(static fn ($sibling): int => $sibling->id, $siblings), true);
+            $targetIndex = array_search($targetId, array_map(static fn ($sibling): int => $sibling->id, $siblings), true);
             $index = match ($where) {
                 PagePlacement::Inside => 0,
                 PagePlacement::Before => false === $targetIndex ? 0 : $targetIndex,
@@ -1047,23 +1044,23 @@ final readonly class CmsPageWriter
             };
 
             $ordered = array_map(static fn ($sibling): array => [$sibling->id, $sibling->position], $siblings);
-            array_splice($ordered, $index, 0, [[$moved, (int) $page->getPosition()]]);
+            array_splice($ordered, $index, 0, [[$pageId, $page->position]]);
 
             // Only the pages whose place changed are written, and they are the
             // ones changed by whoever moved this one.
             $places = [];
 
             foreach ($ordered as $offset => [$id, $position]) {
-                if ($position !== $offset + 1 || ($id === $moved && $formerParentId !== $parentId)) {
+                if ($position !== $offset + 1 || ($id === $pageId && $formerParentId !== $parentId)) {
                     $places[] = new PagePlace($id, $parentId, $offset + 1);
                 }
             }
 
             $this->pages->arrange($places, $this->authorship->author());
 
-            $rewritten = $formerParentId === $parentId ? 0 : $this->urls->rebuildSubtree($moved);
+            $rewritten = $formerParentId === $parentId ? 0 : $this->urls->rebuildSubtree($pageId);
 
-            $this->transactions->afterCommit(function () use ($page, $parentId, $formerParentId, $rewritten): void {
+            $this->transactions->afterCommit(function () use ($pageId, $parentId, $formerParentId, $rewritten): void {
                 if ($formerParentId === $parentId) {
                     // A list of pages may run in the order of the tree.
                     $this->invalidator->listsChanged();
@@ -1073,15 +1070,10 @@ final readonly class CmsPageWriter
 
                 // The page and the pages under it answer elsewhere, and the breadcrumbs
                 // and menus that name them go through a new parent.
-                $this->invalidator->presenceChanged((int) $page->getId());
-                $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page moved from under page %d to under page %d, %d address(es) rewritten', $formerParentId, $parentId, $rewritten));
+                $this->invalidator->presenceChanged($pageId);
+                $this->activityLog->record('UPDATE', $pageId, \sprintf('CMS page moved from under page %d to under page %d, %d address(es) rewritten', $formerParentId, $parentId, $rewritten));
             });
-
-            return $rewritten;
         });
-
-        // The page in hand follows the table.
-        $page->setParent($parentId);
     }
 
     /**

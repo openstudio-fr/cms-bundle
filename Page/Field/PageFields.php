@@ -16,7 +16,6 @@ namespace TheliaCMS\Page\Field;
 
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\PageTypeRepository;
 
 /**
@@ -35,30 +34,6 @@ final readonly class PageFields
     ) {
     }
 
-    public function definitionsOf(CmsPage $page): FieldDefinitions
-    {
-        return $this->types->fieldsOf((string) $page->getPageType());
-    }
-
-    /**
-     * Every field the type defines, by code, with its value in this language
-     * or null.
-     *
-     * @return array<string, int|float|string|bool|null>
-     */
-    public function valuesOf(CmsPage $page, string $locale, ?FieldDefinitions $definitions = null): array
-    {
-        $definitions ??= $this->definitionsOf($page);
-
-        if ($definitions->isEmpty()) {
-            return [];
-        }
-
-        $page->setLocale($locale);
-
-        return self::normalized($definitions, $page->getFields(), $page->getTranslatedFields());
-    }
-
     /**
      * The definitions of the fields of a page read from the storage, the type being the one the row holds.
      */
@@ -68,8 +43,8 @@ final readonly class PageFields
     }
 
     /**
-     * The same as valuesOf(), for a page read from the storage: the fields of the page and the ones of the language.
-     * The `CmsPage` form stays for the callers that still hold the model (lot J2 removes it).
+     * Every field the type defines, by code, with its value in this language or null: the fields of the page and the
+     * ones of the language.
      *
      * @return array<string, int|float|string|bool|null>
      */

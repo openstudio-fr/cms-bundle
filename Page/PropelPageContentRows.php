@@ -80,6 +80,24 @@ final readonly class PropelPageContentRows implements PageContentRows
             ->exists();
     }
 
+    public function publishedAmong(array $pageIds, string $locale): array
+    {
+        if ([] === $pageIds) {
+            return [];
+        }
+
+        $ids = CmsPageContentQuery::create()
+            ->filterByPageId($pageIds, Criteria::IN)
+            ->filterByLocale($locale)
+            ->filterByPublishedAt(null, Criteria::ISNOTNULL)
+            ->orderByPageId()
+            ->select(['PageId'])
+            ->find()
+            ->toArray();
+
+        return array_map(intval(...), $ids);
+    }
+
     public function publishedLocales(int $pageId): array
     {
         $locales = CmsPageContentQuery::create()

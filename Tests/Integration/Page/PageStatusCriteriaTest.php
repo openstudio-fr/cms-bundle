@@ -22,6 +22,8 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\PageStatus;
 use TheliaCMS\Page\Admin\PageStatusCriteria;
+use TheliaCMS\Page\PropelPageContentRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -62,6 +64,36 @@ final class PageStatusCriteriaTest extends CmsIntegrationTestCase
                 \sprintf('PHP does not see page #%d as "%s"', $page->getId(), $expected),
             );
         }
+    }
+
+    /** The state is read from the models (the list) and from the stored rows (the screens of one page): the same rules. */
+    public function testTheStoredRowsGiveTheStateTheModelsGive(): void
+    {
+        $locale = $this->locale();
+        $pages = $this->onePageInEachState($locale);
+        $ended = $this->createPage('Criteria ended', $locale);
+        $ended->setUnpublishAt(new \DateTimeImmutable('-1 day'))->save();
+        $pages[PageStatus::Unpublished->value.'-ended'] = $ended;
+        $rows = new PropelPageRows();
+        $contents = new PropelPageContentRows();
+
+        foreach ($pages as $expected => $page) {
+            $state = PageStatus::from(explode('-', $expected)[0]);
+            $stored = $rows->find((int) $page->getId());
+            $content = $contents->find((int) $page->getId(), $locale);
+
+            self::assertNotNull($stored);
+            self::assertSame($state, PageStatus::resolve($page, $this->contentOf($page, $locale)), \sprintf('the models do not see page #%d as "%s"', $page->getId(), $expected));
+            self::assertSame($state, PageStatus::resolve($stored, $content), \sprintf('the stored rows do not see page #%d as "%s"', $page->getId(), $expected));
+        }
+
+        self::assertSame(PageStatus::Draft, PageStatus::resolve($rows->find((int) $pages[PageStatus::Draft->value]->getId()) ?? self::fail('stored'), null), 'No content row: a draft.');
+        self::assertSame(PageStatus::Draft, PageStatus::resolveContent(null));
+        self::assertSame(PageStatus::Published, PageStatus::resolveContent($this->contentOf($pages[PageStatus::Published->value], $locale)), 'The content as a model: online.');
+        self::assertSame(PageStatus::ModifiedSincePublish, PageStatus::resolveContent($this->contentOf($pages[PageStatus::ModifiedSincePublish->value], $locale)), 'The content as a model: changed since.');
+        self::assertSame(PageStatus::Draft, PageStatus::resolveContent($this->contentOf($pages[PageStatus::Draft->value], $locale)), 'The content as a model: a draft.');
+        self::assertSame(PageStatus::Published, PageStatus::resolveContent($contents->find((int) $pages[PageStatus::Published->value]->getId(), $locale)), 'A content alone: online.');
+        self::assertSame(PageStatus::ModifiedSincePublish, PageStatus::resolveContent($contents->find((int) $pages[PageStatus::ModifiedSincePublish->value]->getId(), $locale)));
     }
 
     public function testTheCountersOfTheListAreThePhpStatesOfEveryLivePage(): void

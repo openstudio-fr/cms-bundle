@@ -19,6 +19,10 @@ use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
@@ -41,7 +45,6 @@ use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Http\Admin\DraftNotice;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Notice\NativeContentNotice;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Field\InvalidFieldsException;
@@ -90,6 +93,7 @@ final readonly class CmsPageAdminController
         private PageParentCheck $parents,
         private ContentKinds $kinds,
         private DraftNotice $notice,
+        private PageRows $rows,
     ) {
     }
 
@@ -113,21 +117,15 @@ final readonly class CmsPageAdminController
     {
         $this->denyUnless(AccessLevel::Create);
 
-        $page = new CmsPage();
         $type = (string) $request->query->get('page_type', '');
-
-        if ($this->pageTypes->exists($type)) {
-            $page->setPageType($type);
-        }
 
         // Only a live page that is no model can hold one; anything else starts at the root.
         $parent = $this->pages->findLive($request->query->getInt('parent'));
 
-        if (null !== $parent && 0 === $parent->getModel()) {
-            $page->setParent((int) $parent->getId());
-        }
-
-        return $this->handleForm($request, $page);
+        return $this->handleForm($request, $this->unsaved(
+            $this->pageTypes->exists($type) ? $type : PageTypeCode::DEFAULT,
+            null !== $parent && 0 === $parent->model ? $parent->id : 0,
+        ));
     }
 
     /**
@@ -156,7 +154,7 @@ final readonly class CmsPageAdminController
         $model = $this->pageTypes->modelOf($code);
 
         $pageId = null !== $model
-            ? (int) $this->writer->startFromModel($model, $lang->getLocale(), $title)->getId()
+            ? $this->writer->startFromModel($model->id, $lang->getLocale(), $title)
             : $this->writer->saveDraft(null, $lang->getLocale(), new PageDraft(title: mb_substr($title, 0, 255)), new PageForm(pageType: $code));
 
         return $this->backToEdit($request, $pageId, $lang);
@@ -259,7 +257,7 @@ final readonly class CmsPageAdminController
         $lang = $this->editLang($request);
 
         $page = $this->livePageOrFail($id);
-        $this->writer->unpublish((int) $page->getId(), $lang->getLocale());
+        $this->writer->unpublish($page->id, $lang->getLocale());
 
         // A content of a kind has no settings screen of its own: it is written on the content screen.
         return null !== $this->kinds->of($page)
@@ -274,7 +272,7 @@ final readonly class CmsPageAdminController
         $lang = $this->editLang($request);
 
         try {
-            if ($this->writer->removeProvenance((int) $this->livePageOrFail($id)->getId(), $lang->getLocale(), DraftNotice::posted($request))) {
+            if ($this->writer->removeProvenance($this->livePageOrFail($id)->id, $lang->getLocale(), DraftNotice::posted($request))) {
                 $this->support->flash($request, 'success', $this->support->translate('The AI mark has been removed from this page in this language.'));
             }
         } catch (StaleDraftException $stale) {
@@ -292,7 +290,7 @@ final readonly class CmsPageAdminController
         $page = $this->livePageOrFail($id);
 
         try {
-            $this->writer->toggleVisibility($page);
+            $this->writer->toggleVisibility($page->id);
         } catch (ModelPageSettingException) {
             $this->support->flash($request, 'danger', $this->kinds->of($page)?->notAPage() ?? $this->support->translate('This page is the model of its template: it is never online.'));
         }
@@ -305,7 +303,7 @@ final readonly class CmsPageAdminController
     {
         $this->denyUnless(AccessLevel::Update);
 
-        $this->writer->move($this->ordinaryPageOrFail($id), 'up' === $direction ? -1 : 1);
+        $this->writer->move($this->ordinaryPageOrFail($id)->id, 'up' === $direction ? -1 : 1);
 
         return $this->backToList($request, $id);
     }
@@ -330,15 +328,16 @@ final readonly class CmsPageAdminController
             return new JsonResponse(['error' => $this->support->translate('This page is not on the list any more. Load the list again.')], Response::HTTP_CONFLICT);
         }
 
-        $refusal = $this->parents->refusal($id, $where->parentUnder((int) $target->getId(), (int) $target->getParent()), $lang->getLocale());
+        $refusal = $this->parents->refusal($id, $where->parentUnder($target->id, $target->parent), $lang->getLocale());
 
         if (null !== $refusal) {
             return new JsonResponse(['error' => $this->support->translate($refusal)], Response::HTTP_CONFLICT);
         }
 
-        $this->writer->place($page, $target, $where);
+        $this->writer->place($page->id, $target->id, $where);
 
-        return new JsonResponse(['url' => $this->listing->listShowing($page, PageFilters::fromRequest($request), $lang)]);
+        // The page in hand is the one of before the move: the list is drawn where the page is now.
+        return new JsonResponse(['url' => $this->listing->listShowing($this->pages->findOutOfTheBin($id) ?? $page, PageFilters::fromRequest($request), $lang)]);
     }
 
     #[Route('/{id}/duplicate', name: 'duplicate', requirements: ['id' => '\\d+'], methods: ['POST'])]
@@ -347,13 +346,13 @@ final readonly class CmsPageAdminController
         $this->denyUnless(AccessLevel::Create);
         $lang = $this->editLang($request);
 
-        $copy = $this->writer->duplicate(
-            $this->ordinaryPageOrFail($id),
+        $copyId = $this->writer->duplicate(
+            $this->ordinaryPageOrFail($id)->id,
             $lang->getLocale(),
             $this->support->translate('(copy)'),
         );
 
-        return $this->backToEdit($request, (int) $copy->getId(), $lang);
+        return $this->backToEdit($request, $copyId, $lang);
     }
 
     #[Route('/{id}/set-as-home', name: 'set_as_home', requirements: ['id' => '\\d+'], methods: ['POST'])]
@@ -362,7 +361,7 @@ final readonly class CmsPageAdminController
         // What the root of the site shows changes with it.
         $this->support->denyUnlessMayPublish();
 
-        $this->writer->setAsHome((int) $this->ordinaryPageOrFail($id)->getId());
+        $this->writer->setAsHome($this->ordinaryPageOrFail($id)->id);
 
         return $this->backToList($request);
     }
@@ -375,7 +374,7 @@ final readonly class CmsPageAdminController
         $page = $this->livePageOrFail($id);
 
         try {
-            $this->writer->moveToTrash((int) $page->getId());
+            $this->writer->moveToTrash($page->id);
         } catch (ModelPageSettingException) {
             $this->support->flash($request, 'danger', $this->deletionRefusal($page));
         }
@@ -411,12 +410,12 @@ final readonly class CmsPageAdminController
 
         $page = $this->pages->findDeleted($id);
 
-        if (!$page instanceof CmsPage) {
+        if (null === $page) {
             throw new NotFoundHttpException();
         }
 
         try {
-            $this->writer->restore((int) $page->getId(), $lang->getLocale());
+            $this->writer->restore($page->id, $lang->getLocale());
         } catch (\DomainException $exception) {
             throw new BadRequestHttpException($exception->getMessage(), $exception);
         }
@@ -424,17 +423,21 @@ final readonly class CmsPageAdminController
         return $this->backToList($request);
     }
 
-    private function handleForm(Request $request, CmsPage $page): Response
+    /**
+     * The settings of a page, or of a page about to be created (`unsaved()`, which holds no id).
+     */
+    private function handleForm(Request $request, StoredPage $page): Response
     {
         $lang = $this->editLang($request);
         $locale = $lang->getLocale();
-        $form = $this->buildForm($page, $lang);
+        $isNew = 0 === $page->id;
+        $form = $this->buildForm($page, $isNew ? new StoredPageTexts($locale) : $this->rows->textsIn($page->id, $locale), $lang);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid() && $this->parentHolds($form, $page, $locale)) {
-            $this->denyUnless($page->isNew() ? AccessLevel::Create : AccessLevel::Update);
+            $this->denyUnless($isNew ? AccessLevel::Create : AccessLevel::Update);
 
-            $wasNew = $page->isNew();
+            $wasNew = $isNew;
 
             try {
                 $pageId = $this->save($page, $locale, $form);
@@ -460,8 +463,8 @@ final readonly class CmsPageAdminController
             }
         }
 
-        $type = $this->pageTypes->details((string) $page->getPageType());
-        $lastChange = $page->isNew() ? ['author' => null, 'at' => null, 'version' => 0] : $this->pages->lastChange($page, $locale);
+        $type = $this->pageTypes->details($page->pageType);
+        $lastChange = $isNew ? ['author' => null, 'at' => null, 'version' => 0] : $this->pages->lastChange($page, $locale);
 
         return new Response($this->twig->render(self::EDIT_TEMPLATE, [
             // The list the editor came from, and what carries it to the next
@@ -471,18 +474,18 @@ final readonly class CmsPageAdminController
                 ...PageFilters::fromReturnParameter((string) $request->query->get(PageFilters::RETURN, ''))->toQueryParams(),
             ]),
             'return_query' => PageFilters::returnQuery($request),
-            'is_model' => 1 === $page->getModel(),
+            'is_model' => 1 === $page->model,
             'page_type_title' => $type->title($locale),
             'has_fields' => !$type->fields()->isEmpty(),
             'form' => $form->createView(),
-            'page' => $page,
-            'status' => $page->isNew() ? PageStatus::Draft : $this->pages->statusOf($page, $locale),
+            'page_id' => $isNew ? null : $page->id,
+            'status' => $isNew ? PageStatus::Draft : $this->pages->statusOf($page, $locale),
             'edit_locale' => $locale,
             'edit_language_id' => $lang->getId(),
-            'ai_marked' => !$page->isNew() && $this->pages->isAiMarked($page, $locale),
+            'ai_marked' => !$isNew && $this->pages->isAiMarked($page, $locale),
             'is_home' => $this->isHome($page),
-            'preview_url' => $page->isNew() ? null : $page->getUrl($locale),
-            'documents' => $page->isNew() ? [] : $this->documentRows->forPage((int) $page->getId(), $locale),
+            'preview_url' => $isNew ? null : $this->pages->addressOf($page, $locale),
+            'documents' => $isNew ? [] : $this->documentRows->forPage($page->id, $locale),
             'document_extensions' => PageDocumentFormat::extensions(),
             'document_max_size' => (int) UploadedFile::getMaxFilesize(),
             'document_max_size_label' => PageDocumentSize::human((int) UploadedFile::getMaxFilesize(), $locale),
@@ -503,10 +506,10 @@ final readonly class CmsPageAdminController
      * Puts the saved content of the page online and says what came of it: the
      * warnings of `warn` mode, the refusals otherwise. Whether it went online.
      */
-    private function publishPage(Request $request, CmsPage $page, string $locale, int $readVersion): bool
+    private function publishPage(Request $request, StoredPage $page, string $locale, int $readVersion): bool
     {
         try {
-            $warnings = $this->writer->publish((int) $page->getId(), $locale, $readVersion);
+            $warnings = $this->writer->publish($page->id, $locale, $readVersion);
 
             foreach ($warnings as $warning) {
                 $this->support->flash($request, 'warning', $warning);
@@ -530,9 +533,9 @@ final readonly class CmsPageAdminController
      * "Save and publish" is posted at the top level of the request, outside the
      * form, and only a page that is not a model can be published.
      */
-    private function asksToPublish(Request $request, CmsPage $page): bool
+    private function asksToPublish(Request $request, StoredPage $page): bool
     {
-        return $request->request->has('save_and_publish') && 1 !== $page->getModel() && $this->mayPublish();
+        return $request->request->has('save_and_publish') && 1 !== $page->model && $this->mayPublish();
     }
 
     private function mayChange(): bool
@@ -545,9 +548,9 @@ final readonly class CmsPageAdminController
         return $this->support->mayPublish();
     }
 
-    private function isHome(CmsPage $page): bool
+    private function isHome(StoredPage $page): bool
     {
-        return !$page->isNew() && (int) $page->getId() === $this->settings->homePageId();
+        return 0 !== $page->id && $page->id === $this->settings->homePageId();
     }
 
     /**
@@ -559,15 +562,11 @@ final readonly class CmsPageAdminController
         return $form->has($name) ? $form->get($name) : $form;
     }
 
-    private function buildForm(CmsPage $page, Lang $lang): FormInterface
+    private function buildForm(StoredPage $page, StoredPageTexts $texts, Lang $lang): FormInterface
     {
         $locale = $lang->getLocale();
-
-        if (!$page->isNew()) {
-            $page->setLocale($locale);
-        }
-
-        $definitions = $this->fields->definitionsOf($page);
+        $isNew = 0 === $page->id;
+        $definitions = $this->fields->definitionsOfStored($page);
         $typeLabels = [];
 
         foreach ($this->pageTypes->allDetails() as $code => $details) {
@@ -576,42 +575,42 @@ final readonly class CmsPageAdminController
         }
 
         return $this->forms->create(CmsPageType::class, [
-            'title' => $page->isNew() ? '' : (string) $page->getTitle(),
+            'title' => (string) $texts->title,
             // The segment of the address this page owns, not the whole path:
             // the ancestors are prefixed again on save, so showing the path
             // would fold it into the segment on the next save and move the page
             // to `parent/parent-child`.
-            'slug' => $page->isNew() ? null : $this->addresses->slugOf((int) $page->getId(), $locale),
-            'fixedUrl' => $page->isNew() ? null : $this->addresses->fixedAddressOf((int) $page->getId(), $locale),
-            'chapo' => $page->isNew() ? null : $page->getChapo(),
-            'description' => $page->isNew() ? null : $page->getDescription(),
-            'parent' => (int) $page->getParent(),
-            'pageType' => $page->getPageType(),
-            'tag' => $page->getTagId(),
-            'image' => $page->getImageId(),
+            'slug' => $isNew ? null : $this->addresses->slugOf($page->id, $locale),
+            'fixedUrl' => $isNew ? null : $this->addresses->fixedAddressOf($page->id, $locale),
+            'chapo' => $texts->chapo,
+            'description' => $texts->description,
+            'parent' => $page->parent,
+            'pageType' => $page->pageType,
+            'tag' => $page->tagId,
+            'image' => $page->imageId,
             // A model is never online, whatever an older version of the module
             // or an import left in the row.
-            'visible' => $page->isNew() ? 1 : (0 !== $page->getModel() ? 0 : $page->getVisible()),
-            'titleBand' => $page->isNew() ? 1 : $page->getTitleBand(),
-            'publishAt' => $page->getPublishAt(),
-            'unpublishAt' => $page->getUnpublishAt(),
-            'metaTitle' => $page->isNew() ? null : $page->getMetaTitle(),
-            'metaDescription' => $page->isNew() ? null : $page->getMetaDescription(),
-            'ogTitle' => $page->isNew() ? null : $page->getOgTitle(),
-            'ogDescription' => $page->isNew() ? null : $page->getOgDescription(),
-            'ogImage' => $page->isNew() ? null : $page->getOgImageId(),
-            'twitterCard' => $page->isNew() ? null : $page->getTwitterCard(),
-            'canonical' => $page->isNew() ? null : $page->getCanonical(),
-            'noindex' => $page->isNew() ? 0 : $page->getNoindex(),
-            'nofollow' => $page->isNew() ? 0 : $page->getNofollow(),
-            'fields' => $this->fields->valuesOf($page, $locale, $definitions),
+            'visible' => 0 !== $page->model ? 0 : $page->visible,
+            'titleBand' => $page->titleBand,
+            'publishAt' => $page->publishAt,
+            'unpublishAt' => $page->unpublishAt,
+            'metaTitle' => $texts->metaTitle,
+            'metaDescription' => $texts->metaDescription,
+            'ogTitle' => $texts->ogTitle,
+            'ogDescription' => $texts->ogDescription,
+            'ogImage' => $texts->ogImageId,
+            'twitterCard' => $texts->twitterCard,
+            'canonical' => $texts->canonical,
+            'noindex' => $texts->noindex,
+            'nofollow' => $texts->nofollow,
+            'fields' => $this->fields->valuesFrom($page, $texts, $definitions),
         ], [
-            'parent_source' => $this->urls->generate('admin.cms.partials.sources.pages', ['locale' => $locale] + ($page->isNew() ? [] : ['except' => (int) $page->getId()])),
+            'parent_source' => $this->urls->generate('admin.cms.partials.sources.pages', ['locale' => $locale] + ($isNew ? [] : ['except' => $page->id])),
             'image_picker_url' => $this->urls->generate('admin.cms.media.picker'),
             'image_upload_url' => $this->urls->generate('admin.cms.media.add'),
             'page_type_choices' => array_map(strval(...), array_keys($typeLabels)),
             'page_type_labels' => $typeLabels,
-            'is_model' => 1 === $page->getModel(),
+            'is_model' => 1 === $page->model,
             'may_publish' => $this->mayPublish(),
             'is_home' => $this->isHome($page),
             'field_definitions' => $definitions,
@@ -620,17 +619,26 @@ final readonly class CmsPageAdminController
             'allow_image_upload' => $this->support->isGranted(CmsResources::MEDIA, AccessLevel::Create),
             'address_proposal_url' => $this->urls->generate('admin.cms.pages.address_proposal', [self::EDIT_LANGUAGE_PARAMETER => $lang->getId()]),
             'fixed_address_check_url' => $this->urls->generate('admin.cms.pages.fixed_address_check', [self::EDIT_LANGUAGE_PARAMETER => $lang->getId()]),
-            'page_id' => $page->isNew() ? 0 : (int) $page->getId(),
+            'page_id' => $page->id,
         ]);
+    }
+
+    /**
+     * The page the form of a new page is built from: what a page created with nothing set holds, at the root or
+     * under a parent, of a type. No row stands behind it: its id is 0.
+     */
+    private function unsaved(string $pageType, int $parent): StoredPage
+    {
+        return new StoredPage(0, $parent, 0, 1, $pageType, 0, null, 1, null, null, null, null, null, null, null, null, null, null);
     }
 
     /**
      * The parent is a number the editor typed or picked: the page has to be
      * able to go under it, which the select of the pages used to ensure.
      */
-    private function parentHolds(FormInterface $form, CmsPage $page, string $locale): bool
+    private function parentHolds(FormInterface $form, StoredPage $page, string $locale): bool
     {
-        $refusal = $this->parents->refusal($page->isNew() ? null : (int) $page->getId(), (int) $form->get('parent')->getData(), $locale);
+        $refusal = $this->parents->refusal(0 === $page->id ? null : $page->id, (int) $form->get('parent')->getData(), $locale);
 
         if (null === $refusal) {
             return true;
@@ -645,14 +653,14 @@ final readonly class CmsPageAdminController
      * Saves what the form holds and gives the id of the page. The page in hand is the one the form was built from: it
      * is read, never filled nor saved.
      */
-    private function save(CmsPage $page, string $locale, FormInterface $form): int
+    private function save(StoredPage $page, string $locale, FormInterface $form): int
     {
         $data = $form->getData();
 
         // The form of the home page has no address field: `slug` and `fixedUrl`
         // are then the stored ones the form was built with, so its address stays.
         return $this->writer->saveDraft(
-            $page->isNew() ? null : (int) $page->getId(),
+            0 === $page->id ? null : $page->id,
             $locale,
             new PageDraft(
                 title: $data['title'],
@@ -662,14 +670,14 @@ final readonly class CmsPageAdminController
             new PageForm(
                 parent: (int) $data['parent'],
                 // A disabled field posts nothing: the model keeps its type.
-                pageType: $data['pageType'] ?? (string) $page->getPageType(),
-                visible: 0 !== $page->getModel() ? 0 : (int) $data['visible'],
+                pageType: $data['pageType'] ?? $page->pageType,
+                visible: 0 !== $page->model ? 0 : (int) $data['visible'],
                 titleBand: 0 === (int) ($data['titleBand'] ?? 1) ? 0 : 1,
                 imageId: $this->chosenImage($data, $locale),
                 tagId: null === $data['tag'] ? null : (int) $data['tag'],
                 publishAt: $data['publishAt'],
                 unpublishAt: $data['unpublishAt'],
-                model: (int) $page->getModel(),
+                model: $page->model,
                 fixedUrl: $this->addresses->normalizeFixedAddress($data['fixedUrl'] ?? null),
                 chapo: $data['chapo'],
                 description: $data['description'],
@@ -712,23 +720,17 @@ final readonly class CmsPageAdminController
         return $id > 0 && null !== $this->library->ownedImage($id, MediaKind::Image) ? $id : null;
     }
 
-    private function livePageOrFail(int $id): CmsPage
+    private function livePageOrFail(int $id): StoredPage
     {
-        $page = $this->pages->findLive($id);
-
         // `findLive()` answers none for a hidden content whose kind no active module declares.
-        if (!$page instanceof CmsPage) {
-            throw new NotFoundHttpException();
-        }
-
-        return $page;
+        return $this->pages->findLive($id) ?? throw new NotFoundHttpException();
     }
 
     /**
      * An ordinary page, for the actions of the list: a content of a kind or the
      * model of a type is none of them.
      */
-    private function ordinaryPageOrFail(int $id): CmsPage
+    private function ordinaryPageOrFail(int $id): StoredPage
     {
         return $this->pages->findOrdinary($id) ?? throw new NotFoundHttpException();
     }
@@ -737,7 +739,7 @@ final readonly class CmsPageAdminController
      * Why a page that is not an ordinary one is not moved to the bin from the
      * list: a content of a kind is sent there by the module that owns it.
      */
-    private function deletionRefusal(CmsPage $page): string
+    private function deletionRefusal(StoredPage $page): string
     {
         $kind = $this->kinds->of($page);
 

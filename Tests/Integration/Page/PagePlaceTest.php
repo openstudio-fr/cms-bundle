@@ -104,6 +104,28 @@ final class PagePlaceTest extends AdminScreenTestCase
         self::assertSame(0, (int) CmsPageQuery::create()->findPk($branch->getId())?->getParent());
     }
 
+    public function testAPageCannotGoBesideAPageOfItsOwnBranchEitherBecauseThatPutsItUnderItself(): void
+    {
+        $branch = $this->createPage('Own branch beside');
+        $child = $this->pageUnder('Own branch beside child', $branch, 1);
+
+        self::assertSame(409, $this->drop($branch, $child, 'after', ['open' => (string) $branch->getId()]));
+
+        CmsPageTableMap::clearInstancePool();
+        self::assertSame(0, (int) CmsPageQuery::create()->findPk($branch->getId())?->getParent());
+    }
+
+    public function testTheListComesBackWhereThePageIsAfterTheDropNotWhereItWas(): void
+    {
+        $oldParent = $this->createPage('Place old parent');
+        $newParent = $this->createPage('Place new parent');
+        $page = $this->pageUnder('Place moving page', $oldParent, 1);
+
+        self::assertSame(200, $this->drop($page, $newParent, 'inside', ['inside' => (string) $oldParent->getId()]));
+
+        self::assertStringEndsWith('#cms-page-'.$newParent->getId(), $this->answeredUrl(), 'The page left the pages being listed: the list lands on the page it went into.');
+    }
+
     public function testADropOnAPageThatIsGoneIsRefused(): void
     {
         $page = $this->createPage('Dropped on nothing');

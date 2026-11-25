@@ -115,7 +115,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
         }
 
         try {
-            $this->writer()->toggleVisibility($zone);
+            $this->writer()->toggleVisibility((int) $zone->getId());
             self::fail('The zone was set online.');
         } catch (ModelPageSettingException) {
             self::addToAssertionCount(1);

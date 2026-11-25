@@ -81,6 +81,100 @@ final class PageSettingsScreenTest extends AdminScreenTestCase
         self::assertSame(1, $after->filter('[data-testid="bo-flash-success"]')->count());
     }
 
+    public function testTheScreenOpensWithEveryValueTheTableHolds(): void
+    {
+        $this->givenTheRecipeType();
+        $tag = $this->getService(PageTagWriter::class)->add('Atelier');
+        $parent = $this->createPage('Un parent');
+        $page = $this->createPage('Page à rouvrir', published: false);
+        $url = \sprintf('/admin/cms/pages/%d', $page->getId());
+        $form = $this->screen($url)->filter('[data-testid="cms-page-save"]')->form();
+        $form['cms_page[pageType]'] = self::TYPE;
+        $this->send('POST', $form->getUri(), $form->getPhpValues());
+        $form = $this->screen($url)->filter('[data-testid="cms-page-save"]')->form();
+        $this->fill($form, (int) $parent->getId(), (int) $tag->id);
+        self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
+
+        $values = $this->screen($url)->filter('[data-testid="cms-page-save"]')->form()->getPhpValues()['cms_page'];
+
+        $expected = [
+            'title' => 'Page réglée', 'chapo' => '<p>Le chapeau</p>', 'description' => '<p>La description</p>', 'parent' => (string) $parent->getId(),
+            'pageType' => self::TYPE, 'tag' => (string) $tag->id, 'image' => (string) $this->image->getId(), 'ogImage' => (string) $this->sharedImage->getId(),
+            'visible' => '0', 'titleBand' => '0', 'publishAt' => '2031-05-01T10:00', 'unpublishAt' => '2032-05-01T10:00',
+            'metaTitle' => 'Titre de la balise', 'metaDescription' => 'Description de la balise', 'ogTitle' => 'Titre partagé',
+            'ogDescription' => 'Description partagée', 'twitterCard' => 'summary', 'canonical' => 'https://example.com/atelier', 'noindex' => '1', 'nofollow' => '1',
+        ];
+        $shown = array_intersect_key($values, array_flip(['title', 'chapo', 'description', 'parent', 'pageType', 'tag', 'image', 'ogImage', 'visible', 'titleBand', 'publishAt', 'unpublishAt', 'metaTitle', 'metaDescription', 'ogTitle', 'ogDescription', 'twitterCard', 'canonical', 'noindex', 'nofollow']));
+        ksort($expected);
+        ksort($shown);
+        self::assertSame($expected, $shown);
+        self::assertSame(['servings' => '6', 'tip' => 'Servir chaud.'], $values['fields']);
+        self::assertSame('atelier/poterie', $values['fixedUrl']);
+    }
+
+    public function testTheScreenOfANewPageStartsFromTheTypeAndTheParentAskedAndFromNothingElse(): void
+    {
+        $this->givenTheRecipeType();
+        $parent = $this->createPage('Parent offert');
+        $model = $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class)->createModel(self::TYPE, $this->locale(), 'Modèle refusé comme parent');
+        $values = fn (string $query): array => $this->screen('/admin/cms/pages/new'.$query)->filter('[data-testid="cms-page-save"]')->form()->getPhpValues()['cms_page'];
+
+        $under = $values('?page_type='.self::TYPE.'&parent='.$parent->getId());
+        self::assertSame([self::TYPE, (string) $parent->getId(), '', '1'], [$under['pageType'], $under['parent'], $under['title'], $under['visible']]);
+
+        self::assertSame('0', $values('?parent='.$model)['parent'], 'A model holds no page.');
+        self::assertSame('0', $values('?parent=999999')['parent'], 'A page that is not there neither.');
+        self::assertSame('default', $values('?page_type=no-such-type')['pageType'], 'A type the site lacks starts the default one.');
+        self::assertSame('default', $values('')['pageType']);
+    }
+
+    public function testTheScreenOfAPageShowsItsStateItsPreviewItsDocumentsAndItsMarks(): void
+    {
+        $page = $this->createPage('Page vue');
+        $url = \sprintf('/admin/cms/pages/%d', $page->getId());
+        $screen = $this->screen($url);
+
+        self::assertStringContainsString('Published', $screen->filter('.badge')->first()->text() ?: $screen->text(), 'The state of the page.');
+        self::assertStringContainsString('Published', $screen->text());
+        self::assertSame(1, $screen->filter('[data-testid="cms-page-preview-btn"]')->count());
+        self::assertStringContainsString((string) (new \TheliaCMS\Address\TheliaPageAddresses())->current((int) $page->getId(), $this->locale()), (string) $screen->filter('[data-testid="cms-page-preview-btn"]')->attr('href'), 'The preview is the address of the page.');
+        self::assertSame(0, $screen->filter('form[action*="remove-ai-mark"]')->count());
+
+        \TheliaCMS\Model\CmsPageContentQuery::create()->filterByPageId($page->getId())->update(['DraftProvenance' => '{"model":"test"}']);
+        $marked = $this->screen($url);
+        self::assertSame(1, $marked->filter('form[action*="remove-ai-mark"]')->count(), 'The mark of the generator is offered for removal.');
+
+        $unpublished = $this->createPage('Page cachée');
+        $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class)->setVisibility([(int) $unpublished->getId()], false);
+        self::assertStringContainsString('Unpublished', $this->screen(\sprintf('/admin/cms/pages/%d', $unpublished->getId()))->text(), 'Hidden, the page is not online.');
+
+        $path = tempnam(sys_get_temp_dir(), 'cms-page-document-');
+        file_put_contents($path, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
+        $this->getService(\TheliaCMS\Page\Document\PageDocumentWriter::class)->add((int) $page->getId(), [new \Symfony\Component\HttpFoundation\File\UploadedFile($path, 'fiche.pdf', null, \UPLOAD_ERR_OK, test: true)]);
+        self::assertSame('1', trim($this->screen($url)->filter('[data-testid="cms-page-tab-documents-count"]')->text()), 'The documents of the page are counted on their tab.');
+        @unlink($path);
+
+        $draft = $this->createPage('Page brouillon', published: false);
+        self::assertStringNotContainsString('Unpublished', $this->screen(\sprintf('/admin/cms/pages/%d', $draft->getId()))->filter('.badge')->first()->text());
+        self::assertSame(0, $this->screen(\sprintf('/admin/cms/pages/%d', $draft->getId()))->filter('[data-testid="cms-page-tab-documents-count"]')->count());
+    }
+
+    public function testTheHomePageIsToldAndAPageSavedAfterTheHomeIsNot(): void
+    {
+        $page = $this->createPage('Accueil du test');
+        $other = $this->createPage('Autre page du test');
+        $former = \TheliaCMS\TheliaCMS::getConfigValue('home_page_id', '0');
+        $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class)->setAsHome((int) $page->getId());
+
+        try {
+            self::assertSame(1, $this->screen(\sprintf('/admin/cms/pages/%d', $page->getId()))->filter('.badge.bg-primary')->count(), 'The home page says so.');
+            self::assertSame(0, $this->screen(\sprintf('/admin/cms/pages/%d', $other->getId()))->filter('.badge.bg-primary')->count());
+            self::assertSame(0, $this->screen('/admin/cms/pages/new')->filter('.badge.bg-primary')->count(), 'A page not created yet is none.');
+        } finally {
+            \TheliaCMS\TheliaCMS::setConfigValue('home_page_id', (string) $former);
+        }
+    }
+
     public function testAnImageTheLibraryOfTheCmsDoesNotHoldIsNotKeptAsTheSharingImage(): void
     {
         $page = $this->createPage('Page à régler', published: false);

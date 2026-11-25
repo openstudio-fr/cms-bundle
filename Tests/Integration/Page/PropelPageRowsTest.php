@@ -32,6 +32,7 @@ use TheliaCMS\Page\PropelPageTagRows;
 use TheliaCMS\Tests\Contract\Page\PageListingContract;
 use TheliaCMS\Tests\Contract\Page\PageRowsContract;
 use TheliaCMS\Tests\Contract\Page\PageWritesContract;
+use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**
  * The pages on Thelia, through the Propel models of `cms_page` and `cms_page_i18n`. The rows of the cases are written
@@ -42,6 +43,7 @@ use TheliaCMS\Tests\Contract\Page\PageWritesContract;
 final class PropelPageRowsTest extends IntegrationTestCase
 {
     use ClockSensitiveTrait;
+    use CountsStatements;
     use PageListingContract;
     use PageRowsContract;
     use PageWritesContract;
@@ -119,6 +121,39 @@ final class PropelPageRowsTest extends IntegrationTestCase
         self::assertSame("tc\u{1F600}", $listed[0]->texts->twitterCard);
         self::assertSame("https://example.test/\u{1F600}", $listed[0]->texts->canonical);
         self::assertSame("{\"b\":\"\u{1F600}\"}", $listed[0]->texts->translatedFields);
+    }
+
+    /** The many read by SQL too: what the models spelled out as references comes back as characters. */
+    public function testTheReferencesOfTheManyAreReadAsCharacters(): void
+    {
+        $id = $this->storePage();
+        $this->storeTexts($id, 'fr_FR', ['title' => 'T']);
+        $connection = Propel::getConnection('TheliaMain');
+        $connection->prepare('UPDATE cms_page SET content_kind = ?, fields = ? WHERE id = ?')->execute(['k&#128512;', '{"a":"&#128512;"}', $id]);
+        $connection->prepare('UPDATE cms_page_i18n SET title = ? WHERE id = ? AND locale = ?')->execute(['T&#128512;', $id, 'fr_FR']);
+
+        $page = $this->pageRows()->findMany([$id])[$id] ?? null;
+
+        self::assertSame("k\u{1F600}", $page?->contentKind);
+        self::assertSame("{\"a\":\"\u{1F600}\"}", $page->fields);
+        self::assertSame([$id => "T\u{1F600}"], $this->pageRows()->titlesIn([$id], 'fr_FR'));
+    }
+
+    /** One statement for the whole selection, never one per page. */
+    public function testTheManyAndTheTitlesCostOneStatementWhateverTheNumberOfPages(): void
+    {
+        $ids = [];
+
+        foreach (range(1, 5) as $position) {
+            $ids[] = $id = $this->storePage(['position' => $position]);
+            $this->storeTexts($id, 'fr_FR', ['title' => 'Page '.$position]);
+        }
+
+        self::assertSame(1, $this->statementsFor(fn () => $this->pageRows()->findMany($ids)));
+        self::assertSame(1, $this->statementsFor(fn () => $this->pageRows()->titlesIn($ids, 'fr_FR')));
+        self::assertSame(1, $this->statementsFor(fn () => $this->pageRows()->findMany($ids, 'fr_FR')), 'Ordered by title: still one.');
+        self::assertSame(0, $this->statementsFor(fn () => $this->pageRows()->findMany([])));
+        self::assertSame(0, $this->statementsFor(fn () => $this->pageRows()->titlesIn([], 'fr_FR')));
     }
 
     /** The pool of a site is on: an object modified and never saved stays in it, and the read gives the table. */

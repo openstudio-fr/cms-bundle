@@ -42,7 +42,7 @@ final class ModelPageSettingsScreenTest extends AdminScreenTestCase
         }
 
         try {
-            $this->writer()->toggleVisibility($model);
+            $this->writer()->toggleVisibility((int) $model->getId());
             self::fail('A model was put online.');
         } catch (ModelPageSettingException) {
         }
@@ -86,6 +86,19 @@ final class ModelPageSettingsScreenTest extends AdminScreenTestCase
         self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
         self::assertSame(0, $this->reloaded($model)->getVisible(), 'Saving the model puts it offline.');
         self::assertSame(self::TYPE, $this->reloaded($model)->getPageType(), 'The disabled type posts nothing and the model keeps it.');
+    }
+
+    public function testSavingAndPublishingAModelSavesItAndTriesNoPublication(): void
+    {
+        $model = $this->givenTheModel();
+        $screen = $this->screen(\sprintf('/admin/cms/pages/%d', $model->getId()));
+        $form = $screen->filter('form[name="cms_page"]')->form();
+
+        self::assertSame(302, $this->send('POST', $form->getUri(), [...$form->getPhpValues(), 'save_and_publish' => '1']));
+
+        $after = $this->screen((string) $this->client->getResponse()->headers->get('Location'));
+        self::assertSame(0, $after->filter('[data-testid="bo-flash-danger"]')->count(), 'A model is never published: nothing was tried, so nothing was refused.');
+        self::assertSame(1, $after->filter('[data-testid="bo-flash-success"]')->count(), 'Only the settings are saved.');
     }
 
     public function testAnOrdinaryPageKeepsItsVisibilitySetting(): void

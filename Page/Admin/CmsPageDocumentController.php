@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -27,7 +28,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentUpload;
 use TheliaCMS\Page\Document\PageDocumentWriter;
@@ -72,7 +72,7 @@ final readonly class CmsPageDocumentController
             static fn (mixed $file): bool => $file instanceof UploadedFile,
         ));
 
-        $upload = $this->writer->add((int) $page->getId(), $files);
+        $upload = $this->writer->add($page->id, $files);
 
         if (\in_array('application/json', $request->getAcceptableContentTypes(), true)) {
             return new JsonResponse([
@@ -93,7 +93,7 @@ final readonly class CmsPageDocumentController
             $this->support->flash($request, 'success', $this->support->translate('%count% file(s) attached.', ['%count%' => \count($upload->stored)]));
         }
 
-        return $this->backToTab($request, (int) $page->getId(), $lang);
+        return $this->backToTab($request, $page->id, $lang);
     }
 
     /**
@@ -140,7 +140,7 @@ final readonly class CmsPageDocumentController
         $page = $this->livePageOrFail($id);
 
         try {
-            $this->writer->reorder((int) $page->getId(), array_map('intval', $request->request->all('documents')));
+            $this->writer->reorder($page->id, array_map('intval', $request->request->all('documents')));
         } catch (\InvalidArgumentException $exception) {
             throw new BadRequestHttpException($exception->getMessage(), $exception);
         }
@@ -172,7 +172,7 @@ final readonly class CmsPageDocumentController
         ], $upload->refused);
     }
 
-    private function livePageOrFail(int $id): CmsPage
+    private function livePageOrFail(int $id): StoredPage
     {
         return $this->pages->findLive($id) ?? throw new NotFoundHttpException();
     }

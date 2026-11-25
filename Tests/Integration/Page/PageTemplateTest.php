@@ -112,16 +112,14 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $this->givenTheRecipeType();
         $model = $this->givenTheModel();
 
-        $page = $this->writer()->startFromModel($model, $this->locale(), 'Tarte aux pommes');
-
-        $page = $this->reloaded($page);
+        $page = $this->reloaded(CmsPageQuery::create()->findPk($this->writer()->startFromModel((int) $model->getId(), $this->locale(), 'Tarte aux pommes')));
         $page->setLocale($this->locale());
 
         self::assertSame('Tarte aux pommes', $page->getTitle());
         self::assertSame('recipe-test', $page->getPageType());
         self::assertSame(0, $page->getModel(), 'The copy is a page of the site, not a second model.');
         self::assertSame(1, $page->getVisible());
-        self::assertSame(['servings' => 4, 'cooking_time' => 45, 'tip' => 'Servir tiède.'], $this->fields()->valuesOf($page, $this->locale()));
+        self::assertSame(['servings' => 4, 'cooking_time' => 45, 'tip' => 'Servir tiède.'], SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $this->locale()));
 
         $draft = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
 
@@ -171,7 +169,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
         $this->writer()->saveFields((int) $page->getId(), $this->locale(), ['cooking_time' => 20, 'colour' => 'rouge']);
 
-        self::assertSame(['servings' => 4, 'cooking_time' => 20, 'tip' => null], $this->fields()->valuesOf($this->reloaded($page), $this->locale()), 'A value left out is kept, a code the type lacks is dropped.');
+        self::assertSame(['servings' => 4, 'cooking_time' => 20, 'tip' => null], SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $this->locale()), 'A value left out is kept, a code the type lacks is dropped.');
         self::assertStringNotContainsString('colour', (string) $this->reloaded($page)->getFields());
     }
 
@@ -189,8 +187,8 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
         $page = $this->reloaded($page);
 
-        self::assertSame(['servings' => 6, 'cooking_time' => null, 'tip' => 'Servir chaud.'], $this->fields()->valuesOf($page, $this->locale()), 'A value the same in every language changes in every language.');
-        self::assertSame('Serve hot.', $this->fields()->valuesOf($page, $other)['tip']);
+        self::assertSame(['servings' => 6, 'cooking_time' => null, 'tip' => 'Servir chaud.'], SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $this->locale()), 'A value the same in every language changes in every language.');
+        self::assertSame('Serve hot.', SavedDraft::fieldValues($this->fields(), (int) $page->getId(), $other)['tip']);
     }
 
     public function testAPageThatChangesTypeDropsTheValuesOfTheFormer(): void
