@@ -201,7 +201,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
         };
 
         $page->setPageType('landing');
-        $this->writerPurgingWith($purger)->saveDraft($page, $this->locale(), new PageDraft(title: 'Gratin de pâtes'));
+        SavedDraft::of($this->writerPurgingWith($purger), $page, $this->locale(), new PageDraft(title: 'Gratin de pâtes'));
 
         // The page alone, and the lists of pages that may show its type: not
         // the tags every page of the site is filed under.

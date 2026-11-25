@@ -75,6 +75,7 @@ use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Partial\Definition\PageListPartial;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 if (!is_file('vendor/autoload.php') || !is_file('.env')) {
     fwrite(\STDERR, "Run it from the root of the Thelia install.\n");
@@ -216,7 +217,7 @@ if (null === $typeList->modelOf('news')) {
         .'<h2>En pratique</h2>'
         .'<p>Comment participer, s’inscrire ou en savoir plus.</p>'
     ));
-    $manifest['models'][] = (int) $model->getId();
+    $manifest['models'][] = $model;
 }
 
 // --- Tags -------------------------------------------------------------------
@@ -574,7 +575,7 @@ $page = static function (string $title, array $options = []) use ($pages, $image
         ->setTagId(null === ($options['tag'] ?? null) ? null : $tagIds[$options['tag']])
         ->setImageId($imageId);
 
-    $pages->saveDraft($row, 'fr_FR', new PageDraft(title: $title, fields: $options['fields'] ?? null));
+    SavedDraft::of($pages, $row, 'fr_FR', new PageDraft(title: $title, fields: $options['fields'] ?? null));
 
     $body = '<p>'.htmlspecialchars($options['intro'] ?? $paragraphs[$random->getInt(0, count($paragraphs) - 1)]).'</p>';
 
@@ -626,7 +627,7 @@ $page = static function (string $title, array $options = []) use ($pages, $image
 
     if ($options['english'] ?? false) {
         $englishTitle = 'EN · '.$title;
-        $pages->saveDraft($row, 'en_US', new PageDraft(title: $englishTitle));
+        SavedDraft::of($pages, $row, 'en_US', new PageDraft(title: $englishTitle));
 
         // The structure of the French version, in English.
         $englishDocument = match (true) {

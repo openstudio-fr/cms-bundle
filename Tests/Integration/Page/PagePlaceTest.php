@@ -190,7 +190,7 @@ final class PagePlaceTest extends AdminScreenTestCase
         $writer = $this->getService(CmsPageWriter::class);
 
         $page = (new CmsPage())->setParent((int) $parent->getId())->setPosition($position)->setVisible(1)->setPageType('default');
-        $writer->saveDraft($page, $this->locale(), new PageDraft(title: $title));
+        SavedDraft::of($writer, $page, $this->locale(), new PageDraft(title: $title));
 
         return $page;
     }

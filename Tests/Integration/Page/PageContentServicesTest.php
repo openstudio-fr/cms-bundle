@@ -71,7 +71,7 @@ final class PageContentServicesTest extends CmsIntegrationTestCase
         $first = $this->locale();
         $second = $this->otherLocale($first);
         $page = $this->createPage('Titre premier');
-        $this->writer()->saveDraft($page, $second, new PageDraft(title: 'Titre second'));
+        SavedDraft::of($this->writer(), $page, $second, new PageDraft(title: 'Titre second'));
         $this->writer()->saveContent((int) $page->getId(), $second, Document::richText('<h2>Second</h2><p>Un texte.</p>'));
         $page->setLocale($first);
 

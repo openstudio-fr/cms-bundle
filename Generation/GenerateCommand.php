@@ -209,10 +209,11 @@ final class GenerateCommand extends Command
         }
 
         $this->request->around(function () use ($pageId, $locale, $result, $sourceLocale, $source): void {
-            // The carrier of the two writes of the fields and the search texts (lot J3), read before the first write:
-            // a page that is not there fails with nothing written.
-            $carrier = (null !== $result->fields && [] !== $result->fields) || [] !== $result->seo
-                ? $this->pages->findOutOfTheBin($pageId) ?? throw new \LogicException(\sprintf('No page #%d.', $pageId)) : null;
+            // A page that is not there fails with nothing written, before the first write.
+            if (((null !== $result->fields && [] !== $result->fields) || [] !== $result->seo) && null === $this->pages->findOutOfTheBin($pageId)) {
+                throw new \LogicException(\sprintf('No page #%d.', $pageId));
+            }
+
             $contentTarget = $this->contentTargets->forPage($pageId, $locale);
             // The draft the answer replaces is kept first: it can be put back.
             $this->contentWriter->keepDraft($contentTarget);
@@ -222,12 +223,12 @@ final class GenerateCommand extends Command
                 $this->freshness->record($contentTarget, $sourceLocale, $source);
             }
 
-            if (null !== $carrier && null !== $result->fields && [] !== $result->fields) {
-                $this->writer->saveFields($carrier, $locale, $result->fields);
+            if (null !== $result->fields && [] !== $result->fields) {
+                $this->writer->saveFields($pageId, $locale, $result->fields);
             }
 
-            if (null !== $carrier && [] !== $result->seo) {
-                $this->writer->saveSeo($carrier, $locale, $result->seo);
+            if ([] !== $result->seo) {
+                $this->writer->saveSeo($pageId, $locale, $result->seo);
             }
 
             // Only the columns the page holds nothing in, and an address only

@@ -103,7 +103,7 @@ final class PageSeoModulesScreenTest extends AdminScreenTestCase
 
         $this->getService(PageTypeWriter::class)->add(self::TYPE);
         $writer = $this->getService(CmsPageWriter::class);
-        $model = $writer->createModel(self::TYPE, $this->locale(), 'Modèle');
+        $model = SavedDraft::model($writer, self::TYPE, $this->locale(), 'Modèle');
 
         self::assertSame(0, $this->screen(\sprintf('/admin/cms/pages/%d', $model->getId()))->filter('[data-testid="cms-page-tab-seo-modules"], #tab-seo-modules')->count(), 'A model is never published.');
     }

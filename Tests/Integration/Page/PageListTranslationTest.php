@@ -41,7 +41,7 @@ final class PageListTranslationTest extends AdminScreenTestCase
 
         self::assertSame(0, $this->untranslatedLabels($page->getId(), Lang::getDefaultLanguage()), 'In its own language the page is not to be translated.');
 
-        $this->getService(CmsPageWriter::class)->saveDraft($page, $other->getLocale(), new PageDraft(title: 'Our services'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $other->getLocale(), new PageDraft(title: 'Our services'));
 
         self::assertSame(0, $this->untranslatedLabels($page->getId(), $other), 'Named in that language, it is no longer to be translated.');
     }

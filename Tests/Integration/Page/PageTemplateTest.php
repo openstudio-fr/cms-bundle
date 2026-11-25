@@ -104,7 +104,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
         $this->expectException(\LogicException::class);
 
-        $this->writer()->createModel('recipe-test', $this->locale(), 'Second modèle');
+        SavedDraft::model($this->writer(), 'recipe-test', $this->locale(), 'Second modèle');
     }
 
     public function testANewPageStartsAsACopyOfTheModel(): void
@@ -141,7 +141,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
             self::assertSame(['Personnes'], $exception->labels);
         }
 
-        $this->writer()->saveFields($page, $this->locale(), ['servings' => 2]);
+        $this->writer()->saveFields((int) $page->getId(), $this->locale(), ['servings' => 2]);
         $this->writer()->publish((int) $page->getId(), $this->locale());
 
         self::assertNotNull($this->published()->find((int) $page->getId(), $this->locale()));
@@ -164,12 +164,12 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $page = $this->givenARecipe('Gratin', ['servings' => 4], publish: false);
 
         try {
-            $this->writer()->saveFields($page, $this->locale(), ['servings' => 'beaucoup']);
+            $this->writer()->saveFields((int) $page->getId(), $this->locale(), ['servings' => 'beaucoup']);
             self::fail('A value the field does not take is refused.');
         } catch (InvalidFieldsException) {
         }
 
-        $this->writer()->saveFields($page, $this->locale(), ['cooking_time' => 20, 'colour' => 'rouge']);
+        $this->writer()->saveFields((int) $page->getId(), $this->locale(), ['cooking_time' => 20, 'colour' => 'rouge']);
 
         self::assertSame(['servings' => 4, 'cooking_time' => 20, 'tip' => null], $this->fields()->valuesOf($this->reloaded($page), $this->locale()), 'A value left out is kept, a code the type lacks is dropped.');
         self::assertStringNotContainsString('colour', (string) $this->reloaded($page)->getFields());
@@ -185,7 +185,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
         $this->givenTheRecipeType();
         $page = $this->givenARecipe('Gratin', ['servings' => 4, 'tip' => 'Servir chaud.'], publish: false);
-        $this->writer()->saveFields($page, $other, ['tip' => 'Serve hot.', 'servings' => 6]);
+        $this->writer()->saveFields((int) $page->getId(), $other, ['tip' => 'Serve hot.', 'servings' => 6]);
 
         $page = $this->reloaded($page);
 
@@ -199,7 +199,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $page = $this->givenARecipe('Gratin', ['servings' => 4], publish: false);
 
         $page->setPageType('default');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: 'Gratin'));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: 'Gratin'));
 
         self::assertNull($this->reloaded($page)->getFields());
     }
@@ -347,9 +347,9 @@ final class PageTemplateTest extends CmsIntegrationTestCase
 
     private function givenTheModel(): CmsPage
     {
-        $model = $this->writer()->createModel('recipe-test', $this->locale(), 'Recette (modèle)');
+        $model = SavedDraft::model($this->writer(), 'recipe-test', $this->locale(), 'Recette (modèle)');
         $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
-        $this->writer()->saveFields($model, $this->locale(), ['servings' => 4, 'cooking_time' => 45, 'tip' => 'Servir tiède.']);
+        $this->writer()->saveFields((int) $model->getId(), $this->locale(), ['servings' => 4, 'cooking_time' => 45, 'tip' => 'Servir tiède.']);
 
         return $model;
     }
@@ -361,7 +361,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage($title, published: false);
         $page->setPageType('recipe-test');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title, fields: $fields));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title, fields: $fields));
 
         if ($publish) {
             $this->writer()->publish((int) $page->getId(), $this->locale());

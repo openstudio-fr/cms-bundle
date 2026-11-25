@@ -81,7 +81,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
     {
         $other = $this->secondLocale();
         $parent = $this->createPage('Notre société');
-        $this->writer()->saveDraft($parent, $other, new PageDraft(title: 'Our company'));
+        SavedDraft::of($this->writer(), $parent, $other, new PageDraft(title: 'Our company'));
         $child = $this->createPage('Nos ateliers', parent: (int) $parent->getId());
 
         $outcome = $this->writer()->saveTranslatedHeader((int) $child->getId(), $other, new PageHeader('Our workshops'));
@@ -109,7 +109,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
     {
         $other = $this->secondLocale();
         $page = $this->createPage('Nos ateliers');
-        $this->writer()->saveDraft($page, $other, new PageDraft(title: 'Ancien titre'));
+        SavedDraft::of($this->writer(), $page, $other, new PageDraft(title: 'Ancien titre'));
         $this->in($other, $page)->setTitle('')->save();
         $rows = $this->rewritingRows($page);
         $page = $this->in($other, $page);
@@ -156,7 +156,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $other = $this->secondLocale();
         $parent = $this->createPage('Nos ateliers');
         $child = $this->createPage('Poterie', parent: (int) $parent->getId());
-        $this->writer()->saveDraft($child, $other, new PageDraft(title: 'Pottery'));
+        SavedDraft::of($this->writer(), $child, $other, new PageDraft(title: 'Pottery'));
         self::assertSame('pottery', $child->getRewrittenUrl($other), 'Before its parent is translated, the child answers at the root.');
 
         $outcome = $this->writer()->saveTranslatedHeader((int) $parent->getId(), $other, new PageHeader('Our workshops'));
@@ -276,7 +276,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
     {
         $other = $this->secondLocale();
         $page = $this->createPage('Nos ateliers');
-        $this->writer()->saveDraft($page, $other, new PageDraft(title: 'Our workshops'));
+        SavedDraft::of($this->writer(), $page, $other, new PageDraft(title: 'Our workshops'));
         $this->getPropelConnection()->prepare('UPDATE cms_page_i18n SET slug = NULL, title = NULL WHERE id = ? AND locale = ?')->execute([$page->getId(), $other]);
         $held = $this->in($other, $page)->getRewrittenUrl($other);
 
@@ -313,7 +313,7 @@ final class TranslatedHeaderTest extends CmsIntegrationTestCase
         $page = $this->createPage('Nos ateliers');
         $child = $this->createPage('Poterie', parent: (int) $page->getId());
         // The language holds an address and no title: the header writes the title and keeps the address.
-        $writer->saveDraft($page, $other, new PageDraft(title: 'Ancien titre'));
+        SavedDraft::of($writer, $page, $other, new PageDraft(title: 'Ancien titre'));
         $this->getPropelConnection()->prepare('UPDATE cms_page_i18n SET title = NULL WHERE id = ? AND locale = ?')->execute([$page->getId(), $other]);
         $purger->purged = [];
 

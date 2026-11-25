@@ -71,7 +71,7 @@ final class PageAddressRemovalCallersTest extends CmsIntegrationTestCase
     {
         $writer = $this->getService(PageTypeWriter::class);
         $writer->add('recipe');
-        $model = $this->writer()->createModel('recipe', $this->locale(), 'Modèle de recette');
+        $model = SavedDraft::model($this->writer(), 'recipe', $this->locale(), 'Modèle de recette');
         $address = $this->firstAddressOf($model);
         $this->redirection('content', '987654', 'ancien-modele.html', $address);
 

@@ -33,6 +33,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PagePlace;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSettings;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
@@ -50,11 +51,10 @@ use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\Map\CmsPageI18nTableMap;
-use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Field\PageFields;
+use TheliaCMS\Page\Field\WrittenFields;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Page\PageTypeRepository;
@@ -100,50 +100,79 @@ final readonly class CmsPageWriter
     ) {
     }
 
-    public function saveDraft(CmsPage $page, string $locale, PageDraft $draft): void
+    /**
+     * Saves the settings of a page in a language, the page created when no id is given, and gives its id.
+     *
+     * The form is what a screen set; none keeps what the table holds (a new page then starts from the defaults of
+     * `NewPage`). The title is the one of the draft, the slug is given to the address service.
+     *
+     * @throws \InvalidArgumentException when the page does not exist
+     */
+    public function saveDraft(?int $pageId, string $locale, PageDraft $draft, ?PageForm $form = null): int
     {
-        $this->transactions->run(function () use ($page, $locale, $draft): void {
-            $wasNew = $page->isNew();
+        return $this->transactions->run(function () use ($pageId, $locale, $draft, $form): int {
+            $wasNew = null === $pageId;
+            $stored = $wasNew ? null : $this->pages->find($pageId) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $pageId));
+            $formerTexts = $wasNew ? new StoredPageTexts($locale) : $this->pages->textsIn($pageId, $locale);
             // Read before anything is written: it is what says whether this save
             // moved the page, and therefore whether the pages under it have to
             // follow.
-            $formerAddress = $wasNew ? null : $this->addresses->current((int) $page->getId(), $locale);
+            $formerAddress = $wasNew ? null : $this->addresses->current($pageId, $locale);
+
+            $pageType = null === $form ? (null === $stored ? 'default' : $stored->pageType) : $form->pageType;
+            // Read before the write: whether the menus and the breadcrumbs that
+            // name this page have to follow.
+            $presenceChanged = null !== $stored && $this->presenceChanges($stored, $formerTexts, $form, $draft);
+            $this->assertSoleModel($pageId, $pageType, null === $stored ? (null === $form ? 0 : $form->model) : $stored->model);
+            // Written on every save, values or not: a page whose type changed
+            // drops here the values the new type does not define.
+            $written = $this->fields->merged($pageType, $stored?->fields, $formerTexts->translatedFields, $locale, $draft->fields ?? []);
 
             // The summary and the description are HTML a theme prints as it
             // is: they go through the filter the page content goes through.
             $mayPublishCustomCode = $this->mayPublishCustomCode();
-            $page->setLocale($locale)
-                ->setTitle($draft->title)
-                ->setChapo($this->sanitizer->html($page->getChapo(), $mayPublishCustomCode))
-                ->setDescription($this->sanitizer->html($page->getDescription(), $mayPublishCustomCode));
-            // Read before the write clears it: whether the menus and the
-            // breadcrumbs that name this page have to follow.
-            $presenceChanged = $this->presenceChanges($page);
-            $this->assertSoleModel($page);
-            // Written on every save, values or not: a page whose type changed
-            // drops here the values the new type does not define.
-            $this->fields->write($page, $locale, $draft->fields ?? []);
-
+            $texts = $this->textsToWrite($formerTexts, $form, $draft, $written, $mayPublishCustomCode);
             $author = $this->authorship->author();
 
-            if ($wasNew) {
-                $page->setId($this->pages->create($this->newPageOf($page, $author)));
+            if (null === $stored) {
+                // None: the defaults of a new page, which are the ones of the form.
+                $new = $form ?? new PageForm();
+                $pageId = $this->pages->create(new NewPage(
+                    parent: $new->parent,
+                    visible: $new->visible,
+                    pageType: $pageType,
+                    model: $new->model,
+                    titleBand: $new->titleBand,
+                    fields: $written->fields,
+                    imageId: $new->imageId,
+                    tagId: $new->tagId,
+                    publishAt: $new->publishAt,
+                    unpublishAt: $new->unpublishAt,
+                    createdBy: $author,
+                ));
             } else {
-                $this->pages->saveSettings((int) $page->getId(), $this->settingsOf($page, $author));
+                $this->pages->saveSettings($stored->id, new PageSettings(
+                    null === $form ? $stored->parent : $form->parent,
+                    $pageType,
+                    null === $form ? $stored->visible : $form->visible,
+                    null === $form ? $stored->titleBand : $form->titleBand,
+                    $written->fields,
+                    null === $form ? $stored->imageId : $form->imageId,
+                    null === $form ? $stored->tagId : $form->tagId,
+                    null === $form ? $stored->publishAt : $form->publishAt,
+                    null === $form ? $stored->unpublishAt : $form->unpublishAt,
+                    $author,
+                ));
             }
 
-            $this->pages->writeTexts((int) $page->getId(), $this->textsOf($page, $locale), $author);
-            $this->followWrite($page, $locale);
+            $this->pages->writeTexts($pageId, $texts, $author);
 
             // The content itself belongs to the builder screen. The row is
             // still created here: it is what tells the module which locales a
             // page exists in, when URLs are regenerated.
-            $this->contents->ensure((int) $page->getId(), $locale);
+            $this->contents->ensure($pageId, $locale);
 
-            $address = $this->urls->refresh((int) $page->getId(), $locale, $draft->slug);
-            // The address wrote the segment of the language: the page in hand follows the table.
-            $page->setLocale($locale)->setSlug($this->pages->textsIn((int) $page->getId(), $locale)->slug);
-            $page->getTranslation($locale)->resetModified();
+            $address = $this->urls->refresh($pageId, $locale, $draft->slug);
 
             // The page changed parent, or was renamed: either way the addresses
             // of the pages under it were built from the one it no longer has, and
@@ -151,14 +180,14 @@ final readonly class CmsPageWriter
             // transaction of the save, because a subtree half re-addressed is a
             // site where some pages answer and others do not.
             if (null !== $formerAddress && $formerAddress !== $address) {
-                $this->urls->rebuildSubtree((int) $page->getId());
+                $this->urls->rebuildSubtree($pageId);
             } elseif (null === $formerAddress && !$wasNew) {
                 // A first address in this locale: the pages under it translated
                 // before it answer at the root of that language until then.
-                $this->urls->rebuildDescendants((int) $page->getId(), $locale);
+                $this->urls->rebuildDescendants($pageId, $locale);
             }
 
-            $id = (int) $page->getId();
+            $id = $pageId;
             $moved = !$wasNew && $formerAddress !== $address ? $this->branchIdsOf($id) : [];
 
             // The settings of a page are live as soon as they are saved — its
@@ -179,6 +208,8 @@ final readonly class CmsPageWriter
 
                 $this->activityLog->record($wasNew ? 'CREATE' : 'UPDATE', $id, \sprintf('CMS page "%s" saved in %s', $draft->title, $locale));
             });
+
+            return $id;
         });
     }
 
@@ -208,18 +239,19 @@ final readonly class CmsPageWriter
      *
      * @return list<string> the columns written
      */
-    public function saveSeo(CmsPage $page, string $locale, array $proposed): array
+    public function saveSeo(int $pageId, string $locale, array $proposed): array
     {
-        $page->setLocale($locale);
+        $texts = $this->pages->textsIn($pageId, $locale);
+        $changes = [];
         $written = [];
 
-        if ('' === trim((string) $page->getMetaTitle()) && '' !== ($proposed['meta_title'] ?? '')) {
-            $page->setMetaTitle($proposed['meta_title']);
+        if ('' === trim((string) $texts->metaTitle) && '' !== ($proposed['meta_title'] ?? '')) {
+            $changes['metaTitle'] = $proposed['meta_title'];
             $written[] = 'meta_title';
         }
 
-        if ('' === trim((string) $page->getMetaDescription()) && '' !== ($proposed['meta_description'] ?? '')) {
-            $page->setMetaDescription($proposed['meta_description']);
+        if ('' === trim((string) $texts->metaDescription) && '' !== ($proposed['meta_description'] ?? '')) {
+            $changes['metaDescription'] = $proposed['meta_description'];
             $written[] = 'meta_description';
         }
 
@@ -227,13 +259,12 @@ final readonly class CmsPageWriter
             return [];
         }
 
-        $this->transactions->run(function () use ($page, $locale, $written): void {
-            $this->pages->writeTexts((int) $page->getId(), $this->textsOf($page, $locale), $this->authorship->author());
-            $this->followWrite($page, $locale);
+        $this->transactions->run(function () use ($pageId, $locale, $texts, $changes, $written): void {
+            $this->pages->writeTexts($pageId, $this->withTexts($texts, $changes), $this->authorship->author());
 
-            $this->transactions->afterCommit(function () use ($page, $locale, $written): void {
-                $this->invalidator->contentChanged((int) $page->getId());
-                $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page #%d %s written in %s', $page->getId(), implode(' and ', $written), $locale));
+            $this->transactions->afterCommit(function () use ($pageId, $locale, $written): void {
+                $this->invalidator->contentChanged($pageId);
+                $this->activityLog->record('UPDATE', $pageId, \sprintf('CMS page #%d %s written in %s', $pageId, implode(' and ', $written), $locale));
             });
         });
 
@@ -292,19 +323,20 @@ final readonly class CmsPageWriter
      *
      * @throws \TheliaCMS\Page\Field\InvalidFieldsException when a value is not one its field takes
      */
-    public function saveFields(CmsPage $page, string $locale, array $values): void
+    public function saveFields(int $pageId, string $locale, array $values): void
     {
-        $this->transactions->run(function () use ($page, $locale, $values): void {
-            $this->fields->write($page, $locale, $values);
+        $this->transactions->run(function () use ($pageId, $locale, $values): void {
+            $stored = $this->pages->find($pageId) ?? throw new \InvalidArgumentException(\sprintf('No CMS page #%d.', $pageId));
+            $texts = $this->pages->textsIn($pageId, $locale);
+            $written = $this->fields->merged($stored->pageType, $stored->fields, $texts->translatedFields, $locale, $values);
 
             // The values of the language go with its texts (`translated_fields`), the values shared by the languages are the page's.
-            $this->pages->writeFields((int) $page->getId(), $page->getFields(), $this->authorship->author());
-            $this->pages->writeTexts((int) $page->getId(), $this->textsOf($page, $locale), $this->authorship->author());
-            $this->followWrite($page, $locale);
+            $this->pages->writeFields($pageId, $written->fields, $this->authorship->author());
+            $this->pages->writeTexts($pageId, $this->withTexts($texts, ['translatedFields' => $written->translatedFields]), $this->authorship->author());
 
-            $this->transactions->afterCommit(function () use ($page, $locale): void {
-                $this->invalidator->contentChanged((int) $page->getId());
-                $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page #%d fields written in %s', $page->getId(), $locale));
+            $this->transactions->afterCommit(function () use ($pageId, $locale): void {
+                $this->invalidator->contentChanged($pageId);
+                $this->activityLog->record('UPDATE', $pageId, \sprintf('CMS page #%d fields written in %s', $pageId, $locale));
             });
         });
     }
@@ -561,22 +593,13 @@ final readonly class CmsPageWriter
      *
      * @throws \LogicException when the type has a model already
      */
-    public function createModel(string $pageType, string $locale, string $title): CmsPage
+    public function createModel(string $pageType, string $locale, string $title): int
     {
         if (null !== $this->types->modelOf($pageType)) {
             throw new \LogicException(\sprintf('The page type "%s" has a model already.', $pageType));
         }
 
-        $model = new CmsPage();
-        $model->setParent(0)
-            ->setPosition(0)
-            ->setVisible(0)
-            ->setPageType($pageType)
-            ->setModel(1);
-
-        $this->saveDraft($model, $locale, new PageDraft(title: $title));
-
-        return $model;
+        return $this->saveDraft(null, $locale, new PageDraft(title: $title), new PageForm(visible: 0, pageType: $pageType, model: 1));
     }
 
     /**
@@ -703,29 +726,42 @@ final readonly class CmsPageWriter
      * A type has one model: two would leave the site guessing which one new
      * pages start from.
      */
-    private function assertSoleModel(CmsPage $page): void
+    private function assertSoleModel(?int $pageId, string $pageType, int $model): void
     {
-        if (1 !== $page->getModel()) {
+        if (1 !== $model) {
             return;
         }
 
-        $model = $this->types->modelOf((string) $page->getPageType());
+        $existing = $this->types->modelOf($pageType);
 
-        if (null !== $model && (int) $model->getId() !== (int) $page->getId()) {
-            throw new \LogicException(\sprintf('The page type "%s" has a model already.', $page->getPageType()));
+        if (null !== $existing && (int) $existing->getId() !== $pageId) {
+            throw new \LogicException(\sprintf('The page type "%s" has a model already.', $pageType));
         }
     }
 
     /**
      * Whether the title of the page, or what decides that it is online, is
      * about to change: a link to it, in a menu or a breadcrumb, shows both.
+     *
+     * The form is compared with the table the way the modified flags of the model compared a value set with the one
+     * loaded: a window moved by a microsecond counts, and a title written in a language the page has no row for
+     * counts (nothing was there to equal it).
      */
-    private function presenceChanges(CmsPage $page): bool
+    private function presenceChanges(StoredPage $stored, StoredPageTexts $formerTexts, ?PageForm $form, PageDraft $draft): bool
     {
-        return $page->isColumnModified(CmsPageTableMap::COL_VISIBLE)
-            || $page->isColumnModified(CmsPageTableMap::COL_PUBLISH_AT)
-            || $page->isColumnModified(CmsPageTableMap::COL_UNPUBLISH_AT)
-            || $page->getCurrentTranslation()->isColumnModified(CmsPageI18nTableMap::COL_TITLE);
+        return $formerTexts->title !== $draft->title
+            || (null !== $form && (
+                $stored->visible !== $form->visible
+                || self::datesDiffer($stored->publishAt, $form->publishAt)
+                || self::datesDiffer($stored->unpublishAt, $form->unpublishAt)
+            ));
+    }
+
+    private static function datesDiffer(?\DateTimeInterface $stored, ?\DateTimeInterface $set): bool
+    {
+        return null === $stored || null === $set
+            ? $stored !== $set
+            : $stored->format('Y-m-d H:i:s.u') !== $set->format('Y-m-d H:i:s.u');
     }
 
     /**
@@ -1048,80 +1084,50 @@ final readonly class CmsPageWriter
         $page->setParent($parentId);
     }
 
-    private function newPageOf(CmsPage $page, ?int $author): NewPage
+    /**
+     * The row of texts a save writes in a language: the one the table holds, or the form's where one is given, with
+     * the title of the draft, the summary and the description filtered, and the translated fields written.
+     */
+    private function textsToWrite(StoredPageTexts $former, ?PageForm $form, PageDraft $draft, WrittenFields $written, bool $mayPublishCustomCode): StoredPageTexts
     {
-        return new NewPage(
-            parent: (int) $page->getParent(),
-            position: (int) $page->getPosition(),
-            visible: (int) $page->getVisible(),
-            pageType: (string) $page->getPageType(),
-            model: (int) $page->getModel(),
-            contentKind: $page->getContentKind(),
-            titleBand: (int) $page->getTitleBand(),
-            fields: $page->getFields(),
-            imageId: null === $page->getImageId() ? null : (int) $page->getImageId(),
-            tagId: null === $page->getTagId() ? null : (int) $page->getTagId(),
-            publishAt: $page->getPublishAt(),
-            unpublishAt: $page->getUnpublishAt(),
-            createdBy: $author,
-        );
-    }
+        $changes = [
+            'title' => $draft->title,
+            'translatedFields' => $written->translatedFields,
+        ];
 
-    private function settingsOf(CmsPage $page, ?int $author): PageSettings
-    {
-        return new PageSettings(
-            (int) $page->getParent(),
-            (string) $page->getPageType(),
-            (int) $page->getVisible(),
-            (int) $page->getTitleBand(),
-            $page->getFields(),
-            null === $page->getImageId() ? null : (int) $page->getImageId(),
-            null === $page->getTagId() ? null : (int) $page->getTagId(),
-            $page->getPublishAt(),
-            $page->getUnpublishAt(),
-            $author,
-        );
+        if (null !== $form) {
+            $changes += [
+                'fixedUrl' => $form->fixedUrl,
+                'chapo' => $form->chapo,
+                'description' => $form->description,
+                'metaTitle' => $form->metaTitle,
+                'metaDescription' => $form->metaDescription,
+                'ogTitle' => $form->ogTitle,
+                'ogDescription' => $form->ogDescription,
+                'ogImageId' => $form->ogImageId,
+                'twitterCard' => $form->twitterCard,
+                'canonical' => $form->canonical,
+                'noindex' => $form->noindex,
+                'nofollow' => $form->nofollow,
+            ];
+        }
+
+        $texts = $this->withTexts($former, $changes);
+
+        return $this->withTexts($texts, [
+            'chapo' => $this->sanitizer->html($texts->chapo, $mayPublishCustomCode),
+            'description' => $this->sanitizer->html($texts->description, $mayPublishCustomCode),
+        ]);
     }
 
     /**
-     * What the page in hand holds in a language, as one row of texts.
+     * The same row of texts with these columns set, by property name.
+     *
+     * @param array<string, mixed> $changes
      */
-    private function textsOf(CmsPage $page, string $locale): StoredPageTexts
+    private function withTexts(StoredPageTexts $texts, array $changes): StoredPageTexts
     {
-        $page->setLocale($locale);
-
-        return new StoredPageTexts(
-            $locale,
-            $page->getTitle(),
-            $page->getSlug(),
-            $page->getFixedUrl(),
-            $page->getChapo(),
-            $page->getDescription(),
-            $page->getMetaTitle(),
-            $page->getMetaDescription(),
-            $page->getOgTitle(),
-            $page->getOgDescription(),
-            null === $page->getOgImageId() ? null : (int) $page->getOgImageId(),
-            $page->getTwitterCard(),
-            $page->getCanonical(),
-            (int) $page->getNoindex(),
-            (int) $page->getNofollow(),
-            $page->getTranslatedFields(),
-        );
-    }
-
-    /**
-     * The page in hand reads what the table now holds: it is no longer new, and the texts of the language it carried
-     * as unsaved are the ones just written (a later save of the page in hand writes only what is changed after it).
-     */
-    private function followWrite(CmsPage $page, string $locale): void
-    {
-        $page->setNew(false);
-        $page->reload();
-        $page->setLocale($locale);
-        $translation = $page->getTranslation($locale);
-        $translation->setNew(false);
-        $translation->resetModified();
+        return new StoredPageTexts(...[...get_object_vars($texts), ...$changes]);
     }
 
     /**

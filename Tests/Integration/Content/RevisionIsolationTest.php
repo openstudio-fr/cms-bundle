@@ -27,6 +27,7 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
@@ -175,7 +176,7 @@ final class RevisionIsolationTest extends AdminScreenTestCase
         // Propel refuses an explicit value for an auto-increment key.
         $this->getPropelConnection()->exec(\sprintf('INSERT INTO cms_page (id, created_at, updated_at) VALUES (%d, NOW(), NOW())', $id));
         $page = CmsPageQuery::create()->filterById($id)->findOne() ?? self::fail('The page was not inserted.');
-        $this->getService(CmsPageWriter::class)->saveDraft($page, $this->locale(), new PageDraft(title: 'Same id'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $this->locale(), new PageDraft(title: 'Same id'));
 
         self::assertSame($id, (int) $page->getId());
 

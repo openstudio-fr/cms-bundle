@@ -250,14 +250,14 @@ final readonly class PageTypeAdminController
         $details = $this->typeOrFail($code);
         $lang = $this->languages->resolve($request);
 
-        $model = $this->pageTypes->modelOf($code) ?? $this->pages->createModel(
+        $modelId = $this->pageTypes->modelOf($code)?->getId() ?? $this->pages->createModel(
             $code,
             $lang->getLocale(),
             $this->support->translate('%type% (model)', ['%type%' => $details->title($lang->getLocale())]),
         );
 
         return new RedirectResponse($this->urls->generate('admin.cms.pages.content.edit', [
-            'id' => $model->getId(),
+            'id' => $modelId,
             EditLanguage::PARAMETER => $lang->getId(),
         ]));
     }

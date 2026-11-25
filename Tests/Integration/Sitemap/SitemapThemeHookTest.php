@@ -21,6 +21,7 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -125,7 +126,7 @@ final class SitemapThemeHookTest extends CmsIntegrationTestCase
         }
 
         $page = $this->createPage('Page en deux langues');
-        $this->writer()->saveDraft($page, $other, new PageDraft(title: 'Page in two languages'));
+        SavedDraft::of($this->writer(), $page, $other, new PageDraft(title: 'Page in two languages'));
         $this->writer()->saveContent((int) $page->getId(), $other, Document::richText('<h1>Page in two languages</h1>'));
         $this->writer()->publish((int) $page->getId(), $other);
 

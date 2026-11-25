@@ -30,6 +30,7 @@ use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -167,7 +168,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         self::assertStringContainsString('page-a-ne-pas-indexer', $this->render($this->languages[0]));
 
         $page->setLocale($this->languages[0])->setNoindex(1);
-        $this->writer()->saveDraft($page, $this->languages[0], new PageDraft(title: 'Page à ne pas indexer'));
+        SavedDraft::of($this->writer(), $page, $this->languages[0], new PageDraft(title: 'Page à ne pas indexer'));
 
         self::assertStringNotContainsString('page-a-ne-pas-indexer', $this->render($this->languages[0]));
     }
@@ -177,7 +178,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page qui déménage', $this->languages[0]);
         self::assertStringContainsString('page-qui-demenage', $this->render($this->languages[0]));
 
-        $this->writer()->saveDraft($page, $this->languages[0], new PageDraft(title: 'Page qui déménage', slug: 'nouvelle-adresse-du-sitemap'));
+        SavedDraft::of($this->writer(), $page, $this->languages[0], new PageDraft(title: 'Page qui déménage', slug: 'nouvelle-adresse-du-sitemap'));
 
         $xml = $this->render($this->languages[0]);
         self::assertStringContainsString('nouvelle-adresse-du-sitemap', $xml);
@@ -305,7 +306,7 @@ final class SitemapCostTest extends CmsIntegrationTestCase
             $page = $this->createPage($label, $this->languages[0]);
 
             $title = $label.' (second language)';
-            $this->writer()->saveDraft($page, $this->languages[1], new PageDraft(title: $title));
+            SavedDraft::of($this->writer(), $page, $this->languages[1], new PageDraft(title: $title));
             $this->writer()->saveContent((int) $page->getId(), $this->languages[1], Document::richText('<h2>'.$title.'</h2>'));
             $this->writer()->publish((int) $page->getId(), $this->languages[1]);
 

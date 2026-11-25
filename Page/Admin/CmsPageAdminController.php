@@ -155,14 +155,11 @@ final readonly class CmsPageAdminController
 
         $model = $this->pageTypes->modelOf($code);
 
-        if (null !== $model) {
-            $page = $this->writer->startFromModel($model, $lang->getLocale(), $title);
-        } else {
-            $page = (new CmsPage())->setParent(0)->setPosition(0)->setVisible(1)->setPageType($code);
-            $this->writer->saveDraft($page, $lang->getLocale(), new PageDraft(title: mb_substr($title, 0, 255)));
-        }
+        $pageId = null !== $model
+            ? (int) $this->writer->startFromModel($model, $lang->getLocale(), $title)->getId()
+            : $this->writer->saveDraft(null, $lang->getLocale(), new PageDraft(title: mb_substr($title, 0, 255)), new PageForm(pageType: $code));
 
-        return $this->backToEdit($request, (int) $page->getId(), $lang);
+        return $this->backToEdit($request, $pageId, $lang);
     }
 
     /**
@@ -440,15 +437,16 @@ final readonly class CmsPageAdminController
             $wasNew = $page->isNew();
 
             try {
-                $this->applyTo($page, $locale, $form);
+                $pageId = $this->save($page, $locale, $form);
                 $this->support->flash($request, 'success', $this->support->translate('Settings saved.'));
 
                 // The settings are committed above: a publication refused below leaves them saved.
                 if (!$wasNew && $this->asksToPublish($request, $page)) {
-                    $this->publishPage($request, $page, $locale, DraftNotice::posted($request));
+                    // The page in hand is the one the form was built from: the message reads the page as saved.
+                    $this->publishPage($request, $this->pages->findLive($pageId) ?? $page, $locale, DraftNotice::posted($request));
                 }
 
-                return $this->backToEdit($request, (int) $page->getId(), $lang);
+                return $this->backToEdit($request, $pageId, $lang);
             } catch (InvalidFieldsException $exception) {
                 foreach ($exception->translated($this->translator) as $problem) {
                     $form->addError(new FormError($problem));
@@ -643,43 +641,49 @@ final readonly class CmsPageAdminController
         return false;
     }
 
-    private function applyTo(CmsPage $page, string $locale, FormInterface $form): void
+    /**
+     * Saves what the form holds and gives the id of the page. The page in hand is the one the form was built from: it
+     * is read, never filled nor saved.
+     */
+    private function save(CmsPage $page, string $locale, FormInterface $form): int
     {
         $data = $form->getData();
 
         // The form of the home page has no address field: `slug` and `fixedUrl`
         // are then the stored ones the form was built with, so its address stays.
-        $page->setParent((int) $data['parent'])
-            // A disabled field posts nothing: the model keeps its type.
-            ->setPageType($data['pageType'] ?? $page->getPageType())
-            ->setTagId(null === $data['tag'] ? null : (int) $data['tag'])
-            ->setImageId($this->chosenImage($data, $locale))
-            ->setVisible(0 !== $page->getModel() ? 0 : (int) $data['visible'])
-            ->setTitleBand(0 === (int) ($data['titleBand'] ?? 1) ? 0 : 1)
-            ->setPublishAt($data['publishAt'])
-            ->setUnpublishAt($data['unpublishAt']);
-
-        // The i18n columns are written on the localized object before the
-        // writer saves it, so a single save() covers page + translation.
-        $page->setLocale($locale)
-            ->setFixedUrl($this->addresses->normalizeFixedAddress($data['fixedUrl'] ?? null))
-            ->setChapo($data['chapo'])
-            ->setDescription($data['description'])
-            ->setMetaTitle($data['metaTitle'])
-            ->setMetaDescription($data['metaDescription'])
-            ->setOgTitle($data['ogTitle'])
-            ->setOgDescription($data['ogDescription'])
-            ->setOgImageId($this->ownedImage($data['ogImage'] ?? null))
-            ->setTwitterCard($data['twitterCard'])
-            ->setCanonical($data['canonical'])
-            ->setNoindex((int) $data['noindex'])
-            ->setNofollow((int) $data['nofollow']);
-
-        $this->writer->saveDraft($page, $locale, new PageDraft(
-            title: $data['title'],
-            slug: $data['slug'],
-            fields: \is_array($data['fields'] ?? null) ? $data['fields'] : [],
-        ));
+        return $this->writer->saveDraft(
+            $page->isNew() ? null : (int) $page->getId(),
+            $locale,
+            new PageDraft(
+                title: $data['title'],
+                slug: $data['slug'],
+                fields: \is_array($data['fields'] ?? null) ? $data['fields'] : [],
+            ),
+            new PageForm(
+                parent: (int) $data['parent'],
+                // A disabled field posts nothing: the model keeps its type.
+                pageType: $data['pageType'] ?? (string) $page->getPageType(),
+                visible: 0 !== $page->getModel() ? 0 : (int) $data['visible'],
+                titleBand: 0 === (int) ($data['titleBand'] ?? 1) ? 0 : 1,
+                imageId: $this->chosenImage($data, $locale),
+                tagId: null === $data['tag'] ? null : (int) $data['tag'],
+                publishAt: $data['publishAt'],
+                unpublishAt: $data['unpublishAt'],
+                model: (int) $page->getModel(),
+                fixedUrl: $this->addresses->normalizeFixedAddress($data['fixedUrl'] ?? null),
+                chapo: $data['chapo'],
+                description: $data['description'],
+                metaTitle: $data['metaTitle'],
+                metaDescription: $data['metaDescription'],
+                ogTitle: $data['ogTitle'],
+                ogDescription: $data['ogDescription'],
+                ogImageId: $this->ownedImage($data['ogImage'] ?? null),
+                twitterCard: $data['twitterCard'],
+                canonical: $data['canonical'],
+                noindex: (int) $data['noindex'],
+                nofollow: (int) $data['nofollow'],
+            ),
+        );
     }
 
     /**

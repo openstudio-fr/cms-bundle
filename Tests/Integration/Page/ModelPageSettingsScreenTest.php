@@ -85,6 +85,7 @@ final class ModelPageSettingsScreenTest extends AdminScreenTestCase
 
         self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
         self::assertSame(0, $this->reloaded($model)->getVisible(), 'Saving the model puts it offline.');
+        self::assertSame(self::TYPE, $this->reloaded($model)->getPageType(), 'The disabled type posts nothing and the model keeps it.');
     }
 
     public function testAnOrdinaryPageKeepsItsVisibilitySetting(): void
@@ -100,7 +101,7 @@ final class ModelPageSettingsScreenTest extends AdminScreenTestCase
     {
         $this->getService(PageTypeWriter::class)->add(self::TYPE);
 
-        return $this->writer()->createModel(self::TYPE, $this->locale(), 'Modèle des réglages');
+        return SavedDraft::model($this->writer(), self::TYPE, $this->locale(), 'Modèle des réglages');
     }
 
     private function reloaded(CmsPage $page): CmsPage

@@ -303,7 +303,7 @@ final class PageActionsScreenTest extends AdminScreenTestCase
         $types = $this->getService(PageTypeWriter::class);
         $types->add(self::TYPE);
 
-        return $this->writer()->createModel(self::TYPE, $this->locale(), 'Modèle');
+        return SavedDraft::model($this->writer(), self::TYPE, $this->locale(), 'Modèle');
     }
 
     /**

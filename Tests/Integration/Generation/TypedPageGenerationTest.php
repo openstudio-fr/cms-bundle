@@ -37,6 +37,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
@@ -63,7 +64,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
 
     public function testABriefFollowsTheModelAndWritesTheFields(): void
     {
-        $model = $this->writer()->createModel('recipe-generated', $this->locale(), 'Recette (modèle)');
+        $model = SavedDraft::model($this->writer(), 'recipe-generated', $this->locale(), 'Recette (modèle)');
         $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
         $page = $this->givenARecipe('Tarte aux pommes');
 
@@ -151,7 +152,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage($title, published: false);
         $page->setPageType('recipe-generated');
-        $this->writer()->saveDraft($page, $this->locale(), new PageDraft(title: $title));
+        SavedDraft::of($this->writer(), $page, $this->locale(), new PageDraft(title: $title));
 
         return $page;
     }

@@ -132,7 +132,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
         $parent = $this->createPage('Recettes');
         $child = $this->createPage('Gratin de pâtes', parent: (int) $parent->getId());
 
-        $this->writer->saveDraft($parent, $this->locale(), $this->renamed($parent, 'Nos recettes'));
+        SavedDraft::of($this->writer, $parent, $this->locale(), $this->renamed($parent, 'Nos recettes'));
 
         self::assertContains(CacheTags::page((int) $parent->getId()), $this->purger->purged);
         self::assertContains(CacheTags::page((int) $child->getId()), $this->purger->purged);
@@ -149,7 +149,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
         $child = $this->createPage('Gratin de pâtes', parent: (int) $parent->getId());
         $this->linkFromTheMainMenu($child);
 
-        $this->writer->saveDraft($parent, $this->locale(), new PageDraft(title: 'Recettes', slug: 'nos-recettes'));
+        SavedDraft::of($this->writer, $parent, $this->locale(), new PageDraft(title: 'Recettes', slug: 'nos-recettes'));
 
         self::assertContains(CacheTags::page((int) $child->getId()), $this->purger->purged);
         self::assertContains(CacheTags::MENUS, $this->purger->purged);
@@ -160,7 +160,7 @@ final class PageInvalidationTest extends CmsIntegrationTestCase
         $page = $this->createPage('Recettes');
         $this->linkFromTheMainMenu($page);
 
-        $this->writer->saveDraft($page, $this->locale(), $this->renamed($page, 'Nos recettes'));
+        SavedDraft::of($this->writer, $page, $this->locale(), $this->renamed($page, 'Nos recettes'));
 
         self::assertContains(CacheTags::MENUS, $this->purger->purged);
     }

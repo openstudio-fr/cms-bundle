@@ -28,6 +28,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\ReadsTheHeaderZone;
 use TheliaCMS\Tests\Support\FakeAiAvailability;
 
@@ -174,7 +175,7 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
         $page = new CmsPage();
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
 
-        $writer->saveDraft($page, $this->locale(), new PageDraft(title: $title));
+        SavedDraft::of($writer, $page, $this->locale(), new PageDraft(title: $title));
         $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h1>%s</h1><p>Written for the test.</p>', $title)));
 
         if ($published) {

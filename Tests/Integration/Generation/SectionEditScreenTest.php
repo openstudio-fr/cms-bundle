@@ -38,6 +38,7 @@ use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\PageTypeWriter;
+use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 use TheliaCMS\TheliaCMS;
@@ -654,7 +655,7 @@ final class SectionEditScreenTest extends AdminScreenTestCase
     {
         $page = new CmsPage();
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
-        $this->getService(CmsPageWriter::class)->saveDraft($page, $this->locale(), new PageDraft(title: 'Empty page'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $this->locale(), new PageDraft(title: 'Empty page'));
         $this->renderedOnce();
 
         $screen = $this->screen($this->url($page));
