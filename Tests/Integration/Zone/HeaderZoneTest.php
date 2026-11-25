@@ -71,10 +71,10 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
     public function testPublishingTheZoneDropsTheSiteAndWritesNoAddress(): void
     {
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Trente pourcents sur les tirages cyanotypes.</p>'));
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Trente pourcents sur les tirages cyanotypes.</p>'));
         $this->purger->purged = [];
 
-        $this->writerPurgingWith($this->purger)->publish($zone, $this->locale());
+        $this->writerPurgingWith($this->purger)->publish((int) $zone->getId(), $this->locale());
 
         self::assertContains(CacheTags::SITE, $this->purger->purged, 'The zone is in the header of every page of the site, the shop included.');
         self::assertNotContains(CacheTags::page((int) $zone->getId()), $this->purger->purged, 'No page carries the tag of the zone.');
@@ -90,16 +90,16 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
     public function testUnpublishingAndRenderingAgainDropTheSiteToo(): void
     {
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
         $writer = $this->writerPurgingWith($this->purger);
-        $writer->publish($zone, $this->locale());
+        $writer->publish((int) $zone->getId(), $this->locale());
 
         $this->purger->purged = [];
-        $writer->unpublish($zone, $this->locale());
+        $writer->unpublish((int) $zone->getId(), $this->locale());
         self::assertContains(CacheTags::SITE, $this->purger->purged, 'Taking the zone offline empties the header of the cached pages.');
 
         $this->purger->purged = [];
-        $this->purgingWith(ContentTargets::class, $this->purger)->forPage($zone, $this->locale())->afterRenderedAgain();
+        $this->purgingWith(ContentTargets::class, $this->purger)->forPage((int) $zone->getId(), $this->locale())->afterRenderedAgain();
         self::assertContains(CacheTags::SITE, $this->purger->purged, 'Rendered again, the zone changes in every page.');
     }
 
@@ -108,7 +108,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
         $zone = $this->ensuredZone();
 
         try {
-            $this->writer()->moveToTrash($zone);
+            $this->writer()->moveToTrash((int) $zone->getId());
             self::fail('The zone went to the bin.');
         } catch (ModelPageSettingException) {
             self::addToAssertionCount(1);
@@ -144,14 +144,14 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
         self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'No zone page yet.');
 
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Brouillon</h2><p>Pas en ligne.</p>'));
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Brouillon</h2><p>Pas en ligne.</p>'));
 
         self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'A draft is drawn nowhere.');
 
-        $this->writer()->publish($zone, $this->locale());
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
         self::assertNotSame('', $this->hook()->render('layout.header.bottom', []));
 
-        $this->writer()->unpublish($zone, $this->locale());
+        $this->writer()->unpublish((int) $zone->getId(), $this->locale());
         self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'Offline again, nothing is drawn.');
     }
 
@@ -177,8 +177,8 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
     private function publishedZone(string $html): CmsPage
     {
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText($html));
-        $this->getService(CmsPageWriter::class)->publish($zone, $this->locale());
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText($html));
+        $this->getService(CmsPageWriter::class)->publish((int) $zone->getId(), $this->locale());
 
         return $zone;
     }

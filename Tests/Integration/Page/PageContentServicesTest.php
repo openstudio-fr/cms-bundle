@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Page\Admin\PageDraft;
@@ -43,6 +44,13 @@ final class PageContentServicesTest extends CmsIntegrationTestCase
         self::assertStringNotContainsString('<', $text, 'Plain text, never the markup.');
     }
 
+    public function testAPageThatIsGoneHasNoTarget(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->getService(ContentTargets::class)->forPage(2_000_000_000, $this->locale());
+    }
+
     public function testAPageWithNoTitleIsIndexedByItsWordsAloneWithoutALeadingBlank(): void
     {
         $page = $this->createPage('A retirer', html: '<h2>Seulement</h2><p>Des mots.</p>');
@@ -51,7 +59,7 @@ final class PageContentServicesTest extends CmsIntegrationTestCase
         $page = \TheliaCMS\Model\CmsPageQuery::create()->findPk($id);
         \assert(null !== $page);
 
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $text = (string) (new PropelPageSearchRows())->textOf($id, $this->locale());
         self::assertNotSame('', $text);
@@ -64,10 +72,10 @@ final class PageContentServicesTest extends CmsIntegrationTestCase
         $second = $this->otherLocale($first);
         $page = $this->createPage('Titre premier');
         $this->writer()->saveDraft($page, $second, new PageDraft(title: 'Titre second'));
-        $this->writer()->saveContent($page, $second, Document::richText('<h2>Second</h2><p>Un texte.</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $second, Document::richText('<h2>Second</h2><p>Un texte.</p>'));
         $page->setLocale($first);
 
-        $this->writer()->publish($page, $second);
+        $this->writer()->publish((int) $page->getId(), $second);
 
         self::assertStringStartsWith('Titre second ', (string) (new PropelPageSearchRows())->textOf((int) $page->getId(), $second));
     }
@@ -81,7 +89,7 @@ final class PageContentServicesTest extends CmsIntegrationTestCase
         $draft = $contents->find($id, $locale);
         $contents->replaceDraftProvenance($id, $locale, '{"mark":1}');
 
-        $this->writer()->keepDraft($page, $locale);
+        $this->writer()->keepDraft((int) $page->getId(), $locale);
 
         $revision = CmsPageRevisionQuery::create()->filterByPageId($id)->filterByLocale($locale)->orderById(\Propel\Runtime\ActiveQuery\Criteria::DESC)->findOne();
         self::assertNotNull($revision);
@@ -101,7 +109,7 @@ final class PageContentServicesTest extends CmsIntegrationTestCase
         $contents->replaceDraftProvenance($onlineId, $locale, null);
         $spy = $this->spy();
 
-        self::assertTrue($this->writerPurgingWith($spy)->removeProvenance($online, $locale), 'A mark on what is online alone is a mark.');
+        self::assertTrue($this->writerPurgingWith($spy)->removeProvenance((int) $online->getId(), $locale), 'A mark on what is online alone is a mark.');
 
         self::assertNull($contents->find($onlineId, $locale)?->publishedProvenance);
         self::assertNotSame([], $spy->purged, 'What is online changed: the cache is told.');
@@ -111,11 +119,11 @@ final class PageContentServicesTest extends CmsIntegrationTestCase
         $contents->replaceDraftProvenance($offlineId, $locale, '{"draft":1}');
         $spy = $this->spy();
 
-        self::assertTrue($this->writerPurgingWith($spy)->removeProvenance($offline, $locale));
+        self::assertTrue($this->writerPurgingWith($spy)->removeProvenance((int) $offline->getId(), $locale));
 
         self::assertNull($contents->find($offlineId, $locale)?->draftProvenance);
         self::assertSame([], $spy->purged, 'Nothing online, nothing to purge.');
-        self::assertFalse($this->writer()->removeProvenance($offline, $locale), 'No mark left.');
+        self::assertFalse($this->writer()->removeProvenance((int) $offline->getId(), $locale), 'No mark left.');
     }
 
     private function otherLocale(string $locale): string

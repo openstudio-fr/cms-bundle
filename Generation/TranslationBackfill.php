@@ -141,7 +141,7 @@ final readonly class TranslationBackfill
         if ('page' === $type) {
             $page = CmsPageQuery::create()->findPk($id);
 
-            return null === $page || null !== $page->getDeletedAt() ? null : [$this->targets->forPage($page, $locale), $this->targets->forPage($page, $sourceLocale)];
+            return null === $page || null !== $page->getDeletedAt() ? null : [$this->targets->forPage($id, $locale), $this->targets->forPage($id, $sourceLocale)];
         }
 
         $itemType = CatalogueItemType::tryFrom($type);

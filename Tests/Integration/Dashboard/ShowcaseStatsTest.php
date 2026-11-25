@@ -35,7 +35,7 @@ final class ShowcaseStatsTest extends CmsIntegrationTestCase
         self::assertSame($before['pages_draft'] + 1, $withDraft['pages_draft']);
         self::assertSame($before['pages_published'], $withDraft['pages_published']);
 
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
         $after = $this->collect();
 
         self::assertSame($before['pages_published'] + 1, $after['pages_published']);
@@ -47,7 +47,7 @@ final class ShowcaseStatsTest extends CmsIntegrationTestCase
         $before = $this->collect();
         $page = $this->createPage('Page à jeter');
 
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
         $after = $this->collect();
 
         self::assertSame($before['pages_published'], $after['pages_published']);
@@ -77,7 +77,7 @@ final class ShowcaseStatsTest extends CmsIntegrationTestCase
 
         $before = $rows[$this->locale()];
         $page = $this->createPage('Page à compter', published: false);
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $after = [];
 

@@ -235,7 +235,7 @@ final class PageBulkTest extends AdminScreenTestCase
         $model = $this->createPage('Bulkpage model');
         $model->setModel(1)->save();
         $binned = $this->createPage('Bulkpage binned');
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
         // A page the list shows, so the list has its form.
         $this->createPage('Bulkpage listed');
 

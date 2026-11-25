@@ -63,8 +63,8 @@ final class HeaderZoneScreenTest extends AdminScreenTestCase
         self::assertStringContainsString('online in no language', $notes);
 
         $writer = $this->writer();
-        $writer->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
-        $writer->publish($zone, $this->locale());
+        $writer->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
+        $writer->publish((int) $zone->getId(), $this->locale());
 
         $notes = $this->screen($url)->filter('[data-testid="cms-content-notes"]')->text();
         $language = (string) LangQuery::create()->findOneByLocale($this->locale())?->getTitle();
@@ -125,7 +125,7 @@ final class HeaderZoneScreenTest extends AdminScreenTestCase
     public function testThePublishedZoneIsDrawnOnAPageOfTheCmsAndOnAPageOfTheShop(): void
     {
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau cyanotype de la zone.</p>'));
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Bandeau cyanotype de la zone.</p>'));
         $page = $this->createPage('Page qui porte la zone');
         $path = (string) parse_url((string) $page->getUrl($this->locale()), \PHP_URL_PATH);
 
@@ -133,7 +133,7 @@ final class HeaderZoneScreenTest extends AdminScreenTestCase
         $this->client->request('GET', $path);
         self::assertStringNotContainsString('cms-zone--header', (string) $this->client->getResponse()->getContent());
 
-        $this->writer()->publish($zone, $this->locale());
+        $this->writer()->publish((int) $zone->getId(), $this->locale());
 
         $this->client->request('GET', $path);
         self::assertSame(200, $this->client->getResponse()->getStatusCode());

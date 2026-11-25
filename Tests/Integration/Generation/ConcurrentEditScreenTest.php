@@ -231,7 +231,7 @@ final class ConcurrentEditScreenTest extends AdminScreenTestCase
     private function savedBy(CmsPage $page, \Thelia\Model\Admin $editor, string $html): void
     {
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $this->locale(), Document::richText($html));
+        $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText($html));
         $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page_content SET draft_updated_by = %d WHERE page_id = %d AND locale = '%s'", $editor->getId(), $page->getId(), $this->locale()));
         $this->getPropelConnection()->exec(\sprintf('UPDATE cms_page SET updated_by = %d WHERE id = %d', $editor->getId(), $page->getId()));
         // A screen reads both rows afresh; this process keeps them in memory.

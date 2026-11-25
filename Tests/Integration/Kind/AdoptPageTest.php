@@ -79,9 +79,9 @@ final class AdoptPageTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Guide des tailles', html: '<h2>Guide des tailles</h2><p>Tableau des mesures.</p>');
         $id = (int) $page->getId();
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Guide des tailles</h2><p>Brouillon une.</p>'));
-        $this->writer()->keepDraft($page, $this->locale());
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Guide des tailles</h2><p>Brouillon deux.</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Guide des tailles</h2><p>Brouillon une.</p>'));
+        $this->writer()->keepDraft((int) $page->getId(), $this->locale());
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Guide des tailles</h2><p>Brouillon deux.</p>'));
         $menu = $this->menu();
         $entry = $this->entry($menu, 'page', $id, 'Guide');
         $below = $this->entry($menu, 'url', null, 'Sous le guide', parent: $entry);
@@ -91,7 +91,7 @@ final class AdoptPageTest extends CmsIntegrationTestCase
         self::assertStringContainsString('Tableau des mesures.', $published);
         self::assertSame(1, $this->countRows("SELECT COUNT(*) FROM rewriting_url WHERE view = 'cmspage' AND view_id = %d", $id), 'Before: the page has an address,');
         self::assertSame(1, CmsPageSearchQuery::create()->filterByPageId($id)->count(), 'a line of the search,');
-        $drafts = $this->writer()->previousDrafts($page, $this->locale());
+        $drafts = $this->writer()->previousDrafts((int) $page->getId(), $this->locale());
         self::assertNotEmpty($drafts, 'and a version.');
         $purger = new RecordingCachePurger();
 
@@ -110,7 +110,7 @@ final class AdoptPageTest extends CmsIntegrationTestCase
         self::assertSame($published, (string) $this->content($id)?->getPublishedHtml(), 'The published document is the same.');
         self::assertSame($published, $this->getService(KindContents::class)->publishedHtml('test_guide', $id, $this->locale()), 'And the module reads it.');
         self::assertStringContainsString('Brouillon deux.', (string) $this->content($id)?->getDraftHtml(), 'The draft is kept.');
-        self::assertEquals($drafts, $this->writer()->previousDrafts($stored, $this->locale()), 'The versions are kept.');
+        self::assertEquals($drafts, $this->writer()->previousDrafts((int) $stored->getId(), $this->locale()), 'The versions are kept.');
 
         self::assertSame(0, $this->countRows("SELECT COUNT(*) FROM rewriting_url WHERE view = 'cmspage' AND view_id = %d", $id), 'After: no address,');
         self::assertSame(0, CmsPageSearchQuery::create()->filterByPageId($id)->count(), 'no line of the search,');
@@ -138,14 +138,14 @@ final class AdoptPageTest extends CmsIntegrationTestCase
         $this->assertRefused($parent, 'test_guide', 'pages under it');
 
         // A child in the bin still names its parent, and comes back under it.
-        $this->writer()->moveToTrash($child);
+        $this->writer()->moveToTrash((int) $child->getId());
         $this->assertRefused($parent, 'test_guide', 'pages under it');
     }
 
     public function testTheHomePageIsRefused(): void
     {
         $home = $this->createPage('Accueil du test');
-        $this->writer()->setAsHome($home);
+        $this->writer()->setAsHome((int) $home->getId());
 
         $this->assertRefused($home, 'test_guide', 'home page');
     }
@@ -162,7 +162,7 @@ final class AdoptPageTest extends CmsIntegrationTestCase
         $this->assertRefused($content, 'test_kept', 'only an ordinary page', expectedModel: 2);
 
         $binned = $this->createPage('À la corbeille');
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
         CmsPageTableMap::clearInstancePool();
         $this->assertRefused(CmsPageQuery::create()->findPk($binned->getId()) ?? new CmsPage(), 'test_guide', 'in the bin');
     }

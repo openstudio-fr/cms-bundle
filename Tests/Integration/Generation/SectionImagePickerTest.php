@@ -221,7 +221,7 @@ final class SectionImagePickerTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Colonnes', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('partners', 'cms:columns', ['columns' => [['text' => 'Un'], ['text' => 'Deux'], ['text' => 'Trois']]]),
         ]));
 
@@ -272,7 +272,7 @@ final class SectionImagePickerTest extends AdminScreenTestCase
 
         $page = $this->createPage('Galerie', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('gallery', 'Site:GalleryCard', ['photo' => null, 'gallery' => [['picture' => null], ['picture' => null]]]),
         ]));
 
@@ -330,7 +330,7 @@ final class SectionImagePickerTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Image choisie', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('picture', 'cms:image', ['image' => $imageId, 'alt' => '', 'caption' => '', 'width' => 'narrow']),
         ]));
 

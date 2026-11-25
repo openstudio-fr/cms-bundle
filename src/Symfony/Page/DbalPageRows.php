@@ -398,6 +398,29 @@ final readonly class DbalPageRows implements PageRows
         return array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM '.self::TABLE.' WHERE page_type = ? AND model = 1 ORDER BY id', [$pageType]));
     }
 
+    public function idsOutOfTheBin(array $only = [], ?int $model = null, ?int $exceptModel = null): array
+    {
+        $where = ['deleted_at IS NULL'];
+        $parameters = [];
+
+        if ([] !== $only) {
+            $where[] = 'id IN ('.implode(', ', array_fill(0, \count($only), '?')).')';
+            array_push($parameters, ...$only);
+        }
+
+        if (null !== $model) {
+            $where[] = 'model = ?';
+            $parameters[] = $model;
+        }
+
+        if (null !== $exceptModel) {
+            $where[] = 'model <> ?';
+            $parameters[] = $exceptModel;
+        }
+
+        return array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM '.self::TABLE.' WHERE '.implode(' AND ', $where).' ORDER BY id', $parameters));
+    }
+
     public function ofKind(string $kind, bool $inBin = false): array
     {
         return array_map($this->page(...), $this->connection->fetchAllAssociative(

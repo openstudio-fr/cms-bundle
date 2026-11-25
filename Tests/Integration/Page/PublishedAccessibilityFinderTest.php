@@ -82,7 +82,7 @@ final class PublishedAccessibilityFinderTest extends CmsIntegrationTestCase
         $binned = $this->pageWith($this->image(), 'Au rebut');
         self::assertContains((int) $binned->getId(), $this->listedIds(), 'The fixture proves nothing unless the page was listed before it was binned.');
 
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
 
         self::assertNotContains((int) $binned->getId(), $this->listedIds());
     }

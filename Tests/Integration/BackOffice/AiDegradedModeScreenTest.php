@@ -153,7 +153,7 @@ final class AiDegradedModeScreenTest extends AdminScreenTestCase
         ]], \JSON_THROW_ON_ERROR)));
         $form = $this->screen($this->contentUrl($page, $other))->filter('[data-testid="cms-content-translate"] form')->form();
         self::assertSame(302, $this->send('POST', $form->getUri(), $form->getPhpValues()));
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => '<h2>Nos tarifs, revus</h2><p>Du conseil.</p>'])]));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => '<h2>Nos tarifs, revus</h2><p>Du conseil.</p>'])]));
 
         $screen = $this->screen($this->contentUrl($page, $other));
         self::assertSame(1, $screen->filter('[data-testid="cms-content-translation-stale"]')->count(), 'The source changed since.');
@@ -399,7 +399,7 @@ final class AiDegradedModeScreenTest extends AdminScreenTestCase
     private function pageWithASource(string $title): CmsPage
     {
         $page = $this->createPage($title, published: false);
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('intro', 'cms:richtext', ['html' => \sprintf('<h2>%s</h2><p>Du conseil.</p>', $title)]),
         ]));
 

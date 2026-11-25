@@ -52,6 +52,18 @@ final class PublishPagesCommandTest extends CmsIntegrationTestCase
         self::assertNotNull($this->contentOf($pageId, $locale)->getPublishedAt());
     }
 
+    public function testOnlyTheNamedPagesArePublished(): void
+    {
+        $named = $this->createPage('Named page', published: false);
+        $other = $this->createPage('Other page', published: false);
+        $locale = $this->locale();
+
+        $this->publish(['--page' => [(string) $named->getId()]]);
+
+        self::assertNotNull($this->contentOf((int) $named->getId(), $locale)->getPublishedAt());
+        self::assertNull($this->contentOf((int) $other->getId(), $locale)->getPublishedAt(), 'The draft of a page nobody named stays a draft.');
+    }
+
     public function testRefusesAPageWhoseDraftShowsNothing(): void
     {
         $page = $this->createPage('Nothing to show', published: false);

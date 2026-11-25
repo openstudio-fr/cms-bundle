@@ -179,7 +179,7 @@ final class WriteRoutesTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Token screens');
         $trashed = $this->createPage('Token trashed');
-        $this->getService(CmsPageWriter::class)->moveToTrash($trashed);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $trashed->getId());
 
         $menu = (new CmsMenu())->setCode('token-screens-menu');
         $menu->setLocale($this->locale())->setTitle('Token screens menu');

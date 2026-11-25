@@ -123,11 +123,11 @@ final class ImageFramingRenderTest extends CmsIntegrationTestCase
         )), SiteComponentRepository::STATUS_READY);
         $page = $this->createPage('Cards', published: false);
 
-        $this->writer()->saveContent($page, $this->locale(), new Document([
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('plain', 'Site:PhotoCard', ['title' => 'Plain', 'photo' => $imageId]),
             new Section('framed', 'Site:PhotoCard', ['title' => 'Framed', 'photo' => $imageId, 'photo__proportions' => '1:1', 'photo__focus_x' => 50, 'photo__focus_y' => 50]),
         ]));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $content = CmsPageContentQuery::create()->filterByPageId($page->getId())->filterByLocale($this->locale())->findOne();
         self::assertNotNull($content);

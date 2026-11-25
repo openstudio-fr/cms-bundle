@@ -186,7 +186,7 @@ final class PageDocumentTest extends CmsIntegrationTestCase
         $document = $this->documents()->add((int) $page->getId(), [$this->upload('fiche.pdf', $this->pdf())])->stored[0];
         $path = $this->storage()->path($document->file);
 
-        $this->writer()->moveToTrash($page);
+        $this->writer()->moveToTrash((int) $page->getId());
 
         self::assertFileExists($path, 'A binned page can be restored, its files with it.');
 

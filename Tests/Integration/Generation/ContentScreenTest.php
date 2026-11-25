@@ -123,7 +123,7 @@ final class ContentScreenTest extends AdminScreenTestCase
         $page = $this->createPage('Nos services', published: false);
         $url = $this->url($page->getId());
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $this->locale(), Document::richText('<h2>Avant</h2><p>Écrit à la main.</p>'));
+        $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Avant</h2><p>Écrit à la main.</p>'));
 
         self::assertSame(0, $this->screen($url)->filter('[data-testid="cms-content-previous-drafts"]')->count(), 'Nothing replaced yet.');
 
@@ -284,7 +284,7 @@ final class ContentScreenTest extends AdminScreenTestCase
     public function testATranslationKeepsTheAppearanceOfTheSource(): void
     {
         $page = $this->createPage('Nos produits', published: false);
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('content', 'cms:richtext', ['html' => '<h2>Nos produits</h2>'], new SectionAppearance(background: '#f8d7d7', padding: 'medium')),
         ]));
         $source = Lang::getDefaultLanguage();
@@ -307,7 +307,7 @@ final class ContentScreenTest extends AdminScreenTestCase
         $page = $this->createPage('Nos tarifs', published: false);
         $target = LangQuery::create()->filterByActive(true)->filterById(Lang::getDefaultLanguage()->getId(), Criteria::NOT_EQUAL)->orderById()->findOne();
         self::assertNotNull($target);
-        $this->getService(CmsPageWriter::class)->saveContent($page, $target->getLocale(), Document::richText('<h1>Our prices</h1><p>By hand.</p>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $target->getLocale(), Document::richText('<h1>Our prices</h1><p>By hand.</p>'));
         $this->api->answer(FakeAiGateway::response(
             self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<h1>Our prices</h1><p>By the model.</p>']]]),
             provenance: FakeAiGateway::provenance(),

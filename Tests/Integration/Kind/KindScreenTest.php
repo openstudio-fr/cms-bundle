@@ -100,7 +100,7 @@ final class KindScreenTest extends AdminScreenTestCase
     public function testTheHeaderZoneStillSpeaksAndLogsAsBefore(): void
     {
         $zone = $this->ensuredZone();
-        $this->writer()->saveContent($zone, $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
+        $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Soldes</h2><p>Un bandeau.</p>'));
         $id = (int) $zone->getId();
         $this->forgetTheLog();
 
@@ -125,8 +125,8 @@ final class KindScreenTest extends AdminScreenTestCase
     {
         $content = $this->kindContent('test_guide', 'Guide versionné', html: '<h2>Avant</h2><p>Première rédaction.</p>', published: false);
         $id = (int) $content->getId();
-        $this->writer()->keepDraft($content, $this->locale());
-        $this->writer()->saveContent($content, $this->locale(), Document::richText('<h2>Après</h2><p>Seconde rédaction.</p>'));
+        $this->writer()->keepDraft((int) $content->getId(), $this->locale());
+        $this->writer()->saveContent((int) $content->getId(), $this->locale(), Document::richText('<h2>Après</h2><p>Seconde rédaction.</p>'));
 
         $drafts = $this->screen($this->url($id))->filter('[data-testid="cms-content-previous-drafts"] form[data-cms-restore]');
         self::assertCount(1, $drafts, 'The draft that was replaced is offered.');

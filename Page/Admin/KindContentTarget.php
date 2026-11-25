@@ -21,7 +21,6 @@ use TheliaCMS\Content\Editing\ContentRow;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\RevisionStore;
 use TheliaCMS\Content\Kind\ContentKind;
-use TheliaCMS\Model\CmsPage;
 
 /**
  * A content of a kind a module declares, in one language, for the shared
@@ -36,7 +35,7 @@ final readonly class KindContentTarget implements ContentTarget
 {
     public function __construct(
         private PageContentTarget $page,
-        private CmsPage $content,
+        private int $contentId,
         private ContentKind $kind,
         private string $locale,
         private CmsActivityLog $activityLog,
@@ -102,24 +101,24 @@ final readonly class KindContentTarget implements ContentTarget
     public function afterPublished(bool $wasOnline, bool $withCustomCode): void
     {
         $this->page->sign();
-        $this->httpCache->purge($this->kind->cacheTags((int) $this->content->getId()));
+        $this->httpCache->purge($this->kind->cacheTags($this->contentId));
         $this->activityLog->record('PUBLISH', $this->id(), \sprintf('%s published in %s%s', $this->kind->activityName(), $this->locale, $withCustomCode ? ' (custom code allowed)' : ''));
     }
 
     public function afterRenderedAgain(): void
     {
-        $this->httpCache->purge($this->kind->cacheTags((int) $this->content->getId()));
+        $this->httpCache->purge($this->kind->cacheTags($this->contentId));
     }
 
     public function afterUnpublished(bool $wasOnline): void
     {
         $this->page->sign();
-        $this->httpCache->purge($this->kind->cacheTags((int) $this->content->getId()));
+        $this->httpCache->purge($this->kind->cacheTags($this->contentId));
         $this->activityLog->record('UNPUBLISH', $this->id(), \sprintf('%s unpublished in %s', $this->kind->activityName(), $this->locale));
     }
 
     private function id(): int
     {
-        return (int) $this->content->getId();
+        return $this->contentId;
     }
 }

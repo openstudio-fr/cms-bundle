@@ -100,7 +100,7 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
         $this->refuseInsertsInto('cms_page_revision');
 
         try {
-            $this->writerPurgingWith($spy)->publish($page, $this->locale());
+            $this->writerPurgingWith($spy)->publish((int) $page->getId(), $this->locale());
             self::fail('The revision is refused, so the publication fails.');
         } catch (\Throwable $throwable) {
             self::assertStringContainsString('refused by the test', $throwable->getMessage().$throwable->getPrevious()?->getMessage());
@@ -124,7 +124,7 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
         $this->refuseInsertsInto('cms_page_search');
 
         try {
-            $this->writer()->publish($page, $this->locale());
+            $this->writer()->publish((int) $page->getId(), $this->locale());
             self::fail('The search row is refused, so the publication fails.');
         } catch (\Throwable $throwable) {
             self::assertStringContainsString('refused by the test', $throwable->getMessage().$throwable->getPrevious()?->getMessage());
@@ -146,7 +146,7 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
 
         try {
             $this->getService(Transactions::class)->run(function () use ($writer, $page, $spy): void {
-                $writer->publish($page, $this->locale());
+                $writer->publish((int) $page->getId(), $this->locale());
 
                 self::assertSame([], $spy->purged, 'The unit that joined has not committed: nothing is purged yet.');
                 self::assertSame([], $this->webhooks, 'Nor is the webhook sent.');
@@ -162,7 +162,7 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
         self::assertSame([], $this->webhooks);
 
         $this->getService(Transactions::class)->run(function () use ($writer, $page, $spy): void {
-            $writer->publish($page, $this->locale());
+            $writer->publish((int) $page->getId(), $this->locale());
 
             self::assertSame([], $spy->purged);
             self::assertSame([], $this->webhooks);
@@ -175,7 +175,7 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
 
         $this->webhooks = [];
         $this->getService(Transactions::class)->run(function () use ($writer, $page): void {
-            $writer->unpublish($page, $this->locale());
+            $writer->unpublish((int) $page->getId(), $this->locale());
 
             self::assertSame([], $this->webhooks);
         });
@@ -191,7 +191,7 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
         $before = \count($this->logEntriesStartingWith($start));
 
         $this->getService(Transactions::class)->run(function () use ($page, $start, $before): void {
-            $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Journal</h2><p>Nouveau brouillon.</p>'));
+            $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Journal</h2><p>Nouveau brouillon.</p>'));
 
             self::assertCount($before, $this->logEntriesStartingWith($start), 'The unit that joined has not committed: nothing is logged yet.');
         });
@@ -200,7 +200,7 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
 
         try {
             $this->getService(Transactions::class)->run(function () use ($page): void {
-                $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Journal</h2><p>Brouillon annulé.</p>'));
+                $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Journal</h2><p>Brouillon annulé.</p>'));
 
                 throw new \RuntimeException('The unit fails after the save.');
             });
@@ -215,18 +215,18 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
     {
         $page = $this->aDraftPage('Kept in the index', '<h2>Kept</h2><p>Unmotclefix une fois.</p>');
         $id = (int) $page->getId();
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         self::assertStringContainsStringIgnoringCase('unmotclefix', (string) (new PropelPageSearchRows())->textOf($id, $this->locale()));
         self::assertSame(1, (new PropelPageSearchRows())->search('+unmotclefix', $this->locale(), new \DateTimeImmutable(), 10, 0)->total);
 
-        $this->writer()->unpublish($page, $this->locale());
+        $this->writer()->unpublish((int) $page->getId(), $this->locale());
 
         self::assertStringContainsStringIgnoringCase('unmotclefix', (string) (new PropelPageSearchRows())->textOf($id, $this->locale()), 'The row stays.');
         self::assertSame(0, (new PropelPageSearchRows())->search('+unmotclefix', $this->locale(), new \DateTimeImmutable(), 10, 0)->total, 'A page that is not published is not found.');
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Kept</h2><p>Autremotix désormais.</p>'));
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Kept</h2><p>Autremotix désormais.</p>'));
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         self::assertSame(1, CmsPageSearchQuery::create()->filterByPageId($id)->count(), 'One row per page and language.');
         self::assertStringContainsStringIgnoringCase('autremotix', (string) (new PropelPageSearchRows())->textOf($id, $this->locale()));
@@ -241,7 +241,7 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
         $id = (int) $page->getId();
         self::mockTime('2026-06-01 11:00:00');
 
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         $content = (new PropelPageContentRows())->find($id, $this->locale());
         self::assertSame('2026-06-01 11:00:00', $content?->publishedAt?->format('Y-m-d H:i:s'));
@@ -249,14 +249,14 @@ final class PageContentUnitOfWorkTest extends CmsIntegrationTestCase
 
         self::mockTime('2026-06-01 12:00:00');
         $this->getPropelConnection()->prepare('UPDATE cms_page_content SET published_html = ? WHERE page_id = ?')->execute(['<p>old rendering</p>', $id]);
-        $this->writer()->renderPublishedAgain($page, $this->locale());
+        $this->writer()->renderPublishedAgain((int) $page->getId(), $this->locale());
 
         $content = (new PropelPageContentRows())->find($id, $this->locale());
         self::assertNotSame('<p>old rendering</p>', $content?->publishedHtml, 'The rendering was written again.');
         self::assertEquals($content->publishedAt, $content->updatedAt, 'A rendering done again is not an edit.');
 
         self::mockTime('2026-06-01 13:00:00');
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Dated</h2><p>Edited.</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Dated</h2><p>Edited.</p>'));
 
         $content = (new PropelPageContentRows())->find($id, $this->locale());
         self::assertSame('2026-06-01 13:00:00', $content?->updatedAt?->format('Y-m-d H:i:s'));

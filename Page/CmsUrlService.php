@@ -20,7 +20,6 @@ use OpenStudio\CmsBundle\Page\PageSlugSource;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Locale\TranslatableText;
-use TheliaCMS\Model\CmsPage;
 
 /**
  * Builds the hierarchical URL of a page and keeps the store of addresses
@@ -67,43 +66,25 @@ final class CmsUrlService
 
     /**
      * Points the page URL for this locale at `$requestedSlug` (or at a slug
-     * derived from the title), prefixed by its ancestors. The previous URL is
-     * kept as a 301 by the store of addresses.
+     * derived from the title), prefixed by its ancestors, from the texts and
+     * the parent the table holds: a caller that changed a page writes it
+     * first. The previous URL is kept as a 301 by the store of addresses.
      */
-    public function refresh(CmsPage $page, string $locale, ?string $requestedSlug = null): string
-    {
-        $page->setLocale($locale);
-
-        [$address, $slug] = $this->addressFor(
-            (int) $page->getId(),
-            (int) $page->getParent(),
-            $locale,
-            $this->fixedAddressOf($page, $locale),
-            (string) $page->getTitle(),
-            $page->getSlug(),
-            $requestedSlug,
-        );
-
-        // The slug is stored through the port; the page in hand follows, which a save of it later keeps as it is.
-        if (null !== $slug) {
-            $page->setLocale($locale)->setSlug($slug);
-        }
-
-        return $address;
-    }
-
-    /**
-     * `refresh()` for a page held in the table, which no caller carries: the seeders and the import give a page its
-     * address this way, from the texts the table holds.
-     */
-    public function refreshPage(int $pageId, string $locale, ?string $requestedSlug = null): string
+    public function refresh(int $pageId, string $locale, ?string $requestedSlug = null): string
     {
         return $this->refreshStored($pageId, $locale, $requestedSlug)[0];
     }
 
     /**
-     * The address of a page held in the table, written the way `refresh()` writes the one of a page in hand: for the
-     * pages under another one, which are read, never carried.
+     * The name the seeders and the import use for `refresh()`.
+     */
+    public function refreshPage(int $pageId, string $locale, ?string $requestedSlug = null): string
+    {
+        return $this->refresh($pageId, $locale, $requestedSlug);
+    }
+
+    /**
+     * The address of a page held in the table, from the texts the table holds.
      *
      * @return array{string, string|null} the address, and the segment stored for it when it changed
      */
@@ -189,19 +170,19 @@ final class CmsUrlService
      * rather than `refresh()` with no slug, which derives the segment from the
      * title and therefore undoes every address anybody edited.
      */
-    public function rebuild(CmsPage $page, string $locale): string
-    {
-        return $this->refresh($page, $locale, $this->slugOf($page, $locale));
-    }
-
-    /**
-     * `rebuild()` for a page held in the table, which no caller carries: the bin brings pages back this way.
-     */
-    public function rebuildStored(int $pageId, string $locale): string
+    public function rebuild(int $pageId, string $locale): string
     {
         $slug = trim((string) $this->pages->textsIn($pageId, $locale)->slug);
 
-        return $this->refreshStored($pageId, $locale, '' !== $slug ? $slug : $this->lastSegment((string) $this->addresses->current($pageId, $locale)))[0];
+        return $this->refresh($pageId, $locale, '' !== $slug ? $slug : $this->lastSegment((string) $this->addresses->current($pageId, $locale)));
+    }
+
+    /**
+     * The name the bin and the import use for `rebuild()`.
+     */
+    public function rebuildStored(int $pageId, string $locale): string
+    {
+        return $this->rebuild($pageId, $locale);
     }
 
     /**
@@ -230,13 +211,13 @@ final class CmsUrlService
      *
      * @return int the number of addresses rewritten
      */
-    public function rebuildSubtree(CmsPage $page): int
+    public function rebuildSubtree(int $pageId): int
     {
         $rewritten = 0;
 
-        foreach ([(int) $page->getId(), ...$this->descendantsOf((int) $page->getId())] as $nodeId) {
+        foreach ([$pageId, ...$this->descendantsOf($pageId)] as $nodeId) {
             foreach ($this->addressedLocales($nodeId) as $locale) {
-                $this->rebuildStored($nodeId, $locale);
+                $this->rebuild($nodeId, $locale);
                 ++$rewritten;
             }
         }
@@ -255,13 +236,13 @@ final class CmsUrlService
      *
      * @return int the number of addresses rewritten
      */
-    public function rebuildDescendants(CmsPage $page, string $locale): int
+    public function rebuildDescendants(int $pageId, string $locale): int
     {
         $rewritten = 0;
 
-        foreach ($this->descendantsOf((int) $page->getId()) as $nodeId) {
+        foreach ($this->descendantsOf($pageId) as $nodeId) {
             if (\in_array($locale, $this->addressedLocales($nodeId), true)) {
-                $this->rebuildStored($nodeId, $locale);
+                $this->rebuild($nodeId, $locale);
                 ++$rewritten;
             }
         }
@@ -335,15 +316,15 @@ final class CmsUrlService
      * was stored, so a site that has not replayed the migration still edits and
      * rebuilds the addresses it has.
      */
-    public function slugOf(CmsPage $page, string $locale): ?string
+    public function slugOf(int $pageId, string $locale): ?string
     {
-        $stored = trim((string) $page->setLocale($locale)->getSlug());
+        $stored = trim((string) $this->pages->textsIn($pageId, $locale)->slug);
 
         if ('' !== $stored) {
             return $stored;
         }
 
-        return $this->lastSegment((string) $this->addresses->current((int) $page->getId(), $locale));
+        return $this->lastSegment((string) $this->addresses->current($pageId, $locale));
     }
 
     /**
@@ -384,11 +365,11 @@ final class CmsUrlService
      * The address the page keeps in this locale whatever its place in the tree,
      * or null when its address is built from its ancestors and its slug.
      */
-    public function fixedAddressOf(CmsPage $page, string $locale): ?string
+    public function fixedAddressOf(int $pageId, string $locale): ?string
     {
         // Lowercase, as every address of a page: a fixed address imported, or typed before
         // the rule, may hold capitals the store refuses.
-        return $this->fixedAddressFrom($page->setLocale($locale)->getFixedUrl());
+        return $this->fixedAddressFrom($this->pages->textsIn($pageId, $locale)->fixedUrl);
     }
 
     private function fixedAddressFrom(?string $fixedUrl): ?string

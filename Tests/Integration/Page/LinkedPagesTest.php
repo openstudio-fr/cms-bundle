@@ -65,7 +65,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         foreach ([$online, $draft, $binned] as $page) {
             $this->holdComponent($page, self::PROBE);
         }
-        $this->getService(CmsPageWriter::class)->moveToTrash($binned);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $binned->getId());
         $this->itemHoldingComponent(self::PROBE);
 
         $number = $this->numberOnScreen('/admin/cms/components', 'cms-component-pages-'.self::PROBE);
@@ -114,7 +114,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         $binned = $this->createPage('Tagged binned');
         $live->setTagId($tag->getId())->save();
         $binned->setTagId($tag->getId())->save();
-        $this->getService(CmsPageWriter::class)->moveToTrash($binned);
+        $this->getService(CmsPageWriter::class)->moveToTrash((int) $binned->getId());
 
         $screen = $this->screen('/admin/cms/tags');
         $number = (int) $screen->filter('[data-testid="cms-tag-pages-'.$tag->getId().'"]')->text();
@@ -174,7 +174,7 @@ final class LinkedPagesTest extends AdminScreenTestCase
         $image = $this->cmsImage();
         $document = new Document([new Section('picture', ImageSection::NAME, ['image' => (int) $image->getId(), 'alt' => ''])]);
         $page = $this->createPage('Shows the image');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), $document);
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), $document);
         $this->getService(ContentWriter::class)->saveContent($this->itemTarget(CatalogueItemType::Product, self::PRODUCT_ID, $this->locale()), $document);
 
         $screen = $this->screen('/admin/cms/media');

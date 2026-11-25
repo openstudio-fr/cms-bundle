@@ -89,8 +89,8 @@ final class AccessibilityWarningScreensTest extends AdminScreenTestCase
 
         $page = $this->createPage($title, published: false);
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $this->locale(), Document::richText(\sprintf('<h2>%s</h2><img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', htmlspecialchars($title), $image->getId())));
-        $writer->publish($page, $this->locale());
+        $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h2>%s</h2><img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', htmlspecialchars($title), $image->getId())));
+        $writer->publish((int) $page->getId(), $this->locale());
 
         return $page;
     }

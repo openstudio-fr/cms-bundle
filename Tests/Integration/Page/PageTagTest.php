@@ -130,7 +130,7 @@ final class PageTagTest extends CmsIntegrationTestCase
         $tag = $this->tagWriter()->add('Recette');
         $live = $this->tagged('Gratin de pâtes', $tag);
         $binned = $this->tagged('Tarte', $tag);
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
 
         self::assertSame(2, $this->tags()->countPagesOf($tag), 'The bin counts.');
 
@@ -196,13 +196,13 @@ final class PageTagTest extends CmsIntegrationTestCase
         $this->tagged('Actualité du jour', $other);
         $hidden = $this->tagged('Page masquée', $tag);
         $hidden->setVisible(0)->save();
-        $this->writer()->moveToTrash($this->tagged('Page en corbeille', $tag));
+        $this->writer()->moveToTrash((int) $this->tagged('Page en corbeille', $tag)->getId());
         $draft = $this->createPage('Brouillon', published: false);
         $draft->setTagId($tag->id)->save();
         $later = $this->tagged('Page programmée', $tag);
         $later->setPublishAt(new \DateTimeImmutable('+1 day'))->save();
         $unpublished = $this->tagged('Page dépubliée', $tag);
-        $this->writer()->unpublish($unpublished, $this->locale());
+        $this->writer()->unpublish((int) $unpublished->getId(), $this->locale());
 
         $cards = $this->repository()->withTag('recette', $this->locale());
 

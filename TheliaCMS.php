@@ -49,7 +49,6 @@ use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
-use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use SEOne\Service\SeoDefaultModels\SeoElementInterface;
@@ -97,7 +96,6 @@ use TheliaCMS\Media\Library\TheliaMediaTags;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Menu\PropelMenuRows;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PropelPageDocuments;
@@ -356,14 +354,9 @@ class TheliaCMS extends BaseModule
         $urls = new CmsUrlService();
 
         // A hidden content of a kind (the header zone included) has no address to put back.
-        $pages = CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->filterByModel(ContentKinds::MODEL, Criteria::NOT_EQUAL)
-            ->find();
-
-        foreach ($pages as $page) {
-            foreach ((new PropelPageContentRows())->locales((int) $page->getId()) as $locale) {
-                $urls->rebuild($page, $locale);
+        foreach ((new PropelPageRows())->idsOutOfTheBin(exceptModel: ContentKinds::MODEL) as $pageId) {
+            foreach ((new PropelPageContentRows())->locales($pageId) as $locale) {
+                $urls->rebuild($pageId, $locale);
             }
         }
     }

@@ -126,7 +126,7 @@ final class ContentUndoTest extends AdminScreenTestCase
         $screen = $this->screen($this->url($page));
 
         // An import, another tab, the command line: nothing the steps know of.
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), Document::richText('<h2>Importé</h2><p>Ailleurs.</p>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Importé</h2><p>Ailleurs.</p>'));
 
         self::assertSame(302, $this->play($screen, 'undo'));
         self::assertStringContainsString('Importé', $this->draft($page), 'Nothing is written over the draft changed since.');
@@ -152,16 +152,16 @@ final class ContentUndoTest extends AdminScreenTestCase
     {
         $page = $this->pageWith('<h2>Zéro</h2><p>Le texte.</p>');
         $writer = $this->getService(CmsPageWriter::class);
-        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage($page, $this->locale());
+        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage((int) $page->getId(), $this->locale());
         $steps = $this->getService(ContentSteps::class);
 
         for ($index = 1; $index <= ContentSteps::KEPT + 2; ++$index) {
-            $steps->record($target, 'apply', 'intro', fn () => $writer->saveContent($page, $this->locale(), Document::richText(\sprintf('<h2>Pas %d</h2><p>Le texte.</p>', $index))));
+            $steps->record($target, 'apply', 'intro', fn () => $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h2>Pas %d</h2><p>Le texte.</p>', $index))));
         }
 
         self::assertSame(ContentSteps::KEPT, CmsContentStepQuery::create()->filterByContentKind(ContentKey::PAGE)->filterByContentId($page->getId())->count());
 
-        $writer->saveContent($page, $this->locale(), Document::richText('<h2>Import</h2><p>Le texte.</p>'));
+        $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Import</h2><p>Le texte.</p>'));
         self::assertSame(ContentSteps::KEPT, CmsContentStepQuery::create()->filterByContentId($page->getId())->count(), 'A write outside the screen keeps no step.');
     }
 
@@ -215,15 +215,15 @@ final class ContentUndoTest extends AdminScreenTestCase
     public function testAStepKeepsItsSectionCutShortAndNoneWhenEmpty(): void
     {
         $page = $this->pageWith('<h2>Avant</h2><p>Le texte.</p>');
-        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage($page, $this->locale());
+        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage((int) $page->getId(), $this->locale());
         $steps = $this->getService(ContentSteps::class);
         $writer = $this->getService(CmsPageWriter::class);
         $key = ContentKey::page((int) $page->getId(), $this->locale());
 
-        $steps->record($target, 'apply', str_repeat('s', 200), fn () => $writer->saveContent($page, $this->locale(), Document::richText('<h2>Un</h2><p>Le texte.</p>')));
+        $steps->record($target, 'apply', str_repeat('s', 200), fn () => $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Un</h2><p>Le texte.</p>')));
         self::assertSame(str_repeat('s', 120), $this->latestSection($key));
 
-        $steps->record($target, 'apply', '', fn () => $writer->saveContent($page, $this->locale(), Document::richText('<h2>Deux</h2><p>Le texte.</p>')));
+        $steps->record($target, 'apply', '', fn () => $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Deux</h2><p>Le texte.</p>')));
         self::assertNull($this->latestSection($key));
     }
 
@@ -246,7 +246,7 @@ final class ContentUndoTest extends AdminScreenTestCase
         self::assertSame(302, $this->play($this->screen($this->url($page)), 'undo'));
         $screen = $this->screen($this->url($page));
 
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), Document::richText('<h2>Importé</h2><p>Ailleurs.</p>'));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Importé</h2><p>Ailleurs.</p>'));
 
         self::assertSame(302, $this->play($screen, 'redo'));
         self::assertStringContainsString('Importé', $this->draft($page), 'Nothing is written over the draft changed since.');
@@ -257,7 +257,7 @@ final class ContentUndoTest extends AdminScreenTestCase
     {
         $page = $this->pageWith('<h2>Avant</h2><p>Le texte.</p>');
         $this->edit($page, '<h2>Après</h2><p>Le texte.</p>');
-        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage($page, $this->locale());
+        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage((int) $page->getId(), $this->locale());
         $steps = $this->getService(ContentSteps::class);
         $key = ContentKey::page((int) $page->getId(), $this->locale());
 
@@ -286,7 +286,7 @@ final class ContentUndoTest extends AdminScreenTestCase
         $this->getService(ContentSteps::class); // the step below comes from an older version of the module
         $rows->add($key, new StepValues('apply', 'intro', $pretty, null, $this->draft($page), null, null));
 
-        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage($page, $this->locale());
+        $target = $this->getService(\TheliaCMS\Catalogue\Admin\ContentTargets::class)->forPage((int) $page->getId(), $this->locale());
         $this->getService(ContentSteps::class)->undo($target);
 
         self::assertSame($before, $this->draft($page));
@@ -335,7 +335,7 @@ final class ContentUndoTest extends AdminScreenTestCase
         $page = $this->createPage('Undo', published: false);
         // The parser of Thelia sets `app.request` at the first render of the process.
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => $html])]));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => $html])]));
 
         return $page;
     }

@@ -60,7 +60,7 @@ final class PageContentCopyTest extends CmsIntegrationTestCase
         $contents->publish($id, $second, new ContentSnapshot('online-2', '<p>online 2</p>', '{"p2":1}'));
         $contents->followSource($id, $second, $first, 'a-plain-fingerprint');
         $freshness = $this->getService(TranslationFreshness::class);
-        $freshness->record($this->getService(ContentTargets::class)->forPage($source, $first), $second, $freshness->source(Document::richText('<h2>x</h2>'), ['title' => 'Header of the source']));
+        $freshness->record($this->getService(ContentTargets::class)->forPage((int) $source->getId(), $first), $second, $freshness->source(Document::richText('<h2>x</h2>'), ['title' => 'Header of the source']));
         $recorded = (string) $contents->find($id, $first)?->sourceFingerprint;
 
         $copy = $this->writer()->duplicate($source, $first, '(copy)');
@@ -120,7 +120,7 @@ final class PageContentCopyTest extends CmsIntegrationTestCase
         $source = $this->createPage('Source without a language');
         $id = (int) $source->getId();
         $freshness = $this->getService(TranslationFreshness::class);
-        $freshness->record($this->getService(ContentTargets::class)->forPage($source, $first), $second, $freshness->source(Document::richText('<h2>x</h2>'), ['title' => 'Header of the source']));
+        $freshness->record($this->getService(ContentTargets::class)->forPage((int) $source->getId(), $first), $second, $freshness->source(Document::richText('<h2>x</h2>'), ['title' => 'Header of the source']));
         $recorded = (string) $contents->find($id, $first)?->sourceFingerprint;
         $this->getPropelConnection()->prepare('UPDATE cms_page_content SET translated_from = NULL WHERE page_id = ? AND locale = ?')->execute([$id, $first]);
 

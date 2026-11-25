@@ -223,7 +223,7 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
 
         $page = $this->createPage('Nos tarifs', published: false);
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
 
         $keep = $this->screen($breaking)->filter('[data-testid="cms-site-component-keep"]')->form();
         self::assertSame(302, $this->send('POST', $keep->getUri(), $keep->getPhpValues()));
@@ -242,7 +242,7 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         $repository->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
         $page = $this->createPage('Nos tarifs', published: false);
         $writer = $this->getService(CmsPageWriter::class);
-        $writer->saveContent($page, $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
 
         $screen = $this->screen('/admin/cms/components/Site:PriceTable');
         self::assertSame(1, $screen->filter('[data-testid="cms-site-component-in-use"]')->count());
@@ -252,7 +252,7 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         self::assertSame(302, $this->send('POST', '/admin/cms/components/site/PriceTable/delete', ['_token' => $token]));
         self::assertNotNull($repository->find('PriceTable'), 'A component a page holds stays.');
 
-        $writer->saveContent($page, $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => '<h2>Tarifs</h2>'])]));
+        $writer->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('intro', 'cms:richtext', ['html' => '<h2>Tarifs</h2>'])]));
         $delete = $this->screen('/admin/cms/components/Site:PriceTable')->filter('[data-testid="cms-site-component-delete"]')->form();
         self::assertSame(302, $this->send('POST', $delete->getUri(), $delete->getPhpValues()));
         self::assertNull($repository->find('PriceTable'));

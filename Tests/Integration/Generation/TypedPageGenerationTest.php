@@ -64,7 +64,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
     public function testABriefFollowsTheModelAndWritesTheFields(): void
     {
         $model = $this->writer()->createModel('recipe-generated', $this->locale(), 'Recette (modèle)');
-        $this->writer()->saveContent($model, $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
+        $this->writer()->saveContent((int) $model->getId(), $this->locale(), Document::richText('<h1>Recette</h1><p>Le modèle de la recette.</p>'));
         $page = $this->givenARecipe('Tarte aux pommes');
 
         $this->api->answer(self::answer(['servings' => 6, 'tip' => 'Servir tiède.']));

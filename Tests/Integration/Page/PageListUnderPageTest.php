@@ -67,7 +67,7 @@ final class PageListUnderPageTest extends CmsIntegrationTestCase
         $this->createPage('Draft event', parent: (int) $year->getId(), published: false);
         $this->createPage('English only', locale: 'en_US' === $this->locale() ? 'fr_FR' : 'en_US', parent: (int) $year->getId());
         $binned = $this->createPage('Binned event', parent: (int) $year->getId());
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
 
         self::assertNotContains('Hidden event', $this->titles($news, ['scope' => PageListPartial::SCOPE_BRANCH]));
         self::assertSame(

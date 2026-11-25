@@ -44,7 +44,7 @@ final class SiteComponentImportTest extends CmsIntegrationTestCase
         $prototype = PriceTable::component();
         $repository->save((new SiteComponentValidator())->validate(new SiteComponent('Prototyped', $prototype->label, $prototype->description, $prototype->props, $prototype->sample, $prototype->template)), SiteComponentRepository::STATUS_DRAFT);
         $page = $this->createPage('Nos tarifs', published: false);
-        $this->writer()->saveContent($page, $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new Document([new Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
 
         $export = $this->getService(SiteExporter::class)->export();
 

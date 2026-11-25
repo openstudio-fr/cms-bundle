@@ -96,6 +96,17 @@ interface PageRows
     public function modelsOf(string $pageType): array;
 
     /**
+     * The ids of the pages out of the bin (the models of a type and the hidden contents of a kind included), by id.
+     * `$only` keeps those ids (empty: every page), `$model` those whose `model` is this value, `$exceptModel` those
+     * whose `model` is not.
+     *
+     * @param list<int> $only
+     *
+     * @return list<int>
+     */
+    public function idsOutOfTheBin(array $only = [], ?int $model = null, ?int $exceptModel = null): array;
+
+    /**
      * The hidden pages of a kind (`model` 2 and this `content_kind`): those out of the bin by id, or, with `$inBin`,
      * those in the bin, the latest binned first, then the highest id first.
      *

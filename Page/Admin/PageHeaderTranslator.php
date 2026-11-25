@@ -14,12 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
-use Propel\Runtime\Propel;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Storage\Transactions;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
@@ -45,10 +46,12 @@ final readonly class PageHeaderTranslator
         private PublishedContentSanitizer $sanitizer,
         private PageInvalidator $invalidator,
         private ContentWriter $content,
+        private PageRows $pages,
+        private Transactions $transactions,
     ) {
     }
 
-    public function write(CmsPage $page, string $locale, PageHeader $proposed): HeaderOutcome
+    public function write(int $pageId, string $locale, PageHeader $proposed): HeaderOutcome
     {
         $proposals = $this->filtered($proposed);
 
@@ -56,43 +59,58 @@ final readonly class PageHeaderTranslator
             return new HeaderOutcome([], [], null);
         }
 
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->beginTransaction();
-
-        try {
-            $page->setLocale($locale);
+        [$written, $kept, $address, $parentNotAddressed] = $this->transactions->run(function () use ($pageId, $locale, $proposals): array {
+            $held = $this->pages->textsIn($pageId, $locale);
+            $header = new PageHeader($held->title, $held->chapo, $held->description, $held->ogTitle, $held->ogDescription);
             $written = [];
             $kept = [];
+            $values = [];
 
             foreach ($proposals as $column => $text) {
-                if ('' !== trim((string) $page->{'get'.self::property($column)}())) {
+                if ('' !== trim((string) $header->value($column))) {
                     $kept[] = $column;
 
                     continue;
                 }
 
-                $page->{'set'.self::property($column)}($text);
+                $values[$column] = $text;
                 $written[] = $column;
             }
 
             if ([] !== $written) {
-                $this->authorship->stamp($page)->save($connection);
+                $this->pages->writeTexts($pageId, new StoredPageTexts(
+                    $locale,
+                    $values['title'] ?? $held->title,
+                    $held->slug,
+                    $held->fixedUrl,
+                    $values['chapo'] ?? $held->chapo,
+                    $values['description'] ?? $held->description,
+                    $held->metaTitle,
+                    $held->metaDescription,
+                    $values['og_title'] ?? $held->ogTitle,
+                    $values['og_description'] ?? $held->ogDescription,
+                    $held->ogImageId,
+                    $held->twitterCard,
+                    $held->canonical,
+                    $held->noindex,
+                    $held->nofollow,
+                    $held->translatedFields,
+                ), $this->authorship->author());
             }
 
-            [$address, $parentNotAddressed] = $this->address($page, $locale);
+            [$address, $parentNotAddressed] = $this->address($pageId, $locale);
 
-            $connection->commit();
-        } catch (\Throwable $throwable) {
-            $connection->rollBack();
+            // The effects wait for the outermost commit: nothing is told of a header that was rolled back.
+            $this->transactions->afterCommit(function () use ($pageId, $locale, $written, $address): void {
+                $this->invalidate($pageId, $written, HeaderOutcome::ADDRESS_WRITTEN === $address);
 
-            throw $throwable;
-        }
+                if ([] !== $written || HeaderOutcome::ADDRESS_WRITTEN === $address) {
+                    $this->activityLog->record('UPDATE', $pageId, \sprintf('CMS page #%d header (%s) written in %s', $pageId, implode(', ', [...$written, ...(HeaderOutcome::ADDRESS_WRITTEN === $address ? ['address'] : [])]), $locale));
+                }
+            });
 
-        $this->invalidate($page, $written, HeaderOutcome::ADDRESS_WRITTEN === $address);
-
-        if ([] !== $written || HeaderOutcome::ADDRESS_WRITTEN === $address) {
-            $this->activityLog->record('UPDATE', (int) $page->getId(), \sprintf('CMS page #%d header (%s) written in %s', $page->getId(), implode(', ', [...$written, ...(HeaderOutcome::ADDRESS_WRITTEN === $address ? ['address'] : [])]), $locale));
-        }
+            return [$written, $kept, $address, $parentNotAddressed];
+        });
 
         return new HeaderOutcome($written, $kept, $address, $parentNotAddressed);
     }
@@ -125,36 +143,38 @@ final readonly class PageHeaderTranslator
      *
      * @return array{0: string|null, 1: bool} the state of the address, and whether it was derived under a parent that has none in this language
      */
-    private function address(CmsPage $page, string $locale): array
+    private function address(int $pageId, string $locale): array
     {
+        $page = $this->pages->find($pageId);
+        $texts = $this->pages->textsIn($pageId, $locale);
+
         // A model and the header zone are not pages of the site, and without a
         // title there is nothing to derive an address from.
-        if (0 !== $page->getModel() || '' === trim((string) $page->setLocale($locale)->getTitle())) {
+        if (null === $page || 0 !== $page->model || '' === trim((string) $texts->title)) {
             return [null, false];
         }
 
-        if ('' !== (string) $this->urls->currentAddress((int) $page->getId(), $locale) || '' !== trim((string) $page->getSlug()) || null !== $this->urls->fixedAddressOf($page, $locale)) {
+        if ('' !== (string) $this->urls->currentAddress($pageId, $locale) || '' !== trim((string) $texts->slug) || null !== $this->urls->fixedAddressOf($pageId, $locale)) {
             return [HeaderOutcome::ADDRESS_KEPT, false];
         }
 
         try {
-            $this->urls->refresh($page, $locale);
+            $this->urls->refresh($pageId, $locale);
         } catch (ReservedSlugException) {
             return [HeaderOutcome::ADDRESS_RESERVED, false];
         }
 
         // The pages under it written in this language before it had an address
         // answer at the root of that language until this runs.
-        $this->urls->rebuildDescendants($page, $locale);
-        $parent = (int) $page->getParent();
+        $this->urls->rebuildDescendants($pageId, $locale);
 
-        return [HeaderOutcome::ADDRESS_WRITTEN, $parent > 0 && '' === (string) $this->urls->currentAddress($parent, $locale)];
+        return [HeaderOutcome::ADDRESS_WRITTEN, $page->parent > 0 && '' === (string) $this->urls->currentAddress($page->parent, $locale)];
     }
 
     /**
      * @param list<string> $written
      */
-    private function invalidate(CmsPage $page, array $written, bool $addressWritten): void
+    private function invalidate(int $pageId, array $written, bool $addressWritten): void
     {
         if ([] === $written && !$addressWritten) {
             return;
@@ -163,16 +183,11 @@ final readonly class PageHeaderTranslator
         // A title or an address that appeared is what the links to the page and
         // the breadcrumbs under it show; the rest is on the page and in lists.
         if ($addressWritten || \in_array('title', $written, true)) {
-            $this->invalidator->presenceChanged((int) $page->getId());
+            $this->invalidator->presenceChanged($pageId);
 
             return;
         }
 
-        $this->invalidator->contentChanged((int) $page->getId());
-    }
-
-    private static function property(string $column): string
-    {
-        return str_replace('_', '', ucwords($column, '_'));
+        $this->invalidator->contentChanged($pageId);
     }
 }

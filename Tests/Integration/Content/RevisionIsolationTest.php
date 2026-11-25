@@ -112,7 +112,7 @@ final class RevisionIsolationTest extends AdminScreenTestCase
         [$page, $content] = $this->pageAndContentOfTheSameId();
         $this->writePageDraft($page, '<h2>Published page</h2>');
         $this->writeItemDraft($content, '<h2>Published item</h2>');
-        $this->getService(CmsPageWriter::class)->publish($page, $this->locale());
+        $this->getService(CmsPageWriter::class)->publish((int) $page->getId(), $this->locale());
         $this->getService(ContentWriter::class)->publish($this->itemTarget(CatalogueItemType::Content, (int) $content->getId(), $this->locale()));
         $this->writePageDraft($page, '<h2>Page draft</h2>');
         $this->writeItemDraft($content, '<h2>Item draft</h2>');
@@ -191,7 +191,7 @@ final class RevisionIsolationTest extends AdminScreenTestCase
 
     private function writePageDraft(CmsPage $page, string $html, ?string $locale = null): void
     {
-        $this->getService(CmsPageWriter::class)->saveContent($page, $locale ?? $this->locale(), Document::richText($html));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $locale ?? $this->locale(), Document::richText($html));
     }
 
     private function writeItemDraft(Content $content, string $html, ?string $locale = null): void
@@ -204,9 +204,9 @@ final class RevisionIsolationTest extends AdminScreenTestCase
         $locale ??= $this->locale();
         $writer = $this->getService(CmsPageWriter::class);
         $this->writePageDraft($page, $html, $locale);
-        $writer->keepDraft($page, $locale);
+        $writer->keepDraft((int) $page->getId(), $locale);
 
-        return (int) $writer->previousDrafts($page, $locale)[0]['id'];
+        return (int) $writer->previousDrafts((int) $page->getId(), $locale)[0]['id'];
     }
 
     private function keepItemDraft(Content $content, string $html, ?string $locale = null): int

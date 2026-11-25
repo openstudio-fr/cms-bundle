@@ -40,6 +40,21 @@ use TheliaLibrary\Model\LibraryImage;
  */
 final class RenderPublishedCommandTest extends CmsIntegrationTestCase
 {
+    public function testOnlyTheNamedPagesAreRendered(): void
+    {
+        $named = $this->createPage('Named online', published: true);
+        $other = $this->createPage('Other online', published: true);
+
+        foreach ([$named, $other] as $page) {
+            $this->contentOf((int) $page->getId())->setPublishedHtml('<p>rendered by an older module</p>')->save();
+        }
+
+        $this->render(['--page' => [(string) $named->getId()]]);
+
+        self::assertNotSame('<p>rendered by an older module</p>', $this->contentOf((int) $named->getId())->getPublishedHtml());
+        self::assertSame('<p>rendered by an older module</p>', $this->contentOf((int) $other->getId())->getPublishedHtml(), 'What is online on a page nobody named is left as it is.');
+    }
+
     public function testStaleOnlineHtmlIsRenderedAgainAndNothingElseMoves(): void
     {
         $page = $this->createPage('Online since a while', published: true);
@@ -85,7 +100,7 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
 
         self::assertSame('<p>never published</p>', $this->contentOf($pageId)->getPublishedHtml());
         self::assertStringNotContainsString('Failed', $output, 'Nothing online is not a failure.');
-        self::assertSame(PublishedRendering::NotOnline, $this->writer()->renderPublishedAgain($page, $this->locale()));
+        self::assertSame(PublishedRendering::NotOnline, $this->writer()->renderPublishedAgain((int) $page->getId(), $this->locale()));
     }
 
     public function testThePurgeIsTheOneOfAPublicationOfAPageAlreadyOnline(): void
@@ -96,14 +111,14 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
         $purger = $this->purger();
         $writer = $this->writerPurgingWith($purger);
 
-        self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain($page, $this->locale(), write: false));
+        self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain((int) $page->getId(), $this->locale(), write: false));
         self::assertSame([], $purger->purged, 'A dry run purges nothing.');
 
-        self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain($page, $this->locale()));
+        self::assertSame(PublishedRendering::Rendered, $writer->renderPublishedAgain((int) $page->getId(), $this->locale()));
         self::assertContains(CacheTags::page($pageId), $purger->purged);
         $purged = $purger->purged;
 
-        self::assertSame(PublishedRendering::Unchanged, $writer->renderPublishedAgain($page, $this->locale()));
+        self::assertSame(PublishedRendering::Unchanged, $writer->renderPublishedAgain((int) $page->getId(), $this->locale()));
         self::assertSame($purged, $purger->purged, 'Nothing changed, nothing to purge.');
     }
 
@@ -165,8 +180,8 @@ final class RenderPublishedCommandTest extends CmsIntegrationTestCase
         $page = $this->createPage('Described later', published: false);
         $pageId = (int) $page->getId();
         $pages = $this->getService(CmsPageWriter::class);
-        $pages->saveContent($page, $this->locale(), Document::richText(\sprintf('<p>Texte</p><img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', $image->getId())));
-        $pages->publish($page, $this->locale());
+        $pages->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<p>Texte</p><img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', $image->getId())));
+        $pages->publish((int) $page->getId(), $this->locale());
         self::assertStringNotContainsString('Un fauteuil', (string) $this->contentOf($pageId)->getPublishedHtml());
 
         $image->setLocale($this->locale())->setAlt('Un fauteuil en rotin')->save();

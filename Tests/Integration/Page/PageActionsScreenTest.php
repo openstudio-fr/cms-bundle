@@ -165,7 +165,7 @@ final class PageActionsScreenTest extends AdminScreenTestCase
     public function testSaveAndPublishKeepsTheSettingsWhenTheHeadingsRefuseTheContentInBlockMode(): void
     {
         $page = $this->createPage('Titres cassés', published: false);
-        $this->writer()->saveContent($page, $this->locale(), Document::richText(self::BROKEN));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText(self::BROKEN));
 
         $this->withHeadingMode('block', function () use ($page): void {
             $form = $this->screen($this->editUrl($page))->filter('[data-testid="cms-page-save-and-publish"]')->form();
@@ -187,7 +187,7 @@ final class PageActionsScreenTest extends AdminScreenTestCase
     public function testSaveAndPublishPublishesInWarnModeAndWarnsOnceForEachProblem(): void
     {
         $page = $this->createPage('Titres cassés', published: false);
-        $this->writer()->saveContent($page, $this->locale(), Document::richText(self::BROKEN));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText(self::BROKEN));
 
         $this->withHeadingMode('warn', function () use ($page): void {
             $form = $this->screen($this->editUrl($page))->filter('[data-testid="cms-page-save-and-publish"]')->form();

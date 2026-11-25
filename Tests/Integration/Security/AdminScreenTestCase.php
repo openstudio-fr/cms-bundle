@@ -175,10 +175,10 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
         $page->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default');
 
         $writer->saveDraft($page, $this->locale(), new PageDraft(title: $title));
-        $writer->saveContent($page, $this->locale(), Document::richText(\sprintf('<h1>%s</h1><p>Written for the test.</p>', $title)));
+        $writer->saveContent((int) $page->getId(), $this->locale(), Document::richText(\sprintf('<h1>%s</h1><p>Written for the test.</p>', $title)));
 
         if ($published) {
-            $writer->publish($page, $this->locale());
+            $writer->publish((int) $page->getId(), $this->locale());
         }
 
         return $page;

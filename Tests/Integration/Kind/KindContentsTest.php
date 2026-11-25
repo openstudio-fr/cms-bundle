@@ -170,7 +170,7 @@ final class KindContentsTest extends CmsIntegrationTestCase
         $draft = $this->contents()->publishedHtml('test_guide', $id, $this->locale());
         self::assertNull($draft, 'A draft is not published.');
 
-        $this->writer()->publish($content, $this->locale());
+        $this->writer()->publish((int) $content->getId(), $this->locale());
         CmsPageContentTableMap::clearInstancePool();
 
         $html = $this->contents()->publishedHtml('test_guide', $id, $this->locale());
@@ -359,15 +359,15 @@ final class KindContentsTest extends CmsIntegrationTestCase
         $writer = $this->writerPurgingWith($purger);
         $tag = GuideKind::tagOf((int) $content->getId());
 
-        $writer->publish($content, $this->locale());
+        $writer->publish((int) $content->getId(), $this->locale());
         self::assertContains($tag, $purger->purged, 'Published.');
 
         $purger->purged = [];
-        $this->purgingWith(ContentTargets::class, $purger)->forPage($content, $this->locale())->afterRenderedAgain();
+        $this->purgingWith(ContentTargets::class, $purger)->forPage((int) $content->getId(), $this->locale())->afterRenderedAgain();
         self::assertContains($tag, $purger->purged, 'Rendered again.');
 
         $purger->purged = [];
-        $writer->unpublish($content, $this->locale());
+        $writer->unpublish((int) $content->getId(), $this->locale());
         self::assertContains($tag, $purger->purged, 'Unpublished.');
     }
 
@@ -383,7 +383,7 @@ final class KindContentsTest extends CmsIntegrationTestCase
 
         self::assertSame(PageStatus::Draft, $repository->statusOfContent($content, $this->locale()));
 
-        $this->writer()->publish($content, $this->locale());
+        $this->writer()->publish((int) $content->getId(), $this->locale());
         CmsPageContentTableMap::clearInstancePool();
         self::assertSame(0, $content->getVisible(), 'Hidden, as every content of a kind is.');
         self::assertSame(PageStatus::Published, $repository->statusOfContent($content, $this->locale()));

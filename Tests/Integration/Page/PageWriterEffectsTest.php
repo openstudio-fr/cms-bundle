@@ -65,7 +65,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $this->purger->purged = [];
         AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->delete();
 
-        $ids = $this->writer->moveToTrash($parent);
+        $ids = $this->writer->moveToTrash((int) $parent->getId());
 
         self::assertSame([(int) $parent->getId(), (int) $child->getId()], $ids);
         self::assertContains(CacheTags::page((int) $parent->getId()), $this->purger->purged);
@@ -84,10 +84,10 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $rows = new PropelPageRows();
 
         self::mockTime('2026-06-01 10:00:00');
-        self::assertSame([(int) $earlier->getId()], $this->writer->moveToTrash($earlier));
+        self::assertSame([(int) $earlier->getId()], $this->writer->moveToTrash((int) $earlier->getId()));
 
         self::mockTime('2026-06-02 11:00:00');
-        $ids = $this->writer->moveToTrash($parent);
+        $ids = $this->writer->moveToTrash((int) $parent->getId());
 
         self::assertSame([(int) $parent->getId(), (int) $later->getId()], $ids, 'The child already in the bin is not binned again.');
         self::assertEquals(new \DateTimeImmutable('2026-06-01 10:00:00'), $rows->find((int) $earlier->getId())?->deletedAt);
@@ -104,12 +104,12 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $addresses = new TheliaPageAddresses();
         $before = [$addresses->current((int) $parent->getId(), $locale), $addresses->current((int) $parent->getId(), $other), $addresses->current((int) $child->getId(), $locale)];
         self::assertNotContains(null, $before);
-        $this->writer->moveToTrash($parent);
+        $this->writer->moveToTrash((int) $parent->getId());
         self::assertSame([null, null, null], [$addresses->current((int) $parent->getId(), $locale), $addresses->current((int) $parent->getId(), $other), $addresses->current((int) $child->getId(), $locale)]);
         $this->purger->purged = [];
         AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->delete();
 
-        $this->writer->restore($parent, $locale);
+        $this->writer->restore((int) $parent->getId(), $locale);
 
         self::assertSame($before, [$addresses->current((int) $parent->getId(), $locale), $addresses->current((int) $parent->getId(), $other), $addresses->current((int) $child->getId(), $locale)]);
         $rows = new PropelPageRows();
@@ -126,9 +126,9 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         self::assertNotNull($other, 'The test database has a second active language.');
         $page = $this->createPage('Page sans contenu ailleurs');
         $addresses = new TheliaPageAddresses();
-        $this->writer->moveToTrash($page);
+        $this->writer->moveToTrash((int) $page->getId());
 
-        $this->writer->restore($page, $other);
+        $this->writer->restore((int) $page->getId(), $other);
 
         self::assertNotNull($addresses->current((int) $page->getId(), $locale), 'The language of its content.');
         self::assertNotNull($addresses->current((int) $page->getId(), $other), 'The language of the editor.');
@@ -138,33 +138,33 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
     {
         $parent = $this->createPage('Parent en corbeille');
         $child = $this->createPage('Enfant seul', null, (int) $parent->getId());
-        $this->writer->moveToTrash($parent);
+        $this->writer->moveToTrash((int) $parent->getId());
 
-        self::assertFalse($this->writer->isRestorable($child));
+        self::assertFalse($this->writer->isRestorable((int) $child->getId()));
 
         try {
-            $this->writer->restore($child, $this->locale());
+            $this->writer->restore((int) $child->getId(), $this->locale());
             self::fail('The child would come back under a page in the bin.');
         } catch (\DomainException) {
         }
 
         self::assertNotNull((new PropelPageRows())->find((int) $child->getId())?->deletedAt);
 
-        $this->writer->restore($parent, $this->locale());
+        $this->writer->restore((int) $parent->getId(), $this->locale());
 
-        self::assertTrue($this->writer->isRestorable($child));
+        self::assertTrue($this->writer->isRestorable((int) $child->getId()));
     }
 
     public function testAPageWhoseParentIsGoneCanComeBack(): void
     {
         $parent = $this->createPage('Parent parti pour de bon');
         $child = $this->createPage('Enfant orphelin', null, (int) $parent->getId());
-        $this->writer->moveToTrash($child);
+        $this->writer->moveToTrash((int) $child->getId());
         (new PropelPageRows())->purge([(int) $parent->getId()]);
 
-        self::assertTrue($this->writer->isRestorable($child));
+        self::assertTrue($this->writer->isRestorable((int) $child->getId()));
 
-        $this->writer->restore($child, $this->locale());
+        $this->writer->restore((int) $child->getId(), $this->locale());
 
         self::assertNull((new PropelPageRows())->find((int) $child->getId())?->deletedAt);
     }
@@ -436,7 +436,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
         $page = $this->createPage('Page qui bouge', null, (int) $oldParent->getId());
         $kept = $this->createPage('Enfant gardé', null, (int) $page->getId());
         $binned = $this->createPage('Enfant corbeille', null, (int) $page->getId());
-        $this->writer->moveToTrash($this->carrier((int) $binned->getId()));
+        $this->writer->moveToTrash((int) $this->carrier((int) $binned->getId())->getId());
 
         $this->writer->place($this->carrier((int) $page->getId()), $this->carrier((int) $newParent->getId()), PagePlacement::Inside);
 

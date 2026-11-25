@@ -1046,7 +1046,7 @@ final class SectionEditScreenTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Edited by hand', published: false);
         $this->renderedOnce();
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document($sections));
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document($sections));
 
         return $page;
     }

@@ -32,7 +32,6 @@ use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\Section;
 use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 
 /**
@@ -140,8 +139,7 @@ final readonly class HeaderHighlightsImporter
         $failures = [];
 
         if (!$dryRun && [] !== $plans) {
-            // The writer takes the page as the screens hold it: the model of the zone is its carrier.
-            $zone = CmsPageQuery::create()->findPk($this->zones->ensure()->id) ?? throw new \LogicException('The header zone was written and is gone.');
+            $zone = $this->zones->ensure()->id;
 
             foreach ($plans as $locale => $items) {
                 try {

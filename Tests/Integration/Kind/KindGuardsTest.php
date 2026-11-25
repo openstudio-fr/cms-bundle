@@ -22,7 +22,6 @@ use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\ImportExport\Step\PageAddresses;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
@@ -82,7 +81,7 @@ final class KindGuardsTest extends CmsIntegrationTestCase
         $model = $this->createPage('Modèle', published: false);
         $this->getPropelConnection()->exec(\sprintf('UPDATE cms_page SET model = 1 WHERE id = %d', $model->getId()));
         $binned = $this->createPage('À la corbeille', published: false);
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
         $page = $this->createPage('Page ordinaire', published: false);
         CmsPageTableMap::clearInstancePool();
 
@@ -102,10 +101,9 @@ final class KindGuardsTest extends CmsIntegrationTestCase
         $guide = $this->kindContent('test_guide', 'Guide orphelin', published: false);
         $this->setKind($guide, 'module_gone');
         $id = (int) $guide->getId();
-        $orphan = CmsPageQuery::create()->findPk($id) ?? new CmsPage();
 
         try {
-            $this->getService(ContentTargets::class)->forPage($orphan, $this->locale());
+            $this->getService(ContentTargets::class)->forPage($id, $this->locale());
             self::fail('A content whose kind is not declared has no target.');
         } catch (UnknownContentKindException $exception) {
             self::assertStringContainsString((string) $id, $exception->getMessage());
@@ -143,9 +141,22 @@ final class KindGuardsTest extends CmsIntegrationTestCase
         self::assertStringNotContainsString(\sprintf('#%d ', $id), $tester->getDisplay(), '`thelia_cms:render-published` does not try it.');
     }
 
+    public function testTheCommandThatRendersWhatIsOnlineSaysSoWhenAContentWhoseModuleIsGoneIsNamed(): void
+    {
+        $guide = $this->kindContent('test_guide', 'Guide orphelin nommé', published: true);
+        $id = (int) $guide->getId();
+        $this->setKind($guide, 'module_gone');
+
+        $tester = new CommandTester($this->getService(RenderPublishedCommand::class));
+        $status = $tester->execute(['--page' => [(string) $id]]);
+
+        self::assertSame(1, $status, 'Naming it is asking for it: the command fails and says why.');
+        self::assertStringContainsString(\sprintf('page #%d', $id), $tester->getDisplay());
+    }
+
     /**
-     * Sabotage: drop `->filterByModel(ContentKinds::MODEL, Criteria::NOT_EQUAL)`
-     * from `TheliaCMS::regenerateRewrittenUrls()`: the content is given an
+     * Sabotage: pass no `exceptModel` to `idsOutOfTheBin()` in
+     * `TheliaCMS::regenerateRewrittenUrls()`: the content is given an
      * address, and the last assertion is red. The page gets its address back,
      * which shows the method ran.
      */

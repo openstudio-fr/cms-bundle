@@ -211,7 +211,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         $current = $repository->find('PriceTable');
         self::assertNotNull($current);
         $page = $this->createPage('Nos tarifs', published: false);
-        $this->writer()->saveContent($page, $this->locale(), new \TheliaCMS\Content\Document([new \TheliaCMS\Content\Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new \TheliaCMS\Content\Document([new \TheliaCMS\Content\Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
 
         $this->api->answer(self::answer(PriceTable::renamingThePlanName()))->answer(self::answer(PriceTable::component(css: '.plan { padding: 1rem; }')));
         $result = $this->generator()->generate(new ComponentRequest('Renomme le nom des formules en titre.', $this->locale(), $current, (int) CmsComponentQuery::create()->findOneByCode('PriceTable')?->getId()));

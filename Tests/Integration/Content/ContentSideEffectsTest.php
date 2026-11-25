@@ -153,7 +153,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
         CmsPageContentQuery::create()->filterByPageId($id)->delete();
 
         try {
-            $this->pageWriter()->publish($page, $this->locale());
+            $this->pageWriter()->publish((int) $page->getId(), $this->locale());
             self::fail('Nothing to publish.');
         } catch (EmptyPageContentException) {
         }
@@ -166,13 +166,13 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
     {
         $offline = $this->createPage('Never online', published: false);
 
-        $this->pageWriter()->unpublish($offline, $this->locale());
+        $this->pageWriter()->unpublish((int) $offline->getId(), $this->locale());
 
         self::assertSame([], $this->purger->purged, 'A page that was not online has nothing to drop from the caches.');
 
         $online = $this->createPage('Online', published: true);
 
-        $this->pageWriter()->unpublish($online, $this->locale());
+        $this->pageWriter()->unpublish((int) $online->getId(), $this->locale());
 
         self::assertContains(CacheTags::page((int) $online->getId()), $this->purger->purged);
     }
@@ -181,7 +181,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Saved', published: true);
 
-        $this->pageWriter()->saveContent($page, $this->locale(), Document::richText('<h2>Saved</h2><p>Another draft.</p>'));
+        $this->pageWriter()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Saved</h2><p>Another draft.</p>'));
 
         self::assertSame([], $this->purger->purged, 'What is online does not move until the draft is published.');
     }
@@ -199,7 +199,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
         self::assertSame($before, CmsPageSearchQuery::create()->count(), 'The document of an item is not in the index of the pages.');
         self::assertSame(0, CmsPageSearchQuery::create()->filterByPageId($page->getId())->count());
 
-        $this->pageWriter()->publish($page, $this->locale());
+        $this->pageWriter()->publish((int) $page->getId(), $this->locale());
 
         self::assertSame($before + 1, CmsPageSearchQuery::create()->count());
         self::assertStringContainsString('accompagnement', (string) CmsPageSearchQuery::create()->filterByPageId($page->getId())->findOne()?->getContent());
@@ -220,7 +220,7 @@ final class ContentSideEffectsTest extends CmsIntegrationTestCase
             $before = \count($this->purger->depths);
             $depth = $this->transactionDepth();
 
-            $this->pageWriter()->publish($page, $this->locale());
+            $this->pageWriter()->publish((int) $page->getId(), $this->locale());
 
             $depths = \array_slice($this->purger->depths, $before);
             self::assertNotSame([], $depths, 'No purge at the '.$moment.': the test would see nothing.');

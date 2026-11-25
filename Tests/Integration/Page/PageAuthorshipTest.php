@@ -20,6 +20,7 @@ use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\Admin;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Content\Document;
+use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
@@ -75,7 +76,7 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         $page = $this->createPage('Tarte aux poires');
         $this->actAs($this->editor);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Poires</h2>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Poires</h2>'));
 
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($page));
         self::assertSame((int) $this->writer->getId(), $this->createdBy($page), 'The creator stays.');
@@ -85,12 +86,12 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Tarte aux prunes', published: false);
         $this->actAs($this->editor);
-        $this->writer()->publish($page, $this->locale());
+        $this->writer()->publish((int) $page->getId(), $this->locale());
 
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($page), 'Published.');
 
         $this->actAs($this->writer);
-        $this->writer()->unpublish($page, $this->locale());
+        $this->writer()->unpublish((int) $page->getId(), $this->locale());
 
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($page), 'Taken offline.');
     }
@@ -124,19 +125,30 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($first), 'Left where it was.');
     }
 
+    public function testATranslatedHeaderSignsThePageWithTheAdministratorWhoWroteIt(): void
+    {
+        $page = $this->createPage('Tarte aux coings');
+        $this->actAs($this->editor);
+
+        $this->writer()->saveTranslatedHeader((int) $page->getId(), 'xx_XX', new PageHeader('Quince tart'));
+
+        self::assertSame((int) $this->editor->getId(), $this->updatedBy($page));
+        self::assertSame((int) $this->writer->getId(), $this->createdBy($page), 'The creation keeps its author.');
+    }
+
     public function testTheBinAndTheRestoreSignTheWholeBranch(): void
     {
         $parent = $this->createPage('Entrées');
         $child = $this->createPage('Velouté', parent: (int) $parent->getId());
         $this->actAs($this->editor);
 
-        $this->writer()->moveToTrash($parent);
+        $this->writer()->moveToTrash((int) $parent->getId());
 
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($parent), 'Binned.');
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($child), 'Binned with its parent.');
 
         $this->actAs($this->writer);
-        $this->writer()->restore(CmsPageQuery::create()->findPk($parent->getId()) ?? $parent, $this->locale());
+        $this->writer()->restore((int) $parent->getId(), $this->locale());
 
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($parent), 'Restored.');
         self::assertSame((int) $this->writer->getId(), $this->updatedBy($child), 'Restored with its parent.');
@@ -177,7 +189,7 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         $this->actAs($this->editor);
 
         try {
-            $this->writer()->setAsHome($page);
+            $this->writer()->setAsHome((int) $page->getId());
         } finally {
             TheliaCMS::setConfigValue('home_page_id', (string) $formerHome);
         }
@@ -203,7 +215,7 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         CmsPageContentQuery::create()->filterByPageId($page->getId())->update(['DraftProvenance' => '{"model":"test"}']);
         $this->actAs($this->editor);
 
-        self::assertTrue($this->writer()->removeProvenance($page, $this->locale()));
+        self::assertTrue($this->writer()->removeProvenance((int) $page->getId(), $this->locale()));
         self::assertSame((int) $this->editor->getId(), $this->updatedBy($page));
     }
 
@@ -289,7 +301,7 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         $page = $this->createPage('Soupe à l’oignon');
         $this->session()->clearAdminUser();
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h2>Oignons</h2>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h2>Oignons</h2>'));
 
         self::assertNull($this->updatedBy($page));
         self::assertSame((int) $this->writer->getId(), $this->createdBy($page));

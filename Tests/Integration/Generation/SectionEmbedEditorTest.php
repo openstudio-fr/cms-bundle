@@ -130,7 +130,7 @@ final class SectionEmbedEditorTest extends AdminScreenTestCase
     {
         $page = $this->createPage('Video band', published: false);
         $this->client->request('GET', '/admin/cms/pages');
-        $this->getService(CmsPageWriter::class)->saveContent($page, $this->locale(), new Document([
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
             new Section('band', 'Site:VideoBand', ['video' => $video, 'gallery' => [['clip' => '']]]),
         ]));
 

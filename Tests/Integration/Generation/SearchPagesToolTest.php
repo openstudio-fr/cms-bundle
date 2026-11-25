@@ -32,7 +32,7 @@ final class SearchPagesToolTest extends CmsIntegrationTestCase
         $this->createPage('Linktool brouillon', published: false);
         $this->createPage('Linktool masquée', visible: false);
         $binned = $this->createPage('Linktool corbeille');
-        $this->writer()->moveToTrash($binned);
+        $this->writer()->moveToTrash((int) $binned->getId());
         $waiting = $this->createPage('Linktool à venir');
         $waiting->setPublishAt(new \DateTimeImmutable('+1 month'))->save();
         $current = $this->createPage('Linktool en cours');

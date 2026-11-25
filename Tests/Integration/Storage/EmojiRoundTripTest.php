@@ -99,7 +99,7 @@ final class EmojiRoundTripTest extends CmsIntegrationTestCase
     {
         $page = $this->createPage('Brouillon', published: false);
 
-        $this->writer()->saveContent($page, $this->locale(), Document::richText('<h1>Brouillon</h1><p>'.self::EMOJI.'</p>'));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<h1>Brouillon</h1><p>'.self::EMOJI.'</p>'));
 
         $content = CmsPageContentQuery::create()
             ->filterByPageId($page->getId())
