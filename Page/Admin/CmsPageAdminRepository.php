@@ -16,8 +16,11 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
-use OpenStudio\CmsBundle\Page\Admin\PageSort;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\Admin\PageStatusSql;
+use OpenStudio\CmsBundle\Page\Storage\AdminListedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\TrashRetention;
@@ -29,11 +32,10 @@ use Thelia\Tools\URL;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
+use TheliaCMS\Page\PropelPageListRows;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -54,6 +56,7 @@ final readonly class CmsPageAdminRepository
         private PageAddresses $addresses,
         private PageRows $rows,
         private PageContentRows $contents,
+        private PageListRows $listing,
     ) {
     }
 
@@ -70,7 +73,7 @@ final readonly class CmsPageAdminRepository
     public function branch(string $locale, PageFilters $filters): array
     {
         $childCounts = $this->childCounts();
-        $byParent = $this->pagesByParent($locale, [0, ...$filters->open]);
+        $byParent = $this->listing->tree($locale, [0, ...$filters->open]);
         $ordered = $this->walk($byParent, 0, 0, $filters);
 
         return $this->decorate($ordered, $locale, $childCounts, $filters);
@@ -85,26 +88,21 @@ final readonly class CmsPageAdminRepository
      */
     public function results(string $locale, PageFilters $filters, ?\DateTimeInterface $now = null): PageResults
     {
-        $now ??= new \DateTimeImmutable();
+        $criteria = $filters->criteria($now ?? new \DateTimeImmutable());
 
-        $total = (int) $this->matching($locale, $filters, $now)->count();
-        $pages = iterator_to_array(
-            $this->ordered($this->matching($locale, $filters, $now), $filters)
-                ->offset(($filters->page - 1) * PageFilters::PER_PAGE)
-                ->limit(PageFilters::PER_PAGE)
-                ->find(),
-            false
-        );
+        $total = $this->listing->countMatching($locale, $criteria);
+        $pages = $this->listing->matching($locale, $criteria, ($filters->page - 1) * PageFilters::PER_PAGE, PageFilters::PER_PAGE);
 
         $rows = $this->decorate(
-            array_map(static fn (CmsPage $page): array => ['page' => $page, 'depth' => 0], $pages),
+            array_map(static fn (AdminListedPage $page): array => ['page' => $page, 'depth' => 0], $pages),
             $locale,
             $this->childCounts(),
             $filters,
+            true,
         );
 
         return new PageResults(
-            rows: $this->withAncestorTitles($rows, $locale),
+            rows: $rows,
             total: $total,
             page: $filters->page,
             perPage: PageFilters::PER_PAGE,
@@ -176,14 +174,14 @@ final readonly class CmsPageAdminRepository
      * ticked. Models and the bin are out, as on the listing.
      *
      * One statement for the five: the same content join, one sum per state, with
-     * the conditions PageStatusCriteria keeps equal to PageStatus::resolve().
+     * the conditions PageStatusSql keeps equal to PageStatus::resolve().
      *
      * @return array<string, int> by the value of the state, every state present
      */
     public function statusCounts(string $locale, ?\DateTimeInterface $now = null): array
     {
         $now ??= new \DateTimeImmutable();
-        $query = PageStatusCriteria::joinContent(
+        $query = PropelPageListRows::joinContent(
             CmsPageQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->filterByModel(0),
             $locale,
         );
@@ -192,7 +190,7 @@ final readonly class CmsPageAdminRepository
         foreach (PageStatus::cases() as $status) {
             $alias = 'count_'.preg_replace('/\W/', '_', $status->value);
             $aliases[$status->value] = $alias;
-            $query->withColumn('COALESCE(SUM(CASE WHEN '.PageStatusCriteria::sqlFor($status, $now).' THEN 1 ELSE 0 END), 0)', $alias);
+            $query->withColumn('COALESCE(SUM(CASE WHEN '.PageStatusSql::sqlFor($status, $now).' THEN 1 ELSE 0 END), 0)', $alias);
         }
 
         // A selection of columns comes back as arrays, one row here: the sums
@@ -463,120 +461,6 @@ final readonly class CmsPageAdminRepository
     }
 
     /**
-     * Orders the results by the sort asked, by title when none is, by position
-     * among the pages of one page.
-     *
-     * The pages with nothing to sort on come last in both directions: a page
-     * with no title in this language sorted first would push the pages that
-     * have one off the first screen. The identifier settles a tie, so a row
-     * cannot show up on two pages of results.
-     */
-    private function ordered(CmsPageQuery $query, PageFilters $filters): CmsPageQuery
-    {
-        // The pages of one page, unsorted, come in the order of the site: the
-        // one of its menus, and the one a move changes.
-        if (null !== $filters->inside && null === $filters->sort) {
-            return $query->orderByPosition()->orderById();
-        }
-
-        $direction = $filters->isDescending() ? Criteria::DESC : Criteria::ASC;
-        $page = '`'.CmsPageTableMap::TABLE_NAME.'`';
-
-        $value = match ($filters->sort ?? PageSort::Title) {
-            PageSort::Title => '`'.CmsPageI18nTableMap::TABLE_NAME.'`.`title`',
-            PageSort::Modified => PageDate::Modified->sql(),
-            PageSort::Created => $page.'.`created_at`',
-        };
-        $missing = PageSort::Title === ($filters->sort ?? PageSort::Title)
-            ? "COALESCE({$value}, '') = ''"
-            : "({$value}) IS NULL";
-
-        $query->addAscendingOrderByColumn("(CASE WHEN {$missing} THEN 1 ELSE 0 END)");
-
-        if (Criteria::DESC === $direction) {
-            $query->addDescendingOrderByColumn("({$value})");
-        } else {
-            $query->addAscendingOrderByColumn("({$value})");
-        }
-
-        return $query->orderById($direction);
-    }
-
-    /**
-     * The live pages matching the filters, without ordering or limit.
-     */
-    private function matching(string $locale, PageFilters $filters, \DateTimeInterface $now): CmsPageQuery
-    {
-        $query = CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            // The models of the page types are reached from their type.
-            ->filterByModel(0)
-            ->joinWithI18n($locale, Criteria::LEFT_JOIN);
-
-        if ('' !== $filters->search) {
-            // Looked for in the title of the language being edited, which is the
-            // one the rows show: matching a title the screen does not display
-            // returns pages an editor cannot recognise.
-            $query->where(CmsPageI18nTableMap::COL_TITLE.' LIKE ?', '%'.$filters->search.'%');
-        }
-
-        if (null !== $filters->visible) {
-            $query->filterByVisible($filters->visible ? 1 : 0);
-        }
-
-        if (PageFilters::NO_TAG === $filters->tag) {
-            $query->filterByTagId(null, Criteria::ISNULL);
-        } elseif (null !== $filters->tag) {
-            $query->filterByTagId($filters->tag);
-        }
-
-        if (null !== $filters->type) {
-            $query->filterByPageType($filters->type);
-        }
-
-        if (null !== $filters->author) {
-            $query->filterByUpdatedBy($filters->author);
-        }
-
-        if (null !== $filters->inside) {
-            $query->filterByParent($filters->inside);
-        }
-
-        // One join of the content row serves the states, the date of the last
-        // change and the one of the publication.
-        if ([] !== $filters->statuses || PageSort::Modified === $filters->sort || true === $filters->date?->readsTheContent()) {
-            PageStatusCriteria::joinContent($query, $locale);
-        }
-
-        if ([] !== $filters->statuses) {
-            PageStatusCriteria::restrictTo($query, $filters->statuses, $now);
-        }
-
-        if (null !== $filters->date) {
-            $this->restrictToPeriod($query, $filters->date, $filters->from, $filters->to);
-        }
-
-        return $query;
-    }
-
-    /**
-     * Keeps the pages whose date falls in the period, both days included. The
-     * dates are compared as they are written, in the time zone of the shop,
-     * which is the one the screens show them in.
-     */
-    private function restrictToPeriod(CmsPageQuery $query, PageDate $date, ?\DateTimeImmutable $from, ?\DateTimeImmutable $to): void
-    {
-        if (null !== $from) {
-            $query->where('('.$date->sql().') >= ?', $from->format('Y-m-d 00:00:00'), \PDO::PARAM_STR);
-        }
-
-        if (null !== $to) {
-            // Before the next day starts: the whole of the last day is kept.
-            $query->where('('.$date->sql().') < ?', $to->modify('+1 day')->format('Y-m-d 00:00:00'), \PDO::PARAM_STR);
-        }
-    }
-
-    /**
      * The administrators who changed a live page last, by id, with their name,
      * or null for an account deleted since: what the author filter offers.
      *
@@ -607,39 +491,6 @@ final readonly class CmsPageAdminRepository
     }
 
     /**
-     * Live pages grouped by their parent. `$parents` limits the read to the
-     * branches being shown; null reads the whole tree.
-     *
-     * @param list<int>|null $parents
-     *
-     * @return array<int, list<CmsPage>>
-     */
-    private function pagesByParent(string $locale, ?array $parents): array
-    {
-        $query = CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            // The models of the page types are reached from their type, and
-            // never parents: a page under a model would hang off a page
-            // nobody sees in the tree.
-            ->filterByModel(0)
-            ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-            ->orderByParent()
-            ->orderByPosition();
-
-        if (null !== $parents) {
-            $query->filterByParent(array_values(array_unique($parents)), Criteria::IN);
-        }
-
-        $byParent = [];
-
-        foreach ($query->find() as $page) {
-            $byParent[(int) $page->getParent()][] = $page;
-        }
-
-        return $byParent;
-    }
-
-    /**
      * Depth-first walk that only descends into the branches the editor unfolded.
      *
      * Bounded by the pages it has already seen rather than by a depth: a limit on
@@ -650,19 +501,19 @@ final readonly class CmsPageAdminRepository
      * how many follow, for the screen to lead to the list of all of them. The
      * root of the site is shown whole, being no page to list the pages of.
      *
-     * @param array<int, list<CmsPage>> $byParent
+     * @param array<int, list<AdminListedPage>> $byParent
      *
-     * @return list<array{page: CmsPage, depth: int, more?: int}>
+     * @return list<array{page: AdminListedPage, depth: int, more?: int}>
      */
     private function walk(array $byParent, int $parentId, int $depth, PageFilters $filters, array &$seen = []): array
     {
         $rows = [];
         $shown = 0;
         $lastOfBranch = 0;
-        $siblings = array_values(array_filter($byParent[$parentId] ?? [], static fn (CmsPage $page): bool => !isset($seen[(int) $page->getId()])));
+        $siblings = array_values(array_filter($byParent[$parentId] ?? [], static fn (AdminListedPage $listed): bool => !isset($seen[$listed->page->id])));
 
-        foreach ($siblings as $index => $page) {
-            $id = (int) $page->getId();
+        foreach ($siblings as $index => $listed) {
+            $id = $listed->page->id;
 
             if (isset($seen[$id])) {
                 continue;
@@ -675,7 +526,7 @@ final readonly class CmsPageAdminRepository
             }
 
             $seen[$id] = true;
-            $rows[] = ['page' => $page, 'depth' => $depth];
+            $rows[] = ['page' => $listed, 'depth' => $depth];
             $lastOfBranch = array_key_last($rows);
             ++$shown;
 
@@ -688,203 +539,70 @@ final readonly class CmsPageAdminRepository
     }
 
     /**
-     * Turns walked pages into rows, reading state and addresses for all of them
-     * in two statements.
+     * Turns walked pages into rows, reading the state, the addresses, the titles
+     * of another language and, on request, the pages above, each in one read for
+     * all of them.
      *
-     * @param list<array{page: CmsPage, depth: int, more?: int}> $ordered
-     * @param array<int, int>                                    $childCounts
+     * @param list<array{page: AdminListedPage, depth: int, more?: int}> $ordered
+     * @param array<int, int>                                            $childCounts
      *
      * @return list<PageListRow>
      */
-    private function decorate(array $ordered, string $locale, array $childCounts, PageFilters $filters): array
+    private function decorate(array $ordered, string $locale, array $childCounts, PageFilters $filters, bool $withAncestors = false): array
     {
-        $ids = array_map(static fn (array $row): int => (int) $row['page']->getId(), $ordered);
-        $contents = $this->contentsFor($ids, $locale);
-        $addresses = $this->addressesFor($ids, $locale);
+        $ids = array_map(static fn (array $row): int => $row['page']->page->id, $ordered);
+        $contents = $this->listing->contentsOf($ids, $locale);
+        // The current addresses only: a former address would tell the editor the
+        // page lives somewhere it no longer does.
+        $addresses = $this->addresses->currentOf($ids, $locale);
 
-        $rows = [];
         $untitled = [];
 
         foreach ($ordered as $row) {
-            $id = (int) $row['page']->getId();
-            // The rows are read with the translation of one locale joined; pinning
-            // it makes the title of a page with no translation come out empty
-            // rather than in whichever language was asked for last.
-            $page = $row['page']->setLocale($locale);
+            if ('' === trim((string) $row['page']->texts->title)) {
+                $untitled[] = $row['page']->page->id;
+            }
+        }
 
-            if ('' === trim((string) $page->getTitle())) {
-                $untitled[] = $id;
+        // A page written in French and listed in English used to appear as "#28",
+        // which nobody can recognise and nobody can find. One statement, and only
+        // when at least one row needs it.
+        $otherTitles = $this->listing->titlesInOtherLanguages($untitled, $locale);
+        $above = $withAncestors ? $this->listing->ancestorTitles(array_values(array_unique(array_map(static fn (array $row): int => $row['page']->page->parent, $ordered))), $locale) : [];
+
+        $rows = [];
+
+        foreach ($ordered as $row) {
+            $page = $row['page']->page;
+            $chain = [];
+            $chainIds = [];
+            $parentId = $page->parent;
+
+            while ($parentId > 0 && isset($above[$parentId])) {
+                array_unshift($chain, self::labelOf($parentId, $above[$parentId]['title']));
+                array_unshift($chainIds, $parentId);
+                $parentId = $above[$parentId]['parent'];
             }
 
             $rows[] = new PageListRow(
                 page: $page,
+                texts: $row['page']->texts,
                 depth: $row['depth'],
-                status: PageStatus::resolve($page, $contents[$id] ?? null),
+                status: PageStatus::resolve($page, $contents[$page->id] ?? null),
                 // Empty stays empty. A page with no address in this language
                 // shown as "/" reads as the home page of the site.
-                address: isset($addresses[$id]) ? '/'.ltrim($addresses[$id], '/') : '',
-                childCount: $childCounts[$id] ?? 0,
-                isOpen: $filters->isOpen($id),
-                modifiedAt: PageListRow::latestOf($page->getUpdatedAt(), ($contents[$id] ?? null)?->getUpdatedAt()),
+                address: isset($addresses[$page->id]) ? '/'.ltrim($addresses[$page->id], '/') : '',
+                childCount: $childCounts[$page->id] ?? 0,
+                isOpen: $filters->isOpen($page->id),
+                ancestorTitles: $chain,
+                ancestorIds: $chainIds,
+                titleInAnotherLanguage: $otherTitles[$page->id] ?? null,
+                modifiedAt: PageListRow::latestOf($page->updatedAt, ($contents[$page->id] ?? null)?->updatedAt),
                 moreSiblings: $row['more'] ?? 0,
             );
         }
 
-        return $this->withTitlesFromAnotherLanguage($rows, $untitled, $locale);
-    }
-
-    /**
-     * Gives the rows with nothing to show a name from another language.
-     *
-     * A page written in French and listed in English used to appear as "#28",
-     * which nobody can recognise and nobody can find. One statement, and only
-     * when at least one row needs it.
-     *
-     * @param list<PageListRow> $rows
-     * @param list<int>         $untitled
-     *
-     * @return list<PageListRow>
-     */
-    private function withTitlesFromAnotherLanguage(array $rows, array $untitled, string $locale): array
-    {
-        if ([] === $untitled) {
-            return $rows;
-        }
-
-        $found = [];
-
-        foreach (CmsPageI18nQuery::create()->filterById($untitled, Criteria::IN)->find() as $translation) {
-            $title = trim((string) $translation->getTitle());
-            $id = (int) $translation->getId();
-
-            if ('' === $title || $locale === $translation->getLocale() || isset($found[$id])) {
-                continue;
-            }
-
-            $found[$id] = $title;
-        }
-
-        return array_map(
-            static fn (PageListRow $row): PageListRow => new PageListRow(
-                page: $row->page,
-                depth: $row->depth,
-                status: $row->status,
-                address: $row->address,
-                childCount: $row->childCount,
-                isOpen: $row->isOpen,
-                ancestorTitles: $row->ancestorTitles,
-                ancestorIds: $row->ancestorIds,
-                titleInAnotherLanguage: $found[$row->id()] ?? null,
-                modifiedAt: $row->modifiedAt,
-                moreSiblings: $row->moreSiblings,
-            ),
-            $rows,
-        );
-    }
-
-    /**
-     * @param list<int> $ids
-     *
-     * @return array<int, \TheliaCMS\Model\CmsPageContent>
-     */
-    private function contentsFor(array $ids, string $locale): array
-    {
-        if ([] === $ids) {
-            return [];
-        }
-
-        $contents = [];
-
-        foreach (CmsPageContentQuery::create()->filterByPageId($ids, Criteria::IN)->filterByLocale($locale)->find() as $content) {
-            $contents[(int) $content->getPageId()] = $content;
-        }
-
-        return $contents;
-    }
-
-    /**
-     * @param list<int> $ids
-     *
-     * @return array<int, string>
-     */
-    private function addressesFor(array $ids, string $locale): array
-    {
-        // The current ones only: a former address would tell the editor the page
-        // lives somewhere it no longer does.
-        return $this->addresses->currentOf($ids, $locale);
-    }
-
-    /**
-     * The titles of the pages above each row, read level by level: four
-     * statements at most for a tree the module recommends keeping four deep,
-     * whatever the number of rows.
-     *
-     * @param list<PageListRow> $rows
-     *
-     * @return list<PageListRow>
-     */
-    private function withAncestorTitles(array $rows, string $locale): array
-    {
-        $titles = [];
-        $parents = [];
-
-        foreach ($rows as $row) {
-            $parents[(int) $row->page->getParent()] = true;
-        }
-
-        unset($parents[0]);
-        $known = [];
-
-        while ([] !== $parents) {
-            $found = CmsPageQuery::create()
-                ->filterById(array_keys($parents), Criteria::IN)
-                ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-                ->find();
-
-            $parents = [];
-
-            foreach ($found as $page) {
-                $id = (int) $page->getId();
-
-                if (isset($known[$id])) {
-                    continue;
-                }
-
-                $known[$id] = ['title' => $this->label($page, $locale), 'parent' => (int) $page->getParent()];
-
-                if ($known[$id]['parent'] > 0 && !isset($known[$known[$id]['parent']])) {
-                    $parents[$known[$id]['parent']] = true;
-                }
-            }
-        }
-
-        foreach ($rows as $row) {
-            $chain = [];
-            $chainIds = [];
-            $parentId = (int) $row->page->getParent();
-
-            while ($parentId > 0 && isset($known[$parentId])) {
-                array_unshift($chain, $known[$parentId]['title']);
-                array_unshift($chainIds, $parentId);
-                $parentId = $known[$parentId]['parent'];
-            }
-
-            $titles[] = new PageListRow(
-                page: $row->page,
-                depth: $row->depth,
-                status: $row->status,
-                address: $row->address,
-                childCount: $row->childCount,
-                isOpen: $row->isOpen,
-                ancestorTitles: $chain,
-                ancestorIds: $chainIds,
-                titleInAnotherLanguage: $row->titleInAnotherLanguage,
-                modifiedAt: $row->modifiedAt,
-                moreSiblings: $row->moreSiblings,
-            );
-        }
-
-        return $titles;
+        return $rows;
     }
 
     /**
@@ -953,12 +671,5 @@ final readonly class CmsPageAdminRepository
         $title = trim((string) $title);
 
         return '' === $title ? '#'.$id : $title;
-    }
-
-    private function label(CmsPage $page, string $locale): string
-    {
-        $title = trim((string) $page->setLocale($locale)->getTitle());
-
-        return '' === $title ? '#'.$page->getId() : $title;
     }
 }

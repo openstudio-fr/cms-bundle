@@ -15,8 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Page\Storage\PageListRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\CatalogueItemType;
@@ -24,9 +26,6 @@ use TheliaCMS\Content\Admin\SectionUsageFinder;
 use TheliaCMS\Media\Admin\MediaUsageFinder;
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContent;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTypeRepository;
 
@@ -53,6 +52,8 @@ final readonly class LinkedPagesFinder
         private PageTagRepository $tags,
         private PageTypeRepository $types,
         private CmsPageAdminRepository $pages,
+        private PageRows $rows,
+        private PageListRows $listing,
         private CatalogueItems $items,
         private UrlGeneratorInterface $urls,
     ) {
@@ -149,27 +150,17 @@ final readonly class LinkedPagesFinder
         $rows = [];
 
         if ([] !== $shownIds) {
-            $contents = [];
-
-            foreach (CmsPageContentQuery::create()->filterByPageId($shownIds, Criteria::IN)->filterByLocale($locale)->find() as $content) {
-                $contents[(int) $content->getPageId()] = $content;
-            }
-
-            $models = [];
-
-            foreach (CmsPageQuery::create()->filterById($shownIds, Criteria::IN)->find() as $page) {
-                $models[(int) $page->getId()] = $page;
-            }
+            $contents = $this->listing->contentsOf($shownIds, $locale);
+            $stored = $this->rows->findMany($shownIds);
 
             foreach ($shownIds as $id) {
-                $page = $models[$id] ?? null;
+                $page = $stored[$id] ?? null;
 
-                if (!$page instanceof CmsPage) {
+                if (null === $page) {
                     continue;
                 }
 
-                $content = $contents[$id] ?? null;
-                $rows[] = new LinkedPage('page', $id, $titles[$id], PageStatus::resolve($page, $content instanceof CmsPageContent ? $content : null), null !== $page->getDeletedAt());
+                $rows[] = new LinkedPage('page', $id, $titles[$id], PageStatus::resolve($page, $contents[$id] ?? null), null !== $page->deletedAt);
             }
         }
 

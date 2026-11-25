@@ -14,8 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageDate;
 use OpenStudio\CmsBundle\Page\Admin\PageSort;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\Storage\PageListCriteria;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -310,6 +313,30 @@ final readonly class PageFilters
     public function inside(int $pageId): self
     {
         return new self(open: $this->open, foldChosen: $this->foldChosen, inside: $pageId);
+    }
+
+    /**
+     * What the pages list is asked: these filters as the port of the list reads them, with the instant the states
+     * are decided at.
+     */
+    public function criteria(\DateTimeInterface $now): PageListCriteria
+    {
+        return new PageListCriteria(
+            now: $now,
+            search: $this->search,
+            visible: $this->visible,
+            tagId: self::NO_TAG === $this->tag ? null : $this->tag,
+            untagged: self::NO_TAG === $this->tag,
+            pageType: $this->type,
+            author: $this->author,
+            inside: $this->inside,
+            statuses: $this->statuses,
+            sort: $this->sort,
+            descending: $this->isDescending(),
+            date: $this->date,
+            from: $this->from,
+            to: $this->to,
+        );
     }
 
     /**

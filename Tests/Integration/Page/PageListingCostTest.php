@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\PageDate;
 use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
@@ -22,7 +23,6 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageDate;
 use TheliaCMS\Page\Admin\PageFilters;
 use TheliaCMS\Page\Admin\PageListPresenter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

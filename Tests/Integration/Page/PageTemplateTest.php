@@ -223,7 +223,7 @@ final class PageTemplateTest extends CmsIntegrationTestCase
         $repository = $this->getService(CmsPageAdminRepository::class);
         $filters = PageFilters::fromRequest(new \Symfony\Component\HttpFoundation\Request());
 
-        $ids = array_map(static fn ($row): int => (int) $row->page->getId(), $repository->branch($this->locale(), $filters));
+        $ids = array_map(static fn ($row): int => $row->page->id, $repository->branch($this->locale(), $filters));
 
         self::assertNotContains((int) $model->getId(), $ids);
         self::assertSame([], $this->getService(PickablePages::class)->search($this->titleOf($model), $this->locale()), 'A model is never offered as a parent,');

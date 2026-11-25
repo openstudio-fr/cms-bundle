@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
-use TheliaCMS\Model\CmsPage;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 
 /**
  * One line of the page listing, carrying everything the template needs.
@@ -27,6 +29,7 @@ use TheliaCMS\Model\CmsPage;
 final readonly class PageListRow
 {
     /**
+     * @param StoredPageTexts         $texts                  the texts in the language listed: the title only is read
      * @param int                     $depth                  0 for a page at the root of the site
      * @param string                  $address                the address visitors use, leading slash included
      * @param int                     $childCount             pages directly underneath, bin excluded
@@ -38,7 +41,8 @@ final readonly class PageListRow
      * @param int                     $moreSiblings           pages after this one under the same page that the tree leaves out
      */
     public function __construct(
-        public CmsPage $page,
+        public StoredPage $page,
+        public StoredPageTexts $texts,
         public int $depth,
         public PageStatus $status,
         public string $address,
@@ -75,7 +79,7 @@ final readonly class PageListRow
 
     public function id(): int
     {
-        return (int) $this->page->getId();
+        return $this->page->id;
     }
 
     public function hasChildren(): bool

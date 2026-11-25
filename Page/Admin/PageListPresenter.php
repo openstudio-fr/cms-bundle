@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
@@ -229,7 +230,7 @@ final readonly class PageListPresenter
         // further. Computed here rather than asked per row: the alternative is a
         // query per line to find out whether a page is the last of its siblings.
         foreach ($rows as $index => $row) {
-            $parent = (int) $row->page->getParent();
+            $parent = $row->page->parent;
             $firstOfParent[$parent] ??= $index;
             $lastOfParent[$parent] = $index;
         }
@@ -242,13 +243,13 @@ final readonly class PageListPresenter
         $returnQuery = null === $return ? [] : [PageFilters::RETURN => $return];
 
         foreach ($rows as $index => $row) {
-            $parent = (int) $row->page->getParent();
+            $parent = $row->page->parent;
             $id = $row->id();
             // Among the pages of one page, the ends are those of all of them, not
             // of the page of results on screen.
             $rank = null === $siblings ? null : ($siblings->page - 1) * $siblings->perPage + $index;
 
-            $localTitle = trim((string) $row->page->getTitle());
+            $localTitle = trim((string) $row->texts->title);
             // A branch comes after its page: the title of a parent is known by then.
             $titles[$id] = $this->title($row);
 
@@ -274,7 +275,7 @@ final readonly class PageListPresenter
                 // keeps is decided here, on the enum, and not in the template on
                 // the text of a label that translation would change.
                 'is_unpublished' => PageStatus::Unpublished === $row->status,
-                'visible' => 1 === $row->page->getVisible(),
+                'visible' => 1 === $row->page->visible,
                 // Each page above, a link to the list of its pages.
                 'ancestors' => array_map(
                     fn (int $ancestorId, string $title): array => ['title' => $title, 'url' => $this->filterBar->listUrl($filters->inside($ancestorId), $languageId)],
@@ -292,12 +293,12 @@ final readonly class PageListPresenter
                     'parent_title' => $titles[$parent] ?? '',
                     'url' => $this->filterBar->listUrl($filters->inside($parent), $languageId),
                 ] : null,
-                'tag' => $tags[(int) $row->page->getTagId()]['name'] ?? null,
-                'tag_badge' => $tags[(int) $row->page->getTagId()]['badge'] ?? PageTagColor::NO_COLOR_BADGE,
-                'tag_badge_style' => $tags[(int) $row->page->getTagId()]['badge_style'] ?? '',
+                'tag' => $tags[(int) $row->page->tagId]['name'] ?? null,
+                'tag_badge' => $tags[(int) $row->page->tagId]['badge'] ?? PageTagColor::NO_COLOR_BADGE,
+                'tag_badge_style' => $tags[(int) $row->page->tagId]['badge_style'] ?? '',
                 'modified_at' => $row->modifiedAt,
                 // A type the site no longer describes is named by its code.
-                'type' => $typeNames[(string) $row->page->getPageType()] ?? (string) $row->page->getPageType(),
+                'type' => $typeNames[$row->page->pageType] ?? $row->page->pageType,
                 'toggle_url' => $row->hasChildren() ? $this->filterBar->toggleUrl($filters, $languageId, $id) : null,
                 'edit_url' => $this->route('admin.cms.pages.edit', $id, $languageId, extra: $returnQuery),
                 'builder_url' => $this->route('admin.cms.pages.content.edit', $id, $languageId, extra: $returnQuery),
@@ -384,7 +385,7 @@ final readonly class PageListPresenter
      */
     private function title(PageListRow $row): string
     {
-        $title = trim((string) $row->page->getTitle());
+        $title = trim((string) $row->texts->title);
 
         if ('' !== $title) {
             return $title;

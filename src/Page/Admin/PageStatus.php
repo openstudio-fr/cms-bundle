@@ -12,12 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContent;
 
 /**
  * Publication state of a page *for one locale* — a page is routinely published
@@ -32,37 +30,32 @@ enum PageStatus: string
     case Unpublished = 'unpublished';
 
     /**
-     * The state of a page in a language: the page and its content row in that language, as models (the list of the
-     * pages, until it moves behind a port) or as stored rows. The same rules read both.
+     * The state of a page in a language: the page and its content row in that language, as the port gives them.
      */
-    public static function resolve(CmsPage|StoredPage $page, CmsPageContent|StoredPageContent|null $content, ?\DateTimeInterface $now = null): self
+    public static function resolve(StoredPage $page, ?StoredPageContent $content, ?\DateTimeInterface $now = null): self
     {
         $now ??= new \DateTimeImmutable();
-        $publishedAt = $content instanceof StoredPageContent ? $content->publishedAt : $content?->getPublishedAt();
+        $publishedAt = $content?->publishedAt;
 
         if (null === $publishedAt) {
             return self::Draft;
         }
 
-        [$visible, $publishAt, $unpublishAt] = $page instanceof StoredPage
-            ? [$page->visible, $page->publishAt, $page->unpublishAt]
-            : [$page->getVisible(), $page->getPublishAt(), $page->getUnpublishAt()];
-
-        if (1 !== $visible) {
+        if (1 !== $page->visible) {
             return self::Unpublished;
         }
 
-        if (null !== $unpublishAt && $unpublishAt <= $now) {
+        if (null !== $page->unpublishAt && $page->unpublishAt <= $now) {
             return self::Unpublished;
         }
 
-        if (null !== $publishAt && $publishAt > $now) {
+        if (null !== $page->publishAt && $page->publishAt > $now) {
             return self::Scheduled;
         }
 
         // The draft was touched after the snapshot went live: what visitors see
         // is no longer what the editor last saved.
-        $draftUpdatedAt = $content instanceof StoredPageContent ? $content->updatedAt : $content->getUpdatedAt();
+        $draftUpdatedAt = $content->updatedAt;
         if (null !== $draftUpdatedAt && $draftUpdatedAt > $publishedAt) {
             return self::ModifiedSincePublish;
         }
@@ -75,15 +68,15 @@ enum PageStatus: string
      * (draft), online, or online and changed since. Its visibility and its
      * dates say whether a page is shown and mean nothing for it.
      */
-    public static function resolveContent(CmsPageContent|StoredPageContent|null $content): self
+    public static function resolveContent(?StoredPageContent $content): self
     {
-        $publishedAt = $content instanceof StoredPageContent ? $content->publishedAt : $content?->getPublishedAt();
+        $publishedAt = $content?->publishedAt;
 
         if (null === $publishedAt) {
             return self::Draft;
         }
 
-        $draftUpdatedAt = $content instanceof StoredPageContent ? $content->updatedAt : $content->getUpdatedAt();
+        $draftUpdatedAt = $content->updatedAt;
 
         return null !== $draftUpdatedAt && $draftUpdatedAt > $publishedAt ? self::ModifiedSincePublish : self::Published;
     }
