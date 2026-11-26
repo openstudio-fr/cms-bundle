@@ -66,6 +66,11 @@ final readonly class PropelMenuRows implements MenuRows
         return $this->menus(CmsMenuQuery::create()->filterByShared()->orderByCode()->find());
     }
 
+    public function allMenus(): array
+    {
+        return $this->menus(CmsMenuQuery::create()->orderByMenuLocale()->orderById()->find());
+    }
+
     public function detachedLocales(string $code): array
     {
         return array_values(array_map(

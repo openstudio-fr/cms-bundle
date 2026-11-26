@@ -14,15 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Media\Icon\IconName;
 use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Model\CmsComponentQuery;
-use TheliaCMS\Model\CmsItemContentQuery;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageQuery;
 
 /**
  * Which pages use which image.
@@ -40,8 +38,13 @@ use TheliaCMS\Model\CmsPageQuery;
  */
 final readonly class MediaUsageFinder
 {
-    public function __construct(private IconNames $icons)
-    {
+    public function __construct(
+        private IconNames $icons,
+        private PageReportRows $pageReports,
+        private ItemContentRows $itemRows,
+        private PageRows $pages,
+        private ComponentRows $components,
+    ) {
     }
 
     /**
@@ -114,11 +117,12 @@ final readonly class MediaUsageFinder
     }
 
     /**
-     * Live pages using an image, with the locales they use it in.
+     * Live pages using an image, with the locales they use it in, by page id; the title in a language when one is
+     * asked (null for a page that holds none in it, or when none is asked).
      *
-     * @return list<array{page: CmsPage, locales: list<string>}>
+     * @return list<array{pageId: int, title: ?string, locales: list<string>}>
      */
-    public function pagesUsing(int $imageId): array
+    public function pagesUsing(int $imageId, ?string $titlesIn = null): array
     {
         $localesByPage = [];
         $iconNames = $this->iconNames();
@@ -140,13 +144,12 @@ final readonly class MediaUsageFinder
             return [];
         }
 
+        ksort($localesByPage);
+        $titles = null === $titlesIn ? [] : $this->pages->titlesIn(array_keys($localesByPage), $titlesIn);
         $usages = [];
 
-        foreach (CmsPageQuery::create()->filterById(array_keys($localesByPage), Criteria::IN)->find() as $page) {
-            $usages[] = [
-                'page' => $page,
-                'locales' => $localesByPage[(int) $page->getId()],
-            ];
+        foreach ($localesByPage as $pageId => $locales) {
+            $usages[] = ['pageId' => $pageId, 'title' => $titles[$pageId] ?? null, 'locales' => $locales];
         }
 
         return $usages;
@@ -192,13 +195,15 @@ final readonly class MediaUsageFinder
      */
     private function componentTemplates(): array
     {
-        $rows = CmsComponentQuery::create()
-            ->filterByTemplate(null, Criteria::ISNOTNULL)
-            ->select(['Code', 'Template'])
-            ->find()
-            ->toArray();
+        $templates = [];
 
-        return array_map(static fn (array $row): array => ['code' => (string) $row['Code'], 'template' => (string) $row['Template']], $rows);
+        foreach ($this->components->all() as $component) {
+            if (null !== $component->template) {
+                $templates[] = ['code' => $component->code, 'template' => $component->template];
+            }
+        }
+
+        return $templates;
     }
 
     /**
@@ -214,21 +219,13 @@ final readonly class MediaUsageFinder
      */
     private function pageContents(): array
     {
-        $rows = CmsPageContentQuery::create()
-            ->useCmsPageQuery()
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->endUse()
-            ->select(['PageId', 'Locale', 'DraftHtml', 'PublishedHtml', 'DraftDocument', 'PublishedDocument'])
-            ->find()
-            ->toArray();
-
         $contents = [];
 
-        foreach ($rows as $row) {
+        foreach ($this->pageReports->contentsOutOfTheBin() as $row) {
             $contents[] = [
-                'pageId' => (int) $row['PageId'],
-                'locale' => (string) $row['Locale'],
-                'html' => (string) $row['DraftHtml'].(string) $row['PublishedHtml'].(string) $row['DraftDocument'].(string) $row['PublishedDocument'],
+                'pageId' => $row->pageId,
+                'locale' => $row->locale,
+                'html' => (string) $row->draftHtml.(string) $row->publishedHtml.(string) $row->draftDocument.(string) $row->publishedDocument,
             ];
         }
 
@@ -243,15 +240,10 @@ final readonly class MediaUsageFinder
      */
     private function itemContents(): array
     {
-        $rows = CmsItemContentQuery::create()
-            ->select(['ItemType', 'ItemId', 'Locale', 'DraftHtml', 'PublishedHtml', 'DraftDocument', 'PublishedDocument'])
-            ->find()
-            ->toArray();
-
         $contents = [];
 
-        foreach ($rows as $row) {
-            $type = CatalogueItemType::tryFrom((string) $row['ItemType']);
+        foreach ($this->itemRows->all() as $row) {
+            $type = CatalogueItemType::tryFrom($row->itemType);
 
             if (null === $type) {
                 continue;
@@ -259,9 +251,9 @@ final readonly class MediaUsageFinder
 
             $contents[] = [
                 'type' => $type,
-                'id' => (int) $row['ItemId'],
-                'locale' => (string) $row['Locale'],
-                'html' => (string) $row['DraftHtml'].(string) $row['PublishedHtml'].(string) $row['DraftDocument'].(string) $row['PublishedDocument'],
+                'id' => $row->itemId,
+                'locale' => $row->locale,
+                'html' => (string) $row->draftHtml.(string) $row->publishedHtml.(string) $row->draftDocument.(string) $row->publishedDocument,
             ];
         }
 
@@ -277,24 +269,7 @@ final readonly class MediaUsageFinder
      */
     private function pagesShowing(array $imageIds): array
     {
-        if ([] === $imageIds) {
-            return [];
-        }
-
-        $rows = CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->filterByImageId($imageIds, Criteria::IN)
-            ->select(['Id', 'ImageId'])
-            ->find()
-            ->toArray();
-
-        $pages = [];
-
-        foreach ($rows as $row) {
-            $pages[(int) $row['Id']] = (int) $row['ImageId'];
-        }
-
-        return $pages;
+        return $this->pages->showing($imageIds);
     }
 
     /**

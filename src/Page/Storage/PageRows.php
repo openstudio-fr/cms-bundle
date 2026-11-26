@@ -55,6 +55,35 @@ interface PageRows
     public function textsIn(int $id, string $locale): StoredPageTexts;
 
     /**
+     * The texts of these pages in every language they hold a row in, by page id then language (a language with no row is
+     * absent, a page that does not exist is absent): one read for any number of pages, the order of the languages being
+     * the one the column sorts them, whatever the table holds.
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, array<string, StoredPageTexts>>
+     */
+    public function textsOfPages(array $ids): array;
+
+    /**
+     * The pages out of the bin (the models of the types and the hidden pages of a kind included) in the order of the
+     * tree: by parent, then position, then id.
+     *
+     * @return list<StoredPage>
+     */
+    public function inTreeOrder(): array;
+
+    /**
+     * The pages out of the bin whose image is one of these, as page id => image id, by page id; an empty list asks
+     * nothing.
+     *
+     * @param list<int> $imageIds
+     *
+     * @return array<int, int>
+     */
+    public function showing(array $imageIds): array;
+
+    /**
      * The pages of the public lists, in a language, by page id: out of the bin, visible, ordinary (`model` 0), with a
      * publication date and a published HTML in the language, and matching the filter. The window of publication is
      * not applied (StoredPage::isLive() does, at the instant the caller chooses). A page without a row of texts in the

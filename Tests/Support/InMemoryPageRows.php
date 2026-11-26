@@ -279,6 +279,46 @@ final class InMemoryPageRows implements PageRows
         return $children;
     }
 
+    public function textsOfPages(array $ids): array
+    {
+        $texts = [];
+
+        foreach (array_unique($ids) as $id) {
+            if (isset($this->pages[$id], $this->texts[$id])) {
+                $byLocale = $this->texts[$id];
+                uksort($byLocale, GeneralCollation::compare(...));
+                $texts[$id] = $byLocale;
+            }
+        }
+
+        ksort($texts);
+
+        return $texts;
+    }
+
+    public function inTreeOrder(): array
+    {
+        $pages = array_values(array_filter($this->pages, static fn (StoredPage $page): bool => null === $page->deletedAt));
+        usort($pages, static fn (StoredPage $a, StoredPage $b): int => [$a->parent, $a->position, $a->id] <=> [$b->parent, $b->position, $b->id]);
+
+        return $pages;
+    }
+
+    public function showing(array $imageIds): array
+    {
+        $showing = [];
+
+        foreach ($this->pages as $page) {
+            if (null === $page->deletedAt && null !== $page->imageId && \in_array($page->imageId, $imageIds, true)) {
+                $showing[$page->id] = $page->imageId;
+            }
+        }
+
+        ksort($showing);
+
+        return $showing;
+    }
+
     public function binnedBefore(\DateTimeInterface $cutoff): array
     {
         $cutoff = StoredTime::read(StoredTime::of($cutoff));

@@ -122,7 +122,7 @@ final readonly class LinkedPagesFinder
         $refs = [];
 
         foreach ($this->media->pagesUsing($imageId) as $usage) {
-            $refs[] = ['type' => 'page', 'id' => (int) $usage['page']->getId()];
+            $refs[] = ['type' => 'page', 'id' => $usage['pageId']];
         }
 
         foreach ($this->media->itemsUsing($imageId) as $usage) {

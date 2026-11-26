@@ -24,6 +24,7 @@ use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Tests\Contract\Page\PageReportRowsContract;
+use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**
  * The reports over the pages on Thelia: the statements of the port run on the connection of the models, the rows of
@@ -34,6 +35,7 @@ use TheliaCMS\Tests\Contract\Page\PageReportRowsContract;
  */
 final class PropelPageReportRowsTest extends IntegrationTestCase
 {
+    use CountsStatements;
     use PageReportRowsContract;
 
     protected function setUp(): void
@@ -48,6 +50,27 @@ final class PropelPageReportRowsTest extends IntegrationTestCase
         Propel::enableInstancePooling();
 
         parent::tearDown();
+    }
+
+    /** The content of every page is read by SQL: what the models spelled out as references comes back as characters, in one statement. */
+    public function testTheContentOfEveryPageIsReadAsCharactersInOneStatement(): void
+    {
+        $page = $this->storePage();
+        $this->storeContent($page, 'fr_FR', ['draft_document' => 'x']);
+        Propel::getConnection('TheliaMain')->prepare('UPDATE cms_page_content SET draft_document = ?, draft_html = ?, published_document = ?, published_html = ?, draft_provenance = ?, published_provenance = ?, source_fingerprint = ? WHERE page_id = ? AND locale = ?')
+            ->execute(['D&#128512;', 'H&#128512;', 'PD&#128512;', 'PH&#128512;', 'DP&#128512;', 'PP&#128512;', 'F&#128512;', $page, 'fr_FR']);
+
+        $rows = array_values(array_filter($this->pageReportRows()->contentsOutOfTheBin(), static fn ($row): bool => $row->pageId === $page));
+
+        self::assertCount(1, $rows);
+        self::assertSame("D\u{1F600}", $rows[0]->draftDocument);
+        self::assertSame("H\u{1F600}", $rows[0]->draftHtml);
+        self::assertSame("PD\u{1F600}", $rows[0]->publishedDocument);
+        self::assertSame("PH\u{1F600}", $rows[0]->publishedHtml);
+        self::assertSame("DP\u{1F600}", $rows[0]->draftProvenance);
+        self::assertSame("PP\u{1F600}", $rows[0]->publishedProvenance);
+        self::assertSame("F\u{1F600}", $rows[0]->sourceFingerprint);
+        self::assertSame(1, $this->statementsFor(fn () => $this->pageReportRows()->contentsOutOfTheBin()));
     }
 
     /** The models spell four-byte characters out: the reports decode what they read, and spell the search out to find it. */

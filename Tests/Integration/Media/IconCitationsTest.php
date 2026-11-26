@@ -98,7 +98,7 @@ final class IconCitationsTest extends AdminScreenTestCase
         $usages = $this->getService(MediaUsageFinder::class);
 
         self::assertSame([(int) $icon->id => 0, (int) $other->id => 1], $usages->countsFor([(int) $icon->id, (int) $other->id]), 'Cited by a draft only, the icon is in use; a name that only starts another is not.');
-        self::assertSame([(int) $draftOnly->getId()], array_map(static fn (array $usage): int => (int) $usage['page']->getId(), $usages->pagesUsing((int) $other->id)));
+        self::assertSame([(int) $draftOnly->getId()], array_map(static fn (array $usage): int => $usage['pageId'], $usages->pagesUsing((int) $other->id)));
         self::assertSame(1, $usages->useCount((int) $other->id), 'An icon in use is not deleted as unused.');
     }
 

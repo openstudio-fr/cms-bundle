@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageContentDocuments;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportSql;
 use OpenStudio\CmsBundle\Page\Storage\PublishedPageHtml;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\TranslatedPageContent;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
 use OpenStudio\CmsBundle\Storage\StoredTime;
@@ -45,6 +46,34 @@ final readonly class DbalPageReportRows implements PageReportRows
     public function documents(): array
     {
         return $this->documentsOf(PageReportSql::documents());
+    }
+
+    public function contentsOutOfTheBin(): array
+    {
+        $text = static fn (mixed $value): ?string => null === $value ? null : (string) $value;
+        $date = static fn (mixed $value): ?\DateTimeImmutable => null === $value ? null : StoredTime::read((string) $value);
+
+        return array_map(
+            static fn (array $row): StoredPageContent => new StoredPageContent(
+                (int) $row['id'],
+                (int) $row['page_id'],
+                (string) $row['locale'],
+                $text($row['draft_document']),
+                $text($row['draft_html']),
+                $text($row['published_document']),
+                $text($row['published_html']),
+                $date($row['published_at']),
+                null === $row['draft_updated_by'] ? null : (int) $row['draft_updated_by'],
+                (int) $row['draft_version'],
+                $text($row['draft_provenance']),
+                $text($row['published_provenance']),
+                $text($row['translated_from']),
+                $text($row['source_fingerprint']),
+                $date($row['created_at']),
+                $date($row['updated_at']),
+            ),
+            $this->rows(...PageReportSql::contentsOutOfTheBin()),
+        );
     }
 
     public function publishedHtmlHolding(array $words): array

@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageContentDocuments;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportSql;
 use OpenStudio\CmsBundle\Page\Storage\PublishedPageHtml;
+use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\TranslatedPageContent;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
 use OpenStudio\CmsBundle\Storage\StoredTime;
@@ -41,6 +42,31 @@ final readonly class PropelPageReportRows implements PageReportRows
     public function documents(): array
     {
         return $this->documentsOf(PageReportSql::documents());
+    }
+
+    public function contentsOutOfTheBin(): array
+    {
+        return array_map(
+            static fn (array $row): StoredPageContent => new StoredPageContent(
+                (int) $row['id'],
+                (int) $row['page_id'],
+                (string) $row['locale'],
+                self::text($row['draft_document']),
+                self::text($row['draft_html']),
+                self::text($row['published_document']),
+                self::text($row['published_html']),
+                null === $row['published_at'] ? null : StoredTime::read((string) $row['published_at']),
+                null === $row['draft_updated_by'] ? null : (int) $row['draft_updated_by'],
+                (int) $row['draft_version'],
+                self::text($row['draft_provenance']),
+                self::text($row['published_provenance']),
+                self::text($row['translated_from']),
+                self::text($row['source_fingerprint']),
+                null === $row['created_at'] ? null : StoredTime::read((string) $row['created_at']),
+                null === $row['updated_at'] ? null : StoredTime::read((string) $row['updated_at']),
+            ),
+            $this->rows(...PageReportSql::contentsOutOfTheBin()),
+        );
     }
 
     public function publishedHtmlHolding(array $words): array

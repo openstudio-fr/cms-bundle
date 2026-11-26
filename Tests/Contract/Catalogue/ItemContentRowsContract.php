@@ -440,6 +440,32 @@ trait ItemContentRowsContract
         );
     }
 
+    public function testEveryRowIsReadWithItsColumnsByFamilyThenIdThenLanguage(): void
+    {
+        self::mockTime('2026-06-01 10:00:00');
+        $this->contentRows()->saveDraft($this->key(2, 'product', 'fr_FR'), 'p2-fr', '<p>p2</p>', 7, '{"by":"x"}', 1);
+        $this->contentRows()->saveDraft($this->key(1, 'product', 'fr_FR'), 'p1-fr', '<p>p1</p>', null, null, 1);
+        $this->contentRows()->publish($this->key(1, 'product', 'fr_FR'), new ContentSnapshot('p1-online', '<p>on</p>', '{"by":"y"}'));
+        $this->contentRows()->saveDraft($this->key(1, 'product', 'en_US'), 'p1-en', '<p>en</p>', null, null, 1);
+        $this->contentRows()->saveDraft($this->key(3, 'category', 'fr_FR'), 'c3-fr', '<p>c3</p>', null, null, 1);
+
+        $rows = array_values(array_filter($this->contentRows()->all(), static fn ($row): bool => $row->itemId >= self::BASE));
+
+        self::assertSame(
+            [['category', self::BASE + 3, 'fr_FR'], ['product', self::BASE + 1, 'en_US'], ['product', self::BASE + 1, 'fr_FR'], ['product', self::BASE + 2, 'fr_FR']],
+            array_map(static fn ($row): array => [$row->itemType, $row->itemId, $row->locale], $rows),
+        );
+        self::assertSame('p1-fr', $rows[2]->draftDocument);
+        self::assertSame('<p>p1</p>', $rows[2]->draftHtml);
+        self::assertSame('p1-online', $rows[2]->publishedDocument);
+        self::assertSame('<p>on</p>', $rows[2]->publishedHtml);
+        self::assertSame('{"by":"y"}', $rows[2]->publishedProvenance);
+        self::assertNotNull($rows[2]->publishedAt);
+        self::assertSame(7, $rows[3]->draftUpdatedBy);
+        self::assertNull($rows[1]->publishedDocument);
+        self::assertNull($rows[1]->publishedAt);
+    }
+
     public function testTheRowsHoldingATextAreFoundByEitherDocument(): void
     {
         $this->contentRows()->saveDraft($this->key(3, 'product', 'fr_FR'), '{"component":"Needle"}', 'h', null, null, 1);

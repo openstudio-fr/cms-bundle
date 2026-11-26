@@ -57,6 +57,11 @@ final class InMemoryPageReportRows implements PageReportRows
         );
     }
 
+    public function contentsOutOfTheBin(): array
+    {
+        return $this->outOfTheBin();
+    }
+
     public function publishedHtmlHolding(array $words): array
     {
         $needles = array_map(GeneralCollation::fold(...), $words);

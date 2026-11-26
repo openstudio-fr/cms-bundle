@@ -32,6 +32,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\PageInvalidator;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Partial\PartialCache;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
@@ -183,7 +184,7 @@ abstract class CmsIntegrationTestCase extends IntegrationTestCase
 
         return [
             ...ExportFormat::header('test', $locales, new \DateTimeImmutable()),
-            'pages' => [$this->getService(SiteExporter::class)->pageDocument($page, $locales)],
+            'pages' => [$this->getService(SiteExporter::class)->pageDocument($this->getService(PropelPageRows::class)->find((int) $page->getId()) ?? throw new \LogicException('The page is not stored.'), $locales)],
         ];
     }
 

@@ -394,6 +394,91 @@ final readonly class PropelPageRows implements PageRows
         return array_map($this->page(...), $rows);
     }
 
+    public function textsOfPages(array $ids): array
+    {
+        $ids = array_values(array_unique($ids));
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        /** @var list<array<string, mixed>> $rows */
+        $rows = CmsPageI18nQuery::create()
+            ->filterById($ids, Criteria::IN)
+            ->orderById()
+            ->orderByLocale()
+            ->select(['Id', 'Locale', 'Title', 'Slug', 'FixedUrl', 'Chapo', 'Description', 'MetaTitle', 'MetaDescription', 'OgTitle', 'OgDescription', 'OgImageId', 'TwitterCard', 'Canonical', 'Noindex', 'Nofollow', 'TranslatedFields'])
+            ->find()
+            ->toArray();
+
+        $texts = [];
+
+        foreach ($rows as $row) {
+            $locale = (string) $row['Locale'];
+            $texts[(int) $row['Id']][$locale] = new StoredPageTexts(
+                $locale,
+                self::text($row['Title']),
+                self::text($row['Slug']),
+                self::text($row['FixedUrl']),
+                self::text($row['Chapo']),
+                self::text($row['Description']),
+                self::text($row['MetaTitle']),
+                self::text($row['MetaDescription']),
+                self::text($row['OgTitle']),
+                self::text($row['OgDescription']),
+                self::number($row['OgImageId']),
+                self::text($row['TwitterCard']),
+                self::text($row['Canonical']),
+                (int) $row['Noindex'],
+                (int) $row['Nofollow'],
+                self::text($row['TranslatedFields']),
+            );
+        }
+
+        return $texts;
+    }
+
+    public function inTreeOrder(): array
+    {
+        /** @var list<array<string, mixed>> $rows */
+        $rows = CmsPageQuery::create()
+            ->filterByDeletedAt(null, Criteria::ISNULL)
+            ->orderByParent()
+            ->orderByPosition()
+            ->orderById()
+            ->select(self::PAGE_COLUMNS)
+            ->find()
+            ->toArray();
+
+        return array_map($this->page(...), $rows);
+    }
+
+    public function showing(array $imageIds): array
+    {
+        $imageIds = array_values(array_unique($imageIds));
+
+        if ([] === $imageIds) {
+            return [];
+        }
+
+        /** @var list<array<string, mixed>> $rows */
+        $rows = CmsPageQuery::create()
+            ->filterByDeletedAt(null, Criteria::ISNULL)
+            ->filterByImageId($imageIds, Criteria::IN)
+            ->orderById()
+            ->select(['Id', 'ImageId'])
+            ->find()
+            ->toArray();
+
+        $pages = [];
+
+        foreach ($rows as $row) {
+            $pages[(int) $row['Id']] = (int) $row['ImageId'];
+        }
+
+        return $pages;
+    }
+
     public function modelsOf(string $pageType): array
     {
         $ids = CmsPageQuery::create()->filterByPageType($pageType)->filterByModel(1)->orderById()->select(['Id'])->find()->toArray();

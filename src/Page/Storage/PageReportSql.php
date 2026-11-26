@@ -57,6 +57,22 @@ final class PageReportSql
     }
 
     /**
+     * Every column of the content of the pages out of the bin, by page then language.
+     *
+     * @return array{string, list<string>}
+     */
+    public static function contentsOutOfTheBin(): array
+    {
+        return [
+            'SELECT c.id, c.page_id, c.locale, c.draft_document, c.draft_html, c.published_document, c.published_html, c.published_at,'
+            .' c.draft_updated_by, c.draft_version, c.draft_provenance, c.published_provenance, c.translated_from, c.source_fingerprint,'
+            .' c.created_at, c.updated_at FROM cms_page_content c'
+            .' JOIN cms_page p ON p.id = c.page_id AND p.deleted_at IS NULL ORDER BY c.page_id, c.locale',
+            [],
+        ];
+    }
+
+    /**
      * @return array{string, list<string>}
      */
     public static function documents(): array

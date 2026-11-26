@@ -56,6 +56,17 @@ final readonly class PropelItemContentRows implements ItemContentRows
         return CmsItemContentQuery::create()->filterByItemType($itemType)->filterByItemId($itemId)->count() > 0;
     }
 
+    public function all(): array
+    {
+        $rows = [];
+
+        foreach (CmsItemContentQuery::create()->orderByItemType()->orderByItemId()->orderByLocale()->find() as $row) {
+            $rows[] = $this->stored($row);
+        }
+
+        return $rows;
+    }
+
     public function documents(): array
     {
         return $this->documentsOf(CmsItemContentQuery::create());
