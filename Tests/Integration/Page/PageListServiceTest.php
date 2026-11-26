@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageListRow;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
@@ -23,9 +25,7 @@ use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\LinkedPagesFinder;
-use TheliaCMS\Page\Admin\PageFilters;
 use TheliaCMS\Page\Admin\PageListPresenter;
-use TheliaCMS\Page\Admin\PageListRow;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

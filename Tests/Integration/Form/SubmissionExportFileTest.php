@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Form;
 
 use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionRepository;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -23,7 +24,6 @@ use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Propel;
 use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\SubmissionRepository;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;
 use TheliaCMS\Tests\Integration\CountsStatements;

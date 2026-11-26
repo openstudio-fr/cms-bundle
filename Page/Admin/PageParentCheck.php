@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
-use TheliaCMS\Partial\Catalogue\PickablePages;
+use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 
 /**
  * Whether a page can be placed under the page an editor gave: the parent is a

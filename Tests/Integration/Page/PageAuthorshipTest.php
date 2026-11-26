@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\Admin;
@@ -26,7 +27,6 @@ use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\PagePlacement;
 use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Kind\DeclaresTestKinds;

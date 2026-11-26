@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone;
 
+use OpenStudio\CmsBundle\Content\Kind\ContentKind;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Content\Kind\ContentKind;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Zone\Admin\ZoneScreenNotes;

@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Settings;
 
+use OpenStudio\CmsBundle\Content\Site\SiteComponentStyles;
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
-use TheliaCMS\Content\Site\SiteComponentStyles;
 
 /**
  * Links the stylesheets of the CMS into the head of every page.

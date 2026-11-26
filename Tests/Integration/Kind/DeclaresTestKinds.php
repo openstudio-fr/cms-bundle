@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;

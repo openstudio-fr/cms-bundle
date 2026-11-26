@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Content\Site;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use Propel\Runtime\Propel;
 use Symfony\Component\Filesystem\Filesystem;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Media\Icon\IconNames;
 use TheliaCMS\Model\CmsPageContentQuery;

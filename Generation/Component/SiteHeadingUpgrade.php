@@ -16,11 +16,11 @@ namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\HeadingChoice;
 use TheliaCMS\Content\HeadingSection;
-use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\Usage;

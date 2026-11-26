@@ -16,6 +16,8 @@ namespace TheliaCMS\ImportExport;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\ImportExport\MediaReferences;
@@ -37,8 +39,6 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Model\ModuleQuery;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Zone\HeaderZone;

@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\PagePlace;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
@@ -28,7 +29,6 @@ use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\Admin\PagePlacement;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\PropelPageRows;

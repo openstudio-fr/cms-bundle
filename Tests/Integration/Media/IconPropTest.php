@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Media;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use Thelia\Model\Lang;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Media\Icon\IconNames;
 use TheliaCMS\Media\Icon\ThemeIcons;
 use TheliaCMS\Model\CmsPage;

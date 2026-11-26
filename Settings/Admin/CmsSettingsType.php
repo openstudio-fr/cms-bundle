@@ -17,6 +17,7 @@ namespace TheliaCMS\Settings\Admin;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicySettings;
+use OpenStudio\CmsBundle\Http\PageCachePolicy;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\IpAllowlist;
 use OpenStudio\CmsBundle\Settings\SiteMode;
@@ -31,7 +32,6 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Http\PageCachePolicy;
 use TheliaCMS\Page\Admin\PageParentCheck;
 use TheliaCMS\TheliaCMS;
 

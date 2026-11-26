@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\Throttle;
 use OpenStudio\CmsBundle\Form\ThrottleScope;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\Throttle;
 use TheliaCMS\Tests\Support\InMemoryThrottleCounter;
 
 final class ThrottleTest extends TestCase

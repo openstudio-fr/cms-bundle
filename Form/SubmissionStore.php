@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionValues;
 use OpenStudio\CmsBundle\Form\SubmissionData;
+use OpenStudio\CmsBundle\Form\SubmissionRateLimiter;
 use OpenStudio\CmsBundle\Form\ValidatedSubmission;
 use OpenStudio\CmsBundle\Form\VisitorFingerprint;
 use TheliaCMS\Webhook\SubmissionWebhook;

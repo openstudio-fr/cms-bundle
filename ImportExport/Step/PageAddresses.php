@@ -16,13 +16,13 @@ namespace TheliaCMS\ImportExport\Step;
 
 use OpenStudio\CmsBundle\Address\Holding;
 use OpenStudio\CmsBundle\Address\PageAddresses as AddressStore;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
-use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\PageAuthorship;
 
 /**
  * Where the pages of a file are on this site already, and the address they take.

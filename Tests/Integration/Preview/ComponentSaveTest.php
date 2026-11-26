@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Preview;
 
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -30,7 +31,6 @@ use TheliaCMS\Content\ImageSection;
 use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Content\SectionAvailability;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Generation\Admin\SectionFormBuilder;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;

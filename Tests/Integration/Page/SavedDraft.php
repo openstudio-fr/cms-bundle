@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\PageForm;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\Admin\PageForm;
 use TheliaCMS\Page\Field\PageFields;
 use TheliaCMS\Page\PropelPageRows;
 

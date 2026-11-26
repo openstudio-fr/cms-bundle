@@ -16,13 +16,13 @@ namespace TheliaCMS\Sitemap;
 
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\ScheduledChanges;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Sitemap\SitemapEntry;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Page\ScheduledChanges;
 
 /**
  * Adds the CMS pages to the sitemap of the theme.

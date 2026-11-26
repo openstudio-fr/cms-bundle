@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Http;
 
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Http\PageCachePolicy;
+use OpenStudio\CmsBundle\Page\ScheduledChanges;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
@@ -23,8 +25,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use TheliaCMS\Http\PageCachePolicy;
-use TheliaCMS\Page\ScheduledChanges;
 use TheliaCMS\Tests\Support\InMemoryPageRows;
 use TheliaCMS\Tests\Support\InMemorySettingStore;
 

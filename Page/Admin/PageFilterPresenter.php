@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageDate;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;

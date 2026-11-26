@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Kind;
 
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Kind\InvalidContentKindException;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Tests\Support\GuideKind;
 
 /**

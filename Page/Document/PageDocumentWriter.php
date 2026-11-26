@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentUpload;
 use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Storage\Transactions;

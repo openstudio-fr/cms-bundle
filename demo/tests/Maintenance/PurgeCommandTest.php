@@ -34,8 +34,9 @@ final class PurgeCommandTest extends KernelTestCase
         $tester = new CommandTester($command);
 
         self::assertSame(0, $tester->execute([]));
-        // The storage of the product comes to Symfony at step 4: no purge yet.
-        self::assertStringContainsString('No purge is registered', $tester->getDisplay());
+        // The purges of the forms moved to the core with their storage: the answers and the counters.
+        self::assertStringContainsString('CMS form submissions past their retention: 0 deleted', $tester->getDisplay());
+        self::assertStringContainsString('CMS form counters past their window: 0 deleted', $tester->getDisplay());
     }
 
     public function testEachPurgeReportsItsLineAndHonoursTheDryRun(): void

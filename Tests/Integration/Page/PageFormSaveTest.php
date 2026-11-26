@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\Admin\PageForm;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
@@ -23,7 +24,6 @@ use Thelia\Model\LangQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\Admin\PageForm;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Field\InvalidFieldsException;
 use TheliaCMS\Page\PageTagWriter;

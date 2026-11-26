@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
@@ -76,7 +77,6 @@ use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Catalogue\PropelItemRevisionRows;
 use TheliaCMS\Catalogue\TheliaCatalogueRecords;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
-use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Content\Section\SectionStories;
 use TheliaCMS\Content\Site\PropelComponentRows;
 use TheliaCMS\Form\PropelFormRows;
@@ -494,9 +494,6 @@ class TheliaCMS extends BaseModule
                 // Built per call by ContentTargets, around the page or the item they serve.
                 __DIR__.'/Page/Admin/PageContentTarget.php',
                 __DIR__.'/Page/Admin/PageContentRow.php',
-                // Built by LinkedPagesFinder for the drawer of the pages of an element.
-                __DIR__.'/Page/Admin/LinkedPage.php',
-                __DIR__.'/Page/Admin/LinkedPages.php',
                 __DIR__.'/Page/Admin/KindContentTarget.php',
                 __DIR__.'/Catalogue/Admin/ItemContentTarget.php',
                 __DIR__.'/Catalogue/Admin/ItemContentRow.php',
@@ -525,7 +522,6 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/Content/Section/SectionStories.php',
                 // Value objects and messages of the video conversion, built by the code that sends them.
                 __DIR__.'/Media/Video/ConvertVideo.php',
-                __DIR__.'/Page/Document/PageDocumentUpload.php',
                 // Registered below, guarded: it implements a SEOne interface.
                 __DIR__.'/Seo/*',
                 // Same, for TntSearch: the class extends one of its own, so

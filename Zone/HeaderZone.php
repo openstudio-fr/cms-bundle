@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone;
 
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
@@ -22,8 +24,6 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\TheliaCMS;
 
 /**

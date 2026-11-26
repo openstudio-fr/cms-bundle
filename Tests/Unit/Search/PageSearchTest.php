@@ -16,9 +16,9 @@ namespace TheliaCMS\Tests\Unit\Search;
 
 use OpenStudio\CmsBundle\Page\Storage\PageSearchHit;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchHits;
+use OpenStudio\CmsBundle\Search\PageSearch;
 use OpenStudio\CmsBundle\Search\SearchTerms;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Search\PageSearch;
 use TheliaCMS\Tests\Support\ReadOnlyPageSearchRows;
 
 /**

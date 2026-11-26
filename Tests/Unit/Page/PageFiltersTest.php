@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\Admin\PageDate;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
-use TheliaCMS\Page\Admin\PageFilters;
 
 /**
  * What the page listing was asked to show, read from the address and written back

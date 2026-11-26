@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
-use TheliaCMS\Content\Kind\ContentKind;
+use OpenStudio\CmsBundle\Content\Kind\ContentKind;
 
 /**
  * A kind of content a module could declare (the size guides of a shop), with

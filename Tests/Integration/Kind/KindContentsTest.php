@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Kind\KindContentDeletionRefusedException;
 use OpenStudio\CmsBundle\Content\Kind\KindContentNotFoundException;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;

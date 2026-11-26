@@ -16,6 +16,7 @@ namespace TheliaCMS\Partial\Admin;
 
 use OpenStudio\CmsBundle\Locale\ShopLanguages;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
+use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,7 +26,6 @@ use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Partial\Catalogue\PickableCategories;
 use TheliaCMS\Partial\Catalogue\PickableContents;
 use TheliaCMS\Partial\Catalogue\PickableFolders;
-use TheliaCMS\Partial\Catalogue\PickablePages;
 use TheliaCMS\Partial\Catalogue\PickableProducts;
 use TheliaCMS\TheliaCMS;
 

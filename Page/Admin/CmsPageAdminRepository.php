@@ -15,6 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageListRow;
+use OpenStudio\CmsBundle\Page\Admin\PageResults;
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Storage\AdminListedPage;
@@ -26,7 +30,6 @@ use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Tools\URL;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\TheliaCMS;
 
 /**

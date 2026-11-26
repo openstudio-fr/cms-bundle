@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Front;
 
+use OpenStudio\CmsBundle\Content\Site\SiteComponentStyles;
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Settings\SiteStylesCss;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -22,7 +23,6 @@ use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Content\Site\SiteComponentStyles;
 use TheliaCMS\Settings\SiteFonts;
 use TheliaCMS\Settings\SiteStyles;
 
