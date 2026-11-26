@@ -17,6 +17,7 @@ namespace TheliaCMS\Page;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagExistsException;
 use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Page\PageTagRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -54,7 +55,7 @@ final readonly class PageTagWriter
             throw new \InvalidArgumentException(\sprintf('"%s" is not a valid tag name.', $name));
         }
 
-        $existing = $this->tags->findByName($name, $connection);
+        $existing = $this->tags->findByName($name);
 
         if ($existing instanceof StoredTag) {
             return $existing;

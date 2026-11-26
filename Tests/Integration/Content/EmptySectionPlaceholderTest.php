@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\ImageSection;
 use OpenStudio\CmsBundle\Content\Section;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\ImageSection;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;

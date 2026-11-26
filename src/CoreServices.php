@@ -118,6 +118,18 @@ final class CoreServices
                 __DIR__.'/Content/PropSchema.php',
                 __DIR__.'/Content/InvalidDocumentException.php',
                 __DIR__.'/Content/UnknownSectionException.php',
+                // Value objects and results of the content and of the generation, built by the code that uses them (they
+                // were excluded from the load of the Thelia module):
+                __DIR__.'/Content/Document.php',
+                __DIR__.'/Content/Editing/RestorableDraft.php',
+                __DIR__.'/Content/Editing/TranslationSource.php',
+                __DIR__.'/Content/Partial/PartialSection.php',
+                __DIR__.'/Content/Theme/ThemeComponentSection.php',
+                __DIR__.'/Content/Theme/ThemeSections.php',
+                __DIR__.'/Content/Site/SiteComponentSection.php',
+                __DIR__.'/Generation/PageHeader.php',
+                __DIR__.'/Generation/HeaderOutcome.php',
+                __DIR__.'/Generation/Alongside.php',
                 // Wired by hand in TheliaCMS::configureServices(), only when ux-icons is installed: it
                 // implements one of its interfaces and joins its chain of registries by a tag.
                 __DIR__.'/Media/Icon/CmsIconRegistry.php',

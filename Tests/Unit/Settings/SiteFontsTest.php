@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Settings;
 
+use OpenStudio\CmsBundle\Settings\SiteFonts;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Settings\SiteFonts;
 
 final class SiteFontsTest extends TestCase
 {

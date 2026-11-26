@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Generation\TranslationGraft;
 
 /**
  * A translation is written onto its source: the words are the answer's, every

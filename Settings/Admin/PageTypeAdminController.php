@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Page\PageTemplateResolver;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeDetails;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\Admin\PageTypeCreateType;
@@ -40,7 +41,6 @@ use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
 use Twig\Environment;
 

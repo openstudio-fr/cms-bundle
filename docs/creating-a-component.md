@@ -3,7 +3,7 @@
 A page is a document: an ordered list of sections, each naming a component of
 the catalogue and carrying its props ([sections.md](sections.md)). The
 catalogue is built from every class implementing
-`TheliaCMS\Content\SectionDefinitionInterface` and from the providers that
+`OpenStudio\CmsBundle\Content\SectionDefinitionInterface` and from the providers that
 bring several at once. There are three ways to add to it: open a Twig
 component the theme already has, write a class in a module, or have the
 generator make one in the back office, from **CMS > Components** or from the
@@ -184,7 +184,7 @@ namespace MyModule\Content\Section;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
 use Twig\Environment;
 
 /**

@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
-use TheliaCMS\Content\Document;
-use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPageQuery;

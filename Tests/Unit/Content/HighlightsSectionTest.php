@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\HighlightsSection;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\HighlightsSection;
 
 final class HighlightsSectionTest extends TestCase
 {

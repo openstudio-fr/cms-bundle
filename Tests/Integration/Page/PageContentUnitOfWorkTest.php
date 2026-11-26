@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
@@ -26,7 +27,6 @@ use Thelia\Domain\Webhook\WebhookStatus;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Model\WebhookSubscription;
 use Thelia\Model\WebhookSubscriptionQuery;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;

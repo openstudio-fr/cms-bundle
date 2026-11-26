@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;

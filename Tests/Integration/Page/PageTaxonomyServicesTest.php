@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\PageTagColor;
+use OpenStudio\CmsBundle\Page\PageTagRepository;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -22,14 +26,10 @@ use Thelia\Core\HttpFoundation\Request;
 use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
-use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Page\PropelPageTypeRows;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\RecordingCachePurger;
 

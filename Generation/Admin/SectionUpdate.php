@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Generation\GenerationLog;
 
 /**

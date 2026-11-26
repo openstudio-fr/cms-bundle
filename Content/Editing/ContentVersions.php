@@ -14,12 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Editing;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\RestorableDraft;
 use OpenStudio\CmsBundle\Content\Editing\Revision;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Document;
 
 /**
  * The versions kept of a content, per language: one snapshot per publication,

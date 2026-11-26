@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\SectionProviderInterface;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
+use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\SectionProviderInterface;
-use TheliaCMS\Content\Site\SiteComponentSection;
-use TheliaCMS\Content\Site\SiteTemplateRenderer;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 final class SectionCatalogPrototypeTest extends TestCase

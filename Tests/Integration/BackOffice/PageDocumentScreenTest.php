@@ -21,10 +21,10 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageDocumentQuery;
-use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
 
 /**
  * The Documents tab of the edit screen of a page: files added, described in
@@ -45,7 +45,7 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
 
     protected function tearDown(): void
     {
-        $storage = new PageDocumentStorage();
+        $storage = TheliaLocalFiles::documents();
 
         foreach (CmsPageDocumentQuery::create()->select(['File'])->find()->toArray() as $file) {
             $storage->delete((string) $file);
@@ -191,7 +191,7 @@ final class PageDocumentScreenTest extends AdminScreenTestCase
         $mine = $this->documents($id)[0];
         $theirs = $this->documents($other)[0];
         $token = $this->tokenOfTheScripts($this->screen($this->edit($id)));
-        $path = (new PageDocumentStorage())->path($mine->file);
+        $path = TheliaLocalFiles::documents()->path($mine->file);
 
         self::assertFileExists($path);
         self::assertSame(404, $this->send('POST', \sprintf('/admin/cms/pages/%d/documents/%d/delete', $id, $theirs->id), ['_token' => $token]), 'The address names the page and the document.');

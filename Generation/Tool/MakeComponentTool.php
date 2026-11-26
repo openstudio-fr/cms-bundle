@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Generation\CatalogSheet;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Domain\Ai\AiToolDefinition;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Generation\CatalogSheet;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentResult;

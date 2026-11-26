@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\SectionCatalog;
 
 /**
  * The full schema documents and validates the catalogue; the strict one is

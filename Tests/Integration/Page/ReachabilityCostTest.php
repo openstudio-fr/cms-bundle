@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Form\FormCatalog;
 use OpenStudio\CmsBundle\Form\Storage\FormTexts;
 use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
@@ -22,7 +23,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
-use TheliaCMS\Form\FormCatalog;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Menu\MenuTargetResolver;

@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\SectionCatalog;
 
 /**
  * What stands between whoever wrote a document — an editor, an import, a

@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\RunDetails;
+use OpenStudio\CmsBundle\Generation\Text\TextSanitizer;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiAudience;
 use Thelia\Domain\Ai\AiCapability;

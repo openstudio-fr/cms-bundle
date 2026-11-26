@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Form\Front;
 
 use OpenStudio\CmsBundle\Form\AntiSpam;
+use OpenStudio\CmsBundle\Form\FormCatalog;
 use OpenStudio\CmsBundle\Form\FormDefinition;
 use OpenStudio\CmsBundle\Form\Front\ReturnPath;
 use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
@@ -31,7 +32,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Form\FormCatalog;
 use TheliaCMS\Form\SubmissionStore;
 
 /**

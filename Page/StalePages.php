@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Page\Storage\TranslatedPageContent;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\TranslationFreshness;
 
 /**

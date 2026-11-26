@@ -16,6 +16,7 @@ namespace TheliaCMS\ImportExport\Step;
 
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\Storage\MenuEntryValues;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
@@ -27,7 +28,6 @@ use Thelia\Model\FolderQuery;
 use Thelia\Model\ProductQuery;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\DealerStores;
-use TheliaCMS\ImportExport\SiteDocument;
 
 /**
  * The menus of a file, with their entries.

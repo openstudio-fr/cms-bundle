@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Address\TheliaPageAddresses;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Install\HomePageSeeder;
 use TheliaCMS\Install\LegalPagesSeeder;
 use TheliaCMS\Page\PropelPageContentRows;

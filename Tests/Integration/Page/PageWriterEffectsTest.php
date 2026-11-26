@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\PagePlace;
@@ -28,7 +29,6 @@ use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\PropelPageRows;
@@ -295,7 +295,7 @@ final class PageWriterEffectsTest extends CmsIntegrationTestCase
 
         $this->writer->place($a, $b, PagePlacement::After);
 
-        self::assertContains(CacheTags::partial(\TheliaCMS\Partial\Definition\PageListPartial::NAME), $this->purger->purged, 'The lists follow the order of the tree.');
+        self::assertContains(CacheTags::partial(\OpenStudio\CmsBundle\Partial\Definition\PageListPartial::NAME), $this->purger->purged, 'The lists follow the order of the tree.');
         self::assertNotContains(CacheTags::page($a), $this->purger->purged);
 
         $this->purger->purged = [];

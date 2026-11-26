@@ -16,14 +16,14 @@ namespace TheliaCMS\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Generation\CatalogSheet;
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Generation\CatalogSheet;
 use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 /**

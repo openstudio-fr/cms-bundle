@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Module;
 
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\RewritingUrlQuery;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\TheliaCMS;

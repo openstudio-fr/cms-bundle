@@ -14,9 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -25,9 +29,6 @@ use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\AiToolDefinition;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\Component\ComponentPrompt;
@@ -40,7 +41,6 @@ use TheliaCMS\Generation\PromptBuilder;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
 use TheliaCMS\Generation\Tool\ReadUrlTool;
-use TheliaCMS\Generation\TranslationGraft;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageGenerationQuery;
@@ -98,7 +98,7 @@ final class MakeComponentToolTest extends CmsIntegrationTestCase
 
         $this->api->answer(FakeAiGateway::response($document));
         $otherLocale = 'fr_FR' === $this->locale() ? 'en_US' : 'fr_FR';
-        $this->generator()->generate(GenerationRequest::translation($this->target($page), $otherLocale, \TheliaCMS\Content\Document::richText('<p>Source</p>'), $this->locale())->withComponentMaking(true));
+        $this->generator()->generate(GenerationRequest::translation($this->target($page), $otherLocale, \OpenStudio\CmsBundle\Content\Document::richText('<p>Source</p>'), $this->locale())->withComponentMaking(true));
         self::assertNotContains(MakeComponentTool::NAME, self::toolNames($this->api->requests[3]->tools), 'A translation keeps the components of its source.');
     }
 
@@ -152,7 +152,7 @@ final class MakeComponentToolTest extends CmsIntegrationTestCase
     {
         $this->makingOn();
         $page = $this->createPage('Nos formules', published: false);
-        $this->getService(SiteComponentRepository::class)->save((new \TheliaCMS\Content\Site\SiteComponentValidator())->validate(PriceTable::component()), SiteComponentRepository::STATUS_READY);
+        $this->getService(SiteComponentRepository::class)->save((new \OpenStudio\CmsBundle\Content\Site\SiteComponentValidator())->validate(PriceTable::component()), SiteComponentRepository::STATUS_READY);
         $this->getService(SectionCatalog::class)->reset();
 
         $this->api
@@ -251,7 +251,7 @@ final class MakeComponentToolTest extends CmsIntegrationTestCase
             new GatewayFailures($this->getService(TranslatorInterface::class)),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
-            $this->getService(\TheliaCMS\Generation\EditorValues::class),
+            $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),
         );
     }
 

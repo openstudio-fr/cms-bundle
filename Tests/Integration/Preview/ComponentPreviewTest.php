@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Preview;
 
+use OpenStudio\CmsBundle\Content\ImageSection;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Symfony\Component\DomCrawler\Crawler;
-use TheliaCMS\Content\ImageSection;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Generation\Admin\SectionFormBuilder;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;

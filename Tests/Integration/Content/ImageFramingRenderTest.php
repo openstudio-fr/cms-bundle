@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\ImageFraming;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\ImageFraming;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;

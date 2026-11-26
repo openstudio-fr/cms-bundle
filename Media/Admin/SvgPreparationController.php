@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconName;
 use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
+use OpenStudio\CmsBundle\Media\Icon\IconUsageDecision;
 use OpenStudio\CmsBundle\Media\Icon\IconUsageDraft;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
@@ -42,7 +43,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Media\Icon\IconUsageDecision;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 

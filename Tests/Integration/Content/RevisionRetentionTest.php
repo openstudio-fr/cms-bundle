@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Content;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsItemRevisionQuery;
 use TheliaCMS\Model\CmsPage;

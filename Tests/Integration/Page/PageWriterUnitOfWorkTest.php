@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Connection\ConnectionWrapper;
@@ -24,12 +25,11 @@ use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
-use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
 
 /**
  * The unit of work of the writes of a page: what the bin and the settings write goes in one transaction with the
@@ -158,7 +158,7 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
         $path = tempnam(sys_get_temp_dir(), 'cms-page-document-');
         file_put_contents($path, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
         $stored = $this->getService(PageDocumentWriter::class)->add((int) $page->getId(), [new UploadedFile($path, 'fiche.pdf', null, \UPLOAD_ERR_OK, test: true)])->stored[0];
-        $file = (new PageDocumentStorage())->path($stored->file);
+        $file = TheliaLocalFiles::documents()->path($stored->file);
         $this->writer()->moveToTrash((int) $page->getId());
         $this->getPropelConnection()->prepare('UPDATE cms_page SET deleted_at = ? WHERE id = ?')->execute(['2000-01-01 00:00:00', $page->getId()]);
         $this->getPropelConnection()->exec('DROP TRIGGER IF EXISTS '.self::TRIGGER);
@@ -186,7 +186,7 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
         $path = tempnam(sys_get_temp_dir(), 'cms-page-document-');
         file_put_contents($path, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
         $stored = $this->getService(PageDocumentWriter::class)->add((int) $page->getId(), [new UploadedFile($path, 'fiche.pdf', null, \UPLOAD_ERR_OK, test: true)])->stored[0];
-        $file = (new PageDocumentStorage())->path($stored->file);
+        $file = TheliaLocalFiles::documents()->path($stored->file);
         $this->writer()->moveToTrash((int) $page->getId());
         $this->getPropelConnection()->prepare('UPDATE cms_page SET deleted_at = ? WHERE id = ?')->execute(['2000-01-01 00:00:00', $page->getId()]);
         $purger = $this->getService(TrashPurger::class);

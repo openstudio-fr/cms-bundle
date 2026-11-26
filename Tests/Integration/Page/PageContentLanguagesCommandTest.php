@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Locale\Languages;
 use Symfony\Component\Console\Tester\CommandTester;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PublishPagesCommand;
 use TheliaCMS\Page\RenderPagesCommand;

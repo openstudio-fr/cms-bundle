@@ -19,13 +19,13 @@ use OpenStudio\CmsBundle\Menu\MenuAddress;
 use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
 use OpenStudio\CmsBundle\Menu\ResolvedTarget;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
 use Thelia\Model\ProductQuery;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Page\PublishedPageRepository;
 
 /**
  * Turns a stored menu entry into the label and the address it has in one

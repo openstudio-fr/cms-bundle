@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\BackOffice;
 
+use OpenStudio\CmsBundle\Content\ColumnsSection;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Form\Admin\CmsFormFieldType;
 use OpenStudio\CmsBundle\Generation\Admin\BriefType;
@@ -38,10 +42,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Content\ColumnsSection;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Form\Admin\CmsFormType;
 use TheliaCMS\Menu\Admin\CmsMenuItemType;
 use TheliaCMS\Page\CmsUrlService;

@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Catalogue;
 
+use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;
+use OpenStudio\CmsBundle\Content\Document;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Catalogue\Admin\ItemContentStatus;
-use TheliaCMS\Content\Document;
 
 final class ItemContentStatusTest extends TestCase
 {

@@ -14,9 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation\Component;
 
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
@@ -29,8 +31,6 @@ use Thelia\Model\Lang;
 use Thelia\Model\Product;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\PropelItemContentRows;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;

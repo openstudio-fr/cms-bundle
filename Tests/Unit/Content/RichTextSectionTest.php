@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
 use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 
@@ -58,8 +58,8 @@ final class RichTextSectionTest extends TestCase
         return new ThemeComponentSections(
             $theme,
             new ComponentPropsReader($this->createStub(Environment::class), $this->createStub(UrlGeneratorInterface::class), $theme),
-            $this->createStub(ComponentRendererInterface::class),
             new NullLogger(),
+            $this->createStub(ComponentRendererInterface::class),
         );
     }
 }

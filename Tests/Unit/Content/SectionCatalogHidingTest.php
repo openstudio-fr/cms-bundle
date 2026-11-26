@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\SectionHidingInterface;
+use OpenStudio\CmsBundle\Content\SectionProviderInterface;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use PHPUnit\Framework\TestCase;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\SectionProviderInterface;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
 
 /**
  * A theme that opens a component of its own for something puts the

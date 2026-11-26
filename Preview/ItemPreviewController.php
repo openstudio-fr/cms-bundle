@@ -16,6 +16,7 @@ namespace TheliaCMS\Preview;
 
 use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -24,7 +25,6 @@ use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Partial\PartialRenderer;
 
 /**
  * Shows the draft of the document of a catalogue item to whoever holds a

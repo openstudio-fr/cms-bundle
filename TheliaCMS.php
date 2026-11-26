@@ -24,10 +24,12 @@ use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Http\SharedPageCache;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\CmsIconRegistry;
 use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
@@ -39,6 +41,7 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
@@ -55,6 +58,7 @@ use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
@@ -87,6 +91,7 @@ use TheliaCMS\Content\Site\PropelComponentRows;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Form\PropelSubmissionRows;
 use TheliaCMS\Form\PropelThrottleCounter;
+use TheliaCMS\Form\TheliaCountries;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Http\SharedCache\CmsSharedCacheContributor;
@@ -486,9 +491,6 @@ class TheliaCMS extends BaseModule
                 // Value objects: instantiated by the services that build them,
                 // never wired by the container.
                 __DIR__.'/Catalogue/CatalogueItem.php',
-                __DIR__.'/Content/Document.php',
-                __DIR__.'/Content/Editing/RestorableDraft.php',
-                __DIR__.'/Content/Editing/TranslationSource.php',
                 // Payloads of the webhooks: built by the transformer of the core.
                 __DIR__.'/Webhook/*Payload.php',
                 // Built per call by ContentTargets, around the page or the item they serve.
@@ -499,17 +501,10 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/Catalogue/Admin/ItemContentRow.php',
                 // Built by their providers, one per partial or per component
                 // of the theme, never wired by the container.
-                __DIR__.'/Content/Partial/PartialSection.php',
-                __DIR__.'/Content/Theme/ThemeComponentSection.php',
-                __DIR__.'/Content/Theme/ThemeSections.php',
-                __DIR__.'/Content/Site/SiteComponentSection.php',
                 __DIR__.'/Generation/Component/ComponentResult.php',
                 __DIR__.'/Generation/Component/ComponentCandidate.php',
                 __DIR__.'/Generation/GenerationRequest.php',
                 __DIR__.'/Generation/GenerationResult.php',
-                __DIR__.'/Generation/PageHeader.php',
-                __DIR__.'/Generation/HeaderOutcome.php',
-                __DIR__.'/Generation/Alongside.php',
                 __DIR__.'/Generation/GenerationTarget.php',
                 __DIR__.'/Generation/Admin/ContentSubject.php',
                 __DIR__.'/Generation/Admin/GenerationOutcome.php',
@@ -564,6 +559,8 @@ class TheliaCMS extends BaseModule
 
         // The languages port of the core: the languages of the shop, of the visitor, of the edited translation.
         $servicesConfigurator->alias(Languages::class, TheliaLanguages::class);
+        // The countries a form offers: the visible ones of the shop.
+        $servicesConfigurator->alias(Countries::class, TheliaCountries::class);
 
         // The addresses port of the core: the addresses of the pages in rewriting_url, their absolute form.
         $servicesConfigurator->alias(PageAddresses::class, TheliaPageAddresses::class);
@@ -573,6 +570,14 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(MediaLibrary::class, TheliaMediaLibrary::class);
         $servicesConfigurator->alias(MediaTags::class, TheliaMediaTags::class);
         $servicesConfigurator->alias(SvgCleaner::class, TheliaSvgCleaner::class);
+
+        // The files the site keeps outside the database, under the local directory of the host, which outlives the deployments.
+        $servicesConfigurator->set(PageDocumentStorage::class)
+            ->autowire(true)
+            ->arg('$directory', THELIA_LOCAL_DIR.'media'.\DIRECTORY_SEPARATOR.'documents'.\DIRECTORY_SEPARATOR.'cms-page'.\DIRECTORY_SEPARATOR);
+        $servicesConfigurator->set(SiteFonts::class)
+            ->autowire(true)
+            ->arg('$directory', THELIA_LOCAL_DIR.'media'.\DIRECTORY_SEPARATOR.'cms-fonts');
 
         // The storage port of the core: one unit of work on the Propel connection, the tables of the module through Propel.
         $servicesConfigurator->alias(TransactionBoundary::class, PropelTransactionBoundary::class);
@@ -634,6 +639,8 @@ class TheliaCMS extends BaseModule
             $servicesConfigurator->set(CoreSharedCache::class)
                 ->autowire(true)
                 ->autoconfigure(true);
+
+            $servicesConfigurator->alias(SharedPageCache::class, CoreSharedCache::class);
 
             $servicesConfigurator->set(SharedMaxAgeCapListener::class)
                 ->autowire(true)

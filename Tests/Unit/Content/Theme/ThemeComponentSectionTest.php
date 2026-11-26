@@ -16,12 +16,12 @@ namespace TheliaCMS\Tests\Unit\Content\Theme;
 
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Component\Translation\Translator;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
 use Twig\Markup;
 
 /**

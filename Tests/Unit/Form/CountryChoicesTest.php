@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Form;
 
+use OpenStudio\CmsBundle\Form\CountryChoices;
 use OpenStudio\CmsBundle\Form\FieldType;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Form\CountryChoices;
+use TheliaCMS\Tests\Support\InMemoryCountries;
 
 /**
  * A list of countries is read by its first letter: an accented name sorted
@@ -34,6 +35,24 @@ final class CountryChoicesTest extends TestCase
             ['Allemagne', 'Égypte', 'Espagne', 'France', 'Zambie'],
             CountryChoices::sorted(['Zambie', 'Égypte', 'France', 'Allemagne', 'Espagne'], 'fr_FR'),
         );
+    }
+
+    public function testTheChoicesAreTheNamesOfTheHostSortedAndEachOnce(): void
+    {
+        if (!class_exists(\Collator::class)) {
+            self::markTestSkipped('The intl extension sorts by language.');
+        }
+
+        $choices = new CountryChoices(new InMemoryCountries([
+            'fr_FR' => ['Zambie', 'Égypte', 'France', 'Allemagne', 'France', 'Espagne'],
+            'en_US' => ['Spain', 'Germany'],
+            'sv_SE' => ['Åland', 'Zambia', 'Albania'],
+        ]));
+
+        self::assertSame(['Allemagne', 'Égypte', 'Espagne', 'France', 'Zambie'], $choices->forLocale('fr_FR'));
+        self::assertSame(['Germany', 'Spain'], $choices->forLocale('en_US'));
+        self::assertSame(['Albania', 'Zambia', 'Åland'], $choices->forLocale('sv_SE'), 'Swedish reads the A with a ring after Z.');
+        self::assertSame([], $choices->forLocale('it_IT'));
     }
 
     public function testNamesACountryLeftUntranslatedFromItsIsoCode(): void

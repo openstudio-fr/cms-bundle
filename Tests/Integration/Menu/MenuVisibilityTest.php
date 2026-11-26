@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Menu;
 
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Core\Content\Slot\ContentSlots;
 use Thelia\Model\LangQuery;
-use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;

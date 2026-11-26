@@ -368,7 +368,7 @@ final class FormSubmissionTest extends CmsIntegrationTestCase
 
     private function form(): StoredForm
     {
-        $form = $this->getService(\TheliaCMS\Form\FormCatalog::class)->record(self::CODE);
+        $form = $this->getService(\OpenStudio\CmsBundle\Form\FormCatalog::class)->record(self::CODE);
         self::assertInstanceOf(StoredForm::class, $form);
 
         return $form;

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Front;
 
+use OpenStudio\CmsBundle\Http\PageCacheListener;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -26,7 +27,6 @@ use Thelia\Core\Hook\Theme\ThemeHookInterface;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\PrintedDocuments;
-use TheliaCMS\Http\PageCacheListener;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\TheliaCMS;
 use Twig\Environment;

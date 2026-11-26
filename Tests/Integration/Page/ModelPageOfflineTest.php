@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Search\PageSearch;
 use OpenStudio\CmsBundle\Search\SearchTerms;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 

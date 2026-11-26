@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\Admin;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Generation\PageHeader;
-use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
@@ -293,8 +293,8 @@ final class PageAuthorshipTest extends CmsIntegrationTestCase
         $this->actAs($this->editor);
 
         $this->getService(SiteImporter::class)->import(SiteDocument::fromArray([
-            'format' => \TheliaCMS\ImportExport\ExportFormat::NAME,
-            'version' => \TheliaCMS\ImportExport\ExportFormat::VERSION,
+            'format' => \OpenStudio\CmsBundle\ImportExport\ExportFormat::NAME,
+            'version' => \OpenStudio\CmsBundle\ImportExport\ExportFormat::VERSION,
             'module_version' => '2.3.1',
             'locales' => [$locale],
             'pages' => [['uid' => 'signed', 'parent' => null, 'translations' => [$locale => ['title' => 'Page signée par l’import', 'slug' => 'page-signee-par-l-import', 'fixed_url' => 'adresse-d-un-produit-signe']]]],

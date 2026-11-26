@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\TranslatableWords;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Content\Editing\TranslationSource;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\TranslatableWords;
 
 /**
  * The header of a page is followed like a section: a fingerprint of its words

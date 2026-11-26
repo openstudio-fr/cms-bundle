@@ -14,6 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\ImageSection;
+use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
 use OpenStudio\CmsBundle\Generation\Brief;
@@ -23,7 +28,10 @@ use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
+use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
+use OpenStudio\CmsBundle\Generation\TranslationGraft;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -38,11 +46,6 @@ use Thelia\Domain\Ai\UntrustedSource;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\ImageSection;
-use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\DocumentChecker;
@@ -50,17 +53,14 @@ use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Generation\PromptBuilder;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
 use TheliaCMS\Generation\Tool\ReadUrlTool;
-use TheliaCMS\Generation\TranslationGraft;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Support\FakeAiGateway;
@@ -1130,7 +1130,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
             new GatewayFailures($this->getService(TranslatorInterface::class)),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
-            $this->getService(\TheliaCMS\Generation\EditorValues::class),
+            $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),
         );
     }
 

@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Twig;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use Thelia\Domain\Ai\Twig\AiTransparencyExtension;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Catalogue\PrintedDocuments;
-use TheliaCMS\Partial\PartialRenderer;
 use TheliaCMS\Preview\ItemDraftRequest;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;

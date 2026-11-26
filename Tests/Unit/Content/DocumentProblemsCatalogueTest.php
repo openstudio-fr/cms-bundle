@@ -24,9 +24,9 @@ use PHPUnit\Framework\TestCase;
 final class DocumentProblemsCatalogueTest extends TestCase
 {
     private const array SOURCES = [
-        'Content/Document.php',
-        'Content/DocumentValidator.php',
-        'Content/ImageSection.php',
+        'src/Content/Document.php',
+        'src/Content/DocumentValidator.php',
+        'src/Content/ImageSection.php',
         'src/Content/PropSchema.php',
         'src/Content/SectionAppearance.php',
     ];

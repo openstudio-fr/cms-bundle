@@ -16,13 +16,13 @@ namespace TheliaCMS\ImportExport\Step;
 
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\ImportExport\SiteDocument;
-use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
 
 /**
@@ -61,7 +61,7 @@ final readonly class PageTypesStep
                 $fields = FieldDefinitions::none();
             }
 
-            $current = $this->pageTypes->details($code, $connection);
+            $current = $this->pageTypes->details($code);
 
             if ($current->isTemplate()) {
                 if ($current->fields()->toArray() !== $fields->toArray()) {

@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Editing;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\TranslatableWords;
+use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
+use OpenStudio\CmsBundle\Content\TranslatableWords;
 
 /**
  * Follows a language written from another one: the content of the translation

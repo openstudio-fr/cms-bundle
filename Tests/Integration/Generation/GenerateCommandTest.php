@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -23,9 +27,6 @@ use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\Editing\ContentVersions;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Editing\TranslationFreshness;
@@ -41,7 +42,6 @@ use TheliaCMS\Generation\PromptBuilder;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
 use TheliaCMS\Generation\Tool\ReadUrlTool;
-use TheliaCMS\Generation\TranslationGraft;
 use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
@@ -123,13 +123,13 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
         $types->saveField('command-fields', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
         $page = $this->createPage('Une recette', published: false);
         $page->setPageType('command-fields');
-        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $this->locale(), new \TheliaCMS\Page\Admin\PageDraft(title: 'Une recette'));
+        SavedDraft::of($this->getService(CmsPageWriter::class), $page, $this->locale(), new \OpenStudio\CmsBundle\Page\Admin\PageDraft(title: 'Une recette'));
         $this->answerWith('<h2>Une recette</h2>', ['fields' => json_encode(['servings' => 6], \JSON_THROW_ON_ERROR)]);
 
         $tester = $this->generate(['--page' => (string) $page->getId(), '--locale' => $this->locale(), '--brief' => 'Une recette.']);
 
         self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
-        self::assertSame(['servings' => 6], SavedDraft::fieldValues($this->getService(\TheliaCMS\Page\Field\PageFields::class), (int) $page->getId(), $this->locale()));
+        self::assertSame(['servings' => 6], SavedDraft::fieldValues($this->getService(\OpenStudio\CmsBundle\Page\Field\PageFields::class), (int) $page->getId(), $this->locale()));
     }
 
     public function testAPageBinnedWhileTheModelWritesFailsWithNothingWritten(): void
@@ -361,7 +361,7 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
                 new GatewayFailures($this->getService(TranslatorInterface::class)),
                 $this->getService(TranslationGraft::class),
                 $this->getService(DocumentChecker::class),
-                $this->getService(\TheliaCMS\Generation\EditorValues::class),
+                $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),
             ),
             $this->getService(CmsPageWriter::class),
             $this->getService(ConsoleRequest::class),

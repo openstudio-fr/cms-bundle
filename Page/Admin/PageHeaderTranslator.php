@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
+use OpenStudio\CmsBundle\Generation\HeaderOutcome;
+use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Page\ReservedSlugException;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
-use TheliaCMS\Generation\HeaderOutcome;
-use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\PageInvalidator;
 

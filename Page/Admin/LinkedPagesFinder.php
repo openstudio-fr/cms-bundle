@@ -21,15 +21,15 @@ use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPages;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\PageTagRepository;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Media\Admin\MediaUsageFinder;
-use TheliaCMS\Page\PageTagRepository;
-use TheliaCMS\Page\PageTypeRepository;
 
 /**
  * The pages behind a number of the back office ("used by 3 pages"): one entry

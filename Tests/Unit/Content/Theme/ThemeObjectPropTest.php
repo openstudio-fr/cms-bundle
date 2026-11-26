@@ -16,12 +16,12 @@ namespace TheliaCMS\Tests\Unit\Content\Theme;
 
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
 use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
@@ -97,6 +97,6 @@ final class ThemeObjectPropTest extends TestCase
             return '<div></div>';
         });
 
-        return new ThemeComponentSections($theme, $reader, $renderer, new NullLogger());
+        return new ThemeComponentSections($theme, $reader, new NullLogger(), $renderer);
     }
 }

@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Editing;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentRenderer;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
@@ -21,7 +24,9 @@ use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Pipeline\AccessibilityChecker;
 use OpenStudio\CmsBundle\Content\Pipeline\EmptyContentChecker;
 use OpenStudio\CmsBundle\Content\Pipeline\HeadingChecker;
+use OpenStudio\CmsBundle\Content\Pipeline\ImageRewriter;
 use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
+use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -29,11 +34,6 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Propel;
 use Thelia\Domain\Ai\AiProvenance;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentRenderer;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\Pipeline\ImageRewriter;
-use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Content\ProvenanceMark;
 
 /**

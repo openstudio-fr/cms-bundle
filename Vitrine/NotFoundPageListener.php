@@ -16,6 +16,8 @@ namespace TheliaCMS\Vitrine;
 
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\CmsPageRenderer;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Vitrine\ReservedPaths;
 use Psr\Log\LoggerInterface;
@@ -25,8 +27,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
-use TheliaCMS\Page\CmsPageRenderer;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
 
 /**
