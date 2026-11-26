@@ -3,7 +3,7 @@
 Status: accepted 2026-11-16, with the decisions of the same day (see "Decided"). Read on TheliaCMS `main` at `d6c936f` (2.32.0), on the Thelia core at `cbf6c051e`,
 and on `openstudio/phoenix-twig` 2.3.2 as installed in a project. Steps 0 to 2 done on 2026-11-20 in
 `openstudio-fr/cms-bundle` (pull requests 1 to 8); step 3 next.
-Decision record: `docs/adr/bundle/0001-one-product-a-core-and-an-adapter-per-host.md`.
+Decision records: `docs/adr/bundle/0001-one-product-a-core-and-an-adapter-per-host.md`, `docs/adr/bundle/0002-the-toolkit-of-components-is-a-package-of-its-own.md`.
 
 ## In short
 
@@ -46,7 +46,7 @@ stands.
 | Six settings no screen writes | Set in the configuration of the bundle, with the defaults of today |
 | Phoenix bridge | A package of its own, on the private registry of `phoenix-twig` |
 | `openstudio/page-builder-bundle` | Deprecated when OpenStudioCMS 1.0 ships |
-| Toolkit of components | Written in the bundle, on top of the catalogue, and shipped with the screens. Nothing is copied from Flexy, which is under GPL-3.0-or-later and keeps its own |
+| Toolkit of components | Changed on 2026-11-26 (`docs/adr/bundle/0002-the-toolkit-of-components-is-a-package-of-its-own.md`): a package of its own holds the generic part (stories, props, previews at each width, code, the screen), used by the bundle, a Phoenix back-office and the toolkits built from Figma; the bundle plugs its catalogue into it as a provider and runs without it. Nothing is copied from Flexy, which is under GPL-3.0-or-later and keeps its own. Was: written in the bundle, on top of the catalogue, shipped with the screens |
 | Lists of the media library | Taken on 2026-11-20. Part of the media port at step 3: narrowing a set of records (kind, decorative, text, undescribed in a language) and one page of them in an order. Which images belong to the CMS, and the icons left out of the undescribed ones, stay in the core |
 | Animated GIF | Taken on 2026-11-20. Accepted, and a variant of it is a valid image; whether the animation is kept is left out of the contract |
 | Allowed variants of a host (`thelia_library.allowed_variants`) | Taken on 2026-11-20. Not part of the port: a policy of the host. The contract tests run with none; the Symfony adapter has none in its first version |
@@ -270,10 +270,13 @@ head of a page" hold in both hosts, and in the Symfony host with no other packag
 **6. Screens.** The 31 screens extend a layout the adapter provides; scripts and stylesheets served through
 AssetMapper in a Symfony host. Phoenix bridge: layout, side navigation, toasts, form theme.
 One screen is new, the toolkit of components: the catalogue as an integrator browses it, with for each
-component its examples, the table of its props, the preview at each width and its code. It is built on what the
-product has already (the catalogue, the reader of props, the signed preview of one component, the widths), and
-takes stories written by hand through an interface. In a Thelia host the adapter keeps giving its two stories
-to the toolkit of Flexy.
+component its examples, the table of its props, the preview at each width and its code. Since 2026-11-26 (ADR
+bundle 0002) its generic part is a package of its own, written first and proved on a library of components with
+no CMS; the bundle then plugs into it as a provider (the catalogue, the signed preview of one component, the
+components switched off) and runs without it. Stories are written by hand through an interface of the package.
+In a Thelia host the adapter keeps giving its two stories to the toolkit of Flexy. To settle first: the name,
+licence (not GPL) and registry of the package, an existing Symfony package that does this, and whether the reader
+of props of TheliaCMS assumes a convention of Flexy.
 Exit: every screen opens in the demonstration host, checked in a browser, with and without the bridge; the
 toolkit shows every component of the catalogue of that host.
 
@@ -355,7 +358,7 @@ command, table, Twig function, section of the README, folder, public route and g
   search tools that point to a shop (26), what needs another Thelia module (13), the install and the updates
   of the module (about ten). About twenty more need an equivalent written in the bundle: a default theme,
   roles, a log, a cache.
-- The toolkit of components is not among them: it is a new feature, written on the core at step 6.
+- The toolkit of components is not among them: it is a new feature, written at step 6 in a package of its own that the bundle plugs into (ADR bundle 0002).
 - The lines that say where a feature lands follow the decisions of this plan. They are a proposal to review
   domain by domain, not a reading of the code.
 
