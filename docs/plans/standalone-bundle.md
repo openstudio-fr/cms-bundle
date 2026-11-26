@@ -99,7 +99,7 @@ stands.
 | Media | TheliaLibrary in 27 files | `Media/`, `Content/ImageSource.php` |
 | AI | the layer of the core in 29 files, 21 of them in `Generation` | `Generation/`, `Twig/` |
 | Catalogue of the shop | products, categories, folders, contents in 12 files | `Catalogue/`, `Menu/` |
-| Screens | 89 templates, 31 of which extend `@BackOfficeDefaultTwig/base.html.twig`; 19 scripts and stylesheets | `templates/backOffice/default-twig/` |
+| Screens | 89 templates, 31 of which extend `@BackOfficeDefaultTwig/base.html.twig`; 18 scripts and stylesheets in `assets/` (the 19 first written here was not found again; 25 on main on 2026-11-26) | `templates/backOffice/default-twig/` |
 | Tests | 1 221 unit tests, 1 636 integration tests on the `IntegrationTestCase` of the core | `Tests/` |
 
 Already plain Symfony: the 35 controllers (`final readonly`, Twig, form factory, URL generator injected), the 22
@@ -268,7 +268,11 @@ Exit: a page stored in the demonstration host is read both ways; the behaviours 
 head of a page" hold in both hosts, and in the Symfony host with no other package installed.
 
 **6. Screens.** The 31 screens extend a layout the adapter provides; scripts and stylesheets served through
-AssetMapper in a Symfony host. Phoenix bridge: layout, side navigation, toasts, form theme.
+AssetMapper in a Symfony host. The screens are counted as the page templates that extend `@BackOfficeDefaultTwig/base.html.twig` (31 at `d6c936f` and on
+main on 2026-11-26; the page of a component replaced the page of a site component). The scripts and stylesheets were 18 at
+`d6c936f` and are 25 on main on 2026-11-26 (2 463 lines more: `section-form.js`, `record-picker.js` and `.css`,
+`component-preview.js`, `page-drag.js`, `preview-choices.js`, `toasts.js`); none holds an address of `/admin` or an
+`import`, the addresses come from `data-*` attributes, so they load through AssetMapper as they are. Phoenix bridge: layout, side navigation, toasts, form theme.
 One screen is new, the toolkit of components: the catalogue as an integrator browses it, with for each
 component its examples, the table of its props, the preview at each width and its code. Since 2026-11-26 (ADR
 bundle 0002) its generic part is a package of its own, written first and proved on a library of components with
@@ -308,6 +312,24 @@ demonstration host, and each one marked for the Thelia adapter in a Thelia host.
 **9. Cutover.** `openstudio/cms-bundle` 1.0.0 on Packagist, then the only change to the TheliaCMS repository:
 a major release that requires the bundle and holds the Thelia adapter.
 Exit: every line of "Proof for installed Thelia sites, before the cutover".
+
+**10. Content converters (optional, added on 2026-11-26).** A site that runs another tool is brought in by a command,
+`openstudio_cms:convert`. The core gets a source interface: pages with a source id, texts and address per locale, a
+tree of blocks, menus and media files. A converter writes nothing itself: it produces the export format and the
+importer writes, so a converted page is validated, filtered and addressed like an imported one. Each block goes to a
+component of the catalogue through a mapper; the core maps to its own sections, a host adds mappers for the components
+of its theme. A block with no mapper becomes a free text section, filtered as a publication, and is named in the
+report. Media are copied into the library once; a page keeps its address, and an address that cannot be kept answers
+301. A table keeps the source id of each page, so a second run changes nothing; `--dry-run` writes nothing and lists
+what converts, what falls back and what is left out. Sources: Thelia (TheliaBlocks, contents and folders, the Page
+module, read by SQL) in the Thelia adapter; WordPress (a WXR file: core Gutenberg blocks, classic HTML, menus, media,
+Yoast and Rank Math, Polylang) and Sylius (its CMS plugins) each in a package of its own, with no GPL code (the block
+parser of WordPress is written from its grammar). Lots: the common core, Thelia, WordPress, WordPress extras (ACF,
+WPML, page builders as rendered HTML), Sylius. Needs step 4 (the importer through the ports); WordPress and Sylius also
+need step 5, and step 8 for their packages; the Thelia lot can start after step 4. Study of 2026-11-26 (read only, no
+real data read): 11 to 15.5 pilot days for the five lots, 30 % contingency on the whole.
+Exit: a fixture site of each source converted twice in CI with the same report; every former address answers 200 or
+301; no file of a converter names a storage class.
 
 ## Features of TheliaCMS
 
@@ -2267,8 +2289,9 @@ generic:
 
 ## Out of scope
 
-- The migration of a project that runs another CMS today. Pages stored as free HTML and CSS have no
-  conversion into sections; a section that carries such a page as it is can be proposed later.
+- The migration of a project that runs another CMS today, beyond the converters of the optional step 10 (Thelia,
+  WordPress, Sylius): a site of another tool, or a page builder's layout, is not converted into sections; its pages
+  come in as filtered free text, or by a converter a host writes on the source interface.
 - Doctrine inside a Thelia host. The Thelia adapter stays on Propel.
 - PostgreSQL, API Platform, and a budget, a rate limit or a jurisdiction check for AI in a Symfony host.
 - A screen for the six settings that have none.
