@@ -16,14 +16,14 @@ namespace TheliaCMS\Tests\Integration\Form;
 
 use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionRepository;
+use OpenStudio\CmsBundle\Form\Admin\SubmissionSummary;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Admin\SubmissionRepository;
-use TheliaCMS\Form\Admin\SubmissionSummary;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

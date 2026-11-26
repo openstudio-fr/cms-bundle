@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form;
 
+use OpenStudio\CmsBundle\Form\SubmissionPurger;
+use OpenStudio\CmsBundle\Form\Throttle;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Thelia\Core\Event\Maintenance\MaintenancePurgeEvent;
 use Thelia\Core\Event\TheliaEvents;

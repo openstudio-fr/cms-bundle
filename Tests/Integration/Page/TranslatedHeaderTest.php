@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -29,7 +30,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;

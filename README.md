@@ -606,7 +606,7 @@ shop): written on the content screen of the pages, with a draft, versions,
 translations and one publication per language, and shown in no list of pages,
 search, sitemap or menu. The header zone is the first of them.
 
-1. Implement `TheliaCMS\Content\Kind\ContentKind` in a service of your module
+1. Implement `OpenStudio\CmsBundle\Content\Kind\ContentKind` in a service of your module
    (it is tagged by autoconfiguration): a code of 1 to 32 lowercase letters,
    digits or `_`, where the screen links back to, its phrases, the cache keys
    its publication drops, its name in the activity log.

@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Component\Admin;
 
+use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -22,12 +24,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Content\Admin\SectionUsageFinder;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\SectionAvailability;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentCallers;
-use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Site\SiteComponentSection;
 use TheliaCMS\Content\Site\SitePropRows;
 use TheliaCMS\Generation\Admin\PreviewWidths;

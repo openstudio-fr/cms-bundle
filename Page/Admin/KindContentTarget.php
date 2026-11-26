@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Kind\ContentKind;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Content\Editing\ContentRow;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\RevisionStore;
-use TheliaCMS\Content\Kind\ContentKind;
 
 /**
  * A content of a kind a module declares, in one language, for the shared

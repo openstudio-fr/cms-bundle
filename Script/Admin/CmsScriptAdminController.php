@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Script\Admin;
 
 use OpenStudio\CmsBundle\Consent\ConsentSettings;
+use OpenStudio\CmsBundle\Script\Admin\CmsScriptRepository;
 use OpenStudio\CmsBundle\Script\ScriptPlacement;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptValues;

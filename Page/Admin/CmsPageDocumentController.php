@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentUpload;
 use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -28,8 +31,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Page\Document\PageDocumentRepository;
-use TheliaCMS\Page\Document\PageDocumentUpload;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 
 /**

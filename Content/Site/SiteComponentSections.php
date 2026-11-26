@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Content\Site;
 
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use Psr\Log\LoggerInterface;
 use TheliaCMS\Content\EmbedFacade;
 use TheliaCMS\Content\ImageFraming;

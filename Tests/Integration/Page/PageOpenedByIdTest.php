@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use TheliaCMS\Model\CmsPageContentQuery;
@@ -22,7 +23,6 @@ use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PagePlacement;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
@@ -363,8 +363,8 @@ final class PageOpenedByIdTest extends CmsIntegrationTestCase
         $presenter = $this->getService(\TheliaCMS\Page\Admin\PageListPresenter::class);
         $lang = \Thelia\Model\Lang::getDefaultLanguage();
 
-        $inside = $presenter->listShowing($stored, new \TheliaCMS\Page\Admin\PageFilters(search: 'Shown', inside: (int) $parent->getId()), $lang);
-        $elsewhere = $presenter->listShowing($stored, new \TheliaCMS\Page\Admin\PageFilters(search: 'Shown', inside: (int) $other->getId()), $lang);
+        $inside = $presenter->listShowing($stored, new \OpenStudio\CmsBundle\Page\Admin\PageFilters(search: 'Shown', inside: (int) $parent->getId()), $lang);
+        $elsewhere = $presenter->listShowing($stored, new \OpenStudio\CmsBundle\Page\Admin\PageFilters(search: 'Shown', inside: (int) $other->getId()), $lang);
 
         self::assertStringEndsWith('#'.\TheliaCMS\Page\Admin\PageListPresenter::rowAnchor((int) $page->getId()), $inside, 'Still among the pages of the page it is in: on its own row.');
         self::assertStringEndsWith('#'.\TheliaCMS\Page\Admin\PageListPresenter::rowAnchor((int) $parent->getId()), $elsewhere, 'No longer among them: on the page it went into.');

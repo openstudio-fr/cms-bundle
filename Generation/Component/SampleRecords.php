@@ -16,6 +16,7 @@ namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
 use OpenStudio\CmsBundle\Locale\Languages;
@@ -29,7 +30,6 @@ use Thelia\Model\Product;
 use Thelia\Model\ProductQuery;
 use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Form\Admin\CmsFormRepository;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
 
 /**

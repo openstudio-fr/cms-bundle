@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Partial\Admin;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
@@ -23,7 +24,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Form\Admin\CmsFormRepository;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
 use TheliaCMS\Partial\Catalogue\PickableFolders;
 use TheliaCMS\Partial\PartialRenderer;

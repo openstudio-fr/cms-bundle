@@ -106,6 +106,11 @@ final class CoreServices
                 __DIR__.'/Settings/ElementStyle.php',
                 __DIR__.'/Settings/SiteTypography.php',
                 __DIR__.'/Settings/SenderRateLimit.php',
+                // Built by LinkedPagesFinder for the drawer of the pages of an element.
+                __DIR__.'/Page/Admin/LinkedPage.php',
+                __DIR__.'/Page/Admin/LinkedPages.php',
+                // The file received by an upload, built by the controller that takes it.
+                __DIR__.'/Page/Document/PageDocumentUpload.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);

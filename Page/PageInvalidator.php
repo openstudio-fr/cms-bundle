@@ -17,6 +17,7 @@ namespace TheliaCMS\Page;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Page\ScheduledChanges;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
 use TheliaCMS\Menu\MenuTargetType;

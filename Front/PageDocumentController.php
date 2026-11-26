@@ -16,6 +16,7 @@ namespace TheliaCMS\Front;
 
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentDelivery;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
@@ -23,7 +24,6 @@ use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use TheliaCMS\Http\ShownTags;
-use TheliaCMS\Page\Document\PageDocumentRepository;
 use TheliaCMS\Page\Document\PageDocumentStorage;
 
 /**

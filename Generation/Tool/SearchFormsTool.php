@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
-use TheliaCMS\Form\Admin\CmsFormRepository;
+use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
 use TheliaCMS\Generation\GenerationRequest;
 
 /**

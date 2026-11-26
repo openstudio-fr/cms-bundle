@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\SubmissionRateLimiter;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Propel\Runtime\ServiceContainer\StandardServiceContainer;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Form\SubmissionRateLimiter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

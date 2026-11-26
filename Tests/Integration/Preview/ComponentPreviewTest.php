@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Preview;
 
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Symfony\Component\DomCrawler\Crawler;
 use TheliaCMS\Content\ImageSection;
 use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Generation\Admin\SectionFormBuilder;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;

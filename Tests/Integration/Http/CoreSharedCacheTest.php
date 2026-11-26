@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Http;
 
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\ScheduledChanges;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,7 +32,6 @@ use Thelia\Core\SharedCache\SharedCachePolicy;
 use Thelia\Core\SharedCache\SharedCachePurgerInterface;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Http\PageCacheListener;
-use TheliaCMS\Page\ScheduledChanges;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Kind;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Content\Kind\ContentKind;
+use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Kind\KindContentDeletionRefusedException;
 use OpenStudio\CmsBundle\Content\Kind\KindContentNotFoundException;
 use OpenStudio\CmsBundle\Content\Kind\PageCannotBeAdoptedException;
@@ -24,6 +26,7 @@ use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
@@ -32,11 +35,8 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use TheliaCMS\Content\Kind\ContentKind;
-use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Page\Admin\CmsActivityLog;
-use TheliaCMS\Page\PageAuthorship;
 use TheliaCMS\Page\PageInvalidator;
 
 /**

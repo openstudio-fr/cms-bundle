@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Search;
 
+use OpenStudio\CmsBundle\Search\PageSearch;
 use OpenStudio\CmsBundle\Search\SearchTerms;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Search\Front\CmsSearchController;
-use TheliaCMS\Search\PageSearch;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 
