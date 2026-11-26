@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Media\Icon;
 
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
+use OpenStudio\CmsBundle\Media\Icon\IconName;
 
 /**
  * The icons a page may draw right now: the icons of the active front theme

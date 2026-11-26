@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
@@ -24,7 +25,6 @@ use Thelia\Domain\Ai\AiFinishReason;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\Component\ComponentPrompt;

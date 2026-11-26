@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content\Site;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentSection;
 use TheliaCMS\Content\Site\SiteComponentValidator;

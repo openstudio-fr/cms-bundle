@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Field;
 
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\Field\WrittenFields;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;

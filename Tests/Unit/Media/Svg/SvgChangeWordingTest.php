@@ -17,10 +17,10 @@ namespace TheliaCMS\Tests\Unit\Media\Svg;
 use OpenStudio\CmsBundle\Media\Library\SvgChange;
 use OpenStudio\CmsBundle\Media\Library\SvgChangeKind;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
+use OpenStudio\CmsBundle\Media\Svg\SvgChangeWording;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Media\Svg\SvgChangeWording;
 
 /**
  * The translator here only fills the placeholders: what is asserted is the

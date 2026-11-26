@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Field;
 
+use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
 use OpenStudio\CmsBundle\Page\Field\FieldKind;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\Field\FieldDefinition;
-use TheliaCMS\Page\Field\InvalidFieldsException;
 
 /**
  * A field of a page type is read from a form, an import file or a column:

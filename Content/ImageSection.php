@@ -16,9 +16,12 @@ namespace TheliaCMS\Content;
 
 use OpenStudio\CmsBundle\Content\ImageProportions;
 use OpenStudio\CmsBundle\Content\ImageSlot;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Locale\TranslatableText;
-use TheliaCMS\TheliaCMS;
 
 /**
  * One picture on its own, with an optional caption under it: the photo of a
@@ -294,6 +297,6 @@ final readonly class ImageSection implements SectionDefinitionInterface
 
     private function trans(string $message): string
     {
-        return $this->translator?->trans($message, [], TheliaCMS::DOMAIN_NAME) ?? $message;
+        return $this->translator?->trans($message, [], TranslationDomain::NAME) ?? $message;
     }
 }

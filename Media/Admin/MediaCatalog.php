@@ -15,16 +15,18 @@ declare(strict_types=1);
 namespace TheliaCMS\Media\Admin;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Admin\MediaGrid;
+use OpenStudio\CmsBundle\Media\Admin\MediaItem;
 use OpenStudio\CmsBundle\Media\Admin\MediaQuery;
 use OpenStudio\CmsBundle\Media\Admin\MediaTally;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\MediaFile;
 use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconNames;
 use TheliaCMS\Media\Video\VideoConversions;
 
 /**

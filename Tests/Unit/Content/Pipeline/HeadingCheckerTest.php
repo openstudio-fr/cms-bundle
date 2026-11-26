@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\Pipeline\HeadingChecker;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\Pipeline\HeadingChecker;
 
 final class HeadingCheckerTest extends TestCase
 {

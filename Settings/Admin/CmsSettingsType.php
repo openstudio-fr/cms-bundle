@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicySettings;
 use OpenStudio\CmsBundle\Http\PageCachePolicy;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\IpAllowlist;
 use OpenStudio\CmsBundle\Settings\SiteMode;
@@ -33,7 +34,6 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Page\Admin\PageParentCheck;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The messages of the form errors are translated here: the form theme
@@ -184,7 +184,7 @@ final class CmsSettingsType extends AbstractType
                 : null;
 
             if (null !== $refusal) {
-                $field->addError(new FormError($this->translator->trans($refusal, [], TheliaCMS::DOMAIN_NAME)));
+                $field->addError(new FormError($this->translator->trans($refusal, [], TranslationDomain::NAME)));
             }
         }
     }
@@ -238,6 +238,6 @@ final class CmsSettingsType extends AbstractType
 
     private function translate(string $message): string
     {
-        return $this->translator->trans($message, [], TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans($message, [], TranslationDomain::NAME);
     }
 }

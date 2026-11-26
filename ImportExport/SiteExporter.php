@@ -26,6 +26,7 @@ use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
@@ -36,12 +37,11 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Thelia\Model\ModuleQuery;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * Writes the content of the site as one JSON document.

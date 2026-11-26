@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\UnknownSectionException;
+
 /**
  * The HTML of a document: its sections rendered in order, inside the container
  * the stylesheets of the module and of the site address.

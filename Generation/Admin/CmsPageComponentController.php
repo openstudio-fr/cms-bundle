@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
@@ -40,8 +42,6 @@ use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentSteps;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\Component\ComponentCandidates;

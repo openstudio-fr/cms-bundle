@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Icon\CmsIconRegistry;
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\Icons\Exception\IconNotFoundException;
 use Symfony\UX\Icons\IconFactory;
-use TheliaCMS\Media\Icon\CmsIconRegistry;
 
 final class CmsIconRegistryTest extends TestCase
 {

@@ -18,13 +18,13 @@ use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\HeadingChoice;
 use TheliaCMS\Content\HeadingSection;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\Usage;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The components of the site written before their heading was the heading of
@@ -165,6 +165,6 @@ final readonly class SiteHeadingUpgrade
      */
     private function trans(string $message, string $locale, array $parameters = []): string
     {
-        return $this->translator->trans($message, $parameters, TheliaCMS::DOMAIN_NAME, $locale);
+        return $this->translator->trans($message, $parameters, TranslationDomain::NAME, $locale);
     }
 }

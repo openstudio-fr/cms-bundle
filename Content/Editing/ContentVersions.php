@@ -16,10 +16,10 @@ namespace TheliaCMS\Content\Editing;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\Revision;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\InvalidDocumentException;
 
 /**
  * The versions kept of a content, per language: one snapshot per publication,

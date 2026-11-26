@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Twig;
 
-use TheliaCMS\Media\Icon\IconName;
-use TheliaCMS\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Icon\IconName;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use TheliaCMS\Media\Icon\ThemeIcons;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;

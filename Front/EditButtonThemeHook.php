@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Front;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -88,7 +89,7 @@ final readonly class EditButtonThemeHook implements ThemeHookInterface
 
         return $this->twig->render(self::TEMPLATE, [
             'url' => $target['url'],
-            'label' => $this->translator->trans($target['label'], [], TheliaCMS::DOMAIN_NAME),
+            'label' => $this->translator->trans($target['label'], [], TranslationDomain::NAME),
         ]);
     }
 

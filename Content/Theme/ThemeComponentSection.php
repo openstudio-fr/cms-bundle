@@ -14,22 +14,22 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\EmbedFacade;
 use OpenStudio\CmsBundle\Content\ExampleRenderingInterface;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\EmbedFacade;
 use TheliaCMS\Content\ImageFraming;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\SectionDefinitionInterface;
 use TheliaCMS\Content\VideoSource;
 use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Media\Video\VideoPoster;
-use TheliaCMS\TheliaCMS;
 
 /**
  * A Twig component of the theme, as a section of a document.
@@ -293,7 +293,7 @@ final readonly class ThemeComponentSection implements SectionDefinitionInterface
             } elseif (isset($embeds[$name])) {
                 // The video of a platform is stored as `platform:id`; the
                 // component prints the facade, which loads the player on a click.
-                $value = $this->facade->markup($value, $this->translator?->trans($embeds[$name], [], TheliaCMS::DOMAIN_NAME, $locale) ?? $embeds[$name], $locale);
+                $value = $this->facade->markup($value, $this->translator?->trans($embeds[$name], [], TranslationDomain::NAME, $locale) ?? $embeds[$name], $locale);
             } elseif (isset($rowImages[$name]) || isset($rowVideos[$name])) {
                 if (\is_array($value)) {
                     $value = $this->rowsWithAddresses($value, $rowImages[$name] ?? [], \is_array($addresses[$name] ?? null) ? $addresses[$name] : [], $this->rowFraming($name), $rowVideos[$name] ?? []);

@@ -19,12 +19,12 @@ use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\FormDefinition;
 use OpenStudio\CmsBundle\Form\Recipients;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Mailer\MailerFactory;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Sends a submission on to the people who have to read it, and optionally a
@@ -225,6 +225,6 @@ final readonly class SubmissionMailer
      */
     private function trans(string $message, array $parameters, string $locale): string
     {
-        return $this->translator->trans($message, $parameters, TheliaCMS::DOMAIN_NAME, $locale);
+        return $this->translator->trans($message, $parameters, TranslationDomain::NAME, $locale);
     }
 }

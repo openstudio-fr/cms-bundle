@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The level and the look of a heading, chosen by the editor: a heading on its
@@ -173,6 +174,6 @@ final readonly class HeadingChoice
 
     private function trans(string $message, ?string $locale = null): string
     {
-        return $this->translator?->trans($message, [], TheliaCMS::DOMAIN_NAME, $locale) ?? $message;
+        return $this->translator?->trans($message, [], TranslationDomain::NAME, $locale) ?? $message;
     }
 }

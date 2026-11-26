@@ -16,6 +16,7 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageBulkAction;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PublicationRefusal;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;

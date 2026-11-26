@@ -16,9 +16,9 @@ namespace TheliaCMS\Tests\Unit\Partial;
 
 use OpenStudio\CmsBundle\Partial\MissingPartialPropException;
 use OpenStudio\CmsBundle\Partial\PartialProp;
+use OpenStudio\CmsBundle\Partial\PartialProps;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Partial\PartialProps;
 
 /**
  * The settings of a dynamic block come out of the page itself, so they are

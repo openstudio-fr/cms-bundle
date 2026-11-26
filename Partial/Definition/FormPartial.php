@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Form\AntiSpam;
 use OpenStudio\CmsBundle\Form\FormDefinition;
 use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
 use OpenStudio\CmsBundle\Form\LeadEvent;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
 use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
 use OpenStudio\CmsBundle\Partial\PartialProp;
@@ -25,7 +26,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\HeadingChoice;
 use TheliaCMS\Form\FormCatalog;
-use TheliaCMS\TheliaCMS;
 
 /**
  * A form placed inside a page.
@@ -145,6 +145,6 @@ final readonly class FormPartial implements PartialDefinitionInterface, Describe
 
     private function trans(string $message): string
     {
-        return $this->translator->trans($message, [], TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans($message, [], TranslationDomain::NAME);
     }
 }

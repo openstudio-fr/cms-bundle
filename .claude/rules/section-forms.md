@@ -7,8 +7,8 @@ paths:
   - "templates/backOffice/default-twig/assets/image-crop.js"
   - "Generation/Admin/SectionFormBuilder.php"
   - "Generation/Admin/SectionItemType.php"
-  - "Content/Theme/ComponentPropsReader.php"
-  - "Content/Site/SitePropReader.php"
+  - "src/Content/Theme/ComponentPropsReader.php"
+  - "src/Content/Site/SitePropReader.php"
 ---
 
 # Formulaires d'édition des sections

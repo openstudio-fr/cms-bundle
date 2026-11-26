@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\FixedAddressException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\FixedAddressException;
 
 /**
  * Only the part of the service that needs no pages: composing a URL from a page

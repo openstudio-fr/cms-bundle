@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PageTypeDetails;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageType;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Page\Field\FieldDefinitions;
 
 /**
  * Reads the page types of the site; PageTypeWriter changes them. Rendering

@@ -16,6 +16,9 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
 use OpenStudio\CmsBundle\Page\RemovedAddresses;
@@ -25,11 +28,8 @@ use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Locale\TranslatableText;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Document\PageDocumentWriter;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\InvalidFieldsException;
 
 /**
  * Every change to the page types goes through here, with the rules that keep

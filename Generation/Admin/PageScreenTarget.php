@@ -26,6 +26,7 @@ use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
@@ -46,7 +47,6 @@ use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Page\Admin\PageOnlineMessage;
 use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * A page on the content screen: its fields and the search engine proposal

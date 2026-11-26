@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\ImageFraming;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Model\CmsPageContentQuery;
@@ -106,7 +106,7 @@ final class ImageFramingRenderTest extends CmsIntegrationTestCase
         $received = [];
         $section = $this->themeSection($received, [Prop::image('image', 'image')]);
 
-        $this->expectException(\TheliaCMS\Content\InvalidDocumentException::class);
+        $this->expectException(\OpenStudio\CmsBundle\Content\InvalidDocumentException::class);
         $section->normalizeProps(['image' => 12, 'image__zoom' => 155]);
     }
 

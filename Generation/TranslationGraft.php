@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\Section;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 
 /**

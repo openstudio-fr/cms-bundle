@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use Symfony\Component\HttpFoundation\Request;
-use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\SectionDefinitionInterface;
 
 /**

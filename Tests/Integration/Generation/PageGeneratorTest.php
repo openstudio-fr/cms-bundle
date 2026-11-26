@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionAppearance;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
@@ -41,8 +43,6 @@ use TheliaCMS\Content\DocumentSchema;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\ImageSection;
 use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionAppearance;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\DocumentChecker;

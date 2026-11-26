@@ -27,8 +27,8 @@ final class DocumentProblemsCatalogueTest extends TestCase
         'Content/Document.php',
         'Content/DocumentValidator.php',
         'Content/ImageSection.php',
-        'Content/PropSchema.php',
-        'Content/SectionAppearance.php',
+        'src/Content/PropSchema.php',
+        'src/Content/SectionAppearance.php',
     ];
 
     public function testEveryProblemOfADocumentIsInBothCatalogues(): void

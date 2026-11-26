@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Zone\Admin;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Thelia\Model\ModuleQuery;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * What the content screen says when it writes the header zone: where it is

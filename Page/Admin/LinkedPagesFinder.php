@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPage;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPages;
@@ -27,7 +28,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Media\Admin\MediaUsageFinder;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTypeRepository;
 

@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Page\Field\FieldDefinitions;
 
 /**
  * One call to the generator: a target, a language, and either a brief for a

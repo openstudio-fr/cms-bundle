@@ -17,6 +17,7 @@ namespace TheliaCMS\Page\Admin;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
@@ -49,7 +50,6 @@ use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
@@ -320,7 +320,7 @@ final readonly class CmsPageWriter
      *
      * @param array<string, mixed> $values
      *
-     * @throws \TheliaCMS\Page\Field\InvalidFieldsException when a value is not one its field takes
+     * @throws \OpenStudio\CmsBundle\Page\Field\InvalidFieldsException when a value is not one its field takes
      */
     public function saveFields(int $pageId, string $locale, array $values): void
     {

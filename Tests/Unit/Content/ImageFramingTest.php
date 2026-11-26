@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Content\ImageFraming;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
 
 final class ImageFramingTest extends TestCase
 {

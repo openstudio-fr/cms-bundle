@@ -15,8 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Content;
 
 use OpenStudio\CmsBundle\Content\ImageSlot;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\TheliaCMS;
 
 /**
  * A band of one to three highlighted blocks, each a picture under a title, a
@@ -183,6 +185,6 @@ final readonly class HighlightsSection implements SectionDefinitionInterface
 
     private function trans(string $message): string
     {
-        return $this->translator?->trans($message, [], TheliaCMS::DOMAIN_NAME) ?? $message;
+        return $this->translator?->trans($message, [], TranslationDomain::NAME) ?? $message;
     }
 }

@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Evaluation;
 
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\ComponentBenchMediaCommand;
+use OpenStudio\CmsBundle\Generation\Component\SampleMedia;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Evaluation\ComponentBench\ComponentBenchMediaCommand;
-use TheliaCMS\Generation\Component\SampleMedia;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\TheliaLibrary;
 

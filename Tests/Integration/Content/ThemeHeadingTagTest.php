@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;

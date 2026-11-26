@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Http\Admin;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -26,7 +27,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\TheliaCMS;
 
 /**
  * What every back-office screen of the module does the same way: translate a
@@ -50,7 +50,7 @@ final readonly class AdminControllerSupport
      */
     public function translate(string $message, array $parameters = []): string
     {
-        return $this->translator->trans($message, $parameters, TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans($message, $parameters, TranslationDomain::NAME);
     }
 
     /** The language the back office is shown in, for whoever reads the screen. */

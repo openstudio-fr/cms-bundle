@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Icon\IconName;
 use Symfony\Component\Finder\Finder;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\UX\Icons\IconRegistryInterface;

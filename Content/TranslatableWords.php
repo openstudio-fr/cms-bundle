@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropType;
 
 /**

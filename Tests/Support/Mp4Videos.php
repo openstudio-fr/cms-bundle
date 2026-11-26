@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

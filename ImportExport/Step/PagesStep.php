@@ -26,13 +26,13 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Search\SearchTextExtractor;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Clock;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * The pages of a file, with their content in every language and their search entry.

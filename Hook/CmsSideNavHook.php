@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Hook;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -25,7 +26,6 @@ use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Core\Template\Parser\ParserResolver;
-use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -113,19 +113,19 @@ class CmsSideNavHook extends BaseHook
             // before the shop ones. The sidebar is a flex column, so ordering it
             // is a matter of one property rather than of a theme override.
             'is_first' => $this->settings->isShowcase(),
-            'section_label' => $this->trans('CMS', [], TheliaCMS::DOMAIN_NAME),
-            'pages_label' => $this->trans('Pages', [], TheliaCMS::DOMAIN_NAME),
-            'tags_label' => $this->trans('Tags', [], TheliaCMS::DOMAIN_NAME),
-            'zone_label' => $this->trans('Header zone', [], TheliaCMS::DOMAIN_NAME),
-            'page_templates_label' => $this->trans('Page templates', [], TheliaCMS::DOMAIN_NAME),
-            'menus_label' => $this->trans('Menus', [], TheliaCMS::DOMAIN_NAME),
-            'folders_label' => $this->trans('Folders', [], TheliaCMS::DOMAIN_NAME),
-            'forms_label' => $this->trans('Forms', [], TheliaCMS::DOMAIN_NAME),
-            'media_label' => $this->trans('Media', [], TheliaCMS::DOMAIN_NAME),
-            'components_label' => $this->trans('Components', [], TheliaCMS::DOMAIN_NAME),
-            'skills_label' => $this->trans('Skills', [], TheliaCMS::DOMAIN_NAME),
-            'settings_label' => $this->trans('Settings', [], TheliaCMS::DOMAIN_NAME),
-            'documentation_label' => $this->trans('Documentation', [], TheliaCMS::DOMAIN_NAME),
+            'section_label' => $this->trans('CMS', [], TranslationDomain::NAME),
+            'pages_label' => $this->trans('Pages', [], TranslationDomain::NAME),
+            'tags_label' => $this->trans('Tags', [], TranslationDomain::NAME),
+            'zone_label' => $this->trans('Header zone', [], TranslationDomain::NAME),
+            'page_templates_label' => $this->trans('Page templates', [], TranslationDomain::NAME),
+            'menus_label' => $this->trans('Menus', [], TranslationDomain::NAME),
+            'folders_label' => $this->trans('Folders', [], TranslationDomain::NAME),
+            'forms_label' => $this->trans('Forms', [], TranslationDomain::NAME),
+            'media_label' => $this->trans('Media', [], TranslationDomain::NAME),
+            'components_label' => $this->trans('Components', [], TranslationDomain::NAME),
+            'skills_label' => $this->trans('Skills', [], TranslationDomain::NAME),
+            'settings_label' => $this->trans('Settings', [], TranslationDomain::NAME),
+            'documentation_label' => $this->trans('Documentation', [], TranslationDomain::NAME),
         ]));
     }
 

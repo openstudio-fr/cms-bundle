@@ -15,7 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Partial\Definition;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\Field\FieldFormatter;
 use OpenStudio\CmsBundle\Page\PageCard;
+use OpenStudio\CmsBundle\Page\PageListQuery;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
 use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
@@ -23,12 +27,8 @@ use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\HeadingChoice;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\FieldFormatter;
-use TheliaCMS\Page\PageListQuery;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The pages online of a type, placed inside a page: the recipes of the site,
@@ -181,6 +181,6 @@ final readonly class PageListPartial implements PartialDefinitionInterface, Desc
 
     private function trans(string $message, ?string $locale = null): string
     {
-        return $this->translator->trans($message, [], TheliaCMS::DOMAIN_NAME, $locale);
+        return $this->translator->trans($message, [], TranslationDomain::NAME, $locale);
     }
 }

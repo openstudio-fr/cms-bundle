@@ -14,9 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\TheliaCMS;
 
 /**
  * A piece of free markup, as is.
@@ -89,6 +91,6 @@ final readonly class RichTextSection implements SectionDefinitionInterface
 
     private function trans(string $message): string
     {
-        return $this->translator?->trans($message, [], TheliaCMS::DOMAIN_NAME) ?? $message;
+        return $this->translator?->trans($message, [], TranslationDomain::NAME) ?? $message;
     }
 }

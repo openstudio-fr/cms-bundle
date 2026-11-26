@@ -17,11 +17,11 @@ namespace TheliaCMS\ImportExport\Step;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\ImportExport\SiteDocument;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\InvalidFieldsException;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
 

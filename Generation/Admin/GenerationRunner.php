@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,7 +28,6 @@ use TheliaCMS\Generation\Alongside;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Runs a generation for a screen and answers it: as a stream of events when
@@ -112,7 +112,7 @@ final readonly class GenerationRunner
             return new RedirectResponse($screenUrl);
         }
 
-        $events = new GenerationStream(fn (string $text, array $parameters): string => $this->translator->trans($text, $parameters, TheliaCMS::DOMAIN_NAME));
+        $events = new GenerationStream(fn (string $text, array $parameters): string => $this->translator->trans($text, $parameters, TranslationDomain::NAME));
 
         return new StreamedResponse(static function () use ($events, $message): void {
             $events->error($message, null);
@@ -124,14 +124,14 @@ final readonly class GenerationRunner
      */
     private function stream(GenerationRequest $generation, \Closure $save, string $screenUrl): StreamedResponse
     {
-        $events = new GenerationStream(fn (string $message, array $parameters): string => $this->translator->trans($message, $parameters, TheliaCMS::DOMAIN_NAME));
+        $events = new GenerationStream(fn (string $message, array $parameters): string => $this->translator->trans($message, $parameters, TranslationDomain::NAME));
 
         $response = new StreamedResponse(function () use ($events, $generation, $save, $screenUrl): void {
             // The editor closing the tab must not kill a call the site pays
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
 
-            $events->start($this->translator->trans('The generator is reading the brief.', [], TheliaCMS::DOMAIN_NAME));
+            $events->start($this->translator->trans('The generator is reading the brief.', [], TranslationDomain::NAME));
 
             try {
                 $result = $this->generator->generate($generation, $events);
@@ -147,7 +147,7 @@ final readonly class GenerationRunner
                 return;
             }
 
-            $events->done(self::withOutcome($screenUrl, (int) $result->logId, $header instanceof HeaderOutcome ? $header : null), $this->translator->trans('The document is written.', [], TheliaCMS::DOMAIN_NAME));
+            $events->done(self::withOutcome($screenUrl, (int) $result->logId, $header instanceof HeaderOutcome ? $header : null), $this->translator->trans('The document is written.', [], TranslationDomain::NAME));
         }, Response::HTTP_OK, self::STREAM_HEADERS);
 
         return $response;
@@ -155,7 +155,7 @@ final readonly class GenerationRunner
 
     private function unexpected(): string
     {
-        return $this->translator->trans('The generation stopped on an unexpected error. Try again, and tell the person who looks after the site if it lasts.', [], TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans('The generation stopped on an unexpected error. Try again, and tell the person who looks after the site if it lasts.', [], TranslationDomain::NAME);
     }
 
     private static function wantsAStream(Request $request): bool

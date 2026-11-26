@@ -17,6 +17,7 @@ namespace TheliaCMS\Form\Admin;
 use OpenStudio\CmsBundle\Form\FormCode;
 use OpenStudio\CmsBundle\Form\Recipients;
 use OpenStudio\CmsBundle\Form\RetentionPolicy;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -33,7 +34,6 @@ use Symfony\Component\Validator\Constraints\Range;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Page\Admin\PageParentCheck;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The settings of a form: what it is called, who its answers go to, and how
@@ -176,7 +176,7 @@ final class CmsFormType extends AbstractType
             : null;
 
         if (null !== $refusal) {
-            $field->addError(new FormError($this->translator->trans($refusal, [], TheliaCMS::DOMAIN_NAME)));
+            $field->addError(new FormError($this->translator->trans($refusal, [], TranslationDomain::NAME)));
         }
     }
 
@@ -203,6 +203,6 @@ final class CmsFormType extends AbstractType
 
     private function translate(string $message): string
     {
-        return $this->translator->trans($message, [], TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans($message, [], TranslationDomain::NAME);
     }
 }

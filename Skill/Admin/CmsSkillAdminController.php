@@ -16,6 +16,7 @@ namespace TheliaCMS\Skill\Admin;
 
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Skill\Admin\CmsSkillType;
 use OpenStudio\CmsBundle\Skill\Skill;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;

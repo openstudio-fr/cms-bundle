@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Kind;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -26,7 +27,6 @@ use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\DepthRecordingPurger;
 use TheliaCMS\Tests\Support\GuideKind;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * Each gesture of the kinds is one unit of work, and the purge of the cache waits for its end (lot J2b2). Played

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Text\Admin;
 
 use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -27,7 +28,6 @@ use Thelia\Core\Template\Parser\ParserResolver;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -163,6 +163,6 @@ class TextBriefHook extends BaseHook
             'noEditor' => 'The editor of this field cannot be reached: the text cannot be put in it.',
         ];
 
-        return array_map(fn (string $message): string => $this->trans($message, [], TheliaCMS::DOMAIN_NAME), $messages);
+        return array_map(fn (string $message): string => $this->trans($message, [], TranslationDomain::NAME), $messages);
     }
 }

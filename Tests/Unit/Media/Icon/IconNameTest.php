@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Icon\IconName;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Icon\IconName;
 
 final class IconNameTest extends TestCase
 {

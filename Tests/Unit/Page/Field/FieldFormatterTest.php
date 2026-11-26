@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Field;
 
+use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\Field\FieldFormatter;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Page\Field\FieldDefinition;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\FieldFormatter;
 
 /**
  * A value as a visitor reads it, in the language of the page.

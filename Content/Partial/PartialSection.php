@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Partial;
 
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
 use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
 use OpenStudio\CmsBundle\Partial\PartialProp;
 use OpenStudio\CmsBundle\Partial\PartialPropType;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\SectionDefinitionInterface;
 use TheliaCMS\Partial\PartialRenderer;
-use TheliaCMS\TheliaCMS;
 
 /**
  * A partial — live content the server renders on every visit — as a section
@@ -71,7 +71,7 @@ final readonly class PartialSection implements SectionDefinitionInterface
         return $this->translator->trans(
             'Live content, rendered on every visit: %label%. The page stores its settings only.',
             ['%label%' => $this->partial->label()],
-            TheliaCMS::DOMAIN_NAME,
+            TranslationDomain::NAME,
         );
     }
 

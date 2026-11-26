@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Page\PageListQuery;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\PageListQuery;
 use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Page\PublishedPageRepository;

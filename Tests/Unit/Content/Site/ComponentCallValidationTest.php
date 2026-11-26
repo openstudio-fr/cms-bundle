@@ -16,11 +16,11 @@ namespace TheliaCMS\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Content\HeadingSection;
 use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;
 use TheliaCMS\Tests\Support\InMemoryDrawableSections;
 use TheliaCMS\Tests\Support\InMemorySiteComponents;

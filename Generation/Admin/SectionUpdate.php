@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionAppearance;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\TheliaCMS;
 
 /**
  * A section changed or removed by hand: the form of its props read back into
@@ -51,20 +51,20 @@ final readonly class SectionUpdate
         $section = null === $sectionId ? null : $current->section($sectionId);
 
         if (null === $section) {
-            return [$this->translator->trans('This section is no longer in the document: reload the screen.', [], TheliaCMS::DOMAIN_NAME)];
+            return [$this->translator->trans('This section is no longer in the document: reload the screen.', [], TranslationDomain::NAME)];
         }
 
         $definition = $this->catalog->find($section->component);
 
         if (null === $definition) {
-            return [$this->translator->trans('This section uses a component the site no longer has.', [], TheliaCMS::DOMAIN_NAME)];
+            return [$this->translator->trans('This section uses a component the site no longer has.', [], TranslationDomain::NAME)];
         }
 
         $form = $this->forms->build($definition, $section, $subject->url('update'));
         $form->handleRequest($request);
 
         if (!$form->isSubmitted()) {
-            return [$this->translator->trans('Nothing was sent.', [], TheliaCMS::DOMAIN_NAME)];
+            return [$this->translator->trans('Nothing was sent.', [], TranslationDomain::NAME)];
         }
 
         if (!$form->isValid()) {
@@ -74,7 +74,7 @@ final readonly class SectionUpdate
                 $problems[] = (string) $error->getMessage();
             }
 
-            return $problems ?: [$this->translator->trans('The form could not be read.', [], TheliaCMS::DOMAIN_NAME)];
+            return $problems ?: [$this->translator->trans('The form could not be read.', [], TranslationDomain::NAME)];
         }
 
         try {
@@ -113,7 +113,7 @@ final readonly class SectionUpdate
         $section = '' === $sectionId ? null : $current->section($sectionId);
 
         if (null === $section) {
-            return [$this->translator->trans('This section is no longer in the document: reload the screen.', [], TheliaCMS::DOMAIN_NAME)];
+            return [$this->translator->trans('This section is no longer in the document: reload the screen.', [], TranslationDomain::NAME)];
         }
 
         $document = $current->withoutSection($section->id);
@@ -144,7 +144,7 @@ final readonly class SectionUpdate
         $dropped = \is_string($position) && ctype_digit($position);
 
         if (null === $section || (!$dropped && !\in_array($direction, ['up', 'down'], true))) {
-            return [$this->translator->trans('This section is no longer in the document: reload the screen.', [], TheliaCMS::DOMAIN_NAME)];
+            return [$this->translator->trans('This section is no longer in the document: reload the screen.', [], TranslationDomain::NAME)];
         }
 
         $document = $dropped
@@ -197,7 +197,7 @@ final readonly class SectionUpdate
         $definition = $this->catalog->offered()[$name] ?? null;
 
         if (null === $definition) {
-            return [$this->translator->trans('This component is not offered on this site: reload the screen.', [], TheliaCMS::DOMAIN_NAME)];
+            return [$this->translator->trans('This component is not offered on this site: reload the screen.', [], TranslationDomain::NAME)];
         }
 
         $current ??= new Document([]);
@@ -229,11 +229,11 @@ final readonly class SectionUpdate
         $section = '' === $sectionId ? null : $current->section($sectionId);
 
         if (null === $section) {
-            return [$this->translator->trans('This section is no longer in the document: reload the screen.', [], TheliaCMS::DOMAIN_NAME)];
+            return [$this->translator->trans('This section is no longer in the document: reload the screen.', [], TranslationDomain::NAME)];
         }
 
         if (!$this->catalog->canBeDuplicated($section->component)) {
-            return [$this->translator->trans('This component is not offered on this site: reload the screen.', [], TheliaCMS::DOMAIN_NAME)];
+            return [$this->translator->trans('This component is not offered on this site: reload the screen.', [], TranslationDomain::NAME)];
         }
 
         $copy = new Section($current->freeSectionId($section->component), $section->component, $section->props, $section->appearance);

@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Prop;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Content\ImageSection;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Prop;
 
 final class ImageSectionTest extends TestCase
 {

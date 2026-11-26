@@ -17,6 +17,7 @@ namespace TheliaCMS\Search\Front;
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Search\PageSearch;
 use OpenStudio\CmsBundle\Search\SearchTerms;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,7 +25,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Front\ThemeTemplateRenderer;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The search results page.
@@ -124,7 +124,7 @@ final readonly class CmsSearchController
         ];
 
         return array_map(
-            fn (string $message): string => $this->translator->trans($message, [], TheliaCMS::DOMAIN_NAME),
+            fn (string $message): string => $this->translator->trans($message, [], TranslationDomain::NAME),
             $keys,
         );
     }

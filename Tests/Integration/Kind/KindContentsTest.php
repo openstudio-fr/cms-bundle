@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
@@ -33,7 +34,6 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaCMS\Tests\Support\GuideKind;
 use TheliaCMS\Tests\Support\RecordingCachePurger;
-use TheliaCMS\Zone\HeaderZone;
 use TheliaCMS\Zone\HeaderZoneKind;
 
 /**

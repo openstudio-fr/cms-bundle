@@ -111,6 +111,16 @@ final class CoreServices
                 __DIR__.'/Page/Admin/LinkedPages.php',
                 // The file received by an upload, built by the controller that takes it.
                 __DIR__.'/Page/Document/PageDocumentUpload.php',
+                // Value objects and exceptions of the content: built by the code that reads a document,
+                // never wired by the container (the Thelia module excluded them from its own load).
+                __DIR__.'/Content/Section.php',
+                __DIR__.'/Content/Prop.php',
+                __DIR__.'/Content/PropSchema.php',
+                __DIR__.'/Content/InvalidDocumentException.php',
+                __DIR__.'/Content/UnknownSectionException.php',
+                // Wired by hand in TheliaCMS::configureServices(), only when ux-icons is installed: it
+                // implements one of its interfaces and joins its chain of registries by a tag.
+                __DIR__.'/Media/Icon/CmsIconRegistry.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);

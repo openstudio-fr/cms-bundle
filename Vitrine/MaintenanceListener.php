@@ -16,6 +16,7 @@ namespace TheliaCMS\Vitrine;
 
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\IpAllowlist;
@@ -27,7 +28,6 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Page\CmsPageRenderer;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -144,11 +144,11 @@ final readonly class MaintenanceListener
         // never reached the router.
         return $this->twig->render('@TheliaCMSModule/front/maintenance.html.twig', [
             'locale' => $this->languages->visitor()->locale,
-            'title' => $this->translator->trans('The site is closed for maintenance', [], TheliaCMS::DOMAIN_NAME),
+            'title' => $this->translator->trans('The site is closed for maintenance', [], TranslationDomain::NAME),
             'message' => str_replace(
                 '%minutes%',
                 (string) $minutes,
-                $this->translator->trans('Please come back in about %minutes% minutes.', [], TheliaCMS::DOMAIN_NAME),
+                $this->translator->trans('Please come back in about %minutes% minutes.', [], TranslationDomain::NAME),
             ),
         ]);
     }

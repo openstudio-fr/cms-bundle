@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Partial\PartialSection;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The components a section is added from by hand, as an editor reads them:
@@ -142,6 +142,6 @@ final readonly class SectionChoices
 
     private function trans(string $message): string
     {
-        return $this->translator->trans($message, [], TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans($message, [], TranslationDomain::NAME);
     }
 }

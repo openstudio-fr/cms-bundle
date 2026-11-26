@@ -14,11 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Preview;
 
+use OpenStudio\CmsBundle\Content\EmbedFacade;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentCall;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentStyles;
+use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PublishedPage;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
@@ -31,17 +35,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\EmbedFacade;
-use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\SectionDefinitionInterface;
 use TheliaCMS\Content\Site\SiteComponentSection;
-use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;
 use TheliaCMS\Generation\Admin\TypedComponentProps;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Page\CmsPageRenderer;
-use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -156,7 +156,7 @@ final readonly class ComponentPreviewController
 
         $response = new Response($this->twig->render(self::REFUSAL_TEMPLATE, [
             'locale' => $locale,
-            'title' => $this->translator->trans('This preview cannot be drawn', [], TheliaCMS::DOMAIN_NAME, $locale),
+            'title' => $this->translator->trans('This preview cannot be drawn', [], TranslationDomain::NAME, $locale),
             'problems' => $refusal->translated($this->translator),
         ]), Response::HTTP_UNPROCESSABLE_ENTITY);
 
