@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-use OpenStudio\CmsBundle\Page\Admin\PageStatusSql;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Storage\AdminListedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageListCriteria;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
@@ -24,12 +24,7 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\StoredTime;
 use OpenStudio\CmsBundle\Storage\SupplementaryCharacters;
-use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\ActiveQuery\Join;
 use Propel\Runtime\Propel;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\Map\CmsPageContentTableMap;
-use TheliaCMS\Model\Map\CmsPageTableMap;
 
 /**
  * The back-office list of the pages on Thelia: the statements of PageListSql, run on the connection of the models
@@ -39,30 +34,8 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
  */
 final readonly class PropelPageListRows implements PageListRows
 {
-    private const string JOIN_NAME = 'state_content_join';
-
-    /**
-     * Attaches the content row of one locale to a query of the pages, left joined, for the counters that still count
-     * through the models (CmsPageAdminRepository::statusCounts()): the same join as PageStatusSql::joinContent().
-     */
-    public static function joinContent(CmsPageQuery $query, string $locale): CmsPageQuery
-    {
-        $join = new Join();
-        $join->addExplicitCondition(
-            CmsPageTableMap::TABLE_NAME,
-            'id',
-            null,
-            CmsPageContentTableMap::TABLE_NAME,
-            'page_id',
-            PageStatusSql::CONTENT_ALIAS,
-        );
-        $join->setJoinType(Criteria::LEFT_JOIN);
-
-        $query->addJoinObject($join, self::JOIN_NAME)
-            ->addJoinCondition(self::JOIN_NAME, '`'.PageStatusSql::CONTENT_ALIAS.'`.`locale` = ?', $locale, null, \PDO::PARAM_STR);
-
-        return $query;
-    }
+    /** The name of an administrator of Thelia, null when the account is gone: the login stands for an empty name. */
+    private const string AUTHOR_NAME = "CASE WHEN `author`.`login` IS NULL THEN NULL WHEN TRIM(CONCAT_WS(' ', `author`.`firstname`, `author`.`lastname`)) = '' THEN `author`.`login` ELSE TRIM(CONCAT_WS(' ', `author`.`firstname`, `author`.`lastname`)) END";
 
     public function tree(string $locale, array $parents): array
     {
@@ -87,11 +60,7 @@ final readonly class PropelPageListRows implements PageListRows
 
     public function countMatching(string $locale, PageListCriteria $criteria): int
     {
-        [$sql, $bindings] = PageListSql::count($locale, $this->encoded($criteria));
-        $statement = Propel::getConnection('TheliaMain')->prepare($sql);
-        $statement->execute($bindings);
-
-        return (int) $statement->fetchColumn();
+        return $this->scalar(...PageListSql::count($locale, $this->encoded($criteria)));
     }
 
     public function contentsOf(array $ids, string $locale): array
@@ -178,9 +147,115 @@ final readonly class PropelPageListRows implements PageListRows
         return $known;
     }
 
+    public function binned(string $locale, string $search = ''): array
+    {
+        return array_map(
+            static fn (array $row): AdminListedPage => self::listed($row, $locale),
+            $this->rows(...PageListSql::binned($locale, (string) SupplementaryCharacters::toNumericReferences($search))),
+        );
+    }
+
+    public function countInTrash(): int
+    {
+        return $this->scalar(...PageListSql::countOrdinary(true));
+    }
+
+    public function countLive(): int
+    {
+        return $this->scalar(...PageListSql::countOrdinary(false));
+    }
+
+    public function statusCounts(string $locale, \DateTimeInterface $now): array
+    {
+        $row = $this->rows(...PageListSql::statusCounts($locale, $now))[0] ?? [];
+        $counts = [];
+
+        foreach (PageStatus::cases() as $status) {
+            $counts[$status->value] = (int) ($row[PageListSql::statusColumn($status)] ?? 0);
+        }
+
+        return $counts;
+    }
+
+    public function childCounts(): array
+    {
+        $counts = [];
+
+        foreach ($this->rows(...PageListSql::childCounts()) as $row) {
+            $counts[(int) $row['parent']] = (int) $row['children'];
+        }
+
+        return $counts;
+    }
+
+    public function authors(): array
+    {
+        $authors = [];
+
+        foreach ($this->rows(...PageListSql::authors('admin', self::AUTHOR_NAME)) as $row) {
+            $authors[(int) $row['id']] = self::text($row['name']);
+        }
+
+        return $authors;
+    }
+
+    public function idsOfTag(int $tagId): array
+    {
+        return array_map(static fn (array $row): int => (int) $row['id'], $this->rows(...PageListSql::idsOfTag($tagId)));
+    }
+
+    public function idsOfType(string $code): array
+    {
+        return array_map(static fn (array $row): int => (int) $row['id'], $this->rows(...PageListSql::idsOfType($code)));
+    }
+
+    public function countsByTag(): array
+    {
+        $counts = [];
+
+        foreach ($this->rows(...PageListSql::countsByTag()) as $row) {
+            $counts[(int) $row['tag_id']] = (int) $row['pages'];
+        }
+
+        return $counts;
+    }
+
+    public function countsByType(): array
+    {
+        $counts = [];
+
+        foreach ($this->rows(...PageListSql::countsByType()) as $row) {
+            $counts[(string) $row['page_type']] = (int) $row['pages'];
+        }
+
+        return $counts;
+    }
+
+    public function modelIdsByType(): array
+    {
+        $ids = [];
+
+        foreach ($this->rows(...PageListSql::modelIdsByType()) as $row) {
+            $ids[(string) $row['page_type']] = (int) $row['id'];
+        }
+
+        return $ids;
+    }
+
     private function encoded(PageListCriteria $criteria): PageListCriteria
     {
         return $criteria->withSearch((string) SupplementaryCharacters::toNumericReferences($criteria->search));
+    }
+
+    /**
+     * @param list<string> $bindings
+     */
+    private function scalar(string $sql, array $bindings): int
+    {
+        $statement = Propel::getConnection('TheliaMain')->prepare($sql);
+        $statement->execute($bindings);
+
+        return (int) $statement->fetchColumn();
     }
 
     /**

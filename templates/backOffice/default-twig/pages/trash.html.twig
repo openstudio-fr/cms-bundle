@@ -70,9 +70,9 @@
                     </thead>
                     <tbody>
                         {% for row in pages %}
-                            {% set page = row.page %}
+                            {% set page = row.page.page %}
                             <tr>
-                                <td class="text-wrap" style="min-width: 14rem">{{ page.setLocale(edit_locale).title|default('#' ~ page.id) }}</td>
+                                <td class="text-wrap" style="min-width: 14rem">{{ row.page.texts.title|default('#' ~ page.id) }}</td>
                                 <td class="text-muted small">{{ page.deletedAt ? page.deletedAt|date('d/m/Y H:i') : '' }}</td>
                                 <td class="small">
                                     {% if row.days_left is null %}

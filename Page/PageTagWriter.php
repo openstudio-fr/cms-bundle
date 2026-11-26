@@ -20,7 +20,6 @@ use OpenStudio\CmsBundle\Page\PageTagName;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 
 /**
@@ -114,17 +113,12 @@ final readonly class PageTagWriter
      */
     public function delete(StoredTag $tag): int
     {
-        $pages = $this->tags->pagesOf($tag);
+        $pages = $this->tags->pageIdsOf($tag);
         $name = $tag->name;
         $id = $tag->id;
 
-        // The constraint of the column detaches the pages; done here as well
-        // so an instance of a page this process still holds agrees with it.
+        // The constraint of the column detaches the pages.
         $this->rows->delete($id);
-
-        foreach ($pages as $page) {
-            $page->setTagId(null);
-        }
 
         $this->purge($pages);
         $this->activityLog->record('DELETE', $id, \sprintf('Tag "%s" deleted, %d page(s) detached', $name, \count($pages)));
@@ -134,11 +128,11 @@ final readonly class PageTagWriter
 
     private function purgePagesOf(StoredTag $tag): void
     {
-        $this->purge($this->tags->pagesOf($tag));
+        $this->purge($this->tags->pageIdsOf($tag));
     }
 
     /**
-     * @param list<CmsPage> $pages
+     * @param list<int> $pages
      */
     private function purge(array $pages): void
     {
@@ -146,6 +140,6 @@ final readonly class PageTagWriter
             return;
         }
 
-        $this->invalidator->contentChanged(...array_map(static fn (CmsPage $page): int => (int) $page->getId(), $pages));
+        $this->invalidator->contentChanged(...$pages);
     }
 }

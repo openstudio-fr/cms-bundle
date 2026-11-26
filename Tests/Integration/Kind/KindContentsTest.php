@@ -206,7 +206,7 @@ final class KindContentsTest extends CmsIntegrationTestCase
         self::assertNull($this->contents()->find('test_guide', $id));
         self::assertContains(GuideKind::tagOf($id), $purger->purged, 'The cache of what shows it is dropped.');
         self::assertSame($inTheBin, $repository->countInTrash(), 'The bin of the pages does not count it: its module brings it back.');
-        self::assertNotContains($id, array_map(static fn (array $row): int => (int) $row['page']->getId(), $repository->trash($this->locale())), 'Nor does it list it.');
+        self::assertNotContains($id, array_map(static fn (array $row): int => $row['page']->page->id, $repository->trash($this->locale())), 'Nor does it list it.');
 
         $this->getService(TrashPurger::class)->purge(new \DateTimeImmutable('+40 days'));
 

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Storage\PageListCriteria;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
+use OpenStudio\CmsBundle\Page\Storage\PageListSql;
 use OpenStudio\CmsBundle\Page\Storage\PagePlace;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
@@ -44,6 +45,8 @@ final class PropelPageListRowsTest extends IntegrationTestCase
     use PageListRowsContract;
 
     private int $lastTag = 0;
+
+    private int $lastAuthor = 0;
 
     protected function setUp(): void
     {
@@ -79,6 +82,11 @@ final class PropelPageListRowsTest extends IntegrationTestCase
         self::assertSame("T\u{1F600}", $this->pageListRows()->tree('fr_FR', [$parent])[$parent][0]->texts->title);
         self::assertSame("<p>\u{1F600}</p>", $this->pageListRows()->contentsOf([$id], 'fr_FR')[$id]->draftHtml);
         self::assertSame("Other \u{1F600}", $this->pageListRows()->titlesInOtherLanguages([$other], 'fr_FR')[$other]);
+        $binned = $this->storePage(['page_type' => 'bytes-list-contract', 'deleted_at' => '2026-01-01 00:00:00']);
+        $this->storeTexts($binned, 'fr_FR', ['title' => "B\u{1F600}"]);
+        $titleInTheBin = $this->pageListRows()->binned('fr_FR', "\u{1F600}");
+        self::assertSame($binned, $titleInTheBin[array_key_last($titleInTheBin)]->page->id, 'The bin finds a four-byte character as the list does.');
+        self::assertSame("B\u{1F600}", $titleInTheBin[array_key_last($titleInTheBin)]->texts->title);
         self::assertSame("P\u{1F600}", $this->pageListRows()->ancestorTitles([$id], 'fr_FR')[$parent]['title']);
     }
 
@@ -104,10 +112,79 @@ final class PropelPageListRowsTest extends IntegrationTestCase
         self::assertSame(2, $this->statementsFor(fn () => $this->pageListRows()->ancestorTitles($ids, 'fr_FR')), 'One per level: the pages, then their parent, which is under the root of the site.');
         self::assertSame(1, $this->statementsFor(fn () => $this->pageListRows()->ancestorTitles([$parent, ...$ids], 'fr_FR')), 'A page above that is given too is read once: one level.');
         self::assertSame(0, $this->statementsFor(fn () => $this->pageListRows()->ancestorTitles([0], 'fr_FR')), 'The root of the site is no page: nothing to read.');
+        self::assertSame(
+            array_fill(0, 11, 1),
+            [
+                $this->statementsFor(fn () => $this->pageListRows()->binned('fr_FR', 'Page')),
+                $this->statementsFor(fn () => $this->pageListRows()->countInTrash()),
+                $this->statementsFor(fn () => $this->pageListRows()->countLive()),
+                $this->statementsFor(fn () => $this->pageListRows()->statusCounts('fr_FR', new \DateTimeImmutable())),
+                $this->statementsFor(fn () => $this->pageListRows()->childCounts()),
+                $this->statementsFor(fn () => $this->pageListRows()->authors()),
+                $this->statementsFor(fn () => $this->pageListRows()->idsOfTag(1)),
+                $this->statementsFor(fn () => $this->pageListRows()->idsOfType(self::LIST_TYPE)),
+                $this->statementsFor(fn () => $this->pageListRows()->countsByTag()),
+                $this->statementsFor(fn () => $this->pageListRows()->countsByType()),
+                $this->statementsFor(fn () => $this->pageListRows()->modelIdsByType()),
+            ],
+            'The counters, the bin, the authors and the pages of a tag or of a type are one statement each, whatever the number of pages.',
+        );
         self::assertSame(0, $this->statementsFor(fn () => $this->pageListRows()->tree('fr_FR', [])));
         self::assertSame(0, $this->statementsFor(fn () => $this->pageListRows()->contentsOf([], 'fr_FR')));
         self::assertSame(0, $this->statementsFor(fn () => $this->pageListRows()->titlesInOtherLanguages([], 'fr_FR')));
         self::assertSame(0, $this->statementsFor(fn () => $this->pageListRows()->ancestorTitles([], 'fr_FR')));
+    }
+
+    /** The name of an account of Thelia is its first and last names, trimmed; its login when it has neither; none when the account is gone. */
+    public function testTheNameOfAnAuthorIsHisFirstAndLastNamesOrHisLogin(): void
+    {
+        $both = $this->anAdministrator('Jean', 'Dupont', 'jean-list-'.uniqid());
+        $first = $this->anAdministrator('Léa', '', 'lea-list-'.uniqid());
+        $last = $this->anAdministrator('', 'Martin', 'martin-list-'.uniqid());
+        $loginName = 'login-list-'.uniqid();
+        $login = $this->anAdministrator('', '', $loginName);
+
+        foreach ([$both, $first, $last, $login, $login + 100000] as $author) {
+            $this->storePage(['page_type' => 'author-list-contract', 'updated_by' => $author]);
+        }
+
+        $authors = $this->pageListRows()->authors();
+
+        self::assertSame(['Jean Dupont', 'Léa', 'Martin', $loginName, null], [$authors[$both], $authors[$first], $authors[$last], $authors[$login], $authors[$login + 100000]]);
+    }
+
+    /**
+     * A site come from Thelia 2 can keep its table of accounts in utf8mb3, where `COLLATE utf8mb4_general_ci` alone
+     * is refused (error 1253): the authors are still read, in the order of the collation, not of the bytes.
+     */
+    public function testTheAuthorsAreReadFromATableOfAccountsKeptInUtf8mb3(): void
+    {
+        $connection = Propel::getConnection();
+        $connection->exec('CREATE TEMPORARY TABLE `cms_test_accounts_mb3` (`id` INT NOT NULL PRIMARY KEY, `login` VARCHAR(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL)');
+
+        try {
+            $zoe = 2147480001;
+            $albert = 2147480002;
+            $connection->exec("INSERT INTO `cms_test_accounts_mb3` (`id`, `login`) VALUES ({$zoe}, 'Zoe'), ({$albert}, 'albert')");
+            $this->storePage(['page_type' => 'author-mb3', 'updated_by' => $zoe]);
+            $this->storePage(['page_type' => 'author-mb3', 'updated_by' => $albert]);
+
+            [$sql, $bindings] = PageListSql::authors('cms_test_accounts_mb3', '`author`.`login`');
+            $statement = $connection->prepare($sql);
+            $statement->execute($bindings);
+
+            $names = [];
+
+            foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                if (\in_array((int) $row['id'], [$zoe, $albert], true)) {
+                    $names[] = $row['name'];
+                }
+            }
+
+            self::assertSame(['albert', 'Zoe'], $names, 'The names come in the order of utf8mb4_general_ci, the lowercase "albert" before "Zoe".');
+        } finally {
+            $connection->exec('DROP TEMPORARY TABLE IF EXISTS `cms_test_accounts_mb3`');
+        }
     }
 
     protected function pageListRows(): PageListRows
@@ -158,6 +235,21 @@ final class PropelPageListRowsTest extends IntegrationTestCase
     protected function aTag(): int
     {
         return (new PropelPageTagRows())->add('Étiquette de liste '.++$this->lastTag.uniqid(), null, null)->id;
+    }
+
+    protected function anAuthor(string $name): int
+    {
+        return $this->anAdministrator($name, '', 'contract-'.++$this->lastAuthor.uniqid());
+    }
+
+    /** An account of Thelia: the name is its first and last names, or its login when it has neither. */
+    private function anAdministrator(string $firstname, string $lastname, string $login): int
+    {
+        $connection = Propel::getConnection('TheliaMain');
+        $connection->prepare('INSERT INTO admin (firstname, lastname, login, password, locale, email, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())')
+            ->execute([$firstname, $lastname, $login, 'x', 'fr_FR', $login.'@example.test']);
+
+        return (int) $connection->lastInsertId();
     }
 
     protected function moveUnder(int $pageId, int $parent): void

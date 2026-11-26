@@ -15,15 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageType;
-use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Field\FieldDefinitions;
 
 /**
@@ -39,6 +36,7 @@ final readonly class PageTypeRepository
     public function __construct(
         private PageTypeRows $rows,
         private PageRows $pages,
+        private PageListRows $listing,
     ) {
     }
 
@@ -73,18 +71,18 @@ final readonly class PageTypeRepository
      */
     public function countPagesOfType(string $code): int
     {
-        return CmsPageQuery::create()->filterByPageType($code)->filterByModel(0)->count();
+        return $this->pageCountsByType()[$code] ?? 0;
     }
 
     /**
      * The pages of the type, the binned ones included and the models left
      * out: the rows countPagesOfType() and pageCountsByType() count.
      *
-     * @return list<CmsPage>
+     * @return list<int>
      */
-    public function pagesOfType(string $code): array
+    public function pageIdsOfType(string $code): array
     {
-        return iterator_to_array(CmsPageQuery::create()->filterByPageType($code)->filterByModel(0)->orderById()->find(), false);
+        return $this->listing->idsOfType($code);
     }
 
     /**
@@ -95,20 +93,7 @@ final readonly class PageTypeRepository
      */
     public function pageCountsByType(): array
     {
-        $counts = [];
-
-        $rows = CmsPageQuery::create()
-            ->filterByModel(0)
-            ->withColumn('COUNT(*)', 'pages')
-            ->groupBy(CmsPageTableMap::COL_PAGE_TYPE)
-            ->select([CmsPageTableMap::COL_PAGE_TYPE, 'pages'])
-            ->find();
-
-        foreach ($rows as $row) {
-            $counts[(string) $row[CmsPageTableMap::COL_PAGE_TYPE]] = (int) $row['pages'];
-        }
-
-        return $counts;
+        return $this->listing->countsByType();
     }
 
     /**
@@ -180,20 +165,7 @@ final readonly class PageTypeRepository
      */
     public function modelIds(): array
     {
-        $ids = [];
-
-        $rows = CmsPageQuery::create()
-            ->filterByModel(1)
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->orderById(Criteria::DESC)
-            ->select([CmsPageTableMap::COL_PAGE_TYPE, CmsPageTableMap::COL_ID])
-            ->find();
-
-        foreach ($rows as $row) {
-            $ids[(string) $row[CmsPageTableMap::COL_PAGE_TYPE]] = (int) $row[CmsPageTableMap::COL_ID];
-        }
-
-        return $ids;
+        return $this->listing->modelIdsByType();
     }
 
     private static function detailsOf(StoredPageType $type): PageTypeDetails

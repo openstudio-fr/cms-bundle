@@ -19,8 +19,10 @@ use OpenStudio\CmsBundle\Page\PageTagExistsException;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Storage\StoredTime;
+use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\CmsTagQuery;
+use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsTagTableMap;
 
 /**
@@ -76,7 +78,15 @@ final readonly class PropelPageTagRows implements PageTagRows
 
     public function delete(int $id): void
     {
+        // The key of the column detaches the pages that carried the tag, and the deletion empties the pool of the
+        // pages: the instances this process holds are read before, and follow the table, as saved.
+        $held = array_filter(CmsPageTableMap::$instances, static fn (mixed $page): bool => $page instanceof CmsPage && $id === $page->getTagId());
+
         CmsTagQuery::create()->findPk($id)?->delete();
+
+        foreach ($held as $page) {
+            $page->setTagId(null)->resetModified(CmsPageTableMap::COL_TAG_ID);
+        }
     }
 
     /**

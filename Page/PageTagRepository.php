@@ -15,13 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
-use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\Map\CmsPageTableMap;
 
 /**
  * Reads the tags of the site and the pages that carry them; PageTagWriter
@@ -32,6 +29,7 @@ final readonly class PageTagRepository
 {
     public function __construct(
         private PageTagRows $rows,
+        private PageListRows $listing,
     ) {
     }
 
@@ -85,19 +83,16 @@ final readonly class PageTagRepository
      * Every page carrying the tag, drafts and binned pages included: what the
      * back office needs to say what a deletion detaches.
      *
-     * @return list<CmsPage>
+     * @return list<int>
      */
-    public function pagesOf(StoredTag $tag, ?ConnectionInterface $connection = null): array
+    public function pageIdsOf(StoredTag $tag): array
     {
-        return iterator_to_array(
-            CmsPageQuery::create()->filterByTagId($tag->id)->orderByParent()->orderByPosition()->find($connection),
-            false,
-        );
+        return $this->listing->idsOfTag($tag->id);
     }
 
     public function countPagesOf(StoredTag $tag): int
     {
-        return CmsPageQuery::create()->filterByTagId($tag->id)->count();
+        return $this->pageCountsByTag()[$tag->id] ?? 0;
     }
 
     /**
@@ -107,19 +102,6 @@ final readonly class PageTagRepository
      */
     public function pageCountsByTag(): array
     {
-        $counts = [];
-
-        $rows = CmsPageQuery::create()
-            ->filterByTagId(null, Criteria::ISNOTNULL)
-            ->withColumn('COUNT(*)', 'pages')
-            ->groupBy(CmsPageTableMap::COL_TAG_ID)
-            ->select([CmsPageTableMap::COL_TAG_ID, 'pages'])
-            ->find();
-
-        foreach ($rows as $row) {
-            $counts[(int) $row[CmsPageTableMap::COL_TAG_ID]] = (int) $row['pages'];
-        }
-
-        return $counts;
+        return $this->listing->countsByTag();
     }
 }
