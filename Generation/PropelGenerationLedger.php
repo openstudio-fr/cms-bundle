@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Generation\Ledger\LedgerProgress;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Storage\StoredTime;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Exception\PropelException;
 use Propel\Runtime\Map\TableMap;
 use TheliaCMS\Model\CmsPageGeneration;
 use TheliaCMS\Model\CmsPageGenerationQuery;
@@ -44,6 +45,27 @@ final readonly class PropelGenerationLedger implements GenerationLedger
         return (int) $row->getId();
     }
 
+    public function claim(LedgerValues $values): ?int
+    {
+        $now = StoredTime::now();
+        $row = new CmsPageGeneration();
+        $row->fromArray(LedgerColumns::of($values), TableMap::TYPE_FIELDNAME);
+        $row->setRunningClaim(1)->setCreatedAt($now)->setUpdatedAt($now);
+
+        try {
+            $row->save();
+        } catch (PropelException $exception) {
+            if (!self::isClaimRefused($exception)) {
+                throw $exception;
+            }
+
+            // A refused insert has no id: nothing went into the instance pool, which is keyed by it.
+            return null;
+        }
+
+        return (int) $row->getId();
+    }
+
     public function overwrite(int $id, LedgerValues $values): void
     {
         $row = CmsPageGenerationQuery::create()->findPk($id);
@@ -53,7 +75,7 @@ final readonly class PropelGenerationLedger implements GenerationLedger
         }
 
         $row->fromArray(LedgerColumns::of($values), TableMap::TYPE_FIELDNAME);
-        $row->setUpdatedAt(StoredTime::now())->save();
+        $row->setRunningClaim(null)->setUpdatedAt(StoredTime::now())->save();
     }
 
     public function touch(int $id, LedgerProgress $progress): void
@@ -108,7 +130,7 @@ final readonly class PropelGenerationLedger implements GenerationLedger
         }
 
         // A query update: the timestampable behaviour does not run, the dates stay.
-        $query->update(['Status' => self::INTERRUPTED]);
+        $query->update(['Status' => self::INTERRUPTED, 'RunningClaim' => null]);
     }
 
     public function latestOfKind(string $targetType, int $targetId, string $locale, string $kind): ?LedgerEntry
@@ -170,6 +192,21 @@ final readonly class PropelGenerationLedger implements GenerationLedger
             ->findOne();
 
         return (float) ($sum ?? 0);
+    }
+
+    /**
+     * A duplicate key (1062) on the index of the claim, and no other: a
+     * foreign key gives the same SQLSTATE 23000.
+     */
+    private static function isClaimRefused(\Throwable $exception): bool
+    {
+        for ($cause = $exception; null !== $cause; $cause = $cause->getPrevious()) {
+            if ($cause instanceof \PDOException && 1062 === ($cause->errorInfo[1] ?? null) && str_contains($cause->getMessage(), self::CLAIM_INDEX)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function ofTarget(string $targetType, int $targetId, ?string $locale): CmsPageGenerationQuery

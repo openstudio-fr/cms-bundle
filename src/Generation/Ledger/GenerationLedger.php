@@ -23,17 +23,35 @@ namespace OpenStudio\CmsBundle\Generation\Ledger;
  *
  * A write stamps the dates of the row from the clock of the core
  * (Storage\StoredTime), but the interruption of a silent call, which keeps
- * them. One running call per target and language is not guaranteed here: the
- * code that starts a call reads latestRunning() first, as it does today.
+ * them.
+ *
+ * A row can HOLD its target in a language (claim()). The guarantee: at most
+ * one held row per target type, target id and locale; two claims made
+ * together cannot both pass, the database refuses the second; a refused claim
+ * writes no row. overwrite() and interruptSilentSince() give the hold back;
+ * add() never holds, so a running row it wrote holds nothing and is seen by
+ * latestRunning() only. The code that starts a call reads latestRunning()
+ * first (it also sees a running row written without a hold), then claims.
  */
 interface GenerationLedger
 {
+    /** The unique index that makes the hold certain: target type, target id, locale and the hold. */
+    public const string CLAIM_INDEX = 'unq_cms_page_generation_running';
+
     /** Stores a new row and gives its id. */
     public function add(LedgerValues $values): int;
 
     /**
-     * Writes all the values of a row again, its creation date kept. An
-     * unknown id is left as it is.
+     * Stores a new row that holds its target in the language, and gives its
+     * id; null when another row holds it (no row is written then). The refusal
+     * is an ordinary outcome of two editors at once, not a fault: a nullable
+     * id makes the caller read it, where an exception can be left unread.
+     */
+    public function claim(LedgerValues $values): ?int;
+
+    /**
+     * Writes all the values of a row again, its creation date kept, and gives
+     * the hold back. An unknown id is left as it is.
      */
     public function overwrite(int $id, LedgerValues $values): void;
 
@@ -47,7 +65,7 @@ interface GenerationLedger
 
     /**
      * Running rows of the type (of one target, of one language) whose last
-     * write is older than the moment given are written interrupted.
+     * write is older than the moment given are written interrupted, and give the hold back.
      */
     public function interruptSilentSince(\DateTimeInterface $since, string $targetType, ?int $targetId = null, ?string $locale = null): void;
 

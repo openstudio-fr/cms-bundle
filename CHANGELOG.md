@@ -34,6 +34,28 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
+## [2.42.3] - 2026-11-26
+
+### Fixed
+
+- **The buttons of a component are kept on publication again.** Since
+  `symfony/html-sanitizer` 7.4.24, which no longer counts `<button>` and
+  `tabindex` as safe, a page published on an updated site lost the arrows and
+  dots of its carousels and the play button of its embedded videos, and a
+  template holding a button was refused. They are kept again, with their focus
+  order; a published button is always of type `button`, so it cannot submit a
+  form of the page, and `name`, `form` and the `form*` attributes stay out.
+  An exclusive accordion (`<details name>`) keeps its group: opening one
+  question closes the others again.
+- **Two generations of the same page could run, and be paid, together**: two
+  editors (or one editor and a second tab) starting a generation within the
+  same instant both passed the check "a generation is already running", and
+  both called the model. The ledger now holds the page with a claim that the
+  database makes unique: the second request is refused with the usual message
+  (flash, error of the stream, failure of the command), and a finished or dead
+  call gives the page back. Update 2.42.3 interrupts all but the newest running
+  call of a page before it adds the claim.
+
 ## [2.42.2] - 2026-11-26
 
 ### Fixed

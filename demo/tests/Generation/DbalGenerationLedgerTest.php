@@ -15,7 +15,9 @@ declare(strict_types=1);
 namespace App\Tests\Generation;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\DriverException;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -42,5 +44,16 @@ final class DbalGenerationLedgerTest extends KernelTestCase
         self::assertInstanceOf(DbalGenerationLedger::class, $ledger);
 
         return $ledger;
+    }
+
+    /**
+     * Only the refusal of the index is read as "already held": any other
+     * failure of the write is a fault and reaches the caller.
+     */
+    public function testAWriteRefusedForAnotherReasonIsNotReadAsAHeldTarget(): void
+    {
+        $this->expectException(DriverException::class);
+
+        $this->ledger()->claim(new LedgerValues('page', random_int(1000000, 1900000000), 'a-locale-too-long', 'brief', 'running', costUsd: '0.000000'));
     }
 }

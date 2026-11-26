@@ -23,7 +23,8 @@ use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
  * The contract of the storage of the ledger of the calls to the model, written
  * once and run with each adapter: every value of a row read back as written,
  * the newest first by creation date then by id, dates from the clock of the
- * core, and the interruption of a silent call that keeps them.
+ * core, the interruption of a silent call that keeps them, and the hold of a
+ * target in a language (claim()), refused to a second row.
  *
  * The test case uses ClockSensitiveTrait of symfony/clock.
  */
@@ -72,6 +73,129 @@ trait GenerationLedgerContract
         $now = new \DateTimeImmutable('2026-06-01 10:00:00');
 
         self::assertEquals(new LedgerEntry($id, $values, $now, $now), $this->ledger()->find($id));
+    }
+
+    public function testAClaimedRowReadsBackWithEveryValueItWasGivenAndTheDatesOfTheClock(): void
+    {
+        self::mockTime('2026-06-01 10:00:00');
+        $values = new LedgerValues('page', $this->aTarget(), 'fr_FR', 'brief', 'running', prompt: 'Le prompt', brief: '{"text":"Le brief"}', costUsd: '0.000000', createdBy: 5);
+
+        $id = $this->ledger()->claim($values);
+
+        self::assertNotNull($id);
+        $now = new \DateTimeImmutable('2026-06-01 10:00:00');
+        self::assertEquals(new LedgerEntry($id, $values, $now, $now), $this->ledger()->find($id));
+    }
+
+    public function testASecondClaimOfTheSameTargetAndLanguageIsRefusedAndWritesNoRow(): void
+    {
+        $target = $this->aTarget();
+        $other = $this->aTarget();
+        $first = $this->ledger()->claim($this->values($target, status: 'running'));
+        $otherFirst = $this->ledger()->claim($this->values($other, status: 'running'));
+
+        self::assertNotNull($first);
+        self::assertNotNull($otherFirst);
+        self::assertNull($this->ledger()->claim($this->values($target, status: 'running', prompt: 'second')));
+        self::assertNull($this->ledger()->claim($this->values($other, status: 'running', prompt: 'second')));
+        self::assertCount(1, $this->ledger()->history('page', $target, null, 10), 'A refused claim writes no row.');
+        self::assertCount(1, $this->ledger()->history('page', $other, null, 10));
+        self::assertSame($first, $this->ledger()->latestRunning('page', $target, 'fr_FR')?->id, 'The refused claim leaves the first call as the latest running.');
+        self::assertSame($otherFirst, $this->ledger()->latestRunning('page', $other, 'fr_FR')?->id);
+        self::assertNull($this->ledger()->claim($this->values($target, status: 'running')), 'Refused again: a refusal holds nothing, gives nothing back.');
+    }
+
+    public function testAnotherLanguageAnotherTargetAndAnotherTypeAreNotHeldUp(): void
+    {
+        $target = $this->aTarget();
+
+        self::assertNotNull($this->ledger()->claim($this->values($target, status: 'running')));
+        self::assertNotNull($this->ledger()->claim($this->values($target, locale: 'en_US', status: 'running')), 'Another language.');
+        self::assertNotNull($this->ledger()->claim($this->values($target, locale: 'de_DE', status: 'running')), 'A third language.');
+        self::assertNotNull($this->ledger()->claim($this->values($this->aTarget(), status: 'running')), 'Another target.');
+        self::assertNotNull($this->ledger()->claim($this->values($this->aTarget(), status: 'running')), 'A third target.');
+        self::assertNotNull($this->ledger()->claim($this->values($target, type: 'product', status: 'running')), 'Another type.');
+        self::assertNotNull($this->ledger()->claim($this->values($target, type: 'component', status: 'running')), 'A third type.');
+        self::assertNull($this->ledger()->claim($this->values($target, locale: 'en_US', status: 'running')), 'Each language holds its own.');
+        self::assertNull($this->ledger()->claim($this->values($target, type: 'product', status: 'running')), 'Each type holds its own.');
+    }
+
+    public function testTheHoldIsGivenBackWhenTheRowIsWrittenAgain(): void
+    {
+        $target = $this->aTarget();
+        $other = $this->aTarget();
+        $held = $this->ledger()->claim($this->values($target, status: 'running'));
+        $otherHeld = $this->ledger()->claim($this->values($other, status: 'running'));
+        self::assertNotNull($held);
+
+        $this->ledger()->overwrite($held, $this->values($target, status: 'done'));
+
+        self::assertNotNull($this->ledger()->claim($this->values($target, status: 'running')), 'The page is free again.');
+        self::assertNull($this->ledger()->claim($this->values($other, status: 'running')), 'The hold of another row stays.');
+        self::assertNotNull($otherHeld);
+        $this->ledger()->overwrite($otherHeld + 1000, $this->values($other, status: 'done'));
+        self::assertNull($this->ledger()->claim($this->values($other, status: 'running')), 'An unknown row gives nothing back.');
+    }
+
+    public function testTheHoldStaysWhileTheRowIsTouched(): void
+    {
+        $target = $this->aTarget();
+        $held = $this->ledger()->claim($this->values($target, status: 'running'));
+        self::assertNotNull($held);
+
+        $this->ledger()->touch($held, new LedgerProgress('claude-x', 1, 2, 3, 4, 1, 100, '0.010000', null));
+
+        self::assertNull($this->ledger()->claim($this->values($target, status: 'running')));
+    }
+
+    public function testTheHoldOfASilentRowIsGivenBackWhenItIsInterrupted(): void
+    {
+        $target = $this->aTarget();
+        $english = $this->aTarget();
+        $another = $this->aTarget();
+        self::mockTime('2026-06-01 10:00:00');
+        $this->ledger()->claim($this->values($target, status: 'running'));
+        $this->ledger()->claim($this->values($target, locale: 'en_US', status: 'running'));
+        $this->ledger()->claim($this->values($another, status: 'running'));
+        $this->ledger()->claim($this->values($english, type: 'product', status: 'running'));
+        self::mockTime('2026-06-01 10:30:00');
+        $alive = $this->aTarget();
+        $this->ledger()->claim($this->values($alive, status: 'running'));
+
+        self::mockTime('2026-06-01 10:45:00');
+        $this->ledger()->interruptSilentSince(new \DateTimeImmutable('2026-06-01 10:30:00'), 'page', $target, 'fr_FR');
+
+        self::assertNotNull($this->ledger()->claim($this->values($target, status: 'running')), 'The silent row of the target and language gave its hold back.');
+        self::assertNull($this->ledger()->claim($this->values($target, locale: 'en_US', status: 'running')), 'Another language keeps its hold.');
+        self::assertNull($this->ledger()->claim($this->values($another, status: 'running')), 'Another target keeps its hold.');
+
+        $this->ledger()->interruptSilentSince(new \DateTimeImmutable('2026-06-01 10:30:00'), 'page');
+
+        self::assertNotNull($this->ledger()->claim($this->values($target, locale: 'en_US', status: 'running')));
+        self::assertNotNull($this->ledger()->claim($this->values($another, status: 'running')));
+        self::assertNull($this->ledger()->claim($this->values($alive, status: 'running')), 'A row touched since keeps its hold.');
+        self::assertNull($this->ledger()->claim($this->values($english, type: 'product', status: 'running')), 'Another type keeps its hold.');
+    }
+
+    public function testARunningRowWrittenByAddHoldsNothing(): void
+    {
+        $target = $this->aTarget();
+        $other = $this->aTarget();
+        $text = $this->ledger()->add($this->values($target, kind: 'text', status: 'running'));
+        $otherText = $this->ledger()->add($this->values($other, kind: 'text', status: 'running'));
+        $this->ledger()->add($this->values($target, kind: 'text', status: 'running'));
+
+        $claimed = $this->ledger()->claim($this->values($target, status: 'running'));
+        $otherClaimed = $this->ledger()->claim($this->values($other, status: 'running'));
+
+        self::assertNotNull($claimed);
+        self::assertNotNull($otherClaimed);
+        self::assertGreaterThan($text, $claimed);
+        self::assertGreaterThan($otherText, $otherClaimed);
+        self::assertSame($claimed, $this->ledger()->latestRunning('page', $target, 'fr_FR')?->id);
+        $this->ledger()->add($this->values($target, status: 'running'));
+        self::assertCount(4, $this->ledger()->history('page', $target, null, 10), 'A row added after the claim is written all the same.');
+        self::assertNull($this->ledger()->claim($this->values($target, status: 'running')));
     }
 
     public function testAnUnknownRowIsNotFound(): void
