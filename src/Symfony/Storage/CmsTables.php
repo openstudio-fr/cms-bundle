@@ -50,13 +50,16 @@ final class CmsTables
 
     /**
      * A TINYINT(4) flag, not null, with its default: the type of the yes/no columns
-     * `TheliaMain.sql` holds, which DBAL has no type for (BOOLEAN is a TINYINT(1)).
+     * `TheliaMain.sql` holds, which DBAL has no type for (BOOLEAN is a TINYINT(1)). The column is declared as DBAL reads
+     * it back from MariaDB and MySQL (a BOOLEAN with its default), so that a second `doctrine:migrations:diff` finds no change.
      */
     public static function flag(string $name, bool $default): Column
     {
         return Column::editor()
             ->setUnquotedName($name)
-            ->setTypeName(Types::SMALLINT)
+            ->setTypeName(Types::BOOLEAN)
+            ->setNotNull(true)
+            ->setDefaultValue($default ? '1' : '0')
             ->setColumnDefinition(\sprintf('TINYINT(4) DEFAULT %d NOT NULL', $default ? 1 : 0))
             ->create();
     }

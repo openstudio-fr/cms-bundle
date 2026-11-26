@@ -182,7 +182,7 @@ final readonly class DbalMediaTags implements MediaTags
                 Column::editor()->setUnquotedName('title')->setTypeName(Types::STRING)->setLength(255)->create(),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('tag_id', 'locale')->create())
-            ->setForeignKeyConstraints(self::cascadeFrom('tag_id', self::TABLE, 'id'))
+            ->setForeignKeyConstraints(self::cascadeFrom('fk_cms_media_tag_title_tag', 'tag_id', self::TABLE, 'id'))
             ->create();
 
         $link = Table::editor()
@@ -193,8 +193,8 @@ final readonly class DbalMediaTags implements MediaTags
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('media_id', 'tag_id')->create())
             ->setForeignKeyConstraints(
-                self::cascadeFrom('media_id', DbalMediaLibrary::TABLE, 'id'),
-                self::cascadeFrom('tag_id', self::TABLE, 'id'),
+                self::cascadeFrom('fk_cms_media_tag_link_media', 'media_id', DbalMediaLibrary::TABLE, 'id'),
+                self::cascadeFrom('fk_cms_media_tag_link_tag', 'tag_id', self::TABLE, 'id'),
             )
             ->create();
 
@@ -215,9 +215,11 @@ final readonly class DbalMediaTags implements MediaTags
         );
     }
 
-    private static function cascadeFrom(string $column, string $table, string $referenced): ForeignKeyConstraint
+    private static function cascadeFrom(string $name, string $column, string $table, string $referenced): ForeignKeyConstraint
     {
+        // Named: a key with no name is dropped by `DROP FOREIGN KEY ` with no name in the `down()` of a generated migration.
         return ForeignKeyConstraint::editor()
+            ->setUnquotedName($name)
             ->setUnquotedReferencingColumnNames($column)
             ->setUnquotedReferencedTableName($table)
             ->setUnquotedReferencedColumnNames($referenced)

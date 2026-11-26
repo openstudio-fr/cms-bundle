@@ -28,7 +28,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 final class StorageSchemaTest extends KernelTestCase
 {
     /** The tables of TheliaMain.sql the Symfony adapter holds so far. */
-    private const array COMPARED = [
+    public const array COMPARED = [
         'cms_component',
         'cms_content_step',
         'cms_form',

@@ -17,6 +17,7 @@ namespace App;
 use App\Controller\PageController;
 use App\Controller\SignInController;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Liip\ImagineBundle\LiipImagineBundle;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
@@ -73,13 +74,21 @@ final class Kernel extends BaseKernel
 {
     use MicroKernelTrait;
 
+    public const string MIGRATIONS_NAMESPACE = 'DoctrineMigrations';
+
     private const string SIGN_IN_ROUTE = 'app_login';
+
+    public static function migrationsDirectory(): string
+    {
+        return sys_get_temp_dir().'/openstudio-cms-demo/migrations';
+    }
 
     public function registerBundles(): iterable
     {
         yield new FrameworkBundle();
         yield new TwigBundle();
         yield new DoctrineBundle();
+        yield new DoctrineMigrationsBundle();
         yield new SecurityBundle();
         yield new LiipImagineBundle();
     }
@@ -119,6 +128,10 @@ final class Kernel extends BaseKernel
         $container->extension('doctrine', [
             'dbal' => ['url' => '%env(DATABASE_URL)%'],
             'orm' => [],
+        ]);
+        // The migrations a host generates from the schema listeners (`doctrine:migrations:diff`) are written out of the repository.
+        $container->extension('doctrine_migrations', [
+            'migrations_paths' => [self::MIGRATIONS_NAMESPACE => self::migrationsDirectory()],
         ]);
         $container->extension('security', [
             'password_hashers' => [InMemoryUser::class => 'plaintext'],
