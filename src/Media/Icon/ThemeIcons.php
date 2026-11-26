@@ -12,14 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Icon;
+namespace OpenStudio\CmsBundle\Media\Icon;
 
-use OpenStudio\CmsBundle\Media\Icon\IconName;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Symfony\Component\Finder\Finder;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\UX\Icons\IconRegistryInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
 
 /**
  * The icons the active front theme draws with `ux_icon('name')`: the SVGs of
@@ -51,7 +49,7 @@ final class ThemeIcons implements ResetInterface
     /** @var list<string>|null */
     private ?array $sorted = null;
 
-    public function __construct(private readonly TemplateHelperInterface $templates)
+    public function __construct(private readonly FrontTheme $theme)
     {
     }
 
@@ -125,14 +123,14 @@ final class ThemeIcons implements ResetInterface
     private function directories(): array
     {
         try {
-            $theme = $this->templates->getActiveFrontTemplate();
+            $directories = $this->theme->directories();
         } catch (\Throwable) {
             return [];
         }
 
         return array_map(
-            static fn (TemplateDefinition $template): string => $template->getAbsolutePath().self::DIRECTORY,
-            [$theme, ...array_values($theme->getParentList() ?? [])],
+            static fn (string $directory): string => $directory.self::DIRECTORY,
+            $directories,
         );
     }
 }

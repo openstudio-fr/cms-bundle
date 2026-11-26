@@ -12,14 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Partial;
+namespace OpenStudio\CmsBundle\Partial;
 
-use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
-use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
+use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
-use TheliaCMS\Front\ThemeTemplateRenderer;
 
 /**
  * Renders the template of a partial, through a cache of its own when the

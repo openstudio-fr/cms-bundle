@@ -14,14 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\PageTemplateResolver;
 use OpenStudio\CmsBundle\Page\PageTemplateSource;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpFoundation\RequestStack;
-use Thelia\Core\Template\Parser\ParserResolver;
-use Thelia\Core\Template\ParserInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
-use TheliaCMS\Page\PageTemplateResolver;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 /**
  * The template of a page type: the theme first, the module next, and the usual
@@ -33,7 +29,7 @@ final class PageTemplateResolverTest extends TestCase
 
     private string $moduleDirectory;
 
-    /** @var list<string> templates the theme parser finds, without extension */
+    /** @var list<string> templates the theme ships, without extension */
     private array $themeTemplates = ['index'];
 
     protected function setUp(): void
@@ -110,12 +106,17 @@ final class PageTemplateResolverTest extends TestCase
         self::assertSame('cmspage.html.twig', $this->resolver()->resolve('search')->name);
     }
 
-    public function testAThemeNoParserDrivesLeavesTheModuleTemplates(): void
+    public function testAThemeThatShipsNoTemplateLeavesTheModuleTemplates(): void
     {
         $this->themeTemplates = [];
         $this->moduleShips('cmspage');
 
         self::assertSame(PageTemplateSource::ModuleFallback, $this->resolver()->resolve('recipe')->source);
+    }
+
+    public function testTheTemplatesTheModuleShipsAreInItsFrontFolder(): void
+    {
+        self::assertFileExists(PageTemplateResolver::defaultFrontDirectory().'/cmspage.html.twig');
     }
 
     private function themeShips(string ...$templates): void
@@ -132,22 +133,12 @@ final class PageTemplateResolverTest extends TestCase
 
     private function resolver(): PageTemplateResolver
     {
-        $parser = $this->createStub(ParserInterface::class);
-        $parser->method('getFileExtension')->willReturn('html.twig');
-        $parser->method('supportTemplateRender')->willReturnCallback(
-            fn (string $path, ?string $name): bool => self::THEME_PATH === $path && \in_array($name, $this->themeTemplates, true),
-        );
+        $files = [];
 
-        $theme = $this->createStub(TemplateDefinition::class);
-        $theme->method('getAbsolutePath')->willReturn(self::THEME_PATH);
+        foreach ($this->themeTemplates as $template) {
+            $files[self::THEME_PATH][$template.'.html.twig'] = '';
+        }
 
-        $templateHelper = $this->createStub(TemplateHelperInterface::class);
-        $templateHelper->method('getActiveFrontTemplate')->willReturn($theme);
-
-        return new PageTemplateResolver(
-            new ParserResolver([$parser], [], new RequestStack(), $templateHelper),
-            $templateHelper,
-            $this->moduleDirectory,
-        );
+        return new PageTemplateResolver(new InMemoryFrontTheme([self::THEME_PATH], $files), $this->moduleDirectory);
     }
 }

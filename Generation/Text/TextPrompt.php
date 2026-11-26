@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Text;
 
+use OpenStudio\CmsBundle\Skill\SkillRepository;
 use TheliaCMS\Generation\ShopContext;
-use TheliaCMS\Skill\SkillRepository;
 
 /**
  * What the model is told to write the text of one rich-text field.

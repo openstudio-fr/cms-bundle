@@ -14,8 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Skill;
 
+use OpenStudio\CmsBundle\Skill\Skill;
+use OpenStudio\CmsBundle\Skill\SkillFiles;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Skill\SkillFiles;
+use Symfony\Component\Filesystem\Filesystem;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 /**
  * A skill file opens with a front matter and the rules follow: what the
@@ -67,5 +71,61 @@ final class SkillFilesTest extends TestCase
             self::assertNotSame('', $parsed['body'], $file);
             self::assertSame(basename(\dirname($file)), $parsed['name'], 'The name of a shipped skill is the name of its directory.');
         }
+    }
+
+    public function testTheSkillsOfTheThemeAndOfItsParentsComeAfterTheModulesAndTheNearestOneWins(): void
+    {
+        $root = sys_get_temp_dir().'/theliacms-skills-'.bin2hex(random_bytes(4));
+
+        try {
+            $this->skill($root.'/module', 'seo', 'module seo');
+            $this->skill($root.'/parent/skills', 'seo', 'parent seo');
+            $this->skill($root.'/parent/skills', 'parent-only', 'parent only');
+            $this->skill($root.'/parent/skills', 'both', 'parent both');
+            $this->skill($root.'/child/skills', 'seo', 'child seo');
+            $this->skill($root.'/child/skills', 'child-only', 'child only');
+            $this->skill($root.'/child/skills', 'both', 'child both');
+
+            $skills = (new SkillFiles(new InMemoryFrontTheme([$root.'/child', $root.'/parent']), $root.'/module'))->all();
+
+            self::assertSame(['seo', 'both', 'parent-only', 'child-only'], array_column($skills, 'code'));
+            self::assertSame(
+                ['child seo', 'child both', 'parent only', 'child only'],
+                array_column($skills, 'description'),
+                'A skill of the same code is read from the nearest folder of the theme, which beats the module.',
+            );
+            self::assertSame([Skill::ORIGIN_THEME, Skill::ORIGIN_THEME, Skill::ORIGIN_THEME, Skill::ORIGIN_THEME], array_column($skills, 'origin'));
+        } finally {
+            (new Filesystem())->remove($root);
+        }
+    }
+
+    public function testTheSkillsOfTheModuleAreReadFromItsOwnFolderByDefault(): void
+    {
+        self::assertNotSame([], glob(SkillFiles::defaultSkillsDirectory().'/*/SKILL.md'), 'The folder of the module that holds its skills.');
+        self::assertSame(
+            array_map(static fn (string $file): string => basename(\dirname($file)), glob(SkillFiles::defaultSkillsDirectory().'/*/SKILL.md') ?: []),
+            array_column((new SkillFiles(new InMemoryFrontTheme()))->all(), 'code'),
+        );
+    }
+
+    public function testASiteWhoseThemeCannotBeReadShipsTheSkillsOfTheModuleOnly(): void
+    {
+        $root = sys_get_temp_dir().'/theliacms-skills-'.bin2hex(random_bytes(4));
+
+        try {
+            $this->skill($root.'/module', 'seo', 'module seo');
+            $theme = $this->createStub(FrontTheme::class);
+            $theme->method('directories')->willThrowException(new \RuntimeException('No template.'));
+
+            self::assertSame(['seo'], array_column((new SkillFiles($theme, $root.'/module'))->all(), 'code'));
+        } finally {
+            (new Filesystem())->remove($root);
+        }
+    }
+
+    private function skill(string $directory, string $code, string $description): void
+    {
+        (new Filesystem())->dumpFile($directory.'/'.$code.'/SKILL.md', "---\nname: ".$code."\ndescription: ".$description."\n---\nBody of ".$code."\n");
     }
 }

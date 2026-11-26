@@ -78,18 +78,30 @@ use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
 use OpenStudio\CmsBundle\Symfony\Storage\DbalTransactionBoundary;
+use OpenStudio\CmsBundle\Symfony\Theme\TwigFrontTheme;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 
 /**
  * The services of the Symfony adapter, loaded by a Symfony application after
  * CoreServices: they answer the ports of the core from Symfony Security and
  * from tables of the bundle. A Thelia host never loads them. The application
- * sets the parameter `openstudio_cms.media_directory`, which has no default.
+ * sets the parameter `openstudio_cms.media_directory`, which has no default; the
+ * parameters of the theme (`THEME_*`) have one.
  */
 final class SymfonyServices
 {
     /** The parameter the host sets: the one directory that holds the files of the media library. */
     public const string MEDIA_DIRECTORY = 'openstudio_cms.media_directory';
+
+    /** The parameter that lists the folders of the front theme, the theme first and then its parents; the default theme of the bundle when unset. */
+    public const string THEME_DIRECTORIES = 'openstudio_cms.theme_directories';
+
+    /** The parameter that names the namespace under which the components of the theme are read, without `@`. */
+    public const string THEME_NAMESPACE = 'openstudio_cms.theme_namespace';
+
+    /** The parameter that tells whether the theme ships a look for each heading level (`h1` to `h6`); false when unset. */
+    public const string THEME_HEADING_LOOKS = 'openstudio_cms.theme_heading_looks';
 
     /**
      * @param string            $signInRoute    the route of the sign-in screen of the host, told where to send the administrator back
@@ -160,6 +172,7 @@ final class SymfonyServices
         $services->alias(PageListRows::class, DbalPageListRows::class);
         $services->alias(PageReportRows::class, DbalPageReportRows::class);
         $services->alias(PageSearchRows::class, DbalPageSearchRows::class);
+        $services->alias(FrontTheme::class, TwigFrontTheme::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)

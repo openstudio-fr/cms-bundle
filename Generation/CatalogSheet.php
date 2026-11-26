@@ -17,9 +17,9 @@ namespace TheliaCMS\Generation;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Media\Icon\KnownIcons;
 
 /**
  * The catalogue as the model reads it: every section the site offers, with

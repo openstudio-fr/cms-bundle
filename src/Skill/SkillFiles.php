@@ -12,11 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Skill;
+namespace OpenStudio\CmsBundle\Skill;
 
-use OpenStudio\CmsBundle\Skill\Skill;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 
 /**
  * The skills shipped as files: `skills/<code>/SKILL.md` in the module, and
@@ -29,9 +27,15 @@ use Thelia\Core\Template\TemplateHelperInterface;
 final readonly class SkillFiles
 {
     public function __construct(
-        private TemplateHelperInterface $templates,
-        private string $moduleSkillsDirectory = __DIR__.'/../skills',
+        private FrontTheme $theme,
+        private ?string $moduleSkillsDirectory = null,
     ) {
+    }
+
+    /** The folder of the skills the module ships: `skills` at its root. */
+    public static function defaultSkillsDirectory(): string
+    {
+        return \dirname(__DIR__, 2).'/skills';
     }
 
     /**
@@ -42,7 +46,7 @@ final readonly class SkillFiles
         $skills = [];
         $position = 0;
 
-        foreach (self::readDirectory($this->moduleSkillsDirectory, Skill::ORIGIN_MODULE, $position) as $skill) {
+        foreach (self::readDirectory($this->moduleSkillsDirectory ?? self::defaultSkillsDirectory(), Skill::ORIGIN_MODULE, $position) as $skill) {
             $skills[$skill->code] = $skill;
         }
 
@@ -124,14 +128,9 @@ final readonly class SkillFiles
     private function themeDirectories(): array
     {
         try {
-            $theme = $this->templates->getActiveFrontTemplate();
+            return $this->theme->directories();
         } catch (\Throwable) {
             return [];
         }
-
-        return array_map(
-            static fn (TemplateDefinition $template): string => $template->getAbsolutePath(),
-            [$theme, ...array_values($theme->getParentList() ?? [])],
-        );
     }
 }

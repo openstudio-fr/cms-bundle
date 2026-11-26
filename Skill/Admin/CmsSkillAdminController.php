@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Skill\Admin\CmsSkillType;
 use OpenStudio\CmsBundle\Skill\Skill;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +27,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Skill\SkillRepository;
 use Twig\Environment;
 
 /**

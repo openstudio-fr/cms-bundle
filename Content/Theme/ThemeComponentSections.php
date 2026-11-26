@@ -20,17 +20,16 @@ use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\SectionHidingInterface;
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\HeadingChoice;
 use TheliaCMS\Content\ImageFraming;
 use TheliaCMS\Content\SectionProviderInterface;
-use TheliaCMS\Media\Icon\KnownIcons;
 
 /**
  * The components the active theme opens to the pages of the CMS, read from
@@ -44,7 +43,7 @@ use TheliaCMS\Media\Icon\KnownIcons;
 final readonly class ThemeComponentSections implements SectionProviderInterface, SectionHidingInterface
 {
     public function __construct(
-        private TemplateHelperInterface $templates,
+        private FrontTheme $theme,
         private ComponentPropsReader $reader,
         private ComponentRendererInterface $renderer,
         private LoggerInterface $logger,
@@ -121,12 +120,7 @@ final readonly class ThemeComponentSections implements SectionProviderInterface,
 
     public function declaration(): ThemeSections
     {
-        $theme = $this->templates->getActiveFrontTemplate();
-
-        return ThemeSections::declaredIn(array_map(
-            static fn (TemplateDefinition $template): string => $template->getAbsolutePath(),
-            [$theme, ...array_values($theme->getParentList() ?? [])],
-        ));
+        return ThemeSections::declaredIn($this->theme->directories(), $this->theme->shipsHeadingLooks());
     }
 
     /**

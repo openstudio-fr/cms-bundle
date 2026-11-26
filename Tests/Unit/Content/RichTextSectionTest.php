@@ -19,10 +19,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 
 final class RichTextSectionTest extends TestCase
@@ -54,16 +53,11 @@ final class RichTextSectionTest extends TestCase
 
     private function themeIn(string $directory): ThemeComponentSections
     {
-        $theme = $this->createStub(TemplateDefinition::class);
-        $theme->method('getAbsolutePath')->willReturn($directory);
-        $theme->method('getParentList')->willReturn([]);
-
-        $templates = $this->createStub(TemplateHelperInterface::class);
-        $templates->method('getActiveFrontTemplate')->willReturn($theme);
+        $theme = new InMemoryFrontTheme([$directory]);
 
         return new ThemeComponentSections(
-            $templates,
-            new ComponentPropsReader($this->createStub(Environment::class), $this->createStub(UrlGeneratorInterface::class)),
+            $theme,
+            new ComponentPropsReader($this->createStub(Environment::class), $this->createStub(UrlGeneratorInterface::class), $theme),
             $this->createStub(ComponentRendererInterface::class),
             new NullLogger(),
         );

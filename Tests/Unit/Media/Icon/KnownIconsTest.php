@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Media\Icon;
 
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
+use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
-use TheliaCMS\Media\Icon\KnownIcons;
-use TheliaCMS\Media\Icon\ThemeIcons;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 /**
  * What a page may draw right now, and what a model is told it may name.
@@ -99,8 +99,8 @@ final class KnownIconsTest extends TestCase
                 return [];
             }
         };
-        $helper = $this->createMock(TemplateHelperInterface::class);
-        $helper->expects(self::never())->method('getActiveFrontTemplate');
+        $helper = $this->createMock(FrontTheme::class);
+        $helper->expects(self::never())->method('directories');
         $known = new KnownIcons($finder, new ThemeIcons($helper));
 
         foreach (['cms:../../etc/passwd', 'cms:UPPER', 'cms:a b', 'cms:'.str_repeat('a', 130), '../x'] as $reference) {
@@ -168,11 +168,7 @@ final class KnownIconsTest extends TestCase
             (new Filesystem())->dumpFile($this->directory.'/theme/assets/icons/'.implode('/', explode(':', $name)).'.svg', '<svg/>');
         }
 
-        $active = $this->createStub(TemplateDefinition::class);
-        $active->method('getAbsolutePath')->willReturn($this->directory.'/theme');
-        $active->method('getParentList')->willReturn([]);
-        $helper = $this->createStub(TemplateHelperInterface::class);
-        $helper->method('getActiveFrontTemplate')->willReturn($active);
+        $helper = new InMemoryFrontTheme([$this->directory.'/theme']);
 
         return new ThemeIcons($helper);
     }

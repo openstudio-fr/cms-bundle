@@ -17,6 +17,7 @@ namespace TheliaCMS\Content\Site;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentCall;
+use OpenStudio\CmsBundle\Content\Site\SiteIcon;
 use Psr\Log\LoggerInterface;
 use TheliaCMS\Content\HeadingSection;
 use Twig\Environment;

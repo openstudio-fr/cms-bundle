@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Content\Site;
+namespace OpenStudio\CmsBundle\Content\Site;
 
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use Psr\Log\LoggerInterface;
 use Symfony\UX\Icons\IconRendererInterface;
-use TheliaCMS\Media\Icon\KnownIcons;
 
 /**
  * `cms_icon()` of the sandbox of the components of the site: draws the icon an

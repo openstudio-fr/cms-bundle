@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Generation\DocumentProblem;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
@@ -40,7 +41,6 @@ use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Page\PublishedPageRepository;
 
 /**

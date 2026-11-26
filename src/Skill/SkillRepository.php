@@ -12,10 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Skill;
+namespace OpenStudio\CmsBundle\Skill;
 
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use OpenStudio\CmsBundle\Skill\Skill;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Skill\Storage\SkillValues;
 use OpenStudio\CmsBundle\Skill\Storage\StoredSkill;

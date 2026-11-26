@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\Component\SampleMedia;
 use OpenStudio\CmsBundle\Generation\Component\SampleMediaItem;
 use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
 use TheliaCMS\Content\HeadingSection;
 use TheliaCMS\Content\ImageFraming;
 use TheliaCMS\Content\SectionCatalog;
@@ -31,7 +32,6 @@ use TheliaCMS\Content\Site\SiteComponentSection;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Generation\ShopContext;
-use TheliaCMS\Skill\SkillRepository;
 
 /**
  * What the model is told to make a component of the site.

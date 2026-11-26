@@ -18,10 +18,10 @@ use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
 use OpenStudio\CmsBundle\Page\Field\FieldKind;
 use OpenStudio\CmsBundle\Skill\Skill;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Skill\SkillRepository;
 
 /**
  * What the model is told, in two parts.

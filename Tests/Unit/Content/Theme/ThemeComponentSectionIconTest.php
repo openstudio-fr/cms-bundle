@@ -17,15 +17,14 @@ namespace TheliaCMS\Tests\Unit\Content\Theme;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
+use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Media\Icon\KnownIcons;
-use TheliaCMS\Media\Icon\ThemeIcons;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 /**
  * A component of the theme runs `ux_icon()` on the icon it is given: it must
@@ -185,11 +184,7 @@ final class ThemeComponentSectionIconTest extends TestCase
                 return ['live'];
             }
         };
-        $active = $this->createStub(TemplateDefinition::class);
-        $active->method('getAbsolutePath')->willReturn($this->directory.'/theme');
-        $active->method('getParentList')->willReturn([]);
-        $helper = $this->createStub(TemplateHelperInterface::class);
-        $helper->method('getActiveFrontTemplate')->willReturn($active);
+        $helper = new InMemoryFrontTheme([$this->directory.'/theme']);
 
         return new KnownIcons($library, new ThemeIcons($helper));
     }

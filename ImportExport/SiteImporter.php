@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Partial\PartialCache;
 use Propel\Runtime\Propel;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\SectionCatalog;
@@ -32,7 +33,6 @@ use TheliaCMS\ImportExport\Step\PageTypesStep;
 use TheliaCMS\ImportExport\Step\SettingsStep;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Partial\Definition\FormPartial;
-use TheliaCMS\Partial\PartialCache;
 
 /**
  * Applies an export file to this site.

@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Admin;
+namespace OpenStudio\CmsBundle\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Icon\IconCatalogue;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Media\Icon\IconCatalogue;
 
 /**
  * The icons an editor may pick for an `icon` prop: `{name, label, group,

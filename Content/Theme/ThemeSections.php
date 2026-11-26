@@ -78,9 +78,9 @@ use TheliaCMS\Content\HeadingSection;
  *                 label: Display
  *                 class: h1
  *
- * A theme that declares none and is Flexy, or a child of it, gets the six
- * headings of the Flexy toolkit (`h1` to `h6`), which Flexy 1.3.0 does not
- * declare.
+ * A theme that declares none and ships a look for each heading level (Flexy
+ * and its children, which Flexy 1.3.0 does not declare) gets the six headings
+ * `h1` to `h6`.
  *
  * Nothing is opened by default: a component of a shop — a cart line, a
  * checkout step — makes no sense on a page, and the theme is the one that
@@ -91,16 +91,14 @@ final readonly class ThemeSections
 {
     public const string FILE_NAME = 'config/theliacms.yaml';
 
-    /** The directory name of the Flexy theme, which its children name as their parent. */
-    public const string FLEXY = 'flexy';
-
     /**
-     * The headings of the Flexy toolkit (`components/Atoms/Typography`), each
-     * a utility of its own whatever the element.
+     * The headings of a theme that ships a look for each level (the Flexy
+     * toolkit, `components/Atoms/Typography`), each a utility of its own
+     * whatever the element.
      *
      * @var array<string, array{label: string, class: string}>
      */
-    public const array FLEXY_HEADING_STYLES = [
+    public const array HEADING_LOOKS = [
         'h1' => ['label' => 'Heading 1 of the theme', 'class' => 'h1'],
         'h2' => ['label' => 'Heading 2 of the theme', 'class' => 'h2'],
         'h3' => ['label' => 'Heading 3 of the theme', 'class' => 'h3'],
@@ -128,11 +126,12 @@ final readonly class ThemeSections
     }
 
     /**
-     * @param list<string> $themeDirectories absolute paths, the active theme first, then its parents
+     * @param list<string> $themeDirectories  absolute paths, the active theme first, then its parents
+     * @param bool         $shipsHeadingLooks whether the theme draws its headings with a look of its own (`FrontTheme::shipsHeadingLooks()`)
      *
      * @throws \InvalidArgumentException when a declaration is there but cannot be read
      */
-    public static function declaredIn(array $themeDirectories): self
+    public static function declaredIn(array $themeDirectories, bool $shipsHeadingLooks = false): self
     {
         $declaration = new self();
 
@@ -146,25 +145,11 @@ final readonly class ThemeSections
             }
         }
 
-        if ([] !== $declaration->headingStyles || !self::isFlexy($themeDirectories)) {
+        if ([] !== $declaration->headingStyles || !$shipsHeadingLooks) {
             return $declaration;
         }
 
-        return new self($declaration->components, $declaration->hidden, $declaration->examples, $declaration->richTextClass, $declaration->controllers, self::FLEXY_HEADING_STYLES);
-    }
-
-    /**
-     * @param list<string> $themeDirectories
-     */
-    private static function isFlexy(array $themeDirectories): bool
-    {
-        foreach ($themeDirectories as $directory) {
-            if (self::FLEXY === basename(rtrim($directory, '/\\'))) {
-                return true;
-            }
-        }
-
-        return false;
+        return new self($declaration->components, $declaration->hidden, $declaration->examples, $declaration->richTextClass, $declaration->controllers, self::HEADING_LOOKS);
     }
 
     /**

@@ -859,7 +859,7 @@ parameters:
 			path: Tests/Integration/Skill/SkillScreenTest.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Skill\\SkillRepository and TheliaCMS\\Skill\\SkillRepository will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Skill\\SkillRepository and OpenStudio\\CmsBundle\\Skill\\SkillRepository will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Skill/SkillScreenTest.php

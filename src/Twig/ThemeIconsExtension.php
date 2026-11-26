@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Twig;
+namespace OpenStudio\CmsBundle\Twig;
 
 use OpenStudio\CmsBundle\Media\Icon\IconName;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\ThemeIcons;
+use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 

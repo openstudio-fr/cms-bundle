@@ -12,9 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Search\Front;
+namespace OpenStudio\CmsBundle\Search\Front;
 
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
+use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
@@ -24,7 +25,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Front\ThemeTemplateRenderer;
 
 /**
  * The search results page.
