@@ -16,10 +16,11 @@ namespace OpenStudio\CmsBundle\Symfony\Security;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 
 /**
@@ -70,7 +71,7 @@ final readonly class AdministratorIdentifiers
                 Column::editor()->setUnquotedName('user_identifier')->setTypeName(Types::STRING)->setLength(255)->create(),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
-            ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName('cms_administrator_user_identifier')->setUnquotedColumnNames('user_identifier')->create())
+            ->setIndexes(Index::editor()->setUnquotedName('cms_administrator_user_identifier')->setType(IndexType::UNIQUE)->setUnquotedColumnNames('user_identifier')->create())
             ->create();
 
         return $schema->edit()->addTable($table)->create();

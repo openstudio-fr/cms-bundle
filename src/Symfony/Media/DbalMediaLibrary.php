@@ -347,6 +347,7 @@ final readonly class DbalMediaLibrary implements MediaLibrary
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('media_id', 'locale')->create())
             ->setForeignKeyConstraints(
                 ForeignKeyConstraint::editor()
+                    ->setUnquotedName('fk_cms_media_text_media')
                     ->setUnquotedReferencingColumnNames('media_id')
                     ->setUnquotedReferencedTableName(self::TABLE)
                     ->setUnquotedReferencedColumnNames('id')
