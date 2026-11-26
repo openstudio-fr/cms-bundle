@@ -23,8 +23,9 @@ is under GPL-3.0-or-later and stays Flexy's: nothing is copied from it.
    the table of the props of a Twig component, the preview at each width, the
    code of an example, and the screen that browses them.
 2. **The bundle plugs into it as one provider among others**: it gives the
-   components of its catalogue, the signed preview of one component drawn
-   through the theme, and leaves out the components switched off. What the
+   components of its catalogue, its own address for the preview of one
+   component drawn through the theme (replacing the signed preview the package
+   gives by default), and leaves out the components switched off. What the
    generator is offered stays in the bundle.
 3. **The bundle does not require it to run.** Without the package, the screens
    of the CMS work and the toolkit is absent, as the Flexy toolkit is optional
@@ -43,17 +44,23 @@ is under GPL-3.0-or-later and stays Flexy's: nothing is copied from it.
   package depends on neither.
 - **Borrowed from `symfony/ux-toolkit`**: the documentation of props as
   `## <type> <description>` comments inside `{% props %}`, the default read
-  from the tag; an example as a Twig snippet; a preview URL the host generates
-  (no URL: the code alone); the preview widths (responsive, 375, 768, 1280,
-  configurable); an optional reader of the examples of its kits.
+  from the tag; an example as a Twig snippet; a preview URL a host can
+  generate in place of the package's own; the preview widths (responsive, 375,
+  768, 1280, configurable). A reader of the examples of its kits is left for a
+  later version.
 - **Symfony UX 2.36 and later.** Every UX 3.x package needs PHP 8.4, which
   Thelia 3.4, Flexy 1.3 and 1.4 and the current Phoenix do not require. The
   package reads the `##` comments itself through Twig 3.29 or later
-  (`Token::getDocumentation()`), which TwigComponent 2.36 leaves unread
-  without error, and keeps reading the older `{# @prop #}` comments.
+  (`Token::getDocumentation()`, an experimental API of Twig), which
+  TwigComponent 2.36 leaves unread without error, and keeps reading the older
+  `{# @prop #}` comments. On 2.36 a `<twig:` tag written inside a `##` line
+  breaks the rendering (fixed in 3.6): the descriptions must not contain one
+  while the 2.x line is supported.
 - **Live editing of props in the first version.** The package gives a simple
-  form built from the table of props (text, boolean, list) and a preview posted
-  to a signed URL. The bundle plugs in the richer fields of its page of a
+  form built from the table of props (text, boolean, list, JSON for an object
+  or a list) and a preview posted to a signed URL; the values posted are
+  denormalised to the types the component declares (Symfony Serializer). The
+  bundle plugs in the richer fields of its page of a
   component (TheliaCMS pull request 238: the fields of the content screen,
   pictures picked in the library), "Keep as the example" and "Add to a page".
 - **The reader of props of TheliaCMS** (`Content/Theme/ComponentPropsReader.php`)
@@ -63,10 +70,11 @@ is under GPL-3.0-or-later and stays Flexy's: nothing is copied from it.
   generic reading moves to the package, the CMS adds its own reader on top.
 - **Replacing Storybook.** Projects built on the Symfony skeleton of the agency
   use Storybook with `sensiolabs/storybook-bundle`. Beyond the screens above,
-  replacing it needs a static export (a site for a client), a command that
-  renders every story for the CI, options of the preview page (background,
-  body class) and stories fed from fixtures. A client project of the skeleton
-  with about 70 stories is the pilot.
+  replacing it needs a static export (the Storybook site its team browses), a
+  command that renders every story for the CI, options of the preview page
+  (background, body class) and stories fed from fixtures. A client project of
+  the skeleton, application-base, with 67 story files and 114 stories, is the
+  pilot.
 
 Settled on 2026-11-26 with the specification of the first version:
 
@@ -75,8 +83,12 @@ Settled on 2026-11-26 with the specification of the first version:
   fixtures).
 - **Flexy** gets an adapter: its own toolkit stays next to the showcase for one
   version, then goes. Until then the CMS keeps giving its two stories to it.
-- **Thelia** declares the package in `config/bundles.php` of `thelia/thelia`,
-  with an import of its routes, so that the showcase does not depend on Flexy.
+- **Thelia**: the core registers the package when a project installs it, as
+  it registers its MCP server in `TheliaKernel::registerBundles()`, imports its
+  routes and gives the access of the administrators of the back office, so
+  that the showcase does not depend on Flexy. `config/bundles.php` of
+  `thelia/thelia`, first chosen, only serves the development repository: shops
+  start from the `thelia/thelia-project` skeleton, whose file is written once.
 - **Access**: debug only by default; as an option, a configured Symfony role or
   the administrators of the back office, through a replaceable access service
   (Thelia has no Symfony firewall on `/admin`).
@@ -86,14 +98,21 @@ Settled on 2026-11-26 with the specification of the first version:
 - **No static export** in the first version: a project deploys the showcase as
   part of its PHP application.
 - **Order with the plan**: the first version of the package is published before
-  step 6, which only plugs the catalogue of the CMS into it.
+  step 6, which only plugs the catalogue of the CMS into it. The repository
+  turns public with a 0.1 on Packagist once the package itself is written,
+  before the pilot, Flexy, Phoenix and Thelia, which install it from there.
+
+Corrected on 2026-11-26, after the specification was checked against the code
+of the five repositories: the figures of the pilot, the purpose of its
+Storybook site, the way Thelia loads the package, the default signed preview
+and the denormalisation of the values tried.
 
 Outline of the interfaces, to confirm when the package is written:
 `ComponentLibraryInterface` (a library and its components), `ComponentReference`,
 `PropsReaderInterface` (readers in a chain), `ComponentDoc`, `PropDoc`,
 `BlockDoc`, `StoryInterface`, `StoryProviderInterface`,
-`PreviewUrlGeneratorInterface` (given by the host), `PreviewLayoutInterface`
-(given by the theme), `ViewportPresets`, and the screens of the showcase.
+`PreviewUrlGeneratorInterface` (given by the package, replaceable by the
+host), `PreviewLayoutInterface` (given by the library, overridable by the host), `ViewportPresets`, and the screens of the showcase.
 
 ## Consequences
 
