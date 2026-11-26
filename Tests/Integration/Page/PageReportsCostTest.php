@@ -15,16 +15,16 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Dashboard\ShowcaseStats;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;

@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\RemovedAddresses;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeDescription;

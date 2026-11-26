@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
+use OpenStudio\CmsBundle\Generation\Alongside;
+use OpenStudio\CmsBundle\Generation\HeaderOutcome;
+use OpenStudio\CmsBundle\Generation\PageHeader;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentTarget;
-use TheliaCMS\Content\Editing\TranslationSource;
-use TheliaCMS\Generation\Alongside;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\HeaderOutcome;
-use TheliaCMS\Generation\PageHeader;
 
 /**
  * One content on the content screen, in the language being edited: what the

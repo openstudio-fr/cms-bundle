@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Zone;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use OpenStudio\CmsBundle\Zone\HeaderZoneReader;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
-use TheliaCMS\Partial\PartialRenderer;
 
 /**
  * Draws the header zone of the CMS where a theme fires `layout.header.bottom`

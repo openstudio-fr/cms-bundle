@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Evaluation\ComponentBench;
 
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
+use OpenStudio\CmsBundle\Evaluation\ComponentBench\ComponentOracle;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Evaluation\ComponentBench\ComponentOracle;
 
 /**
  * The oracle of the bench, checked on components and cases written here: each

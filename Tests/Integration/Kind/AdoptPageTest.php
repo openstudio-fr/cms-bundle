@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Kind\PageCannotBeAdoptedException;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use OpenStudio\CmsBundle\Http\CacheTags;
@@ -23,7 +24,6 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSettings;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;

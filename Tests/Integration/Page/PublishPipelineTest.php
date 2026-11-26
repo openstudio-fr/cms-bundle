@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
 use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Model\RewritingUrlQuery;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

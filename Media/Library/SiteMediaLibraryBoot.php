@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Media\Library;
 
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\SiteMediaLibrary;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Thelia\Core\Event\TheliaEvents;

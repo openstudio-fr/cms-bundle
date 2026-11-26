@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
+use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SiteCssScoper;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
-use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 
 /**

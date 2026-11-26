@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Dashboard;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Dashboard\ShowcaseStats;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;

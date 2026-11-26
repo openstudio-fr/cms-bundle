@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**

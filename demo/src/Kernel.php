@@ -22,13 +22,16 @@ use Liip\ImagineBundle\LiipImagineBundle;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
+use OpenStudio\CmsBundle\Content\DocumentRenderer;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Http\PageCacheListener;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -37,6 +40,7 @@ use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
@@ -49,12 +53,14 @@ use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
+use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -125,7 +131,9 @@ final class Kernel extends BaseKernel
             'csrf_protection' => true,
             'test' => 'test' === $this->environment,
         ]);
-        $container->extension('twig', []);
+        // The templates of the module are read under the namespace the Thelia module gives them (`@TheliaCMSModule/front/…`),
+        // which the core names: until the bundle registers it itself, the application does.
+        $container->extension('twig', ['paths' => [\dirname(__DIR__, 2).'/templates' => 'TheliaCMSModule']]);
         $container->extension('liip_imagine', ['driver' => 'gd']);
         $container->extension('doctrine', [
             'dbal' => ['url' => '%env(DATABASE_URL)%'],
@@ -187,6 +195,12 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.Transactions::class, Transactions::class)->public();
             $services->alias('test.'.IconNameRows::class, IconNameRows::class)->public();
             $services->alias('test.'.VideoConversionRows::class, VideoConversionRows::class)->public();
+            $services->alias('test.'.Countries::class, Countries::class)->public();
+            $services->alias('test.'.PageDocumentStorage::class, PageDocumentStorage::class)->public();
+            $services->alias('test.'.SiteFonts::class, SiteFonts::class)->public();
+            $services->alias('test.'.DocumentRenderer::class, DocumentRenderer::class)->public();
+            $services->alias('test.'.PageCacheListener::class, PageCacheListener::class)->public();
+            $services->alias('test.'.MaintenanceListener::class, MaintenanceListener::class)->public();
             $services->alias('test.'.GenerationLedger::class, GenerationLedger::class)->public();
             $services->alias('test.'.CatalogueRecords::class, CatalogueRecords::class)->public();
             $services->alias('test.'.MenuRows::class, MenuRows::class)->public();

@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Partial;
 
+use OpenStudio\CmsBundle\Http\PageCacheListener;
+use OpenStudio\CmsBundle\Http\ShownTags;
 use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Partial\PartialProp;
 use OpenStudio\CmsBundle\Partial\PartialProps;
 use OpenStudio\CmsBundle\Partial\PartialRegistry;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use OpenStudio\CmsBundle\Partial\UnknownPartialException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Http\PageCacheListener;
-use TheliaCMS\Http\ShownTags;
-use TheliaCMS\Partial\PartialRenderer;
 
 /**
  * Substituting the placeholders of a published page.

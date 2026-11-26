@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Locale\Languages;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\HttpFoundation\Session\Session;
@@ -22,9 +24,7 @@ use Thelia\Model\Admin;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;

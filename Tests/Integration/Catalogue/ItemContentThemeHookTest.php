@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Catalogue;
 
+use OpenStudio\CmsBundle\Content\Document;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentThemeHook;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;

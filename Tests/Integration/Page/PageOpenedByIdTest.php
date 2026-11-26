@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
@@ -23,7 +24,6 @@ use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 

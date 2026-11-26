@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
-use TheliaCMS\Content\Document;
-use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 

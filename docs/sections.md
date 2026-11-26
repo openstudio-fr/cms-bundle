@@ -25,7 +25,7 @@ component refuses, is rejected on the way in, every problem listed at once
 
 ## The catalogue
 
-`TheliaCMS\Content\SectionCatalog` holds every component a document may use:
+`OpenStudio\CmsBundle\Content\SectionCatalog` holds every component a document may use:
 
 | Family | Names | Where they come from |
 |---|---|---|
@@ -39,7 +39,7 @@ component refuses, is rejected on the way in, every problem listed at once
 | Components of the site | `Site:<Code>`, `Site:PricingPlans` | Made in the back office from a prompt and kept (**CMS > Components > New component**, or prototyped from the content screen of a page and kept for the whole site later): props as data, a sandboxed Twig template and a scoped stylesheet, stored in `cms_component` ([creating-a-component.md](creating-a-component.md#a-component-made-in-the-back-office)). |
 
 A component of another module joins the catalogue by implementing
-`TheliaCMS\Content\SectionDefinitionInterface`; implementing it is what
+`OpenStudio\CmsBundle\Content\SectionDefinitionInterface`; implementing it is what
 registers it. Several at once, decided at runtime, go through
 `SectionProviderInterface`.
 

@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\PageImage;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Partial\Definition\PageListPartial;
-use TheliaCMS\Partial\PartialRenderer;
+use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Twig\CmsExtension;
 use TheliaLibrary\Model\LibraryImage;

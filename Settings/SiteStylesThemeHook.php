@@ -16,6 +16,7 @@ namespace TheliaCMS\Settings;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponentStyles;
 use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Settings\SiteStyles;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
 

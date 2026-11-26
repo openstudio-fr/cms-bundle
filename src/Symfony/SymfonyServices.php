@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
+use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
@@ -31,6 +32,7 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
@@ -43,6 +45,7 @@ use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
@@ -51,6 +54,7 @@ use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueRecords;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Content\DbalContentStepRows;
+use OpenStudio\CmsBundle\Symfony\Form\ConfiguredCountries;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
@@ -76,11 +80,13 @@ use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
+use OpenStudio\CmsBundle\Symfony\Settings\SiteFiles;
 use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
 use OpenStudio\CmsBundle\Symfony\Storage\DbalTransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Theme\TwigFrontTheme;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * The services of the Symfony adapter, loaded by a Symfony application after
@@ -102,6 +108,15 @@ final class SymfonyServices
 
     /** The parameter that tells whether the theme ships a look for each heading level (`h1` to `h6`); false when unset. */
     public const string THEME_HEADING_LOOKS = 'openstudio_cms.theme_heading_looks';
+
+    /** The parameter that lists the countries a form offers, as ISO 3166-1 alpha-2 codes; every country of intl when unset. */
+    public const string COUNTRIES = 'openstudio_cms.countries';
+
+    /** The parameter that gives the directory of the files of the pages; `page-documents/` under the media directory when unset. */
+    public const string PAGE_DOCUMENT_DIRECTORY = 'openstudio_cms.page_document_directory';
+
+    /** The parameter that gives the directory of the font files of the site; `fonts` under the media directory when unset. */
+    public const string FONT_DIRECTORY = 'openstudio_cms.font_directory';
 
     /**
      * @param string            $signInRoute    the route of the sign-in screen of the host, told where to send the administrator back
@@ -173,6 +188,10 @@ final class SymfonyServices
         $services->alias(PageReportRows::class, DbalPageReportRows::class);
         $services->alias(PageSearchRows::class, DbalPageSearchRows::class);
         $services->alias(FrontTheme::class, TwigFrontTheme::class);
+        $services->alias(Countries::class, ConfiguredCountries::class);
+        // Directories of the site outside the media library, from parameters.
+        $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
+        $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)

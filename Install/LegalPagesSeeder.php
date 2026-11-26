@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Install;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
@@ -23,7 +24,6 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;

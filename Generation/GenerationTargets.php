@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Field\PageFields;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use TheliaCMS\Catalogue\CatalogueItem;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\Page\PageTypeRepository;
 
 /**
  * The target of a generation for a page, its type read as a template: what

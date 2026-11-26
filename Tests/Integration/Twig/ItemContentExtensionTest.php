@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Twig;
 
+use OpenStudio\CmsBundle\Content\Document;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Preview\ItemDraftRequest;
 use TheliaCMS\Preview\ItemPreviewLink;

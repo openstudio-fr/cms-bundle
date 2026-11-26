@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\ImageSlot;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 
 /**

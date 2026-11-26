@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Partial;
 
+use OpenStudio\CmsBundle\Content\Partial\PartialSection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Content\Partial\PartialSection;
 use TheliaCMS\Tests\Unit\Partial\FakeDescribedPartial;
 use TheliaCMS\Tests\Unit\Partial\FakePartial;
 

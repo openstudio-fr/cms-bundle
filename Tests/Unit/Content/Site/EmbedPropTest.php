@@ -20,11 +20,11 @@ use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
+use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Site\SiteComponentSection;
-use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Site\SiteTemplateRenderer;
 
 /**
  * The `embed` prop of a component of the site: declared, checked, and handed

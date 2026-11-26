@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use OpenStudio\CmsBundle\Search\PageSearch;
 use OpenStudio\CmsBundle\Search\SearchTerms;
@@ -23,7 +24,6 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\PageParentCheck;
 use TheliaCMS\Page\Kind\KindContents;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Page\PublishPagesCommand;
 use TheliaCMS\Sitemap\SitemapThemeHook;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Content\Editing\ContentRow;
-use TheliaCMS\Generation\PageHeader;
 
 /**
  * The content of a page in a language as the shared writer sees it: what the row held when it was read, and the

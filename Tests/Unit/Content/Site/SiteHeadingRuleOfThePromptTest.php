@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
+use OpenStudio\CmsBundle\Content\HeadingSection;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\HeadingSection;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 
 /**

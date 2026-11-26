@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
@@ -21,8 +23,6 @@ use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
 use Thelia\Model\Lang;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;
@@ -180,7 +180,7 @@ final class IconPropTest extends AdminScreenTestCase
             implode(',', $this->getService(ThemeIcons::class)->names()),
             $twig->createTemplate('{{ cms_theme_icons()|join(",") }}')->render(),
         );
-        self::assertNotContains('cms_theme_icons', \TheliaCMS\Content\Site\SiteTemplateRenderer::FUNCTIONS);
+        self::assertNotContains('cms_theme_icons', \OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer::FUNCTIONS);
     }
 
     private function site(string $code): void

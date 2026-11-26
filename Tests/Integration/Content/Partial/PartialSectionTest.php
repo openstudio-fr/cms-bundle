@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content\Partial;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Partial\PartialSection;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Partial\PartialSection;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Unit\Partial\FakePartial;

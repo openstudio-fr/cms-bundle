@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentSection;
-use TheliaCMS\Generation\CatalogSheet;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
+use OpenStudio\CmsBundle\Generation\CatalogSheet;
 use TheliaCMS\Generation\GenerationRequest;
 
 /**

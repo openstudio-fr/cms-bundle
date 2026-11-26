@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\FormCatalog;
 use OpenStudio\CmsBundle\Form\Storage\FormValues;
-use TheliaCMS\Form\FormCatalog;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;

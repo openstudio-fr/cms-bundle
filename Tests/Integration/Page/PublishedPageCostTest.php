@@ -15,7 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\PageListQuery;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageI18nQuery;
@@ -24,10 +26,8 @@ use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsPageTypeDefinitionTableMap;
 use TheliaCMS\Model\Map\CmsTagTableMap;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Page\PageTypeWriter;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 

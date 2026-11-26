@@ -14,7 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Front;
 
+use OpenStudio\CmsBundle\Front\PageDocumentController;
+use OpenStudio\CmsBundle\Http\ShownTags;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentUrl;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -24,9 +27,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
-use TheliaCMS\Front\PageDocumentController;
-use TheliaCMS\Http\ShownTags;
-use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
 

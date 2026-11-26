@@ -15,10 +15,14 @@ declare(strict_types=1);
 namespace TheliaCMS\ImportExport\Step;
 
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\Step\ImportedContent;
 use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
@@ -29,10 +33,7 @@ use OpenStudio\CmsBundle\Search\SearchTextExtractor;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Clock;
-use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\ImportExport\SiteDocument;
-use TheliaCMS\Page\PageTypeRepository;
 
 /**
  * The pages of a file, with their content in every language and their search entry.
@@ -68,7 +69,7 @@ final readonly class PagesStep
         ConnectionInterface $connection,
     ): array {
         $pageIds = [];
-        $knownTypes = $this->pageTypes->codes($connection);
+        $knownTypes = $this->pageTypes->codes();
         $zoneImported = false;
 
         foreach ($document->pages() as $page) {

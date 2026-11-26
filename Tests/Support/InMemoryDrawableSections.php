@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Content\Site\DrawableSections;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
-use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Content\Site\DrawableSections;
-use TheliaCMS\Content\Site\SiteComponentSection;
-use TheliaCMS\Content\Site\SiteTemplateRenderer;
+use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 
 /**
  * What the catalogue would offer `cms_component()`: components of the site,

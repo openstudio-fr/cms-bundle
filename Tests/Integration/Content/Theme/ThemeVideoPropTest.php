@@ -14,15 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Video\VideoPoster;
 use Psr\Log\NullLogger;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
+use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use TheliaCMS\Tests\Support\Mp4Videos;
@@ -128,7 +130,7 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
             Prop::items('videos', 'videos', [Prop::text('title', 'title'), Prop::video('video', 'video'), Prop::image('image', 'image')]),
         ]);
 
-        return new ThemeComponentSection('Organisms:Videos:Base', '', $schema, ['title' => 'title', 'clip' => 'clip', 'poster' => 'poster', 'videos' => 'videos'], $renderer);
+        return new ThemeComponentSection('Organisms:Videos:Base', '', $schema, ['title' => 'title', 'clip' => 'clip', 'poster' => 'poster', 'videos' => 'videos'], $renderer, posters: new VideoPoster(new PropelVideoConversionRows()));
     }
 
     private function image(): LibraryImage
@@ -158,6 +160,6 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
 
         $theme = new InMemoryFrontTheme([$directory]);
 
-        return new PublishedContentSanitizer(theme: new ThemeComponentSections($theme, $this->getService(ComponentPropsReader::class), $this->createStub(ComponentRendererInterface::class), new NullLogger()));
+        return new PublishedContentSanitizer(theme: new ThemeComponentSections($theme, $this->getService(ComponentPropsReader::class), new NullLogger(), $this->createStub(ComponentRendererInterface::class)));
     }
 }

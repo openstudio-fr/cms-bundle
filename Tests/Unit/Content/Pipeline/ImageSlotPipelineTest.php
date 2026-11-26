@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\ColumnsSection;
+use OpenStudio\CmsBundle\Content\ImageSection;
+use OpenStudio\CmsBundle\Content\Pipeline\ImageRewriter;
+use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Media\MediaDescriptions;
 use OpenStudio\CmsBundle\Media\MediaFile;
 use OpenStudio\CmsBundle\Media\MediaResolver;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\ColumnsSection;
-use TheliaCMS\Content\ImageSection;
-use TheliaCMS\Content\Pipeline\ImageRewriter;
-use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 
 /**
  * What a section declares is read at the end of the publication, after the

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Seo;
 
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
@@ -24,7 +25,6 @@ use SEOne\Service\SeoDefaultModels\SeoElementInterface;
 use SEOne\Service\SeoDefaultModels\SEOneMicroDataTrait;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Domain\Localization\Service\LangService;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
 
 /**

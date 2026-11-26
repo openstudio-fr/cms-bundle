@@ -16,9 +16,9 @@ namespace TheliaCMS\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Generation\CatalogSheet;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Generation\CatalogSheet;
 
 /**
  * The generator is told a list of scalars is a list of strings, not of objects.

@@ -17,9 +17,9 @@ namespace TheliaCMS\Catalogue;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
-use TheliaCMS\Content\Document;
 
 /**
  * Reads the documents of the items of the catalogue, and forgets them with the item.

@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\RichTextSection;
 
 /**
  * The stored form of a page: what goes into the column must come back out the

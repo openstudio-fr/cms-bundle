@@ -25,8 +25,8 @@ use OpenStudio\CmsBundle\Form\Storage\FormTexts;
 use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\ImportExport\SiteDocument;
 
 /**
  * The forms of a file, with their fields.

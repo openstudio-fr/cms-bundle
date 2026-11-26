@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
 use OpenStudio\CmsBundle\Content\Pipeline\InlineSvgPolicy;
+use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 
 /**
  * What a published page keeps of an inline SVG: the definitions that paint

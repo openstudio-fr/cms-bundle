@@ -16,13 +16,13 @@ namespace TheliaCMS\Locale;
 
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
 
 /**

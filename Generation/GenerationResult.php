@@ -14,8 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Generation\Alongside;
+use OpenStudio\CmsBundle\Generation\PageHeader;
 use Thelia\Domain\Ai\AiProvenance;
-use TheliaCMS\Content\Document;
 
 /**
  * What a call to the generator produced: a document the validator accepted,

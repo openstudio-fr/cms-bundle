@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Partial\MissingPartialPropException;
+use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use OpenStudio\CmsBundle\Partial\UnknownPartialException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +27,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
 use TheliaCMS\Partial\Catalogue\PickableFolders;
-use TheliaCMS\Partial\PartialRenderer;
 
 /**
  * Serves the editor what it cannot know on its own about dynamic blocks: how

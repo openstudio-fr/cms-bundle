@@ -14,23 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Component;
 
+use OpenStudio\CmsBundle\Content\HeadingSection;
+use OpenStudio\CmsBundle\Content\ImageFraming;
 use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
+use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\Component\SampleMedia;
 use OpenStudio\CmsBundle\Generation\Component\SampleMediaItem;
 use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
-use TheliaCMS\Content\HeadingSection;
-use TheliaCMS\Content\ImageFraming;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Content\Site\SiteComponentSection;
-use TheliaCMS\Content\Site\SiteTemplateRenderer;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Generation\ShopContext;
 
 /**

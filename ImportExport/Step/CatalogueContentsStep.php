@@ -16,17 +16,18 @@ namespace TheliaCMS\ImportExport\Step;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ImportedItemContent;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\Step\ImportedContent;
 use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Clock;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Document;
 use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\ImportExport\SiteDocument;
 
 /**
  * The documents of the catalogue items, each put on the item its key names here.

@@ -18,9 +18,9 @@ use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagName;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Page\PageTagWriter;
-use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Page\PageTypeWriter;
 
 /**
@@ -48,7 +48,7 @@ final readonly class PageTaxonomy
             return false;
         }
 
-        $model = $this->pageTypes->modelOf(PageTypeCode::orDefault(\is_string($page['page_type'] ?? null) ? $page['page_type'] : null), $connection);
+        $model = $this->pageTypes->modelOf(PageTypeCode::orDefault(\is_string($page['page_type'] ?? null) ? $page['page_type'] : null));
 
         if (null === $model || (null !== $existingId && $model->id === $existingId)) {
             return true;
@@ -84,7 +84,7 @@ final readonly class PageTaxonomy
         }
 
         if (null === $knownTypes) {
-            return $this->pageTypes->exists($code, $connection) ? $code : PageTypeCode::DEFAULT;
+            return $this->pageTypes->exists($code) ? $code : PageTypeCode::DEFAULT;
         }
 
         if (!\in_array($code, $knownTypes, true)) {

@@ -17,7 +17,7 @@ namespace TheliaCMS\Tests\Unit\Content;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
-use TheliaCMS\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
 
 /**
  * A component with one required prop and one with a default, enough to show

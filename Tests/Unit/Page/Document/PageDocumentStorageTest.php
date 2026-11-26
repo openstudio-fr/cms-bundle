@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Document;
 
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\Document\PageDocumentStorage;
 
 /**
  * A stored name is readable, never guessed, and the only shape a path is
@@ -138,6 +138,16 @@ final class PageDocumentStorageTest extends TestCase
         $this->storage()->delete('gone-0123abcd.pdf');
 
         $this->addToAssertionCount(1);
+    }
+
+    public function testTheSeparatorAtTheEndOfTheDirectoryIsOptional(): void
+    {
+        foreach ([rtrim($this->directory, '/'), $this->directory, $this->directory.'/'] as $given) {
+            $storage = new PageDocumentStorage($given);
+
+            self::assertSame($this->directory, $storage->directory());
+            self::assertSame($this->directory.'fiche-0123abcd.pdf', $storage->path('fiche-0123abcd.pdf'));
+        }
     }
 
     private function storage(): PageDocumentStorage

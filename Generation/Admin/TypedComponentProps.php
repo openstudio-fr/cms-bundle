@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
 use Symfony\Component\HttpFoundation\Request;
-use TheliaCMS\Content\SectionDefinitionInterface;
 
 /**
  * The props an editor typed in the controls of the page of a component, read

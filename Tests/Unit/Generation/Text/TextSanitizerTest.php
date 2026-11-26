@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation\Text;
 
+use OpenStudio\CmsBundle\Generation\Text\TextSanitizer;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Text\TextSanitizer;
 
 final class TextSanitizerTest extends TestCase
 {

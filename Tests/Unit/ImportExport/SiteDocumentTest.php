@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\ImportExport;
 
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\ImportExport\ExportFormat;
-use TheliaCMS\ImportExport\SiteDocument;
 
 /**
  * An import file comes from outside: from another site, from a colleague, from

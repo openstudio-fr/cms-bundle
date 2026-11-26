@@ -16,10 +16,12 @@ namespace TheliaCMS\Tests\Integration\Content\Theme;
 
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
+use OpenStudio\CmsBundle\Media\Video\VideoPoster;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
+use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;
@@ -122,7 +124,7 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
             Prop::items('videos', 'videos', [Prop::text('title', 'title'), Prop::video('video', 'video'), Prop::image('poster', 'poster')]),
         ]);
 
-        return new ThemeComponentSection('Organisms:Videos:Base', '', $schema, ['title' => 'title', 'clip' => 'clip', 'poster' => 'poster', 'videos' => 'videos'], $renderer);
+        return new ThemeComponentSection('Organisms:Videos:Base', '', $schema, ['title' => 'title', 'clip' => 'clip', 'poster' => 'poster', 'videos' => 'videos'], $renderer, posters: new VideoPoster(new PropelVideoConversionRows()));
     }
 
     private function image(string $title): LibraryImage

@@ -16,9 +16,9 @@ namespace TheliaCMS\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Generation\CatalogSheet;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\SectionDefinitionInterface;
-use TheliaCMS\Generation\CatalogSheet;
 
 /**
  * What is for the editor alone never reaches the model that writes a document:

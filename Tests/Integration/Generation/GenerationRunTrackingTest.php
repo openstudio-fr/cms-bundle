@@ -14,8 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Content\DocumentSchema;
+use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
@@ -25,6 +29,8 @@ use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Generation\Text\TextSanitizer;
+use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\AbstractLogger;
@@ -37,10 +43,6 @@ use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
 use Thelia\Domain\Ai\Stream\TextDelta;
 use Thelia\Model\AiUsageLog;
 use TheliaCMS\Catalogue\PropelItemContentRows;
-use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\Admin\GenerationRunner;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
@@ -57,11 +59,9 @@ use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Generation\Text\TextPrompt;
 use TheliaCMS\Generation\Text\TextRequest;
-use TheliaCMS\Generation\Text\TextSanitizer;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
 use TheliaCMS\Generation\Tool\ReadUrlTool;
-use TheliaCMS\Generation\TranslationGraft;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\PropelPageReportRows;
@@ -514,7 +514,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
             $this->failures(),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
-            $this->getService(\TheliaCMS\Generation\EditorValues::class),
+            $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),
         );
     }
 

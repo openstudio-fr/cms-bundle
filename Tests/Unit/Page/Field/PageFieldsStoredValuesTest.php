@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Field;
 
+use OpenStudio\CmsBundle\Page\Field\PageFields;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\Page\PageTypeRepository;
 use TheliaCMS\Tests\Support\InMemoryPageContentRows;
 use TheliaCMS\Tests\Support\InMemoryPageListRows;
 use TheliaCMS\Tests\Support\InMemoryPageRows;

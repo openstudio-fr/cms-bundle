@@ -22,7 +22,7 @@ parameters:
 			message: '#^Call to an undefined method Twig\\Template\:\:checkSecurity\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: Content/Site/SiteTemplateRenderer.php
+			path: src/Content/Site/SiteTemplateRenderer.php
 
 		-
 			message: '#^Offset 1 on array\{non\-falsy\-string, '''', non\-empty\-string\}\|array\{non\-falsy\-string, non\-empty\-string\} on left side of \?\? always exists and is not nullable\.$#'
@@ -46,7 +46,7 @@ parameters:
 			message: '#^Strict comparison using \=\=\= between null and Thelia\\Tools\\URL will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
-			path: Form/FormCatalog.php
+			path: src/Form/FormCatalog.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
@@ -118,7 +118,7 @@ parameters:
 			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
-			path: ImportExport/ExportFormat.php
+			path: src/ImportExport/ExportFormat.php
 
 		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
@@ -304,7 +304,7 @@ parameters:
 			message: '#^Call to function is_string\(\) with TheliaCMS\\Model\\CmsPageTypeDefinition\|null will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 1
-			path: Page/PageTypeRepository.php
+			path: src/Page/PageTypeRepository.php
 
 		-
 			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
@@ -319,10 +319,10 @@ parameters:
 			path: Page/RenderPagesCommand.php
 
 		-
-			message: '#^Method TheliaCMS\\Partial\\Definition\\PageListPartial\:\:cacheTtl\(\) never returns null so it can be removed from the return type\.$#'
+			message: '#^Method OpenStudio\\CmsBundle\\Partial\\Definition\\PageListPartial\:\:cacheTtl\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
-			path: Partial/Definition/PageListPartial.php
+			path: src/Partial/Definition/PageListPartial.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type TheliaCMS\\Model\\CmsItemContent\. Use \-\> instead\.$#'
@@ -364,7 +364,7 @@ parameters:
 			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
-			path: Settings/SiteFonts.php
+			path: src/Settings/SiteFonts.php
 
 		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
@@ -481,19 +481,19 @@ parameters:
 			path: Tests/Integration/Content/ComponentScreenTest.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Content\\DocumentRenderer and TheliaCMS\\Content\\DocumentRenderer will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Content\\DocumentRenderer and OpenStudio\\CmsBundle\\Content\\DocumentRenderer will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Content/ComponentScreenTest.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Content\\DocumentSchema and TheliaCMS\\Content\\DocumentSchema will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Content\\DocumentSchema and OpenStudio\\CmsBundle\\Content\\DocumentSchema will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Content/ComponentScreenTest.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Content\\SectionCatalog and TheliaCMS\\Content\\SectionCatalog will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Content\\SectionCatalog and OpenStudio\\CmsBundle\\Content\\SectionCatalog will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Content/ComponentScreenTest.php
@@ -505,7 +505,7 @@ parameters:
 			path: Tests/Integration/Content/ComponentScreenTest.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Generation\\CatalogSheet and TheliaCMS\\Generation\\CatalogSheet will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Generation\\CatalogSheet and OpenStudio\\CmsBundle\\Generation\\CatalogSheet will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Content/ComponentScreenTest.php
@@ -565,7 +565,7 @@ parameters:
 			path: Tests/Integration/Generation/PageGeneratorTest.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type TheliaCMS\\Content\\Document\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe method call on non\-nullable type OpenStudio\\CmsBundle\\Content\\Document\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: Tests/Integration/Generation/SectionEditScreenTest.php
@@ -907,7 +907,7 @@ parameters:
 			path: Tests/Integration/Twig/PageDocumentsBlockTest.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type TheliaCMS\\Content\\Document\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe method call on non\-nullable type OpenStudio\\CmsBundle\\Content\\Document\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: Tests/Unit/Content/DocumentTest.php

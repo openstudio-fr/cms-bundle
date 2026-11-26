@@ -14,8 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration;
 
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Partial\PartialCache;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -25,13 +29,9 @@ use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\LangQuery;
 use Thelia\Test\IntegrationTestCase;
-use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\ImportExport\ExportFormat;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;

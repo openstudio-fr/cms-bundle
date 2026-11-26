@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Content\Theme;
 
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
 use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 
@@ -67,18 +67,28 @@ final class ThemeComponentSectionsDeclarationTest extends TestCase
         self::assertSame(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'], array_keys($this->sections([$this->root.'/child'], true)->declaration()->headingStyles));
     }
 
+    public function testWithoutAComponentRendererTheThemeOpensNoComponentAndPutsNoSectionAway(): void
+    {
+        $with = $this->sections([$this->root.'/child']);
+        $without = $this->sections([$this->root.'/child'], renderer: false);
+
+        self::assertSame(['Partial:cms-form'], $with->hidden());
+        self::assertSame([], $without->hidden());
+        self::assertSame(['Molecules:Child:Base'], $without->declaration()->components, 'What the theme declares is still read.');
+    }
+
     /**
      * @param list<string> $directories
      */
-    private function sections(array $directories, bool $headingLooks = false): ThemeComponentSections
+    private function sections(array $directories, bool $headingLooks = false, bool $renderer = true): ThemeComponentSections
     {
         $theme = new InMemoryFrontTheme($directories, headingLooks: $headingLooks);
 
         return new ThemeComponentSections(
             $theme,
             new ComponentPropsReader($this->createStub(Environment::class), $this->createStub(UrlGeneratorInterface::class), $theme),
-            $this->createStub(ComponentRendererInterface::class),
             new NullLogger(),
+            $renderer ? $this->createStub(ComponentRendererInterface::class) : null,
         );
     }
 }

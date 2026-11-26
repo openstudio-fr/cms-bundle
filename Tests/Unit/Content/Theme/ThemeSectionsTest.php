@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\Theme\ThemeSections;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\Theme\ThemeSections;
 
 /**
  * What a theme declares: the components it opens, and the sections of the

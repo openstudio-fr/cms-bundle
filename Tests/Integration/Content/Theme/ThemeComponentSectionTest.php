@@ -17,12 +17,12 @@ namespace TheliaCMS\Tests\Integration\Content\Theme;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
+use OpenStudio\CmsBundle\Content\Theme\ThemeSections;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Theme\ThemeComponentSection;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\Content\Theme\ThemeSections;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 

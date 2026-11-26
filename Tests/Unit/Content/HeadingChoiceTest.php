@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\ColumnsSection;
+use OpenStudio\CmsBundle\Content\HeadingChoice;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use OpenStudio\CmsBundle\Partial\PartialPropType;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\ColumnsSection;
-use TheliaCMS\Content\HeadingChoice;
-use TheliaCMS\Content\Theme\ThemeComponentSections;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 use Twig\Loader\FilesystemLoader;

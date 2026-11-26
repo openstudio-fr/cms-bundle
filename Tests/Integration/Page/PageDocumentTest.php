@@ -16,15 +16,16 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
 
 /**
  * The files of a page: one row owns one file on disk, so whatever writes a
@@ -204,7 +205,7 @@ final class PageDocumentTest extends CmsIntegrationTestCase
      */
     private function storage(): PageDocumentStorage
     {
-        return new PageDocumentStorage();
+        return TheliaLocalFiles::documents();
     }
 
     private function repository(): PageDocumentRepository

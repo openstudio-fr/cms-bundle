@@ -16,15 +16,15 @@ namespace TheliaCMS\Tests\Integration\Twig;
 
 use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
 use OpenStudio\CmsBundle\Page\PublishedPage;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Core\Template\ParserInterface;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageDocumentQuery;
-use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
-use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Theme\WritesFrontThemes;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
 use TheliaCMS\Twig\CmsExtension;
 
 /**
@@ -61,7 +61,7 @@ final class PageDocumentsBlockTest extends CmsIntegrationTestCase
     {
         $this->forgetWrittenThemes();
 
-        $storage = new PageDocumentStorage();
+        $storage = TheliaLocalFiles::documents();
 
         foreach (CmsPageDocumentQuery::create()->select(['File'])->find()->toArray() as $file) {
             $storage->delete((string) $file);
