@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Security\CmsResources;
-use FlexyBundle\Toolkit\StoryProviderInterface;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\AccessManager;
