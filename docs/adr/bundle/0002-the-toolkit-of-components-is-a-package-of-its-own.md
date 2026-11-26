@@ -68,6 +68,26 @@ is under GPL-3.0-or-later and stays Flexy's: nothing is copied from it.
   body class) and stories fed from fixtures. A client project of the skeleton
   with about 70 stories is the pilot.
 
+Settled on 2026-11-26 with the specification of the first version:
+
+- **Examples** are written in both forms: one Twig file per component for
+  examples with fixed values, a PHP class for examples fed by data (JSON
+  fixtures).
+- **Flexy** gets an adapter: its own toolkit stays next to the showcase for one
+  version, then goes. Until then the CMS keeps giving its two stories to it.
+- **Thelia** declares the package in `config/bundles.php` of `thelia/thelia`,
+  with an import of its routes, so that the showcase does not depend on Flexy.
+- **Access**: debug only by default; as an option, a configured Symfony role or
+  the administrators of the back office, through a replaceable access service
+  (Thelia has no Symfony firewall on `/admin`).
+- **Phoenix** gets its library in the first version, inside `phoenix-twig`. It
+  is not the Phoenix bridge of step 6, which lays out the screens of the CMS in
+  a Phoenix back office.
+- **No static export** in the first version: a project deploys the showcase as
+  part of its PHP application.
+- **Order with the plan**: the first version of the package is published before
+  step 6, which only plugs the catalogue of the CMS into it.
+
 Outline of the interfaces, to confirm when the package is written:
 `ComponentLibraryInterface` (a library and its components), `ComponentReference`,
 `PropsReaderInterface` (readers in a chain), `ComponentDoc`, `PropDoc`,

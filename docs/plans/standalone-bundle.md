@@ -274,7 +274,9 @@ component its examples, the table of its props, the preview at each width and it
 bundle 0002) its generic part is a package of its own, written first and proved on a library of components with
 no CMS; the bundle then plugs into it as a provider (the catalogue, the signed preview of one component, the
 components switched off) and runs without it. Stories are written by hand through an interface of the package.
-In a Thelia host the adapter keeps giving its two stories to the toolkit of Flexy. Settled on 2026-11-26 (ADR
+In a Thelia host the adapter keeps giving its two stories to the toolkit of Flexy until Flexy retires it, one version
+after its adapter to the showcase ships; `thelia/thelia` declares the package. The package's first version is
+published before this step, which only plugs the catalogue in. Settled on 2026-11-26 (ADR
 bundle 0002): `openstudio/ux-showcase-bundle`, LGPL-3.0-or-later, on Packagist, on Symfony UX 2.36 or later; live
 editing of props in its first version (a generic form in the package, the fields of the page of a component of the
 bundle plugged in); no existing package does it; the reader of props of TheliaCMS is split, its generic part going
