@@ -85,6 +85,15 @@ final readonly class PropelMenuRows implements MenuRows
         return CmsMenuQuery::create()->filterByCode($code)->exists();
     }
 
+    public function existingIds(array $menuIds): array
+    {
+        if ([] === $menuIds) {
+            return [];
+        }
+
+        return array_map(intval(...), CmsMenuQuery::create()->filterById($menuIds, Criteria::IN)->orderById()->select('Id')->find()->toArray());
+    }
+
     public function addMenu(string $code, string $menuLocale, bool $visible, array $titles = []): int
     {
         $now = StoredTime::now();

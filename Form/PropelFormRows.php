@@ -78,6 +78,15 @@ final readonly class PropelFormRows implements FormRows
         return $this->stored(CmsFormQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->orderByCode()->find());
     }
 
+    public function liveFormIds(array $formIds): array
+    {
+        if ([] === $formIds) {
+            return [];
+        }
+
+        return array_map(intval(...), CmsFormQuery::create()->filterById($formIds, Criteria::IN)->filterByDeletedAt(null, Criteria::ISNULL)->orderById()->select('Id')->find()->toArray());
+    }
+
     public function forms(): array
     {
         return $this->stored(CmsFormQuery::create()->orderByCode()->find());

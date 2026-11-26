@@ -20,6 +20,7 @@ use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Liip\ImagineBundle\LiipImagineBundle;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
@@ -172,6 +173,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.IconNameRows::class, IconNameRows::class)->public();
             $services->alias('test.'.VideoConversionRows::class, VideoConversionRows::class)->public();
             $services->alias('test.'.GenerationLedger::class, GenerationLedger::class)->public();
+            $services->alias('test.'.CatalogueRecords::class, CatalogueRecords::class)->public();
             $services->alias('test.'.MenuRows::class, MenuRows::class)->public();
             $services->alias('test.'.FormRows::class, FormRows::class)->public();
             $services->alias('test.'.SubmissionRows::class, SubmissionRows::class)->public();

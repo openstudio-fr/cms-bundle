@@ -66,6 +66,16 @@ interface MenuRows
     public function codeTaken(string $code): bool;
 
     /**
+     * Those of these ids that are the id of a menu row, shared or detached, in ascending order; an id that is no menu
+     * is left out and an empty list asks nothing.
+     *
+     * @param list<int> $menuIds
+     *
+     * @return list<int>
+     */
+    public function existingIds(array $menuIds): array;
+
+    /**
      * Adds a menu and gives its id.
      *
      * @param array<string, ?string> $titles by locale

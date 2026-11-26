@@ -31,6 +31,7 @@ use TheliaCMS\Model\CmsItemRevision;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevision;
+use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaLibrary\TheliaLibrary;
 
@@ -40,6 +41,8 @@ use TheliaLibrary\TheliaLibrary;
  */
 final class IconCitationsTest extends AdminScreenTestCase
 {
+    use CountsStatements;
+
     private const string CLEAN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>';
 
     /** @var list<string> */
@@ -108,6 +111,51 @@ final class IconCitationsTest extends AdminScreenTestCase
 
         self::assertFalse($citations->of('citee')->isCited());
         self::assertSame(1, $citations->of('citee-2')->pages);
+    }
+
+    /**
+     * The columns compare without regard to the case, the name of an icon is compared byte for byte: a page, an item
+     * and a template citing `cms:Arrow` do not cite `cms:arrow`, in the draft or the published document.
+     */
+    public function testTheCaseOfTheNameCountsInADocumentAnItemAndATemplate(): void
+    {
+        $upper = $this->createPage('Upper case', published: false);
+        $this->documents($upper, '{"icon":"cms:Citee"}', '{"icon":"cms:CITEE"}');
+        $lower = $this->createPage('Lower case', published: false);
+        $this->documents($lower, null, '{"icon":"cms:citee"}');
+        $this->component('upper', "<i>{{ cms_icon('cms:Citee') }}</i>");
+        $this->component('lower', "<i>{{ cms_icon('cms:citee') }}</i>");
+        (new CmsItemContent())->setItemType('product')->setItemId(987654)->setLocale($this->locale())->setDraftDocument('{"icon":"cms:Citee"}')->save();
+        (new CmsItemContent())->setItemType('category')->setItemId(987654)->setLocale($this->locale())->setPublishedDocument('{"icon":"cms:citee"}')->save();
+
+        $citations = $this->getService(IconCitations::class);
+
+        self::assertSame(1, $citations->of('citee')->pages);
+        self::assertSame(1, $citations->of('citee')->items);
+        self::assertSame(1, $citations->of('citee')->components);
+    }
+
+    public function testAnItemInTwoLanguagesIsOneItemAndAnInvalidNameCitesNothing(): void
+    {
+        (new CmsItemContent())->setItemType('product')->setItemId(987654)->setLocale($this->locale())->setDraftDocument('{"icon":"cms:citee"}')->save();
+        (new CmsItemContent())->setItemType('product')->setItemId(987654)->setLocale('xx_XX')->setDraftDocument('{"icon":"cms:citee"}')->save();
+        $page = $this->createPage('Capitals', published: false);
+        $this->documents($page, '{"icon":"cms:Citee"}', null);
+        $citations = $this->getService(IconCitations::class);
+
+        self::assertSame(1, $citations->of('citee')->items);
+        self::assertFalse($citations->of('Citee')->isCited(), 'A name the rule refuses is cited by nobody, whatever the documents hold.');
+    }
+
+    public function testTheCitationsOfAnIconCostOneStatementPerKindOfCitation(): void
+    {
+        $page = $this->createPage('Cost', published: false);
+        $this->documents($page, '{"icon":"cms:citee"}', null);
+        (new CmsItemContent())->setItemType('product')->setItemId(987654)->setLocale($this->locale())->setDraftDocument('{"icon":"cms:citee"}')->save();
+        $this->component('single', "<i>{{ cms_icon('cms:citee') }}</i>");
+        $citations = $this->getService(IconCitations::class);
+
+        self::assertSame(3, $this->statementsFor(static fn () => $citations->of('citee')), 'Pages, items and components: one read each.');
     }
 
     public function testACatalogueItemIsCountedApartAndTwoLanguagesOfAPageAreOnePage(): void

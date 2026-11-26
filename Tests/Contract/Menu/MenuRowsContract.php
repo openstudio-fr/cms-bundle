@@ -602,6 +602,24 @@ trait MenuRowsContract
         self::assertFalse($this->menuRows()->linksTo('page', []));
     }
 
+    public function testTheExistingIdsAreThoseOfAMenuSharedOrDetachedInAscendingOrder(): void
+    {
+        // The codes sort the other way round than the ids: a read that leaves the order to an index on the code shows it.
+        $shared = $this->menuRows()->addMenu('z-'.$this->aCode(), '', true);
+        $detached = $this->menuRows()->addMenu('a-'.$this->aCode(), 'fr_FR', false);
+        $missing = max($shared, $detached) + 100000;
+
+        self::assertSame([$shared, $detached], $this->menuRows()->existingIds([$detached, $missing, $shared]));
+        self::assertSame([$detached], $this->menuRows()->existingIds([$missing, $detached]));
+        self::assertSame([$shared], $this->menuRows()->existingIds([$shared, $shared]));
+        self::assertSame([], $this->menuRows()->existingIds([$missing]));
+        self::assertSame([], $this->menuRows()->existingIds([]));
+
+        $this->menuRows()->deleteMenu($shared);
+
+        self::assertSame([$detached], $this->menuRows()->existingIds([$shared, $detached]), 'A deleted menu is gone.');
+    }
+
     public function testNoIdsAsksAboutAnyTargetOfTheType(): void
     {
         $this->anEntry($this->menuRows()->addMenu($this->aCode(), '', true), type: 'sort-of-a-type', target: 1);

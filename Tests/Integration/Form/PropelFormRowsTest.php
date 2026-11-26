@@ -15,15 +15,18 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Form;
 
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Tests\Contract\Form\FormRowsContract;
+use TheliaCMS\Tests\Integration\CountsStatements;
 
 final class PropelFormRowsTest extends IntegrationTestCase
 {
     use ClockSensitiveTrait;
+    use CountsStatements;
     use FormRowsContract;
 
     protected function setUp(): void
@@ -38,6 +41,14 @@ final class PropelFormRowsTest extends IntegrationTestCase
         Propel::enableInstancePooling();
 
         parent::tearDown();
+    }
+
+    public function testNoIdAsksNoStatementAndSeveralAreOneStatement(): void
+    {
+        $form = $this->formRows()->addForm(new FormValues($this->aCode()));
+
+        self::assertSame(0, $this->statementsFor(fn () => $this->formRows()->liveFormIds([])));
+        self::assertSame(1, $this->statementsFor(fn () => $this->formRows()->liveFormIds([$form, 987654, $form + 1])));
     }
 
     protected function formRows(): FormRows

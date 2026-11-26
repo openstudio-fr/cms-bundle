@@ -36,6 +36,16 @@ interface FormRows
     public function liveForms(): array;
 
     /**
+     * Those of these ids that are the id of a form not in the bin, in ascending order; an id that is no form, or a form
+     * in the bin, is left out, and an empty list asks nothing.
+     *
+     * @param list<int> $formIds
+     *
+     * @return list<int>
+     */
+    public function liveFormIds(array $formIds): array;
+
+    /**
      * Every form, the bin included, by code.
      *
      * @return list<StoredForm>

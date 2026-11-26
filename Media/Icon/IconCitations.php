@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Icon;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\Media\Icon\IconCitation;
-use Propel\Runtime\Connection\ConnectionInterface;
-use Propel\Runtime\Propel;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 
 /**
  * Where an icon is cited.
@@ -34,43 +35,51 @@ use Propel\Runtime\Propel;
  * Twig, so only the string between its quotes counts there as well.
  *
  * A page in the bin is not counted, as MediaUsageFinder does not count it.
+ *
+ * Each kind of citation is one read of its port, which narrows by the text as the columns compare it, without regard
+ * to the case; the name is then looked for byte for byte in what came back.
  */
 final readonly class IconCitations
 {
+    public function __construct(
+        private PageReportRows $pages,
+        private ItemContentRows $items,
+        private ComponentRows $components,
+    ) {
+    }
+
     public function of(string $name): IconCitation
     {
         if (!IconName::isValid($name)) {
             return new IconCitation(0, 0, 0);
         }
 
-        // BINARY: the collation of the columns ignores the case. The name holds no wildcard of LIKE.
-        $pattern = '%"'.IconName::prefixed($name).'"%';
+        $quoted = '"'.IconName::prefixed($name).'"';
 
-        $pages = $this->connection()->prepare(
-            'SELECT COUNT(DISTINCT content.page_id) FROM cms_page_content AS content INNER JOIN cms_page AS page ON page.id = content.page_id'
-            .' WHERE page.deleted_at IS NULL AND (content.draft_document LIKE BINARY :draft OR content.published_document LIKE BINARY :published)',
-        );
-        $pages->execute(['draft' => $pattern, 'published' => $pattern]);
+        $pages = [];
 
-        $items = $this->connection()->prepare(
-            'SELECT COUNT(DISTINCT CONCAT(content.item_type, \'-\', content.item_id)) FROM cms_item_content AS content'
-            .' WHERE content.draft_document LIKE BINARY :draft OR content.published_document LIKE BINARY :published',
-        );
-        $items->execute(['draft' => $pattern, 'published' => $pattern]);
+        foreach ($this->pages->documentsHolding($quoted) as $documents) {
+            if (str_contains((string) $documents->draftDocument, $quoted) || str_contains((string) $documents->publishedDocument, $quoted)) {
+                $pages[$documents->pageId] = true;
+            }
+        }
 
-        $components = $this->connection()->prepare(
-            'SELECT COUNT(*) FROM cms_component WHERE template LIKE BINARY :single OR template LIKE BINARY :double',
-        );
-        $components->execute([
-            'single' => '%\''.IconName::prefixed($name).'\'%',
-            'double' => '%"'.IconName::prefixed($name).'"%',
-        ]);
+        $items = [];
 
-        return new IconCitation((int) $pages->fetchColumn(), (int) $items->fetchColumn(), (int) $components->fetchColumn());
-    }
+        foreach ($this->items->documentsHolding($quoted) as $documents) {
+            if (str_contains((string) $documents->draftDocument, $quoted) || str_contains((string) $documents->publishedDocument, $quoted)) {
+                $items[$documents->itemType.'-'.$documents->itemId] = true;
+            }
+        }
 
-    private function connection(): ConnectionInterface
-    {
-        return Propel::getConnection('TheliaMain');
+        $components = 0;
+
+        foreach ($this->components->all() as $component) {
+            if (null !== $component->template && IconName::isQuotedIn($component->template, $name)) {
+                ++$components;
+            }
+        }
+
+        return new IconCitation(\count($pages), \count($items), $components);
     }
 }
