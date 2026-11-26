@@ -39,16 +39,16 @@ final readonly class SiteConfiguration
     public const string SITE_TYPOGRAPHY = 'site_typography';
 
     /**
-     * @param int                                                                                             $cacheTtl               seconds the menus and the sitemap are kept
-     * @param string                                                                                          $headingCheckMode       `block` keeps offline a page whose headings are broken; `warn` publishes it with a warning
-     * @param string                                                                                          $accessibilityCheckMode the same for an undescribed image or a link that says nothing
-     * @param bool                                                                                            $footerMenuHook         whether the footer menu is printed through the hook of the theme
-     * @param bool                                                                                            $itemContentHook        whether the content of a catalogue item is printed through the hook of the theme
-     * @param string                                                                                          $siteTypography         the typography of the site, in JSON; empty reads none
-     * @param list<array{locale: string, code?: string, title?: string, domain?: string|null, active?: bool}> $languages
-     *                                                                                                                                the languages of the site in the order it lists them, the first one being
-     *                                                                                                                                its default; the code defaults to the start of the locale, the title to
-     *                                                                                                                                the locale, a language to offered and served on the address of the site
+     * @param int                                                                                                             $cacheTtl               seconds the menus and the sitemap are kept
+     * @param string                                                                                                          $headingCheckMode       `block` keeps offline a page whose headings are broken; `warn` publishes it with a warning
+     * @param string                                                                                                          $accessibilityCheckMode the same for an undescribed image or a link that says nothing
+     * @param bool                                                                                                            $footerMenuHook         whether the footer menu is printed through the hook of the theme
+     * @param bool                                                                                                            $itemContentHook        whether the content of a catalogue item is printed through the hook of the theme
+     * @param string                                                                                                          $siteTypography         the typography of the site, in JSON; empty reads none
+     * @param list<array{locale: string, code?: string, title?: string, domain?: string|null, active?: bool, visible?: bool}> $languages
+     *                                                                                                                                                the languages of the site in the order it lists them, the first one being
+     *                                                                                                                                                its default; the code defaults to the start of the locale, the title to
+     *                                                                                                                                                the locale, a language to offered, shown and served on the address of the site
      */
     public function __construct(
         public string $siteName = '',
@@ -85,6 +85,7 @@ final readonly class SiteConfiguration
                 $language['title'] ?? $language['locale'],
                 $language['domain'] ?? null,
                 $language['active'] ?? true,
+                $language['visible'] ?? true,
             );
         }
 

@@ -93,6 +93,7 @@ final class TheliaLanguagesTest extends IntegrationTestCase
                 ->setTitle($language->title)
                 ->setUrl($language->domain ?? '')
                 ->setActive($language->active ? 1 : 0)
+                ->setVisible($language->visible ? 1 : 0)
                 ->setByDefault(0 === $position ? 1 : 0)
                 ->setPosition($position + 1)
                 ->save();

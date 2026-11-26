@@ -34,6 +34,18 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
+## [2.42.4] - 2026-11-26
+
+### Fixed
+
+- **Hreflang and the sitemap now follow one rule**: a language where a page is
+  marked noindex or is not visible is left out of both. Until now the hreflang
+  tags kept a language where the page is noindex, and the sitemap listed a
+  language that is active but not visible, with its entry and its `xhtml:link`
+  alternate on every page. The language switcher (`cms_page_alternates()`) is
+  not advertising and does not change: it keeps a language where the page is
+  noindex, since the page exists there and a visitor may go.
+
 ## [2.42.3] - 2026-11-26
 
 ### Fixed

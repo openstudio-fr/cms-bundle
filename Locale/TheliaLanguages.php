@@ -86,6 +86,7 @@ final readonly class TheliaLanguages implements Languages
             (string) $lang->getTitle(),
             '' !== $domain && ConfigQuery::isMultiDomainActivated() ? $domain : null,
             (bool) $lang->getActive(),
+            (bool) $lang->getVisible(),
         );
     }
 }

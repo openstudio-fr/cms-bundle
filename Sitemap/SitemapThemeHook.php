@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Sitemap;
 
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
-use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
 use OpenStudio\CmsBundle\Page\ScheduledChanges;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
@@ -44,7 +44,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
     private const int ADDRESSES_PER_QUERY = 500;
 
     public function __construct(
-        private Languages $languages,
+        private AdvertisedLanguages $advertised,
         private SitemapCache $cache,
         private RequestStack $requestStack,
         private ScheduledChanges $scheduledChanges,
@@ -95,7 +95,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
     }
 
     /**
-     * Null when the language asked for is none of the active ones.
+     * Null when the language asked for is none of the advertised ones.
      */
     private function xml(string $requested, \DateTimeImmutable $now): ?string
     {
@@ -105,7 +105,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
             return null;
         }
 
-        $published = $this->publishedPages($now, $this->locales(''));
+        $published = $this->publishedPages($now, $this->advertised->locales());
         $addresses = $this->addresses($published);
 
         $out = [];
@@ -153,20 +153,22 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
      * one read and without reading any content.
      *
      * The same conditions as `PublishedPageRepository::isReachable()`: online,
-     * in the language, with an HTML to serve. The languages are the active ones
-     * only, entries and alternates alike. A language marked noindex is left out
-     * of both. The storage leaves out what no date brings back; the window of
-     * publication is the rule of `StoredPage::liveAt()`, at `$now`.
+     * in the language, with an HTML to serve. Which languages may be advertised,
+     * entries and alternates alike, is the rule of `AdvertisedLanguages`: offered
+     * and visible, which the locales given carry, and not marked noindex for the
+     * page, which the storage leaves out. It also leaves out what no date brings
+     * back; the window of publication is the rule of `StoredPage::liveAt()`, at
+     * `$now`.
      *
-     * @param list<string> $activeLocales
+     * @param list<string> $advertisedLocales
      *
      * @return array<int, array<string, \DateTimeImmutable>> page id, then locale
      */
-    private function publishedPages(\DateTimeImmutable $now, array $activeLocales): array
+    private function publishedPages(\DateTimeImmutable $now, array $advertisedLocales): array
     {
         $published = [];
 
-        foreach ($this->pages->indexableLocales($activeLocales) as $row) {
+        foreach ($this->pages->indexableLocales($advertisedLocales) as $row) {
             if ($row->isOnline($now)) {
                 $published[$row->pageId][$row->locale] = $row->publishedAt;
             }
@@ -211,11 +213,7 @@ final readonly class SitemapThemeHook implements ThemeHookInterface
      */
     private function locales(string $requested): array
     {
-        $active = [];
-
-        foreach ($this->languages->active() as $language) {
-            $active[] = $language->locale;
-        }
+        $active = $this->advertised->locales();
 
         if ('' === $requested) {
             return $active;

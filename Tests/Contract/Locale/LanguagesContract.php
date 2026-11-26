@@ -73,6 +73,26 @@ trait LanguagesContract
         self::assertTrue($languages->find('it_IT')?->active);
     }
 
+    public function testALanguageOfferedAndNotVisibleIsListedFoundAndSaysItIsNotShown(): void
+    {
+        $languages = $this->languagesWith([
+            new Language('fr_FR', 'fr', 'Français'),
+            new Language('it_IT', 'it', 'Italiano', visible: false),
+            new Language('en_US', 'en', 'English'),
+            new Language('de_DE', 'de', 'Deutsch', active: false, visible: false),
+        ]);
+
+        self::assertSame(['fr_FR', 'it_IT', 'en_US'], $this->locales($languages->active()), 'Offered, so listed, shown or not.');
+
+        $italian = $languages->find('it_IT');
+        self::assertInstanceOf(Language::class, $italian);
+        self::assertTrue($italian->active);
+        self::assertFalse($italian->visible);
+        self::assertTrue($languages->find('fr_FR')?->visible, 'A language is shown unless the site says otherwise.');
+        self::assertTrue($languages->find('en_US')?->visible);
+        self::assertFalse($languages->find('de_DE')?->visible);
+    }
+
     public function testALocaleTheSiteDoesNotHaveIsNotFound(): void
     {
         self::assertNull($this->languagesWith($this->site())->find('xx_XX'));
