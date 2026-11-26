@@ -16,9 +16,11 @@ namespace OpenStudio\CmsBundle\Symfony\Generation;
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
@@ -55,9 +57,27 @@ final readonly class DbalGenerationLedger implements GenerationLedger
         return (int) $this->connection->lastInsertId();
     }
 
+    public function claim(LedgerValues $values): ?int
+    {
+        $now = StoredTime::now();
+
+        try {
+            $this->connection->insert(self::TABLE, LedgerColumns::of($values) + ['running_claim' => 1, 'created_at' => $now, 'updated_at' => $now]);
+        } catch (UniqueConstraintViolationException $exception) {
+            // The index of the claim, and no other: a key gives its own exception.
+            if (!str_contains($exception->getMessage(), self::CLAIM_INDEX)) {
+                throw $exception;
+            }
+
+            return null;
+        }
+
+        return (int) $this->connection->lastInsertId();
+    }
+
     public function overwrite(int $id, LedgerValues $values): void
     {
-        $this->connection->update(self::TABLE, LedgerColumns::of($values) + ['updated_at' => StoredTime::now()], ['id' => $id]);
+        $this->connection->update(self::TABLE, LedgerColumns::of($values) + ['running_claim' => null, 'updated_at' => StoredTime::now()], ['id' => $id]);
     }
 
     public function touch(int $id, LedgerProgress $progress): void
@@ -99,6 +119,7 @@ final readonly class DbalGenerationLedger implements GenerationLedger
         $query = $this->connection->createQueryBuilder()
             ->update(self::TABLE)
             ->set('status', ':interrupted')->setParameter('interrupted', self::INTERRUPTED)
+            ->set('running_claim', 'NULL')
             ->where('target_type = :type')->setParameter('type', $targetType)
             ->andWhere('status = :running')->setParameter('running', self::RUNNING)
             ->andWhere('updated_at < :since')->setParameter('since', StoredTime::of($since));
@@ -218,11 +239,14 @@ final readonly class DbalGenerationLedger implements GenerationLedger
                 $int('retries'),
                 $longText('tools'),
                 $nullableInt('created_by'),
+                // The hold of the target: 1 on the row that holds it, NULL on every other (NULLs never collide in a unique index).
+                Column::editor()->setUnquotedName('running_claim')->setTypeName(Types::SMALLINT)->setColumnDefinition('TINYINT(4) DEFAULT NULL')->setNotNull(false)->create(),
                 CmsTables::timestamp('created_at'),
                 CmsTables::timestamp('updated_at'),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
             ->setIndexes(
+                Index::editor()->setUnquotedName(self::CLAIM_INDEX)->setType(IndexType::UNIQUE)->setUnquotedColumnNames('target_type', 'target_id', 'locale', 'running_claim')->create(),
                 Index::editor()->setUnquotedName('idx_cms_page_generation_target')->setUnquotedColumnNames('target_type', 'target_id', 'locale')->create(),
                 Index::editor()->setUnquotedName('idx_cms_page_generation_log')->setUnquotedColumnNames('log_id')->create(),
             )

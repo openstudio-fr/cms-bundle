@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerProgress;
@@ -27,6 +28,7 @@ use Symfony\Component\Clock\Clock;
 use Thelia\Domain\Ai\AiProvenance;
 use Thelia\Model\AdminQuery;
 use TheliaCMS\Content\ProvenanceMark;
+use TheliaCMS\Generation\Ai\GatewayFailures;
 
 /**
  * The ledger: one row per call, whatever its outcome. The history an editor
@@ -58,6 +60,7 @@ final readonly class GenerationLog
     public function __construct(
         private AdministratorAccess $access,
         private GenerationLedger $ledger,
+        private GatewayFailures $failures,
     ) {
     }
 
@@ -197,6 +200,52 @@ final readonly class GenerationLog
             costUsd: self::cost(0.0),
             createdBy: $this->access->administratorId(),
         ));
+    }
+
+    /**
+     * Writes the row of a generation of a page and holds the page with it:
+     * the ledger lets one row alone hold a target in a language, and refuses
+     * the second of two claims made together, which is read as "already
+     * running", the way a call seen running is. Every write that ends the
+     * call gives the hold back.
+     *
+     * @throws GenerationUnavailableException when a generation already runs for the page in this language
+     */
+    public function claim(GenerationRequest $request, string $prompt): int
+    {
+        // The fast path, and the only one that sees a running row written
+        // without a hold (by a text, or by a version before the claim).
+        $running = $this->runningFor($request->target, $request->locale);
+
+        if (null !== $running) {
+            throw $this->refusal($running);
+        }
+
+        $id = $this->ledger->claim(new LedgerValues(
+            targetType: $request->target->type,
+            targetId: $request->target->id,
+            locale: $request->locale,
+            kind: $request->kind,
+            status: self::STATUS_RUNNING,
+            prompt: $prompt,
+            brief: self::briefJson($request->brief),
+            costUsd: self::cost(0.0),
+            createdBy: $this->access->administratorId(),
+        ));
+
+        if (null === $id) {
+            // The call that holds the page may have ended since: no detail then.
+            throw $this->refusal($this->runningFor($request->target, $request->locale));
+        }
+
+        return $id;
+    }
+
+    private function refusal(?LedgerEntry $running): GenerationUnavailableException
+    {
+        return null === $running
+            ? $this->failures->alreadyRunning(null, null)
+            : $this->failures->alreadyRunning($running->createdAt ?? new \DateTimeImmutable(), $this->starterOf($running));
     }
 
     /**
