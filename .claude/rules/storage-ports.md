@@ -5,6 +5,7 @@ paths:
   - "src/Symfony/**/Dbal*.php"
   - "Tests/Contract/**/*.php"
   - "Tests/Support/InMemory*.php"
+  - "src/**/Storage/*Sql.php"
 ---
 
 # Ports de stockage (étape 4) : pièges des adaptateurs et des contrats
@@ -14,3 +15,6 @@ paths:
 - Comparer les textes d'un contrat par `assertSame`, jamais `assertEquals` : ce dernier lit `null` comme `''`, et la mutation « un texte nul relu vide » reste verte.
 - Sur Propel, une clé étrangère refuse avec le même SQLSTATE 23000 qu'un index unique : avant de lever l'exception « code déjà pris », relire le code en base (`PropelComponentRows::add()`), sinon une marque refusée par la clé passe pour un doublon.
 - Un cas que seul le schéma tient sur Thelia (index unique, clé, longueur de colonne) se voit rouge en sabotant la base `test` (`DROP INDEX`, `ALTER TABLE`), remise ensuite à l'identique : `SHOW CREATE TABLE` avant et après, seul `AUTO_INCREMENT` peut différer.
+- Une lecture de liste est une seule instruction, quel que soit le nombre d'ids (`IN (…)`), et son ordre est un `ORDER BY` en SQL sur les deux adaptateurs : un tri en PHP n'a pas l'ordre de la collation (accents, casse). Relever le nombre d'instructions sur `main` avant de toucher une lecture (`CountsStatements`) et le garder égal ou plus bas ; le double trie par `Tests/Support/GeneralCollation` (`utf8mb4_general_ci`).
+- Une table que le module ne possède pas (`admin`, `lang`, `module_config_i18n`…) peut être restée en utf8mb3 sur un site venu de Thelia 2 : `COLLATE utf8mb4_…` y est refusé (erreur 1253), et la base de test, en utf8mb4, ne le montre pas. Passer par `CONVERT(col USING utf8mb4)` avant tout `COLLATE` ; le prouver sur une `CREATE TEMPORARY TABLE … CHARACTER SET utf8mb3` (`PropelPageListRowsTest::testTheAuthorsAreReadFromATableOfAccountsKeptInUtf8mb3`).
+- Un cas de contrat avec une seule page ou une seule langue ne prouve ni un tri, ni un filtre, ni un regroupement : au moins deux pages et deux langues, écrites dans l'ordre inverse de celui attendu, pour que le mauvais résultat diffère du bon.
