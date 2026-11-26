@@ -8,7 +8,7 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 
 | Point | Règle |
 |-------|-------|
-| Plan qui fait foi | `docs/plans/standalone-bundle.md` (étapes, contrats des ports, décisions gelées), `docs/plans/standalone-bundle-features.md` (410 fonctions), `docs/adr/bundle/` |
+| Plan qui fait foi | `docs/plans/standalone-bundle.md` (étapes, contrats des ports, décisions gelées), `docs/plans/standalone-bundle-features.md` (413 fonctions), `docs/adr/bundle/` |
 | Remotes | `theliacms` = `thelia-modules/TheliaCMS`, en lecture seule ; `origin` = `openstudio-fr/cms-bundle`, une fois créé |
 | TheliaCMS pendant le chantier | Correctifs seulement, jamais de fonction neuve ; chaque version est fusionnée ici dans la semaine, et la suite tourne après |
 | Fonction neuve | S'écrit sur le cœur, dans ce dépôt |
