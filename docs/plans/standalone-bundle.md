@@ -46,7 +46,7 @@ stands.
 | Six settings no screen writes | Set in the configuration of the bundle, with the defaults of today |
 | Phoenix bridge | A package of its own, on the private registry of `phoenix-twig` |
 | `openstudio/page-builder-bundle` | Deprecated when OpenStudioCMS 1.0 ships |
-| Toolkit of components | Changed on 2026-11-26 (`docs/adr/bundle/0002-the-toolkit-of-components-is-a-package-of-its-own.md`): a package of its own holds the generic part (stories, props, previews at each width, code, the screen), used by the bundle, a Phoenix back-office and the toolkits built from Figma; the bundle plugs its catalogue into it as a provider and runs without it. Nothing is copied from Flexy, which is under GPL-3.0-or-later and keeps its own. Was: written in the bundle, on top of the catalogue, shipped with the screens |
+| Toolkit of components | Changed on 2026-11-26 (`docs/adr/bundle/0002-the-toolkit-of-components-is-a-package-of-its-own.md`): a package of its own holds the generic part (stories, props, previews at each width, code, the screen), used by the bundle, a Phoenix back-office and the toolkits built from Figma; the bundle plugs its catalogue into it as a provider and runs without it. Settled on 2026-11-26: `openstudio/ux-showcase-bundle`, LGPL-3.0-or-later, on Packagist; compatible with Symfony UX 2.36 (its own reader of the `##` comments of props); live editing of props in its first version, the bundle plugging in the fields of its page of a component. Nothing is copied from Flexy, which is under GPL-3.0-or-later and keeps its own. Was: written in the bundle, on top of the catalogue, shipped with the screens |
 | Lists of the media library | Taken on 2026-11-20. Part of the media port at step 3: narrowing a set of records (kind, decorative, text, undescribed in a language) and one page of them in an order. Which images belong to the CMS, and the icons left out of the undescribed ones, stay in the core |
 | Animated GIF | Taken on 2026-11-20. Accepted, and a variant of it is a valid image; whether the animation is kept is left out of the contract |
 | Allowed variants of a host (`thelia_library.allowed_variants`) | Taken on 2026-11-20. Not part of the port: a policy of the host. The contract tests run with none; the Symfony adapter has none in its first version |
@@ -274,9 +274,11 @@ component its examples, the table of its props, the preview at each width and it
 bundle 0002) its generic part is a package of its own, written first and proved on a library of components with
 no CMS; the bundle then plugs into it as a provider (the catalogue, the signed preview of one component, the
 components switched off) and runs without it. Stories are written by hand through an interface of the package.
-In a Thelia host the adapter keeps giving its two stories to the toolkit of Flexy. To settle first: the name,
-licence (not GPL) and registry of the package, an existing Symfony package that does this, and whether the reader
-of props of TheliaCMS assumes a convention of Flexy.
+In a Thelia host the adapter keeps giving its two stories to the toolkit of Flexy. Settled on 2026-11-26 (ADR
+bundle 0002): `openstudio/ux-showcase-bundle`, LGPL-3.0-or-later, on Packagist, on Symfony UX 2.36 or later; live
+editing of props in its first version (a generic form in the package, the fields of the page of a component of the
+bundle plugged in); no existing package does it; the reader of props of TheliaCMS is split, its generic part going
+to the package.
 Exit: every screen opens in the demonstration host, checked in a browser, with and without the bridge; the
 toolkit shows every component of the catalogue of that host.
 
@@ -307,7 +309,7 @@ Exit: every line of "Proof for installed Thelia sites, before the cutover".
 
 ## Features of TheliaCMS
 
-The annex `standalone-bundle-features.md` lists every feature of TheliaCMS, one per line, 410 in all, with
+The annex `standalone-bundle-features.md` lists every feature of TheliaCMS, one per line, 413 in all, with
 where it lands, the ports it needs and whether a Symfony host has it. It was checked against the code: every
 command, table, Twig function, section of the README, folder, public route and group of screens has its line.
 

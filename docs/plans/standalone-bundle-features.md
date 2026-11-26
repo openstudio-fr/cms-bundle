@@ -2,7 +2,8 @@
 
 Annex of `standalone-bundle.md`. Read on TheliaCMS `main` at `d6c936f` (2.32.0), from the README, section by
 section, and from the code for what the README does not say. One line per thing an editor, an administrator, a
-visitor or a theme can do or see: 410 lines.
+visitor or a theme can do or see: 413 lines (three added on 2026-11-26 for the page of a component, TheliaCMS pull
+request 238, merged here with 2.40.0 to 2.42.0).
 
 How to read a line:
 
@@ -38,7 +39,7 @@ not use. The 60 lines that name no file were not reread this way.
 | Content editor | 9 | 8 | 0 | 1 | 1 |
 | Checks before publishing | 7 | 7 | 0 | 0 | 0 |
 | Components of the site | 9 | 9 | 0 | 0 | 0 |
-| Catalogue of components and partials | 12 | 7 | 2 | 3 | 3 |
+| Catalogue of components and partials | 15 | 10 | 2 | 3 | 3 |
 | Content of a catalogue item | 8 | 0 | 0 | 8 | 8 |
 | Writing from a brief | 13 | 9 | 3 | 1 | 1 |
 | Text of one field, translation, reference file, web | 8 | 7 | 1 | 0 | 1 |
@@ -60,7 +61,7 @@ not use. The 60 lines that name no file were not reread this way.
 | Security headers and consent | 5 | 3 | 2 | 0 | 0 |
 | Settings of the site | 13 | 8 | 2 | 3 | 3 |
 | Rights | 4 | 1 | 1 | 2 | 2 |
-| **All** | **410** | **299** | **52** | **59** | **69** |
+| **All** | **413** | **302** | **52** | **59** | **69** |
 
 299 features go to the core, 52 to the core with a Thelia part, 59 stay in the Thelia adapter.
 341 are the same in a Symfony host; 69 are not, most of them because they belong to a shop or to the life
@@ -416,6 +417,9 @@ line, not that the line is exact.
 | Feature | What it does | Where today | Lands in | Needs | Symfony host |
 |---|---|---|---|---|---|
 | Components list | CMS > Components lists each component, its source and how many pages use it | "Components offered to the generator"; `Component/Admin/CmsComponentAdminController.php`; `/admin/cms/components` | core | access | same |
+| Page of a component | Every component has its page: its props on the left, the component drawn in the theme on the right, drawn again as values are typed; an Edit / Documentation switch | not in the README; `Component/Admin/CmsComponentScreenController.php`, `Preview/ComponentPreviewController.php`, `templates/backOffice/default-twig/components/show.html.twig`; `/admin/cms/components/{name}` | core, its generic part in `openstudio/ux-showcase-bundle` (ADR bundle 0002) | access, theme, media library | same |
+| Keep the values as the example | The values typed become the example of a component made on the site: the toolkit, the preview, the generator and a new section start from them | not in the README; `Component/Admin/CmsSiteComponentController.php` (`sample()`) | core | storage | same |
+| Add a component to a page | The section, filled with the values typed, goes at the end of the draft of a page in a language; nothing is published, Undo takes it out, a draft saved in between is refused | not in the README; `Generation/Admin/ContentController.php` (`addComponentToPage()`), `Content/Editing/DraftLock.php` | core | access, storage, languages | same |
 | Switch a component off | A component leaves the generator catalogue, the schema and the toolkit; pages keep it | "Components offered to the generator"; `Content/SectionAvailability.php`; `disabled_sections` | core | settings | same |
 | Theme components | A theme opens its Twig components to pages in its config file, props read from the template | "Components"; `Content/Theme/ThemeComponentSections.php`, `Content/Theme/ComponentPropsReader.php` | Thelia adapter | theme | no: needs a theme with a config file |
 | Components put away by a theme | A theme hides module sections it does not want | not in the README; `Content/SectionHidingInterface.php` | core | theme | same |

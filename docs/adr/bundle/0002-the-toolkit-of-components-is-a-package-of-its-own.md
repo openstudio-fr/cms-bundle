@@ -31,11 +31,49 @@ is under GPL-3.0-or-later and stays Flexy's: nothing is copied from it.
    for TheliaCMS today. In a Thelia host the adapter keeps giving its two
    stories to the toolkit of Flexy.
 
-To settle at step 6, before the package is written: its name, its licence (not
-GPL, so that a Phoenix host and a Thelia host can both use it) and its registry;
-whether an existing Symfony package already does this; whether the reader of
-props of TheliaCMS follows a convention of Flexy (`@prop`, `theliacms.yaml`)
-that the package cannot assume.
+## Settled on 2026-11-26
+
+- **Name, licence, registry**: `openstudio/ux-showcase-bundle`, LGPL-3.0-or-later,
+  on Packagist.
+- **No existing package does it.** `symfony/ux-toolkit` (MIT) installs kits of
+  components into an application; the browsing screens live in the
+  ux.symfony.com application, not in the package. Its 3.x line needs PHP 8.4
+  and `symfony/ux-twig-component` 3.5, and every class we would call is
+  `@internal`. `sensiolabs/storybook-bundle` needs Storybook on Node. The
+  package depends on neither.
+- **Borrowed from `symfony/ux-toolkit`**: the documentation of props as
+  `## <type> <description>` comments inside `{% props %}`, the default read
+  from the tag; an example as a Twig snippet; a preview URL the host generates
+  (no URL: the code alone); the preview widths (responsive, 375, 768, 1280,
+  configurable); an optional reader of the examples of its kits.
+- **Symfony UX 2.36 and later.** Every UX 3.x package needs PHP 8.4, which
+  Thelia 3.4, Flexy 1.3 and 1.4 and the current Phoenix do not require. The
+  package reads the `##` comments itself through Twig 3.29 or later
+  (`Token::getDocumentation()`), which TwigComponent 2.36 leaves unread
+  without error, and keeps reading the older `{# @prop #}` comments.
+- **Live editing of props in the first version.** The package gives a simple
+  form built from the table of props (text, boolean, list) and a preview posted
+  to a signed URL. The bundle plugs in the richer fields of its page of a
+  component (TheliaCMS pull request 238: the fields of the content screen,
+  pictures picked in the library), "Keep as the example" and "Add to a page".
+- **The reader of props of TheliaCMS** (`Content/Theme/ComponentPropsReader.php`)
+  does not move as it is: it names the `@Flexy/` namespace and returns a schema
+  of the CMS (types, routes of the pickers). Its `{# @prop #}` syntax is not a
+  convention of Flexy: it is the one of `symfony/ux-toolkit` up to 3.4. The
+  generic reading moves to the package, the CMS adds its own reader on top.
+- **Replacing Storybook.** Projects built on the Symfony skeleton of the agency
+  use Storybook with `sensiolabs/storybook-bundle`. Beyond the screens above,
+  replacing it needs a static export (a site for a client), a command that
+  renders every story for the CI, options of the preview page (background,
+  body class) and stories fed from fixtures. A client project of the skeleton
+  with about 70 stories is the pilot.
+
+Outline of the interfaces, to confirm when the package is written:
+`ComponentLibraryInterface` (a library and its components), `ComponentReference`,
+`PropsReaderInterface` (readers in a chain), `ComponentDoc`, `PropDoc`,
+`BlockDoc`, `StoryInterface`, `StoryProviderInterface`,
+`PreviewUrlGeneratorInterface` (given by the host), `PreviewLayoutInterface`
+(given by the theme), `ViewportPresets`, and the screens of the showcase.
 
 ## Consequences
 
@@ -43,6 +81,10 @@ that the package cannot assume.
   components with no CMS), then the provider of the bundle.
 - One more package to version and release; its interface stays free of any
   notion of the CMS, or the CMS leaks into it.
+- Moving Symfony UX to 3.x, which Thelia, Flexy and Phoenix have to do anyway,
+  is not a prerequisite of the package. It starts with a PHP floor of 8.4 for
+  Thelia 3.5 (decided on 2026-11-26), then Flexy `main` and the Twig back-office
+  in one switch to UX 3.5; Flexy 1.3 and 1.4 stay on UX 2.36.
 
 ## Rejected
 
