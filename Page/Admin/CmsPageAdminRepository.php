@@ -17,7 +17,6 @@ namespace TheliaCMS\Page\Admin;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
-use OpenStudio\CmsBundle\Page\Admin\PageStatusSql;
 use OpenStudio\CmsBundle\Page\Storage\AdminListedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
@@ -25,17 +24,9 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
-use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\Propel;
-use Thelia\Model\Map\AdminTableMap;
 use Thelia\Tools\URL;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Kind\ContentKinds;
-use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Model\Map\CmsPageI18nTableMap;
-use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\PropelPageListRows;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -114,26 +105,18 @@ final readonly class CmsPageAdminRepository
      * page whose parent is also in the bin is restored with that parent, not
      * before it.
      *
-     * @return list<array{page: CmsPage, restorable: bool, days_left: int|null}>
+     * The contents a module declared are binned by that module and brought back
+     * by it: the bin of the screen holds none.
+     *
+     * @return list<array{page: AdminListedPage, restorable: bool, days_left: int|null}>
      */
     public function trash(string $locale, ?PageFilters $filters = null): array
     {
-        // The contents a module declared are binned by that module and brought back by it.
-        $query = CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNOTNULL)
-            ->filterByModel(0)
-            ->joinWithI18n($locale, Criteria::LEFT_JOIN)
-            ->orderByDeletedAt(Criteria::DESC);
-
-        if (null !== $filters && '' !== $filters->search) {
-            $query->where(CmsPageI18nTableMap::COL_TITLE.' LIKE ?', '%'.$filters->search.'%');
-        }
-
-        $pages = iterator_to_array($query->find(), false);
+        $pages = $this->listing->binned($locale, null === $filters ? '' : $filters->search);
 
         $binned = [];
-        foreach ($pages as $page) {
-            $binned[(int) $page->getId()] = true;
+        foreach ($pages as $listed) {
+            $binned[$listed->page->id] = true;
         }
 
         // Deleting on a schedule without saying when is how an editor discovers
@@ -141,12 +124,12 @@ final readonly class CmsPageAdminRepository
         $retentionDays = $this->settings->trashRetentionDays();
 
         return array_map(
-            static fn (CmsPage $page): array => [
-                'page' => $page,
-                'restorable' => !isset($binned[(int) $page->getParent()]),
-                'days_left' => null === $page->getDeletedAt()
+            static fn (AdminListedPage $listed): array => [
+                'page' => $listed,
+                'restorable' => !isset($binned[$listed->page->parent]),
+                'days_left' => null === $listed->page->deletedAt
                     ? null
-                    : TrashRetention::daysLeft($page->getDeletedAt(), $retentionDays),
+                    : TrashRetention::daysLeft($listed->page->deletedAt, $retentionDays),
             ],
             $pages
         );
@@ -154,18 +137,12 @@ final readonly class CmsPageAdminRepository
 
     public function countInTrash(): int
     {
-        return (int) CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNOTNULL)
-            ->filterByModel(0)
-            ->count();
+        return $this->listing->countInTrash();
     }
 
     public function countLive(): int
     {
-        return (int) CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->filterByModel(0)
-            ->count();
+        return $this->listing->countLive();
     }
 
     /**
@@ -173,37 +150,14 @@ final readonly class CmsPageAdminRepository
      * counted whatever the filters, so a number does not move when a box is
      * ticked. Models and the bin are out, as on the listing.
      *
-     * One statement for the five: the same content join, one sum per state, with
-     * the conditions PageStatusSql keeps equal to PageStatus::resolve().
+     * One statement for the five, with the conditions PageStatusSql keeps equal
+     * to PageStatus::resolve().
      *
      * @return array<string, int> by the value of the state, every state present
      */
     public function statusCounts(string $locale, ?\DateTimeInterface $now = null): array
     {
-        $now ??= new \DateTimeImmutable();
-        $query = PropelPageListRows::joinContent(
-            CmsPageQuery::create()->filterByDeletedAt(null, Criteria::ISNULL)->filterByModel(0),
-            $locale,
-        );
-        $aliases = [];
-
-        foreach (PageStatus::cases() as $status) {
-            $alias = 'count_'.preg_replace('/\W/', '_', $status->value);
-            $aliases[$status->value] = $alias;
-            $query->withColumn('COALESCE(SUM(CASE WHEN '.PageStatusSql::sqlFor($status, $now).' THEN 1 ELSE 0 END), 0)', $alias);
-        }
-
-        // A selection of columns comes back as arrays, one row here: the sums
-        // of a query without grouping.
-        $rows = $query->select(array_values($aliases))->find()->getData();
-        $row = \is_array($rows[0] ?? null) ? $rows[0] : [];
-        $counts = [];
-
-        foreach ($aliases as $value => $alias) {
-            $counts[$value] = (int) ($row[$alias] ?? 0);
-        }
-
-        return $counts;
+        return $this->listing->statusCounts($locale, $now ?? new \DateTimeImmutable());
     }
 
     /**
@@ -468,26 +422,7 @@ final readonly class CmsPageAdminRepository
      */
     public function authors(): array
     {
-        $page = CmsPageTableMap::TABLE_NAME;
-        $admin = AdminTableMap::TABLE_NAME;
-        $statement = Propel::getConnection('TheliaMain')->prepare(
-            "SELECT DISTINCT `{$page}`.`updated_by` AS id, `{$admin}`.`firstname`, `{$admin}`.`lastname`, `{$admin}`.`login`
-            FROM `{$page}` LEFT JOIN `{$admin}` ON `{$admin}`.`id` = `{$page}`.`updated_by`
-            WHERE `{$page}`.`updated_by` IS NOT NULL AND `{$page}`.`deleted_at` IS NULL AND `{$page}`.`model` = 0"
-        );
-        $statement->execute();
-
-        $authors = [];
-
-        foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
-            $name = trim($row['firstname'].' '.$row['lastname']);
-            $authors[(int) $row['id']] = null === $row['login'] ? null : ('' === $name ? (string) $row['login'] : $name);
-        }
-
-        // The accounts by name, the deleted ones last.
-        uasort($authors, static fn (?string $one, ?string $other): int => [null === $one, (string) $one] <=> [null === $other, (string) $other]);
-
-        return $authors;
+        return $this->listing->authors();
     }
 
     /**
@@ -614,22 +549,7 @@ final readonly class CmsPageAdminRepository
      */
     private function childCounts(): array
     {
-        $rows = CmsPageQuery::create()
-            ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->filterByModel(0)
-            ->groupByParent()
-            ->select(['Parent'])
-            ->withColumn('COUNT(*)', 'children')
-            ->find()
-            ->toArray();
-
-        $counts = [];
-
-        foreach ($rows as $row) {
-            $counts[(int) $row['Parent']] = (int) $row['children'];
-        }
-
-        return $counts;
+        return $this->listing->childCounts();
     }
 
     /**
@@ -642,18 +562,12 @@ final readonly class CmsPageAdminRepository
         $ids = [];
         $frontier = [$pageId];
 
+        // One statement per level, the last one finding nobody.
         while ([] !== $frontier) {
-            $children = CmsPageQuery::create()
-                ->filterByParent($frontier)
-                ->select(['Id'])
-                ->find()
-                ->toArray();
-
+            $children = $this->rows->childrenOf($frontier);
             $frontier = [];
 
             foreach ($children as $childId) {
-                $childId = (int) $childId;
-
                 if (isset($ids[$childId])) {
                     continue;
                 }

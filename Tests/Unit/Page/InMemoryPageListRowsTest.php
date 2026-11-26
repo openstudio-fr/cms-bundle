@@ -30,17 +30,22 @@ final class InMemoryPageListRowsTest extends TestCase
 
     private InMemoryPageContentRows $contents;
 
+    private InMemoryPageListRows $listing;
+
     private int $lastTag = 0;
+
+    private int $lastAuthor = 0;
 
     protected function setUp(): void
     {
         $this->rows = new InMemoryPageRows();
         $this->contents = new InMemoryPageContentRows($this->rows);
+        $this->listing = new InMemoryPageListRows($this->rows, $this->contents);
     }
 
     protected function pageListRows(): PageListRows
     {
-        return new InMemoryPageListRows($this->rows, $this->contents);
+        return $this->listing;
     }
 
     protected function storePage(array $columns = []): int
@@ -61,6 +66,13 @@ final class InMemoryPageListRowsTest extends TestCase
     protected function aTag(): int
     {
         return ++$this->lastTag;
+    }
+
+    protected function anAuthor(string $name): int
+    {
+        $this->listing->withAccount(++$this->lastAuthor, $name);
+
+        return $this->lastAuthor;
     }
 
     protected function moveUnder(int $pageId, int $parent): void

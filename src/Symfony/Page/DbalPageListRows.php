@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Symfony\Page;
 
 use Doctrine\DBAL\Connection;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Storage\AdminListedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageListCriteria;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
@@ -23,6 +24,7 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\StoredTime;
+use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
 
 /**
  * The back-office list of the pages on a Symfony application: the statements of PageListSql, run through DBAL on
@@ -59,9 +61,7 @@ final readonly class DbalPageListRows implements PageListRows
 
     public function countMatching(string $locale, PageListCriteria $criteria): int
     {
-        [$sql, $bindings] = PageListSql::count($locale, $criteria);
-
-        return (int) $this->connection->fetchOne($sql, $bindings);
+        return $this->scalar(...PageListSql::count($locale, $criteria));
     }
 
     public function contentsOf(array $ids, string $locale): array
@@ -146,6 +146,109 @@ final readonly class DbalPageListRows implements PageListRows
         }
 
         return $known;
+    }
+
+    public function binned(string $locale, string $search = ''): array
+    {
+        return array_map(
+            static fn (array $row): AdminListedPage => self::listed($row, $locale),
+            $this->rows(...PageListSql::binned($locale, $search)),
+        );
+    }
+
+    public function countInTrash(): int
+    {
+        return $this->scalar(...PageListSql::countOrdinary(true));
+    }
+
+    public function countLive(): int
+    {
+        return $this->scalar(...PageListSql::countOrdinary(false));
+    }
+
+    public function statusCounts(string $locale, \DateTimeInterface $now): array
+    {
+        $row = $this->rows(...PageListSql::statusCounts($locale, $now))[0] ?? [];
+        $counts = [];
+
+        foreach (PageStatus::cases() as $status) {
+            $counts[$status->value] = (int) ($row[PageListSql::statusColumn($status)] ?? 0);
+        }
+
+        return $counts;
+    }
+
+    public function childCounts(): array
+    {
+        $counts = [];
+
+        foreach ($this->rows(...PageListSql::childCounts()) as $row) {
+            $counts[(int) $row['parent']] = (int) $row['children'];
+        }
+
+        return $counts;
+    }
+
+    public function authors(): array
+    {
+        $authors = [];
+
+        foreach ($this->rows(...PageListSql::authors(AdministratorIdentifiers::TABLE, '`author`.`user_identifier`')) as $row) {
+            $authors[(int) $row['id']] = null === $row['name'] ? null : (string) $row['name'];
+        }
+
+        return $authors;
+    }
+
+    public function idsOfTag(int $tagId): array
+    {
+        return array_map(static fn (array $row): int => (int) $row['id'], $this->rows(...PageListSql::idsOfTag($tagId)));
+    }
+
+    public function idsOfType(string $code): array
+    {
+        return array_map(static fn (array $row): int => (int) $row['id'], $this->rows(...PageListSql::idsOfType($code)));
+    }
+
+    public function countsByTag(): array
+    {
+        $counts = [];
+
+        foreach ($this->rows(...PageListSql::countsByTag()) as $row) {
+            $counts[(int) $row['tag_id']] = (int) $row['pages'];
+        }
+
+        return $counts;
+    }
+
+    public function countsByType(): array
+    {
+        $counts = [];
+
+        foreach ($this->rows(...PageListSql::countsByType()) as $row) {
+            $counts[(string) $row['page_type']] = (int) $row['pages'];
+        }
+
+        return $counts;
+    }
+
+    public function modelIdsByType(): array
+    {
+        $ids = [];
+
+        foreach ($this->rows(...PageListSql::modelIdsByType()) as $row) {
+            $ids[(string) $row['page_type']] = (int) $row['id'];
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param list<string> $bindings
+     */
+    private function scalar(string $sql, array $bindings): int
+    {
+        return (int) $this->connection->fetchOne($sql, $bindings);
     }
 
     /**

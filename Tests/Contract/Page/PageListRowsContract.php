@@ -60,6 +60,11 @@ trait PageListRowsContract
     abstract protected function aTag(): int;
 
     /**
+     * An administrator account the host shows under this name, by its id.
+     */
+    abstract protected function anAuthor(string $name): int;
+
+    /**
      * Puts a page under another, by the gesture of the pages port of the adapter.
      */
     abstract protected function moveUnder(int $pageId, int $parent): void;
@@ -196,35 +201,8 @@ trait PageListRowsContract
     public function testEachStateKeepsExactlyItsPagesAndPhpNamesTheSameState(): void
     {
         $now = new \DateTimeImmutable(self::NOW);
-        $pages = [];
-        $cases = [
-            'draft with no content' => [[], null, PageStatus::Draft],
-            'draft hidden with no content' => [['visible' => 0], null, PageStatus::Draft],
-            'draft with a content never published' => [[], ['draft_html' => '<p>x</p>'], PageStatus::Draft],
-            'content only in another language' => [[], false, PageStatus::Draft],
-            'published' => [[], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Published],
-            'published with no change date' => [[], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => null], PageStatus::Published],
-            'published after its last change' => [[], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-05-01 10:00:00'], PageStatus::Published],
-            'modified one second after' => [[], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:01'], PageStatus::ModifiedSincePublish],
-            'published at the second the page goes online' => [['publish_at' => self::NOW], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Published],
-            'scheduled one second ahead' => [['publish_at' => '2026-06-15 12:00:01'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Scheduled],
-            'scheduled and modified' => [['publish_at' => '2026-07-01 00:00:00'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-02 10:00:00'], PageStatus::Scheduled],
-            'online until one second ahead' => [['unpublish_at' => '2026-06-15 12:00:01'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Published],
-            'expired at the second' => [['unpublish_at' => self::NOW], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Unpublished],
-            'expired before it went online' => [['publish_at' => '2026-07-01 00:00:00', 'unpublish_at' => '2026-06-10 00:00:00'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Unpublished],
-            'hidden and published' => [['visible' => 0], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Unpublished],
-            'hidden and scheduled' => [['visible' => 0, 'publish_at' => '2026-07-01 00:00:00'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Unpublished],
-        ];
-
-        foreach ($cases as $name => [$columns, $content, $expected]) {
-            $pages[$name] = $this->aPage($name, $columns);
-
-            if (false === $content) {
-                $this->storeContent($pages[$name], 'en_US', ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00']);
-            } elseif (null !== $content) {
-                $this->storeContent($pages[$name], 'fr_FR', $content);
-            }
-        }
+        $cases = self::stateCases();
+        $pages = $this->storeStateCases($cases);
 
         $contents = $this->pageListRows()->contentsOf(array_values($pages), 'fr_FR');
         $listed = [];
@@ -475,6 +453,279 @@ trait PageListRowsContract
         self::assertSame([$one, $two], array_keys($above));
     }
 
+    public function testTheBinHoldsTheOrdinaryPagesBinnedTheLastFirstWithTheirTitle(): void
+    {
+        $live = $this->aPage('Vivante');
+        $model = $this->aPage('Modèle jeté', ['model' => 1, 'deleted_at' => '2026-05-01 00:00:00']);
+        $kind = $this->aPage('Contenu jeté', ['model' => 2, 'content_kind' => 'kind-contract', 'deleted_at' => '2026-05-01 00:00:00']);
+        $old = $this->aPage('Éclair ancien', ['deleted_at' => '2026-01-01 08:00:00', 'parent' => $live]);
+        $first = $this->aPage('Tarte', ['deleted_at' => '2026-02-01 10:00:00', 'created_by' => 3, 'updated_by' => 4]);
+        $second = $this->aPage('Tarte aussi', ['deleted_at' => '2026-02-01 10:00:00']);
+        $recent = $this->aPage('Zèbre', ['deleted_at' => '2026-03-01 09:30:00', 'parent' => $old]);
+        $untitled = $this->storePage(['page_type' => self::LIST_TYPE, 'deleted_at' => '2026-02-15 00:00:00']);
+        $english = $this->storePage(['page_type' => self::LIST_TYPE, 'deleted_at' => '2026-02-16 00:00:00']);
+        $this->storeTexts($english, 'en_US', ['title' => 'Only English']);
+        $mine = [$live, $model, $kind, $old, $first, $second, $recent, $untitled, $english];
+
+        $binned = $this->only($this->idsOfListed($this->pageListRows()->binned('fr_FR')), $mine);
+
+        self::assertSame([$recent, $english, $untitled, $second, $first, $old], $binned, 'The last binned first, the highest id on the same second; no live page, no model, no content of a kind.');
+
+        $row = $this->pageListRows()->binned('fr_FR')[array_search($first, $this->idsOfListed($this->pageListRows()->binned('fr_FR')), true)];
+        self::assertSame('Tarte', $row->texts->title);
+        self::assertSame('fr_FR', $row->texts->locale);
+        self::assertSame('2026-02-01 10:00:00', $row->page->deletedAt?->format(StoredTime::FORMAT));
+        self::assertSame([3, 4, 0, self::LIST_TYPE], [$row->page->createdBy, $row->page->updatedBy, $row->page->parent, $row->page->pageType]);
+
+        $byId = [];
+
+        foreach ($this->pageListRows()->binned('fr_FR') as $listed) {
+            $byId[$listed->page->id] = $listed;
+        }
+
+        self::assertNull($byId[$untitled]->texts->title, 'A page with no title in the language.');
+        self::assertNull($byId[$english]->texts->title, 'No other language answers for it.');
+        self::assertSame($old, $byId[$recent]->page->parent, 'The row says what its parent is: a page under a binned one is binned with it.');
+        self::assertSame('Only English', $this->pageListRows()->binned('en_US')[array_search($english, $this->idsOfListed($this->pageListRows()->binned('en_US')), true)]->texts->title);
+    }
+
+    public function testASearchInTheBinReadsTheTitleOfTheLanguageWithNoCaseNorAccent(): void
+    {
+        $old = $this->aPage('Éclair ancien', ['deleted_at' => '2026-01-01 08:00:00']);
+        $tart = $this->aPage('Tarte', ['deleted_at' => '2026-02-01 10:00:00']);
+        $english = $this->storePage(['page_type' => self::LIST_TYPE, 'deleted_at' => '2026-02-16 00:00:00']);
+        $this->storeTexts($english, 'en_US', ['title' => 'Eclair in English']);
+        $live = $this->aPage('Éclair vivant');
+        $mine = [$old, $tart, $english, $live];
+
+        self::assertSame([$old], $this->only($this->idsOfListed($this->pageListRows()->binned('fr_FR', 'ECLAIR')), $mine), 'No case, no accent, the language listed, nothing live.');
+        self::assertSame([$english], $this->only($this->idsOfListed($this->pageListRows()->binned('en_US', 'eclair')), $mine));
+        self::assertSame([$tart, $old], $this->only($this->idsOfListed($this->pageListRows()->binned('fr_FR', 'r')), $mine), 'Part of the title, the last binned first.');
+        self::assertSame([], $this->only($this->idsOfListed($this->pageListRows()->binned('fr_FR', 'introuvable')), $mine));
+    }
+
+    public function testThePagesInAndOutOfTheBinAreCountedWithNeitherTheModelsNorTheContentsOfAKind(): void
+    {
+        $live = $this->pageListRows()->countLive();
+        $bin = $this->pageListRows()->countInTrash();
+
+        $this->aPage('Vivante un');
+        $this->aPage('Vivante deux', ['visible' => 0]);
+        $this->aPage('Vivante trois');
+        $this->aPage('Modèle', ['model' => 1]);
+        $this->aPage('Contenu', ['model' => 2, 'content_kind' => 'kind-contract']);
+        $this->aPage('Jetée un', ['deleted_at' => '2026-01-01 00:00:00']);
+        $this->aPage('Jetée deux', ['deleted_at' => '2026-01-02 00:00:00']);
+        $this->aPage('Modèle jeté', ['model' => 1, 'deleted_at' => '2026-01-01 00:00:00']);
+        $this->aPage('Contenu jeté', ['model' => 2, 'content_kind' => 'kind-contract', 'deleted_at' => '2026-01-01 00:00:00']);
+
+        self::assertSame(3, $this->pageListRows()->countLive() - $live, 'Out of the bin, hidden or not; no model, no content of a kind.');
+        self::assertSame(2, $this->pageListRows()->countInTrash() - $bin, 'In the bin; no model, no content of a kind.');
+    }
+
+    public function testTheFiveStatesAreCountedAtOnceForTheLanguageAtTheInstantGiven(): void
+    {
+        $cases = self::stateCases();
+        $instants = [new \DateTimeImmutable(self::NOW), new \DateTimeImmutable('2026-06-15 12:00:01')];
+        $before = [];
+
+        foreach ($instants as $index => $instant) {
+            foreach (['fr_FR', 'en_US'] as $locale) {
+                $before[$index][$locale] = $this->pageListRows()->statusCounts($locale, $instant);
+            }
+        }
+
+        $pages = $this->storeStateCases($cases);
+        // Neither the bin nor a model is counted, whatever its state.
+        foreach (['deleted_at' => '2026-01-01 00:00:00', 'model' => 1] as $column => $value) {
+            $other = $this->aPage('Publiée hors compte '.$column, [$column => $value]);
+            $this->storeContent($other, 'fr_FR', ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00']);
+            $this->storeContent($other, 'en_US', ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00']);
+        }
+
+        $listed = [];
+
+        foreach ($this->pageListRows()->matching('fr_FR', $this->criteria([]), 0, 1000) as $row) {
+            $listed[$row->page->id] = $row->page;
+        }
+
+        foreach ($instants as $index => $instant) {
+            foreach (['fr_FR', 'en_US'] as $locale) {
+                $contents = $this->pageListRows()->contentsOf(array_values($pages), $locale);
+                $expected = array_fill_keys(array_map(static fn (PageStatus $status): string => $status->value, PageStatus::cases()), 0);
+
+                foreach ($pages as $id) {
+                    ++$expected[PageStatus::resolve($listed[$id], $contents[$id] ?? null, $instant)->value];
+                }
+
+                $after = $this->pageListRows()->statusCounts($locale, $instant);
+                $delta = [];
+
+                foreach ($after as $state => $count) {
+                    $delta[$state] = $count - $before[$index][$locale][$state];
+                }
+
+                self::assertSame(array_map(static fn (PageStatus $status): string => $status->value, PageStatus::cases()), array_keys($after), 'Every state is there.');
+                self::assertSame($expected, $delta, $locale.' at '.$instant->format(StoredTime::FORMAT));
+            }
+        }
+    }
+
+    public function testThePagesUnderEachPageAreCountedWithNeitherTheBinNorTheModelsNorTheContentsOfAKind(): void
+    {
+        $before = $this->pageListRows()->childCounts();
+        $early = $this->aPage('Née avant ses parents');
+        $parent = $this->aPage('Parent');
+        $other = $this->aPage('Autre parent');
+        $this->moveUnder($early, $other);
+        $leaf = $this->aPage('Feuille', ['parent' => $parent]);
+        $this->aPage('Deuxième', ['parent' => $parent, 'visible' => 0]);
+        $this->aPage('Troisième', ['parent' => $parent]);
+        $this->aPage('Jetée', ['parent' => $parent, 'deleted_at' => '2026-01-01 00:00:00']);
+        $this->aPage('Modèle', ['parent' => $parent, 'model' => 1]);
+        $this->aPage('Contenu', ['parent' => $parent, 'model' => 2, 'content_kind' => 'kind-contract']);
+        $this->aPage('Sous une autre', ['parent' => $other]);
+        $this->aPage('Sous le modèle seul', ['parent' => $leaf, 'model' => 1]);
+
+        $after = $this->pageListRows()->childCounts();
+
+        self::assertSame(3, $after[$parent], 'The live ordinary pages under it.');
+        self::assertSame(2, $after[$other]);
+        self::assertArrayNotHasKey($leaf, $after, 'A page with nobody live under it is absent.');
+        self::assertSame(2, $after[0] - ($before[0] ?? 0), 'The root of the site is the parent 0.');
+        $keys = array_keys($after);
+        sort($keys);
+        self::assertSame($keys, array_keys($after), 'By parent.');
+    }
+
+    public function testTheAuthorsAreTheAccountsByNameThenTheOnesGoneByIdForLivePagesOnly(): void
+    {
+        $zoe = $this->anAuthor('Zoé');
+        $alice = $this->anAuthor('alice');
+        $eclair = $this->anAuthor('Éclair');
+        $ada = $this->anAuthor('Ada');
+        $binnedOnly = $this->anAuthor('Aaron jeté');
+        $modelOnly = $this->anAuthor('Aaron modèle');
+        $gone = 2000000000 + random_int(0, 99999) * 2;
+        foreach ([$zoe, $zoe, $alice, $eclair, $ada, $gone + 1, $gone] as $author) {
+            $this->aPage('Écrite par '.$author, ['updated_by' => $author]);
+        }
+        $this->aPage('Jetée', ['updated_by' => $binnedOnly, 'deleted_at' => '2026-01-01 00:00:00']);
+        $this->aPage('Modèle', ['updated_by' => $modelOnly, 'model' => 1]);
+        $this->aPage('Contenu', ['updated_by' => $modelOnly, 'model' => 2, 'content_kind' => 'kind-contract']);
+        $this->aPage('Sans auteur');
+        $mine = [0, $zoe, $alice, $eclair, $ada, $binnedOnly, $modelOnly, $gone, $gone + 1];
+
+        $authors = array_filter($this->pageListRows()->authors(), static fn (int $id): bool => \in_array($id, $mine, true), \ARRAY_FILTER_USE_KEY);
+
+        self::assertSame([$ada => 'Ada', $alice => 'alice', $eclair => 'Éclair', $zoe => 'Zoé', $gone => null, $gone + 1 => null], $authors, 'The accounts by name as the column sorts them (a byte order puts Zoé before alice), once each; the accounts gone last, by id; no page in the bin, no model.');
+    }
+
+    public function testThePagesOfATagAreAllOfThemTheBinAndTheModelsIncludedByParentThenPositionThenId(): void
+    {
+        $tag = $this->aTag();
+        $other = $this->aTag();
+        $this->aPage('Autre étiquette', ['tag_id' => $other]);
+        $parent = $this->aPage('Parent');
+        $late = $this->aPage('Tardive', ['parent' => $parent, 'position' => 2, 'tag_id' => $tag]);
+        $early = $this->aPage('Précoce', ['parent' => $parent, 'position' => 1, 'tag_id' => $tag]);
+        $tied = $this->aPage('Égale', ['parent' => $parent, 'position' => 1, 'tag_id' => $tag]);
+        $root = $this->aPage('Racine', ['position' => 5, 'tag_id' => $tag]);
+        $binned = $this->aPage('Jetée', ['position' => 1, 'tag_id' => $tag, 'deleted_at' => '2026-01-01 00:00:00']);
+        $model = $this->aPage('Modèle', ['position' => 9, 'tag_id' => $tag, 'model' => 1]);
+        $this->aPage('Sans étiquette');
+
+        self::assertSame([$binned, $root, $model, $early, $tied, $late], $this->pageListRows()->idsOfTag($tag));
+        self::assertSame([], $this->pageListRows()->idsOfTag(987654321));
+        self::assertSame([$tag => 6, $other => 1], array_intersect_key($this->pageListRows()->countsByTag(), [$tag => 0, $other => 0]), 'The bin and the models count.');
+        self::assertArrayNotHasKey(0, $this->pageListRows()->countsByTag(), 'A page with no tag is not counted.');
+    }
+
+    public function testThePagesOfATypeAreTheBinIncludedAndNeitherTheModelsNorTheContentsOfAKind(): void
+    {
+        $before = $this->pageListRows()->countsByType();
+        $first = $this->storePage(['page_type' => 'counted-type']);
+        $binned = $this->storePage(['page_type' => 'counted-type', 'deleted_at' => '2026-01-01 00:00:00']);
+        $second = $this->storePage(['page_type' => 'counted-type', 'parent' => $first]);
+        $this->storePage(['page_type' => 'counted-type', 'model' => 1]);
+        $this->storePage(['page_type' => 'counted-type', 'model' => 2, 'content_kind' => 'kind-contract']);
+        $this->storePage(['page_type' => 'counted-other']);
+        $this->storePage(['page_type' => 'Zz-counted']);
+        $this->storePage(['page_type' => 'aa-counted']);
+
+        self::assertSame([$first, $binned, $second], $this->pageListRows()->idsOfType('counted-type'), 'By id.');
+        self::assertSame([$first, $binned, $second], $this->pageListRows()->idsOfType('COUNTED-TYPE'), 'A code is compared as the column compares it: no case.');
+        self::assertSame([], $this->pageListRows()->idsOfType('counted-unknown'));
+        $after = $this->pageListRows()->countsByType();
+        self::assertSame(3, $after['counted-type'] - ($before['counted-type'] ?? 0));
+        self::assertSame(1, $after['counted-other'] - ($before['counted-other'] ?? 0));
+        self::assertSame(['aa-counted', 'counted-other', 'counted-type', 'Zz-counted'], array_values(array_filter(array_keys($after), static fn (int|string $code): bool => \in_array(strtolower((string) $code), ['aa-counted', 'counted-other', 'counted-type', 'zz-counted'], true))), 'By code as the column sorts them: no case (a byte order puts Zz-counted first).');
+    }
+
+    public function testTheModelOfEachTypeIsTheLowestOutOfTheBinAndNotAContentOfAKind(): void
+    {
+        $this->storePage(['page_type' => 'modelled-type', 'model' => 2, 'content_kind' => 'kind-contract']);
+        $this->storePage(['page_type' => 'modelled-type']);
+        $lowest = $this->storePage(['page_type' => 'modelled-type', 'model' => 1]);
+        $this->storePage(['page_type' => 'modelled-type', 'model' => 1]);
+        $this->storePage(['page_type' => 'modelled-binned', 'model' => 1, 'deleted_at' => '2026-01-01 00:00:00']);
+
+        $models = $this->pageListRows()->modelIdsByType();
+
+        self::assertSame($lowest, $models['modelled-type']);
+        self::assertArrayNotHasKey('modelled-binned', $models, 'A model in the bin is none.');
+    }
+
+    /**
+     * A page for each way of being in a state: its columns, its content in French (false: a content in English only, null:
+     * none) and the state it is in at NOW.
+     *
+     * @return array<string, array{array<string, int|string|null>, array<string, int|string|null>|false|null, PageStatus}>
+     */
+    private static function stateCases(): array
+    {
+        return [
+            'draft with no content' => [[], null, PageStatus::Draft],
+            'draft hidden with no content' => [['visible' => 0], null, PageStatus::Draft],
+            'draft with a content never published' => [[], ['draft_html' => '<p>x</p>'], PageStatus::Draft],
+            'content only in another language' => [[], false, PageStatus::Draft],
+            'published' => [[], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Published],
+            'published with no change date' => [[], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => null], PageStatus::Published],
+            'published after its last change' => [[], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-05-01 10:00:00'], PageStatus::Published],
+            'modified one second after' => [[], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:01'], PageStatus::ModifiedSincePublish],
+            'published at the second the page goes online' => [['publish_at' => self::NOW], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Published],
+            'scheduled one second ahead' => [['publish_at' => '2026-06-15 12:00:01'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Scheduled],
+            'scheduled and modified' => [['publish_at' => '2026-07-01 00:00:00'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-02 10:00:00'], PageStatus::Scheduled],
+            'online until one second ahead' => [['unpublish_at' => '2026-06-15 12:00:01'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Published],
+            'expired at the second' => [['unpublish_at' => self::NOW], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Unpublished],
+            'expired before it went online' => [['publish_at' => '2026-07-01 00:00:00', 'unpublish_at' => '2026-06-10 00:00:00'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Unpublished],
+            'hidden and published' => [['visible' => 0], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Unpublished],
+            'hidden and scheduled' => [['visible' => 0, 'publish_at' => '2026-07-01 00:00:00'], ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00'], PageStatus::Unpublished],
+        ];
+    }
+
+    /**
+     * @param array<string, array{array<string, int|string|null>, array<string, int|string|null>|false|null, PageStatus}> $cases
+     *
+     * @return array<string, int> the page of each case
+     */
+    private function storeStateCases(array $cases): array
+    {
+        $pages = [];
+
+        foreach ($cases as $name => [$columns, $content]) {
+            $pages[$name] = $this->aPage($name, $columns);
+
+            if (false === $content) {
+                $this->storeContent($pages[$name], 'en_US', ['published_at' => '2026-06-01 10:00:00', 'updated_at' => '2026-06-01 10:00:00']);
+            } elseif (null !== $content) {
+                $this->storeContent($pages[$name], 'fr_FR', $content);
+            }
+        }
+
+        return $pages;
+    }
+
     /**
      * @param array<string, mixed> $columns
      */
@@ -514,5 +765,18 @@ trait PageListRowsContract
     private function idsOfListed(array $listed): array
     {
         return array_map(static fn (AdminListedPage $row): int => $row->page->id, $listed);
+    }
+
+    /**
+     * The ids of the list that are among those of the case, in the order of the list: a site holds other pages.
+     *
+     * @param list<int> $ids
+     * @param list<int> $mine
+     *
+     * @return list<int>
+     */
+    private function only(array $ids, array $mine): array
+    {
+        return array_values(array_filter($ids, static fn (int $id): bool => \in_array($id, $mine, true)));
     }
 }

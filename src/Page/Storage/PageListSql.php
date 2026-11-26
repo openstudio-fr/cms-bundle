@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Page\Storage;
 
 use OpenStudio\CmsBundle\Page\Admin\PageDate;
 use OpenStudio\CmsBundle\Page\Admin\PageSort;
+use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Admin\PageStatusSql;
 
 /**
@@ -117,6 +118,128 @@ final class PageListSql
             'SELECT `cms_page`.`id`, `cms_page`.`parent`, `cms_page_i18n`.`title` FROM `cms_page`'.self::TEXTS_JOIN.' WHERE `cms_page`.`id` IN ('.self::numbers($ids).') ORDER BY `cms_page`.`id`',
             [$locale],
         ];
+    }
+
+    /**
+     * The pages in the bin with their title in the language, the last binned first. Neither the models nor the contents of a kind
+     * (`model` is not 0 for both) are in the bin of the screen. A search is looked for in the title of the language, as the list does.
+     *
+     * @return array{string, list<string>}
+     */
+    public static function binned(string $locale, string $search): array
+    {
+        $bindings = [$locale];
+        $where = self::PAGE.'.`deleted_at` IS NOT NULL AND '.self::PAGE.'.`model` = 0';
+
+        if ('' !== $search) {
+            $where .= ' AND '.self::TEXTS.'.`title` LIKE ?';
+            $bindings[] = '%'.$search.'%';
+        }
+
+        return [self::SELECT.self::TEXTS_JOIN.' WHERE '.$where.' ORDER BY '.self::PAGE.'.`deleted_at` DESC, '.self::PAGE.'.`id` DESC', $bindings];
+    }
+
+    /**
+     * One number: how many ordinary pages are in the bin (`$inBin`) or out of it.
+     *
+     * @return array{string, list<string>}
+     */
+    public static function countOrdinary(bool $inBin): array
+    {
+        return ['SELECT COUNT(*) FROM `cms_page` WHERE `deleted_at` IS '.($inBin ? 'NOT NULL' : 'NULL').' AND `model` = 0', []];
+    }
+
+    /**
+     * One row, a column by state (named by `statusColumn()`): how many live ordinary pages are in each state in the
+     * language, decided at `$now`. The same content join and the same conditions as the filter of the list.
+     *
+     * @return array{string, list<string>}
+     */
+    public static function statusCounts(string $locale, \DateTimeInterface $now): array
+    {
+        $columns = array_map(
+            static fn (PageStatus $status): string => 'COALESCE(SUM(CASE WHEN '.PageStatusSql::sqlFor($status, $now).' THEN 1 ELSE 0 END), 0) AS `'.self::statusColumn($status).'`',
+            PageStatus::cases(),
+        );
+
+        return [
+            'SELECT '.implode(', ', $columns).' FROM `cms_page`'.PageStatusSql::joinContent().' WHERE '.self::PAGE.'.`deleted_at` IS NULL AND '.self::PAGE.'.`model` = 0',
+            [$locale],
+        ];
+    }
+
+    public static function statusColumn(PageStatus $status): string
+    {
+        return 'count_'.(string) preg_replace('/\W/', '_', $status->value);
+    }
+
+    /**
+     * `parent` and `children` for each page with live ordinary pages under it.
+     *
+     * @return array{string, list<string>}
+     */
+    public static function childCounts(): array
+    {
+        return ['SELECT `parent`, COUNT(*) AS `children` FROM `cms_page` WHERE `deleted_at` IS NULL AND `model` = 0 GROUP BY `parent` ORDER BY `parent`', []];
+    }
+
+    /**
+     * `id` and `name` of the administrators who changed a live ordinary page last, the accounts by name then the ones
+     * gone (no name) by id. The accounts are the table the host keeps them in, joined as `author`; `$name` is the SQL
+     * that gives the name from it, null when the account is gone. The order is that of `utf8mb4_general_ci`, whatever
+     * the character set of the table of the accounts: a site come from Thelia 2 can keep it in utf8mb3, where that
+     * collation is refused (error 1253) unless the name is converted first.
+     *
+     * @return array{string, list<string>}
+     */
+    public static function authors(string $accounts, string $name): array
+    {
+        return [
+            'SELECT DISTINCT `cms_page`.`updated_by` AS `id`, ('.$name.') AS `name` FROM `cms_page` LEFT JOIN `'.$accounts.'` `author` ON `author`.`id` = `cms_page`.`updated_by`'
+            .' WHERE `cms_page`.`updated_by` IS NOT NULL AND `cms_page`.`deleted_at` IS NULL AND `cms_page`.`model` = 0'
+            .' ORDER BY (`name` IS NULL), CONVERT(`name` USING utf8mb4) COLLATE utf8mb4_general_ci, `id`',
+            [],
+        ];
+    }
+
+    /**
+     * @return array{string, list<string>}
+     */
+    public static function idsOfTag(int $tagId): array
+    {
+        return ['SELECT `id` FROM `cms_page` WHERE `tag_id` = '.$tagId.' ORDER BY `parent`, `position`, `id`', []];
+    }
+
+    /**
+     * @return array{string, list<string>}
+     */
+    public static function idsOfType(string $code): array
+    {
+        return ['SELECT `id` FROM `cms_page` WHERE `page_type` = ? AND `model` = 0 ORDER BY `id`', [$code]];
+    }
+
+    /**
+     * @return array{string, list<string>}
+     */
+    public static function countsByTag(): array
+    {
+        return ['SELECT `tag_id`, COUNT(*) AS `pages` FROM `cms_page` WHERE `tag_id` IS NOT NULL GROUP BY `tag_id` ORDER BY `tag_id`', []];
+    }
+
+    /**
+     * @return array{string, list<string>}
+     */
+    public static function countsByType(): array
+    {
+        return ['SELECT `page_type`, COUNT(*) AS `pages` FROM `cms_page` WHERE `model` = 0 GROUP BY `page_type` ORDER BY `page_type`', []];
+    }
+
+    /**
+     * @return array{string, list<string>}
+     */
+    public static function modelIdsByType(): array
+    {
+        return ['SELECT `page_type`, MIN(`id`) AS `id` FROM `cms_page` WHERE `model` = 1 AND `deleted_at` IS NULL GROUP BY `page_type` ORDER BY `page_type`', []];
     }
 
     /**

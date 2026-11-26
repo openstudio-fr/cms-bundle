@@ -25,7 +25,6 @@ use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Admin\SectionUsageFinder;
 use TheliaCMS\Media\Admin\MediaUsageFinder;
 use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTypeRepository;
 
@@ -90,7 +89,7 @@ final readonly class LinkedPagesFinder
                     return null;
                 }
 
-                $refs = array_map(static fn (CmsPage $page): array => ['type' => 'page', 'id' => (int) $page->getId()], $this->tags->pagesOf($tag));
+                $refs = array_map(self::pageRef(...), $this->tags->pageIdsOf($tag));
                 $listUrl = $this->urls->generate('admin.cms.pages.list', [PageFilters::TAG => (string) $tag->id] + $language);
                 break;
 
@@ -99,12 +98,20 @@ final readonly class LinkedPagesFinder
                     return null;
                 }
 
-                $refs = array_map(static fn (CmsPage $page): array => ['type' => 'page', 'id' => (int) $page->getId()], $this->types->pagesOfType($key));
+                $refs = array_map(self::pageRef(...), $this->types->pageIdsOfType($key));
                 $listUrl = $this->urls->generate('admin.cms.pages.list', [PageFilters::TYPE => $key] + $language);
                 break;
         }
 
         return new LinkedPages($kind, $key, \count($refs), $this->rows($refs, $locale), $listUrl);
+    }
+
+    /**
+     * @return array{type: string, id: int}
+     */
+    private static function pageRef(int $id): array
+    {
+        return ['type' => 'page', 'id' => $id];
     }
 
     /**

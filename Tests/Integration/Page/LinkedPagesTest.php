@@ -102,9 +102,9 @@ final class LinkedPagesTest extends AdminScreenTestCase
     }
 
     /**
-     * Sabotage: in PageTagRepository::pagesOf(), add `->filterByDeletedAt(null,
-     * Criteria::ISNULL)`: the binned page leaves the list but the number of the
-     * screen still counts it, and the equality goes red.
+     * Sabotage: in PageListSql::idsOfTag(), add `AND deleted_at IS NULL`: the
+     * binned page leaves the list but the number of the screen still counts it
+     * (`countsByTag()`), and the equality goes red.
      */
     public function testATagListsItsPagesTheBinIncluded(): void
     {
@@ -138,8 +138,8 @@ final class LinkedPagesTest extends AdminScreenTestCase
     }
 
     /**
-     * Sabotage: in PageTypeRepository::pagesOfType(), remove `filterByModel(0)`:
-     * the model of the type joins the list, which then outgrows the number.
+     * Sabotage: in PageListSql::idsOfType(), remove `AND model = 0`: the model
+     * of the type joins the list, which then outgrows the number.
      */
     public function testAPageTypeListsItsPagesAndNotItsModel(): void
     {

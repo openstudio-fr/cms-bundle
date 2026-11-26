@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageListRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
+use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use TheliaCMS\Tests\Contract\Page\PageListRowsContract;
 
@@ -50,6 +51,12 @@ final class DbalPageListRowsTest extends KernelTestCase
         self::assertSame("T\u{1F600}", $this->connection()->fetchOne('SELECT title FROM '.DbalPageRows::TEXTS.' WHERE id = ?', [$id]));
         self::assertSame("T\u{1F600}", $this->pageListRows()->matching('fr_FR', $criteria, 0, 10)[0]->texts->title);
         self::assertSame(1, $this->pageListRows()->countMatching('fr_FR', $criteria));
+
+        $binned = $this->storePage(['page_type' => 'bytes-list-contract', 'deleted_at' => '2026-01-01 00:00:00']);
+        $this->storeTexts($binned, 'fr_FR', ['title' => "B\u{1F600}"]);
+        $titleInTheBin = $this->pageListRows()->binned('fr_FR', "\u{1F600}");
+        self::assertSame([$binned], array_map(static fn ($listed): int => $listed->page->id, $titleInTheBin));
+        self::assertSame("B\u{1F600}", $titleInTheBin[0]->texts->title);
     }
 
     protected function pageListRows(): PageListRows
@@ -88,6 +95,15 @@ final class DbalPageListRowsTest extends KernelTestCase
         self::assertInstanceOf(Connection::class, $connection);
 
         return $connection;
+    }
+
+    protected function anAuthor(string $name): int
+    {
+        // The name is the identifier of the account: an account of an earlier run under the same name is replaced.
+        $this->connection()->executeStatement('DELETE FROM '.AdministratorIdentifiers::TABLE.' WHERE user_identifier = ?', [$name]);
+        $this->connection()->insert(AdministratorIdentifiers::TABLE, ['user_identifier' => $name]);
+
+        return (int) $this->connection()->lastInsertId();
     }
 
     protected function moveUnder(int $pageId, int $parent): void

@@ -94,6 +94,25 @@ final class PropelPageTagRowsTest extends IntegrationTestCase
         self::assertSame($other->id, CmsPageQuery::create()->findPk($kept->getId())?->getTagId());
     }
 
+    /** The instance pool of a site is on: a page read before the deletion no longer carries the tag the key detached. */
+    public function testAPageReadBeforeTheDeletionOfItsTagCarriesNoneAfterIt(): void
+    {
+        $tag = $this->pageTagRows()->add('Étiquette lue avant', null, null);
+        $page = (new CmsPage())->setParent(0)->setPosition(0)->setVisible(1)->setPageType('default')->setTagId($tag->id);
+        $page->save();
+        Propel::enableInstancePooling();
+
+        $before = CmsPageQuery::create()->findPk($page->getId());
+        self::assertNotNull($before);
+        self::assertSame($tag->id, $before->getTagId());
+
+        $this->pageTagRows()->delete($tag->id);
+
+        $after = CmsPageQuery::create()->findPk($page->getId());
+        self::assertNotNull($after);
+        self::assertNull($after->getTagId());
+    }
+
     /** The index of the table, not a check of the adapter: only it refuses the second tag. */
     public function testTheIndexOfTheNameIsWhatRefusesASecondTag(): void
     {

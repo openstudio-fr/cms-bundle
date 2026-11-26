@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Dashboard;
 
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
+use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Model\CmsPage;
@@ -38,6 +39,7 @@ final readonly class ShowcaseStats
     public function __construct(
         private StalePages $stalePages,
         private SubmissionRows $submissions,
+        private PageListRows $listing,
     ) {
     }
 
@@ -61,7 +63,7 @@ final readonly class ShowcaseStats
             'submissions_total' => $this->submissions->countAll(),
             'recent_days' => self::RECENT_DAYS,
             'pages_published' => $this->publishedPageCount(),
-            'pages_draft' => $this->livePages()->count() - $this->publishedPageCount(),
+            'pages_draft' => $this->listing->countLive() - $this->publishedPageCount(),
             'recent_pages' => $this->recentPages($locale),
             'completeness' => $this->completeness(),
         ];
@@ -103,7 +105,7 @@ final readonly class ShowcaseStats
      */
     private function completeness(): array
     {
-        $total = $this->livePages()->count();
+        $total = $this->listing->countLive();
         $stale = $this->stalePages->counts();
         $rows = [];
 

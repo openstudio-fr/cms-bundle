@@ -33,10 +33,21 @@ use OpenStudio\CmsBundle\Storage\StoredTime;
  */
 final class InMemoryPageListRows implements PageListRows
 {
+    /** @var array<int, string> the name the host gives an administrator, by id; an id with none is an account that is gone */
+    private array $accounts = [];
+
     public function __construct(
         private readonly InMemoryPageRows $pages,
         private readonly InMemoryPageContentRows $contents,
     ) {
+    }
+
+    /**
+     * An administrator account, with the name the host shows for it.
+     */
+    public function withAccount(int $id, string $name): void
+    {
+        $this->accounts[$id] = $name;
     }
 
     public function tree(string $locale, array $parents): array
@@ -132,6 +143,138 @@ final class InMemoryPageListRows implements PageListRows
         }
 
         return $known;
+    }
+
+    public function binned(string $locale, string $search = ''): array
+    {
+        $pages = array_filter($this->pages->all(), fn (StoredPage $page): bool => null !== $page->deletedAt && 0 === $page->model
+            && ('' === $search || str_contains(InMemoryPageRows::folded((string) $this->pages->textsIn($page->id, $locale)->title), InMemoryPageRows::folded($search))
+                && null !== $this->pages->textsIn($page->id, $locale)->title));
+        // The last binned first, then the highest id: the dates are compared as the column holds them.
+        usort($pages, static fn (StoredPage $one, StoredPage $other): int => [$other->deletedAt?->format(StoredTime::FORMAT), $other->id] <=> [$one->deletedAt?->format(StoredTime::FORMAT), $one->id]);
+
+        return array_map(fn (StoredPage $page): AdminListedPage => $this->listed($page, $locale), $pages);
+    }
+
+    public function countInTrash(): int
+    {
+        return \count(array_filter($this->pages->all(), static fn (StoredPage $page): bool => null !== $page->deletedAt && 0 === $page->model));
+    }
+
+    public function countLive(): int
+    {
+        return \count($this->ordinary());
+    }
+
+    public function statusCounts(string $locale, \DateTimeInterface $now): array
+    {
+        $counts = array_fill_keys(array_map(static fn (PageStatus $status): string => $status->value, PageStatus::cases()), 0);
+
+        foreach ($this->ordinary() as $page) {
+            ++$counts[PageStatus::resolve($page, $this->contents->find($page->id, $locale), $now)->value];
+        }
+
+        return $counts;
+    }
+
+    public function childCounts(): array
+    {
+        $counts = [];
+
+        foreach ($this->ordinary() as $page) {
+            $counts[$page->parent] = ($counts[$page->parent] ?? 0) + 1;
+        }
+
+        ksort($counts);
+
+        return $counts;
+    }
+
+    public function authors(): array
+    {
+        $authors = [];
+
+        foreach ($this->ordinary() as $page) {
+            if (null !== $page->updatedBy) {
+                $authors[$page->updatedBy] = $this->accounts[$page->updatedBy] ?? null;
+            }
+        }
+
+        // The accounts by name as the column orders it, the ones gone last; a tie by id.
+        $ids = array_keys($authors);
+        usort($ids, static fn (int $one, int $other): int => [null === $authors[$one] ? 1 : 0, InMemoryPageRows::collated($authors[$one]) ?? '', $one] <=> [null === $authors[$other] ? 1 : 0, InMemoryPageRows::collated($authors[$other]) ?? '', $other]);
+
+        return array_combine($ids, array_map(static fn (int $id): ?string => $authors[$id], $ids));
+    }
+
+    public function idsOfTag(int $tagId): array
+    {
+        $pages = array_filter($this->pages->all(), static fn (StoredPage $page): bool => $page->tagId === $tagId);
+        usort($pages, static fn (StoredPage $one, StoredPage $other): int => [$one->parent, $one->position, $one->id] <=> [$other->parent, $other->position, $other->id]);
+
+        return array_map(static fn (StoredPage $page): int => $page->id, $pages);
+    }
+
+    public function idsOfType(string $code): array
+    {
+        $ids = array_keys(array_filter($this->pages->all(), static fn (StoredPage $page): bool => 0 === $page->model && GeneralCollation::fold($page->pageType) === GeneralCollation::fold($code)));
+        sort($ids);
+
+        return $ids;
+    }
+
+    public function countsByTag(): array
+    {
+        $counts = [];
+
+        foreach ($this->pages->all() as $page) {
+            if (null !== $page->tagId) {
+                $counts[$page->tagId] = ($counts[$page->tagId] ?? 0) + 1;
+            }
+        }
+
+        ksort($counts);
+
+        return $counts;
+    }
+
+    public function countsByType(): array
+    {
+        $counts = [];
+
+        foreach ($this->pages->all() as $page) {
+            if (0 === $page->model) {
+                $counts[$page->pageType] = ($counts[$page->pageType] ?? 0) + 1;
+            }
+        }
+
+        uksort($counts, static fn (int|string $one, int|string $other): int => GeneralCollation::compare((string) $one, (string) $other));
+
+        return $counts;
+    }
+
+    public function modelIdsByType(): array
+    {
+        /** @var array<string, int> $ids */
+        $ids = [];
+
+        foreach ($this->pages->all() as $page) {
+            if (1 === $page->model && null === $page->deletedAt && $page->id < ($ids[$page->pageType] ?? \PHP_INT_MAX)) {
+                $ids[$page->pageType] = $page->id;
+            }
+        }
+
+        uksort($ids, static fn (int|string $one, int|string $other): int => GeneralCollation::compare((string) $one, (string) $other));
+
+        return $ids;
+    }
+
+    /**
+     * @return array<int, StoredPage> the live ordinary pages, by id
+     */
+    private function ordinary(): array
+    {
+        return array_filter($this->pages->all(), static fn (StoredPage $page): bool => null === $page->deletedAt && 0 === $page->model);
     }
 
     private function listed(StoredPage $page, string $locale): AdminListedPage
