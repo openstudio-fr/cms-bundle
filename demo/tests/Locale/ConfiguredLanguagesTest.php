@@ -82,7 +82,7 @@ final class ConfiguredLanguagesTest extends KernelTestCase
         $configured = [];
 
         foreach ($languages as $language) {
-            $configured[] = ['locale' => $language->locale, 'code' => $language->code, 'title' => $language->title, 'domain' => $language->domain, 'active' => $language->active];
+            $configured[] = ['locale' => $language->locale, 'code' => $language->code, 'title' => $language->title, 'domain' => $language->domain, 'active' => $language->active, 'visible' => $language->visible];
         }
 
         return new ConfiguredLanguages(new SiteConfiguration(languages: $configured), $this->requests);

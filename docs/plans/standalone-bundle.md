@@ -2134,6 +2134,16 @@ Lots, one pull request each, validated by the developer on 2026-11-26 (the moves
 - Behaviour that changes. None on Thelia. On Symfony, a theme port answers where none did.
 - Suites: unit 3462 (+27), integration 3144 (+17) with 7 skipped and 1 incomplete, demo 1338 (+20) (`unit-5b-orch.out`, `integration-5b-orch.out`, `demo-5b-orch.out`); stan, cs, `lint:container` clean.
 
+### The one rule for the languages a page advertises (lot 5P, merge of TheliaCMS 2.42.4, 2026-11-26)
+
+- TheliaCMS first. TheliaCMS 2.42.4 (pull requests 253 and 254 of TheliaCMS) writes the rule of "Decided": a language where a page is noindex, or a language that is not visible, is left out of hreflang and of the sitemap, entries and `xhtml:link` alternates alike; the language switcher (`AlternateUrls::all()`, `cms_page_alternates()`) keeps a language where the page is noindex, since the page exists there and a visitor may go. Read on the way: SEOne already left the languages that are not visible out of hreflang (it walks the active languages filtered on visibility); the gap of visibility was in the sitemap only, the gap of noindex in hreflang only. Upstream wrote the rule in `Page/AdvertisedLanguages` on `LangQuery` and `CmsPageI18nQuery`, with an SQL form read by the sitemap's own statement.
+- Here, on the ports. The languages port learns visibility: `Language::$visible` (default true), mapped from `Lang::getVisible()` by `TheliaLanguages`, read from an optional `visible` key of a configured language on Symfony (`SiteConfiguration::languages()`, default true); contract case `testALanguageOfferedAndNotVisibleIsListedFoundAndSaysItIsNotShown` on the Thelia adapter, the demonstration host and the double. The rule is in the core, `src/Page/AdvertisedLanguages.php`, on `Languages` and `PageRows`: `locales()` (active and visible, in the order of the site) and `isAdvertised(pageId, locale)` (one of those, and not noindex in `textsIn()`; a page with no texts in the language is not noindex, as upstream). Upstream's `Page/AdvertisedLanguages.php` is gone. The sitemap passes the advertised locales to `PageRows::indexableLocales()`, which already drops noindex per page and language, and keeps its 8 statements (measured on main and after, `sitemap-count-main.out`, `sitemap-count-after.out`); hreflang asks `AlternateUrls::advertisedForLocale()`, which asks the core rule. No file outside the `Propel*` adapters names `LangQuery` or `CmsPageI18nQuery` for it.
+- Conflicts. `Locale/AlternateUrls.php`: the constructor of the chantier (ports) and the core rule as last argument; `advertisedForLocale()` as upstream. `Sitemap/SitemapThemeHook.php`: the body of the chantier, no SQL of its own; the languages from the core rule. `CHANGELOG.md`: the `[Unreleased]` of the chantier, then the section `[2.42.4]` identical to the tag.
+- Tests. The eight arrived tests (`OneLanguageRuleHreflangTest` 5, `SitemapOneLanguageRuleTest` 3) keep their assertions; `PublishesInOtherLanguages` writes its pages by id (`SavedDraft::of()`, `saveContent`, `publish`), as the chantier does since lot J2c1. Contract `Tests/Contract/Page/AdvertisedLanguagesContract.php` (two pages, four languages) on the double (`Tests/Unit/Page/AdvertisedLanguagesTest`) and on the demonstration host through `DbalPageRows` (`demo/tests/Page/AdvertisedLanguagesTest`); on Thelia the arrived tests hold the rule end to end.
+- Sabotage. `sabotage-merge-2424.py`: unit 8 mutations, 8 red; demo 11, 11 red; Thelia 16, 16 red (`sabotage-merge-2424-thelia.out` and `.third.out`; `.second.out` applied nothing, a name given without its prefix). Every new or arrived case red; the mapping of visibility, its default, the core rule (visibility, noindex, the language check, the offered languages), the sitemap call and the hreflang call each mutated.
+- Behaviour that changes. Those of 2.42.4, on both hosts. On Symfony, a configured language may be set not visible.
+- Suites: unit 3467 (+5), integration 3153 (+9) with 7 skipped and 1 incomplete, demo 1345 (+7) (`unit-2424-orch.out`, `integration-2424-orch.out`, `demo-2424-orch.out`); stan, cs, `lint:container` clean.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
@@ -2186,7 +2196,7 @@ the theme or by SEOne, so a port that has neither must print them itself. Tests 
 
 ### To settle when the tests are written
 
-- Hreflang keeps a noindex language, the sitemap drops it; the sitemap lists active languages marked not visible, hreflang does not. Pick one rule.
+- Hreflang keeps a noindex language, the sitemap drops it; the sitemap lists active languages marked not visible, hreflang does not. Pick one rule. Settled: one rule, TheliaCMS 2.42.4 and lot 5P (above).
 - The default canonical needs one source for the site URL (SEOne reads it from the shop setting); the empty-description fallback exists only in SEOne.
 - Generator proposes `meta_title` (60) and `meta_description` (155) and fills only empty ones; no publish check on SEO fields. Alt text and headings are checked: warn by default, block by setting.
 

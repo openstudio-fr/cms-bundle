@@ -24,11 +24,13 @@ namespace OpenStudio\CmsBundle\Locale;
 final readonly class Language
 {
     /**
-     * @param string|null $domain the address the site is served on in this language (`https://en.example.com`)
-     *                            when the host gives it a domain of its own; null when it serves every
-     *                            language on one address
-     * @param bool        $active whether the site offers this language; one switched off is still found,
-     *                            never listed
+     * @param string|null $domain  the address the site is served on in this language (`https://en.example.com`)
+     *                             when the host gives it a domain of its own; null when it serves every
+     *                             language on one address
+     * @param bool        $active  whether the site offers this language; one switched off is still found,
+     *                             never listed
+     * @param bool        $visible whether the site shows this language to its visitors; a language offered
+     *                             and not shown is still edited and still found, but a crawler is not told of it
      */
     public function __construct(
         public string $locale,
@@ -36,6 +38,7 @@ final readonly class Language
         public string $title,
         public ?string $domain = null,
         public bool $active = true,
+        public bool $visible = true,
     ) {
     }
 }

@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Thelia package.
+ * http://www.thelia.net
+ *
+ * (c) OpenStudio <info@thelia.net>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace TheliaCMS\Tests\Unit\Page;
+
+use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
+use PHPUnit\Framework\TestCase;
+use TheliaCMS\Tests\Contract\Page\AdvertisedLanguagesContract;
+use TheliaCMS\Tests\Support\InMemoryLanguages;
+use TheliaCMS\Tests\Support\InMemoryPageRows;
+
+/**
+ * The rule of what a crawler is told of, on the doubles of the languages and of the pages.
+ */
+final class AdvertisedLanguagesTest extends TestCase
+{
+    use AdvertisedLanguagesContract;
+
+    private InMemoryPageRows $rows;
+
+    protected function setUp(): void
+    {
+        $this->rows = new InMemoryPageRows();
+    }
+
+    protected function ruleFor(array $languages): AdvertisedLanguages
+    {
+        return new AdvertisedLanguages(new InMemoryLanguages($languages), $this->rows);
+    }
+
+    protected function storePage(): int
+    {
+        return $this->rows->store();
+    }
+
+    protected function storeTexts(int $pageId, string $locale, array $columns): void
+    {
+        $this->rows->storeTexts($pageId, $locale, $columns);
+    }
+}

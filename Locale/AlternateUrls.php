@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Locale;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,6 +42,7 @@ final readonly class AlternateUrls
         private RequestStack $requestStack,
         private PublishedPageRepository $pages,
         private Languages $languages,
+        private AdvertisedLanguages $advertised,
     ) {
     }
 
@@ -109,6 +111,30 @@ final readonly class AlternateUrls
         }
 
         return $this->sameUrlAnotherLanguage($request, $locale);
+    }
+
+    /**
+     * The address of the current CMS page in `$locale` for a crawler (hreflang):
+     * `forLocale()` unless the page is noindex or not visible in that language
+     * (AdvertisedLanguages), where it has nothing to advertise.
+     *
+     * @return string|null null when the page is not to be advertised in `$locale`
+     */
+    public function advertisedForLocale(string $locale): ?string
+    {
+        $request = $this->requestStack->getMainRequest();
+
+        if (null === $request) {
+            return null;
+        }
+
+        $pageId = $request->query->getInt(TheliaCMS::PAGE_VIEW.'_id');
+
+        if ($pageId <= 0 || !$this->advertised->isAdvertised($pageId, $locale)) {
+            return null;
+        }
+
+        return $this->forLocale($locale);
     }
 
     /**
