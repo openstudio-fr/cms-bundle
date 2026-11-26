@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Content;
 
 use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
@@ -27,7 +28,6 @@ use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsItemRevisionQuery;
 use TheliaCMS\Model\CmsPageContentQuery;

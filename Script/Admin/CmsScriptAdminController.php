@@ -16,6 +16,8 @@ namespace TheliaCMS\Script\Admin;
 
 use OpenStudio\CmsBundle\Consent\ConsentSettings;
 use OpenStudio\CmsBundle\Script\Admin\CmsScriptRepository;
+use OpenStudio\CmsBundle\Script\Admin\CmsScriptType;
+use OpenStudio\CmsBundle\Script\Admin\ConsentSettingsType;
 use OpenStudio\CmsBundle\Script\ScriptPlacement;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptValues;

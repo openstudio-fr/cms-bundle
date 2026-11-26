@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Evaluation;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\Front\BlockStyles;
@@ -28,7 +29,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentUsage;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchGenerators;

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
 use OpenStudio\CmsBundle\Generation\DocumentProblem;
 use OpenStudio\CmsBundle\Generation\GenerationException;
@@ -23,6 +24,8 @@ use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\RunDetails;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiAudience;
 use Thelia\Domain\Ai\AiCapability;
@@ -41,7 +44,6 @@ use Thelia\Domain\Ai\UntrustedSource;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentSchema;
 use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\Ai\ObservedStream;
@@ -52,8 +54,6 @@ use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\ImportImageTool;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
 use TheliaCMS\Generation\Tool\ReadUrlTool;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\InvalidFieldsException;
 
 /**
  * Asks the model for a document and hands back one the site can store.

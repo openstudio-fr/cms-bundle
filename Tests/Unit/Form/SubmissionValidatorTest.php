@@ -16,9 +16,9 @@ namespace TheliaCMS\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\Field;
 use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\SubmissionValidator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Form\SubmissionValidator;
 
 /**
  * A public form is posted by whatever sends the request, so `required`,

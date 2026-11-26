@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content;
 
+use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Domain\Ai\AiGatewayInterface;
-use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentCallers;
 use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\ImportExport\SiteExporter;

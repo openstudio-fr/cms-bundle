@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\PageListQuery;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\PageListQuery;
 
 /**
  * What a template asks of a list of the pages of a type: options it gets

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Page\PageAuthorship;
+use OpenStudio\CmsBundle\Page\ReservedSlugException;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\Transactions;
@@ -24,7 +25,6 @@ use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Generation\PageHeader;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\PageInvalidator;
-use TheliaCMS\Page\ReservedSlugException;
 
 /**
  * Writes the header a translation proposed for a page, in the language it was

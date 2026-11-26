@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
 use TheliaCMS\Content\SectionDefinitionInterface;
 
 /**

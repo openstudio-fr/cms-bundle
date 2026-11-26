@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Field;
 
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\Field\InvalidFieldsException;
 
 /**
  * The fields of a type, read whole: two fields never share a code, a column

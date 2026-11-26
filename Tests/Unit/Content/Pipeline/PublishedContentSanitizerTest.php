@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -22,7 +23,6 @@ use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
-use TheliaCMS\Content\Theme\ComponentPropsReader;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
 use Twig\Environment;
 
@@ -311,7 +311,7 @@ final class PublishedContentSanitizerTest extends TestCase
 
     public function testKeepsTheFacadeOfAnEmbeddedVideoAndStillDropsTheIframe(): void
     {
-        $facade = (string) (new \TheliaCMS\Content\EmbedFacade())->markup('youtube:dQw4w9WgXcQ', 'Video', 'en_US');
+        $facade = (string) (new \OpenStudio\CmsBundle\Content\EmbedFacade())->markup('youtube:dQw4w9WgXcQ', 'Video', 'en_US');
         $kept = (string) $this->sanitizer->html($facade);
 
         self::assertStringContainsString('<button type="button" class="cms-embed__play" aria-label="Play the video: Video (YouTube)">', $kept);

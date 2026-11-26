@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
-use TheliaCMS\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaLibrary\Model\LibraryImage;

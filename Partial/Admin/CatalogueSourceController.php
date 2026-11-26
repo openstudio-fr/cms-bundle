@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Partial\Admin;
 
 use OpenStudio\CmsBundle\Locale\ShopLanguages;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,7 +28,6 @@ use TheliaCMS\Partial\Catalogue\PickableCategories;
 use TheliaCMS\Partial\Catalogue\PickableContents;
 use TheliaCMS\Partial\Catalogue\PickableFolders;
 use TheliaCMS\Partial\Catalogue\PickableProducts;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The searched sources of the "Product" and "Category" blocks, of the page a
@@ -181,7 +181,7 @@ final readonly class CatalogueSourceController
         };
         $said = fn (string $name): string => null === $message
             ? $name
-            : $this->translator->trans($message, ['%name%' => $name], TheliaCMS::DOMAIN_NAME, $locale);
+            : $this->translator->trans($message, ['%name%' => $name], TranslationDomain::NAME, $locale);
 
         // In a list, the state follows the title, so the list still reads in
         // the order of the titles.
@@ -192,7 +192,7 @@ final readonly class CatalogueSourceController
         };
         $listed = fn (string $label): string => null === $after
             ? $label
-            : $this->translator->trans($after, ['%name%' => $label], TheliaCMS::DOMAIN_NAME, $locale);
+            : $this->translator->trans($after, ['%name%' => $label], TranslationDomain::NAME, $locale);
 
         return array_filter([
             'id' => $item->id,

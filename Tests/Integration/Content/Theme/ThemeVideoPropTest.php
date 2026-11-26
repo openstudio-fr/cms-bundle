@@ -14,17 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use Psr\Log\NullLogger;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Content\Theme\ComponentPropsReader;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;
 use TheliaLibrary\Model\LibraryImage;

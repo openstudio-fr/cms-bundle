@@ -14,23 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media\Video;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
+use OpenStudio\CmsBundle\Media\Video\VideoIntake;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
-use TheliaCMS\Media\Admin\CmsMediaType;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Media\Video\ConvertVideo;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Media\Video\VideoConversions;
-use TheliaCMS\Media\Video\VideoIntake;
 use TheliaCMS\Model\CmsVideoConversionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeProcessExecutor;
@@ -216,8 +216,8 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
             $this->getService(CmsMediaLibrary::class),
             new TheliaSvgCleaner($this->getService(SvgSanitizerInterface::class)),
             $this->getService(PreparedSvgStore::class),
-            $this->getService(\TheliaCMS\Media\Icon\IconNames::class),
-            $this->getService(\TheliaCMS\Media\Icon\IconCacheInvalidator::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Icon\IconNames::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator::class),
             new VideoIntake(new FfmpegBinary($executor)),
             new VideoConversions($bus, new PropelVideoConversionRows()),
         );

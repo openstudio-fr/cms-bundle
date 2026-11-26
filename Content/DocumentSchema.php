@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\SectionAppearance;
+
 /**
  * The JSON schema of a document, built from the catalogue.
  *

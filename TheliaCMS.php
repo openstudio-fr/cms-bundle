@@ -29,7 +29,10 @@ use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Icon\CmsIconRegistry;
+use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
@@ -91,9 +94,6 @@ use TheliaCMS\Install\HomePageSeeder;
 use TheliaCMS\Install\LegalPagesSeeder;
 use TheliaCMS\Install\MenuSeeder;
 use TheliaCMS\Locale\TheliaLanguages;
-use TheliaCMS\Media\Icon\CmsIconRegistry;
-use TheliaCMS\Media\Icon\IconCacheInvalidator;
-use TheliaCMS\Media\Icon\IconNames;
 use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaMediaTags;
@@ -485,8 +485,6 @@ class TheliaCMS extends BaseModule
                 // never wired by the container.
                 __DIR__.'/Catalogue/CatalogueItem.php',
                 __DIR__.'/Content/Document.php',
-                __DIR__.'/Content/Section.php',
-                __DIR__.'/Content/Prop.php',
                 __DIR__.'/Content/Editing/RestorableDraft.php',
                 __DIR__.'/Content/Editing/TranslationSource.php',
                 // Payloads of the webhooks: built by the transformer of the core.
@@ -497,9 +495,6 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/Page/Admin/KindContentTarget.php',
                 __DIR__.'/Catalogue/Admin/ItemContentTarget.php',
                 __DIR__.'/Catalogue/Admin/ItemContentRow.php',
-                __DIR__.'/Content/PropSchema.php',
-                __DIR__.'/Content/InvalidDocumentException.php',
-                __DIR__.'/Content/UnknownSectionException.php',
                 // Built by their providers, one per partial or per component
                 // of the theme, never wired by the container.
                 __DIR__.'/Content/Partial/PartialSection.php',
@@ -530,10 +525,6 @@ class TheliaCMS extends BaseModule
                 // Same, for the shared cache of the public pages of the core,
                 // absent from a core that predates it.
                 __DIR__.'/Http/SharedCache/*',
-                // Registered below: the pool of ux-icons is wired by hand, and
-                // the registry implements one of its interfaces.
-                __DIR__.'/Media/Icon/IconCacheInvalidator.php',
-                __DIR__.'/Media/Icon/CmsIconRegistry.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);

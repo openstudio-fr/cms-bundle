@@ -272,6 +272,7 @@ Flexy and SEOne as today, the Symfony adapter prints it in the default theme and
 with the status code, the robots header and the sitemap entries.
 Exit: a page stored in the demonstration host is read both ways; the behaviours listed under "Contract of the
 head of a page" hold in both hosts, and in the Symfony host with no other package installed.
+Split into lots 5P and 5A to 5H on 2026-11-26: see "Public output, lot by lot (step 5)".
 
 **6. Screens.** The 31 screens extend a layout the adapter provides; scripts and stylesheets served through
 AssetMapper in a Symfony host. The screens are counted as the page templates that extend `@BackOfficeDefaultTwig/base.html.twig` (31 at `d6c936f` and on
@@ -2085,6 +2086,41 @@ The files that reach no host move to the core (lot L2, 2026-11-26):
 - Behaviour that changes. None on Thelia. On the Symfony host, the purge command runs the two purges of the forms (above), which the move to the core offers by itself.
 - Proofs. `check-left-l2.php`: no old name left in any form, single and double backslash, outside the excluded paths (`check-left-l2.out`: the first run found `README.md` and `PageOpenedByIdTest.php`, fixed, the second is empty; `move-l2-dry.out`, `move-l2-apply.out`). Boundary after the move: the free files left in the adapter are the 5 kept (`l2c-free.txt`, `boundary-l2c.out`). `git grep --untracked -lE 'Propel\\|TheliaCMS\\Model\\' -- src` is empty and hits `Page/PropelPageRows.php` as a control (`grep-propel-4l2.out`; the control is what showed that a pattern with four backslashes matches a doubled backslash only, and that `--untracked` is needed while the moved files are not staged). `composer stan` clean, `CoreNamesNoHostClassRule` and `class.notFound` included (`stan-4l2-1.out`, `stan-4l2-final.out`). No sabotage: a move of files has no behaviour to mutate.
 - Suites: see the line of step 4 in "Steps" (counts equal to `main`: unit 3434, integration 3127 with 7 skipped and 1 incomplete, demo 1318); journals `unit-4l2-1.out`, `integration-4l2-1.out`, `demo-4l2-2.out` (`demo-4l2-1.out`: the one failure above, before the test was updated), `cs-4l2-final.out`, `lint-4l2-final.out`.
+
+## Public output, lot by lot (step 5)
+
+### Split of step 5
+
+Measured on 2026-11-26 at `bf7522c4`, before any code of the step (scripts on the host of test, not versioned: `host-names-5.php` lists every host name each file of the adapter names; `boundary-5.php` reruns the boundary of step 1 with chosen names counted as free). To serve a page in the demonstration host, the code that draws it has to be in the core: the sections, the dynamic blocks, the page served, its head. Five files of the adapter were free of any host. The rest of that code was held by a few knots:
+
+- `TheliaCMS::DOMAIN_NAME`, the translation domain, named 149 times in 61 production files. Freed alone, it frees 64 files.
+- The templates of the theme (`Thelia\Core\Template`, 7 files on the public side): 15 files more.
+- Ten small bindings: a `ConnectionInterface` argument left in `PageTypeRepository`, `new PropelVideoConversionRows` in `VideoPoster`, the countries of the shop in `CountryChoices`, `THELIA_LOCAL_DIR` in `PageDocumentStorage` and `SiteFonts`, `ConfigQuery` in `AlternateUrls` and `SiteIcon`, the shared cache of the core, `Tools\URL`. With the two knots above: 210 free files.
+- The one rule for alternates and sitemap ("Decided") was never written in TheliaCMS: hreflang keeps a language where the page is noindex (`AlternateUrls::forLocale()` asks `isReachable()` only), the sitemap drops it (`indexableLocales()`).
+
+Lots, one pull request each, validated by the developer on 2026-11-26 (the moves of 5A, 5B and 5C go over 25 files, as scripted moves with no behaviour, like L2):
+
+| Lot | Content |
+|---|---|
+| 5P | TheliaCMS first: a language where the page is noindex or not visible is left out of hreflang and of the sitemap; release 2.42.4, merged here |
+| 5A | The translation domain in the core, then the files it freed moved to the core |
+| 5B | Theme port for templates (Thelia adapter on its template system, Symfony adapter on the default theme of the bundle), contract, then the freed files moved |
+| 5C | The ten small bindings, then the drawing of sections, the dynamic blocks and the page served moved to the core |
+| 5D | Head of a page: one object per page and language computed by the core, handed to SEOne and Flexy on Thelia; the contract below on both hosts |
+| 5E | Serving on Symfony: a route on the stored address, 404, 301, home, maintenance, cache headers, the routes of the stylesheets, fonts and documents, `/sitemap.xml` |
+| 5F | Default theme of the bundle and the places a theme offers, written by the core; the hooks of Thelia hand over to it |
+| 5G | Read API: page by address (HTML, stylesheets, head, status code), menu, form submission; routes on the Symfony host only, controllers of the core |
+| 5H | Closing: assumption 2 proved (a page drawn outside Flexy, on Thelia and on the demonstration host alone), checked in a browser |
+
+### The translation domain (lot 5A, 2026-11-26)
+
+- Where it went. `OpenStudio\CmsBundle\Locale\TranslationDomain::NAME` (`src/Locale/TranslationDomain.php`), value `theliacms`, the value of `TheliaCMS::DOMAIN_NAME`, which stays (the Thelia module class keeps its constant; the core takes a domain of its own at step 8, see "What the name touches"); `Tests/Unit/Locale/TranslationDomainTest` holds the two equal. 62 production files of the adapter name the core constant instead (`5a-domain-files.txt`), and `src/Page/Admin/PageAddressType.php` its literal. Other literals `'theliacms'` of form types are left as they are.
+- Boundary after the replacement (`5-5a-after-free.txt`): 69 free files, the 64 of the simulation and the 5 kept since L2. The 64 moved to `src/` by `move-5a.php` (`moved-5a.txt`, `move-5a-dry.out`, `move-5a-apply.out`), namespace and `use` lines only; the free files left in the adapter are the 5 kept.
+- By hand: 7 files that wrote an old name with a leading `\` (`Page/Admin/CmsPageWriter.php` and 6 tests), two docs pages, `.claude/rules/section-forms.md`, three paths of `phpstan-baseline.neon`, the source paths read by `DocumentProblemsCatalogueTest`. Two traps met: the moved class `TheliaCMS\Content\Section` is the prefix of the namespace `TheliaCMS\Content\Section\`, which the script rewrote in `Content/Section/SectionStories.php` (it stays, put back as on main, as `TheliaCMS.php` and `ToolkitLink.php` that import it); `BenchMediaImporter` reads its folder by `dirname(__DIR__, 3)` now (no test sees it).
+- Services. The five value objects and exceptions of the content (`Section`, `Prop`, `PropSchema`, `InvalidDocumentException`, `UnknownSectionException`) and `CmsIconRegistry` (wired by hand on Thelia when ux-icons is installed) move from the exclusions of `TheliaCMS::configureServices()` to those of `CoreServices::configure()`. `IconCacheInvalidator` is loaded by the core, which the demonstration host needs for `IconNames`; on Thelia the `set()` after `CoreServices::configure()` still replaces it. The 64 classes are in the compiled container of the Thelia test host as often as before (`registration-5a-before.txt`, `registration-5a-after.txt`, same counts).
+- Proofs. An old name in any form (single or double backslash, leading `\` or not), searched per moved class over php, twig, yaml, neon, md, xml and js outside the plan and the CHANGELOG: two hits, both in comments of `Config/schema.xml`, kept identical to TheliaCMS; the control (`TheliaCMS\Content\Section\SectionStories`) is found. `composer stan`, `composer cs`, `lint:container` clean. No sabotage: a move has no behaviour to mutate.
+- Behaviour that changes. None.
+- Suites: unit 3435 (one more, `TranslationDomainTest`), integration 3127 with 7 skipped and 1 incomplete, demo 1318 (`unit-5a-orch.out`, `integration-5a-orch.out`, `demo-5a-orch.out`).
 
 ## Contract of the head of a page (step 5)
 

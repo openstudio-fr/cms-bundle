@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Content;
 
 use FlexyBundle\Toolkit\StoryProviderInterface;
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
@@ -25,7 +26,6 @@ use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\DocumentSchema;
 use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionAvailability;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Theme\ThemeComponentSection;

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Model\BrandImage;
@@ -22,7 +23,6 @@ use Thelia\Model\ContentImage;
 use Thelia\Model\FolderImage;
 use Thelia\Model\ProductImage;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Media\ImportCatalogueImagesCommand;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\TheliaLibrary;

@@ -181,9 +181,9 @@ declare(strict_types=1);
 
 namespace MyModule\Content\Section;
 
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\SectionDefinitionInterface;
 use Twig\Environment;
 

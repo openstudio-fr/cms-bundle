@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Page\Admin;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormInterface;
@@ -89,6 +90,6 @@ final class PageAddressType extends AbstractType
 
     private function translate(string $message): string
     {
-        return null === $this->translator ? $message : $this->translator->trans($message, [], 'theliacms');
+        return null === $this->translator ? $message : $this->translator->trans($message, [], TranslationDomain::NAME);
     }
 }

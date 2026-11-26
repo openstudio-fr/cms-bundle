@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Zone;
 
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Zone\HeaderHighlightsImporter;
-use TheliaCMS\Zone\HeaderZone;
 use TheliaCMS\Zone\HeaderZoneThemeHook;
 use TheliaCMS\Zone\ImportHeaderHighlightsCommand;
 use TheliaLibrary\TheliaLibrary;

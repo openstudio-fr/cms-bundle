@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\Admin;
@@ -31,7 +32,6 @@ use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Kind\DeclaresTestKinds;
 use TheliaCMS\TheliaCMS;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * Every write of the module that changes a page or its content says who made

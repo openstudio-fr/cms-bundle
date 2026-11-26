@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Admin\PageDate;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageSort;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Builds what the filter bar of the page listing shows: the state of each
@@ -410,6 +410,6 @@ final readonly class PageFilterPresenter
      */
     private function translate(string $message, array $parameters = []): string
     {
-        return $this->translator->trans($message, $parameters, TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans($message, $parameters, TranslationDomain::NAME);
     }
 }

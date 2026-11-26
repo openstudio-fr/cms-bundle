@@ -14,7 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
-use TheliaCMS\Locale\TranslatableText;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 
 /**
  * Whether a document can be stored, and the document as it will be stored.

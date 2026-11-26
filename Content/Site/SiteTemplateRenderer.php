@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentCall;
 use Psr\Log\LoggerInterface;
 use TheliaCMS\Content\HeadingSection;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Prop;
 use Twig\Environment;
 use Twig\Error\Error;
 use Twig\Error\SyntaxError;

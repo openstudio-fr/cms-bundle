@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Page\PageTypeDetails;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Page\Field\FieldDefinitions;
-use TheliaCMS\Page\PageTypeDetails;
 
 /**
  * What the generator writes for: a page — what to call it, its type and what

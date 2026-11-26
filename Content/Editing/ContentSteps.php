@@ -21,11 +21,11 @@ use OpenStudio\CmsBundle\Content\Editing\StepView;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
 use OpenStudio\CmsBundle\Content\Editing\Storage\StoredStep;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Thelia\Model\AdminQuery;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\InvalidDocumentException;
 
 /**
  * Undo and Redo on the content screen: each change made from the screen keeps

@@ -17,7 +17,9 @@ namespace TheliaCMS\Media;
 use OpenStudio\CmsBundle\Locale\DefaultFirst;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Media\CatalogueImport;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Library\MediaTexts;
@@ -31,7 +33,6 @@ use Thelia\Model\ContentImageQuery;
 use Thelia\Model\FolderImageQuery;
 use Thelia\Model\Product;
 use Thelia\Model\ProductImageQuery;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Copies the images of the catalogue — products, categories, brands, folders,
@@ -202,7 +203,7 @@ final readonly class CatalogueImageImporter
     private function tagsOf(object $image, string $type, Language $language): array
     {
         $locale = $language->locale;
-        $tags = [$this->translator->trans(self::TAGS[$type], [], TheliaCMS::DOMAIN_NAME, $locale)];
+        $tags = [$this->translator->trans(self::TAGS[$type], [], TranslationDomain::NAME, $locale)];
         $item = $image->{self::ITEMS[$type]}();
 
         if ($item instanceof Product && 0 !== $item->getDefaultCategoryId()) {

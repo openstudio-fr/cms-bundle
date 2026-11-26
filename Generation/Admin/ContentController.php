@@ -16,6 +16,10 @@ namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Editing\StepOutcome;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Generation\Admin\BriefType;
+use OpenStudio\CmsBundle\Generation\Admin\ChangeType;
+use OpenStudio\CmsBundle\Generation\Admin\TranslateType;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
@@ -39,7 +43,6 @@ use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentSteps;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Editing\TranslationSource;
-use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Generation\Alongside;
 use TheliaCMS\Generation\GenerationRequest;

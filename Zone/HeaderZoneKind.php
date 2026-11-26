@@ -16,6 +16,7 @@ namespace TheliaCMS\Zone;
 
 use OpenStudio\CmsBundle\Content\Kind\ContentKind;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\EditLanguage;

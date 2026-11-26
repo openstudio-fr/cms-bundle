@@ -16,7 +16,9 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\MediaKind;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageType;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use OpenStudio\CmsBundle\Page\Admin\PageDocumentRows;
 use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
@@ -24,8 +26,12 @@ use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageForm;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\Admin\PublicationRefusal;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
+use OpenStudio\CmsBundle\Page\FixedAddressException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\ReservedSlugException;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
@@ -49,15 +55,11 @@ use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Http\Admin\DraftNotice;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Notice\NativeContentNotice;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\Field\InvalidFieldsException;
 use TheliaCMS\Page\Field\PageFields;
-use TheliaCMS\Page\FixedAddressException;
 use TheliaCMS\Page\PageTagRepository;
 use TheliaCMS\Page\PageTypeRepository;
-use TheliaCMS\Page\ReservedSlugException;
 use Twig\Environment;
 
 /**

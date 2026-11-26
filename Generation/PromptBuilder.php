@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation;
 
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
 use OpenStudio\CmsBundle\Page\Field\FieldKind;
 use OpenStudio\CmsBundle\Skill\Skill;
 use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\DocumentSchema;
-use TheliaCMS\Page\Field\FieldDefinition;
 use TheliaCMS\Skill\SkillRepository;
 
 /**

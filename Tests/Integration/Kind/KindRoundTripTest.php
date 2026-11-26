@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Kind;
 
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use TheliaCMS\Content\Document;
 use TheliaCMS\ImportExport\ExportFormat;
 use TheliaCMS\ImportExport\SiteDocument;
@@ -27,7 +28,6 @@ use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * A content of a kind travels in the export file under its kind and comes back

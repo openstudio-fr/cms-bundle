@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Seo;
 
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use SEOne\Event\SEOneUrlEvent;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Tools\URL;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;

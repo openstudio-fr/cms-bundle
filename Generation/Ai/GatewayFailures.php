@@ -17,6 +17,7 @@ namespace TheliaCMS\Generation\Ai;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Ai\AiFinishReason;
 use Thelia\Domain\Ai\AiResponse;
@@ -30,7 +31,6 @@ use Thelia\Domain\Ai\Exception\AiRateLimitExceededException;
 use Thelia\Domain\Ai\Exception\InactiveAiUsageException;
 use Thelia\Model\AiUsageLogQuery;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\TheliaCMS;
 
 /**
  * What the generators say when the AI layer of the core does not give an
@@ -189,6 +189,6 @@ final readonly class GatewayFailures
      */
     private function say(string $message, array $parameters = []): string
     {
-        return $this->translator->trans($message, $parameters, TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans($message, $parameters, TranslationDomain::NAME);
     }
 }

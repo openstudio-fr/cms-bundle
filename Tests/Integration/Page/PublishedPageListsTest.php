@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\PageCard;
+use OpenStudio\CmsBundle\Page\PageListQuery;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\PageDraft;
-use TheliaCMS\Page\PageListQuery;
 use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Page\PublishedPageRepository;

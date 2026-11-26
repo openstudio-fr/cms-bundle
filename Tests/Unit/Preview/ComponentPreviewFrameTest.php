@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Preview;
 
+use OpenStudio\CmsBundle\Content\EmbedFacade;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\EmbedFacade;
 
 /**
  * The frames that show a component are scripted (the player of a video is

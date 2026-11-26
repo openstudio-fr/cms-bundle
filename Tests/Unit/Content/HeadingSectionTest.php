@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Pipeline\HeadingChecker;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use TheliaCMS\Content\HeadingSection;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Pipeline\HeadingChecker;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
 
 final class HeadingSectionTest extends TestCase

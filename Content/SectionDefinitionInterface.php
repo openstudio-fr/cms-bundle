@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\PropSchema;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**

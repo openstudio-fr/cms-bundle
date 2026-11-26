@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PublishedPage;
+use OpenStudio\CmsBundle\Zone\HeaderZoneReader;
 use Propel\Runtime\Propel;
 use TheliaCMS\Menu\MenuTargetResolver;
 use TheliaCMS\Model\CmsPage;
@@ -29,7 +30,6 @@ use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
-use TheliaCMS\Zone\HeaderZoneReader;
 
 /**
  * What the site serves of a page, read through the ports of the storage (lot J1a): the published snapshot, the draft

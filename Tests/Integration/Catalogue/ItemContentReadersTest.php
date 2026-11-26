@@ -17,13 +17,13 @@ namespace TheliaCMS\Tests\Integration\Catalogue;
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\Site\SiteComponentUsage;
 use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 

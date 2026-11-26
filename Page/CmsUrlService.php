@@ -15,11 +15,13 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Page\AddressProposal;
+use OpenStudio\CmsBundle\Page\FixedAddressException;
 use OpenStudio\CmsBundle\Page\PageSlugSource;
+use OpenStudio\CmsBundle\Page\ReservedSlugException;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Address\TheliaPageAddresses;
-use TheliaCMS\Locale\TranslatableText;
 
 /**
  * Builds the hierarchical URL of a page and keeps the store of addresses

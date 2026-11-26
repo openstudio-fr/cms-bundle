@@ -14,8 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Theme;
 
+use OpenStudio\CmsBundle\Content\EmbedFacade;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\SectionHidingInterface;
+use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Translation\LocaleSwitcher;
@@ -23,11 +27,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
-use TheliaCMS\Content\EmbedFacade;
 use TheliaCMS\Content\HeadingChoice;
 use TheliaCMS\Content\ImageFraming;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\SectionProviderInterface;
 use TheliaCMS\Media\Icon\KnownIcons;
 

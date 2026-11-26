@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropType;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Content\SectionAppearance;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\SectionDefinitionInterface;
 use TheliaCMS\Media\Icon\KnownIcons;

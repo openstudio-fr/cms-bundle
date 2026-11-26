@@ -16,6 +16,8 @@ namespace TheliaCMS\Tests\Integration\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
+use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
@@ -34,9 +36,7 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SiteComponentUsage;
 use TheliaCMS\Content\Site\SiteComponentValidator;
-use TheliaCMS\Content\Site\SitePropReader;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
@@ -213,7 +213,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         $current = $repository->find('PriceTable');
         self::assertNotNull($current);
         $page = $this->createPage('Nos tarifs', published: false);
-        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new \TheliaCMS\Content\Document([new \TheliaCMS\Content\Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), new \TheliaCMS\Content\Document([new \OpenStudio\CmsBundle\Content\Section('plans', 'Site:PriceTable', ['plans' => [['name' => 'Studio', 'price' => '40 €']]])]));
 
         $this->api->answer(self::answer(PriceTable::renamingThePlanName()))->answer(self::answer(PriceTable::component(css: '.plan { padding: 1rem; }')));
         $result = $this->generator()->generate(new ComponentRequest('Renomme le nom des formules en titre.', $this->locale(), $current, (int) CmsComponentQuery::create()->findOneByCode('PriceTable')?->getId()));

@@ -14,14 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Site;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\KeptSiteComponents;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentCall;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentCallFit;
 use OpenStudio\CmsBundle\Content\Site\SiteCssScoper;
-use TheliaCMS\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
-use TheliaCMS\Content\PropSchema;
 
 /**
  * Says whether a component written by the model can be kept, and gives it

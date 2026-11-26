@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\IconCitations;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Icon\IconRenaming;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
@@ -21,10 +25,6 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\Admin\MediaUsageFinder;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconCitations;
-use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\IconRenaming;
 use TheliaCMS\Model\CmsComponent;
 use TheliaCMS\Model\CmsItemContent;
 use TheliaCMS\Model\CmsItemRevision;

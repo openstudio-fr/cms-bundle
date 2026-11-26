@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\PickedRecord;
+use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
@@ -28,8 +30,6 @@ use Thelia\Model\Folder;
 use Thelia\Model\FolderQuery;
 use Thelia\Model\Product;
 use Thelia\Model\ProductQuery;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Menu\Admin\CmsMenuRepository;
 
 /**

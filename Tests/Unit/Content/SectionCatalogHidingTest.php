@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\SectionHidingInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\SectionProviderInterface;

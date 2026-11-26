@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
 use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
 use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
@@ -28,7 +29,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 

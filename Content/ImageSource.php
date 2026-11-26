@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Content;
 
 use OpenStudio\CmsBundle\Content\ImageProportions;
+use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Media\Library\MediaAddresses;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use TheliaCMS\Media\Library\SiteMediaLibrary;

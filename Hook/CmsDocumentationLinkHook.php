@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Hook;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
 use Thelia\Core\Template\Parser\ParserResolver;
 use TheliaCMS\Documentation\DocumentationLink;
-use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -87,7 +87,7 @@ class CmsDocumentationLinkHook extends BaseHook
 
         $event->add($this->twig->render('@TheliaCMSModule/backOffice/default-twig/documentation/_link.html.twig', [
             'url' => $url,
-            'label' => $this->trans('Help on this screen', [], TheliaCMS::DOMAIN_NAME),
+            'label' => $this->trans('Help on this screen', [], TranslationDomain::NAME),
             // A screen drawn in a frame (the preparation of an SVG over the
             // editor) opens the help outside it, not in its place: the browser
             // says so, and the address of a screen opened by a picker too, for

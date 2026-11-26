@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Content\Pipeline\AccessibilityChecker;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use Symfony\Component\Clock\Clock;
-use TheliaCMS\Content\Pipeline\AccessibilityChecker;
 
 /**
  * Pages that are online with an image nobody described, or a link that says

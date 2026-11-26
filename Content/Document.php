@@ -14,7 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
-use TheliaCMS\Locale\TranslatableText;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 
 /**
  * The content of a page or of a block in one language: an ordered list of

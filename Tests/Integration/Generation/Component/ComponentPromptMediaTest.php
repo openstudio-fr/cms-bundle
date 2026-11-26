@@ -16,12 +16,12 @@ namespace TheliaCMS\Tests\Integration\Generation\Component;
 
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\Component\SampleMedia;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\Site\SiteComponentValidator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\Component\SampleMedia;
 use TheliaCMS\Generation\ShopContext;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;

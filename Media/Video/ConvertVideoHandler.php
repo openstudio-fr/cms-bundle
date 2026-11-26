@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Media\Video;
 
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
@@ -26,7 +27,6 @@ use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use TheliaCMS\Media\CmsMediaLibrary;
 
 /**
  * Converts a video of the media library for the web, and puts it back in the

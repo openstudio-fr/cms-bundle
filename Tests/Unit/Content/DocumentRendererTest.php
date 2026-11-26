@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Content\UnknownSectionException;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionAppearance;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\UnknownSectionException;
 
 final class DocumentRendererTest extends TestCase
 {

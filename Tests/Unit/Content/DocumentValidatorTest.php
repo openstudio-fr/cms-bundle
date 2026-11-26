@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Section;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentValidator;
-use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\RichTextSection;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 
 /**

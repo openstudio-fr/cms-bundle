@@ -14,8 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use OpenStudio\CmsBundle\Media\Admin\MediaUpload;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
 use OpenStudio\CmsBundle\Media\Icon\InvalidIconNameException;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -27,16 +31,13 @@ use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
 use OpenStudio\CmsBundle\Media\Library\UnsupportedMediaException;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use OpenStudio\CmsBundle\Media\Svg\SvgUpload;
+use OpenStudio\CmsBundle\Media\Video\VideoIntake;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconCacheInvalidator;
-use TheliaCMS\Media\Icon\IconNames;
 use TheliaCMS\Media\Video\VideoConversions;
-use TheliaCMS\Media\Video\VideoIntake;
 
 /**
  * Every write the media screens perform. Nothing is persisted in a controller.

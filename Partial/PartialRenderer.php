@@ -17,6 +17,7 @@ namespace TheliaCMS\Partial;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
+use OpenStudio\CmsBundle\Partial\PartialProps;
 use OpenStudio\CmsBundle\Partial\PartialRegistry;
 use OpenStudio\CmsBundle\Partial\UnknownPartialException;
 use Psr\Log\LoggerInterface;

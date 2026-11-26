@@ -20,7 +20,9 @@ use OpenStudio\CmsBundle\Form\Front\ReturnPath;
 use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
 use OpenStudio\CmsBundle\Form\SubmissionCheckEvent;
 use OpenStudio\CmsBundle\Form\SubmissionRateLimiter;
+use OpenStudio\CmsBundle\Form\SubmissionValidator;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,8 +33,6 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Form\FormCatalog;
 use TheliaCMS\Form\SubmissionStore;
-use TheliaCMS\Form\SubmissionValidator;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Receives what a visitor sent and takes them back to the page they were on.
@@ -168,6 +168,6 @@ final readonly class CmsFormSubmitController
      */
     private function trans(string $message, array $parameters = []): string
     {
-        return $this->translator->trans($message, $parameters, TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans($message, $parameters, TranslationDomain::NAME);
     }
 }

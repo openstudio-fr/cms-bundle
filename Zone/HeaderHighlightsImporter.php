@@ -14,12 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Locale\DefaultFirst;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Zone\HeaderHighlightsImport;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Symfony\Component\Filesystem\Filesystem;
@@ -28,10 +32,7 @@ use Thelia\Model\ConfigQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentValidator;
 use TheliaCMS\Content\HighlightsSection;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Http\ConsoleRequest;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 
 /**

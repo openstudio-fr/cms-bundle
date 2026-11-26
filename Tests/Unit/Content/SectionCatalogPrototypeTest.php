@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\PropSchema;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Content\PropSchema;
 use TheliaCMS\Content\RichTextSection;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\SectionProviderInterface;

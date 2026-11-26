@@ -21,7 +21,7 @@ an id of its own (lowercase letters, digits, hyphens and underscores) so a
 later change can replace it alone, and holds props the component accepts. A
 document whose sections name no component of the catalogue, or carry props a
 component refuses, is rejected on the way in, every problem listed at once
-(`TheliaCMS\Content\InvalidDocumentException`).
+(`OpenStudio\CmsBundle\Content\InvalidDocumentException`).
 
 ## The catalogue
 
@@ -83,7 +83,7 @@ layout). The text sits over the lower part of the picture, on a darkened foot.
 
 ## Props
 
-A component describes its props with `TheliaCMS\Content\Prop`, and the schema
+A component describes its props with `OpenStudio\CmsBundle\Content\Prop`, and the schema
 (`PropSchema`) is what checks the values, describes them to whoever writes a
 document, and becomes the JSON schema a generator is constrained with.
 
@@ -120,7 +120,7 @@ refused.
 ## Appearance
 
 Any section may carry an `appearance` next to its props, whatever its
-component (`TheliaCMS\Content\SectionAppearance`):
+component (`OpenStudio\CmsBundle\Content\SectionAppearance`):
 
 ```json
 {"id": "selection", "component": "Layouts:CrossSelling:Base", "props": {"…": "…"}, "appearance": {"background": "#f8d7d7", "padding": "medium"}}

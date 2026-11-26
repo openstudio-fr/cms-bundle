@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Security\ForgedWriteException;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
-use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsMenu;

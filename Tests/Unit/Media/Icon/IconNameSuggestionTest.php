@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Icon\IconName;
+use OpenStudio\CmsBundle\Media\Icon\IconNameSuggestion;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Media\Icon\IconName;
-use TheliaCMS\Media\Icon\IconNameSuggestion;
 
 final class IconNameSuggestionTest extends TestCase
 {

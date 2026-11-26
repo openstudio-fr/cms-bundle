@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageType;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Validation;
-use TheliaCMS\Page\Admin\CmsPageType;
-use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Tests\Support\CeilingImages;
 
 /**

@@ -14,9 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\Admin\MediaDescriptionType;
+use OpenStudio\CmsBundle\Media\Admin\MediaItem;
 use OpenStudio\CmsBundle\Media\Admin\MediaQuery;
 use OpenStudio\CmsBundle\Media\Admin\MediaUpload;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Media\Icon\IconCitations;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Icon\IconRenaming;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
 use OpenStudio\CmsBundle\Media\MediaFilter;
@@ -24,6 +31,7 @@ use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Media\MediaOrder;
 use OpenStudio\CmsBundle\Media\MediaView;
 use OpenStudio\CmsBundle\Media\Svg\SvgUpload;
+use OpenStudio\CmsBundle\Media\Video\VideoIntake;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -39,11 +47,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Media\CmsMediaLibrary;
-use TheliaCMS\Media\Icon\IconCitations;
-use TheliaCMS\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\IconRenaming;
-use TheliaCMS\Media\Video\VideoIntake;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 

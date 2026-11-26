@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Content\SectionAppearance;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
@@ -34,8 +36,6 @@ use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentVersions;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Content\Section;
-use TheliaCMS\Content\SectionAppearance;
 use TheliaCMS\Dashboard\ShowcaseStats;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;

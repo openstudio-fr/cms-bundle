@@ -45,9 +45,11 @@ declare(strict_types=1);
  */
 
 use App\Kernel;
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\Menu\MenuTree;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
@@ -62,7 +64,6 @@ use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
 use TheliaCMS\Content\Document;
-use TheliaCMS\Content\Section;
 use TheliaCMS\ImportExport\SiteDocument;
 use TheliaCMS\Install\MenuSeeder;
 use TheliaCMS\Menu\Admin\MenuItemData;
@@ -73,7 +74,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\Field\FieldDefinitions;
 use TheliaCMS\Partial\Definition\PageListPartial;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 

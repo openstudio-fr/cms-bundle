@@ -17,9 +17,14 @@ namespace TheliaCMS\Generation;
 use OpenStudio\CmsBundle\Address\Holding;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
+use OpenStudio\CmsBundle\Content\Pipeline\HeadingChecker;
+use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Generation\DocumentProblem;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
@@ -34,14 +39,9 @@ use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
-use TheliaCMS\Content\InvalidDocumentException;
-use TheliaCMS\Content\Pipeline\HeadingChecker;
-use TheliaCMS\Content\Prop;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Page\PublishedPageRepository;
-use TheliaCMS\TheliaCMS;
 
 /**
  * What a generated document says against what the site holds, once its shape
@@ -164,17 +164,17 @@ final readonly class DocumentChecker
 
             if (GenerationRequest::KIND_SECTION === $request->kind && null !== $original) {
                 $sections[] = $original;
-                $sentences[] = $this->translator->trans('The section "%section%" is unchanged: what it named is not on the site.', ['%section%' => $section->id], TheliaCMS::DOMAIN_NAME, $request->locale);
+                $sentences[] = $this->translator->trans('The section "%section%" is unchanged: what it named is not on the site.', ['%section%' => $section->id], TranslationDomain::NAME, $request->locale);
 
                 continue;
             }
 
-            $sentences[] = $this->translator->trans('The section "%section%" is left out: what it named is not on the site.', ['%section%' => $section->id], TheliaCMS::DOMAIN_NAME, $request->locale);
+            $sentences[] = $this->translator->trans('The section "%section%" is left out: what it named is not on the site.', ['%section%' => $section->id], TranslationDomain::NAME, $request->locale);
         }
 
         foreach ($problems as $problem) {
             if (DocumentProblem::HEADINGS === $problem->kind) {
-                $sentences[] = $this->translator->trans('The headings of the page need a look before it is published: %problem%', ['%problem%' => $problem->message], TheliaCMS::DOMAIN_NAME, $request->locale);
+                $sentences[] = $this->translator->trans('The headings of the page need a look before it is published: %problem%', ['%problem%' => $problem->message], TranslationDomain::NAME, $request->locale);
             }
         }
 
@@ -471,11 +471,11 @@ final readonly class DocumentChecker
         $parameters = ['%section%' => $sectionId, '%address%' => $problem->location];
 
         return match ($problem->kind) {
-            DocumentProblem::IMAGE => $this->translator->trans('An image of the section "%section%" is not in the media library: it is left out.', $parameters, TheliaCMS::DOMAIN_NAME, $locale),
-            DocumentProblem::VIDEO => $this->translator->trans('A video of the section "%section%" is not in the media library: it is left out.', $parameters, TheliaCMS::DOMAIN_NAME, $locale),
-            DocumentProblem::ICON => $this->translator->trans('An icon of the section "%section%" is not one of the site: it is left out.', $parameters, TheliaCMS::DOMAIN_NAME, $locale),
-            DocumentProblem::ADDRESS => $this->translator->trans('A link of the section "%section%" (%address%) leads to no page of the site: it is left out.', $parameters, TheliaCMS::DOMAIN_NAME, $locale),
-            default => $this->translator->trans('The section "%section%" names a record the site does not hold: it is left out.', $parameters, TheliaCMS::DOMAIN_NAME, $locale),
+            DocumentProblem::IMAGE => $this->translator->trans('An image of the section "%section%" is not in the media library: it is left out.', $parameters, TranslationDomain::NAME, $locale),
+            DocumentProblem::VIDEO => $this->translator->trans('A video of the section "%section%" is not in the media library: it is left out.', $parameters, TranslationDomain::NAME, $locale),
+            DocumentProblem::ICON => $this->translator->trans('An icon of the section "%section%" is not one of the site: it is left out.', $parameters, TranslationDomain::NAME, $locale),
+            DocumentProblem::ADDRESS => $this->translator->trans('A link of the section "%section%" (%address%) leads to no page of the site: it is left out.', $parameters, TranslationDomain::NAME, $locale),
+            default => $this->translator->trans('The section "%section%" names a record the site does not hold: it is left out.', $parameters, TranslationDomain::NAME, $locale),
         };
     }
 

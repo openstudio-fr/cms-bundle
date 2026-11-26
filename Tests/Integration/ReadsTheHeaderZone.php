@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration;
 
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Zone\HeaderZone;
 
 /**
  * The header zone as the model the writer takes: the storage hands back its row, the writer still carries a page.

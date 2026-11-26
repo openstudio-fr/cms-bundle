@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Menu\MenuAddress;
 use OpenStudio\CmsBundle\Menu\MenuTree;
 use Symfony\Component\Form\AbstractType;
@@ -32,7 +33,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Menu\MenuTargetType;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The messages of the form errors are translated here: the form theme
@@ -251,6 +251,6 @@ final class CmsMenuItemType extends AbstractType
 
     private function translate(string $message): string
     {
-        return $this->translator->trans($message, [], TheliaCMS::DOMAIN_NAME);
+        return $this->translator->trans($message, [], TranslationDomain::NAME);
     }
 }

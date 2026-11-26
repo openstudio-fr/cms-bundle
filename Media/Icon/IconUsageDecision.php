@@ -14,13 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Icon;
 
+use OpenStudio\CmsBundle\Locale\TranslatableText;
+use OpenStudio\CmsBundle\Media\Icon\IconCitations;
+use OpenStudio\CmsBundle\Media\Icon\IconName;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
+use OpenStudio\CmsBundle\Media\Icon\IconNameSuggestion;
+use OpenStudio\CmsBundle\Media\Icon\IconUsageBlock;
 use OpenStudio\CmsBundle\Media\Icon\IconUsageDraft;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColorPreset;
 use OpenStudio\CmsBundle\Media\Svg\SvgPreparation;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Locale\TranslatableText;
 
 /**
  * What the usage of an SVG that goes through the preparation screen comes to:

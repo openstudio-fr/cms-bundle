@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Form\Admin;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormFieldType;
 use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
 use OpenStudio\CmsBundle\Form\Admin\FieldData;
 use OpenStudio\CmsBundle\Form\Admin\FormSettings;

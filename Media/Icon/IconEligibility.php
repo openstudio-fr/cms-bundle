@@ -17,8 +17,8 @@ namespace TheliaCMS\Media\Icon;
 use OpenStudio\CmsBundle\Content\Pipeline\InlineSvgPolicy;
 use OpenStudio\CmsBundle\Content\Pipeline\InlineSvgViolation;
 use OpenStudio\CmsBundle\Content\Pipeline\InlineSvgViolationKind;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
-use TheliaCMS\Locale\TranslatableText;
 
 /**
  * Whether an SVG may become an icon: a page keeps of an inline SVG what

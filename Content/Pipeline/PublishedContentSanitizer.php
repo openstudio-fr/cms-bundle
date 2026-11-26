@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\EmbedFacade;
 use OpenStudio\CmsBundle\Content\ImageSlot;
 use OpenStudio\CmsBundle\Content\Pipeline\CssAllowList;
+use OpenStudio\CmsBundle\Content\Pipeline\EmbedAttributeSanitizer;
 use OpenStudio\CmsBundle\Content\Pipeline\InlineSvgPolicy;
 use OpenStudio\CmsBundle\Content\Pipeline\StimulusAttributeSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 use TheliaCMS\Content\DocumentRenderer;
-use TheliaCMS\Content\EmbedFacade;
 use TheliaCMS\Content\ImageFrame;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
 

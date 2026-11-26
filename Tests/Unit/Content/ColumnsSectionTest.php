@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Content\ColumnsSection;
-use TheliaCMS\Content\InvalidDocumentException;
 
 final class ColumnsSectionTest extends TestCase
 {

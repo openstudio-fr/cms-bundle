@@ -17,9 +17,16 @@ namespace TheliaCMS\Generation\Admin;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\StepView;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
+use OpenStudio\CmsBundle\Content\Site\SitePropRows;
+use OpenStudio\CmsBundle\Generation\Admin\BriefType;
+use OpenStudio\CmsBundle\Generation\Admin\ChangeType;
+use OpenStudio\CmsBundle\Generation\Admin\ReferenceFileType;
+use OpenStudio\CmsBundle\Generation\Admin\TranslateType;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -31,9 +38,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\Editing\ContentSteps;
-use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Content\Site\SitePropRows;
 use TheliaCMS\Documentation\DocumentationLink;
 use TheliaCMS\Generation\Component\ComponentCandidate;
 use TheliaCMS\Generation\Component\ComponentCandidates;
@@ -41,7 +46,6 @@ use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\HeaderOutcome;
 use TheliaCMS\Http\Admin\DraftNotice;
-use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -138,8 +142,8 @@ final readonly class ContentScreen
         ['undo' => $undo, 'redo' => $redo] = $this->steps->state(new ContentKey($subject->target->type, $subject->target->id, $subject->locale));
 
         return [
-            'undo' => null === $undo ? null : $this->translator->trans('Undo: %step%', ['%step%' => $this->stepLabel($undo)], TheliaCMS::DOMAIN_NAME),
-            'redo' => null === $redo ? null : $this->translator->trans('Redo: %step%', ['%step%' => $this->stepLabel($redo)], TheliaCMS::DOMAIN_NAME),
+            'undo' => null === $undo ? null : $this->translator->trans('Undo: %step%', ['%step%' => $this->stepLabel($undo)], TranslationDomain::NAME),
+            'redo' => null === $redo ? null : $this->translator->trans('Redo: %step%', ['%step%' => $this->stepLabel($redo)], TranslationDomain::NAME),
             'undo_section' => $undo?->section,
             'redo_section' => $redo?->section,
         ];
@@ -149,21 +153,21 @@ final readonly class ContentScreen
     {
         $parameters = ['%section%' => (string) $step->section];
         $label = match ($step->action) {
-            'apply' => $this->translator->trans('section "%section%" edited by hand', $parameters, TheliaCMS::DOMAIN_NAME),
-            'remove' => $this->translator->trans('section "%section%" removed', $parameters, TheliaCMS::DOMAIN_NAME),
-            'move' => $this->translator->trans('section "%section%" moved', $parameters, TheliaCMS::DOMAIN_NAME),
-            'duplicate' => $this->translator->trans('section "%section%" duplicated', $parameters, TheliaCMS::DOMAIN_NAME),
-            'add' => $this->translator->trans('section added', [], TheliaCMS::DOMAIN_NAME),
-            'component' => $this->translator->trans('section "%section%" added from a prototype', $parameters, TheliaCMS::DOMAIN_NAME),
-            GenerationRequest::KIND_BRIEF => $this->translator->trans('content written by the generator', [], TheliaCMS::DOMAIN_NAME),
-            GenerationRequest::KIND_REVISION => $this->translator->trans('content changed by the generator', [], TheliaCMS::DOMAIN_NAME),
-            GenerationRequest::KIND_SECTION => $this->translator->trans('section "%section%" rewritten by the generator', $parameters, TheliaCMS::DOMAIN_NAME),
-            GenerationRequest::KIND_TRANSLATION => $this->translator->trans('content translated by the generator', [], TheliaCMS::DOMAIN_NAME),
-            'restore' => $this->translator->trans('previous draft put back', [], TheliaCMS::DOMAIN_NAME),
-            default => $this->translator->trans('change of the draft', [], TheliaCMS::DOMAIN_NAME),
+            'apply' => $this->translator->trans('section "%section%" edited by hand', $parameters, TranslationDomain::NAME),
+            'remove' => $this->translator->trans('section "%section%" removed', $parameters, TranslationDomain::NAME),
+            'move' => $this->translator->trans('section "%section%" moved', $parameters, TranslationDomain::NAME),
+            'duplicate' => $this->translator->trans('section "%section%" duplicated', $parameters, TranslationDomain::NAME),
+            'add' => $this->translator->trans('section added', [], TranslationDomain::NAME),
+            'component' => $this->translator->trans('section "%section%" added from a prototype', $parameters, TranslationDomain::NAME),
+            GenerationRequest::KIND_BRIEF => $this->translator->trans('content written by the generator', [], TranslationDomain::NAME),
+            GenerationRequest::KIND_REVISION => $this->translator->trans('content changed by the generator', [], TranslationDomain::NAME),
+            GenerationRequest::KIND_SECTION => $this->translator->trans('section "%section%" rewritten by the generator', $parameters, TranslationDomain::NAME),
+            GenerationRequest::KIND_TRANSLATION => $this->translator->trans('content translated by the generator', [], TranslationDomain::NAME),
+            'restore' => $this->translator->trans('previous draft put back', [], TranslationDomain::NAME),
+            default => $this->translator->trans('change of the draft', [], TranslationDomain::NAME),
         };
 
-        return null === $step->author ? $label : $this->translator->trans('%step%, by %author%', ['%step%' => $label, '%author%' => $step->author], TheliaCMS::DOMAIN_NAME);
+        return null === $step->author ? $label : $this->translator->trans('%step%, by %author%', ['%step%' => $label, '%author%' => $step->author], TranslationDomain::NAME);
     }
 
     /**
@@ -217,7 +221,7 @@ final readonly class ContentScreen
                 '%turns%' => $candidate->turns,
                 '%duration%' => number_format($candidate->durationMs / 1000, 1, '.', ''),
                 '%cost%' => number_format($candidate->costUsd, 3, '.', ''),
-            ], TheliaCMS::DOMAIN_NAME),
+            ], TranslationDomain::NAME),
         ];
     }
 
@@ -459,18 +463,18 @@ final readonly class ContentScreen
             '%turns%' => (int) $row->values->turns,
             '%duration%' => number_format(((int) $row->values->durationMs) / 1000, 1, '.', ''),
             '%cost%' => number_format((float) $row->values->costUsd, 3, '.', ''),
-        ], TheliaCMS::DOMAIN_NAME);
+        ], TranslationDomain::NAME);
 
         $leftOut = GenerationLog::leftOutOf($row);
 
         return match ($row->values->status) {
             GenerationLog::STATUS_DONE => [] !== $leftOut ? [
                 'type' => 'warning',
-                'message' => $this->translator->trans('The draft is written (%figures%), without part of what the brief asked:', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
+                'message' => $this->translator->trans('The draft is written (%figures%), without part of what the brief asked:', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => $leftOut,
             ] : [
                 'type' => 'success',
-                'message' => $this->translator->trans('The draft is written (%figures%). Read it, ask for changes, then publish it.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
+                'message' => $this->translator->trans('The draft is written (%figures%). Read it, ask for changes, then publish it.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [],
             ],
             // Refused by the model, which stopped with a reason, or by a check of
@@ -478,31 +482,31 @@ final readonly class ContentScreen
             // that instructs): the sentence of the ledger says which check.
             GenerationLog::STATUS_REFUSED => null === $row->values->stopReason ? [
                 'type' => 'warning',
-                'message' => $this->translator->trans('A check of the site stopped this request (%figures%). Nothing was changed.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
+                'message' => $this->translator->trans('A check of the site stopped this request (%figures%). Nothing was changed.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [(string) $row->values->error],
             ] : [
                 'type' => 'warning',
-                'message' => $this->translator->trans('The model declined to write this (%figures%). Reword the brief.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
+                'message' => $this->translator->trans('The model declined to write this (%figures%). Reword the brief.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [],
             ],
             GenerationLog::STATUS_INVALID => [
                 'type' => 'warning',
-                'message' => $this->translator->trans('The model answered with a document the site cannot store, twice (%figures%). Nothing was changed; try again or reword the brief.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
+                'message' => $this->translator->trans('The model answered with a document the site cannot store, twice (%figures%). Nothing was changed; try again or reword the brief.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [(string) $row->values->error],
             ],
             GenerationLog::STATUS_RUNNING => [
                 'type' => 'info',
-                'message' => $this->translator->trans('The generation is still running (%figures%). Come back to this page in a moment.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
+                'message' => $this->translator->trans('The generation is still running (%figures%). Come back to this page in a moment.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [],
             ],
             GenerationLog::STATUS_INTERRUPTED => [
                 'type' => 'danger',
-                'message' => $this->translator->trans('The generation was interrupted before it ended (%figures%). Nothing was changed; try again.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
+                'message' => $this->translator->trans('The generation was interrupted before it ended (%figures%). Nothing was changed; try again.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [],
             ],
             default => [
                 'type' => 'danger',
-                'message' => $this->translator->trans('The generation failed (%figures%). Nothing was changed.', ['%figures%' => $figures], TheliaCMS::DOMAIN_NAME),
+                'message' => $this->translator->trans('The generation failed (%figures%). Nothing was changed.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [(string) $row->values->error],
             ],
         };
@@ -524,17 +528,17 @@ final readonly class ContentScreen
             return null;
         }
 
-        $columns = fn (array $named): string => implode(', ', array_map(fn (string $column): string => $this->translator->trans('Header field: '.$column, [], TheliaCMS::DOMAIN_NAME), $named));
+        $columns = fn (array $named): string => implode(', ', array_map(fn (string $column): string => $this->translator->trans('Header field: '.$column, [], TranslationDomain::NAME), $named));
         $written = [...$outcome->written, ...(HeaderOutcome::ADDRESS_WRITTEN === $outcome->address ? ['address'] : [])];
-        $kept = [] === $outcome->kept ? null : $this->translator->trans('Kept as it was: %columns%.', ['%columns%' => $columns($outcome->kept)], TheliaCMS::DOMAIN_NAME);
+        $kept = [] === $outcome->kept ? null : $this->translator->trans('Kept as it was: %columns%.', ['%columns%' => $columns($outcome->kept)], TranslationDomain::NAME);
         $details = [];
 
         if (HeaderOutcome::ADDRESS_RESERVED === $outcome->address) {
-            $details[] = $this->translator->trans('No address was derived: “%title%” is a reserved path. Set one in the settings of the page.', ['%title%' => $subject->target->title], TheliaCMS::DOMAIN_NAME);
+            $details[] = $this->translator->trans('No address was derived: “%title%” is a reserved path. Set one in the settings of the page.', ['%title%' => $subject->target->title], TranslationDomain::NAME);
         }
 
         if ($outcome->parentNotAddressed) {
-            $details[] = $this->translator->trans('The parent page has no address in this language yet: this page answers at the root until it has one.', [], TheliaCMS::DOMAIN_NAME);
+            $details[] = $this->translator->trans('The parent page has no address in this language yet: this page answers at the root until it has one.', [], TranslationDomain::NAME);
         }
 
         if ([] === $written) {
@@ -544,7 +548,7 @@ final readonly class ContentScreen
 
         return [
             'type' => 'success',
-            'message' => $this->translator->trans('Header written in this language: %columns%.', ['%columns%' => $columns($written)], TheliaCMS::DOMAIN_NAME),
+            'message' => $this->translator->trans('Header written in this language: %columns%.', ['%columns%' => $columns($written)], TranslationDomain::NAME),
             'details' => null === $kept ? $details : [$kept, ...$details],
         ];
     }
@@ -559,7 +563,7 @@ final readonly class ContentScreen
             GenerationRequest::KIND_TEXT => 'Text of a field',
             GenerationLog::KIND_MANUAL => 'By hand',
             default => $kind,
-        }, [], TheliaCMS::DOMAIN_NAME);
+        }, [], TranslationDomain::NAME);
     }
 
     /**
@@ -577,7 +581,7 @@ final readonly class ContentScreen
             'too_many_redirects' => 'Too many redirects',
             'unreadable_pdf' => 'The PDF could not be read (damaged, protected or too large)',
             default => $code,
-        }, [], TheliaCMS::DOMAIN_NAME);
+        }, [], TranslationDomain::NAME);
     }
 
     /**
@@ -589,11 +593,11 @@ final readonly class ContentScreen
         $parts = [];
 
         if ((int) $row->values->corrections > 0) {
-            $parts[] = $this->translator->trans('%count% correction(s)', ['%count%' => (int) $row->values->corrections], TheliaCMS::DOMAIN_NAME);
+            $parts[] = $this->translator->trans('%count% correction(s)', ['%count%' => (int) $row->values->corrections], TranslationDomain::NAME);
         }
 
         if ((int) $row->values->retries > 0) {
-            $parts[] = $this->translator->trans('%count% retry(ies)', ['%count%' => (int) $row->values->retries], TheliaCMS::DOMAIN_NAME);
+            $parts[] = $this->translator->trans('%count% retry(ies)', ['%count%' => (int) $row->values->retries], TranslationDomain::NAME);
         }
 
         foreach (GenerationLog::toolsOf($row) as $name => $count) {
@@ -601,7 +605,7 @@ final readonly class ContentScreen
         }
 
         if (null !== $row->values->effort && '' !== $row->values->effort) {
-            $parts[] = $this->translator->trans('effort %effort%', ['%effort%' => $row->values->effort], TheliaCMS::DOMAIN_NAME);
+            $parts[] = $this->translator->trans('effort %effort%', ['%effort%' => $row->values->effort], TranslationDomain::NAME);
         }
 
         return implode(', ', $parts);
@@ -617,6 +621,6 @@ final readonly class ContentScreen
             GenerationLog::STATUS_RUNNING => 'Running',
             GenerationLog::STATUS_INTERRUPTED => 'Interrupted',
             default => $status,
-        }, [], TheliaCMS::DOMAIN_NAME);
+        }, [], TranslationDomain::NAME);
     }
 }

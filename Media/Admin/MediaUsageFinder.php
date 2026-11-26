@@ -16,11 +16,11 @@ namespace TheliaCMS\Media\Admin;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
+use OpenStudio\CmsBundle\Media\Icon\IconName;
+use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Media\Icon\IconName;
-use TheliaCMS\Media\Icon\IconNames;
 
 /**
  * Which pages use which image.

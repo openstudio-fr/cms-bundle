@@ -16,7 +16,7 @@ parameters:
 			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
-			path: Content/Site/SitePropReader.php
+			path: src/Content/Site/SitePropReader.php
 
 		-
 			message: '#^Call to an undefined method Twig\\Template\:\:checkSecurity\(\)\.$#'
@@ -28,7 +28,7 @@ parameters:
 			message: '#^Offset 1 on array\{non\-falsy\-string, '''', non\-empty\-string\}\|array\{non\-falsy\-string, non\-empty\-string\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
-			path: Content/Theme/ComponentPropsReader.php
+			path: src/Content/Theme/ComponentPropsReader.php
 
 		-
 			message: '#^Call to an undefined method iterable\<TheliaCMS\\Model\\CmsPage\>&Propel\\Runtime\\ActiveQuery\\ModelCriteria\:\:joinWithI18n\(\)\.$#'
@@ -196,13 +196,13 @@ parameters:
 			message: '#^Offset ''mime'' on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
-			path: Media/CmsMediaLibrary.php
+			path: src/Media/CmsMediaLibrary.php
 
 		-
 			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
-			path: Media/CmsMediaLibrary.php
+			path: src/Media/CmsMediaLibrary.php
 
 		-
 			message: '#^Parameter \#1 \$array \(non\-empty\-list\<string\>\) of array_values is already a list, call has no effect\.$#'
@@ -553,7 +553,7 @@ parameters:
 			path: Tests/Integration/Generation/ContentScreenTest.php
 
 		-
-			message: '#^Using nullsafe property access on non\-nullable type TheliaCMS\\Content\\Section\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe property access on non\-nullable type OpenStudio\\CmsBundle\\Content\\Section\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: Tests/Integration/Generation/ContentScreenTest.php
@@ -733,7 +733,7 @@ parameters:
 			path: Tests/Integration/Page/PageTemplateTest.php
 
 		-
-			message: '#^Using nullsafe property access on non\-nullable type TheliaCMS\\Page\\Field\\FieldDefinition\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe property access on non\-nullable type OpenStudio\\CmsBundle\\Page\\Field\\FieldDefinition\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: Tests/Integration/Page/PageTemplateTest.php
@@ -913,7 +913,7 @@ parameters:
 			path: Tests/Unit/Content/DocumentTest.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type TheliaCMS\\Content\\Section\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe method call on non\-nullable type OpenStudio\\CmsBundle\\Content\\Section\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: Tests/Unit/Content/DocumentTest.php

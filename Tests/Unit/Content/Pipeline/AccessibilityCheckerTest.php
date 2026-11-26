@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\Pipeline\AccessibilityChecker;
 use OpenStudio\CmsBundle\Media\ImageState;
 use OpenStudio\CmsBundle\Media\MediaDescriptions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Content\Pipeline\AccessibilityChecker;
 
 final class AccessibilityCheckerTest extends TestCase
 {
