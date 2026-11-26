@@ -20,6 +20,7 @@ use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Tests\Contract\Menu\MenuRowsContract;
+use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**
  * The menus on Thelia: rows of `cms_menu`, `cms_menu_i18n`, `cms_menu_item` and
@@ -29,6 +30,7 @@ use TheliaCMS\Tests\Contract\Menu\MenuRowsContract;
 final class PropelMenuRowsTest extends IntegrationTestCase
 {
     use ClockSensitiveTrait;
+    use CountsStatements;
     use MenuRowsContract;
 
     protected function setUp(): void
@@ -43,6 +45,14 @@ final class PropelMenuRowsTest extends IntegrationTestCase
         Propel::enableInstancePooling();
 
         parent::tearDown();
+    }
+
+    public function testNoIdAsksNoStatementAndSeveralAreOneStatement(): void
+    {
+        $menu = $this->menuRows()->addMenu($this->aCode(), '', true);
+
+        self::assertSame(0, $this->statementsFor(fn () => $this->menuRows()->existingIds([])));
+        self::assertSame(1, $this->statementsFor(fn () => $this->menuRows()->existingIds([$menu, 987654, $menu + 1])));
     }
 
     protected function menuRows(): MenuRows

@@ -92,6 +92,14 @@ final class InMemoryMenuRows implements MenuRows
         return false;
     }
 
+    public function existingIds(array $menuIds): array
+    {
+        $found = array_values(array_unique(array_filter($menuIds, fn (int $id): bool => isset($this->menus[$id]))));
+        sort($found);
+
+        return $found;
+    }
+
     public function addMenu(string $code, string $menuLocale, bool $visible, array $titles = []): int
     {
         $this->assertFree($code, $menuLocale);

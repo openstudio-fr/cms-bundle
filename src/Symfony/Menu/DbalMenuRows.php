@@ -99,6 +99,15 @@ final readonly class DbalMenuRows implements MenuRows
         return false !== $this->connection->fetchOne('SELECT 1 FROM '.self::TABLE.' WHERE code = ? LIMIT 1', [$code]);
     }
 
+    public function existingIds(array $menuIds): array
+    {
+        if ([] === $menuIds) {
+            return [];
+        }
+
+        return array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM '.self::TABLE.' WHERE id IN (?) ORDER BY id', [$menuIds], [ArrayParameterType::INTEGER]));
+    }
+
     public function addMenu(string $code, string $menuLocale, bool $visible, array $titles = []): int
     {
         $now = StoredTime::now();

@@ -158,6 +158,25 @@ trait FormRowsContract
         self::assertSame($id, $this->formRows()->formByCode($code)?->id, 'And by its code, whatever the bin.');
     }
 
+    public function testTheLiveFormIdsAreThoseOfTheFormsOutOfTheBinInAscendingOrder(): void
+    {
+        // The codes sort the other way round than the ids: a read that leaves the order to an index on the code shows it.
+        $first = $this->formRows()->addForm(new FormValues('z-'.$this->aCode()));
+        $binned = $this->formRows()->addForm(new FormValues('m-'.$this->aCode()));
+        $second = $this->formRows()->addForm(new FormValues('a-'.$this->aCode()));
+        $missing = max($first, $binned, $second) + 100000;
+        $this->formRows()->binForm($binned);
+
+        self::assertSame([$first, $second], $this->formRows()->liveFormIds([$second, $binned, $missing, $first]));
+        self::assertSame([], $this->formRows()->liveFormIds([$binned, $missing]));
+        self::assertSame([$second], $this->formRows()->liveFormIds([$second, $second]));
+        self::assertSame([], $this->formRows()->liveFormIds([]));
+
+        $this->formRows()->restoreForm($binned);
+
+        self::assertSame([$first, $binned], $this->formRows()->liveFormIds([$binned, $first]), 'A form out of the bin again is live.');
+    }
+
     public function testTheLiveFormsComeByCodeAndLeaveTheBinAndTheFormsKeepItOnes(): void
     {
         $prefix = $this->aCode();

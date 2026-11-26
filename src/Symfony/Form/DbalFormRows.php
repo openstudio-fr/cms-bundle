@@ -94,6 +94,15 @@ final readonly class DbalFormRows implements FormRows
         return $this->stored($this->connection->fetchAllAssociative('SELECT '.self::FORM_COLUMNS.' FROM '.self::TABLE.' WHERE deleted_at IS NULL ORDER BY code'));
     }
 
+    public function liveFormIds(array $formIds): array
+    {
+        if ([] === $formIds) {
+            return [];
+        }
+
+        return array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM '.self::TABLE.' WHERE id IN (?) AND deleted_at IS NULL ORDER BY id', [$formIds], [ArrayParameterType::INTEGER]));
+    }
+
     public function forms(): array
     {
         return $this->stored($this->connection->fetchAllAssociative('SELECT '.self::FORM_COLUMNS.' FROM '.self::TABLE.' ORDER BY code'));

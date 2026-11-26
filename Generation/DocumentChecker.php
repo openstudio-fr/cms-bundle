@@ -16,11 +16,14 @@ namespace TheliaCMS\Generation;
 
 use OpenStudio\CmsBundle\Address\Holding;
 use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Generation\DocumentProblem;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException as RoutingResourceNotFoundException;
@@ -29,9 +32,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Template\Exception\ResourceNotFoundException;
 use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Core\Template\TemplateHelperInterface;
-use Thelia\Model\CategoryQuery;
-use Thelia\Model\FolderQuery;
-use Thelia\Model\ProductQuery;
 use TheliaCMS\Content\Document;
 use TheliaCMS\Content\DocumentRenderer;
 use TheliaCMS\Content\InvalidDocumentException;
@@ -40,9 +40,6 @@ use TheliaCMS\Content\Prop;
 use TheliaCMS\Content\Section;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Media\Icon\KnownIcons;
-use TheliaCMS\Model\CmsFormQuery;
-use TheliaCMS\Model\CmsMenuQuery;
-use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\TheliaCMS;
 
@@ -99,6 +96,10 @@ final readonly class DocumentChecker
         private KnownIcons $icons,
         private PageAddresses $addresses,
         private MediaLibrary $media,
+        private PageRows $pageRows,
+        private MenuRows $menus,
+        private FormRows $forms,
+        private CatalogueRecords $catalogue,
     ) {
     }
 
@@ -561,12 +562,12 @@ final readonly class DocumentChecker
         $found = match ($kind) {
             'image' => $this->libraryImages($ids),
             'video' => $this->libraryVideos($ids),
-            'product' => ProductQuery::create()->filterById($ids, Criteria::IN)->select('Id')->find()->toArray(),
-            'category' => CategoryQuery::create()->filterById($ids, Criteria::IN)->select('Id')->find()->toArray(),
-            'folder' => FolderQuery::create()->filterById($ids, Criteria::IN)->select('Id')->find()->toArray(),
-            'menu' => CmsMenuQuery::create()->filterById($ids, Criteria::IN)->select('Id')->find()->toArray(),
-            'form' => CmsFormQuery::create()->filterById($ids, Criteria::IN)->filterByDeletedAt(null, Criteria::ISNULL)->select('Id')->find()->toArray(),
-            'page' => CmsPageQuery::create()->filterById($ids, Criteria::IN)->filterByDeletedAt(null, Criteria::ISNULL)->select('Id')->find()->toArray(),
+            'product' => $this->catalogue->existing(CatalogueRecords::PRODUCT, $ids),
+            'category' => $this->catalogue->existing(CatalogueRecords::CATEGORY, $ids),
+            'folder' => $this->catalogue->existing(CatalogueRecords::FOLDER, $ids),
+            'menu' => $this->menus->existingIds($ids),
+            'form' => $this->forms->liveFormIds($ids),
+            'page' => $this->pageRows->idsOutOfTheBin($ids),
             default => [],
         };
 

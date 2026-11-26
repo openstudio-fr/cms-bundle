@@ -17,6 +17,7 @@ namespace TheliaCMS;
 use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
@@ -73,6 +74,7 @@ use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Address\TheliaPageUrls;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Catalogue\PropelItemRevisionRows;
+use TheliaCMS\Catalogue\TheliaCatalogueRecords;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
 use TheliaCMS\Content\Kind\ContentKinds;
 use TheliaCMS\Content\Section\SectionStories;
@@ -590,6 +592,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(VideoConversionRows::class, PropelVideoConversionRows::class);
         $servicesConfigurator->alias(GenerationLedger::class, PropelGenerationLedger::class);
         $servicesConfigurator->alias(MenuRows::class, PropelMenuRows::class);
+        // The records of the shop a document may name, read through the models of the core of Thelia.
+        $servicesConfigurator->alias(CatalogueRecords::class, TheliaCatalogueRecords::class);
         $servicesConfigurator->alias(FormRows::class, PropelFormRows::class);
         $servicesConfigurator->alias(SubmissionRows::class, PropelSubmissionRows::class);
         $servicesConfigurator->alias(ThrottleCounter::class, PropelThrottleCounter::class);

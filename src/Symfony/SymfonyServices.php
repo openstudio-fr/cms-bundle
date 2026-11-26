@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Symfony;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
@@ -47,6 +48,7 @@ use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
+use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueRecords;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Content\DbalContentStepRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
@@ -141,6 +143,8 @@ final class SymfonyServices
         $services->alias(VideoConversionRows::class, DbalVideoConversionRows::class);
         $services->alias(GenerationLedger::class, DbalGenerationLedger::class);
         $services->alias(MenuRows::class, DbalMenuRows::class);
+        // No shop on a Symfony host: no product, category or folder exists.
+        $services->alias(CatalogueRecords::class, NoCatalogueRecords::class);
         $services->alias(FormRows::class, DbalFormRows::class);
         $services->alias(SubmissionRows::class, DbalSubmissionRows::class);
         $services->alias(ThrottleCounter::class, DbalThrottleCounter::class);

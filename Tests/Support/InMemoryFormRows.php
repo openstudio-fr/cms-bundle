@@ -78,6 +78,14 @@ final class InMemoryFormRows implements FormRows
         return $this->byCode(static fn (array $form): bool => null === $form['deleted']);
     }
 
+    public function liveFormIds(array $formIds): array
+    {
+        $found = array_values(array_unique(array_filter($formIds, fn (int $id): bool => isset($this->forms[$id]) && null === $this->forms[$id]['deleted'])));
+        sort($found);
+
+        return $found;
+    }
+
     public function forms(): array
     {
         return $this->byCode(static fn (array $form): bool => true);
