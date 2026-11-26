@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Page;
 
 use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
+use OpenStudio\CmsBundle\Page\Head\PageHead;
+use OpenStudio\CmsBundle\Page\Head\PageHeads;
 use OpenStudio\CmsBundle\Partial\PartialRenderer;
 
 /**
@@ -34,15 +36,20 @@ final readonly class CmsPageRenderer
         private ThemeTemplateRenderer $templates,
         private PageTemplateResolver $templateResolver,
         private PartialRenderer $partials,
+        private PageHeads $heads,
     ) {
     }
 
-    public function render(PublishedPage $page): string
+    /**
+     * @param PageHead|null $head the head already computed for this response; computed here when none is given (a preview)
+     */
+    public function render(PublishedPage $page, ?PageHead $head = null): string
     {
         $html = $this->partials->substitute($page->html, $page->locale);
 
         return $this->templates->renderTemplate($this->templateResolver->resolve($page->pageType)->name, [
             'cms_page' => $page->withHtml((string) $html),
+            'cms_head' => $head ?? $this->heads->of($page),
         ]);
     }
 
@@ -57,6 +64,7 @@ final readonly class CmsPageRenderer
 
         return $this->templates->render(self::CONTENT_THEME_TEMPLATE, self::CONTENT_MODULE_TEMPLATE, [
             'cms_page' => $page->withHtml((string) $html),
+            'cms_head' => $this->heads->of($page),
         ]);
     }
 }

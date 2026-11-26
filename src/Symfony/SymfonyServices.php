@@ -46,6 +46,7 @@ use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
+use OpenStudio\CmsBundle\Settings\SiteIconSource;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
@@ -78,6 +79,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
+use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredSiteIconSource;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteFiles;
@@ -114,6 +116,9 @@ final class SymfonyServices
 
     /** The parameter that gives the directory of the files of the pages; `page-documents/` under the media directory when unset. */
     public const string PAGE_DOCUMENT_DIRECTORY = 'openstudio_cms.page_document_directory';
+
+    /** The parameter that gives the file of the icon of the site, an absolute path; no icon when unset. */
+    public const string SITE_ICON_FILE = 'openstudio_cms.site_icon_file';
 
     /** The parameter that gives the directory of the font files of the site; `fonts` under the media directory when unset. */
     public const string FONT_DIRECTORY = 'openstudio_cms.font_directory';
@@ -189,6 +194,7 @@ final class SymfonyServices
         $services->alias(PageSearchRows::class, DbalPageSearchRows::class);
         $services->alias(FrontTheme::class, TwigFrontTheme::class);
         $services->alias(Countries::class, ConfiguredCountries::class);
+        $services->alias(SiteIconSource::class, ConfiguredSiteIconSource::class);
         // Directories of the site outside the media library, from parameters.
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);

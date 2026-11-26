@@ -35,10 +35,10 @@ use OpenStudio\CmsBundle\Page\PublishedPage;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SiteIcon;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Menu\CmsMenuProvider;
-use TheliaCMS\Settings\SiteIcon;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 

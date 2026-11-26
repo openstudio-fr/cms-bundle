@@ -19,17 +19,18 @@ use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
- * The application gets the front theme from the container, on the default
- * theme of the bundle since it sets no parameter of its own.
+ * The application gets the front theme from the container: its own theme (the
+ * layout of a page) first, then the default theme of the bundle.
  */
 final class FrontThemeServiceTest extends KernelTestCase
 {
-    public function testTheContainerGivesTheDefaultThemeOfTheBundle(): void
+    public function testTheContainerGivesTheThemeOfTheApplicationOnTheDefaultThemeOfTheBundle(): void
     {
         $theme = self::getContainer()->get('test.'.FrontTheme::class);
 
         self::assertInstanceOf(TwigFrontTheme::class, $theme);
-        self::assertSame([TwigFrontTheme::defaultDirectory()], $theme->directories());
+        self::assertSame([\dirname(__DIR__, 2).'/templates/theme', TwigFrontTheme::defaultDirectory()], $theme->directories());
+        self::assertNotNull($theme->templateFile('cmspage'), 'The page layout of the application.');
         self::assertSame('base.html.twig', $theme->templateFile('base'), 'The default theme is on the Twig loader of the application.');
         self::assertStringContainsString('<body>', $theme->render('base.html.twig'));
     }

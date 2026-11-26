@@ -39,8 +39,11 @@ use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
+use OpenStudio\CmsBundle\Page\CmsPageRenderer;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
+use OpenStudio\CmsBundle\Page\Head\PageHeads;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
@@ -54,6 +57,7 @@ use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
+use OpenStudio\CmsBundle\Settings\SiteIcon;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
@@ -120,6 +124,8 @@ final class Kernel extends BaseKernel
     {
         $container->parameters()->set('env(DATABASE_URL)', 'mysql://demo:demo@127.0.0.1:3306/demo?serverVersion=10.11.0-MariaDB');
         $container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, sys_get_temp_dir().'/openstudio-cms-demo/media');
+        // The theme of the demonstration: its own page layout, then the default theme of the bundle for the base layout.
+        $container->parameters()->set(SymfonyServices::THEME_DIRECTORIES, [\dirname(__DIR__).'/templates/theme', \dirname(__DIR__, 2).'/templates/default-theme']);
 
         $container->extension('framework', [
             'secret' => 'demo',
@@ -221,6 +227,10 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PageReportRows::class, PageReportRows::class)->public();
             $services->alias('test.'.PageSearchRows::class, PageSearchRows::class)->public();
             $services->alias('test.'.FrontTheme::class, FrontTheme::class)->public();
+            $services->alias('test.'.PublishedPageRepository::class, PublishedPageRepository::class)->public();
+            $services->alias('test.'.PageHeads::class, PageHeads::class)->public();
+            $services->alias('test.'.CmsPageRenderer::class, CmsPageRenderer::class)->public();
+            $services->alias('test.'.SiteIcon::class, SiteIcon::class)->public();
         }
     }
 

@@ -1,8 +1,12 @@
 <!doctype html>
-<html lang="{{ locale|default('en') }}">
+<html lang="{{ cms_head is defined ? cms_head.languageCode : (locale|default('en')) }}">
 <head>
     <meta charset="utf-8">
-    <title>{% block title %}{% endblock %}</title>
+    {% if cms_head is defined %}
+        {% include '@TheliaCMSModule/front/partials/page-head.html.twig' with {head: cms_head} only %}
+    {% else %}
+        <title>{% block title %}{% endblock %}</title>
+    {% endif %}
 </head>
 <body>
 {% block body %}{% endblock %}

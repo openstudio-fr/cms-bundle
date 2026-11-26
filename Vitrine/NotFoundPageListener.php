@@ -17,6 +17,7 @@ namespace TheliaCMS\Vitrine;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
+use OpenStudio\CmsBundle\Page\Head\PageHeads;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Vitrine\ReservedPaths;
@@ -50,6 +51,7 @@ final readonly class NotFoundPageListener
         private CmsSettings $settings,
         private PublishedPageRepository $pages,
         private CmsPageRenderer $renderer,
+        private PageHeads $heads,
         private Languages $languages,
         private LoggerInterface $logger,
     ) {
@@ -91,7 +93,9 @@ final readonly class NotFoundPageListener
         $this->serveAs($request, $pageId);
 
         try {
-            $body = $this->renderer->render($page);
+            $head = $this->heads->of($page, standIn: true);
+            $request->attributes->set(TheliaCMS::PAGE_HEAD_ATTRIBUTE, $head);
+            $body = $this->renderer->render($page, $head);
         } catch (\Throwable $throwable) {
             $this->restoreView($request, $requestedView);
 
@@ -166,6 +170,7 @@ final readonly class NotFoundPageListener
 
         $request->attributes->remove(TheliaCMS::STAND_IN_PAGE_ATTRIBUTE);
         $request->attributes->remove(TheliaCMS::SERVED_PAGE_ATTRIBUTE);
+        $request->attributes->remove(TheliaCMS::PAGE_HEAD_ATTRIBUTE);
 
         null === $previous['queryId']
             ? $request->query->remove(self::PAGE_ID_PARAMETER)

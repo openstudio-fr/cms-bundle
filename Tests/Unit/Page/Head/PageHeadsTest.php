@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Thelia package.
+ * http://www.thelia.net
+ *
+ * (c) OpenStudio <info@thelia.net>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace TheliaCMS\Tests\Unit\Page\Head;
+
+use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\Field\PageFields;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Settings\HostValues;
+use OpenStudio\CmsBundle\Settings\SettingStore;
+use PHPUnit\Framework\TestCase;
+use TheliaCMS\Tests\Contract\Page\PageHeadContract;
+use TheliaCMS\Tests\Support\InMemoryHostValues;
+use TheliaCMS\Tests\Support\InMemoryLanguages;
+use TheliaCMS\Tests\Support\InMemoryPageAddresses;
+use TheliaCMS\Tests\Support\InMemoryPageContentRows;
+use TheliaCMS\Tests\Support\InMemoryPageListRows;
+use TheliaCMS\Tests\Support\InMemoryPageRows;
+use TheliaCMS\Tests\Support\InMemoryPageTagRows;
+use TheliaCMS\Tests\Support\InMemoryPageTypeRows;
+use TheliaCMS\Tests\Support\InMemoryPageUrls;
+use TheliaCMS\Tests\Support\InMemorySettingStore;
+
+/**
+ * The head of a page over the doubles of the ports.
+ */
+final class PageHeadsTest extends TestCase
+{
+    use PageHeadContract;
+
+    private InMemoryPageRows $rows;
+
+    private InMemoryPageContentRows $contents;
+
+    private InMemoryPageAddresses $addresses;
+
+    private InMemorySettingStore $store;
+
+    protected function setUp(): void
+    {
+        $this->rows = new InMemoryPageRows();
+        $this->contents = new InMemoryPageContentRows($this->rows);
+        $this->addresses = new InMemoryPageAddresses();
+        $this->store = new InMemorySettingStore();
+    }
+
+    protected function pageRows(): PageRows
+    {
+        return $this->rows;
+    }
+
+    protected function settingStore(): SettingStore
+    {
+        return $this->store;
+    }
+
+    protected function publishedPages(): PublishedPageRepository
+    {
+        // Only the reading of a page's reach is asked of it: the library is never opened.
+        $library = (new \ReflectionClass(CmsMediaLibrary::class))->newInstanceWithoutConstructor();
+        $fields = new PageFields(new PageTypeRepository(new InMemoryPageTypeRows(), $this->rows, new InMemoryPageListRows($this->rows, $this->contents)));
+
+        return new PublishedPageRepository($library, $fields, $this->pageUrlsFor(new InMemoryLanguages(), new InMemoryHostValues()), new InMemoryPageTagRows(), $this->rows, $this->contents);
+    }
+
+    protected function pageUrlsFor(Languages $languages, HostValues $host): PageUrls
+    {
+        return new InMemoryPageUrls($this->addresses, $languages, $host->siteUrl() ?: 'https://site.example');
+    }
+
+    protected function storePage(array $columns = []): int
+    {
+        return $this->rows->store($columns);
+    }
+
+    protected function storeTexts(int $pageId, string $locale, array $columns): void
+    {
+        $this->rows->storeTexts($pageId, $locale, $columns);
+    }
+
+    protected function storeContent(int $pageId, string $locale, array $columns): void
+    {
+        $this->contents->store($pageId, $locale, $columns);
+    }
+
+    protected function writeAddress(int $pageId, string $locale, string $address): void
+    {
+        $this->addresses->write($pageId, $locale, $address);
+    }
+}

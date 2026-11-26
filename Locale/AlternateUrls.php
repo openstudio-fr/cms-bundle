@@ -14,11 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Locale;
 
+use OpenStudio\CmsBundle\Address\SiteBase;
 use OpenStudio\CmsBundle\Locale\Languages;
-use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
-use OpenStudio\CmsBundle\Page\PublishedPageRepository;
-use OpenStudio\CmsBundle\Settings\CmsSettings;
-use OpenStudio\CmsBundle\Settings\HostValues;
+use OpenStudio\CmsBundle\Page\Head\PageAlternates;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Model\ConfigQuery;
@@ -37,12 +35,10 @@ use TheliaCMS\TheliaCMS;
 final readonly class AlternateUrls
 {
     public function __construct(
-        private HostValues $host,
-        private CmsSettings $settings,
         private RequestStack $requestStack,
-        private PublishedPageRepository $pages,
         private Languages $languages,
-        private AdvertisedLanguages $advertised,
+        private PageAlternates $pageAlternates,
+        private SiteBase $siteBase,
     ) {
     }
 
@@ -130,11 +126,7 @@ final readonly class AlternateUrls
 
         $pageId = $request->query->getInt(TheliaCMS::PAGE_VIEW.'_id');
 
-        if ($pageId <= 0 || !$this->advertised->isAdvertised($pageId, $locale)) {
-            return null;
-        }
-
-        return $this->forLocale($locale);
+        return $pageId <= 0 ? null : $this->pageAlternates->advertisedUrl($pageId, $locale);
     }
 
     /**
@@ -156,20 +148,8 @@ final readonly class AlternateUrls
             return null;
         }
 
-        // A page not published in that language has no address there: serving
-        // the French text under an English URL is worse than having no
-        // alternate at all (decision D3, spec §3.6).
-        if (!$this->pages->isReachable($pageId, $locale)) {
-            return null;
-        }
-
-        if ($pageId === $this->settings->homePageId()) {
-            return rtrim($this->baseUrl($locale, $request), '/').'/';
-        }
-
-        $path = $this->path(TheliaCMS::PAGE_VIEW, $pageId, $locale);
-
-        return null === $path ? null : $this->absolute($path, $locale, $request);
+        // The rule of the address of a page in a language is written once, in the core.
+        return $this->pageAlternates->url($pageId, $locale);
     }
 
     /**
@@ -250,15 +230,6 @@ final readonly class AlternateUrls
 
     private function baseUrl(string $locale, Request $request): string
     {
-        // A language has a domain of its own only while the host serves one per language.
-        $language = $this->languages->find($locale);
-
-        if (true === $language?->active && null !== $language->domain) {
-            return $language->domain;
-        }
-
-        $configured = $this->host->siteUrl();
-
-        return '' === $configured ? $request->getSchemeAndHttpHost() : $configured;
+        return $this->siteBase->of($locale);
     }
 }
