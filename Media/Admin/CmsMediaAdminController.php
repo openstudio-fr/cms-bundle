@@ -369,7 +369,7 @@ final readonly class CmsMediaAdminController
             'item' => $item,
             // How many pages and items cite the icon, when the image is one.
             'icon_citation' => null === $item->iconName ? null : $this->iconCitations->of($item->iconName),
-            'usages' => $this->usages->pagesUsing($id),
+            'usages' => $this->usages->pagesUsing($id, $locale),
             'item_usages' => $this->itemUsages($id, $locale),
             'edit_locale' => $locale,
             'edit_language_id' => $lang->getId(),

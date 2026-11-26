@@ -56,6 +56,14 @@ interface MenuRows
     public function sharedMenus(): array;
 
     /**
+     * Every menu, the shared ones and the detached ones: by `menu_locale` ('' first, the shared menus, then the
+     * languages in the order the column sorts them), then by id.
+     *
+     * @return list<StoredMenu>
+     */
+    public function allMenus(): array;
+
+    /**
      * The languages that have a menu of their own under the code, in the order of the locales.
      *
      * @return list<string>

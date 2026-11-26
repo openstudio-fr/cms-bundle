@@ -41,7 +41,7 @@ final class MediaVideoUsageTest extends AdminScreenTestCase
         $usages = $finder->pagesUsing((int) $used->getId());
 
         self::assertCount(1, $usages);
-        self::assertSame((int) $page->getId(), (int) $usages[0]['page']->getId());
+        self::assertSame((int) $page->getId(), $usages[0]['pageId']);
         self::assertSame([(int) $used->getId() => 1, (int) $unused->getId() => 0], $finder->countsFor([(int) $used->getId(), (int) $unused->getId()]));
     }
 

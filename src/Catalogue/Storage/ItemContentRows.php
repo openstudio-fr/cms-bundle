@@ -44,6 +44,13 @@ interface ItemContentRows
     public function held(string $itemType, int $itemId): bool;
 
     /**
+     * Every row, every column, by type, then id, then language: the order is guaranteed.
+     *
+     * @return list<StoredItemContent>
+     */
+    public function all(): array;
+
+    /**
      * The documents of every row, by type, then id, then language.
      *
      * @return list<ItemDocuments>

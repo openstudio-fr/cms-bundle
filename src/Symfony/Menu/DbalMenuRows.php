@@ -86,6 +86,11 @@ final readonly class DbalMenuRows implements MenuRows
         return $this->menus($this->connection->fetchAllAssociative('SELECT * FROM '.self::TABLE.' WHERE menu_locale = ? ORDER BY code', [StoredMenu::SHARED]));
     }
 
+    public function allMenus(): array
+    {
+        return $this->menus($this->connection->fetchAllAssociative('SELECT * FROM '.self::TABLE.' ORDER BY menu_locale, id'));
+    }
+
     public function detachedLocales(string $code): array
     {
         return array_map('strval', $this->connection->fetchFirstColumn(

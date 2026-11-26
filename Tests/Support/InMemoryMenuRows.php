@@ -66,6 +66,14 @@ final class InMemoryMenuRows implements MenuRows
         return array_map($this->stored(...), $ids);
     }
 
+    public function allMenus(): array
+    {
+        $ids = array_keys($this->menus);
+        usort($ids, fn (int $a, int $b): int => GeneralCollation::compare($this->menus[$a]['locale'], $this->menus[$b]['locale']) ?: $a <=> $b);
+
+        return array_map($this->stored(...), $ids);
+    }
+
     public function detachedLocales(string $code): array
     {
         $locales = [];

@@ -130,7 +130,7 @@ final class PageImageTest extends CmsIntegrationTestCase
         $usages = $finder->pagesUsing($imageId);
 
         self::assertCount(1, $usages);
-        self::assertSame((int) $page->getId(), (int) $usages[0]['page']->getId());
+        self::assertSame((int) $page->getId(), $usages[0]['pageId']);
         self::assertSame([$imageId => 1], $finder->countsFor([$imageId]), 'The media grid would show the image as unused.');
     }
 

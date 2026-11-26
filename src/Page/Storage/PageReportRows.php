@@ -37,6 +37,14 @@ interface PageReportRows
     public function documentsHolding(string $text): array;
 
     /**
+     * The content, every column, of the pages out of the bin (the models of the types included), in every language, by
+     * page then language: the order the rows are given in is guaranteed, not the one the table happens to hold.
+     *
+     * @return list<StoredPageContent>
+     */
+    public function contentsOutOfTheBin(): array;
+
+    /**
      * The documents, in every language, of every page out of the bin (the models of the types included), by page then
      * language.
      *

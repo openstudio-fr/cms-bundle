@@ -73,6 +73,11 @@ final class InMemoryItemContentRows implements ItemContentRows
         return $this->count($itemType, $itemId) > 0;
     }
 
+    public function all(): array
+    {
+        return array_map($this->stored(...), $this->sorted(array_keys($this->rows)));
+    }
+
     public function documents(): array
     {
         return $this->documentsOf(array_keys($this->rows));

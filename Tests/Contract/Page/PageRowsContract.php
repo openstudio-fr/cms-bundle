@@ -243,6 +243,59 @@ trait PageRowsContract
         self::assertSame([], $this->pageRows()->titlesIn([], 'fr_FR'));
     }
 
+    public function testTheTextsOfSeveralPagesAreReadInEveryLanguageByPageThenLanguage(): void
+    {
+        $first = $this->storePage();
+        $second = $this->storePage();
+        // The second page holds the language that sorts first, the first page two languages stored the other way round.
+        $this->storeTexts($second, 'en_US', ['title' => 'Second']);
+        $this->storeTexts($first, 'fr_FR', ['title' => 'Premier', 'slug' => 'premier', 'fixed_url' => '/p', 'chapo' => 'Chapo', 'noindex' => 1, 'og_image_id' => 5, 'translated_fields' => '{"a":1}']);
+        $this->storeTexts($first, 'es_ES', ['title' => 'Primero', 'nofollow' => 1]);
+
+        $texts = $this->pageRows()->textsOfPages([$second, $first, $first, $first + 100000]);
+
+        self::assertSame([$first, $second], array_keys($texts), 'By page id (not by the first language met); an id the table does not hold is left out.');
+        self::assertSame(['es_ES', 'fr_FR'], array_keys($texts[$first]), 'By language, whatever the order they were stored in.');
+        self::assertSame(['en_US'], array_keys($texts[$second]), 'A language with no row is absent.');
+        self::assertEquals(new StoredPageTexts('fr_FR', 'Premier', 'premier', '/p', 'Chapo', null, null, null, null, null, 5, null, null, 1, 0, '{"a":1}'), $texts[$first]['fr_FR']);
+        self::assertEquals(new StoredPageTexts('es_ES', 'Primero', nofollow: 1), $texts[$first]['es_ES']);
+        self::assertSame([], $this->pageRows()->textsOfPages([]));
+    }
+
+    public function testThePagesOutOfTheBinComeInTheOrderOfTheTree(): void
+    {
+        $a = $this->storePage(['position' => 5]);
+        $b = $this->storePage(['position' => 1]);
+        $c = $this->storePage(['position' => 1]);
+        $binned = $this->storePage(['position' => 0, 'deleted_at' => '2026-05-06 12:22:32']);
+        $underB = $this->storePage(['parent' => $b, 'position' => 7]);
+        $underA = $this->storePage(['parent' => $a, 'position' => 9]);
+        $own = [$a, $b, $c, $binned, $underB, $underA];
+
+        $ids = array_values(array_filter(array_map(static fn ($page): int => $page->id, $this->pageRows()->inTreeOrder()), static fn (int $id): bool => \in_array($id, $own, true)));
+
+        // By parent, then position, then id: a position alone would put the child of b (7) before the child of a (9).
+        self::assertSame([$b, $c, $a, $underA, $underB], $ids, 'The bin is out.');
+    }
+
+    public function testThePagesShowingAnImageAreThoseOutOfTheBinByPageId(): void
+    {
+        $image = random_int(1000000, 8000000);
+        $first = $this->storePage(['image_id' => $image]);
+        $second = $this->storePage(['image_id' => $image + 1]);
+        $third = $this->storePage(['image_id' => $image]);
+        $binned = $this->storePage(['image_id' => $image, 'deleted_at' => '2026-05-06 12:22:32']);
+        $this->storePage(['image_id' => $image + 2]);
+        $this->storePage();
+
+        $showing = $this->pageRows()->showing([$image + 1, $image, $image]);
+
+        self::assertSame([$first, $second, $third], array_keys($showing), 'By page id, the bin is out.');
+        self::assertSame([$first => $image, $second => $image + 1, $third => $image], $showing);
+        self::assertArrayNotHasKey($binned, $showing);
+        self::assertSame([], $this->pageRows()->showing([]));
+    }
+
     public function testAPageInTheBinIsReadAsAnyOtherAndItsDateTellsIt(): void
     {
         $id = $this->storePage(['deleted_at' => '2026-05-06 12:22:32']);

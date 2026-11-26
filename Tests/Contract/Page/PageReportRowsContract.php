@@ -96,6 +96,55 @@ trait PageReportRowsContract
         self::assertSame(['fr_FR'], $this->localesOf($this->pageReportRows()->documentsHolding($mark.' ecrit'), $accented), 'No accent either.');
     }
 
+    public function testTheContentOfEveryPageOutOfTheBinIsReadWithItsColumnsByPageThenLanguage(): void
+    {
+        $first = $this->storePage();
+        $second = $this->storePage();
+        $binned = $this->storePage(['deleted_at' => '2026-01-01 00:00:00']);
+        $model = $this->storePage(['model' => 1]);
+        // Stored in the reverse of the order they must come in.
+        $this->storeContent($second, 'en_US', ['draft_document' => 'doc-b-en']);
+        $this->storeContent($first, 'fr_FR', [
+            'draft_document' => 'doc-a-fr',
+            'draft_html' => '<p>draft</p>',
+            'published_document' => 'pub-a-fr',
+            'published_html' => '<p>published</p>',
+            'published_at' => '2026-03-04 10:20:30',
+            'draft_updated_by' => 3,
+            'draft_version' => 4,
+            'draft_provenance' => '{"a":1}',
+            'published_provenance' => '{"b":2}',
+            'translated_from' => 'en_US',
+            'source_fingerprint' => 'abc',
+            'created_at' => '2026-01-02 03:04:05',
+            'updated_at' => '2026-02-03 04:05:06',
+        ]);
+        $this->storeContent($first, 'en_US', ['draft_document' => 'doc-a-en']);
+        $this->storeContent($binned, 'fr_FR', ['draft_document' => 'doc-binned']);
+        $this->storeContent($model, 'fr_FR', ['draft_document' => 'doc-model']);
+
+        $rows = array_values(array_filter($this->pageReportRows()->contentsOutOfTheBin(), static fn ($row): bool => \in_array($row->pageId, [$first, $second, $binned, $model], true)));
+
+        self::assertSame([[$first, 'en_US'], [$first, 'fr_FR'], [$second, 'en_US'], [$model, 'fr_FR']], array_map(static fn ($row): array => [$row->pageId, $row->locale], $rows), 'By page, then language (not by language, then page); the bin is out, a model is in.');
+        $content = $rows[1];
+        self::assertSame('doc-a-fr', $content->draftDocument);
+        self::assertSame('<p>draft</p>', $content->draftHtml);
+        self::assertSame('pub-a-fr', $content->publishedDocument);
+        self::assertSame('<p>published</p>', $content->publishedHtml);
+        self::assertEquals(new \DateTimeImmutable('2026-03-04 10:20:30'), $content->publishedAt);
+        self::assertSame(3, $content->draftUpdatedBy);
+        self::assertSame(4, $content->draftVersion);
+        self::assertSame('{"a":1}', $content->draftProvenance);
+        self::assertSame('{"b":2}', $content->publishedProvenance);
+        self::assertSame('en_US', $content->translatedFrom);
+        self::assertSame('abc', $content->sourceFingerprint);
+        self::assertEquals(new \DateTimeImmutable('2026-01-02 03:04:05'), $content->createdAt);
+        self::assertEquals(new \DateTimeImmutable('2026-02-03 04:05:06'), $content->updatedAt);
+        self::assertNull($rows[0]->draftHtml);
+        self::assertNull($rows[0]->publishedAt);
+        self::assertNull($rows[0]->draftUpdatedBy);
+    }
+
     public function testTheDocumentsOfEveryPageOutOfTheBinAreReadByPageThenLanguage(): void
     {
         $first = $this->storePage();

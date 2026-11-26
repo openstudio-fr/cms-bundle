@@ -620,6 +620,24 @@ trait MenuRowsContract
         self::assertSame([$detached], $this->menuRows()->existingIds([$shared, $detached]), 'A deleted menu is gone.');
     }
 
+    public function testEveryMenuIsReadSharedOnesFirstThenByLanguageThenById(): void
+    {
+        // Added in the reverse of the order they must come in, the codes sorting the other way round than the ids.
+        $fr = $this->menuRows()->addMenu('z-'.$this->aCode(), 'fr_FR', true, ['fr_FR' => 'Barre']);
+        $en = $this->menuRows()->addMenu('y-'.$this->aCode(), 'en_US', true);
+        $enSecond = $this->menuRows()->addMenu('a-'.$this->aCode(), 'en_US', true);
+        $sharedSecond = $this->menuRows()->addMenu('b-'.$this->aCode(), '', false, ['en_US' => 'Second']);
+        $shared = $this->menuRows()->addMenu('x-'.$this->aCode(), '', true);
+        $own = [$fr, $en, $enSecond, $sharedSecond, $shared];
+
+        $menus = array_values(array_filter($this->menuRows()->allMenus(), static fn (StoredMenu $menu): bool => \in_array($menu->id, $own, true)));
+
+        self::assertSame([$sharedSecond, $shared, $en, $enSecond, $fr], array_map(static fn (StoredMenu $menu): int => $menu->id, $menus));
+        self::assertSame(['en_US' => 'Second'], $menus[0]->titles);
+        self::assertFalse($menus[0]->visible);
+        self::assertSame(['fr_FR' => 'Barre'], $menus[4]->titles);
+    }
+
     public function testNoIdsAsksAboutAnyTargetOfTheType(): void
     {
         $this->anEntry($this->menuRows()->addMenu($this->aCode(), '', true), type: 'sort-of-a-type', target: 1);

@@ -448,6 +448,78 @@ final readonly class DbalPageRows implements PageRows
         ));
     }
 
+    public function textsOfPages(array $ids): array
+    {
+        $ids = array_values(array_unique($ids));
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT id, locale, title, slug, fixed_url, chapo, description, meta_title, meta_description, og_title, og_description, og_image_id,'
+            .' twitter_card, canonical, noindex, nofollow, translated_fields FROM '.self::TEXTS.' WHERE id IN (?) ORDER BY id, locale',
+            [$ids],
+            [ArrayParameterType::INTEGER],
+        );
+
+        $texts = [];
+
+        foreach ($rows as $row) {
+            $locale = (string) $row['locale'];
+            $texts[(int) $row['id']][$locale] = new StoredPageTexts(
+                $locale,
+                self::text($row['title']),
+                self::text($row['slug']),
+                self::text($row['fixed_url']),
+                self::text($row['chapo']),
+                self::text($row['description']),
+                self::text($row['meta_title']),
+                self::text($row['meta_description']),
+                self::text($row['og_title']),
+                self::text($row['og_description']),
+                self::number($row['og_image_id']),
+                self::text($row['twitter_card']),
+                self::text($row['canonical']),
+                (int) $row['noindex'],
+                (int) $row['nofollow'],
+                self::text($row['translated_fields']),
+            );
+        }
+
+        return $texts;
+    }
+
+    public function inTreeOrder(): array
+    {
+        return array_map($this->page(...), $this->connection->fetchAllAssociative(
+            'SELECT '.self::PAGE_COLUMNS.' FROM '.self::TABLE.' WHERE deleted_at IS NULL ORDER BY parent, position, id',
+        ));
+    }
+
+    public function showing(array $imageIds): array
+    {
+        $imageIds = array_values(array_unique($imageIds));
+
+        if ([] === $imageIds) {
+            return [];
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT id, image_id FROM '.self::TABLE.' WHERE deleted_at IS NULL AND image_id IN (?) ORDER BY id',
+            [$imageIds],
+            [ArrayParameterType::INTEGER],
+        );
+
+        $pages = [];
+
+        foreach ($rows as $row) {
+            $pages[(int) $row['id']] = (int) $row['image_id'];
+        }
+
+        return $pages;
+    }
+
     public function modelsOf(string $pageType): array
     {
         return array_map(intval(...), $this->connection->fetchFirstColumn('SELECT id FROM '.self::TABLE.' WHERE page_type = ? AND model = 1 ORDER BY id', [$pageType]));

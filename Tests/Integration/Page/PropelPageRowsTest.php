@@ -93,6 +93,37 @@ final class PropelPageRowsTest extends IntegrationTestCase
         self::assertSame("{\"b\":\"\u{1F600}\"}", $texts->translatedFields);
     }
 
+    /** The texts of several pages read by SQL: what the models spelled out as references comes back as characters. */
+    public function testTheTextsOfSeveralPagesAreReadAsCharactersAndInOneStatement(): void
+    {
+        $id = $this->storePage();
+        $other = $this->storePage();
+        $this->storeTexts($id, 'fr_FR', ['title' => 'T']);
+        $this->storeTexts($other, 'fr_FR', ['title' => 'U']);
+        Propel::getConnection('TheliaMain')->prepare('UPDATE cms_page_i18n SET title = ?, slug = ?, fixed_url = ?, chapo = ?, description = ?, meta_title = ?, meta_description = ?, og_title = ?, og_description = ?, twitter_card = ?, canonical = ?, translated_fields = ? WHERE id = ? AND locale = ?')
+            ->execute(['T&#128512;', 's&#128512;', 'f&#128512;', 'C&#128512;', 'D&#128512;', 'MT&#128512;', 'MD&#128512;', 'OT&#128512;', 'OD&#128512;', 'tc&#128512;', 'https://example.test/&#128512;', '{"b":"&#128512;"}', $id, 'fr_FR']);
+
+        $texts = $this->pageRows()->textsOfPages([$id, $other])[$id]['fr_FR'];
+
+        self::assertSame("T\u{1F600}", $texts->title);
+        self::assertSame("s\u{1F600}", $texts->slug);
+        self::assertSame("f\u{1F600}", $texts->fixedUrl);
+        self::assertSame("C\u{1F600}", $texts->chapo);
+        self::assertSame("D\u{1F600}", $texts->description);
+        self::assertSame("MT\u{1F600}", $texts->metaTitle);
+        self::assertSame("MD\u{1F600}", $texts->metaDescription);
+        self::assertSame("OT\u{1F600}", $texts->ogTitle);
+        self::assertSame("OD\u{1F600}", $texts->ogDescription);
+        self::assertSame("tc\u{1F600}", $texts->twitterCard);
+        self::assertSame("https://example.test/\u{1F600}", $texts->canonical);
+        self::assertSame("{\"b\":\"\u{1F600}\"}", $texts->translatedFields);
+        self::assertSame(0, $this->statementsFor(fn () => $this->pageRows()->textsOfPages([])));
+        self::assertSame(1, $this->statementsFor(fn () => $this->pageRows()->textsOfPages([$id, $other, 987654])));
+        self::assertSame(1, $this->statementsFor(fn () => $this->pageRows()->inTreeOrder()));
+        self::assertSame(0, $this->statementsFor(fn () => $this->pageRows()->showing([])));
+        self::assertSame(1, $this->statementsFor(fn () => $this->pageRows()->showing([1, 2, 3])));
+    }
+
     /** The list reads by SQL too: what the models spelled out as references comes back as characters. */
     public function testTheReferencesOfAListAreReadAsCharacters(): void
     {
