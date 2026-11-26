@@ -14,8 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
+use OpenStudio\CmsBundle\Page\PageTemplateResolver;
 use OpenStudio\CmsBundle\Page\PublishedPage;
-use TheliaCMS\Front\ThemeTemplateRenderer;
 use TheliaCMS\Partial\PartialRenderer;
 
 /**

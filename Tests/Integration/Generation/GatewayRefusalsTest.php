@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -69,7 +70,6 @@ use TheliaCMS\Generation\TranslationGraft;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
-use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 

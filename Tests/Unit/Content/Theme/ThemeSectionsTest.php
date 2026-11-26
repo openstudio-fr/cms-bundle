@@ -142,29 +142,30 @@ final class ThemeSectionsTest extends TestCase
     }
 
     /**
-     * Flexy 1.3.0 declares nothing: the headings of its toolkit are offered to
-     * it and to its children, unless the nearest declaration names its own.
+     * Flexy 1.3.0 declares nothing: a theme that ships a look for each heading
+     * level is offered the six headings, unless the nearest declaration names
+     * its own. Which theme does is the host's answer, not decided by a name here.
      */
-    public function testFlexyAndItsChildrenGetTheHeadingsOfItsToolkit(): void
+    public function testAThemeThatShipsHeadingLooksGetsTheSixHeadings(): void
     {
         $root = sys_get_temp_dir().'/theliacms-themes-'.bin2hex(random_bytes(4));
-        mkdir($root.'/flexy', 0o777, true);
+        mkdir($root.'/toolkit', 0o777, true);
         mkdir($root.'/child/config', 0o777, true);
 
         try {
-            self::assertSame(ThemeSections::FLEXY_HEADING_STYLES, ThemeSections::declaredIn([$root.'/flexy'])->headingStyles);
+            self::assertSame(ThemeSections::HEADING_LOOKS, ThemeSections::declaredIn([$root.'/toolkit'], true)->headingStyles);
 
             file_put_contents($root.'/child/config/theliacms.yaml', "sections:\n    components:\n        - Molecules:Rating:Base\n");
-            $child = ThemeSections::declaredIn([$root.'/child', $root.'/flexy/']);
+            $child = ThemeSections::declaredIn([$root.'/child', $root.'/toolkit/'], true);
             self::assertSame(['Molecules:Rating:Base'], $child->components);
-            self::assertSame(ThemeSections::FLEXY_HEADING_STYLES, $child->headingStyles, 'A child of Flexy declaring none of its own.');
+            self::assertSame(ThemeSections::HEADING_LOOKS, $child->headingStyles, 'A theme declaring none of its own.');
 
-            self::assertSame([], ThemeSections::declaredIn([$root.'/child'])->headingStyles, 'Another theme gets none.');
+            self::assertSame([], ThemeSections::declaredIn([$root.'/child', $root.'/toolkit'])->headingStyles, 'A theme the host says ships none gets none, whatever the folders are called.');
         } finally {
             @unlink($root.'/child/config/theliacms.yaml');
             @rmdir($root.'/child/config');
             @rmdir($root.'/child');
-            @rmdir($root.'/flexy');
+            @rmdir($root.'/toolkit');
             @rmdir($root);
         }
     }

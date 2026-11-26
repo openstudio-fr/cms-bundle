@@ -15,12 +15,14 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Skill;
 
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Skill\SkillFiles;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
+use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Model\CmsSkillQuery;
 use TheliaCMS\Skill\PropelSkillRows;
-use TheliaCMS\Skill\SkillFiles;
-use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Theme\TheliaFrontTheme;
 
 /**
  * The shipped files are sown once, the site edits the rows, and a file that
@@ -162,7 +164,7 @@ final class SkillRepositoryTest extends CmsIntegrationTestCase
     {
         return new SkillRepository(
             new PropelSkillRows(),
-            new SkillFiles($this->getService(TemplateHelperInterface::class), $this->directory),
+            new SkillFiles(new TheliaFrontTheme($this->getService(ParserResolver::class), $this->getService(TemplateHelperInterface::class)), $this->directory),
             $this->getService(AdministratorAccess::class),
         );
     }

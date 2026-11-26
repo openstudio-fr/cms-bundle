@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SitePropRows;
 use OpenStudio\CmsBundle\Generation\Admin\BriefType;
 use OpenStudio\CmsBundle\Generation\Admin\ChangeType;
+use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
 use OpenStudio\CmsBundle\Generation\Admin\ReferenceFileType;
 use OpenStudio\CmsBundle\Generation\Admin\TranslateType;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;

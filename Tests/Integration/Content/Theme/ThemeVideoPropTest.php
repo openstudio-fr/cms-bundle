@@ -20,12 +20,11 @@ use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use Psr\Log\NullLogger;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Pipeline\PublishedContentSanitizer;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use TheliaCMS\Tests\Support\Mp4Videos;
 use TheliaLibrary\Model\LibraryImage;
 
@@ -157,13 +156,8 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
             @rmdir($directory);
         });
 
-        $theme = $this->createStub(TemplateDefinition::class);
-        $theme->method('getAbsolutePath')->willReturn($directory);
-        $theme->method('getParentList')->willReturn([]);
+        $theme = new InMemoryFrontTheme([$directory]);
 
-        $templates = $this->createStub(TemplateHelperInterface::class);
-        $templates->method('getActiveFrontTemplate')->willReturn($theme);
-
-        return new PublishedContentSanitizer(theme: new ThemeComponentSections($templates, $this->getService(ComponentPropsReader::class), $this->createStub(ComponentRendererInterface::class), new NullLogger()));
+        return new PublishedContentSanitizer(theme: new ThemeComponentSections($theme, $this->getService(ComponentPropsReader::class), $this->createStub(ComponentRendererInterface::class), new NullLogger()));
     }
 }

@@ -27,11 +27,11 @@ use OpenStudio\CmsBundle\Form\Storage\FormTexts;
 use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
+use OpenStudio\CmsBundle\Partial\PartialCache;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Partial\Definition\FormPartial;
-use TheliaCMS\Partial\PartialCache;
 
 /**
  * Every write to a form goes through here, so no caller can forget what has to

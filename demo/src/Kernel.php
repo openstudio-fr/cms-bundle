@@ -53,6 +53,7 @@ use OpenStudio\CmsBundle\Storage\Transactions;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -203,6 +204,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PageListRows::class, PageListRows::class)->public();
             $services->alias('test.'.PageReportRows::class, PageReportRows::class)->public();
             $services->alias('test.'.PageSearchRows::class, PageSearchRows::class)->public();
+            $services->alias('test.'.FrontTheme::class, FrontTheme::class)->public();
         }
     }
 

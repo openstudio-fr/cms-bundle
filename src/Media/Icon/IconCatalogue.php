@@ -12,10 +12,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Icon;
+namespace OpenStudio\CmsBundle\Media\Icon;
 
-use OpenStudio\CmsBundle\Media\Icon\IconName;
-use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgPreviewTint;
 
 /**

@@ -18,9 +18,8 @@ use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 
 /**
@@ -42,16 +41,12 @@ trait InTheme
                 file_put_contents($directory.'/config/theliacms.yaml', $declaration);
             }
 
-            $theme = $this->createStub(TemplateDefinition::class);
-            $theme->method('getAbsolutePath')->willReturn($directory);
-            $theme->method('getParentList')->willReturn([]);
-
-            $templates = $this->createStub(TemplateHelperInterface::class);
-            $templates->method('getActiveFrontTemplate')->willReturn($theme);
+            // As the Thelia adapter answers for the Flexy theme: its toolkit ships a look for each heading.
+            $theme = new InMemoryFrontTheme([$directory], headingLooks: 'flexy' === $name);
 
             $test(new ThemeComponentSections(
-                $templates,
-                new ComponentPropsReader($twig ?? $this->createStub(Environment::class), $this->createStub(UrlGeneratorInterface::class)),
+                $theme,
+                new ComponentPropsReader($twig ?? $this->createStub(Environment::class), $this->createStub(UrlGeneratorInterface::class), $theme),
                 $this->createStub(ComponentRendererInterface::class),
                 new NullLogger(),
             ));

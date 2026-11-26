@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Twig;
 
 use OpenStudio\CmsBundle\Content\ExampleRenderingInterface;
+use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\MediaFile;
@@ -31,7 +32,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Content\Partial\PartialSection;
 use TheliaCMS\Content\Pipeline\ImageRewriter;
 use TheliaCMS\Content\SectionCatalog;
-use TheliaCMS\Front\ThemeTemplateRenderer;
 use TheliaCMS\Http\ShownTags;
 use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Menu\CmsMenuProvider;

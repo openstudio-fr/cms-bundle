@@ -18,13 +18,14 @@ use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 
 /**
  * The props of a Twig component of the theme, read off its template.
  *
- * A component of the Flexy theme documents its props twice, and both are read:
+ * A component of a theme (the toolkit of Flexy, for one) documents its props twice, and both are read:
  * a comment per prop at the top of the template, `{# @prop name type what it
  * is for #}`, and the `{% props name = default, … %}` tag that declares them.
  * The comment gives the type and the meaning, the tag the default; a prop
@@ -65,6 +66,7 @@ final readonly class ComponentPropsReader
     public function __construct(
         private Environment $twig,
         private UrlGeneratorInterface $urls,
+        private FrontTheme $theme,
     ) {
     }
 
@@ -74,7 +76,7 @@ final readonly class ComponentPropsReader
      */
     public function templateOf(string $component): ?string
     {
-        $template = '@Flexy/'.str_replace(':', '/', $component).'.html.twig';
+        $template = '@'.$this->theme->componentNamespace().'/'.str_replace(':', '/', $component).'.html.twig';
 
         return $this->twig->getLoader()->exists($template) ? $template : null;
     }

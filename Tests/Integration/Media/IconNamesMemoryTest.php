@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Media;
 
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
-use TheliaCMS\Media\Icon\KnownIcons;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaLibrary\Model\LibraryImage;

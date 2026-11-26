@@ -47,6 +47,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
+use OpenStudio\CmsBundle\Partial\PartialFragmentRenderer;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -56,6 +57,7 @@ use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use SEOne\Service\SeoDefaultModels\SeoElementInterface;
@@ -112,7 +114,6 @@ use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\PropelPageSearchRows;
 use TheliaCMS\Page\PropelPageTagRows;
 use TheliaCMS\Page\PropelPageTypeRows;
-use TheliaCMS\Partial\PartialFragmentRenderer;
 use TheliaCMS\Script\PropelScriptRows;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
 use TheliaCMS\Security\CmsAdminResourcesCompiler;
@@ -125,6 +126,7 @@ use TheliaCMS\Settings\ModuleConfigSettingStore;
 use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Skill\PropelSkillRows;
 use TheliaCMS\Storage\PropelTransactionBoundary;
+use TheliaCMS\Theme\TheliaFrontTheme;
 use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 use TheliaCMS\Webhook\WebhookEventsCompiler;
 // The class CmsPageIndex extends. Importing it costs nothing when TntSearch is
@@ -598,6 +600,9 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(PageSearchRows::class, PropelPageSearchRows::class);
         $servicesConfigurator->alias(ItemContentRows::class, PropelItemContentRows::class);
         $servicesConfigurator->alias(ItemRevisionRows::class, PropelItemRevisionRows::class);
+
+        // The front theme: the active template of Thelia, its parents and its parser.
+        $servicesConfigurator->alias(FrontTheme::class, TheliaFrontTheme::class);
 
         // SEOne is a soft dependency. Autodiscovering CmsPageSeoElement would
         // reflect a class implementing an interface that does not exist on a

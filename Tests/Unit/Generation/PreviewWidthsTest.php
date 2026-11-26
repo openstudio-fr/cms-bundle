@@ -14,8 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation;
 
+use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Admin\PreviewWidths;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 /**
  * The widths the preview of the content screen offers: the breakpoints of
@@ -64,5 +65,24 @@ final class PreviewWidthsTest extends TestCase
 
         self::assertSame(['Mobile S', 'Mobile M', 'Mobile L', 'Tablet', 'Small Desktop', 'Desktop', 'Large Desktop'], array_column($widths, 'label'));
         self::assertSame([320, 390, 640, 768, 1024, 1366, 1680], array_column($widths, 'px'));
+    }
+
+    public function testTheWidthsAreReadFromTheFoldersOfTheThemeNearestFirst(): void
+    {
+        file_put_contents($this->directory.'/child/'.PreviewWidths::VARIABLES_FILE, "@theme {\n  --breakpoint-md: 50rem;\n}\n");
+        file_put_contents($this->directory.'/parent/'.PreviewWidths::VARIABLES_FILE, "@theme {\n  --breakpoint-lg: 70rem;\n}\n");
+
+        $widths = (new PreviewWidths(new InMemoryFrontTheme([$this->directory.'/child', $this->directory.'/parent'])))->widths();
+
+        self::assertSame([['label' => 'Tablet', 'px' => 800]], $widths, 'The nearest tokens file answers whole, the parent one is not mixed in.');
+    }
+
+    public function testAParentTokensFileAnswersWhenTheThemeHasNone(): void
+    {
+        file_put_contents($this->directory.'/parent/'.PreviewWidths::VARIABLES_FILE, "@theme {\n  --breakpoint-lg: 70rem;\n}\n");
+
+        $widths = (new PreviewWidths(new InMemoryFrontTheme([$this->directory.'/bare', $this->directory.'/parent'])))->widths();
+
+        self::assertSame([['label' => 'Small Desktop', 'px' => 1120]], $widths);
     }
 }

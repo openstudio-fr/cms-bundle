@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration;
 
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
+use OpenStudio\CmsBundle\Partial\PartialCache;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Thelia\Core\Template\TemplateDefinition;
@@ -33,7 +34,6 @@ use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\PageDraft;
 use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Page\PropelPageRows;
-use TheliaCMS\Partial\PartialCache;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 /**

@@ -14,16 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Twig;
 
+use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
 use OpenStudio\CmsBundle\Page\PublishedPage;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Core\Template\ParserInterface;
-use TheliaCMS\Front\ThemeTemplateRenderer;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Page\Document\PageDocumentStorage;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\PublishedPageRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Integration\Theme\WritesFrontThemes;
 use TheliaCMS\Twig\CmsExtension;
 
 /**
@@ -35,12 +36,12 @@ use TheliaCMS\Twig\CmsExtension;
  */
 final class PageDocumentsBlockTest extends CmsIntegrationTestCase
 {
+    use WritesFrontThemes;
+
     /** @var list<string> paths of the temporary uploads */
     private array $uploads = [];
 
     private string $themeDirectory = '';
-
-    private string $realThemePath = '';
 
     protected function setUp(): void
     {
@@ -49,23 +50,16 @@ final class PageDocumentsBlockTest extends CmsIntegrationTestCase
         $this->useAnInstalledFrontTheme();
 
         // The active theme may ship its own cms-page-documents.html.twig (the Weitech one does): measure the module
-        // template and the override branch against a directory of the test instead, empty unless a test fills it.
-        $this->themeDirectory = sys_get_temp_dir().'/cms-block-theme-'.bin2hex(random_bytes(4));
-        mkdir($this->themeDirectory, 0o777, true);
-        $renderer = $this->renderer();
-        // Resolved first: resolving sets the path of the active theme.
-        $parser = $this->parser();
-        $property = new \ReflectionProperty($renderer, 'themePath');
-        $this->realThemePath = (string) $property->getValue($renderer);
-        $property->setValue($renderer, $this->themeDirectory);
-        $parser->getTwig()->getLoader()->prependPath($this->themeDirectory);
+        // template and the override branch against a theme of the test instead, empty unless a test fills it.
+        $name = 'cmsfx-block-'.bin2hex(random_bytes(4));
+        $this->themeDirectory = $this->writeTheme($name, null, ['index.html.twig' => 'index']);
+        $this->activateTheme($name);
+        $this->parser()->getTwig()->getLoader()->prependPath($this->themeDirectory);
     }
 
     protected function tearDown(): void
     {
-        array_map('unlink', glob($this->themeDirectory.'/*') ?: []);
-        @rmdir($this->themeDirectory);
-        (new \ReflectionProperty($this->renderer(), 'themePath'))->setValue($this->renderer(), $this->realThemePath);
+        $this->forgetWrittenThemes();
 
         $storage = new PageDocumentStorage();
 
@@ -191,7 +185,9 @@ final class PageDocumentsBlockTest extends CmsIntegrationTestCase
 
     private function parser(): ParserInterface
     {
-        return (new \ReflectionMethod($this->renderer(), 'parser'))->invoke($this->renderer());
+        $theme = (new \ReflectionProperty($this->renderer(), 'theme'))->getValue($this->renderer());
+
+        return (new \ReflectionMethod($theme, 'parser'))->invoke($theme);
     }
 
     private function givenDocument(CmsPage $page, string $name, string $content): void

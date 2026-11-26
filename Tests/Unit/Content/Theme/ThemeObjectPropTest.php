@@ -20,10 +20,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\Theme\ThemeComponentSection;
 use TheliaCMS\Content\Theme\ThemeComponentSections;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -85,15 +84,11 @@ final class ThemeObjectPropTest extends TestCase
 
     private function catalogue(?array &$received): ThemeComponentSections
     {
-        $theme = $this->createStub(TemplateDefinition::class);
-        $theme->method('getAbsolutePath')->willReturn($this->directory);
-        $theme->method('getParentList')->willReturn([]);
-        $templates = $this->createStub(TemplateHelperInterface::class);
-        $templates->method('getActiveFrontTemplate')->willReturn($theme);
+        $theme = new InMemoryFrontTheme([$this->directory]);
 
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturnCallback(static fn (string $route): string => '/'.$route);
-        $reader = new ComponentPropsReader(new Environment(new ArrayLoader(['@Flexy/Layouts/Band/Base.html.twig' => self::TEMPLATE])), $urls);
+        $reader = new ComponentPropsReader(new Environment(new ArrayLoader(['@Flexy/Layouts/Band/Base.html.twig' => self::TEMPLATE])), $urls, $theme);
 
         $renderer = $this->createStub(ComponentRendererInterface::class);
         $renderer->method('createAndRender')->willReturnCallback(static function (string $name, array $props) use (&$received): string {
@@ -102,6 +97,6 @@ final class ThemeObjectPropTest extends TestCase
             return '<div></div>';
         });
 
-        return new ThemeComponentSections($templates, $reader, $renderer, new NullLogger());
+        return new ThemeComponentSections($theme, $reader, $renderer, new NullLogger());
     }
 }

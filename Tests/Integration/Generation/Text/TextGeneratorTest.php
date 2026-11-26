@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Ai\AiFinishReason;
@@ -38,7 +39,6 @@ use TheliaCMS\Generation\Text\TextRequest;
 use TheliaCMS\Generation\Text\TextSanitizer;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 

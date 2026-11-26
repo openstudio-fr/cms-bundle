@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Translation\LocaleSwitcher;
@@ -28,7 +29,6 @@ use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use TheliaCMS\Content\ImageFraming;
 use TheliaCMS\Content\SectionDefinitionInterface;
 use TheliaCMS\Content\VideoSource;
-use TheliaCMS\Media\Icon\KnownIcons;
 use TheliaCMS\Media\Video\VideoPoster;
 
 /**

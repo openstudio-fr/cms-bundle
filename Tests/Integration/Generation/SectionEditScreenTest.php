@@ -419,7 +419,7 @@ final class SectionEditScreenTest extends AdminScreenTestCase
 
         $styles = $form->filter('[name="cms_section_title[style]"]')->each(static fn (Crawler $field): string => (string) ($field->attr('value') ?? ''));
         $styles = [] !== array_filter($styles) ? $styles : $form->filter('[name="cms_section_title[style]"] option')->each(static fn (Crawler $option): string => (string) $option->attr('value'));
-        self::assertSame([HeadingSection::LEVEL_STYLE, ...array_keys(ThemeSections::FLEXY_HEADING_STYLES)], array_values(array_filter($styles)), 'The look of the level, then the headings of the toolkit.');
+        self::assertSame([HeadingSection::LEVEL_STYLE, ...array_keys(ThemeSections::HEADING_LOOKS)], array_values(array_filter($styles)), 'The look of the level, then the headings of the toolkit.');
 
         $values = $form->form()->getPhpValues();
         $values['cms_section_title']['level'] = 'h3';

@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -400,12 +401,26 @@ final class ComponentPropsReaderTest extends TestCase
         return $props;
     }
 
+    public function testAComponentIsReadUnderTheNamespaceTheThemeGives(): void
+    {
+        $loader = new ArrayLoader([
+            '@Parts/Atoms/Pill/Base.html.twig' => '{# @prop label string The label of the parts theme #}',
+            '@Flexy/Atoms/Pill/Base.html.twig' => '{# @prop label string The label of another theme #}',
+        ]);
+        $urls = $this->createStub(UrlGeneratorInterface::class);
+        $reader = new ComponentPropsReader(new Environment($loader), $urls, new InMemoryFrontTheme(componentNamespace: 'Parts'));
+
+        self::assertSame('@Parts/Atoms/Pill/Base.html.twig', $reader->templateOf('Atoms:Pill:Base'));
+        self::assertSame('The label of the parts theme', $reader->read('Atoms:Pill:Base')['schema']->props[0]->help);
+        self::assertNull((new ComponentPropsReader(new Environment($loader), $urls, new InMemoryFrontTheme(componentNamespace: 'Other')))->templateOf('Atoms:Pill:Base'), 'A theme names its own namespace; no other one is read.');
+    }
+
     private function reader(): ComponentPropsReader
     {
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturnCallback(static fn (string $route): string => '/'.$route);
 
-        return new ComponentPropsReader(new Environment(new ArrayLoader()), $urls);
+        return new ComponentPropsReader(new Environment(new ArrayLoader()), $urls, new InMemoryFrontTheme());
     }
 
     public function testAnIconIsReadAtTheTopAndInTheRowsOfAList(): void

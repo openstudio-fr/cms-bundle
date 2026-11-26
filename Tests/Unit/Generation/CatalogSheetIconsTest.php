@@ -17,15 +17,14 @@ namespace TheliaCMS\Tests\Unit\Generation;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
+use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
 use TheliaCMS\Content\SectionCatalog;
 use TheliaCMS\Content\SectionDefinitionInterface;
 use TheliaCMS\Generation\CatalogSheet;
-use TheliaCMS\Media\Icon\KnownIcons;
-use TheliaCMS\Media\Icon\ThemeIcons;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 /**
  * The model is told which icons it may name, once for the sheet.
@@ -113,11 +112,7 @@ final class CatalogSheetIconsTest extends TestCase
                 return $this->names;
             }
         };
-        $active = $this->createStub(TemplateDefinition::class);
-        $active->method('getAbsolutePath')->willReturn($this->directory.'/theme');
-        $active->method('getParentList')->willReturn([]);
-        $helper = $this->createStub(TemplateHelperInterface::class);
-        $helper->method('getActiveFrontTemplate')->willReturn($active);
+        $helper = new InMemoryFrontTheme([$this->directory.'/theme']);
 
         return new CatalogSheet(new SectionCatalog($definitions), new KnownIcons($finder, new ThemeIcons($helper)));
     }

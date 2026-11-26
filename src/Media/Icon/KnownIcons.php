@@ -12,10 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Icon;
-
-use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
-use OpenStudio\CmsBundle\Media\Icon\IconName;
+namespace OpenStudio\CmsBundle\Media\Icon;
 
 /**
  * The icons a page may draw right now: the icons of the active front theme

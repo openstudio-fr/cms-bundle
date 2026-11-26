@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Media\Icon;
 
+use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
-use TheliaCMS\Media\Icon\ThemeIcons;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 final class ThemeIconsTest extends TestCase
 {
@@ -72,8 +72,8 @@ final class ThemeIconsTest extends TestCase
 
     public function testASiteWithoutAnActiveThemeGivesAnEmptyListWithoutAnError(): void
     {
-        $helper = $this->createStub(TemplateHelperInterface::class);
-        $helper->method('getActiveFrontTemplate')->willThrowException(new \RuntimeException('No template.'));
+        $helper = $this->createStub(FrontTheme::class);
+        $helper->method('directories')->willThrowException(new \RuntimeException('No template.'));
 
         self::assertSame([], (new ThemeIcons($helper))->names());
     }
@@ -92,15 +92,8 @@ final class ThemeIconsTest extends TestCase
         }
     }
 
-    private function helper(string $theme, string ...$parents): TemplateHelperInterface
+    private function helper(string $theme, string ...$parents): FrontTheme
     {
-        $definition = fn (string $name): TemplateDefinition => $this->createConfiguredStub(TemplateDefinition::class, ['getAbsolutePath' => $this->directory.'/'.$name]);
-        $active = $this->createStub(TemplateDefinition::class);
-        $active->method('getAbsolutePath')->willReturn($this->directory.'/'.$theme);
-        $active->method('getParentList')->willReturn(array_map($definition, $parents));
-        $helper = $this->createStub(TemplateHelperInterface::class);
-        $helper->method('getActiveFrontTemplate')->willReturn($active);
-
-        return $helper;
+        return new InMemoryFrontTheme(array_map(fn (string $name): string => $this->directory.'/'.$name, [$theme, ...$parents]));
     }
 }

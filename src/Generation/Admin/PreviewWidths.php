@@ -12,10 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 
 /**
  * The widths the preview of the content screen can be set to: the
@@ -42,7 +41,7 @@ final readonly class PreviewWidths
     private const array FLEXY_BREAKPOINTS = ['2xs' => 20.0, 'xs' => 24.375, 'sm' => 40.0, 'md' => 48.0, 'lg' => 64.0, 'xl' => 85.375, '2xl' => 105.0];
 
     public function __construct(
-        private TemplateHelperInterface $templates,
+        private FrontTheme $theme,
     ) {
     }
 
@@ -51,12 +50,7 @@ final readonly class PreviewWidths
      */
     public function widths(): array
     {
-        $theme = $this->templates->getActiveFrontTemplate();
-
-        return self::fromThemeDirectories(array_map(
-            static fn (TemplateDefinition $template): string => $template->getAbsolutePath(),
-            [$theme, ...array_values($theme->getParentList() ?? [])],
-        ));
+        return self::fromThemeDirectories($this->theme->directories());
     }
 
     /**

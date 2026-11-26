@@ -14,18 +14,17 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
+use OpenStudio\CmsBundle\Content\Site\SiteIcon;
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
+use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
+use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\Icons\IconRendererInterface;
-use Thelia\Core\Template\TemplateDefinition;
-use Thelia\Core\Template\TemplateHelperInterface;
-use TheliaCMS\Content\Site\SiteIcon;
 use TheliaCMS\Content\Site\SiteTemplateRenderer;
-use TheliaCMS\Media\Icon\KnownIcons;
-use TheliaCMS\Media\Icon\ThemeIcons;
+use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Sandbox\SecurityError;
 
 /**
@@ -171,13 +170,9 @@ final class SiteIconTest extends TestCase
         return new SiteIcon(new KnownIcons($library, new ThemeIcons($this->helper())), $renderer, $logger);
     }
 
-    private function helper(): TemplateHelperInterface
+    private function helper(): InMemoryFrontTheme
     {
-        $active = $this->createStub(TemplateDefinition::class);
-        $active->method('getAbsolutePath')->willReturn($this->directory.'/theme');
-        $active->method('getParentList')->willReturn([]);
-        $helper = $this->createStub(TemplateHelperInterface::class);
-        $helper->method('getActiveFrontTemplate')->willReturn($active);
+        $helper = new InMemoryFrontTheme([$this->directory.'/theme']);
 
         return $helper;
     }
