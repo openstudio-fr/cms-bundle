@@ -27,13 +27,21 @@ final class TranslatedTitle
     /** The records with no title last. */
     public const string SORT = self::EXPRESSION." = '', ".self::EXPRESSION;
 
-    /** Joined only for the rows with no title in the language asked. */
-    public static function join(string $table, string $id): string
+    /** The default language of the shop, as a table of the host (`lang`) holds it: the one a Thelia site is read with. */
+    public const string DEFAULT_LOCALE = '(SELECT l.locale FROM lang l WHERE l.by_default = 1 LIMIT 1)';
+
+    /**
+     * Joined only for the rows with no title in the language asked.
+     *
+     * @param string $defaultLocale the SQL of the language tried first among the others: a host with no `lang` table passes a bound parameter
+     */
+    public static function join(string $table, string $id, string $defaultLocale = self::DEFAULT_LOCALE): string
     {
         return \sprintf(
-            " LEFT JOIN %1\$s fallback ON (i.title IS NULL OR TRIM(i.title) = '') AND fallback.id = %2\$s AND fallback.locale = (SELECT other.locale FROM %1\$s other WHERE other.id = %2\$s AND TRIM(other.title) <> '' ORDER BY other.locale = (SELECT l.locale FROM lang l WHERE l.by_default = 1 LIMIT 1) DESC, other.locale LIMIT 1)",
+            " LEFT JOIN %1\$s fallback ON (i.title IS NULL OR TRIM(i.title) = '') AND fallback.id = %2\$s AND fallback.locale = (SELECT other.locale FROM %1\$s other WHERE other.id = %2\$s AND TRIM(other.title) <> '' ORDER BY other.locale = %3\$s DESC, other.locale LIMIT 1)",
             $table,
             $id,
+            $defaultLocale,
         );
     }
 

@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use TheliaCMS\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPage;
+use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PublishedAccessibilityFinder;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
@@ -149,6 +150,41 @@ final class PublishedAccessibilityFinderTest extends CmsIntegrationTestCase
         // Pages are read a hundred at a time, and a chunk costs its read and one
         // question to the library: sixty pages are one chunk, as three were.
         self::assertSame($few, $many, \sprintf('%d pages cost %d statements and %d cost %d: something is asked once per page', $pagesBefore, $few, $pagesAfter, $many));
+    }
+
+    public function testAPageInsideItsPublicationWindowIsListed(): void
+    {
+        $page = $this->pageWith($this->image(), 'Fenêtre ouverte');
+        CmsPageQuery::create()->filterById((int) $page->getId())->update(['PublishAt' => new \DateTimeImmutable('-1 day'), 'UnpublishAt' => new \DateTimeImmutable('+1 day')]);
+
+        self::assertContains((int) $page->getId(), $this->listedIds(), 'The instant of the window is now.');
+    }
+
+    public function testEveryPageBeyondTheFirstChunkIsListedOnceInItsOwnLanguage(): void
+    {
+        $image = $this->image();
+        $other = 'fr_FR' === $this->locale() ? 'en_US' : 'fr_FR';
+        $expected = [];
+
+        for ($index = 1; $index <= 103; ++$index) {
+            $page = $this->pageWith($image, 'Chunk '.$index);
+            $expected[(int) $page->getId()] = $this->locale();
+        }
+
+        foreach ([1, 2] as $index) {
+            $page = $this->createPage('Chunk ailleurs '.$index, locale: $other, html: \sprintf('<img src="/image-library/%d/full/800,600/0/default.jpg" alt="">', $image->getId()));
+            $expected[(int) $page->getId()] = $other;
+        }
+
+        $listed = [];
+
+        foreach ($this->finder()->publishedPagesWithProblems($this->locale(), namedAtMost: \PHP_INT_MAX)['pages'] as $page) {
+            $listed[$page['id'].'|'.$page['locale']][] = $page['title'];
+        }
+
+        foreach ($expected as $id => $locale) {
+            self::assertCount(1, $listed[$id.'|'.$locale] ?? [], \sprintf('The page %d is listed once in %s.', $id, $locale));
+        }
     }
 
     /**

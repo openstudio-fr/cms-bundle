@@ -14,7 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-use Propel\Runtime\Propel;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
+use Symfony\Component\Clock\Clock;
 use TheliaCMS\Content\Pipeline\AccessibilityChecker;
 
 /**
@@ -44,6 +45,7 @@ final readonly class PublishedAccessibilityFinder
     public function __construct(
         private AccessibilityChecker $checker,
         private FoundPageNamer $namer,
+        private PageReportRows $pages,
     ) {
     }
 
@@ -72,35 +74,13 @@ final readonly class PublishedAccessibilityFinder
     private function scan(): array
     {
         $found = [];
-        $connection = Propel::getConnection('TheliaMain');
-        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+        $now = Clock::get()->now();
 
         // Pages a visitor can reach, as `PublishedPageRepository` reads them:
         // visible, outside the bin, inside the publication window, never the
         // model of a type.
-        $statement = $connection->prepare(<<<'SQL'
-            SELECT c.page_id, c.locale, c.published_html
-            FROM cms_page_content c
-            INNER JOIN cms_page p ON p.id = c.page_id
-            WHERE c.published_at IS NOT NULL
-              AND c.published_html IS NOT NULL
-              AND (c.published_html LIKE '%<img%' OR c.published_html LIKE '%<a%')
-              AND p.deleted_at IS NULL
-              AND p.visible = 1
-              AND p.model = 0
-              AND (p.publish_at IS NULL OR p.publish_at <= :now_start)
-              AND (p.unpublish_at IS NULL OR p.unpublish_at > :now_end)
-            ORDER BY c.page_id, c.locale
-            LIMIT :limit OFFSET :offset
-            SQL);
-
         for ($offset = 0;; $offset += self::CHUNK) {
-            $statement->bindValue('now_start', $now);
-            $statement->bindValue('now_end', $now);
-            $statement->bindValue('limit', self::CHUNK, \PDO::PARAM_INT);
-            $statement->bindValue('offset', $offset, \PDO::PARAM_INT);
-            $statement->execute();
-            $rows = $statement->fetchAll(\PDO::FETCH_ASSOC);
+            $rows = $this->pages->publishedHtmlWithImagesOrLinks($now, $offset, self::CHUNK);
 
             if ([] === $rows) {
                 break;
@@ -111,13 +91,13 @@ final readonly class PublishedAccessibilityFinder
             $htmlByLocale = [];
 
             foreach ($rows as $index => $row) {
-                $htmlByLocale[(string) $row['locale']][$index] = (string) $row['published_html'];
+                $htmlByLocale[$row->locale][$index] = $row->html;
             }
 
             foreach ($htmlByLocale as $contentLocale => $htmlByIndex) {
                 foreach ($this->checker->checkMany($htmlByIndex, (string) $contentLocale) as $index => $problems) {
                     if ([] !== $problems) {
-                        $found[] = ['id' => (int) $rows[$index]['page_id'], 'locale' => (string) $contentLocale, 'problems' => $problems];
+                        $found[] = ['id' => $rows[$index]->pageId, 'locale' => (string) $contentLocale, 'problems' => $problems];
                     }
                 }
             }

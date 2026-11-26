@@ -39,6 +39,8 @@ use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Model\CmsPageGenerationQuery;
+use TheliaCMS\Page\PropelPageReportRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -259,7 +261,7 @@ final class ComponentBenchRunCommandTest extends CmsIntegrationTestCase
                 $this->getService(GenerationLog::class),
                 new NullLogger(),
                 new GatewayFailures($this->getService(TranslatorInterface::class)),
-                new SiteComponentUsage(new PropelItemContentRows()),
+                new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
                 $this->getService(SectionCatalog::class),
             ),
             new BenchPreviews($link, new TheliaHostValues()),

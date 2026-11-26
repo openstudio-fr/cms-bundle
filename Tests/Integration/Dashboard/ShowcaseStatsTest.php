@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Dashboard;
 
 use Thelia\Model\LangQuery;
 use TheliaCMS\Dashboard\ShowcaseStats;
+use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -25,6 +26,23 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
  */
 final class ShowcaseStatsTest extends CmsIntegrationTestCase
 {
+    public function testOnlyTheFiveLastPagesAreNamedAndAPageWithNoTitleBearsItsNumber(): void
+    {
+        foreach (range(1, 6) as $index) {
+            $this->createPage('Récente '.$index);
+        }
+
+        $untitled = $this->createPage('Sans titre ici');
+        CmsPageI18nQuery::create()->filterById((int) $untitled->getId())->filterByLocale($this->locale())->update(['Title' => null]);
+
+        $recent = $this->collect()['recent_pages'];
+
+        self::assertCount(5, $recent, 'The five last pages.');
+        self::assertSame((int) $untitled->getId(), $recent[0]['id'], 'The last written first.');
+        self::assertSame('#'.$untitled->getId(), $recent[0]['title']);
+        self::assertInstanceOf(\DateTimeInterface::class, $recent[0]['updated_at']);
+    }
+
     public function testPublishingAPageMovesItFromTheDraftsToThePublished(): void
     {
         $before = $this->collect();

@@ -15,8 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Content\Admin;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
-use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsPageContentQuery;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 
 /**
  * How many pages use each component: what a person reads before putting one
@@ -33,6 +32,7 @@ final readonly class SectionUsageFinder
 {
     public function __construct(
         private ItemContentRows $itemContents,
+        private PageReportRows $pages,
     ) {
     }
 
@@ -61,21 +61,12 @@ final readonly class SectionUsageFinder
      */
     private function usersByComponent(): array
     {
-        $rows = CmsPageContentQuery::create()
-            ->useCmsPageQuery()
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->endUse()
-            ->select(['PageId', 'DraftDocument', 'PublishedDocument'])
-            ->orderByPageId()
-            ->find()
-            ->toArray();
-
         $usersByComponent = [];
 
-        foreach ($rows as $row) {
-            foreach ([$row['DraftDocument'], $row['PublishedDocument']] as $json) {
+        foreach ($this->pages->documents() as $row) {
+            foreach ([$row->draftDocument, $row->publishedDocument] as $json) {
                 foreach (self::components((string) $json) as $component) {
-                    $usersByComponent[$component]['page-'.$row['PageId']] = ['type' => 'page', 'id' => (int) $row['PageId']];
+                    $usersByComponent[$component]['page-'.$row->pageId] = ['type' => 'page', 'id' => $row->pageId];
                 }
             }
         }

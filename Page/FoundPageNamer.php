@@ -14,9 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Model\CmsPageQuery;
 
 /**
  * Gives the pages a warning lists the title and the language a reader
@@ -24,6 +23,11 @@ use TheliaCMS\Model\CmsPageQuery;
  */
 final readonly class FoundPageNamer
 {
+    public function __construct(
+        private PageRows $pages,
+    ) {
+    }
+
     /**
      * Each page with the title and the language a reader recognises.
      *
@@ -42,28 +46,26 @@ final readonly class FoundPageNamer
             return [];
         }
 
-        $pages = CmsPageQuery::create()
-            ->filterById(array_column($found, 'id'), Criteria::IN)
-            ->find();
-
         // The title of the language the page was found in, the one the link
         // opens; the language of the screen when the page has none there.
-        $titles = [];
-        $pagesById = [];
-
-        foreach ($pages as $page) {
-            $pagesById[(int) $page->getId()] = $page;
-        }
+        $wanted = [];
 
         foreach ($found as $row) {
-            $page = $pagesById[$row['id']] ?? null;
+            $wanted[$row['locale']][] = $row['id'];
+            $wanted[$locale][] = $row['id'];
+        }
 
-            if (null === $page) {
-                continue;
-            }
+        $stored = [];
 
+        foreach ($wanted as $titleLocale => $ids) {
+            $stored[(string) $titleLocale] = $this->pages->titlesIn(array_values(array_unique($ids)), (string) $titleLocale);
+        }
+
+        $titles = [];
+
+        foreach ($found as $row) {
             foreach ([$row['locale'], $locale] as $titleLocale) {
-                $title = trim((string) $page->setLocale($titleLocale)->getTitle());
+                $title = trim((string) ($stored[$titleLocale][$row['id']] ?? ''));
 
                 if ('' !== $title) {
                     $titles[$row['id'].'|'.$row['locale']] = $title;

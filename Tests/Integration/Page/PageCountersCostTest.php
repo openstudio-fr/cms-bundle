@@ -145,7 +145,8 @@ final class PageCountersCostTest extends CmsIntegrationTestCase
         $this->site(6, $locale);
         $big = $this->statementsFor(static fn () => $stats->collect($locale));
 
-        self::assertSame(13, $small);
+        // 13 on main and at lot J3d; 9 since the published counts are read for every language at once (lot J3e).
+        self::assertSame(9, $small);
         self::assertSame($small, $big, 'the counters of the dashboard cost more on a bigger site');
     }
 
