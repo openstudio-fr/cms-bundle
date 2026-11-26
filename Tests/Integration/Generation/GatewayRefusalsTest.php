@@ -67,6 +67,8 @@ use TheliaCMS\Generation\Tool\MakeComponentTool;
 use TheliaCMS\Generation\Tool\ReadUrlTool;
 use TheliaCMS\Generation\TranslationGraft;
 use TheliaCMS\Model\CmsPageGenerationQuery;
+use TheliaCMS\Page\PropelPageReportRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
@@ -297,7 +299,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
             $this->getService(GenerationLog::class),
             new NullLogger(),
             $this->failures(),
-            new SiteComponentUsage(new PropelItemContentRows()),
+            new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
             $this->getService(SectionCatalog::class),
         );
     }

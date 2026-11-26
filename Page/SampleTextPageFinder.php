@@ -16,8 +16,8 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Content\Pipeline\PlaceholderContentChecker;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
-use Propel\Runtime\ActiveQuery\Criteria;
-use TheliaCMS\Model\CmsPageContentQuery;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
+use OpenStudio\CmsBundle\Page\Storage\PublishedPageHtml;
 
 /**
  * Pages that are online and still say what the installer wrote in them.
@@ -47,6 +47,7 @@ final readonly class SampleTextPageFinder
     public function __construct(
         private PlaceholderContentChecker $placeholders,
         private FoundPageNamer $namer,
+        private PageReportRows $pages,
     ) {
     }
 
@@ -92,26 +93,10 @@ final readonly class SampleTextPageFinder
             return [];
         }
 
-        $query = CmsPageContentQuery::create()
-            ->filterByPublishedAt(null, Criteria::ISNOTNULL)
-            ->useCmsPageQuery()
-                ->filterByDeletedAt(null, Criteria::ISNULL)
-            ->endUse();
-
-        foreach ($words as $index => $word) {
-            $query->condition('word'.$index, 'CmsPageContent.PublishedHtml LIKE ?', '%'.$word.'%');
-        }
-
-        $query->combine(array_map(static fn (int $index): string => 'word'.$index, array_keys($words)), Criteria::LOGICAL_OR);
-
-        $rows = $query->select(['PageId', 'Locale', 'PublishedHtml'])->find()->toArray();
-        $candidates = [];
-
-        foreach ($rows as $row) {
-            $candidates[] = [(int) $row['PageId'], (string) $row['Locale'], (string) $row['PublishedHtml']];
-        }
-
-        return $candidates;
+        return array_map(
+            static fn (PublishedPageHtml $row): array => [$row->pageId, $row->locale, $row->html],
+            $this->pages->publishedHtmlHolding($words),
+        );
     }
 
     /**

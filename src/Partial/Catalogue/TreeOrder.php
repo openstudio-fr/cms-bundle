@@ -46,9 +46,9 @@ final class TreeOrder
 
     /**
      * The opening `WITH RECURSIVE …` of a statement reading `tree_node` and
-     * `tree_path` of the table.
+     * `tree_path` of the table. `$defaultLocale` is what `TranslatedTitle::join()` takes.
      */
-    public static function with(string $table, string $i18n): string
+    public static function with(string $table, string $i18n, string $defaultLocale = TranslatedTitle::DEFAULT_LOCALE): string
     {
         return \sprintf(
             <<<'SQL'
@@ -82,7 +82,7 @@ final class TreeOrder
             $i18n,
             self::SHOWN,
             TranslatedTitle::EXPRESSION,
-            TranslatedTitle::join($i18n, 't.id'),
+            TranslatedTitle::join($i18n, 't.id', $defaultLocale),
             self::MAX_DEPTH,
             self::SEPARATOR,
         );

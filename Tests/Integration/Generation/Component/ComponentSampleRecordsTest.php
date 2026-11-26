@@ -37,6 +37,8 @@ use TheliaCMS\Generation\Component\SampleRecords;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Model\CmsForm;
+use TheliaCMS\Page\PropelPageReportRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
@@ -206,7 +208,7 @@ final class ComponentSampleRecordsTest extends CmsIntegrationTestCase
             $this->getService(GenerationLog::class),
             new NullLogger(),
             new GatewayFailures($this->getService(TranslatorInterface::class)),
-            new SiteComponentUsage(new PropelItemContentRows()),
+            new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
             $this->getService(SectionCatalog::class),
             records: $this->getService(SampleRecords::class),
         );

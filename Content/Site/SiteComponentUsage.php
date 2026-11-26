@@ -17,12 +17,11 @@ namespace TheliaCMS\Content\Site;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemDocuments;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
-use Propel\Runtime\ActiveQuery\Criteria;
+use OpenStudio\CmsBundle\Page\Storage\PageContentDocuments;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Content\InvalidDocumentException;
 use TheliaCMS\Content\PropSchema;
-use TheliaCMS\Model\CmsPageContent;
-use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Model\CmsPageI18nQuery;
 
 /**
  * The pages, and the documents of the catalogue items, that hold a component
@@ -38,6 +37,8 @@ final readonly class SiteComponentUsage
 {
     public function __construct(
         private ItemContentRows $itemContents,
+        private PageReportRows $pages,
+        private PageRows $pageRows,
     ) {
     }
 
@@ -50,26 +51,33 @@ final readonly class SiteComponentUsage
     public function breakages(SiteComponent $component, PropSchema $schema): array
     {
         $name = $component->name();
-        $breakages = [];
+        $broken = [];
 
         foreach ($this->contents($name) as $content) {
-            foreach (['draft' => $content->getDraftDocument(), 'published' => $content->getPublishedDocument()] as $state => $json) {
+            foreach (['draft' => $content->draftDocument, 'published' => $content->publishedDocument] as $state => $json) {
                 foreach (self::sectionsOf((string) $json, $name) as $id => $props) {
                     try {
                         $schema->normalize($props);
                     } catch (InvalidDocumentException $exception) {
-                        $breakages[] = \sprintf(
-                            'The page "%s" (#%d, %s, %s) holds the section "%s", which this version refuses: %s',
-                            $this->titleOf((int) $content->getPageId(), (string) $content->getLocale()),
-                            $content->getPageId(),
-                            $content->getLocale(),
-                            $state,
-                            $id,
-                            implode(' ', $exception->problems),
-                        );
+                        $broken[] = [$content, $state, $id, implode(' ', $exception->problems)];
                     }
                 }
             }
+        }
+
+        $titles = $this->titlesOf(array_map(static fn (array $one): PageContentDocuments => $one[0], $broken));
+        $breakages = [];
+
+        foreach ($broken as [$content, $state, $id, $problems]) {
+            $breakages[] = \sprintf(
+                'The page "%s" (#%d, %s, %s) holds the section "%s", which this version refuses: %s',
+                $titles[$content->locale][$content->pageId] ?? '',
+                $content->pageId,
+                $content->locale,
+                $state,
+                $id,
+                $problems,
+            );
         }
 
         // The document of a catalogue item breaks the same way.
@@ -113,8 +121,8 @@ final readonly class SiteComponentUsage
         $drafts = [];
 
         foreach ($this->contents($name) as $content) {
-            if ([] !== self::sectionsOf((string) $content->getDraftDocument(), $name)) {
-                $drafts[] = ['pageId' => (int) $content->getPageId(), 'locale' => (string) $content->getLocale()];
+            if ([] !== self::sectionsOf((string) $content->draftDocument, $name)) {
+                $drafts[] = ['pageId' => $content->pageId, 'locale' => $content->locale];
             }
         }
 
@@ -125,25 +133,11 @@ final readonly class SiteComponentUsage
      * The contents of the pages out of the bin that may name the component:
      * narrowed by the database on the name, then read section by section.
      *
-     * @return list<CmsPageContent>
+     * @return list<PageContentDocuments>
      */
     private function contents(string $name): array
     {
-        $like = '%'.addcslashes(json_encode($name, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES), '%_\\').'%';
-
-        return iterator_to_array(
-            CmsPageContentQuery::create()
-                ->useCmsPageQuery()
-                    ->filterByDeletedAt(null, Criteria::ISNULL)
-                ->endUse()
-                ->condition('draft', 'cms_page_content.draft_document LIKE ?', $like)
-                ->condition('published', 'cms_page_content.published_document LIKE ?', $like)
-                ->where(['draft', 'published'], Criteria::LOGICAL_OR)
-                ->orderByPageId()
-                ->orderByLocale()
-                ->find(),
-            false,
-        );
+        return $this->pages->documentsHolding(json_encode($name, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES));
     }
 
     /**
@@ -179,8 +173,27 @@ final readonly class SiteComponentUsage
         return $sections;
     }
 
-    private function titleOf(int $pageId, string $locale): string
+    /**
+     * The title of each page in the language of the content that names it, one read per language.
+     *
+     * @param list<PageContentDocuments> $contents
+     *
+     * @return array<string, array<int, string|null>> by locale, then page
+     */
+    private function titlesOf(array $contents): array
     {
-        return (string) CmsPageI18nQuery::create()->filterById($pageId)->filterByLocale($locale)->findOne()?->getTitle();
+        $ids = [];
+
+        foreach ($contents as $content) {
+            $ids[$content->locale][$content->pageId] = $content->pageId;
+        }
+
+        $titles = [];
+
+        foreach ($ids as $locale => $pageIds) {
+            $titles[$locale] = $this->pageRows->titlesIn(array_values($pageIds), (string) $locale);
+        }
+
+        return $titles;
     }
 }

@@ -32,6 +32,7 @@ use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
+use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
@@ -62,6 +63,7 @@ use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageListRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageReportRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageSearchRows;
@@ -152,6 +154,7 @@ final class SymfonyServices
         $services->alias(PageRows::class, DbalPageRows::class);
         $services->alias(PageContentRows::class, DbalPageContentRows::class);
         $services->alias(PageListRows::class, DbalPageListRows::class);
+        $services->alias(PageReportRows::class, DbalPageReportRows::class);
         $services->alias(PageSearchRows::class, DbalPageSearchRows::class);
         $services->set(PageAddressListener::class)
             ->autowire(true)

@@ -64,6 +64,26 @@ final class InMemoryPageContentRows implements PageContentRows
         );
     }
 
+    /**
+     * Every row, by page then language.
+     *
+     * @return list<StoredPageContent>
+     */
+    public function all(): array
+    {
+        $rows = [];
+
+        foreach ($this->contents as $byLocale) {
+            foreach ($byLocale as $row) {
+                $rows[] = $row;
+            }
+        }
+
+        usort($rows, static fn (StoredPageContent $one, StoredPageContent $other): int => $one->pageId <=> $other->pageId ?: GeneralCollation::compare($one->locale, $other->locale));
+
+        return $rows;
+    }
+
     public function find(int $pageId, string $locale): ?StoredPageContent
     {
         return $this->contents[$pageId][$locale] ?? null;

@@ -63,6 +63,8 @@ use TheliaCMS\Generation\Tool\ReadUrlTool;
 use TheliaCMS\Generation\TranslationGraft;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageGenerationQuery;
+use TheliaCMS\Page\PropelPageReportRows;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
@@ -542,7 +544,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
             $this->getService(GenerationLog::class),
             $this->logger,
             $this->failures(),
-            new SiteComponentUsage(new PropelItemContentRows()),
+            new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
             $this->getService(SectionCatalog::class),
         );
     }
