@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony;
 
+use OpenStudio\CmsBundle\Form\Front\CmsFormSubmitController;
 use OpenStudio\CmsBundle\Front\ContentSecurityPolicyReportController;
 use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use OpenStudio\CmsBundle\Front\PageDocumentController;
@@ -21,6 +22,7 @@ use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Symfony\Media\MediaController;
+use OpenStudio\CmsBundle\Symfony\ReadApi\FormApiController;
 use OpenStudio\CmsBundle\Symfony\ReadApi\MenuApiController;
 use OpenStudio\CmsBundle\Symfony\ReadApi\PageApiController;
 use OpenStudio\CmsBundle\Symfony\Sitemap\SitemapController;
@@ -30,7 +32,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  * The routes of the Symfony adapter, which the application adds to its own:
  * the addresses of `MediaAddresses`, served by `MediaController`; the stylesheets, fonts, documents,
  * icon, policy report and embed script of the core, whose attribute routes are imported (one source with Thelia,
- * same names and paths); `/sitemap.xml`, and the read API (a page by its path, a menu).
+ * same names and paths); `/sitemap.xml`, the form post of the core (`cms.form.submit`), and the read API (a page by its path, a menu, a form posted as JSON).
  */
 final class SymfonyRoutes
 {
@@ -46,7 +48,7 @@ final class SymfonyRoutes
             ->methods(['GET', 'HEAD'])
             ->requirements(['id' => '\d{1,18}']);
 
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsFormSubmitController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 
@@ -68,5 +70,11 @@ final class SymfonyRoutes
             ->controller(MenuApiController::class)
             ->methods(['GET', 'HEAD'])
             ->requirements(['code' => '[^/]+']);
+
+        // The form posted as JSON: the same rule as the HTML post `cms.form.submit`, imported above.
+        $routes->add('cms.api.form', '/api/cms/forms/{code}')
+            ->controller(FormApiController::class)
+            ->methods(['POST'])
+            ->requirements(['code' => '[a-z0-9-]+']);
     }
 }

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Form\Admin\FieldData;
 use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\AntiSpam;
 use OpenStudio\CmsBundle\Form\FieldType;
+use OpenStudio\CmsBundle\Form\Front\CmsFormSubmitController;
 use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\SubmissionCheckEvent;
@@ -32,7 +33,6 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\Front\CmsFormSubmitController;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 

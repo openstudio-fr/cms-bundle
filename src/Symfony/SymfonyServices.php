@@ -20,6 +20,9 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\Form\Countries;
+use OpenStudio\CmsBundle\Form\Front\CmsFormSubmitController;
+use OpenStudio\CmsBundle\Form\Mail\MailDelivery;
+use OpenStudio\CmsBundle\Form\Mail\SubmissionAnnouncer;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
@@ -70,6 +73,8 @@ use OpenStudio\CmsBundle\Symfony\Form\ConfiguredCountries;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
+use OpenStudio\CmsBundle\Symfony\Form\EventSubmissionAnnouncer;
+use OpenStudio\CmsBundle\Symfony\Form\SymfonyMailDelivery;
 use OpenStudio\CmsBundle\Symfony\Front\PageController;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Generation\StoredProvenanceMarks;
@@ -207,6 +212,9 @@ final class SymfonyServices
         $services->alias(FormRows::class, DbalFormRows::class);
         $services->alias(SubmissionRows::class, DbalSubmissionRows::class);
         $services->alias(ThrottleCounter::class, DbalThrottleCounter::class);
+        // The mails of a form: the mailer component when the application has one, else skipped and logged; a kept submission is an event.
+        $services->alias(MailDelivery::class, SymfonyMailDelivery::class);
+        $services->alias(SubmissionAnnouncer::class, EventSubmissionAnnouncer::class);
         $services->alias(ScriptRows::class, DbalScriptRows::class);
         $services->alias(ComponentRows::class, DbalComponentRows::class);
         $services->alias(SkillRows::class, DbalSkillRows::class);
@@ -231,7 +239,7 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

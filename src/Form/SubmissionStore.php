@@ -12,17 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Form;
+namespace OpenStudio\CmsBundle\Form;
 
-use OpenStudio\CmsBundle\Form\FormDefinition;
+use OpenStudio\CmsBundle\Form\Mail\SubmissionAnnouncer;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionValues;
-use OpenStudio\CmsBundle\Form\SubmissionData;
-use OpenStudio\CmsBundle\Form\SubmissionRateLimiter;
-use OpenStudio\CmsBundle\Form\ValidatedSubmission;
-use OpenStudio\CmsBundle\Form\VisitorFingerprint;
-use TheliaCMS\Webhook\SubmissionWebhook;
 
 /**
  * What happens once a submission has been accepted: it is kept if the form says
@@ -39,7 +34,7 @@ final readonly class SubmissionStore
         private VisitorFingerprint $fingerprints,
         private SubmissionRateLimiter $rateLimiter,
         private SubmissionRows $submissions,
-        private SubmissionWebhook $webhooks,
+        private SubmissionAnnouncer $announcer,
     ) {
     }
 
@@ -63,9 +58,9 @@ final readonly class SubmissionStore
             ));
 
             // Only a kept message is told: the webhook names it by its id,
-            // and a message the form does not keep has none. The publisher
+            // and a message the form does not keep has none. The announcer
             // never throws, so a receiver that fails loses no message.
-            $this->webhooks->submitted($kept);
+            $this->announcer->announce(new FormSubmitted($record->code, $kept, $locale));
         }
 
         $this->mailer->notifyRecipients($record, $definition, $submission->answers, $locale, $kept);

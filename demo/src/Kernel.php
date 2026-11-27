@@ -165,6 +165,9 @@ final class Kernel extends BaseKernel
             'csrf_protection' => true,
             'test' => 'test' === $this->environment,
         ]);
+        // The mails of a form: a transport that sends nothing (the tests read what was sent from the message logger).
+        $container->extension('framework', ['mailer' => ['dsn' => 'null://null']]);
+
         $container->extension('liip_imagine', ['driver' => 'gd']);
         $container->extension('doctrine', [
             'dbal' => ['url' => '%env(DATABASE_URL)%'],

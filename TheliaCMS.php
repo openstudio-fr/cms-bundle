@@ -25,6 +25,8 @@ use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Form\Countries;
+use OpenStudio\CmsBundle\Form\Mail\MailDelivery;
+use OpenStudio\CmsBundle\Form\Mail\SubmissionAnnouncer;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
@@ -97,6 +99,7 @@ use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Form\PropelSubmissionRows;
 use TheliaCMS\Form\PropelThrottleCounter;
 use TheliaCMS\Form\TheliaCountries;
+use TheliaCMS\Form\TheliaMailDelivery;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Generation\TheliaProvenanceMarks;
@@ -142,6 +145,7 @@ use TheliaCMS\Skill\PropelSkillRows;
 use TheliaCMS\Storage\PropelTransactionBoundary;
 use TheliaCMS\Theme\TheliaFrontTheme;
 use TheliaCMS\Vitrine\ShowcasePriceDisplay;
+use TheliaCMS\Webhook\SubmissionWebhook;
 use TheliaCMS\Webhook\WebhookEventsCompiler;
 // The class CmsPageIndex extends. Importing it costs nothing when TntSearch is
 // absent, and without the import the guard below would name TheliaCMS\BaseIndex.
@@ -606,6 +610,9 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(FormRows::class, PropelFormRows::class);
         $servicesConfigurator->alias(SubmissionRows::class, PropelSubmissionRows::class);
         $servicesConfigurator->alias(ThrottleCounter::class, PropelThrottleCounter::class);
+        // The mails of a form go out by the mailer of the shop, a kept submission is told by the webhook of the module.
+        $servicesConfigurator->alias(MailDelivery::class, TheliaMailDelivery::class);
+        $servicesConfigurator->alias(SubmissionAnnouncer::class, SubmissionWebhook::class);
         $servicesConfigurator->alias(ScriptRows::class, PropelScriptRows::class);
         $servicesConfigurator->alias(ComponentRows::class, PropelComponentRows::class);
         $servicesConfigurator->alias(SkillRows::class, PropelSkillRows::class);

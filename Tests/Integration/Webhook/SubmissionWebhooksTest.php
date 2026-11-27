@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Form\Answer;
 use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\FormCatalog;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\Form\SubmissionStore;
 use OpenStudio\CmsBundle\Form\ValidatedSubmission;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -27,7 +28,6 @@ use Thelia\Domain\Webhook\WebhookStatus;
 use Thelia\Model\WebhookSubscription;
 use Thelia\Model\WebhookSubscriptionQuery;
 use TheliaCMS\Form\Admin\CmsFormWriter;
-use TheliaCMS\Form\SubmissionStore;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 

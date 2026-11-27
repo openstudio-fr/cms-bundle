@@ -12,42 +12,32 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Form\Front;
+namespace OpenStudio\CmsBundle\Form\Front;
 
 use OpenStudio\CmsBundle\Form\AntiSpam;
 use OpenStudio\CmsBundle\Form\FormCatalog;
-use OpenStudio\CmsBundle\Form\FormDefinition;
-use OpenStudio\CmsBundle\Form\Front\ReturnPath;
-use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
 use OpenStudio\CmsBundle\Form\SubmissionCheckEvent;
 use OpenStudio\CmsBundle\Form\SubmissionRateLimiter;
+use OpenStudio\CmsBundle\Form\SubmissionStore;
 use OpenStudio\CmsBundle\Form\SubmissionValidator;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Form\SubmissionStore;
 
 /**
- * Receives what a visitor sent and takes them back to the page they were on.
+ * The one rule for what a visitor sent to a form, whichever way it came (the HTML post, the JSON one): the checks a
+ * robot meets, the validation, the check of another module, the rate limit, the stamp spent, the keeping. It answers
+ * with an outcome; saying it (a flash and a redirect, a JSON) is the business of the caller.
  *
- * Answering with a redirect rather than with a page is what keeps a reload from
- * sending the same message twice — the outcome travels in the session and the
- * page renders it on the way back.
- *
- * There is no CSRF token here, and that is deliberate: the form is public, so
- * the token would be handed to anyone who asks for the page, and it would
- * protect nothing. What actually has to hold is that the submission is not
- * automated and not replayed, which is what the trap field, the signed stamp
- * spent by the message it carried and the rate limit are for.
+ * There is no CSRF token here, and that is deliberate: the form is public, so the token would be handed to anyone who
+ * asks for the page, and it would protect nothing. What actually has to hold is that the submission is not automated
+ * and not replayed, which is what the trap field, the signed stamp spent by the message it carried and the rate limit
+ * are for.
  */
-final readonly class CmsFormSubmitController
+final readonly class FormSubmission
 {
     public function __construct(
         private FormCatalog $forms,
@@ -55,7 +45,6 @@ final readonly class CmsFormSubmitController
         private SubmissionStore $store,
         private SubmissionRateLimiter $rateLimiter,
         private AntiSpam $antiSpam,
-        private SubmissionFlash $flash,
         private Languages $languages,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
@@ -63,43 +52,37 @@ final readonly class CmsFormSubmitController
     ) {
     }
 
-    #[Route('/cms-form/{code}', name: 'cms.form.submit', requirements: ['code' => '[a-z0-9-]+'], methods: ['POST'])]
-    public function __invoke(Request $request, string $code): Response
+    /**
+     * @param array<array-key, mixed> $input what was sent, field name to value, with the trap and the stamp
+     */
+    public function submit(Request $request, string $code, array $input): SubmissionOutcome
     {
         $record = $this->forms->record($code);
 
         if (null === $record) {
-            throw new NotFoundHttpException();
+            return SubmissionOutcome::unknown();
         }
 
         $locale = $this->languages->visitor()->locale;
         $definition = $this->forms->definitionOf($record, $locale);
-        $back = $this->backTo($request, $definition);
 
         if (!$record->active) {
-            $this->flash->refused($code, $this->trans('This form is closed and no longer accepts messages.'));
-
-            return $back;
+            return SubmissionOutcome::closed($definition, $this->trans('This form is closed and no longer accepts messages.', [], $locale));
         }
-
-        $input = $request->request->all();
 
         // Silence, on purpose: a robot that filled the trap or posted a stamp
         // this site never issued is told the same thing as everybody else. An
         // error message is feedback, and feedback is what a robot tunes against.
         if (!$this->antiSpam->trapIsUntouched($input) || !$this->antiSpam->stampIsPlausible($code, $input)) {
             $this->logger->info('Thelia CMS: a submission of the "{form}" form was dropped as automated.', ['form' => $code]);
-            $this->flash->sent($code);
 
-            return $back;
+            return SubmissionOutcome::dropped($definition);
         }
 
         $submission = $this->validator->validate($definition->fields, $input);
 
         if (!$submission->isValid()) {
-            $this->flash->rejected($code, $submission);
-
-            return $back;
+            return SubmissionOutcome::rejected($definition, $submission);
         }
 
         // What another module checks, a captcha for one: asked only once the
@@ -109,9 +92,7 @@ final readonly class CmsFormSubmitController
         $check = $this->events->dispatch(new SubmissionCheckEvent($code, $request));
 
         if (null !== $check->refusal()) {
-            $this->flash->refused($code, $check->refusal(), $submission->entered);
-
-            return $back;
+            return SubmissionOutcome::refused($definition, $check->refusal(), $submission);
         }
 
         // Counted here rather than before the checks above: what has to be
@@ -119,12 +100,13 @@ final readonly class CmsFormSubmitController
         // Someone mistyping their address six times on a long form would
         // otherwise be locked out for an hour for filling the form in badly.
         if (!$this->rateLimiter->allows($code, $request->getClientIp())) {
-            $this->flash->refused($code, $this->trans(
-                'Too many messages have been sent from here. Try again in %minutes% minutes.',
-                ['%minutes%' => $this->rateLimiter->waitingMinutes()],
-            ));
+            $minutes = $this->rateLimiter->waitingMinutes();
 
-            return $back;
+            return SubmissionOutcome::throttled($definition, $this->trans(
+                'Too many messages have been sent from here. Try again in %minutes% minutes.',
+                ['%minutes%' => $minutes],
+                $locale,
+            ), $minutes);
         }
 
         // Spent here, once the message is about to be kept: a message sent back
@@ -133,9 +115,8 @@ final readonly class CmsFormSubmitController
         // is told.
         if (!$this->rateLimiter->spendsStamp($code, (string) AntiSpam::stampOf($input))) {
             $this->logger->info('Thelia CMS: a submission of the "{form}" form was dropped, its stamp had already carried a message.', ['form' => $code]);
-            $this->flash->sent($code);
 
-            return $back;
+            return SubmissionOutcome::dropped($definition);
         }
 
         $this->store->keep($record, $definition, $submission, $locale, $request->getClientIp());
@@ -144,30 +125,15 @@ final readonly class CmsFormSubmitController
         // the person agreed to be contacted: measuring a lead the site is not
         // allowed to act on is measuring nothing, and doing it without the
         // agreement is processing the visit for a purpose they refused.
-        $this->flash->sent($code, $record->leadEvent && $submission->consentGranted());
-
-        return $back;
-    }
-
-    /**
-     * Back to the page the form was posted from, at the form itself.
-     *
-     * The address comes from the request headers, so it is checked against the
-     * host being served: a redirect built from what the caller sent is an open
-     * redirect, and one on a contact form is a phishing tool.
-     */
-    private function backTo(Request $request, FormDefinition $definition): RedirectResponse
-    {
-        $path = ReturnPath::of((string) $request->headers->get('referer'), $request->getHost());
-
-        return new RedirectResponse($path.'#'.$definition->anchor());
+        return SubmissionOutcome::sent($definition, $record->leadEvent && $submission->consentGranted());
     }
 
     /**
      * @param array<string, string|int> $parameters
      */
-    private function trans(string $message, array $parameters = []): string
+    private function trans(string $message, array $parameters, string $locale): string
     {
-        return $this->translator->trans($message, $parameters, TranslationDomain::NAME);
+        // In the language of the visitor, whichever language the translator of the application happens to hold.
+        return $this->translator->trans($message, $parameters, TranslationDomain::NAME, $locale);
     }
 }

@@ -277,19 +277,27 @@ final class ReadApiTest extends WebTestCase
         self::assertSame('600', (string) $response->headers->getCacheControlDirective('s-maxage'));
     }
 
-    public function testAPageHoldingAFormIsGivenWithoutThatBlock(): void
+    public function testAPageHoldingAFormIsGivenWithTheFormDrawn(): void
     {
-        // The block draws a route only Thelia declares (`cms.form.submit`, lot 5G2): left out of the document, the rest is served.
+        // The block draws the route `cms.form.submit`, which the bundle now declares (lot 5G2): the form is in the document, with
+        // the address it posts to, its stamp and its trap.
         $page = $this->aPage('Contact', 'Contact', html: '<p>Avant</p><div data-cms-partial="cms-form" data-props="{&quot;form&quot;:1}"></div><p>Après</p>');
         $this->connection()->insert('cms_form', ['code' => 'contact-5g1', 'active' => 1, 'recipients' => 'a@example.test']);
         $formId = (int) $this->connection()->lastInsertId();
         $this->connection()->insert('cms_form_i18n', ['id' => $formId, 'locale' => 'fr_FR', 'title' => 'Écrivez-nous']);
+        $this->connection()->insert('cms_form_field', ['form_id' => $formId, 'position' => 0, 'type' => 'email', 'name' => 'email', 'required' => 1]);
+        $this->connection()->insert('cms_form_field_i18n', ['id' => (int) $this->connection()->lastInsertId(), 'locale' => 'fr_FR', 'label' => 'Courriel']);
         $this->connection()->update(DbalPageContentRows::TABLE, ['published_html' => '<p>Avant</p><div data-cms-partial="cms-form" data-props="{&quot;form&quot;:'.$formId.'}"></div><p>Après</p>'], ['page_id' => $page]);
 
         $payload = $this->get('/api/cms/page?path=/p'.$page.'-fr');
 
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
-        self::assertSame('<p>Avant</p><p>Après</p>', $payload['html']);
+        self::assertStringStartsWith('<p>Avant</p>', $payload['html']);
+        self::assertStringEndsWith('<p>Après</p>', $payload['html']);
+        self::assertStringContainsString('<form', $payload['html']);
+        self::assertStringContainsString('action="/cms-form/contact-5g1"', $payload['html']);
+        self::assertStringContainsString('name="form_stamp"', $payload['html']);
+        self::assertStringContainsString('Écrivez-nous', $payload['html']);
     }
 
     /**
@@ -362,7 +370,7 @@ final class ReadApiTest extends WebTestCase
 
     private function clean(): void
     {
-        foreach (['cms_form_i18n', 'cms_form', 'cms_menu_item_i18n', 'cms_menu_item', 'cms_menu_i18n', 'cms_menu', DbalPageContentRows::TABLE, DbalPageRows::TEXTS, DbalPageRows::TABLE, 'cms_address', 'cms_setting'] as $table) {
+        foreach (['cms_form_field_i18n', 'cms_form_field', 'cms_form_i18n', 'cms_form', 'cms_menu_item_i18n', 'cms_menu_item', 'cms_menu_i18n', 'cms_menu', DbalPageContentRows::TABLE, DbalPageRows::TEXTS, DbalPageRows::TABLE, 'cms_address', 'cms_setting'] as $table) {
             $this->connection()->executeStatement('DELETE FROM '.$table);
         }
     }

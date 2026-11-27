@@ -12,19 +12,15 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Form;
+namespace OpenStudio\CmsBundle\Form;
 
-use OpenStudio\CmsBundle\Form\Answer;
-use OpenStudio\CmsBundle\Form\FieldType;
-use OpenStudio\CmsBundle\Form\FormDefinition;
-use OpenStudio\CmsBundle\Form\Recipients;
+use OpenStudio\CmsBundle\Form\Mail\MailDelivery;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Mailer\MailerFactory;
 
 /**
  * Sends a submission on to the people who have to read it, and optionally a
@@ -43,7 +39,7 @@ final readonly class SubmissionMailer
 {
     public function __construct(
         private HostValues $host,
-        private MailerFactory $mailer,
+        private MailDelivery $mailer,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private UrlGeneratorInterface $urls,
@@ -133,7 +129,7 @@ final readonly class SubmissionMailer
         $from = [$this->host->senderAddress() => $this->host->siteName()];
 
         try {
-            $this->mailer->sendSimpleEmailMessage($from, $to, $subject, $htmlBody, $textBody, replyTo: $replyTo);
+            $this->mailer->deliver($from, $to, $subject, $htmlBody, $textBody, $replyTo);
         } catch (\Throwable $throwable) {
             // The visitor is told their message went through, because as far as
             // the site is concerned it did: it is stored. A mail server that is
