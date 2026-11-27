@@ -24,8 +24,10 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * The languages of the site, as the application configures them, the first
  * one being the default.
  *
- * The visitor reads the locale of the main request, as the router or a
- * listener of the application set it (`fr_FR`, or its code `fr`). The edited
+ * The visitor is read from the main request in this order: the locale of the
+ * page found (`_cms_locale`), a locale the request was given (`_locale`, or a
+ * locale other than its default one), the language whose domain is the host,
+ * the default language. A locale is `fr_FR` or its code `fr`. The edited
  * language is asked by the `edit_locale` parameter of a screen and kept in the
  * session.
  */
@@ -73,15 +75,40 @@ final readonly class ConfiguredLanguages implements Languages
             return $this->default();
         }
 
-        $locale = $request->getLocale();
+        $given = [$request->attributes->get('_cms_locale'), $request->attributes->get('_locale')];
 
+        // A locale other than the default one of the request was given by somebody;
+        // the default itself is what nobody set (a root, an unknown path).
+        if ($request->getLocale() !== $request->getDefaultLocale()) {
+            $given[] = $request->getLocale();
+        }
+
+        foreach ($given as $locale) {
+            if (\is_string($locale) && null !== ($language = $this->activeLanguage($locale))) {
+                return $language;
+            }
+        }
+
+        $host = $request->getHost();
+
+        foreach ($this->active() as $language) {
+            if (null !== $language->domain && strtolower((string) parse_url($language->domain, \PHP_URL_HOST)) === strtolower($host)) {
+                return $language;
+            }
+        }
+
+        return $this->default();
+    }
+
+    private function activeLanguage(string $locale): ?Language
+    {
         foreach ($this->active() as $language) {
             if ($language->locale === $locale || $language->code === $locale) {
                 return $language;
             }
         }
 
-        return $this->default();
+        return null;
     }
 
     public function edited(Request $request): Language

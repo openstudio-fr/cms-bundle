@@ -14,17 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
-use OpenStudio\CmsBundle\Http\CacheTags;
-use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
-use OpenStudio\CmsBundle\Http\PageCacheListener;
 use OpenStudio\CmsBundle\Locale\Languages;
-use OpenStudio\CmsBundle\Page\CmsPageRenderer;
-use OpenStudio\CmsBundle\Page\Head\PageHeads;
-use OpenStudio\CmsBundle\Page\PublishedPageRepository;
-use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Page\PageResponder;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -40,11 +32,8 @@ use TheliaCMS\TheliaCMS;
 final readonly class CmsPageViewListener
 {
     public function __construct(
-        private CmsSettings $settings,
         private Languages $languages,
-        private PublishedPageRepository $pages,
-        private CmsPageRenderer $renderer,
-        private PageHeads $heads,
+        private PageResponder $responder,
     ) {
     }
 
@@ -70,41 +59,6 @@ final readonly class CmsPageViewListener
             throw new NotFoundHttpException();
         }
 
-        // The home page is reachable both on "/" and on its own slug. Serving
-        // the same content twice is duplicate content, so the slug redirects.
-        if ($pageId === $this->settings->homePageId() && '/' !== $request->getPathInfo()) {
-            $event->setResponse(new RedirectResponse('/', Response::HTTP_MOVED_PERMANENTLY));
-
-            return;
-        }
-
-        $locale = $this->languages->visitor()->locale;
-        $page = $this->pages->find($pageId, $locale);
-
-        if (null === $page) {
-            // Serving another locale under this URL would index the wrong
-            // language, so a page not published in the requested locale is a
-            // 404, not a fallback.
-            throw new NotFoundHttpException();
-        }
-
-        // The head is computed once: the theme and SEOne read it from the request.
-        $head = $this->heads->of($page);
-        $request->attributes->set(TheliaCMS::PAGE_HEAD_ATTRIBUTE, $head);
-        $request->attributes->set(TheliaCMS::SERVED_PAGE_ATTRIBUTE, $pageId);
-
-        $response = new Response($this->renderer->render($page, $head));
-
-        if (null !== $head->robotsHeader) {
-            $response->headers->set('X-Robots-Tag', $head->robotsHeader);
-        }
-
-        // The headers are written on kernel.response, once the session
-        // listener has had its say about cookies: whether this answer may be
-        // shared depends on them.
-        $request->attributes->set(PageCacheListener::TAGS_ATTRIBUTE, CacheTags::forPage($pageId));
-        ContentSecurityPolicyListener::mark($request);
-
-        $event->setResponse($response);
+        $event->setResponse($this->responder->respond($request, $pageId, $this->languages->visitor()->locale));
     }
 }

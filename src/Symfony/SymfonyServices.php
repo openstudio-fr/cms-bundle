@@ -23,6 +23,10 @@ use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
+use OpenStudio\CmsBundle\Front\ContentSecurityPolicyReportController;
+use OpenStudio\CmsBundle\Front\PageDocumentController;
+use OpenStudio\CmsBundle\Front\SiteIconController;
+use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
@@ -59,6 +63,7 @@ use OpenStudio\CmsBundle\Symfony\Form\ConfiguredCountries;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
+use OpenStudio\CmsBundle\Symfony\Front\PageController;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
@@ -126,9 +131,9 @@ final class SymfonyServices
     /**
      * @param string            $signInRoute    the route of the sign-in screen of the host, told where to send the administrator back
      * @param SiteConfiguration $site           the values and the languages of the site, and the settings no screen writes
-     * @param string|null       $pageController the controller a page is served by, on the address the page answers on
+     * @param string|null       $pageController the controller a page is served by, on the address the page answers on; the one of the bundle when unset, null leaves it to the application
      */
-    public static function configure(ServicesConfigurator $services, string $signInRoute, SiteConfiguration $site = new SiteConfiguration(), ?string $pageController = null): void
+    public static function configure(ServicesConfigurator $services, string $signInRoute, SiteConfiguration $site = new SiteConfiguration(), ?string $pageController = PageController::class): void
     {
         $services->load(__NAMESPACE__.'\\', __DIR__)
             ->exclude([
@@ -198,6 +203,11 @@ final class SymfonyServices
         // Directories of the site outside the media library, from parameters.
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
+        // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class] as $controller) {
+            $services->set($controller)->autowire(true)->tag('controller.service_arguments');
+        }
+
         $services->set(PageAddressListener::class)
             ->autowire(true)
             ->autoconfigure(true)
