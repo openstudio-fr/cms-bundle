@@ -45,10 +45,8 @@ final readonly class CmsPageRenderer
      */
     public function render(PublishedPage $page, ?PageHead $head = null): string
     {
-        $html = $this->partials->substitute($page->html, $page->locale);
-
         return $this->templates->renderTemplate($this->templateResolver->resolve($page->pageType)->name, [
-            'cms_page' => $page->withHtml((string) $html),
+            'cms_page' => $this->withBlocksDrawn($page),
             'cms_head' => $head ?? $this->heads->of($page),
         ]);
     }
@@ -60,11 +58,17 @@ final readonly class CmsPageRenderer
      */
     public function renderContent(PublishedPage $page): string
     {
-        $html = $this->partials->substitute($page->html, $page->locale);
-
         return $this->templates->render(self::CONTENT_THEME_TEMPLATE, self::CONTENT_MODULE_TEMPLATE, [
-            'cms_page' => $page->withHtml((string) $html),
+            'cms_page' => $this->withBlocksDrawn($page),
             'cms_head' => $this->heads->of($page),
         ]);
+    }
+
+    /**
+     * The page with its dynamic blocks drawn in its HTML: what the template prints as `cms_page.html`.
+     */
+    public function withBlocksDrawn(PublishedPage $page): PublishedPage
+    {
+        return $page->withHtml((string) $this->partials->substitute($page->html, $page->locale));
     }
 }

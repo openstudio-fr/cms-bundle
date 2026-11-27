@@ -42,10 +42,18 @@ final readonly class StandInPage
 
     public function find(Request $request, string $locale): ?PublishedPage
     {
+        return $this->findFor($request->getPathInfo(), $locale);
+    }
+
+    /**
+     * The same, for a path that is not the one of the request (the read API answers for the path it was asked about).
+     */
+    public function findFor(string $path, string $locale): ?PublishedPage
+    {
         // The back office and the API have their own answers, and neither wants
         // a themed page. Read as a first segment: a page addressed
         // `/administration-des-ventes` is not the back office.
-        if (ReservedPaths::isReserved($request->getPathInfo())) {
+        if (ReservedPaths::isReserved($path)) {
             return null;
         }
 

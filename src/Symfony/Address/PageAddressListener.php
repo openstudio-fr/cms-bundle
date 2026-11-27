@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony\Address;
 
-use OpenStudio\CmsBundle\Address\PageAddressResolver;
-use OpenStudio\CmsBundle\Locale\Languages;
-use OpenStudio\CmsBundle\Page\PublishedPageRepository;
-use OpenStudio\CmsBundle\Settings\CmsSettings;
-use OpenStudio\CmsBundle\Vitrine\ReservedPaths;
-use OpenStudio\CmsBundle\Vitrine\RewrittenAddressReachability;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,21 +40,13 @@ final readonly class PageAddressListener
     /** The name of the route a page is served under. */
     public const string ROUTE = 'openstudio_cms_page';
 
-    private PageAddressResolver $resolver;
-
     /**
      * @param string|null $pageController the controller that renders a page, given to SymfonyServices::configure(); null leaves it to the application
      */
     public function __construct(
-        DbalPageAddresses $addresses,
-        private RewrittenAddressReachability $reachability,
-        private CmsSettings $settings,
-        private PublishedPageRepository $pages,
-        private Languages $languages,
+        private AddressResolution $resolution,
         private ?string $pageController = null,
     ) {
-        // The table alone: a path no page answers on goes to the router, which matches the routes once.
-        $this->resolver = new PageAddressResolver($addresses->rowsOnly());
     }
 
     public function __invoke(RequestEvent $event): void
@@ -71,73 +57,19 @@ final readonly class PageAddressListener
             return;
         }
 
-        $path = $request->getPathInfo();
+        $answer = $this->resolution->resolve($request, $request->getPathInfo(), (string) $request->server->get('QUERY_STRING', ''));
 
-        if ($this->isTrailingSlashOfAPage($request, $path)) {
-            $query = (string) $request->server->get('QUERY_STRING', '');
-            $event->setResponse(new RedirectResponse(
-                $request->getSchemeAndHttpHost().$request->getBaseUrl().rtrim($path, '/').('' === $query ? '' : '?'.$query),
-                301,
-            ));
+        if (null === $answer) {
+            return;
+        }
+
+        if (AddressAnswerKind::Redirect === $answer->kind) {
+            $event->setResponse(new RedirectResponse((string) $answer->location, 301));
 
             return;
         }
 
-        if ('/' === $path) {
-            $this->serveHome($request);
-
-            return;
-        }
-
-        $resolved = $this->resolver->resolve($path);
-
-        if (null === $resolved) {
-            return;
-        }
-
-        if (null !== $resolved->redirectTo) {
-            $target = implode('/', array_map(rawurlencode(...), explode('/', $resolved->redirectTo)));
-            $event->setResponse(new RedirectResponse($request->getSchemeAndHttpHost().$request->getBaseUrl().'/'.$target, 301));
-
-            return;
-        }
-
-        $this->serve($request, $resolved->pageId, $resolved->locale);
-    }
-
-    /**
-     * An address that differs from a page address (or a former one) only by trailing slashes, asked by a
-     * safe method: the same rule as on Thelia, which cuts them all in one hop.
-     */
-    private function isTrailingSlashOfAPage(Request $request, string $path): bool
-    {
-        if (!$request->isMethodSafe() || '/' === $path || !str_ends_with($path, '/')) {
-            return false;
-        }
-
-        // The table holds that address as received: it is the site saying that form is its own.
-        if ($this->reachability->isKnown($path)) {
-            return false;
-        }
-
-        $cut = rtrim($path, '/');
-
-        return '' !== $cut && !ReservedPaths::isReserved($cut) && $this->reachability->answers($cut);
-    }
-
-    private function serveHome(Request $request): void
-    {
-        $homeId = $this->settings->homePageId();
-
-        if (null === $homeId) {
-            return;
-        }
-
-        $locale = $this->languages->visitor()->locale;
-
-        if ($this->pages->isReachable($homeId, $locale)) {
-            $this->serve($request, $homeId, $locale);
-        }
+        $this->serve($request, (int) $answer->pageId, (string) $answer->locale);
     }
 
     private function serve(Request $request, int $pageId, string $locale): void

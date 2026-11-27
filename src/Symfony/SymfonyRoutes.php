@@ -21,6 +21,8 @@ use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Symfony\Media\MediaController;
+use OpenStudio\CmsBundle\Symfony\ReadApi\MenuApiController;
+use OpenStudio\CmsBundle\Symfony\ReadApi\PageApiController;
 use OpenStudio\CmsBundle\Symfony\Sitemap\SitemapController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -28,7 +30,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  * The routes of the Symfony adapter, which the application adds to its own:
  * the addresses of `MediaAddresses`, served by `MediaController`; the stylesheets, fonts, documents,
  * icon, policy report and embed script of the core, whose attribute routes are imported (one source with Thelia,
- * same names and paths); and `/sitemap.xml`.
+ * same names and paths); `/sitemap.xml`, and the read API (a page by its path, a menu).
  */
 final class SymfonyRoutes
 {
@@ -56,5 +58,15 @@ final class SymfonyRoutes
         $routes->add('openstudio_cms_sitemap', '/sitemap.xml')
             ->controller(SitemapController::class)
             ->methods(['GET', 'HEAD']);
+
+        // The read API, under the first segment `api` that no page can take (`ReservedPaths`). No route on Thelia.
+        $routes->add('cms.api.page', '/api/cms/page')
+            ->controller(PageApiController::class)
+            ->methods(['GET', 'HEAD']);
+
+        $routes->add('cms.api.menu', '/api/cms/menus/{code}')
+            ->controller(MenuApiController::class)
+            ->methods(['GET', 'HEAD'])
+            ->requirements(['code' => '[^/]+']);
     }
 }
