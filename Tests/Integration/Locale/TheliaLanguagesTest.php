@@ -63,6 +63,19 @@ final class TheliaLanguagesTest extends IntegrationTestCase
         parent::tearDown();
     }
 
+    public function testTheRootOfAShopServesEveryLanguageWhateverItsDomain(): void
+    {
+        $languages = $this->languagesWith([
+            new Language('fr_FR', 'fr', 'Français'),
+            new Language('en_US', 'en', 'English', 'https://en.atelier-lune.example'),
+            new Language('it_IT', 'it', 'Italiano'),
+        ]);
+
+        foreach (['fr_FR', 'en_US', 'it_IT'] as $locale) {
+            self::assertTrue($languages->rootServes($locale), $locale.': Thelia answers in the language of the session on the root, so the home page leaves its address for it.');
+        }
+    }
+
     public function testADomainIsTheLanguagesOwnOnlyWhileTheShopServesOneDomainPerLanguage(): void
     {
         $languages = $this->languagesWith([

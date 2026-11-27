@@ -100,6 +100,25 @@ final readonly class ConfiguredLanguages implements Languages
         return $this->default();
     }
 
+    /**
+     * The root answers in the default language, and in the language whose domain is the host of the request: a
+     * language that is neither has no root, its home page is served on its own address.
+     */
+    public function rootServes(string $locale): bool
+    {
+        if ($this->default()->locale === $locale) {
+            return true;
+        }
+
+        $request = $this->requestStack->getMainRequest();
+        $language = $this->find($locale);
+
+        return $request instanceof Request
+            && true === $language?->active
+            && null !== $language->domain
+            && strtolower((string) parse_url($language->domain, \PHP_URL_HOST)) === strtolower($request->getHost());
+    }
+
     private function activeLanguage(string $locale): ?Language
     {
         foreach ($this->active() as $language) {

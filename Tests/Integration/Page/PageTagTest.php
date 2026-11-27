@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Page\PageTagRepository;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
+use OpenStudio\CmsBundle\Twig\CmsExtension;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
@@ -33,7 +34,6 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsTagTableMap;
 use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Twig\CmsExtension;
 
 /**
  * The tag of a page: the list the site keeps, the pages a tag gathers on the

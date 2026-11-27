@@ -48,10 +48,11 @@ final readonly class PageAlternates
             return null;
         }
 
-        if ($pageId === $this->settings->homePageId()) {
+        if ($pageId === $this->settings->homePageId() && $this->urls->homeIsOnRoot($locale)) {
             return rtrim($this->base->of($locale), '/').'/';
         }
 
+        // The home page of a language with no root is read on its own address: `url()` gives it.
         $address = $this->urls->url($pageId, $locale);
 
         if (null === $address || '' === $address) {

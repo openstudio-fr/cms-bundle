@@ -20,7 +20,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * The application gets the front theme from the container: its own theme (the
- * layout of a page) first, then the default theme of the bundle.
+ * probes of the loader) first, then the default theme of the bundle.
  */
 final class FrontThemeServiceTest extends KernelTestCase
 {
@@ -29,8 +29,8 @@ final class FrontThemeServiceTest extends KernelTestCase
         $theme = self::getContainer()->get('test.'.FrontTheme::class);
 
         self::assertInstanceOf(TwigFrontTheme::class, $theme);
-        self::assertSame([\dirname(__DIR__, 2).'/templates/theme', TwigFrontTheme::defaultDirectory()], $theme->directories());
-        self::assertNotNull($theme->templateFile('cmspage'), 'The page layout of the application.');
+        self::assertSame([\dirname(__DIR__, 2).'/templates/theme-probes', TwigFrontTheme::defaultDirectory()], $theme->directories());
+        self::assertNull($theme->templateFile('cmspage'), 'The application has no page layout of its own: the page template of the module is served.');
         self::assertSame('base.html.twig', $theme->templateFile('base'), 'The default theme is on the Twig loader of the application.');
         self::assertStringContainsString('<body class="">', $theme->render('base.html.twig'));
     }

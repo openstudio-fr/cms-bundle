@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
+use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Symfony\Media\MediaController;
 use OpenStudio\CmsBundle\Symfony\Sitemap\SitemapController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -46,6 +47,11 @@ final class SymfonyRoutes
         foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
+
+        // The search page. Thelia keeps `/search` for the product search of a shop and hands it to the pages on a showcase site
+        // (a condition on the route, which a Symfony host would need `symfony/expression-language` to compile): a Symfony host
+        // has no shop, so the condition is cleared. A route of the application on the same path wins by its priority (0, above -100).
+        $routes->import(CmsSearchController::class, 'attribute')->condition('');
 
         $routes->add('openstudio_cms_sitemap', '/sitemap.xml')
             ->controller(SitemapController::class)

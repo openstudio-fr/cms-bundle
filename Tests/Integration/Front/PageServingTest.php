@@ -20,18 +20,24 @@ use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Thelia\Core\HttpFoundation\Request as TheliaRequest;
+use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Core\SharedCache\SharedCacheMode;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Model\RewritingUrlQuery;
 use TheliaCMS\Address\TheliaPageAddresses;
+use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
+use TheliaCMS\Tests\Contract\Front\HomeAndSwitcherContract;
 use TheliaCMS\Tests\Contract\Front\PageServingContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
@@ -42,6 +48,7 @@ use TheliaCMS\TheliaCMS;
  */
 final class PageServingTest extends CmsIntegrationTestCase
 {
+    use HomeAndSwitcherContract;
     use PageServingContract;
 
     private const array SETTINGS = [CmsSettings::HOME_PAGE, CmsSettings::NOT_FOUND_PAGE, CmsSettings::MAINTENANCE_ACTIVE, CmsSettings::HTTP_CACHE_TTL];
@@ -96,6 +103,44 @@ final class PageServingTest extends CmsIntegrationTestCase
     protected function visitInEnglish(string $uri): Response
     {
         return $this->handle('GET', $uri.('/' === $uri ? '?lang=en' : (str_contains($uri, '?') ? '&' : '?').'lang=en'));
+    }
+
+    protected function rootServesEnglish(): bool
+    {
+        return true;
+    }
+
+    protected function alternatesOf(?int $pageId, string $visitor): array
+    {
+        // The request of the page is the only one on the stack: the language of the visitor is read from the main request.
+        $stack = $this->getService(RequestStack::class);
+        $replaced = [];
+
+        while (null !== ($popped = $stack->pop())) {
+            $replaced[] = $popped;
+        }
+
+        $request = TheliaRequest::create(null === $pageId ? '/panier' : '/'.$pageId.'?'.TheliaCMS::PAGE_VIEW.'_id='.$pageId);
+
+        if (null !== $pageId) {
+            $request->attributes->set('_view', TheliaCMS::PAGE_VIEW);
+            $request->attributes->set(TheliaCMS::PAGE_VIEW.'_id', $pageId);
+        }
+
+        $session = new Session(new MockArraySessionStorage());
+        $session->setLang(LangQuery::create()->filterByLocale($visitor)->findOne());
+        $request->setSession($session);
+        $stack->push($request);
+
+        try {
+            return $this->getService(AlternateUrls::class)->all();
+        } finally {
+            $stack->pop();
+
+            foreach (array_reverse($replaced) as $request) {
+                $stack->push($request);
+            }
+        }
     }
 
     protected function sharesAVisitorWithNoSession(): bool

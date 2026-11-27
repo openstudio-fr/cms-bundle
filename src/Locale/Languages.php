@@ -49,6 +49,14 @@ interface Languages
     public function visitor(): Language;
 
     /**
+     * Whether the root of the site (`/`, on the base of this language) answers in it for the current request.
+     *
+     * The home page of a language the root does not serve has no root to leave for: it is served on its own address,
+     * and every address that points at it (hreflang, the switcher, the canonical) gives that address.
+     */
+    public function rootServes(string $locale): bool;
+
+    /**
      * The language an administrator is editing on a screen: the one the
      * request asks for when the site offers it, kept in the session for the
      * screens that follow; else the one kept; else the first one offered. It

@@ -31,11 +31,18 @@ final class InMemoryLanguages implements Languages
     /**
      * @param list<Language> $languages
      * @param string|null    $visitor   the locale the visitor reads; null when outside a request
+     * @param list<string>   $offRoot   the locales the root of the site does not answer in
      */
     public function __construct(
         private array $languages = [new Language('en_US', 'en', 'English')],
         public ?string $visitor = null,
+        public array $offRoot = [],
     ) {
+    }
+
+    public function rootServes(string $locale): bool
+    {
+        return !\in_array($locale, $this->offRoot, true);
     }
 
     public function active(): array

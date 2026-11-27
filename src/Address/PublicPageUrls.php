@@ -14,27 +14,41 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Address;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\SiteRoot;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 
 /**
  * The address a link of the site gives to a page: its absolute address, but
- * the root of the site for the home page, which answers there only (its own
- * address answers 301 to it). What a menu, a sitemap, a search result or a
- * form links to; a crawler reports an address that redirects instead of
- * indexing it.
+ * the root of its language for the home page, where the root answers in that
+ * language (its own address answers 301 to it). What a menu, a sitemap, a
+ * search result or a form links to; a crawler reports an address that
+ * redirects instead of indexing it.
+ *
+ * A language the root does not serve and that has no domain of its own has its
+ * home page on its own address: `homeIsOnRoot()` is the one place that says which.
  */
 final readonly class PublicPageUrls
 {
     public function __construct(
         private PageUrls $urls,
         private CmsSettings $settings,
+        private Languages $languages,
     ) {
     }
 
     public function url(int $pageId, string $locale): ?string
     {
         return $this->urls([$pageId], $locale)[$pageId] ?? null;
+    }
+
+    /**
+     * Whether the home page of the language is linked at the root: the root answers in the language
+     * (`Languages::rootServes()`), or the language has a domain of its own.
+     */
+    public function homeIsOnRoot(string $locale): bool
+    {
+        return $this->languages->rootServes($locale) || null !== $this->languages->find($locale)?->domain;
     }
 
     /**
@@ -47,7 +61,7 @@ final readonly class PublicPageUrls
         $urls = $this->urls->urls($pageIds, $locale);
         $home = $this->settings->homePageId();
 
-        if (null !== $home && isset($urls[$home])) {
+        if (null !== $home && isset($urls[$home]) && $this->homeIsOnRoot($locale)) {
             // The host stays the one of the language.
             $urls[$home] = SiteRoot::of($urls[$home]);
         }

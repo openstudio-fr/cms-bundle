@@ -57,6 +57,13 @@ trait LanguagesContract
         self::assertSame(['fr_FR', 'it_IT', 'en_US'], $this->locales($languages->active()));
     }
 
+    public function testTheRootOfTheSiteServesTheDefaultLanguage(): void
+    {
+        $languages = $this->languagesWith([new Language('fr_FR', 'fr', 'Français'), new Language('en_US', 'en', 'English')]);
+
+        self::assertTrue($languages->rootServes($languages->default()->locale));
+    }
+
     public function testTheFirstLanguageOfTheSiteIsItsDefault(): void
     {
         self::assertSame('fr_FR', $this->languagesWith($this->site())->default()->locale);

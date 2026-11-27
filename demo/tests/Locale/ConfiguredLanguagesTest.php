@@ -52,6 +52,40 @@ final class ConfiguredLanguagesTest extends KernelTestCase
         self::assertSame(['fr_FR', 'en_US'], array_map(static fn (Language $language): string => $language->locale, $languages->active()));
     }
 
+    public function testTheRootServesTheDefaultLanguageAndTheLanguageWhoseDomainIsTheHost(): void
+    {
+        $languages = $this->languagesWith([
+            new Language('fr_FR', 'fr', 'Français'),
+            new Language('en_US', 'en', 'English'),
+            new Language('de_DE', 'de', 'Deutsch', 'https://de.example'),
+            new Language('es_ES', 'es', 'Español', 'https://es.example', active: false),
+        ]);
+
+        $this->requests->push(Request::create('https://fr.example/'));
+        self::assertTrue($languages->rootServes('fr_FR'), 'The default language.');
+        self::assertFalse($languages->rootServes('en_US'), 'Neither the default nor on a domain: its home page has its own address.');
+        self::assertFalse($languages->rootServes('de_DE'), 'The domain of German is not the host asked for.');
+        self::assertFalse($languages->rootServes('es_ES'));
+        self::assertFalse($languages->rootServes('it_IT'), 'A language the site does not have.');
+        $this->requests->pop();
+
+        $this->requests->push(Request::create('https://de.example/'));
+        self::assertTrue($languages->rootServes('de_DE'), 'The root of its own domain.');
+        self::assertFalse($languages->rootServes('en_US'));
+        $this->requests->pop();
+
+        $this->requests->push(Request::create('https://es.example/'));
+        self::assertFalse($languages->rootServes('es_ES'), 'A language taken offline serves nothing.');
+    }
+
+    public function testTheRootServesOnlyTheDefaultLanguageOutsideARequest(): void
+    {
+        $languages = $this->languagesWith([new Language('fr_FR', 'fr', 'Français'), new Language('de_DE', 'de', 'Deutsch', 'https://de.example')]);
+
+        self::assertTrue($languages->rootServes('fr_FR'));
+        self::assertFalse($languages->rootServes('de_DE'));
+    }
+
     public function testARequestInTheCodeOfALanguageReadsIt(): void
     {
         $languages = $this->languagesWith([new Language('fr_FR', 'fr', 'Français'), new Language('en_US', 'en', 'English')]);

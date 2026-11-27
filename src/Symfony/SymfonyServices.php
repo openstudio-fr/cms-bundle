@@ -29,6 +29,8 @@ use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
+use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -48,11 +50,14 @@ use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
+use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Settings\SiteIconSource;
+use OpenStudio\CmsBundle\Settings\SiteMode;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
@@ -67,7 +72,9 @@ use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
 use OpenStudio\CmsBundle\Symfony\Front\PageController;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
+use OpenStudio\CmsBundle\Symfony\Generation\StoredProvenanceMarks;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
+use OpenStudio\CmsBundle\Symfony\Locale\ServedPageAlternates;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
@@ -175,6 +182,10 @@ final class SymfonyServices
         $services->alias(SettingStore::class, DbalSettingStore::class);
         $services->alias(HostValues::class, ConfiguredHostValues::class);
         $services->alias(Languages::class, ConfiguredLanguages::class);
+        $services->alias(LanguageAlternates::class, ServedPageAlternates::class);
+        $services->alias(ProvenanceMarks::class, StoredProvenanceMarks::class);
+        // No shop: a site nobody told is a showcase, whose search page and cart-less header are the ones to serve.
+        $services->set(CmsSettings::class)->autowire(true)->autoconfigure(true)->arg('$defaultSiteMode', SiteMode::Showcase);
         $services->alias(PageAddresses::class, DbalPageAddresses::class);
         $services->alias(PageUrls::class, ConfiguredPageUrls::class);
         $services->alias(MediaLibrary::class, DbalMediaLibrary::class);
@@ -216,7 +227,7 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

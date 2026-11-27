@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Twig;
 use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
 use OpenStudio\CmsBundle\Page\PublishedPage;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Twig\CmsExtension;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Core\Template\ParserInterface;
 use TheliaCMS\Model\CmsPage;
@@ -25,7 +26,6 @@ use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Theme\WritesFrontThemes;
 use TheliaCMS\Tests\Support\TheliaLocalFiles;
-use TheliaCMS\Twig\CmsExtension;
 
 /**
  * `cms_page_documents_block()`: the list of the files of a page, drawn by the

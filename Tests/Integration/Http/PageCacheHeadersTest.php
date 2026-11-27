@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Http\PageCachePolicy;
 use OpenStudio\CmsBundle\Page\ScheduledChanges;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Twig\CmsExtension;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -31,7 +32,6 @@ use Thelia\Core\SharedCache\SharedCacheMode;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
-use TheliaCMS\Twig\CmsExtension;
 
 /**
  * The headers the module writes on its pages while the shop does not share

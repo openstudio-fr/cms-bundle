@@ -29,7 +29,9 @@ use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
 use OpenStudio\CmsBundle\Http\SharedPageCache;
+use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\CmsIconRegistry;
 use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
@@ -97,12 +99,14 @@ use TheliaCMS\Form\PropelThrottleCounter;
 use TheliaCMS\Form\TheliaCountries;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Generation\PropelGenerationLedger;
+use TheliaCMS\Generation\TheliaProvenanceMarks;
 use TheliaCMS\Http\SharedCache\CmsSharedCacheContributor;
 use TheliaCMS\Http\SharedCache\CoreSharedCache;
 use TheliaCMS\Http\SharedCache\SharedMaxAgeCapListener;
 use TheliaCMS\Install\HomePageSeeder;
 use TheliaCMS\Install\LegalPagesSeeder;
 use TheliaCMS\Install\MenuSeeder;
+use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
@@ -566,6 +570,8 @@ class TheliaCMS extends BaseModule
 
         // The languages port of the core: the languages of the shop, of the visitor, of the edited translation.
         $servicesConfigurator->alias(Languages::class, TheliaLanguages::class);
+        $servicesConfigurator->alias(LanguageAlternates::class, AlternateUrls::class);
+        $servicesConfigurator->alias(ProvenanceMarks::class, TheliaProvenanceMarks::class);
         // The countries a form offers: the visible ones of the shop.
         $servicesConfigurator->alias(Countries::class, TheliaCountries::class);
 

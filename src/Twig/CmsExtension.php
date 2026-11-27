@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Twig;
+namespace OpenStudio\CmsBundle\Twig;
 
 use OpenStudio\CmsBundle\Content\ExampleRenderingInterface;
 use OpenStudio\CmsBundle\Content\Partial\PartialSection;
@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Http\ShownTags;
+use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\MediaFile;
 use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
@@ -38,7 +39,6 @@ use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteIcon;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Locale\AlternateUrls;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -52,7 +52,7 @@ final class CmsExtension extends AbstractExtension
 {
     public function __construct(
         private readonly CmsMenuProvider $menus,
-        private readonly AlternateUrls $alternates,
+        private readonly LanguageAlternates $alternates,
         private readonly SiteIcon $icon,
         private readonly UrlGeneratorInterface $urls,
         private readonly CmsSettings $settings,

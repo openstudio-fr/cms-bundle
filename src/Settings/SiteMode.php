@@ -25,9 +25,9 @@ enum SiteMode: string
     case Commerce = 'commerce';
     case Showcase = 'vitrine';
 
-    public static function fromStorage(?string $value): self
+    public static function fromStorage(?string $value, self $default = self::Commerce): self
     {
-        return self::tryFrom((string) $value) ?? self::Commerce;
+        return self::tryFrom((string) $value) ?? $default;
     }
 
     public function isShowcase(): bool

@@ -929,9 +929,3 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: Tests/Unit/Page/PageTagColorTest.php
-
-		-
-			message: '#^Parameter \#2 \$defaultValue of static method Thelia\\Module\\BaseModule\:\:getConfigValue\(\) expects string\|null, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: Twig/CmsExtension.php
