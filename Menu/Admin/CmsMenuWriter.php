@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\MenuPlacement;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\MenuTree;
 use OpenStudio\CmsBundle\Menu\Storage\MenuEntryValues;
 use OpenStudio\CmsBundle\Menu\Storage\MenuLocaleTakenException;
@@ -27,7 +28,6 @@ use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 
 /**

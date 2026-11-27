@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
 use OpenStudio\CmsBundle\Zone\HeaderZoneReader;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Model\CmsPage;
@@ -27,7 +28,6 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\RecordingCachePurger;
-use TheliaCMS\Zone\HeaderZoneThemeHook;
 
 /**
  * The header zone: one hidden page, written on the content screen of a page,
@@ -131,28 +131,28 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
     {
         $this->publishedZone('<h2>Soldes</h2><p>Trente pourcents.</p>');
 
-        $markup = $this->hook()->render('layout.header.bottom', []);
+        $markup = $this->hook()->write('layout.header.bottom', []);
 
         self::assertStringStartsWith('<div class="cms-zone cms-zone--header">', $markup);
         self::assertStringContainsString('Trente pourcents.', $markup);
         self::assertStringEndsWith('</div>', $markup);
-        self::assertSame('', $this->hook()->render('layout.footer.top', []), 'Only the header hook is answered.');
+        self::assertSame('', $this->hook()->write('layout.footer.top', []), 'Only the header hook is answered.');
     }
 
     public function testTheHookDrawsNothingUntilTheZoneIsPublished(): void
     {
-        self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'No zone page yet.');
+        self::assertSame('', $this->hook()->write('layout.header.bottom', []), 'No zone page yet.');
 
         $zone = $this->ensuredZone();
         $this->writer()->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<h2>Brouillon</h2><p>Pas en ligne.</p>'));
 
-        self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'A draft is drawn nowhere.');
+        self::assertSame('', $this->hook()->write('layout.header.bottom', []), 'A draft is drawn nowhere.');
 
         $this->writer()->publish((int) $zone->getId(), $this->locale());
-        self::assertNotSame('', $this->hook()->render('layout.header.bottom', []));
+        self::assertNotSame('', $this->hook()->write('layout.header.bottom', []));
 
         $this->writer()->unpublish((int) $zone->getId(), $this->locale());
-        self::assertSame('', $this->hook()->render('layout.header.bottom', []), 'Offline again, nothing is drawn.');
+        self::assertSame('', $this->hook()->write('layout.header.bottom', []), 'Offline again, nothing is drawn.');
     }
 
     public function testALanguageWithoutAPublishedZoneDrawsNothing(): void
@@ -171,7 +171,7 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
         $this->createPage('Page ordinaire', html: '<h2>Page</h2><p>Une page ordinaire, en ligne.</p>');
 
         self::assertNull($this->getService(HeaderZoneReader::class)->publishedHtml($this->locale()), 'The reader asks for the zone, not for any published page.');
-        self::assertSame('', $this->hook()->render('layout.header.bottom', []));
+        self::assertSame('', $this->hook()->write('layout.header.bottom', []));
     }
 
     private function publishedZone(string $html): CmsPage
@@ -183,8 +183,8 @@ final class HeaderZoneTest extends CmsIntegrationTestCase
         return $zone;
     }
 
-    private function hook(): HeaderZoneThemeHook
+    private function hook(): HeaderZonePlaceWriter
     {
-        return $this->getService(HeaderZoneThemeHook::class);
+        return $this->getService(HeaderZonePlaceWriter::class);
     }
 }

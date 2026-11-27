@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Menu;
+namespace OpenStudio\CmsBundle\Menu;
 
 /**
  * What a menu entry points at.
@@ -47,7 +47,7 @@ enum MenuTargetType: string
 
     /**
      * The source of a content slot link built from an entry of this kind, in
-     * the words of `Thelia\Core\Content\Slot\ContentSlotLink`. A heading has
+     * the words of the content slots of the host catalogue. A heading has
      * no target of its own, so the entry itself is its source.
      */
     public function slotSource(): string

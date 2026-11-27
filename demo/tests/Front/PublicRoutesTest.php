@@ -48,6 +48,17 @@ final class PublicRoutesTest extends WebTestCase
         }
     }
 
+    public function testTheScriptOfTheEmbeddedVideosIsServedAndKeptForAYear(): void
+    {
+        $client = self::createClient();
+        $client->request('GET', '/cms/embed.js');
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertStringStartsWith('text/javascript', (string) $client->getResponse()->headers->get('Content-Type'));
+        self::assertStringContainsString('max-age=31536000', (string) $client->getResponse()->headers->get('Cache-Control'));
+        self::assertStringContainsString('immutable', (string) $client->getResponse()->headers->get('Cache-Control'));
+    }
+
     public function testAFontOfTheSiteIsServedAndAnotherIsNotFound(): void
     {
         $directory = sys_get_temp_dir().self::MEDIA.'/fonts';

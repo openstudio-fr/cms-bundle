@@ -12,13 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Settings;
+namespace OpenStudio\CmsBundle\Settings;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponentStyles;
 use OpenStudio\CmsBundle\Front\BlockStyles;
-use OpenStudio\CmsBundle\Settings\SiteStyles;
+use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Hook\Theme\ThemeHookInterface;
 
 /**
  * Links the stylesheets of the CMS into the head of every page.
@@ -35,7 +36,8 @@ use Thelia\Core\Hook\Theme\ThemeHookInterface;
  * nothing and spares the question of which pages hold CMS blocks. The site
  * styles are not linked at all while nothing is configured.
  */
-final readonly class SiteStylesThemeHook implements ThemeHookInterface
+#[AsTaggedItem(priority: PlaceOrder::SITE_STYLES)]
+final readonly class SiteStylesPlaceWriter implements PlaceWriter
 {
     private const string HOOK = 'layout.head.bottom';
 
@@ -47,14 +49,14 @@ final readonly class SiteStylesThemeHook implements ThemeHookInterface
     ) {
     }
 
-    public function supports(string $hookName): bool
+    public function writes(string $place): bool
     {
-        return self::HOOK === $hookName;
+        return self::HOOK === $place;
     }
 
-    public function render(string $hookName, array $parameters): string
+    public function write(string $place, array $parameters): string
     {
-        if (self::HOOK !== $hookName) {
+        if (self::HOOK !== $place) {
             return '';
         }
 

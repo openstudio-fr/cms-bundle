@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
@@ -35,7 +36,6 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\PageInvalidator;
 

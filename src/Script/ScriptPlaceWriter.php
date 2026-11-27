@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Script;
+namespace OpenStudio\CmsBundle\Script;
 
-use OpenStudio\CmsBundle\Script\ScriptPlacement;
-use OpenStudio\CmsBundle\Script\ScriptRenderer;
-use Thelia\Core\Hook\Theme\ThemeHookInterface;
+use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
  * Writes the third-party snippets into the theme, at the place each one asks
@@ -26,29 +26,30 @@ use Thelia\Core\Hook\Theme\ThemeHookInterface;
  * are on every page, removing one is a click, and the ones that need consent
  * are held back on their own rather than by whoever remembers to.
  */
-final readonly class ScriptThemeHook implements ThemeHookInterface
+#[AsTaggedItem(priority: PlaceOrder::SCRIPTS)]
+final readonly class ScriptPlaceWriter implements PlaceWriter
 {
     public function __construct(
         private ScriptRenderer $renderer,
     ) {
     }
 
-    public function supports(string $hookName): bool
+    public function writes(string $place): bool
     {
-        return null !== $this->placementFor($hookName);
+        return null !== $this->placementFor($place);
     }
 
-    public function render(string $hookName, array $parameters): string
+    public function write(string $place, array $parameters): string
     {
-        $placement = $this->placementFor($hookName);
+        $placement = $this->placementFor($place);
 
         return null === $placement ? '' : $this->renderer->render($placement);
     }
 
-    private function placementFor(string $hookName): ?ScriptPlacement
+    private function placementFor(string $place): ?ScriptPlacement
     {
         foreach (ScriptPlacement::cases() as $placement) {
-            if ($placement->hook() === $hookName) {
+            if ($placement->hook() === $place) {
                 return $placement;
             }
         }

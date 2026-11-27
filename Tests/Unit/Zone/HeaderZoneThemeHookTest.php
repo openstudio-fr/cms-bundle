@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Zone;
 
+use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Zone\HeaderZoneThemeHook;
 
 final class HeaderZoneThemeHookTest extends TestCase
 {
     public function testItAnswersTheHeaderHookOfTheThemeAndNothingElse(): void
     {
-        $hook = (new \ReflectionClass(HeaderZoneThemeHook::class))->newInstanceWithoutConstructor();
+        $hook = (new \ReflectionClass(HeaderZonePlaceWriter::class))->newInstanceWithoutConstructor();
 
-        self::assertTrue($hook->supports('layout.header.bottom'));
-        self::assertFalse($hook->supports('layout.footer.top'));
-        self::assertFalse($hook->supports('layout.header.top'));
+        self::assertTrue($hook->writes('layout.header.bottom'));
+        self::assertFalse($hook->writes('layout.footer.top'));
+        self::assertFalse($hook->writes('layout.header.top'));
         // A hook it does not answer never reaches the database.
-        self::assertSame('', $hook->render('layout.footer.top', []));
+        self::assertSame('', $hook->write('layout.footer.top', []));
     }
 }

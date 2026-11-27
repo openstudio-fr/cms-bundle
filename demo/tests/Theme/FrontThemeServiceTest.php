@@ -32,6 +32,6 @@ final class FrontThemeServiceTest extends KernelTestCase
         self::assertSame([\dirname(__DIR__, 2).'/templates/theme', TwigFrontTheme::defaultDirectory()], $theme->directories());
         self::assertNotNull($theme->templateFile('cmspage'), 'The page layout of the application.');
         self::assertSame('base.html.twig', $theme->templateFile('base'), 'The default theme is on the Twig loader of the application.');
-        self::assertStringContainsString('<body>', $theme->render('base.html.twig'));
+        self::assertStringContainsString('<body class="">', $theme->render('base.html.twig'));
     }
 }

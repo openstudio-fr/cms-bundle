@@ -19,11 +19,13 @@ use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Hook\Theme\ThemeHookInterface;
 use Thelia\Domain\Localization\Service\LangService;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\PrintedDocuments;
@@ -46,7 +48,8 @@ use Twig\Environment;
  * marks the page served, and the preview of an item prints a draft, which is
  * never recorded.
  */
-final readonly class EditButtonThemeHook implements ThemeHookInterface
+#[AsTaggedItem(priority: PlaceOrder::EDIT_BUTTON)]
+final readonly class EditButtonPlaceWriter implements PlaceWriter
 {
     public const string HOOK = 'layout.body.bottom';
 
@@ -63,16 +66,16 @@ final readonly class EditButtonThemeHook implements ThemeHookInterface
     ) {
     }
 
-    public function supports(string $hookName): bool
+    public function writes(string $place): bool
     {
-        return self::HOOK === $hookName;
+        return self::HOOK === $place;
     }
 
-    public function render(string $hookName, array $parameters): string
+    public function write(string $place, array $parameters): string
     {
         $request = $this->requests->getMainRequest();
 
-        if (self::HOOK !== $hookName || null === $request) {
+        if (self::HOOK !== $place || null === $request) {
             return '';
         }
 

@@ -39,6 +39,7 @@ use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
+use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
@@ -109,6 +110,7 @@ use TheliaCMS\Media\Library\TheliaMediaTags;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Menu\PropelMenuRows;
+use TheliaCMS\Menu\TheliaCatalogueMenuTargets;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PropelPageDocuments;
@@ -593,6 +595,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(MenuRows::class, PropelMenuRows::class);
         // The records of the shop a document may name, read through the models of the core of Thelia.
         $servicesConfigurator->alias(CatalogueRecords::class, TheliaCatalogueRecords::class);
+        // The items of the shop a menu entry points at.
+        $servicesConfigurator->alias(CatalogueMenuTargets::class, TheliaCatalogueMenuTargets::class);
         $servicesConfigurator->alias(FormRows::class, PropelFormRows::class);
         $servicesConfigurator->alias(SubmissionRows::class, PropelSubmissionRows::class);
         $servicesConfigurator->alias(ThrottleCounter::class, PropelThrottleCounter::class);

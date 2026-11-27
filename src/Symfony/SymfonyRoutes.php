@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Symfony;
 
 use OpenStudio\CmsBundle\Front\ContentSecurityPolicyReportController;
+use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
@@ -25,7 +26,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 /**
  * The routes of the Symfony adapter, which the application adds to its own:
  * the addresses of `MediaAddresses`, served by `MediaController`; the stylesheets, fonts, documents,
- * icon and policy report of the core, whose attribute routes are imported (one source with Thelia,
+ * icon, policy report and embed script of the core, whose attribute routes are imported (one source with Thelia,
  * same names and paths); and `/sitemap.xml`.
  */
 final class SymfonyRoutes
@@ -42,7 +43,7 @@ final class SymfonyRoutes
             ->methods(['GET', 'HEAD'])
             ->requirements(['id' => '\d{1,18}']);
 
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 

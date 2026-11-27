@@ -16,17 +16,15 @@ namespace OpenStudio\CmsBundle\Symfony\Theme;
 
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 
 /**
  * The front theme of a Symfony application, drawn by Twig.
  *
  * The folders come from the parameter `openstudio_cms.theme_directories`, the
  * theme first and then the themes it inherits from; without it, the default
- * theme of the bundle. They are added to the Twig loader once, after the
+ * theme of the bundle. `ThemeLoader` puts them in the Twig loader, after the
  * `templates/` of the application, so a template of the application hides the
  * same template of the theme; the components of each folder (`components/`)
  * are read under the namespace of `openstudio_cms.theme_namespace`. The
@@ -38,7 +36,7 @@ final readonly class TwigFrontTheme implements FrontTheme
     /** The namespace of the components of the default theme. */
     public const string DEFAULT_NAMESPACE = 'OpenStudioTheme';
 
-    private const string COMPONENTS_DIRECTORY = 'components';
+    public const string COMPONENTS_DIRECTORY = 'components';
 
     /** @var list<string> */
     private array $directories;
@@ -49,30 +47,41 @@ final readonly class TwigFrontTheme implements FrontTheme
 
     public function __construct(
         private Environment $twig,
-        #[Autowire(service: 'twig.loader.native_filesystem')]
-        FilesystemLoader $loader,
         ParameterBagInterface $parameters,
     ) {
+        $this->directories = self::directoriesOf($parameters);
+        $this->componentNamespace = self::componentNamespaceOf($parameters);
+        $this->headingLooks = $parameters->has(SymfonyServices::THEME_HEADING_LOOKS) && (bool) $parameters->get(SymfonyServices::THEME_HEADING_LOOKS);
+    }
+
+    /**
+     * The folders of the theme as the parameters give them, the default theme of the bundle when unset.
+     *
+     * @return list<string>
+     */
+    public static function directoriesOf(ParameterBagInterface $parameters): array
+    {
         $directories = $parameters->has(SymfonyServices::THEME_DIRECTORIES)
             ? $parameters->get(SymfonyServices::THEME_DIRECTORIES)
             : [self::defaultDirectory()];
 
-        $this->directories = array_values(array_map(
+        return array_values(array_map(
             static fn (mixed $directory): string => rtrim((string) $directory, '/\\'),
             \is_array($directories) ? $directories : [$directories],
         ));
-        $this->componentNamespace = $parameters->has(SymfonyServices::THEME_NAMESPACE)
+    }
+
+    public static function componentNamespaceOf(ParameterBagInterface $parameters): string
+    {
+        return $parameters->has(SymfonyServices::THEME_NAMESPACE)
             ? (string) $parameters->get(SymfonyServices::THEME_NAMESPACE)
             : self::DEFAULT_NAMESPACE;
-        $this->headingLooks = $parameters->has(SymfonyServices::THEME_HEADING_LOOKS) && (bool) $parameters->get(SymfonyServices::THEME_HEADING_LOOKS);
+    }
 
-        foreach ($this->directories as $directory) {
-            $loader->addPath($directory);
-
-            if (is_dir($directory.'/'.self::COMPONENTS_DIRECTORY)) {
-                $loader->addPath($directory.'/'.self::COMPONENTS_DIRECTORY, $this->componentNamespace);
-            }
-        }
+    /** The `templates/` folder of the bundle, read under the namespace `TheliaCMSModule`. */
+    public static function moduleTemplates(): string
+    {
+        return \dirname(__DIR__, 3).'/templates';
     }
 
     /** The folder of the default theme of the bundle, `templates/default-theme` at its root. */

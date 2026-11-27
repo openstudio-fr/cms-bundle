@@ -17,9 +17,9 @@ namespace TheliaCMS\Tests\Unit\Front;
 use OpenStudio\CmsBundle\Content\EmbedPlatform;
 use OpenStudio\CmsBundle\Front\EmbedScript;
 use OpenStudio\CmsBundle\Front\EmbedScriptController;
+use OpenStudio\CmsBundle\Front\EmbedScriptPlaceWriter;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Front\EmbedScriptThemeHook;
 
 /**
  * The script that loads the player of an embedded video, and the hook that
@@ -74,11 +74,11 @@ final class EmbedScriptTest extends TestCase
     {
         $urls = $this->createMock(UrlGeneratorInterface::class);
         $urls->method('generate')->with('cms.embed_script', ['v' => (new EmbedScript())->version()])->willReturn('/cms/embed.js?v=abc&x=1');
-        $hook = new EmbedScriptThemeHook(new EmbedScript(), $urls);
+        $hook = new EmbedScriptPlaceWriter(new EmbedScript(), $urls);
 
-        self::assertTrue($hook->supports('layout.body.bottom'));
-        self::assertFalse($hook->supports('layout.head.bottom'));
-        self::assertSame('<script src="/cms/embed.js?v=abc&amp;x=1" defer></script>', $hook->render('layout.body.bottom', []));
-        self::assertSame('', $hook->render('layout.head.bottom', []));
+        self::assertTrue($hook->writes('layout.body.bottom'));
+        self::assertFalse($hook->writes('layout.head.bottom'));
+        self::assertSame('<script src="/cms/embed.js?v=abc&amp;x=1" defer></script>', $hook->write('layout.body.bottom', []));
+        self::assertSame('', $hook->write('layout.head.bottom', []));
     }
 }

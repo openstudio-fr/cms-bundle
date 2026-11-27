@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Http\ShownTags;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\MediaFile;
+use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentBlock;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentLink;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentLinks;
@@ -38,7 +39,6 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteIcon;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Locale\AlternateUrls;
-use TheliaCMS\Menu\CmsMenuProvider;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 

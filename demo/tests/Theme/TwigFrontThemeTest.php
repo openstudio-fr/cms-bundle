@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace App\Tests\Theme;
 
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
+use OpenStudio\CmsBundle\Symfony\Theme\ThemeLoader;
 use OpenStudio\CmsBundle\Symfony\Theme\TwigFrontTheme;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use TheliaCMS\Tests\Contract\Theme\FrontThemeContract;
 use Twig\Environment;
 use Twig\Error\LoaderError;
+use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
 
 /**
@@ -175,6 +177,9 @@ final class TwigFrontThemeTest extends TestCase
         (new Filesystem())->mkdir($this->root.'/host');
         $loader->addPath($this->root.'/host', 'Host');
 
-        return new TwigFrontTheme(new Environment($loader), $loader, new ParameterBag($parameters));
+        // As the container assembles it: the loader of the application first, then the one of the bundle.
+        $bag = new ParameterBag($parameters);
+
+        return new TwigFrontTheme(new Environment(new ChainLoader([$loader, new ThemeLoader($bag)])), $bag);
     }
 }

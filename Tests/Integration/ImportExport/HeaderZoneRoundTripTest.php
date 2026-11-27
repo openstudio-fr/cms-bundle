@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
@@ -27,7 +28,6 @@ use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Zone\HeaderZoneThemeHook;
 
 /**
  * The header zone travels in the export file and comes back as the zone: hidden,
@@ -58,7 +58,7 @@ final class HeaderZoneRoundTripTest extends CmsIntegrationTestCase
         self::assertSame(HeaderZone::MODEL, $zone->getModel());
         self::assertSame(0, $zone->getVisible(), 'The zone is hidden.');
         self::assertSame([$this->locale()], $this->getService(HeaderZone::class)->publishedLocales((int) $zone->getId()), 'Its published version is kept.');
-        self::assertStringContainsString('Bandeau aller-retour.', $this->getService(HeaderZoneThemeHook::class)->render('layout.header.bottom', []));
+        self::assertStringContainsString('Bandeau aller-retour.', $this->getService(HeaderZonePlaceWriter::class)->write('layout.header.bottom', []));
         self::assertSame(0, (int) $this->getPropelConnection()->query(\sprintf("SELECT COUNT(*) FROM rewriting_url WHERE view = 'cmspage' AND view_id = %d", $zone->getId()))->fetchColumn(), 'No address written for the zone.');
         self::assertSame(0, CmsPageSearchQuery::create()->filterByPageId($zone->getId())->count(), 'The zone is not in the search.');
         self::assertSame($ordinary, CmsPageQuery::create()->filterByModel(0)->filterByVisible(1)->count(), 'The pages of the site are as many as before, the zone is not one.');

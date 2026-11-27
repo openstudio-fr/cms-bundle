@@ -12,18 +12,20 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Front;
+namespace OpenStudio\CmsBundle\Front;
 
-use OpenStudio\CmsBundle\Front\EmbedScript;
+use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Core\Hook\Theme\ThemeHookInterface;
 
 /**
  * Links the script of the embedded videos at the bottom of the body of every
  * page, on any theme: it does nothing until a facade is clicked, and is
  * cached for a year under an address that carries its hash.
  */
-final readonly class EmbedScriptThemeHook implements ThemeHookInterface
+#[AsTaggedItem(priority: PlaceOrder::EMBED_SCRIPT)]
+final readonly class EmbedScriptPlaceWriter implements PlaceWriter
 {
     public const string HOOK = 'layout.body.bottom';
 
@@ -33,14 +35,14 @@ final readonly class EmbedScriptThemeHook implements ThemeHookInterface
     ) {
     }
 
-    public function supports(string $hookName): bool
+    public function writes(string $place): bool
     {
-        return self::HOOK === $hookName;
+        return self::HOOK === $place;
     }
 
-    public function render(string $hookName, array $parameters): string
+    public function write(string $place, array $parameters): string
     {
-        if (self::HOOK !== $hookName) {
+        if (self::HOOK !== $place) {
             return '';
         }
 

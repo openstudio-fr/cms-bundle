@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Menu;
 
+use OpenStudio\CmsBundle\Menu\FooterMenuPlaceWriter;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Menu\FooterMenuThemeHook;
 
 /**
  * The markup the hook writes into the footer of a theme.
@@ -29,14 +29,14 @@ final class FooterMenuThemeHookTest extends TestCase
 {
     private function links(array $nodes): string
     {
-        $hook = new \ReflectionMethod(FooterMenuThemeHook::class, 'links');
+        $hook = new \ReflectionMethod(FooterMenuPlaceWriter::class, 'links');
 
         return $hook->invoke($this->hook(), $nodes);
     }
 
-    private function hook(): FooterMenuThemeHook
+    private function hook(): FooterMenuPlaceWriter
     {
-        return (new \ReflectionClass(FooterMenuThemeHook::class))->newInstanceWithoutConstructor();
+        return (new \ReflectionClass(FooterMenuPlaceWriter::class))->newInstanceWithoutConstructor();
     }
 
     private function node(string $label, ?string $url, array $children = [], bool $blank = false): array

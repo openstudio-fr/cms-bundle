@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Menu\Admin;
 
 use OpenStudio\CmsBundle\Menu\Admin\CmsMenuType;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -32,7 +33,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Menu\MenuTargetType;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 

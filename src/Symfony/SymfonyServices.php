@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Front\ContentSecurityPolicyReportController;
+use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
@@ -34,6 +35,7 @@ use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
+use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
@@ -72,6 +74,7 @@ use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
+use OpenStudio\CmsBundle\Symfony\Menu\NoCatalogueMenuTargets;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageListRows;
@@ -90,6 +93,7 @@ use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteFiles;
 use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
 use OpenStudio\CmsBundle\Symfony\Storage\DbalTransactionBoundary;
+use OpenStudio\CmsBundle\Symfony\Theme\ThemeLoader;
 use OpenStudio\CmsBundle\Symfony\Theme\TwigFrontTheme;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
@@ -148,6 +152,8 @@ final class SymfonyServices
                 __DIR__.'/SymfonyRoutes.php',
                 // Set below, from the values the application gives.
                 __DIR__.'/Settings/SiteConfiguration.php',
+                // Defined below: a Twig loader that is tagged by hand, with its priority.
+                __DIR__.'/Theme/ThemeLoader.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
@@ -182,6 +188,7 @@ final class SymfonyServices
         $services->alias(MenuRows::class, DbalMenuRows::class);
         // No shop on a Symfony host: no product, category or folder exists.
         $services->alias(CatalogueRecords::class, NoCatalogueRecords::class);
+        $services->alias(CatalogueMenuTargets::class, NoCatalogueMenuTargets::class);
         $services->alias(FormRows::class, DbalFormRows::class);
         $services->alias(SubmissionRows::class, DbalSubmissionRows::class);
         $services->alias(ThrottleCounter::class, DbalThrottleCounter::class);
@@ -198,13 +205,18 @@ final class SymfonyServices
         $services->alias(PageReportRows::class, DbalPageReportRows::class);
         $services->alias(PageSearchRows::class, DbalPageSearchRows::class);
         $services->alias(FrontTheme::class, TwigFrontTheme::class);
+        // The folders of the theme and the templates of the module, below the native loader of Twig (the templates of the application).
+        $services->set(ThemeLoader::class)
+            ->autowire(true)
+            ->autoconfigure(false)
+            ->tag('twig.loader', ['priority' => ThemeLoader::PRIORITY]);
         $services->alias(Countries::class, ConfiguredCountries::class);
         $services->alias(SiteIconSource::class, ConfiguredSiteIconSource::class);
         // Directories of the site outside the media library, from parameters.
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

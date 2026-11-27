@@ -12,20 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Menu;
+namespace OpenStudio\CmsBundle\Menu;
 
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
-use OpenStudio\CmsBundle\Menu\MenuAddress;
-use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
-use OpenStudio\CmsBundle\Menu\ResolvedTarget;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
-use Thelia\Model\CategoryQuery;
-use Thelia\Model\ContentQuery;
-use Thelia\Model\FolderQuery;
-use Thelia\Model\ProductQuery;
-use TheliaCMS\Http\CoreUrls;
 
 /**
  * Turns a stored menu entry into the label and the address it has in one
@@ -42,6 +34,7 @@ final readonly class MenuTargetResolver
         private PublishedPageRepository $pages,
         private PublicPageUrls $urls,
         private PageRows $pageRows,
+        private CatalogueMenuTargets $catalogue,
     ) {
     }
 
@@ -53,10 +46,7 @@ final readonly class MenuTargetResolver
 
         return match ($type) {
             MenuTargetType::Page => $this->page($targetId, $locale, $label),
-            MenuTargetType::Content => $this->content($targetId, $locale, $label),
-            MenuTargetType::Folder => $this->folder($targetId, $locale, $label),
-            MenuTargetType::Category => $this->category($targetId, $locale, $label),
-            MenuTargetType::Product => $this->product($targetId, $locale, $label),
+            MenuTargetType::Content, MenuTargetType::Folder, MenuTargetType::Category, MenuTargetType::Product => $this->catalogue($type, $targetId, $locale, $label),
             MenuTargetType::Url => $this->address($item, $label),
             MenuTargetType::None => $this->heading($label),
         };
@@ -85,76 +75,21 @@ final readonly class MenuTargetResolver
         return $this->linked($label, $title, $this->urls->url($pageId, $locale));
     }
 
-    private function content(int $contentId, string $locale, string $label): ResolvedTarget
+    private function catalogue(MenuTargetType $type, int $id, string $locale, string $label): ResolvedTarget
     {
-        $content = ContentQuery::create()->findPk($contentId);
+        $item = $this->catalogue->find($type, $id, $locale);
 
-        if (null === $content) {
+        if (null === $item) {
             return new ResolvedTarget($label, null, MenuTargetIssue::TargetMissing);
         }
 
-        $content->setLocale($locale);
-        $title = trim((string) $content->getTitle());
+        $title = trim($item->title);
 
-        if (1 !== $content->getVisible()) {
+        if (!$item->visible) {
             return new ResolvedTarget($label ?: $title, null, MenuTargetIssue::TargetOffline, $title);
         }
 
-        return $this->linked($label, $title, $this->rewrittenUrl('content', $contentId, $locale));
-    }
-
-    private function folder(int $folderId, string $locale, string $label): ResolvedTarget
-    {
-        $folder = FolderQuery::create()->findPk($folderId);
-
-        if (null === $folder) {
-            return new ResolvedTarget($label, null, MenuTargetIssue::TargetMissing);
-        }
-
-        $folder->setLocale($locale);
-        $title = trim((string) $folder->getTitle());
-
-        if (1 !== $folder->getVisible()) {
-            return new ResolvedTarget($label ?: $title, null, MenuTargetIssue::TargetOffline, $title);
-        }
-
-        return $this->linked($label, $title, $this->rewrittenUrl('folder', $folderId, $locale));
-    }
-
-    private function category(int $categoryId, string $locale, string $label): ResolvedTarget
-    {
-        $category = CategoryQuery::create()->findPk($categoryId);
-
-        if (null === $category) {
-            return new ResolvedTarget($label, null, MenuTargetIssue::TargetMissing);
-        }
-
-        $category->setLocale($locale);
-        $title = trim((string) $category->getTitle());
-
-        if (1 !== $category->getVisible()) {
-            return new ResolvedTarget($label ?: $title, null, MenuTargetIssue::TargetOffline, $title);
-        }
-
-        return $this->linked($label, $title, $this->rewrittenUrl('category', $categoryId, $locale));
-    }
-
-    private function product(int $productId, string $locale, string $label): ResolvedTarget
-    {
-        $product = ProductQuery::create()->findPk($productId);
-
-        if (null === $product) {
-            return new ResolvedTarget($label, null, MenuTargetIssue::TargetMissing);
-        }
-
-        $product->setLocale($locale);
-        $title = trim((string) $product->getTitle());
-
-        if (1 !== $product->getVisible()) {
-            return new ResolvedTarget($label ?: $title, null, MenuTargetIssue::TargetOffline, $title);
-        }
-
-        return $this->linked($label, $title, $this->rewrittenUrl('product', $productId, $locale));
+        return $this->linked($label, $title, $item->url);
     }
 
     private function address(StoredMenuEntry $item, string $label): ResolvedTarget
@@ -205,25 +140,5 @@ final readonly class MenuTargetResolver
         }
 
         return new ResolvedTarget($text, $url, null, $title);
-    }
-
-    /**
-     * `Model::getUrl()` cannot be used here: it dereferences the URL singleton,
-     * which does not exist outside an HTTP request, so a menu rendered from a
-     * command would take the whole command down.
-     */
-    private function rewrittenUrl(string $view, int $id, string $locale): ?string
-    {
-        $urls = CoreUrls::instance();
-
-        if (null === $urls) {
-            return null;
-        }
-
-        try {
-            return $urls->retrieve($view, $id, $locale)->toString();
-        } catch (\Throwable) {
-            return null;
-        }
     }
 }
