@@ -12,9 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Settings;
-
-use Thelia\Model\ConfigQuery;
+namespace OpenStudio\CmsBundle\Settings;
 
 /**
  * The icon of the site, as uploaded in the store configuration.
@@ -27,9 +25,6 @@ use Thelia\Model\ConfigQuery;
  */
 final readonly class SiteIcon
 {
-    /** Configuration key the store form writes the uploaded file name to. */
-    private const string CONFIG_KEY = 'favicon_file';
-
     /**
      * Extensions a browser accepts as an icon. An uploaded file with anything
      * else is ignored rather than served: this path answers before any
@@ -47,14 +42,19 @@ final readonly class SiteIcon
         'webp' => 'image/webp',
     ];
 
+    public function __construct(
+        private SiteIconSource $source,
+    ) {
+    }
+
     /**
      * The file on disk, or null when nothing usable is configured.
      */
     public function path(): ?string
     {
-        $fileName = ConfigQuery::read(self::CONFIG_KEY);
+        $fileName = $this->source->fileName();
 
-        if (!\is_string($fileName) || '' === trim($fileName)) {
+        if (null === $fileName || '' === trim($fileName)) {
             return null;
         }
 
@@ -66,7 +66,7 @@ final readonly class SiteIcon
             return null;
         }
 
-        $path = $this->directory().\DIRECTORY_SEPARATOR.$fileName;
+        $path = $this->source->directory().\DIRECTORY_SEPARATOR.$fileName;
 
         return is_file($path) ? $path : null;
     }
@@ -79,16 +79,5 @@ final readonly class SiteIcon
     public function exists(): bool
     {
         return null !== $this->path();
-    }
-
-    private function directory(): string
-    {
-        $configured = ConfigQuery::read('images_library_path');
-
-        $base = \is_string($configured) && '' !== $configured
-            ? THELIA_ROOT.$configured
-            : THELIA_LOCAL_DIR.'media'.\DIRECTORY_SEPARATOR.'images';
-
-        return $base.\DIRECTORY_SEPARATOR.'store';
     }
 }

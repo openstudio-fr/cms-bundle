@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Settings;
 
+use OpenStudio\CmsBundle\Settings\SiteIcon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Settings\SiteIcon;
+use TheliaCMS\Tests\Support\InMemorySiteIconSource;
 
 /**
  * The icon is served on a public path, so what counts as an icon is decided
@@ -33,6 +34,9 @@ final class SiteIconTest extends TestCase
         yield 'png' => ['icon.png', 'image/png'];
         yield 'svg' => ['icon.svg', 'image/svg+xml'];
         yield 'webp' => ['icon.webp', 'image/webp'];
+        yield 'gif' => ['icon.gif', 'image/gif'];
+        yield 'jpg' => ['icon.jpg', 'image/jpeg'];
+        yield 'jpeg' => ['icon.jpeg', 'image/jpeg'];
         yield 'upper case extension' => ['ICON.PNG', 'image/png'];
         yield 'anything else' => ['config.php', null];
         yield 'no extension' => ['icon', null];
@@ -42,6 +46,6 @@ final class SiteIconTest extends TestCase
     #[DataProvider('fileNames')]
     public function testOnlyImageTypesAreServed(string $fileName, ?string $expected): void
     {
-        self::assertSame($expected, (new SiteIcon())->mimeTypeOf($fileName));
+        self::assertSame($expected, (new SiteIcon(new InMemorySiteIconSource()))->mimeTypeOf($fileName));
     }
 }

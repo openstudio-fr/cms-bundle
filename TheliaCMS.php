@@ -59,6 +59,7 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
+use OpenStudio\CmsBundle\Settings\SiteIconSource;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
@@ -126,9 +127,10 @@ use TheliaCMS\Security\TheliaAdministratorAccess;
 use TheliaCMS\Seo\CmsPageHreflangListener;
 use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Seo\PageCanonicalListener;
-use TheliaCMS\Seo\StandInPageCanonicalListener;
+use TheliaCMS\Seo\RequestPageHead;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
 use TheliaCMS\Settings\TheliaHostValues;
+use TheliaCMS\Settings\TheliaSiteIconSource;
 use TheliaCMS\Skill\PropelSkillRows;
 use TheliaCMS\Storage\PropelTransactionBoundary;
 use TheliaCMS\Theme\TheliaFrontTheme;
@@ -162,11 +164,11 @@ class TheliaCMS extends BaseModule
     public const string SERVED_PAGE_ATTRIBUTE = '_cms_served_page_id';
 
     /**
-     * The canonical address the editor typed for the page a response renders,
-     * set before it is rendered: the head of the theme asks SEOne for it
-     * halfway through the rendering, and PageCanonicalListener answers.
+     * The head of the page a response renders (a PageHead of the core), computed
+     * before it is rendered: the theme, and SEOne halfway through the rendering,
+     * read it from the request.
      */
-    public const string PAGE_CANONICAL_ATTRIBUTE = '_cms_page_canonical';
+    public const string PAGE_HEAD_ATTRIBUTE = '_cms_page_head';
 
     public function preActivation(?ConnectionInterface $con = null): bool
     {
@@ -556,6 +558,8 @@ class TheliaCMS extends BaseModule
         // The settings port of the core: the settings of the product in module_config, the values of the shop.
         $servicesConfigurator->alias(SettingStore::class, ModuleConfigSettingStore::class);
         $servicesConfigurator->alias(HostValues::class, TheliaHostValues::class);
+        // The icon of the site: the file the store form saves, in the image library of the shop.
+        $servicesConfigurator->alias(SiteIconSource::class, TheliaSiteIconSource::class);
 
         // The languages port of the core: the languages of the shop, of the visitor, of the edited translation.
         $servicesConfigurator->alias(Languages::class, TheliaLanguages::class);
@@ -621,9 +625,10 @@ class TheliaCMS extends BaseModule
                 ->autowire(true)
                 ->autoconfigure(true);
 
-            $servicesConfigurator->set(StandInPageCanonicalListener::class)
+            // Public so the tests can ask it directly what SEOne is told.
+            $servicesConfigurator->set(RequestPageHead::class)
                 ->autowire(true)
-                ->autoconfigure(true);
+                ->public();
 
             $servicesConfigurator->set(PageCanonicalListener::class)
                 ->autowire(true)

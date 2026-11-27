@@ -12,14 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Front;
+namespace OpenStudio\CmsBundle\Front;
 
+use OpenStudio\CmsBundle\Settings\SiteIcon;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Settings\SiteIcon;
 
 /**
  * Serves the icon uploaded in the store configuration to visitors.

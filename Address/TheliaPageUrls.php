@@ -53,7 +53,7 @@ final readonly class TheliaPageUrls implements PageUrls
             $service->preloadRewrittenUrls(TheliaCMS::PAGE_VIEW, $locale, $pageIds);
         }
 
-        $domain = $this->languages->find($locale)->domain;
+        $domain = $this->languages->find($locale)?->domain;
         $base = rtrim($service->getBaseUrl(), '/');
         $urls = [];
 

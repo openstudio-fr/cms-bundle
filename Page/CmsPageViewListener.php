@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Http\PageCacheListener;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
+use OpenStudio\CmsBundle\Page\Head\PageHeads;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -43,6 +44,7 @@ final readonly class CmsPageViewListener
         private Languages $languages,
         private PublishedPageRepository $pages,
         private CmsPageRenderer $renderer,
+        private PageHeads $heads,
     ) {
     }
 
@@ -86,16 +88,15 @@ final readonly class CmsPageViewListener
             throw new NotFoundHttpException();
         }
 
-        if (null !== $page->canonical) {
-            $request->attributes->set(TheliaCMS::PAGE_CANONICAL_ATTRIBUTE, $page->canonical);
-        }
-
+        // The head is computed once: the theme and SEOne read it from the request.
+        $head = $this->heads->of($page);
+        $request->attributes->set(TheliaCMS::PAGE_HEAD_ATTRIBUTE, $head);
         $request->attributes->set(TheliaCMS::SERVED_PAGE_ATTRIBUTE, $pageId);
 
-        $response = new Response($this->renderer->render($page));
+        $response = new Response($this->renderer->render($page, $head));
 
-        if ($page->noindex) {
-            $response->headers->set('X-Robots-Tag', 'noindex'.($page->nofollow ? ', nofollow' : ''));
+        if (null !== $head->robotsHeader) {
+            $response->headers->set('X-Robots-Tag', $head->robotsHeader);
         }
 
         // The headers are written on kernel.response, once the session

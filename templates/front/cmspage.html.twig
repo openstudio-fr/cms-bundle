@@ -12,13 +12,14 @@
 #}
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ cms_page.metaTitle|default(cms_page.title) }}{% endblock %}
-{% block meta_desc %}{{ cms_page.metaDescription|default('') }}{% endblock %}
-{% block meta_description %}{{ cms_page.metaDescription|default('') }}{% endblock %}
+{# The head of the page, computed by the core (`cms_head`): title, description and robots. #}
+{% block title %}{{ cms_head.title }}{% endblock %}
+{% block meta_desc %}{{ cms_head.description }}{% endblock %}
+{% block meta_description %}{{ cms_head.description }}{% endblock %}
 
 {% block robots %}
-    {% if cms_page.noindex or cms_page.nofollow %}
-        <meta name="robots" content="{{ cms_page.noindex ? 'noindex' : 'index' }}, {{ cms_page.nofollow ? 'nofollow' : 'follow' }}">
+    {% if cms_head.metaRobots %}
+        <meta name="robots" content="{{ cms_head.metaRobots }}">
     {% endif %}
 {% endblock %}
 
