@@ -2,13 +2,23 @@
 <html lang="{{ cms_head is defined ? cms_head.languageCode : (locale|default('en')) }}">
 <head>
     <meta charset="utf-8">
+    {{ theme_hook('layout.head.top') }}
     {% if cms_head is defined %}
         {% include '@TheliaCMSModule/front/partials/page-head.html.twig' with {head: cms_head} only %}
     {% else %}
         <title>{% block title %}{% endblock %}</title>
     {% endif %}
+    {{ theme_hook('layout.head.bottom') }}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+{{ theme_hook('layout.body.top') }}
+<header>
+    {{ theme_hook('layout.header.bottom') }}
+</header>
 {% block body %}{% endblock %}
+<footer>
+    {{ theme_hook('layout.footer.top') }}
+</footer>
+{{ theme_hook('layout.body.bottom') }}
 </body>
 </html>

@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\ResolvedTarget;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
-use TheliaCMS\Menu\MenuTargetType;
 
 /**
  * One row of the menu editor: the entry, where it sits, and what it resolves to

@@ -15,7 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Catalogue;
 
 use OpenStudio\CmsBundle\Settings\SettingStore;
-use Thelia\Core\Hook\Theme\ThemeHookInterface;
+use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use TheliaCMS\Twig\ItemContentExtension;
 
 /**
@@ -35,7 +37,8 @@ use TheliaCMS\Twig\ItemContentExtension;
  * module. A theme that already calls `cms_item_content()` turns
  * `item_content_hook` off, or prints the document twice.
  */
-final readonly class ItemContentThemeHook implements ThemeHookInterface
+#[AsTaggedItem(priority: PlaceOrder::ITEM_CONTENT)]
+final readonly class ItemContentPlaceWriter implements PlaceWriter
 {
     public const string SETTING = 'item_content_hook';
 
@@ -51,18 +54,18 @@ final readonly class ItemContentThemeHook implements ThemeHookInterface
     ) {
     }
 
-    public function supports(string $hookName): bool
+    public function writes(string $place): bool
     {
-        return isset(self::HOOKS[$hookName]);
+        return isset(self::HOOKS[$place]);
     }
 
-    public function render(string $hookName, array $parameters): string
+    public function write(string $place, array $parameters): string
     {
-        if (!isset(self::HOOKS[$hookName]) || !filter_var($this->store->get(self::SETTING) ?? '1', \FILTER_VALIDATE_BOOLEAN)) {
+        if (!isset(self::HOOKS[$place]) || !filter_var($this->store->get(self::SETTING) ?? '1', \FILTER_VALIDATE_BOOLEAN)) {
             return '';
         }
 
-        [$type, $parameter] = self::HOOKS[$hookName];
+        [$type, $parameter] = self::HOOKS[$place];
 
         $html = $this->itemContent->itemContent($type->value, self::idOf($parameters[$parameter] ?? null));
 

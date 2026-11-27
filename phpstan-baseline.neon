@@ -226,7 +226,7 @@ parameters:
 			message: '#^Parameter \#2 \$defaultValue of static method Thelia\\Module\\BaseModule\:\:getConfigValue\(\) expects string\|null, false given\.$#'
 			identifier: argument.type
 			count: 1
-			path: Menu/FooterMenuThemeHook.php
+			path: src/Menu/FooterMenuPlaceWriter.php
 
 		-
 			message: '#^Parameter \#2 \$defaultValue of static method Thelia\\Module\\BaseModule\:\:getConfigValue\(\) expects string\|null, int given\.$#'

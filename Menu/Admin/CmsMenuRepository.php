@@ -15,14 +15,14 @@ declare(strict_types=1);
 namespace TheliaCMS\Menu\Admin;
 
 use OpenStudio\CmsBundle\Menu\MenuPlacement;
+use OpenStudio\CmsBundle\Menu\MenuTargetResolver;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\MenuTree;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Menu\MenuTargetResolver;
-use TheliaCMS\Menu\MenuTargetType;
 
 /**
  * Reads menus for the back office.

@@ -12,10 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Menu;
+namespace OpenStudio\CmsBundle\Menu;
 
 use OpenStudio\CmsBundle\Settings\SettingStore;
-use Thelia\Core\Hook\Theme\ThemeHookInterface;
+use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
  * Puts the footer menu of the CMS in the footer of a theme that knows nothing
@@ -30,7 +32,8 @@ use Thelia\Core\Hook\Theme\ThemeHookInterface;
  * whenever the hook fires: a theme that already renders the menu would show it
  * twice, and no reading of the templates can tell whether it does.
  */
-final readonly class FooterMenuThemeHook implements ThemeHookInterface
+#[AsTaggedItem(priority: PlaceOrder::FOOTER_MENU)]
+final readonly class FooterMenuPlaceWriter implements PlaceWriter
 {
     public const string SETTING = 'footer_menu_hook';
 
@@ -43,14 +46,14 @@ final readonly class FooterMenuThemeHook implements ThemeHookInterface
     ) {
     }
 
-    public function supports(string $hookName): bool
+    public function writes(string $place): bool
     {
-        return self::HOOK === $hookName;
+        return self::HOOK === $place;
     }
 
-    public function render(string $hookName, array $parameters): string
+    public function write(string $place, array $parameters): string
     {
-        if (self::HOOK !== $hookName || !filter_var($this->store->get(self::SETTING) ?? '0', \FILTER_VALIDATE_BOOLEAN)) {
+        if (self::HOOK !== $place || !filter_var($this->store->get(self::SETTING) ?? '0', \FILTER_VALIDATE_BOOLEAN)) {
             return '';
         }
 

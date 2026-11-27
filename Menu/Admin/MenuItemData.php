@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
-use TheliaCMS\Menu\MenuTargetType;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 
 /**
  * What the menu entry form produces, once the fields that do not apply to the

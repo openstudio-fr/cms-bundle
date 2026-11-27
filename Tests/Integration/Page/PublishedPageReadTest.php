@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Menu\MenuTargetIssue;
+use OpenStudio\CmsBundle\Menu\MenuTargetResolver;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PublishedPage;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Zone\HeaderZoneReader;
 use Propel\Runtime\Propel;
-use TheliaCMS\Menu\MenuTargetResolver;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;

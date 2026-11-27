@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace App;
 
 use App\Controller\SignInController;
+use App\Place\ProbePlaceWriter;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Liip\ImagineBundle\LiipImagineBundle;
@@ -23,6 +24,7 @@ use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Content\DocumentRenderer;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Form\Countries;
@@ -36,6 +38,9 @@ use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
+use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
+use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Menu\MenuTargetResolver;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
@@ -57,6 +62,8 @@ use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Settings\SiteIcon;
+use OpenStudio\CmsBundle\Settings\SiteStyles;
+use OpenStudio\CmsBundle\Settings\SiteStylesPlaceWriter;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\Transactions;
@@ -64,7 +71,9 @@ use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriters;
 use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
+use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -112,7 +121,17 @@ final class Kernel extends BaseKernel
 
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment;
+        // The typography and the footer menu are settings of the application, read when the container is built: a test that
+        // gives one gets a container of its own (`PlacesTest`).
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU');
+
+        return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
+    }
+
+    /** What the environment gives a setting of the demonstration site, empty when it gives none. */
+    private static function variable(string $name): string
+    {
+        return (string) ($_SERVER[$name] ?? $_ENV[$name] ?? '');
     }
 
     public function getLogDir(): string
@@ -142,9 +161,6 @@ final class Kernel extends BaseKernel
             'csrf_protection' => true,
             'test' => 'test' === $this->environment,
         ]);
-        // The templates of the module are read under the namespace the Thelia module gives them (`@TheliaCMSModule/front/…`),
-        // which the core names: until the bundle registers it itself, the application does.
-        $container->extension('twig', ['paths' => [\dirname(__DIR__, 2).'/templates' => 'TheliaCMSModule']]);
         $container->extension('liip_imagine', ['driver' => 'gd']);
         $container->extension('doctrine', [
             'dbal' => ['url' => '%env(DATABASE_URL)%'],
@@ -183,6 +199,8 @@ final class Kernel extends BaseKernel
             senderAttempts: 4,
             cacheTtl: 900,
             headingCheckMode: 'block',
+            siteTypography: self::variable('DEMO_TYPOGRAPHY'),
+            footerMenuHook: '1' === self::variable('DEMO_FOOTER_MENU'),
             languages: [
                 ['locale' => 'fr_FR', 'code' => 'fr', 'title' => 'Français'],
                 ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
@@ -190,6 +208,8 @@ final class Kernel extends BaseKernel
             ],
         ));
         $services->set(SignInController::class)->tag('controller.service_arguments');
+        // A writer of a place of the application: the tag is autoconfigured.
+        $services->set(ProbePlaceWriter::class);
 
         if ('test' === $this->environment) {
             // The adapters are inlined into the services that ask for the ports: the tests reach them by these aliases.
@@ -236,6 +256,14 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.CmsPageRenderer::class, CmsPageRenderer::class)->public();
             $services->alias('test.'.SiteIcon::class, SiteIcon::class)->public();
             $services->alias('test.'.SitemapCache::class, SitemapCache::class)->public();
+            $services->alias('test.'.CmsMenuProvider::class, CmsMenuProvider::class)->public();
+            $services->alias('test.'.MenuTargetResolver::class, MenuTargetResolver::class)->public();
+            $services->alias('test.'.SiteStylesPlaceWriter::class, SiteStylesPlaceWriter::class)->public();
+            $services->alias('test.'.MenuCache::class, MenuCache::class)->public();
+            $services->alias('test.'.HeaderZone::class, HeaderZone::class)->public();
+            $services->alias('test.'.SiteComponentRepository::class, SiteComponentRepository::class)->public();
+            $services->alias('test.'.SiteStyles::class, SiteStyles::class)->public();
+            $services->alias('test.'.PlaceWriters::class, PlaceWriters::class)->public();
         }
     }
 

@@ -12,10 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Consent;
+namespace OpenStudio\CmsBundle\Consent;
 
-use OpenStudio\CmsBundle\Consent\ConsentSettings;
-use Thelia\Core\Hook\Theme\ThemeHookInterface;
+use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Twig\Environment;
 
 /**
@@ -28,7 +29,8 @@ use Twig\Environment;
  * screen come later, in `layout.head.bottom` and in the body, and the ones that
  * name a category stay inert until this file wakes them.
  */
-final readonly class ConsentThemeHook implements ThemeHookInterface
+#[AsTaggedItem(priority: PlaceOrder::CONSENT)]
+final readonly class ConsentPlaceWriter implements PlaceWriter
 {
     private const string TEMPLATE = '@TheliaCMSModule/front/consent.html.twig';
 
@@ -38,12 +40,12 @@ final readonly class ConsentThemeHook implements ThemeHookInterface
     ) {
     }
 
-    public function supports(string $hookName): bool
+    public function writes(string $place): bool
     {
-        return 'layout.head.top' === $hookName;
+        return 'layout.head.top' === $place;
     }
 
-    public function render(string $hookName, array $parameters): string
+    public function write(string $place, array $parameters): string
     {
         if (!$this->settings->isConfigured()) {
             // No consent platform means nothing may be waiting on one either:

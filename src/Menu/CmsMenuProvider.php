@@ -12,13 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Menu;
+namespace OpenStudio\CmsBundle\Menu;
 
 use OpenStudio\CmsBundle\Locale\Languages;
-use OpenStudio\CmsBundle\Menu\CurrentEntry;
-use OpenStudio\CmsBundle\Menu\MenuCache;
-use OpenStudio\CmsBundle\Menu\MenuPlacement;
-use OpenStudio\CmsBundle\Menu\MenuTree;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use Symfony\Component\HttpFoundation\RequestStack;

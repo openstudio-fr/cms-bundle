@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Model\ConfigQuery;
@@ -26,7 +27,6 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Zone\HeaderHighlightsImporter;
-use TheliaCMS\Zone\HeaderZoneThemeHook;
 use TheliaCMS\Zone\ImportHeaderHighlightsCommand;
 use TheliaLibrary\TheliaLibrary;
 
@@ -199,7 +199,7 @@ final class HeaderHighlightsImportTest extends CmsIntegrationTestCase
         self::assertNotNull($content);
         self::assertNull($content->getPublishedHtml());
         self::assertNull($content->getPublishedDocument());
-        self::assertSame('', $this->getService(HeaderZoneThemeHook::class)->render('layout.header.bottom', []), 'The zone is drawn nowhere.');
+        self::assertSame('', $this->getService(HeaderZonePlaceWriter::class)->write('layout.header.bottom', []), 'The zone is drawn nowhere.');
     }
 
     public function testATextTheSectionRefusesFailsTheCommandAndWritesNothingInThatLanguage(): void

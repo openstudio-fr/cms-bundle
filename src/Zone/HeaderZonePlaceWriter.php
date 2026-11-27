@@ -12,12 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Zone;
+namespace OpenStudio\CmsBundle\Zone;
 
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Partial\PartialRenderer;
-use OpenStudio\CmsBundle\Zone\HeaderZoneReader;
-use Thelia\Core\Hook\Theme\ThemeHookInterface;
+use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
+use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
  * Draws the header zone of the CMS where a theme fires `layout.header.bottom`
@@ -27,7 +28,8 @@ use Thelia\Core\Hook\Theme\ThemeHookInterface;
  * to turn on. A language with no published zone draws nothing: a banner in
  * another language on every page would be the wrong text.
  */
-final readonly class HeaderZoneThemeHook implements ThemeHookInterface
+#[AsTaggedItem(priority: PlaceOrder::HEADER_ZONE)]
+final readonly class HeaderZonePlaceWriter implements PlaceWriter
 {
     public const string HOOK = 'layout.header.bottom';
 
@@ -38,14 +40,14 @@ final readonly class HeaderZoneThemeHook implements ThemeHookInterface
     ) {
     }
 
-    public function supports(string $hookName): bool
+    public function writes(string $place): bool
     {
-        return self::HOOK === $hookName;
+        return self::HOOK === $place;
     }
 
-    public function render(string $hookName, array $parameters): string
+    public function write(string $place, array $parameters): string
     {
-        if (self::HOOK !== $hookName) {
+        if (self::HOOK !== $place) {
             return '';
         }
 
