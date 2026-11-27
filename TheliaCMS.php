@@ -42,6 +42,7 @@ use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
+use OpenStudio\CmsBundle\Page\ServedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
@@ -154,21 +155,21 @@ class TheliaCMS extends BaseModule
      * Whatever describes a response reads the request, not the render, so this
      * is how those readers are told the two do not agree.
      */
-    public const string STAND_IN_PAGE_ATTRIBUTE = '_cms_stand_in_page_id';
+    public const string STAND_IN_PAGE_ATTRIBUTE = ServedPage::STAND_IN;
 
     /**
      * Request attribute holding the id of the CMS page a response renders, set
      * before it is rendered, on its own address or in place of a missing one.
      * Never set by a preview: what reads it is told a visitor sees this page.
      */
-    public const string SERVED_PAGE_ATTRIBUTE = '_cms_served_page_id';
+    public const string SERVED_PAGE_ATTRIBUTE = ServedPage::PAGE;
 
     /**
      * The head of the page a response renders (a PageHead of the core), computed
      * before it is rendered: the theme, and SEOne halfway through the rendering,
      * read it from the request.
      */
-    public const string PAGE_HEAD_ATTRIBUTE = '_cms_page_head';
+    public const string PAGE_HEAD_ATTRIBUTE = ServedPage::HEAD;
 
     public function preActivation(?ConnectionInterface $con = null): bool
     {

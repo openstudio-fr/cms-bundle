@@ -57,9 +57,60 @@ final class ConfiguredLanguagesTest extends KernelTestCase
         $languages = $this->languagesWith([new Language('fr_FR', 'fr', 'Français'), new Language('en_US', 'en', 'English')]);
         $request = Request::create('/');
         $request->setLocale('en');
+        // What a router does: the attribute is the only way to tell it from a locale nobody set.
+        $request->attributes->set('_locale', 'en');
         $this->requests->push($request);
 
         self::assertSame('en_US', $languages->visitor()->locale, 'A router that sets `en` rather than `en_US`.');
+    }
+
+    public function testTheLocaleOfThePageFoundComesFirst(): void
+    {
+        $languages = $this->languagesWith($this->twoLanguages());
+        $request = Request::create('/');
+        $request->setLocale('en_US');
+        $request->attributes->set('_locale', 'en_US');
+        $request->attributes->set('_cms_locale', 'fr_FR');
+        $this->requests->push($request);
+
+        self::assertSame('fr_FR', $languages->visitor()->locale);
+    }
+
+    public function testARequestWhoseLocaleIsTheDefaultOneAndNobodyGaveReadsTheDefaultLanguageOfTheSite(): void
+    {
+        $languages = $this->languagesWith($this->twoLanguages());
+        $request = Request::create('/');
+        self::assertSame('en', $request->getLocale());
+        $this->requests->push($request);
+
+        self::assertSame('fr_FR', $languages->visitor()->locale, 'The root: `en` is the default of the framework, which matches en_US by its code.');
+    }
+
+    public function testTheHostOfTheRequestPicksTheLanguageThatHasItsDomain(): void
+    {
+        $languages = $this->languagesWith([new Language('fr_FR', 'fr', 'Français'), new Language('en_US', 'en', 'English', 'https://en.atelier.example')]);
+        $this->requests->push(Request::create('https://en.atelier.example/'));
+        self::assertSame('en_US', $languages->visitor()->locale);
+
+        $this->requests->pop();
+        $this->requests->push(Request::create('https://www.atelier.example/'));
+        self::assertSame('fr_FR', $languages->visitor()->locale);
+    }
+
+    public function testALocaleGivenBeatsTheDomain(): void
+    {
+        $languages = $this->languagesWith([new Language('fr_FR', 'fr', 'Français'), new Language('en_US', 'en', 'English', 'https://en.atelier.example')]);
+        $request = Request::create('https://en.atelier.example/');
+        $request->attributes->set('_locale', 'fr_FR');
+        $this->requests->push($request);
+
+        self::assertSame('fr_FR', $languages->visitor()->locale);
+    }
+
+    /** @return list<Language> */
+    private function twoLanguages(): array
+    {
+        return [new Language('fr_FR', 'fr', 'Français'), new Language('en_US', 'en', 'English')];
     }
 
     public function testARequestInALanguageTheSiteDoesNotOfferReadsTheDefault(): void

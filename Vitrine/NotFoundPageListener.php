@@ -14,17 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Vitrine;
 
-use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Locale\Languages;
-use OpenStudio\CmsBundle\Page\CmsPageRenderer;
-use OpenStudio\CmsBundle\Page\Head\PageHeads;
-use OpenStudio\CmsBundle\Page\PublishedPageRepository;
-use OpenStudio\CmsBundle\Settings\CmsSettings;
-use OpenStudio\CmsBundle\Vitrine\ReservedPaths;
-use Psr\Log\LoggerInterface;
+use OpenStudio\CmsBundle\Page\ServedPage;
+use OpenStudio\CmsBundle\Page\StandInPage;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -48,12 +42,8 @@ final readonly class NotFoundPageListener
     private const string PAGE_ID_PARAMETER = TheliaCMS::PAGE_VIEW.'_id';
 
     public function __construct(
-        private CmsSettings $settings,
-        private PublishedPageRepository $pages,
-        private CmsPageRenderer $renderer,
-        private PageHeads $heads,
+        private StandInPage $standIn,
         private Languages $languages,
-        private LoggerInterface $logger,
     ) {
     }
 
@@ -65,55 +55,22 @@ final readonly class NotFoundPageListener
         }
 
         $request = $event->getRequest();
-
-        // The back office and the API have their own answers, and neither wants
-        // a themed page. Read as a first segment: a page addressed
-        // `/administration-des-ventes` is not the back office.
-        if (ReservedPaths::isReserved($request->getPathInfo())) {
-            return;
-        }
-
-        $pageId = $this->settings->notFoundPageId();
-
-        if (null === $pageId) {
-            return;
-        }
-
-        $locale = $this->languages->visitor()->locale;
-        $page = $this->pages->find($pageId, $locale);
-
-        // Not published in this language: the theme's 404 is the honest
-        // fallback, rather than a page in the wrong language.
+        $page = $this->standIn->find($request, $this->languages->visitor()->locale);
 
         if (null === $page) {
             return;
         }
 
         $requestedView = $this->currentView($request);
-        $this->serveAs($request, $pageId);
+        $this->serveAs($request, $page->id);
 
-        try {
-            $head = $this->heads->of($page, standIn: true);
-            $request->attributes->set(TheliaCMS::PAGE_HEAD_ATTRIBUTE, $head);
-            $body = $this->renderer->render($page, $head);
-        } catch (\Throwable $throwable) {
+        $response = $this->standIn->respond($request, $page);
+
+        if (null === $response) {
             $this->restoreView($request, $requestedView);
-
-            // A 404 that turns into a 500 loses both the page and the status, so
-            // the theme keeps the hand — but silently swallowing the reason is
-            // how a broken 404 page stays broken.
-            $this->logger->warning('The CMS page configured for missing addresses could not be rendered: {reason}', [
-                'reason' => $throwable->getMessage(),
-                'page' => $pageId,
-                'exception' => $throwable,
-            ]);
 
             return;
         }
-
-        $response = new Response($body, Response::HTTP_NOT_FOUND);
-        $response->headers->set('X-Robots-Tag', 'noindex');
-        ContentSecurityPolicyListener::mark($request);
 
         $event->setResponse($response);
     }
@@ -142,8 +99,8 @@ final readonly class NotFoundPageListener
     {
         $request->attributes->set('_view', TheliaCMS::PAGE_VIEW);
         $request->attributes->set(self::PAGE_ID_PARAMETER, $pageId);
-        $request->attributes->set(TheliaCMS::STAND_IN_PAGE_ATTRIBUTE, $pageId);
-        $request->attributes->set(TheliaCMS::SERVED_PAGE_ATTRIBUTE, $pageId);
+        $request->attributes->set(ServedPage::STAND_IN, $pageId);
+        $request->attributes->set(ServedPage::PAGE, $pageId);
         $request->query->set(self::PAGE_ID_PARAMETER, (string) $pageId);
     }
 
@@ -168,9 +125,9 @@ final readonly class NotFoundPageListener
             null === $value ? $request->attributes->remove($key) : $request->attributes->set($key, $value);
         }
 
-        $request->attributes->remove(TheliaCMS::STAND_IN_PAGE_ATTRIBUTE);
-        $request->attributes->remove(TheliaCMS::SERVED_PAGE_ATTRIBUTE);
-        $request->attributes->remove(TheliaCMS::PAGE_HEAD_ATTRIBUTE);
+        $request->attributes->remove(ServedPage::STAND_IN);
+        $request->attributes->remove(ServedPage::PAGE);
+        $request->attributes->remove(ServedPage::HEAD);
 
         null === $previous['queryId']
             ? $request->query->remove(self::PAGE_ID_PARAMETER)

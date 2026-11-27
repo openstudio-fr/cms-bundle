@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace App;
 
-use App\Controller\PageController;
 use App\Controller\SignInController;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
@@ -58,6 +57,7 @@ use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Settings\SiteIcon;
+use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
@@ -123,6 +123,9 @@ final class Kernel extends BaseKernel
     protected function configureContainer(ContainerConfigurator $container): void
     {
         $container->parameters()->set('env(DATABASE_URL)', 'mysql://demo:demo@127.0.0.1:3306/demo?serverVersion=10.11.0-MariaDB');
+        // The icon of the site, from the environment so that a test can give it or not.
+        $container->parameters()->set('env(DEMO_SITE_ICON)', '');
+        $container->parameters()->set(SymfonyServices::SITE_ICON_FILE, '%env(DEMO_SITE_ICON)%');
         $container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, sys_get_temp_dir().'/openstudio-cms-demo/media');
         // The theme of the demonstration: its own page layout, then the default theme of the bundle for the base layout.
         $container->parameters()->set(SymfonyServices::THEME_DIRECTORIES, [\dirname(__DIR__).'/templates/theme', \dirname(__DIR__, 2).'/templates/default-theme']);
@@ -131,6 +134,8 @@ final class Kernel extends BaseKernel
             'secret' => 'demo',
             'http_method_override' => false,
             'handle_all_throwables' => true,
+            // Left to the site: the header is the one the pages write (the contract of the robots header).
+            'disallow_search_engine_index' => false,
             'translator' => ['default_path' => '%kernel.project_dir%/translations'],
             'form' => true,
             'session' => 'test' === $this->environment ? ['storage_factory_id' => 'session.storage.factory.mock_file'] : true,
@@ -183,9 +188,8 @@ final class Kernel extends BaseKernel
                 ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
                 ['locale' => 'de_DE', 'code' => 'de', 'title' => 'Deutsch', 'active' => false],
             ],
-        ), PageController::class);
+        ));
         $services->set(SignInController::class)->tag('controller.service_arguments');
-        $services->set(PageController::class)->tag('controller.service_arguments');
 
         if ('test' === $this->environment) {
             // The adapters are inlined into the services that ask for the ports: the tests reach them by these aliases.
@@ -231,6 +235,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PageHeads::class, PageHeads::class)->public();
             $services->alias('test.'.CmsPageRenderer::class, CmsPageRenderer::class)->public();
             $services->alias('test.'.SiteIcon::class, SiteIcon::class)->public();
+            $services->alias('test.'.SitemapCache::class, SitemapCache::class)->public();
         }
     }
 
