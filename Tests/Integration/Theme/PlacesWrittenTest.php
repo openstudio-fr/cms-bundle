@@ -113,7 +113,8 @@ final class PlacesWrittenTest extends CmsIntegrationTestCase
         $printed = '';
 
         foreach (self::PLACES as $place => $parameters) {
-            $printed .= "=== {$place}\n".$this->normalized($this->renderer()->render($place, 'LOCALE' === ($parameters['lang'] ?? null) ? ['context' => 'content', 'lang' => $this->locale()] : $parameters))."\n";
+            $written = $this->normalized($this->renderer()->render($place, 'LOCALE' === ($parameters['lang'] ?? null) ? ['context' => 'content', 'lang' => $this->locale()] : $parameters));
+            $printed .= "=== {$place}\n".('sitemap.urls' === $place ? $this->entriesOfThePageMadeHere($written) : $written)."\n";
         }
 
         $record = getenv('PLACES_RECORD');
@@ -152,6 +153,17 @@ final class PlacesWrittenTest extends CmsIntegrationTestCase
         }
 
         return $names;
+    }
+
+    /**
+     * The sitemap lists every page of the test database, whose content depends on what ran before (a fresh database
+     * holds the home page the module installs): only the entry of the page this test made is compared.
+     */
+    private function entriesOfThePageMadeHere(string $sitemap): string
+    {
+        preg_match_all('#<url>.*?</url>\n?#s', $sitemap, $entries);
+
+        return implode('', array_filter($entries[0], static fn (string $entry): bool => str_contains($entry, '/livraison-et-retours<')));
     }
 
     private function normalized(string $text): string
