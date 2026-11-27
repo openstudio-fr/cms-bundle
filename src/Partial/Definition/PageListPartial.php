@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
+use OpenStudio\CmsBundle\Partial\EditorSource;
 use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
 use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -98,7 +99,7 @@ final readonly class PageListPartial implements PartialDefinitionInterface, Desc
 
         return [
             PartialProp::choice('type', $this->trans('Page template'), $types, PageTypeCode::DEFAULT),
-            PartialProp::reference('parent', $this->trans('Under the page'), source: $this->urls->generate('admin.cms.partials.sources.pages'), required: false, help: $this->trans('Only the pages under this one: the news under "News", the articles of a rubric. Leave empty for the whole site.'), searchable: true),
+            PartialProp::reference('parent', $this->trans('Under the page'), source: EditorSource::of($this->urls, 'admin.cms.partials.sources.pages'), required: false, help: $this->trans('Only the pages under this one: the news under "News", the articles of a rubric. Leave empty for the whole site.'), searchable: true),
             PartialProp::choice('scope', $this->trans('Pages listed'), [
                 self::SCOPE_CHILDREN => $this->trans('Right under it'),
                 self::SCOPE_BRANCH => $this->trans('At any depth under it'),

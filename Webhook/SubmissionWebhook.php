@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Webhook;
 
+use OpenStudio\CmsBundle\Form\FormSubmitted;
+use OpenStudio\CmsBundle\Form\Mail\SubmissionAnnouncer;
 use Thelia\Domain\Webhook\WebhookPublisher;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 
@@ -22,16 +24,16 @@ use TheliaCMS\Model\CmsFormSubmissionQuery;
  * Propel model of the answer, so this is where the model is read back by its id: the storage port of
  * the answers hands out ids, never models. The publisher never throws.
  */
-final readonly class SubmissionWebhook
+final readonly class SubmissionWebhook implements SubmissionAnnouncer
 {
     public function __construct(
         private WebhookPublisher $webhooks,
     ) {
     }
 
-    public function submitted(int $submissionId): void
+    public function announce(FormSubmitted $submitted): void
     {
-        $submission = CmsFormSubmissionQuery::create()->findPk($submissionId);
+        $submission = CmsFormSubmissionQuery::create()->findPk($submitted->submissionId);
 
         if (null !== $submission) {
             $this->webhooks->publish(WebhookEvents::FORM_SUBMITTED, $submission);

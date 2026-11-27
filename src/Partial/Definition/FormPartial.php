@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Form\Front\SubmissionFlash;
 use OpenStudio\CmsBundle\Form\LeadEvent;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
+use OpenStudio\CmsBundle\Partial\EditorSource;
 use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
 use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -84,7 +85,7 @@ final readonly class FormPartial implements PartialDefinitionInterface, Describe
     public function props(): array
     {
         return [
-            PartialProp::reference('form', $this->trans('Form'), source: $this->urls->generate('admin.cms.partials.sources.forms')),
+            PartialProp::reference('form', $this->trans('Form'), source: EditorSource::of($this->urls, 'admin.cms.partials.sources.forms')),
             ...$this->heading->partialProps(),
         ];
     }
