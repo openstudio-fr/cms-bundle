@@ -126,7 +126,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU');
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL');
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -202,7 +202,8 @@ final class Kernel extends BaseKernel
             siteName: 'OpenStudio CMS demo',
             siteDescription: 'A Symfony application that runs the product without Thelia',
             senderAddress: 'cms@demo.example',
-            siteUrl: 'https://demo.example',
+            // The address the site is served on: a browser given the site by `public/index.php` sets it, so that its links lead back to it.
+            siteUrl: self::variable('DEMO_SITE_URL') ?: 'https://demo.example',
             senderAttempts: 4,
             cacheTtl: 900,
             headingCheckMode: 'block',
