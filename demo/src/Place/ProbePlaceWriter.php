@@ -26,11 +26,18 @@ final class ProbePlaceWriter implements PlaceWriter
 
     public function writes(string $place): bool
     {
-        return self::PLACE === $place;
+        return self::PLACE === $place || str_starts_with($place, 'cmspage.');
     }
 
     public function write(string $place, array $parameters): string
     {
+        // The places of a page template: one mark each, with the page it was fired for.
+        if (self::PLACE !== $place) {
+            $page = $parameters['page'] ?? null;
+
+            return \sprintf('<i data-place="%s" data-page="%d"></i>', $place, \is_object($page) && isset($page->id) ? $page->id : 0);
+        }
+
         return '<b>Hello</b> '.htmlspecialchars((string) ($parameters['who'] ?? 'nobody'), \ENT_QUOTES);
     }
 }

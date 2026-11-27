@@ -26,6 +26,25 @@ use TheliaCMS\Tests\Support\InMemorySettingStore;
  */
 final class CmsSettingsTest extends TestCase
 {
+    public function testTheModeOfASiteNobodyConfiguredIsTheOneTheHostSays(): void
+    {
+        $store = new InMemorySettingStore();
+        $onAHostWithNoShop = new CmsSettings($store, SiteMode::Showcase);
+
+        self::assertSame(SiteMode::Showcase, $onAHostWithNoShop->siteMode());
+        self::assertTrue($onAHostWithNoShop->isShowcase());
+        self::assertSame(SiteMode::Commerce, (new CmsSettings($store))->siteMode(), 'A shop is the default.');
+
+        $store->set(CmsSettings::SITE_MODE, 'commerce');
+        self::assertFalse($onAHostWithNoShop->isShowcase(), 'What is stored wins over the default of the host.');
+
+        $store->set(CmsSettings::SITE_MODE, 'vitrine');
+        self::assertTrue((new CmsSettings($store))->isShowcase());
+
+        $store->set(CmsSettings::SITE_MODE, 'nonsense');
+        self::assertTrue($onAHostWithNoShop->isShowcase(), 'A value nobody can read is nothing stored.');
+    }
+
     public function testNothingSavedReadsTheDefaults(): void
     {
         $settings = new CmsSettings(new InMemorySettingStore());

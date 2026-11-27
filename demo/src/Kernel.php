@@ -32,7 +32,9 @@ use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
 use OpenStudio\CmsBundle\Http\PageCacheListener;
+use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -58,6 +60,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
@@ -146,8 +149,9 @@ final class Kernel extends BaseKernel
         $container->parameters()->set('env(DEMO_SITE_ICON)', '');
         $container->parameters()->set(SymfonyServices::SITE_ICON_FILE, '%env(DEMO_SITE_ICON)%');
         $container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, sys_get_temp_dir().'/openstudio-cms-demo/media');
-        // The theme of the demonstration: its own page layout, then the default theme of the bundle for the base layout.
-        $container->parameters()->set(SymfonyServices::THEME_DIRECTORIES, [\dirname(__DIR__).'/templates/theme', \dirname(__DIR__, 2).'/templates/default-theme']);
+        // The theme of the demonstration is the default theme of the bundle (its base layout, the page template of the module), with
+        // two templates that probe the order of the loaders.
+        $container->parameters()->set(SymfonyServices::THEME_DIRECTORIES, [\dirname(__DIR__).'/templates/theme-probes', \dirname(__DIR__, 2).'/templates/default-theme']);
 
         $container->extension('framework', [
             'secret' => 'demo',
@@ -264,6 +268,9 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.SiteComponentRepository::class, SiteComponentRepository::class)->public();
             $services->alias('test.'.SiteStyles::class, SiteStyles::class)->public();
             $services->alias('test.'.PlaceWriters::class, PlaceWriters::class)->public();
+            $services->alias('test.'.LanguageAlternates::class, LanguageAlternates::class)->public();
+            $services->alias('test.'.CmsSettings::class, CmsSettings::class)->public();
+            $services->alias('test.'.ProvenanceMarks::class, ProvenanceMarks::class)->public();
         }
     }
 

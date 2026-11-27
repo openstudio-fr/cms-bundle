@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Locale;
 
 use OpenStudio\CmsBundle\Address\SiteBase;
+use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Head\PageAlternates;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,7 +33,7 @@ use TheliaCMS\TheliaCMS;
  * were reading, and advertising an alternate the crawler cannot reach loses the
  * translation altogether.
  */
-final readonly class AlternateUrls
+final readonly class AlternateUrls implements LanguageAlternates
 {
     public function __construct(
         private RequestStack $requestStack,

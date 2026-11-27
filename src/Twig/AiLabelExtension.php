@@ -12,10 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Twig;
+namespace OpenStudio\CmsBundle\Twig;
 
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
-use Thelia\Domain\Ai\Twig\AiTransparencyExtension;
+use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -34,7 +34,7 @@ final class AiLabelExtension extends AbstractExtension
 {
     public function __construct(
         private readonly GeneratorSettings $settings,
-        private readonly AiTransparencyExtension $transparency,
+        private readonly ProvenanceMarks $marks,
     ) {
     }
 
@@ -51,6 +51,6 @@ final class AiLabelExtension extends AbstractExtension
             return '';
         }
 
-        return $this->transparency->provenanceLabel($provenance, $locale);
+        return $this->marks->sentence($provenance, $locale);
     }
 }

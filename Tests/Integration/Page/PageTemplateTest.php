@@ -31,6 +31,7 @@ use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Partial\PartialRenderer;
+use OpenStudio\CmsBundle\Twig\CmsExtension;
 use Thelia\Core\Template\TemplateHelperInterface;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Model\CmsPage;
@@ -41,7 +42,6 @@ use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\PageParentCheck;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Twig\CmsExtension;
 
 /**
  * A page type as a template of pages (docs/adr/0009): its brief and fields,

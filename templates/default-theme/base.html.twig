@@ -13,6 +13,14 @@
 <body class="{% block body_class %}{% endblock %}">
 {{ theme_hook('layout.body.top') }}
 <header>
+    {% set alternates = cms_page_alternates() %}
+    {% if alternates|length > 1 %}
+        <nav class="cms-languages">
+            {% for alternate in alternates %}
+                <a href="{{ alternate.url }}" hreflang="{{ alternate.code }}" lang="{{ alternate.code }}"{% if alternate.current %} aria-current="true"{% endif %}>{{ alternate.title }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
     {{ theme_hook('layout.header.bottom') }}
 </header>
 {% block body %}{% endblock %}

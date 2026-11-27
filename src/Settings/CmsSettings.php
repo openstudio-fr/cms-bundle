@@ -63,12 +63,14 @@ final readonly class CmsSettings
 
     public function __construct(
         private SettingStore $store,
+        // What a site nobody configured is: a shop on Thelia, a showcase on a host with no shop.
+        private SiteMode $defaultSiteMode = SiteMode::Commerce,
     ) {
     }
 
     public function siteMode(): SiteMode
     {
-        return SiteMode::fromStorage($this->store->get(self::SITE_MODE));
+        return SiteMode::fromStorage($this->store->get(self::SITE_MODE), $this->defaultSiteMode);
     }
 
     public function isShowcase(): bool

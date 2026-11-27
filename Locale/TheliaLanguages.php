@@ -68,6 +68,12 @@ final readonly class TheliaLanguages implements Languages
         return self::from($this->langService->getLang() ?? Lang::getDefaultLanguage());
     }
 
+    /** The root of a Thelia site answers in whichever language the visitor asks for (the language of the session or of the domain). */
+    public function rootServes(string $locale): bool
+    {
+        return true;
+    }
+
     public function edited(Request $request): Language
     {
         return self::from($this->editLanguage->resolve($request));

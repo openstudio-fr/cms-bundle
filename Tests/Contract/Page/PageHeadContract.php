@@ -146,6 +146,37 @@ trait PageHeadContract
         self::assertSame('https://site.example/'.$this->address($other, 'fr_FR'), $heads->of($this->view($other, 'fr_FR'))->canonical);
     }
 
+    public function testTheHomePageOfALanguageTheRootDoesNotServeIsOnItsOwnAddress(): void
+    {
+        $home = $this->aPage(['fr_FR' => ['title' => 'Accueil'], 'en_US' => ['title' => 'Home'], 'es_ES' => ['title' => 'Inicio']]);
+        $this->settings()->saveHomePageId($home);
+        $heads = $this->heads(offRoot: ['en_US']);
+
+        $french = $heads->of($this->view($home, 'fr_FR'));
+        $english = $heads->of($this->view($home, 'en_US'));
+        $spanish = $heads->of($this->view($home, 'es_ES'));
+
+        self::assertSame('https://site.example/', $french->canonical, 'The root serves it.');
+        self::assertSame('https://site.example/'.$this->address($home, 'en_US'), $english->canonical, 'Its own address: the root would serve another language.');
+        self::assertSame('https://site.example/', $spanish->canonical);
+        $byLocale = [];
+
+        foreach ($french->alternates as $alternate) {
+            $byLocale[$alternate->locale] = $alternate->url;
+        }
+
+        self::assertSame(['fr_FR' => 'https://site.example/', 'en_US' => 'https://site.example/'.$this->address($home, 'en_US'), 'es_ES' => 'https://site.example/'], $byLocale, 'Every language says where its home page is.');
+    }
+
+    public function testTheHomePageOfALanguageOnADomainOfItsOwnIsOnTheRootOfThatDomainWhateverTheRootServes(): void
+    {
+        $home = $this->aPage(['fr_FR' => ['title' => 'Accueil'], 'en_US' => ['title' => 'Home']]);
+        $this->settings()->saveHomePageId($home);
+        $heads = $this->heads(englishDomain: 'https://en.site.example', offRoot: ['en_US']);
+
+        self::assertSame('https://en.site.example/', $heads->of($this->view($home, 'en_US'))->canonical);
+    }
+
     public function testACanonicalTypedInThePageWinsWhenItIsAnAddressOrAPath(): void
     {
         $heads = $this->heads();
@@ -444,8 +475,9 @@ trait PageHeadContract
     /**
      * @param list<string>|null $order         the locales of the site in order, French first when none
      * @param string|null       $englishDomain the domain of the English language, when the site serves one per language
+     * @param list<string>      $offRoot       the locales the root of the site does not answer in
      */
-    private function heads(string $siteName = '', string $siteDescription = '', ?array $order = null, ?string $englishDomain = null): PageHeads
+    private function heads(string $siteName = '', string $siteDescription = '', ?array $order = null, ?string $englishDomain = null, array $offRoot = []): PageHeads
     {
         $known = [
             'fr_FR' => new Language('fr_FR', 'fr', 'Français'),
@@ -453,10 +485,10 @@ trait PageHeadContract
             'es_ES' => new Language('es_ES', 'es', 'Español'),
             'it_IT' => new Language('it_IT', 'it', 'Italiano', visible: false),
         ];
-        $languages = new InMemoryLanguages(array_map(static fn (string $locale): Language => $known[$locale], $order ?? array_keys($known)), visitor: 'es_ES');
+        $languages = new InMemoryLanguages(array_map(static fn (string $locale): Language => $known[$locale], $order ?? array_keys($known)), visitor: 'es_ES', offRoot: $offRoot);
         $host = new InMemoryHostValues(siteName: $siteName, siteDescription: $siteDescription, siteUrl: 'https://site.example');
         $settings = $this->settings();
-        $urls = new PublicPageUrls($this->pageUrlsFor($languages, $host), $settings);
+        $urls = new PublicPageUrls($this->pageUrlsFor($languages, $host), $settings, $languages);
         $advertised = new AdvertisedLanguages($languages, $this->pageRows());
         $base = new SiteBase($host, $languages, new RequestStack());
 

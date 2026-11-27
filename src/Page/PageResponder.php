@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Page;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Http\PageCacheListener;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Head\PageHeads;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -38,14 +39,17 @@ final readonly class PageResponder
         private PublishedPageRepository $pages,
         private CmsPageRenderer $renderer,
         private PageHeads $heads,
+        private Languages $languages,
     ) {
     }
 
     public function respond(Request $request, int $pageId, string $locale): Response
     {
         // The home page is reachable both on "/" and on its own slug. Serving
-        // the same content twice is duplicate content, so the slug redirects.
-        if ($pageId === $this->settings->homePageId() && '/' !== $request->getPathInfo()) {
+        // the same content twice is duplicate content, so the slug redirects,
+        // where the root answers in this language: a language the root does
+        // not serve has its home page on that address only.
+        if ($pageId === $this->settings->homePageId() && '/' !== $request->getPathInfo() && $this->languages->rootServes($locale)) {
             return new RedirectResponse($request->getBaseUrl().'/', Response::HTTP_MOVED_PERMANENTLY);
         }
 

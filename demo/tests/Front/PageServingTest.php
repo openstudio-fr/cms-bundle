@@ -16,6 +16,7 @@ namespace App\Tests\Front;
 
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Page\Head\PageHead;
 use OpenStudio\CmsBundle\Page\ServedPage;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
@@ -26,7 +27,9 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use TheliaCMS\Tests\Contract\Front\HomeAndSwitcherContract;
 use TheliaCMS\Tests\Contract\Front\PageServingContract;
 
 /**
@@ -37,6 +40,7 @@ use TheliaCMS\Tests\Contract\Front\PageServingContract;
  */
 final class PageServingTest extends WebTestCase
 {
+    use HomeAndSwitcherContract;
     use PageServingContract;
 
     private KernelBrowser $client;
@@ -128,6 +132,34 @@ final class PageServingTest extends WebTestCase
         self::assertNotNull($response);
 
         return $response;
+    }
+
+    protected function rootServesEnglish(): bool
+    {
+        return false;
+    }
+
+    protected function alternatesOf(?int $pageId, string $visitor): array
+    {
+        $stack = self::getContainer()->get('request_stack');
+        self::assertInstanceOf(RequestStack::class, $stack);
+        $request = Request::create(null === $pageId ? '/an-application-route' : '/page');
+        $request->attributes->set('_cms_locale', $visitor);
+
+        if (null !== $pageId) {
+            $request->attributes->set(ServedPage::PAGE, $pageId);
+        }
+
+        $stack->push($request);
+
+        try {
+            $alternates = self::getContainer()->get('test.'.LanguageAlternates::class);
+            self::assertInstanceOf(LanguageAlternates::class, $alternates);
+
+            return $alternates->all();
+        } finally {
+            $stack->pop();
+        }
     }
 
     protected function sharesAVisitorWithNoSession(): bool

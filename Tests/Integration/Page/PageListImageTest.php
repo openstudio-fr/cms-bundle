@@ -19,8 +19,8 @@ use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\PageImage;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Partial\PartialRenderer;
+use OpenStudio\CmsBundle\Twig\CmsExtension;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Twig\CmsExtension;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
