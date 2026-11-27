@@ -159,6 +159,10 @@ final class SymfonyServices
                 __DIR__.'/SymfonyRoutes.php',
                 // Set below, from the values the application gives.
                 __DIR__.'/Settings/SiteConfiguration.php',
+                // Values, not services.
+                __DIR__.'/Address/AddressAnswer.php',
+                __DIR__.'/Address/AddressAnswerKind.php',
+                __DIR__.'/ReadApi/ApiResponse.php',
                 // Defined below: a Twig loader that is tagged by hand, with its priority.
                 __DIR__.'/Theme/ThemeLoader.php',
             ])

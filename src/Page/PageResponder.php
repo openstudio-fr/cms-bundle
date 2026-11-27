@@ -49,7 +49,7 @@ final readonly class PageResponder
         // the same content twice is duplicate content, so the slug redirects,
         // where the root answers in this language: a language the root does
         // not serve has its home page on that address only.
-        if ($pageId === $this->settings->homePageId() && '/' !== $request->getPathInfo() && $this->languages->rootServes($locale)) {
+        if ($this->leavesForTheRoot($pageId, $locale, $request->getPathInfo())) {
             return new RedirectResponse($request->getBaseUrl().'/', Response::HTTP_MOVED_PERMANENTLY);
         }
 
@@ -80,5 +80,14 @@ final readonly class PageResponder
         ContentSecurityPolicyListener::mark($request);
 
         return $response;
+    }
+
+    /**
+     * Whether the page, asked on this path, is the home page on an address that is not the root, in a language
+     * the root answers in: the one case where the home leaves its own address.
+     */
+    public function leavesForTheRoot(int $pageId, string $locale, string $path): bool
+    {
+        return $pageId === $this->settings->homePageId() && '/' !== $path && $this->languages->rootServes($locale);
     }
 }

@@ -14,12 +14,9 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Settings;
 
-use OpenStudio\CmsBundle\Content\Site\SiteComponentStyles;
-use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Links the stylesheets of the CMS into the head of every page.
@@ -42,10 +39,7 @@ final readonly class SiteStylesPlaceWriter implements PlaceWriter
     private const string HOOK = 'layout.head.bottom';
 
     public function __construct(
-        private SiteStyles $styles,
-        private BlockStyles $blocks,
-        private UrlGeneratorInterface $urls,
-        private ?SiteComponentStyles $components = null,
+        private SiteStylesheets $stylesheets,
     ) {
     }
 
@@ -60,25 +54,9 @@ final readonly class SiteStylesPlaceWriter implements PlaceWriter
             return '';
         }
 
-        $links = [
-            $this->urls->generate('cms.block_styles', ['v' => $this->blocks->version()]),
-        ];
-
-        // The components the site made come after the blocks, before the
-        // choices of the site, and only when one of them has styles.
-        $componentStyles = $this->components?->css() ?? '';
-
-        if ('' !== $componentStyles) {
-            $links[] = $this->urls->generate('cms.site_component_styles', ['v' => SiteComponentStyles::versionOf($componentStyles)]);
-        }
-
-        if (!$this->styles->typography()->isEmpty()) {
-            $links[] = $this->urls->generate('cms.site_styles', ['v' => $this->styles->version()]);
-        }
-
         return implode('', array_map(
             static fn (string $href): string => \sprintf('<link rel="stylesheet" href="%s">', htmlspecialchars($href, \ENT_QUOTES)),
-            $links,
+            $this->stylesheets->hrefs(),
         ));
     }
 }
