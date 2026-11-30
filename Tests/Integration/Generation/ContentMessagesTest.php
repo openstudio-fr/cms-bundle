@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
@@ -22,7 +23,6 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Content;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;

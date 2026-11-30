@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentSchema;
 use OpenStudio\CmsBundle\Content\DocumentValidator;
@@ -45,7 +46,6 @@ use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
 use Thelia\Domain\Ai\UntrustedSource;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Catalogue\CatalogueItem;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\DocumentChecker;

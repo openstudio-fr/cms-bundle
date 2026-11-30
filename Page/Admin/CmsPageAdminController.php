@@ -29,6 +29,8 @@ use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageForm;
+use OpenStudio\CmsBundle\Page\Admin\PageListPresenter;
+use OpenStudio\CmsBundle\Page\Admin\PageOnlineMessage;
 use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
@@ -62,6 +64,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Lang;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Notice\NativeContentNotice;
 use Twig\Environment;
@@ -111,8 +114,11 @@ final readonly class CmsPageAdminController
     #[Route('', name: 'list', methods: ['GET'])]
     public function list(Request $request): Response
     {
+        $lang = $this->editLang($request);
+
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
-            ...$this->listing->present(PageFilters::fromRequest($request), $this->editLang($request)),
+            ...$this->listing->present(PageFilters::fromRequest($request), TheliaLanguages::from($lang)),
+            'edit_language_id' => (int) $lang->getId(),
             'native_content_count' => $this->nativeContents->bannerCount(),
             'may_publish' => $this->mayPublish(),
         ]));
@@ -348,7 +354,7 @@ final readonly class CmsPageAdminController
         $this->writer->place($page->id, $target->id, $where);
 
         // The page in hand is the one of before the move: the list is drawn where the page is now.
-        return new JsonResponse(['url' => $this->listing->listShowing($this->pages->findOutOfTheBin($id) ?? $page, PageFilters::fromRequest($request), $lang)]);
+        return new JsonResponse(['url' => $this->listing->listShowing($this->pages->findOutOfTheBin($id) ?? $page, PageFilters::fromRequest($request), $lang->getLocale())]);
     }
 
     #[Route('/{id}/duplicate', name: 'duplicate', requirements: ['id' => '\\d+'], methods: ['POST'])]

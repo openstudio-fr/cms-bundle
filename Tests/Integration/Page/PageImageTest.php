@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
-use TheliaCMS\Media\Admin\MediaUsageFinder;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -21,7 +22,6 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;

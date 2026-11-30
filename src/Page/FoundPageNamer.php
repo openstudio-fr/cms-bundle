@@ -12,10 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page;
+namespace OpenStudio\CmsBundle\Page;
 
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
-use Thelia\Model\LangQuery;
 
 /**
  * Gives the pages a warning lists the title and the language a reader
@@ -25,20 +25,22 @@ final readonly class FoundPageNamer
 {
     public function __construct(
         private PageRows $pages,
+        private Languages $languages,
     ) {
     }
 
     /**
      * Each page with the title and the language a reader recognises.
      *
-     * The language is named and carries its identifier, not just its locale: a
-     * page can be written in one language and still be the sample text in
-     * another, so the link has to open the editor on the one that needs writing,
-     * and `fr_FR` is not what somebody editing a site calls French.
+     * The language is named and carries its locale: a page can be written in one
+     * language and still be the sample text in another, so the link has to open
+     * the editor on the one that needs writing, and `fr_FR` is not what somebody
+     * editing a site calls French. Every language the host knows is named, active
+     * or not, one read for each locale found.
      *
      * @param list<array{id: int, locale: string}> $found
      *
-     * @return list<array{id: int, locale: string, language: string, language_id: int, title: string}>
+     * @return list<array{id: int, locale: string, language: string, title: string}>
      */
     public function named(array $found, string $locale): array
     {
@@ -77,11 +79,8 @@ final readonly class FoundPageNamer
 
         $languages = [];
 
-        foreach (LangQuery::create()->find() as $lang) {
-            $languages[(string) $lang->getLocale()] = [
-                'id' => (int) $lang->getId(),
-                'title' => trim((string) $lang->getTitle()),
-            ];
+        foreach ($found as $row) {
+            $languages[$row['locale']] ??= $this->languages->find($row['locale']);
         }
 
         $named = [];
@@ -93,8 +92,7 @@ final readonly class FoundPageNamer
             $named[] = [
                 'id' => $row['id'],
                 'locale' => $row['locale'],
-                'language' => $language['title'] ?? $row['locale'],
-                'language_id' => $language['id'] ?? 0,
+                'language' => null === $language ? $row['locale'] : trim($language->title),
                 'title' => '' === $title ? '#'.$row['id'] : $title,
             ];
         }

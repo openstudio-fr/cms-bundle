@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\PublishedAccessibilityFinder;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\PublishedAccessibilityFinder;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaLibrary\Model\LibraryImage;
@@ -42,7 +42,6 @@ final class PublishedAccessibilityFinderTest extends CmsIntegrationTestCase
         self::assertSame('Galerie', $found['pages'][$position]['title']);
         self::assertSame($this->locale(), $found['pages'][$position]['locale']);
         self::assertNotSame('', $found['pages'][$position]['language']);
-        self::assertGreaterThan(0, $found['pages'][$position]['language_id']);
         self::assertNotSame([], $found['pages'][$position]['problems']);
         self::assertGreaterThanOrEqual(1, $found['total']);
     }

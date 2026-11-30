@@ -360,14 +360,16 @@ final class PageOpenedByIdTest extends CmsIntegrationTestCase
         $other = $this->createPage('Shown other', published: false);
         $page = $this->createPage('Shown page', parent: (int) $parent->getId(), published: false);
         $stored = $this->repository()->findOutOfTheBin((int) $page->getId()) ?? self::fail('stored');
-        $presenter = $this->getService(\TheliaCMS\Page\Admin\PageListPresenter::class);
-        $lang = \Thelia\Model\Lang::getDefaultLanguage();
+        $presenter = $this->getService(\OpenStudio\CmsBundle\Page\Admin\PageListPresenter::class);
+        $lang = \Thelia\Model\Lang::getDefaultLanguage()->getLocale();
 
         $inside = $presenter->listShowing($stored, new \OpenStudio\CmsBundle\Page\Admin\PageFilters(search: 'Shown', inside: (int) $parent->getId()), $lang);
         $elsewhere = $presenter->listShowing($stored, new \OpenStudio\CmsBundle\Page\Admin\PageFilters(search: 'Shown', inside: (int) $other->getId()), $lang);
 
-        self::assertStringEndsWith('#'.\TheliaCMS\Page\Admin\PageListPresenter::rowAnchor((int) $page->getId()), $inside, 'Still among the pages of the page it is in: on its own row.');
-        self::assertStringEndsWith('#'.\TheliaCMS\Page\Admin\PageListPresenter::rowAnchor((int) $parent->getId()), $elsewhere, 'No longer among them: on the page it went into.');
+        self::assertStringContainsString('edit_locale='.$lang, $inside, 'The list is drawn in the language of the editor.');
+        self::assertStringContainsString('edit_locale='.$lang, $elsewhere);
+        self::assertStringEndsWith('#'.\OpenStudio\CmsBundle\Page\Admin\PageListPresenter::rowAnchor((int) $page->getId()), $inside, 'Still among the pages of the page it is in: on its own row.');
+        self::assertStringEndsWith('#'.\OpenStudio\CmsBundle\Page\Admin\PageListPresenter::rowAnchor((int) $parent->getId()), $elsewhere, 'No longer among them: on the page it went into.');
     }
 
     public function testTheTrailOfASectionRunsFromTheRootDown(): void

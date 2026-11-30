@@ -17,15 +17,16 @@ namespace TheliaCMS\Tests\Integration\Page;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
+use OpenStudio\CmsBundle\Page\Admin\LinkedPagesFinder;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageListPresenter;
 use OpenStudio\CmsBundle\Page\Admin\PageListRow;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\Admin\LinkedPagesFinder;
-use TheliaCMS\Page\Admin\PageListPresenter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -165,7 +166,7 @@ final class PageListServiceTest extends CmsIntegrationTestCase
         $hidden->setTagId($tag->getId())->save();
         $abroad = $this->createPage('Presenterrows abroad', $other);
 
-        $context = $this->getService(PageListPresenter::class)->present(new PageFilters(open: [(int) $parent->getId()]), $this->language($locale));
+        $context = $this->getService(PageListPresenter::class)->present(new PageFilters(open: [(int) $parent->getId()]), TheliaLanguages::from($this->language($locale)));
         $rows = array_column($context['rows'], null, 'id');
 
         self::assertFalse($rows[(int) $hidden->getId()]['visible']);
@@ -198,7 +199,7 @@ final class PageListServiceTest extends CmsIntegrationTestCase
 
         $this->getService(CmsPageWriter::class)->moveToTrash((int) $binned->getId());
 
-        $linked = $this->getService(LinkedPagesFinder::class)->find(LinkedPageKind::Tag, (string) $tag->getId(), $locale, (int) $this->language($locale)->getId());
+        $linked = $this->getService(LinkedPagesFinder::class)->find(LinkedPageKind::Tag, (string) $tag->getId(), $locale);
         self::assertNotNull($linked);
         $byId = [];
 

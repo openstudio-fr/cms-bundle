@@ -17,6 +17,7 @@ namespace TheliaCMS;
 use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
@@ -99,6 +100,7 @@ use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Address\TheliaPageUrls;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Catalogue\PropelItemRevisionRows;
+use TheliaCMS\Catalogue\TheliaCatalogueItemTitles;
 use TheliaCMS\Catalogue\TheliaCatalogueRecords;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
 use TheliaCMS\Content\Section\SectionStories;
@@ -629,6 +631,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(CatalogueRecords::class, TheliaCatalogueRecords::class);
         // The items of the shop a menu entry points at.
         $servicesConfigurator->alias(CatalogueMenuTargets::class, TheliaCatalogueMenuTargets::class);
+        // The names of the items the page drawers list.
+        $servicesConfigurator->alias(CatalogueItemTitles::class, TheliaCatalogueItemTitles::class);
         $servicesConfigurator->alias(FormRows::class, PropelFormRows::class);
         $servicesConfigurator->alias(SubmissionRows::class, PropelSubmissionRows::class);
         $servicesConfigurator->alias(ThrottleCounter::class, PropelThrottleCounter::class);

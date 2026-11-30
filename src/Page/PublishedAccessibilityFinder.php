@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page;
+namespace OpenStudio\CmsBundle\Page;
 
 use OpenStudio\CmsBundle\Content\Pipeline\AccessibilityChecker;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
@@ -52,7 +52,7 @@ final readonly class PublishedAccessibilityFinder
     /**
      * @return array{
      *     total: int,
-     *     pages: list<array{id: int, locale: string, language: string, language_id: int, title: string, problems: list<string>}>,
+     *     pages: list<array{id: int, locale: string, language: string, title: string, problems: list<string>}>,
      * }
      */
     public function publishedPagesWithProblems(string $locale, int $namedAtMost = self::NAMED_AT_MOST): array

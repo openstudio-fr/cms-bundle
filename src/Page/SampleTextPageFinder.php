@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page;
+namespace OpenStudio\CmsBundle\Page;
 
 use OpenStudio\CmsBundle\Content\Pipeline\PlaceholderContentChecker;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
@@ -54,7 +54,7 @@ final readonly class SampleTextPageFinder
     /**
      * @return array{
      *     total: int,
-     *     pages: list<array{id: int, locale: string, language: string, language_id: int, title: string}>,
+     *     pages: list<array{id: int, locale: string, language: string, title: string}>,
      * }
      */
     public function publishedPagesStillHoldingSampleText(string $locale): array

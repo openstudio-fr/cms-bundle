@@ -249,7 +249,7 @@ final class PageListSortTest extends AdminScreenTestCase
     private function filtersOf(string $url): array
     {
         parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
-        unset($query['edit_language_id']);
+        unset($query['edit_language_id'], $query['edit_locale']);
 
         return $query;
     }

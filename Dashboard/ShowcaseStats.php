@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Dashboard;
 
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
+use OpenStudio\CmsBundle\Page\StalePages;
 use OpenStudio\CmsBundle\Page\Storage\ChangedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Page\StalePages;
 
 /**
  * What somebody running a showcase site opens the back office to find out.

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Catalogue\Admin;
 
 use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -26,7 +27,6 @@ use Thelia\Core\Hook\BaseHook;
 use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;

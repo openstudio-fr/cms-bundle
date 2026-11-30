@@ -4,7 +4,7 @@ The screens of the bundle live in the core and are served under `/admin/cms`. A 
 
 ## Screens served on Symfony
 
-`SymfonyRoutes::configure()` imports the attribute routes of seven controllers of the core.
+`SymfonyRoutes::configure()` imports the attribute routes of eight controllers of the core.
 
 | Screen | Routes | Right to open it |
 |---|---|---|
@@ -14,7 +14,10 @@ The screens of the bundle live in the core and are served under `/admin/cms`. A 
 | Skills ([`CmsSkillAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Skill/Admin/CmsSkillAdminController.php)) | `admin.cms.skills.list` `/admin/cms/skills`, `admin.cms.skills.edit`, `admin.cms.skills.restore`, `admin.cms.skills.move` | Settings, view |
 | Settings ([`CmsSettingsController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Settings/Admin/CmsSettingsController.php)) | `admin.cms.settings.edit` `/admin/cms/settings` | Settings, view (saving: Settings, update) |
 | Documentation ([`CmsDocumentationController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Documentation/CmsDocumentationController.php)) | `admin.cms.documentation` `/admin/cms/documentation` | Pages, view |
+| Page source of the pickers ([`PageSourceController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Partial/Admin/PageSourceController.php)) | `admin.cms.partials.sources.pages` `GET /admin/cms/partials/sources/pages` | Pages, menus, forms or settings, view |
 | Scripts ([`CmsScriptAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Script/Admin/CmsScriptAdminController.php)) | `admin.cms.scripts.list`, `admin.cms.scripts.create`, `admin.cms.scripts.edit`, `admin.cms.scripts.delete`, under `/admin/cms/scripts` | Closed: 404 for everybody |
+
+The page source answers the page pickers of the settings and forms screens: `?q=` searches pages by title (the answer lists the first 20 and says how many matched in `X-Total-Count`), `?id=` names the page already chosen, `?locale=` picks the language of the titles and `?except=` leaves out a page and the pages under it. It answers a JSON list of `id`, `name`, `label` and `path`.
 
 Creating, changing and deleting ask the create, update and delete levels of the same right. The skills are the texts the page generator reads; on a Symfony host they can be edited, but no generator runs before step 7.
 

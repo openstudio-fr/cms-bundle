@@ -19,14 +19,15 @@ use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageListPresenter;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Dashboard\ShowcaseStats;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\PageListPresenter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
@@ -67,7 +68,7 @@ final class StaleTranslationCostTest extends CmsIntegrationTestCase
     public function testTheListCostsTheSameWithFivePagesAndWithFifty(): void
     {
         $presenter = $this->getService(PageListPresenter::class);
-        $lang = $this->otherLanguage();
+        $lang = TheliaLanguages::from($this->otherLanguage());
 
         $this->translatedPages(5);
         $presenter->present(new PageFilters(foldChosen: true), $lang);

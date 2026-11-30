@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use Propel\Runtime\Propel;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Media\Admin\MediaUsageFinder;
 use TheliaCMS\Model\CmsComponent;
 use TheliaCMS\Model\CmsItemContent;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;

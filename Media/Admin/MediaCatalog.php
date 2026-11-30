@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Media\Admin\MediaGrid;
 use OpenStudio\CmsBundle\Media\Admin\MediaItem;
 use OpenStudio\CmsBundle\Media\Admin\MediaQuery;
 use OpenStudio\CmsBundle\Media\Admin\MediaTally;
+use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;

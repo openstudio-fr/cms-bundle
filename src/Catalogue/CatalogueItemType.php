@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Catalogue;
+namespace OpenStudio\CmsBundle\Catalogue;
 
 /**
  * The items of the shop that carry a document of their own (docs/adr/0011).

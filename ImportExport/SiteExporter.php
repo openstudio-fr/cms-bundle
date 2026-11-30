@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\ImportExport;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
@@ -42,7 +43,6 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Thelia\Model\ModuleQuery;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
-use TheliaCMS\Catalogue\CatalogueItemType;
 
 /**
  * Writes the content of the site as one JSON document.

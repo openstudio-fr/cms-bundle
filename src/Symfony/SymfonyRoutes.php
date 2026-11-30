@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController;
+use OpenStudio\CmsBundle\Partial\Admin\PageSourceController;
 use OpenStudio\CmsBundle\Script\Admin\CmsScriptAdminController;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Settings\Admin\CmsSettingsController;
@@ -62,8 +63,8 @@ final class SymfonyRoutes
         }
 
         // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there): the tags, the
-        // forms and their answers, the skills, the documentation, the settings, and the scripts, which the guard keeps closed (404) for everybody.
-        foreach ([CmsTagAdminController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class] as $controller) {
+        // forms and their answers, the skills, the documentation, the settings, the page source of the pickers, and the scripts, which the guard keeps closed (404) for everybody.
+        foreach ([CmsTagAdminController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageSourceController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 

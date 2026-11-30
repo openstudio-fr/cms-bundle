@@ -19,7 +19,6 @@ use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
-use Thelia\Model\LangQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
@@ -44,10 +43,8 @@ final class AccessibilityWarningScreensTest extends AdminScreenTestCase
         self::assertStringContainsString('no description', $warning->text());
 
         $link = $warning->filter('a')->reduce(static fn ($anchor): bool => str_contains((string) $anchor->attr('href'), '/pages/'))->first();
-        $languageId = (int) LangQuery::create()->findOneByLocale($this->locale())?->getId();
-
         self::assertStringContainsString(\sprintf('/admin/cms/pages/%d/content', $page->getId()), (string) $link->attr('href'));
-        self::assertStringContainsString('edit_language_id='.$languageId, (string) $link->attr('href'));
+        self::assertStringContainsString('edit_locale='.$this->locale(), (string) $link->attr('href'));
     }
 
     public function testThePageListSaysNothingWhenNoPageHasAProblem(): void
