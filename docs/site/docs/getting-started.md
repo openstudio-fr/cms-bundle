@@ -1,0 +1,343 @@
+# Getting started on a Symfony host
+
+This page wires the bundle into a Symfony 7.4 application, the way the demonstration host [`demo/src/Kernel.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/src/Kernel.php) does. The bundle has no bundle class yet (step 8): your kernel calls three static methods and sets a few parameters.
+
+## Requirements
+
+| What | Version | Source |
+|---|---|---|
+| PHP | 8.3 or later | `demo/composer.json`, root `composer.json` |
+| Symfony | 7.4 | `demo/composer.json` (every `symfony/*` package at `7.4.*`) |
+| Database | MySQL or MariaDB | The storage uses `INSERT ... ON DUPLICATE KEY UPDATE`; the demo runs on MariaDB 10.11 |
+| Doctrine | `doctrine/dbal` ^4.5, `doctrine/orm` ^3.6.8, `doctrine/doctrine-bundle` ^2.13 | `demo/composer.json` |
+| PHP extensions | `intl` for the country list of the forms (empty without it); GD or Imagick for the image variants | [`ConfiguredCountries`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Form/ConfiguredCountries.php), `liip_imagine.driver` |
+
+The packages the demonstration host requires, which a host needs as well:
+
+```json
+{
+    "require": {
+        "php": ">=8.3",
+        "doctrine/dbal": "^4.5",
+        "doctrine/doctrine-bundle": "^2.13",
+        "doctrine/orm": "^3.6.8",
+        "liip/imagine-bundle": "^2.13",
+        "mathiasreker/php-svg-optimizer": "^10.0",
+        "smalot/pdfparser": "^2.13",
+        "symfony/cache": "7.4.*",
+        "symfony/clock": "7.4.*",
+        "symfony/console": "7.4.*",
+        "symfony/filesystem": "7.4.*",
+        "symfony/form": "7.4.*",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/html-sanitizer": "7.4.*",
+        "symfony/mailer": "7.4.*",
+        "symfony/process": "7.4.*",
+        "symfony/security-bundle": "7.4.*",
+        "symfony/security-csrf": "7.4.*",
+        "symfony/string": "7.4.*",
+        "symfony/translation": "7.4.*",
+        "symfony/twig-bundle": "7.4.*",
+        "symfony/validator": "7.4.*"
+    },
+    "require-dev": {
+        "doctrine/doctrine-migrations-bundle": "^3.7"
+    }
+}
+```
+
+- `symfony/validator` is required: the forms of the screens use its constraints.
+- `symfony/mailer` is optional for the bundle (a `suggest` of the root `composer.json`). Without it, the mails of a form are skipped and logged: see [Forms](forms.md).
+- `doctrine/doctrine-migrations-bundle` is what generates the tables (below). The demo keeps it in `require-dev`, but registers it in every environment.
+
+## Getting the code
+
+The bundle is not on Packagist (step 9), and the root `composer.json` is the manifest of the Thelia module, which requires `thelia/core`: do not `composer require` it in a Symfony application.
+
+Check the repository out next to your application, then map the namespace in your `composer.json`, as `demo/composer.json` does with `../src/`:
+
+```json
+{
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/",
+            "OpenStudio\\CmsBundle\\": "../cms-bundle/src/"
+        }
+    }
+}
+```
+
+Then run `composer dump-autoload`.
+
+!!! warning "Keep the whole checkout"
+    The code reads files outside `src/`, relative to its own folder: `templates/` (the page templates, the default theme, the layout of the screens), `assets/` (`blocks.css`, `embed.js`), `skills/` and `templates/backOffice/default-twig/` (the screens and their scripts). Map `src/` of a full checkout, never a copy of `src/` alone.
+
+## Bundles to register
+
+```php
+public function registerBundles(): iterable
+{
+    yield new \Symfony\Bundle\FrameworkBundle\FrameworkBundle();
+    yield new \Symfony\Bundle\TwigBundle\TwigBundle();
+    yield new \Doctrine\Bundle\DoctrineBundle\DoctrineBundle();
+    yield new \Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle();
+    yield new \Symfony\Bundle\SecurityBundle\SecurityBundle();
+    yield new \Liip\ImagineBundle\LiipImagineBundle();
+}
+```
+
+LiipImagineBundle draws the image variants of the media library. It expects the public directory of the application (`public/`) to exist.
+
+## Services
+
+In `configureContainer()`, load the core, then the Symfony adapter:
+
+```php
+use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
+use OpenStudio\CmsBundle\Symfony\SymfonyServices;
+
+$services = $container->services();
+$services->defaults()->autowire()->autoconfigure();
+CoreServices::configure($services);
+SymfonyServices::configure($services, 'app_login', new SiteConfiguration(
+    siteName: 'My site',
+    senderAddress: 'cms@example.com',
+    siteUrl: 'https://www.example.com',
+    languages: [
+        ['locale' => 'fr_FR', 'code' => 'fr', 'title' => 'Français'],
+        ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
+    ],
+));
+```
+
+[`SymfonyServices::configure()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/SymfonyServices.php) takes:
+
+| Argument | Meaning |
+|---|---|
+| `$services` | The services configurator of your kernel |
+| `$signInRoute` | The name of your sign-in route. An anonymous visitor who opens a screen is sent there, with `_target_path` set to the screen |
+| `$site` | A [`SiteConfiguration`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/SiteConfiguration.php): the name, addresses and languages of the site, and six settings no screen writes. Defaults to `new SiteConfiguration()` |
+| `$pageController` | The controller that serves a page. Defaults to the bundle's [`PageController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Front/PageController.php); `null` leaves the page to your application (see [Front output](front-output.md)) |
+
+Every value is listed in the [Configuration reference](configuration.md).
+
+## Parameters
+
+One parameter is required, `openstudio_cms.media_directory`: the directory that holds the files of the media library. It has no default. The others are optional:
+
+```php
+$container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, '%kernel.project_dir%/var/cms-media');
+```
+
+The parameters may be set before or after `SymfonyServices::configure()`.
+
+## Framework configuration
+
+What the demonstration host sets, and why:
+
+```php
+$container->extension('framework', [
+    'secret' => '%env(APP_SECRET)%',
+    'http_method_override' => false,
+    'handle_all_throwables' => true,
+    // Let the pages write their own robots header (see below).
+    'disallow_search_engine_index' => false,
+    'form' => true,             // the screens use Symfony forms
+    'session' => true,          // the CSRF tokens of the screens live in the session
+    'csrf_protection' => true,  // every write on a screen carries a token
+]);
+$container->extension('framework', ['mailer' => ['dsn' => '%env(MAILER_DSN)%']]);
+$container->extension('liip_imagine', ['driver' => 'gd']);
+```
+
+`kernel.secret` also signs the stamp that each form carries and keys the hash of the throttle counters.
+
+!!! note "Robots header in debug"
+    `framework.disallow_search_engine_index` defaults to `kernel.debug`. When it is true, Symfony adds `X-Robots-Tag: noindex` to every response that has none, which hides the header a page writes itself. Set it to `false` in `dev` and `test`. The production environment does not add the header.
+
+## Database
+
+The bundle declares its tables with Doctrine schema listeners (`postGenerateSchema`); it has no entity. The ORM must be enabled, even empty, for the listeners to run:
+
+```php
+$container->extension('doctrine', [
+    'dbal' => ['url' => '%env(DATABASE_URL)%'],
+    'orm' => [],
+]);
+$container->extension('doctrine_migrations', [
+    'migrations_paths' => ['DoctrineMigrations' => '%kernel.project_dir%/migrations'],
+]);
+```
+
+The bundle ships no migration before step 8. Generate one from the listeners, then play it:
+
+```shell
+php bin/console doctrine:migrations:diff
+php bin/console doctrine:migrations:migrate
+```
+
+On an empty database the diff creates 35 tables; a second diff finds no change ([`demo/tests/Storage/MigrationsFromNothingTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Storage/MigrationsFromNothingTest.php)). The listeners:
+
+| Listener | Tables |
+|---|---|
+| [`StorageTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Storage/StorageTableListener.php) | 27 tables shared with the Thelia module: `cms_page` and its translations, contents, revisions, documents, types, tags, search; menus; forms, fields, answers and throttle; scripts, components, skills; icons, video conversions, the generation ledger |
+| [`MediaTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Media/MediaTableListener.php) | `cms_media`, `cms_media_text`, `cms_media_tag`, `cms_media_tag_title`, `cms_media_tag_link` |
+| [`SettingTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/SettingTableListener.php) | `cms_setting` |
+| [`AddressTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Address/AddressTableListener.php) | `cms_address` |
+| [`AdministratorTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Security/AdministratorTableListener.php) | `cms_administrator`: an integer id per user identifier, written the first time a user changes something |
+
+Tables use InnoDB, `utf8mb4` and `utf8mb4_general_ci` ([`CmsTables`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Storage/CmsTables.php)).
+
+## Security
+
+The screens live under `/admin/cms`. A guard of the bundle ([`CmsAdminGuard`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Security/CmsAdminGuard.php)) protects every route there: you do not write an `access_control` rule for it. Your application provides:
+
+1. A firewall that covers `/admin/cms`, so that the signed-in user is known there.
+2. A sign-in route, whose name you give to `SymfonyServices::configure()`. The guard redirects to it with `_target_path`.
+3. Users holding the roles of the bundle: `ROLE_CMS_ADMIN` (every right), `ROLE_CMS_EDITOR` (every right but the settings and the custom code), or one role per right and level such as `ROLE_CMS_FORM_VIEW`. Your role hierarchy is honoured.
+
+The details are on [Back-office screens](back-office.md#rights-and-roles).
+
+```php
+$container->extension('security', [
+    'providers' => ['users' => ['memory' => ['users' => [
+        'admin' => ['password' => '...', 'roles' => ['ROLE_CMS_ADMIN']],
+    ]]]],
+    'firewalls' => [
+        'main' => [
+            'lazy' => true,
+            'provider' => 'users',
+            'form_login' => ['login_path' => 'app_login', 'check_path' => 'app_login'],
+            'logout' => ['path' => 'app_logout'],
+        ],
+    ],
+]);
+```
+
+## Routes
+
+In `configureRoutes()`, add the routes of the bundle after your own:
+
+```php
+use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
+
+protected function configureRoutes(RoutingConfigurator $routes): void
+{
+    $routes->add('app_login', '/login')->controller(SignInController::class);
+    $routes->add('app_logout', '/logout')->methods(['GET']);
+    SymfonyRoutes::configure($routes);
+}
+```
+
+[`SymfonyRoutes::configure()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/SymfonyRoutes.php) adds the media addresses, the stylesheets, fonts, documents and icon of the site, `/sitemap.xml`, the search page, the form post, the read API and the screens. Pages have no route: a request listener answers the address of a page (see [Front output](front-output.md#how-a-page-is-served)). The first path segments `admin` and `api` are never page addresses.
+
+## A minimal kernel
+
+Put together, with a sign-in controller of your own (the demo's is [`demo/src/Controller/SignInController.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/src/Controller/SignInController.php)):
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+use App\Controller\SignInController;
+use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
+use Liip\ImagineBundle\LiipImagineBundle;
+use OpenStudio\CmsBundle\CoreServices;
+use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
+use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
+use OpenStudio\CmsBundle\Symfony\SymfonyServices;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
+use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
+use Symfony\Bundle\TwigBundle\TwigBundle;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpKernel\Kernel as BaseKernel;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+
+final class Kernel extends BaseKernel
+{
+    use MicroKernelTrait;
+
+    private const string SIGN_IN_ROUTE = 'app_login';
+
+    public function registerBundles(): iterable
+    {
+        yield new FrameworkBundle();
+        yield new TwigBundle();
+        yield new DoctrineBundle();
+        yield new DoctrineMigrationsBundle();
+        yield new SecurityBundle();
+        yield new LiipImagineBundle();
+    }
+
+    protected function configureContainer(ContainerConfigurator $container): void
+    {
+        $container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, '%kernel.project_dir%/var/cms-media');
+
+        $container->extension('framework', [
+            'secret' => '%env(APP_SECRET)%',
+            'http_method_override' => false,
+            'handle_all_throwables' => true,
+            'disallow_search_engine_index' => false,
+            'form' => true,
+            'session' => true,
+            'csrf_protection' => true,
+            'mailer' => ['dsn' => '%env(MAILER_DSN)%'],
+        ]);
+        $container->extension('liip_imagine', ['driver' => 'gd']);
+        $container->extension('doctrine', [
+            'dbal' => ['url' => '%env(DATABASE_URL)%'],
+            'orm' => [],
+        ]);
+        $container->extension('doctrine_migrations', [
+            'migrations_paths' => ['DoctrineMigrations' => '%kernel.project_dir%/migrations'],
+        ]);
+        $container->extension('security', [
+            'providers' => ['users' => ['memory' => ['users' => [
+                'admin' => ['password' => '%env(CMS_ADMIN_PASSWORD_HASH)%', 'roles' => ['ROLE_CMS_ADMIN']],
+            ]]]],
+            'password_hashers' => [\Symfony\Component\Security\Core\User\InMemoryUser::class => 'auto'],
+            'firewalls' => [
+                'main' => [
+                    'lazy' => true,
+                    'provider' => 'users',
+                    'form_login' => ['login_path' => self::SIGN_IN_ROUTE, 'check_path' => self::SIGN_IN_ROUTE],
+                    'logout' => ['path' => 'app_logout'],
+                ],
+            ],
+        ]);
+
+        $services = $container->services();
+        $services->defaults()->autowire()->autoconfigure();
+        CoreServices::configure($services);
+        SymfonyServices::configure($services, self::SIGN_IN_ROUTE, new SiteConfiguration(
+            siteName: 'My site',
+            senderAddress: 'cms@example.com',
+            siteUrl: 'https://www.example.com',
+            languages: [['locale' => 'en_US', 'code' => 'en', 'title' => 'English']],
+        ));
+        $services->set(SignInController::class)->tag('controller.service_arguments');
+    }
+
+    protected function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $routes->add(self::SIGN_IN_ROUTE, '/login')->controller(SignInController::class);
+        $routes->add('app_logout', '/logout')->methods(['GET']);
+        SymfonyRoutes::configure($routes);
+    }
+}
+```
+
+The front controller is an ordinary Symfony one ([`demo/public/index.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/public/index.php)). After the migration, check the container with `php bin/console lint:container`.
+
+## What you have then
+
+- Pages, once they exist, served on their addresses with the default theme. No screen creates a page on a Symfony host yet (lot 6C): see [Status](status.md#back-office-screens).
+- The read API under `/api/cms/`.
+- The screens served so far under `/admin/cms`: tags, forms and answers, skills, documentation.
+- The site settings that have no screen yet (home page, 404 page, maintenance, HTTP cache lifetime) sit in `cms_setting`: see [Configuration reference](configuration.md#settings-stored-in-the-database).
