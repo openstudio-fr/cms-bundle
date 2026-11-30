@@ -18,7 +18,7 @@
 
 {% block content %}
     {% set list_route = 'admin.cms.forms.submissions_summary' %}
-    {% set answers_base = filters.parameters|merge({ id: cms_form.id, edit_language_id: edit_language_id }) %}
+    {% set answers_base = filters.parameters|merge({ id: cms_form.id, edit_locale: edit_locale }) %}
 
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
@@ -30,7 +30,7 @@
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.submissions', answers_base) }}" data-testid="cms-summary-answers-link">
                 <i class="bi bi-card-list me-1" aria-hidden="true"></i> {{ 'See the answers'|trans({}, 'theliacms') }}
             </a>
-            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.edit', { id: cms_form.id, edit_language_id: edit_language_id }) }}">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.edit', { id: cms_form.id, edit_locale: edit_locale }) }}">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to the form'|trans({}, 'theliacms') }}
             </a>
         {% endblock %}
@@ -123,5 +123,5 @@
         </div>
     {% endif %}
 
-    <script src="{{ cms_asset('assets/page-filters.js') }}?v={{ assets_version }}" defer></script>
+    <script src="{{ cms_asset('assets/page-filters.js') }}?v={{ cms_route_exists('cms.admin_asset') ? cms_asset_version('assets/page-filters.js') : assets_version|default('') }}" defer></script>
 {% endblock %}

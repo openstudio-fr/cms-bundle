@@ -162,6 +162,21 @@ final class FormSubmitTest extends WebTestCase
         self::assertNotNull($id);
     }
 
+    public function testTheMailLinksToTheAnswerNowThatTheScreenOfTheAnswersExists(): void
+    {
+        $id = $this->aForm(recipients: 'sales@example.test');
+
+        $this->postJson($this->answers());
+
+        $kept = (int) $this->connection()->fetchOne('SELECT id FROM '.DbalSubmissionRows::TABLE);
+        $mails = array_values(array_filter($this->mailLog()->getEvents()->getMessages(), static fn (object $message): bool => $message instanceof Email));
+        self::assertCount(1, $mails);
+        $link = \sprintf('/admin/cms/forms/%d/submissions#cms-submission-%d', $id, $kept);
+        self::assertStringContainsString($link, (string) $mails[0]->getTextBody());
+        self::assertStringContainsString($link, (string) $mails[0]->getHtmlBody());
+        self::assertMatchesRegularExpression('#https?://[^/\s]+/admin/cms/forms/#', (string) $mails[0]->getTextBody(), 'The link is absolute: it is read in a mail client.');
+    }
+
     public function testAFormEncodedPostIsReadLikeAJsonOne(): void
     {
         $this->aForm();

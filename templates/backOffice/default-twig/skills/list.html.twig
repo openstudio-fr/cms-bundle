@@ -5,11 +5,11 @@
 
 {% block content %}
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Skills'|trans({}, 'theliacms') } %}
-        {% block actions %}
+        {% block actions %}{% if cms_route_exists('admin.cms.settings.edit') %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.edit') }}">
                 <i class="bi bi-sliders me-1" aria-hidden="true"></i>{{ 'Settings'|trans({}, 'theliacms') }}
             </a>
-        {% endblock %}
+        {% endif %}{% endblock %}
     {% endembed %}
 
     <p class="text-muted">

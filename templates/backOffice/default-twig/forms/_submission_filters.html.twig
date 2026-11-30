@@ -1,7 +1,7 @@
 {#
     The filter bar of the answers of a form, shared by the list and its summary:
     each submits to its own screen (`list_route`) and keeps the same address.
-    Expects cms_form, filters, email, questions, total, edit_language_id.
+    Expects cms_form, filters, email, questions, total, edit_locale.
 #}
 {# One line, on the model of the list of pages: a plain GET form and native
    controls, so it works without JavaScript; the period and the answers
@@ -10,7 +10,7 @@
    see or to erase their data starts with, so the address comes first. #}
 {% set period_count = (filters.from ? 1 : 0) + (filters.to ? 1 : 0) %}
 <form method="get" action="{{ path(list_route, { id: cms_form.id }) }}" class="card mb-3 cms-filter-card" data-testid="cms-submissions-filters">
-    <input type="hidden" name="edit_language_id" value="{{ edit_language_id }}">
+    <input type="hidden" name="edit_locale" value="{{ edit_locale }}">
     {% if filters.statusParameter %}
         <input type="hidden" name="status" value="{{ filters.statusParameter }}">
     {% endif %}
@@ -86,7 +86,7 @@
     </div>
 
     {% if filters.narrowed %}
-        {% set chip_base = { id: cms_form.id, edit_language_id: edit_language_id } %}
+        {% set chip_base = { id: cms_form.id, edit_locale: edit_locale } %}
         <div class="card-footer d-flex flex-wrap align-items-center gap-2 py-2" data-testid="cms-submissions-active-filters">
             <span class="text-muted small">{{ 'Showing only'|trans({}, 'theliacms') }}</span>
             {% set chips = [] %}

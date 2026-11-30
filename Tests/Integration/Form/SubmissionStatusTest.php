@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
 use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\SubmissionPurger;
@@ -22,7 +23,6 @@ use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Form\Admin\CmsFormWriter;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Model\Map\CmsFormSubmissionTableMap;

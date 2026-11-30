@@ -12,19 +12,16 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Form\Admin;
+namespace OpenStudio\CmsBundle\Form\Admin;
 
-use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
-use OpenStudio\CmsBundle\Form\Admin\SubmissionBulkAction;
-use OpenStudio\CmsBundle\Form\Admin\SubmissionChoices;
-use OpenStudio\CmsBundle\Form\Admin\SubmissionFilters;
-use OpenStudio\CmsBundle\Form\Admin\SubmissionRepository;
-use OpenStudio\CmsBundle\Form\Admin\SubmissionSummary;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\Storage\StoredSubmission;
 use OpenStudio\CmsBundle\Form\SubmissionExport;
 use OpenStudio\CmsBundle\Form\SubmissionStatus;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -34,8 +31,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Page\Admin\CmsActivityLog;
-use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
 /**
@@ -58,8 +53,8 @@ final readonly class CmsSubmissionAdminController
         private AdminControllerSupport $support,
         private CmsFormRepository $forms,
         private SubmissionRepository $submissions,
-        private CmsActivityLog $activityLog,
-        private EditLanguage $languages,
+        private ActivityLog $activityLog,
+        private Languages $languages,
         private SubmissionChoices $choices,
         private SubmissionSummary $summary,
     ) {
@@ -69,7 +64,7 @@ final readonly class CmsSubmissionAdminController
     public function list(Request $request, int $id): Response
     {
         $record = $this->formOrFail($id);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $filters = SubmissionFilters::fromRequest($request);
         $search = $this->submissions->search($record, $filters);
         $page = max(1, $request->query->getInt('page', 1));
@@ -78,17 +73,17 @@ final readonly class CmsSubmissionAdminController
 
         return new Response($this->twig->render(self::TEMPLATE, [
             'cms_form' => $record,
-            'cms_form_title' => $record->textIn($lang->getLocale())->title,
+            'cms_form_title' => $record->textIn($lang->locale)->title,
             'submissions' => $this->submissions->page($search, $page),
             'filters' => $filters,
             'email' => $filters->email,
-            'questions' => $this->choices->questions($record, $lang->getLocale(), $filters),
+            'questions' => $this->choices->questions($record, $lang->locale, $filters),
             'status_counts' => $this->submissions->countsByStatus($search),
             'statuses' => SubmissionStatus::cases(),
             'page' => $page,
             'pages' => max(1, (int) ceil($total / SubmissionRepository::PER_PAGE)),
             'total' => $total,
-            'edit_language_id' => $lang->getId(),
+            'edit_locale' => $lang->locale,
             'may_delete' => $this->support->isGranted(CmsResources::FORM_ANSWERS, AccessLevel::Delete),
             'may_change' => $this->support->isGranted(CmsResources::FORM_ANSWERS, AccessLevel::Update),
             'may_export' => $this->support->isGranted(CmsResources::FORM_ANSWERS_EXPORT, AccessLevel::View),
@@ -105,21 +100,21 @@ final readonly class CmsSubmissionAdminController
     public function summary(Request $request, int $id): Response
     {
         $record = $this->formOrFail($id);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $filters = SubmissionFilters::fromRequest($request);
         $search = $this->submissions->search($record, $filters);
         $summary = $this->summary->of($search, $this->support->screenLocale());
 
         return new Response($this->twig->render(self::SUMMARY_TEMPLATE, [
             'cms_form' => $record,
-            'cms_form_title' => $record->textIn($lang->getLocale())->title,
+            'cms_form_title' => $record->textIn($lang->locale)->title,
             'summary' => $summary,
             'filters' => $filters,
             'email' => $filters->email,
-            'questions' => $this->choices->questions($record, $lang->getLocale(), $filters),
+            'questions' => $this->choices->questions($record, $lang->locale, $filters),
             'status_counts' => $summary['statuses'],
             'total' => $summary['total'],
-            'edit_language_id' => $lang->getId(),
+            'edit_locale' => $lang->locale,
         ]));
     }
 
@@ -289,7 +284,7 @@ final readonly class CmsSubmissionAdminController
             'id' => $id,
             ...SubmissionFilters::fromRequest($request)->parameters(),
             ...($page > 1 ? ['page' => $page] : []),
-            EditLanguage::PARAMETER => $this->languages->resolve($request)->getId(),
+            EditedLocale::PARAMETER => $this->languages->edited($request)->locale,
         ]));
     }
 

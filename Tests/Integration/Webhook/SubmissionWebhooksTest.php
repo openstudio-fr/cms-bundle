@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Webhook;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
 use OpenStudio\CmsBundle\Form\Admin\FieldData;
 use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\Answer;
@@ -27,7 +28,6 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Thelia\Domain\Webhook\WebhookStatus;
 use Thelia\Model\WebhookSubscription;
 use Thelia\Model\WebhookSubscriptionQuery;
-use TheliaCMS\Form\Admin\CmsFormWriter;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 

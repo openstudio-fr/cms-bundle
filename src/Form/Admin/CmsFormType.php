@@ -12,12 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Form\Admin;
+namespace OpenStudio\CmsBundle\Form\Admin;
 
 use OpenStudio\CmsBundle\Form\FormCode;
 use OpenStudio\CmsBundle\Form\Recipients;
 use OpenStudio\CmsBundle\Form\RetentionPolicy;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -33,7 +34,6 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Range;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Page\Admin\PageParentCheck;
 
 /**
  * The settings of a form: what it is called, who its answers go to, and how

@@ -12,12 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Skill\Admin;
+namespace OpenStudio\CmsBundle\Skill\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
-use OpenStudio\CmsBundle\Skill\Admin\CmsSkillType;
 use OpenStudio\CmsBundle\Skill\Skill;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 use Symfony\Component\Form\FormFactoryInterface;

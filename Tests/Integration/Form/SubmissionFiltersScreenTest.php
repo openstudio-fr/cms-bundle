@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
 use OpenStudio\CmsBundle\Form\Admin\FieldData;
 use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\Admin\SubmissionRepository;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
 use Symfony\Component\DomCrawler\Crawler;
-use TheliaCMS\Form\Admin\CmsFormWriter;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Model\CmsFormSubmission;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;

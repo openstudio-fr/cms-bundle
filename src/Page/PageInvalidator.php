@@ -19,7 +19,6 @@ use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
-use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Partial\PartialCache;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
@@ -40,7 +39,7 @@ final readonly class PageInvalidator
         private PartialCache $partials,
         private CachePurger $httpCache,
         private MenuRows $menus,
-        private PageRows $pages,
+        private PageDescendants $descendants,
         private SitemapCache $sitemap,
         private ScheduledChanges $scheduledChanges,
     ) {
@@ -67,7 +66,7 @@ final readonly class PageInvalidator
         $shown = $pageIds;
 
         foreach ($pageIds as $pageId) {
-            array_push($shown, ...$this->descendantsOf($pageId));
+            array_push($shown, ...array_values($this->descendants->of($pageId)));
         }
 
         $tags = array_map(CacheTags::page(...), array_values(array_unique($shown)));
@@ -92,33 +91,5 @@ final readonly class PageInvalidator
         $this->partials->invalidate(PageListPartial::NAME);
         $this->sitemap->invalidate();
         $this->scheduledChanges->forget();
-    }
-
-    /**
-     * The pages under this one at any depth, binned ones included: one statement per level, the last one finding
-     * nobody.
-     *
-     * @return list<int>
-     */
-    private function descendantsOf(int $pageId): array
-    {
-        $found = [];
-        $frontier = [$pageId];
-
-        while ([] !== $frontier) {
-            $children = $this->pages->childrenOf($frontier);
-            $frontier = [];
-
-            foreach ($children as $childId) {
-                if (isset($found[$childId])) {
-                    continue;
-                }
-
-                $found[$childId] = $childId;
-                $frontier[] = $childId;
-            }
-        }
-
-        return array_values($found);
     }
 }

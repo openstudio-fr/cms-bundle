@@ -10,8 +10,8 @@
 {% endblock %}
 
 {% block content %}
-    {% set list_parameters = filters.parameters|merge({ edit_language_id: edit_language_id }) %}
-    {% set list_fields = filters.hiddenFields|merge([{ name: 'edit_language_id', value: edit_language_id }]) %}
+    {% set list_parameters = filters.parameters|merge({ edit_locale: edit_locale }) %}
+    {% set list_fields = filters.hiddenFields|merge([{ name: 'edit_locale', value: edit_locale }]) %}
     {% set may_select = may_change or may_delete %}
 
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
@@ -24,7 +24,7 @@
             {# The export takes the list as it is shown: the same address, the
                same status. #}
             <a class="btn btn-sm btn-outline-secondary" data-testid="cms-submissions-summary-link"
-               href="{{ path('admin.cms.forms.submissions_summary', filters.parameters|merge({ id: cms_form.id, edit_language_id: edit_language_id })) }}">
+               href="{{ path('admin.cms.forms.submissions_summary', filters.parameters|merge({ id: cms_form.id, edit_locale: edit_locale })) }}">
                 <i class="bi bi-bar-chart me-1" aria-hidden="true"></i> {{ 'Answer summary'|trans({}, 'theliacms') }}
             </a>
             {% if total > 0 and may_export %}
@@ -35,7 +35,7 @@
                     <i class="bi bi-filetype-json me-1" aria-hidden="true"></i> {{ 'Export as JSON'|trans({}, 'theliacms') }}
                 </a>
             {% endif %}
-            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.edit', { id: cms_form.id, edit_language_id: edit_language_id }) }}">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.edit', { id: cms_form.id, edit_locale: edit_locale }) }}">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to the form'|trans({}, 'theliacms') }}
             </a>
         {% endblock %}
@@ -195,8 +195,8 @@
             {{ 'This form keeps its answers until someone deletes them, which is rarely what a privacy policy says.'|trans({}, 'theliacms') }}
         {% endif %}
     </p>
-    <script src="{{ cms_asset('assets/page-filters.js') }}?v={{ assets_version }}" defer></script>
+    <script src="{{ cms_asset('assets/page-filters.js') }}?v={{ cms_route_exists('cms.admin_asset') ? cms_asset_version('assets/page-filters.js') : assets_version|default('') }}" defer></script>
     {% if may_select %}
-        <script src="{{ cms_asset('assets/submissions.js') }}?v={{ assets_version }}" defer></script>
+        <script src="{{ cms_asset('assets/submissions.js') }}?v={{ cms_route_exists('cms.admin_asset') ? cms_asset_version('assets/submissions.js') : assets_version|default('') }}" defer></script>
     {% endif %}
 {% endblock %}

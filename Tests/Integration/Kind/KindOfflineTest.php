@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Kind;
 
+use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use OpenStudio\CmsBundle\Search\PageSearch;
@@ -22,7 +23,6 @@ use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use Symfony\Component\Console\Tester\CommandTester;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageParentCheck;
 use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Page\PublishPagesCommand;
 use TheliaCMS\Sitemap\SitemapThemeHook;

@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Page\Admin\PageListRow;
 use OpenStudio\CmsBundle\Page\Admin\PageResults;
 use OpenStudio\CmsBundle\Page\Admin\PageSection;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\PageDescendants;
 use OpenStudio\CmsBundle\Page\Storage\AdminListedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
@@ -51,6 +52,7 @@ final readonly class CmsPageAdminRepository
         private PageRows $rows,
         private PageContentRows $contents,
         private PageListRows $listing,
+        private PageDescendants $descendants,
     ) {
     }
 
@@ -562,25 +564,7 @@ final readonly class CmsPageAdminRepository
      */
     public function descendantIds(int $pageId): array
     {
-        $ids = [];
-        $frontier = [$pageId];
-
-        // One statement per level, the last one finding nobody.
-        while ([] !== $frontier) {
-            $children = $this->rows->childrenOf($frontier);
-            $frontier = [];
-
-            foreach ($children as $childId) {
-                if (isset($ids[$childId])) {
-                    continue;
-                }
-
-                $ids[$childId] = $childId;
-                $frontier[] = $childId;
-            }
-        }
-
-        return $ids;
+        return $this->descendants->of($pageId);
     }
 
     private static function labelOf(int $id, ?string $title): string
