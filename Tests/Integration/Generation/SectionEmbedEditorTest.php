@@ -19,11 +19,11 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

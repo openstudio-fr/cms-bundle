@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

@@ -16,6 +16,7 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
 use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
 use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
@@ -30,7 +31,6 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use TheliaCMS\Http\ConsoleRequest;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 
 /**
  * Puts drafts online from the command line.

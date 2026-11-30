@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentVersions;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Test\FixtureFactory;
@@ -25,7 +26,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 

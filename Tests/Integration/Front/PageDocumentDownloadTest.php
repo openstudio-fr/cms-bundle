@@ -15,16 +15,16 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Front;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Document\PageDocument;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\Lang;
 use Thelia\Test\WebIntegrationTestCase;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageDocumentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;

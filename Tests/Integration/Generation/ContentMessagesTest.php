@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Generation;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Content;
@@ -25,7 +26,6 @@ use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\TheliaCMS;
 

@@ -36,6 +36,13 @@ final readonly class InMemoryPageUrls implements PageUrls
         return $this->urls([$pageId], $locale)[$pageId] ?? null;
     }
 
+    public function path(int $pageId, string $locale): string
+    {
+        $address = $this->addresses->current($pageId, $locale);
+
+        return null === $address || '' === $address ? '' : '/'.$address;
+    }
+
     public function urls(array $pageIds, string $locale): array
     {
         $base = rtrim($this->languages->find($locale)->domain ?? $this->siteUrl, '/');

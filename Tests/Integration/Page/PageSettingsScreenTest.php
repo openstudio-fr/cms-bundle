@@ -116,7 +116,7 @@ final class PageSettingsScreenTest extends AdminScreenTestCase
     {
         $this->givenTheRecipeType();
         $parent = $this->createPage('Parent offert');
-        $model = $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class)->createModel(self::TYPE, $this->locale(), 'Modèle refusé comme parent');
+        $model = $this->getService(\OpenStudio\CmsBundle\Page\Admin\CmsPageWriter::class)->createModel(self::TYPE, $this->locale(), 'Modèle refusé comme parent');
         $values = fn (string $query): array => $this->screen('/admin/cms/pages/new'.$query)->filter('[data-testid="cms-page-save"]')->form()->getPhpValues()['cms_page'];
 
         $under = $values('?page_type='.self::TYPE.'&parent='.$parent->getId());
@@ -145,12 +145,12 @@ final class PageSettingsScreenTest extends AdminScreenTestCase
         self::assertSame(1, $marked->filter('form[action*="remove-ai-mark"]')->count(), 'The mark of the generator is offered for removal.');
 
         $unpublished = $this->createPage('Page cachée');
-        $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class)->setVisibility([(int) $unpublished->getId()], false);
+        $this->getService(\OpenStudio\CmsBundle\Page\Admin\CmsPageWriter::class)->setVisibility([(int) $unpublished->getId()], false);
         self::assertStringContainsString('Unpublished', $this->screen(\sprintf('/admin/cms/pages/%d', $unpublished->getId()))->text(), 'Hidden, the page is not online.');
 
         $path = tempnam(sys_get_temp_dir(), 'cms-page-document-');
         file_put_contents($path, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
-        $this->getService(\TheliaCMS\Page\Document\PageDocumentWriter::class)->add((int) $page->getId(), [new \Symfony\Component\HttpFoundation\File\UploadedFile($path, 'fiche.pdf', null, \UPLOAD_ERR_OK, test: true)]);
+        $this->getService(\OpenStudio\CmsBundle\Page\Document\PageDocumentWriter::class)->add((int) $page->getId(), [new \Symfony\Component\HttpFoundation\File\UploadedFile($path, 'fiche.pdf', null, \UPLOAD_ERR_OK, test: true)]);
         self::assertSame('1', trim($this->screen($url)->filter('[data-testid="cms-page-tab-documents-count"]')->text()), 'The documents of the page are counted on their tab.');
         @unlink($path);
 
@@ -164,7 +164,7 @@ final class PageSettingsScreenTest extends AdminScreenTestCase
         $page = $this->createPage('Accueil du test');
         $other = $this->createPage('Autre page du test');
         $former = \TheliaCMS\TheliaCMS::getConfigValue('home_page_id', '0');
-        $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class)->setAsHome((int) $page->getId());
+        $this->getService(\OpenStudio\CmsBundle\Page\Admin\CmsPageWriter::class)->setAsHome((int) $page->getId());
 
         try {
             self::assertSame(1, $this->screen(\sprintf('/admin/cms/pages/%d', $page->getId()))->filter('.badge.bg-primary')->count(), 'The home page says so.');

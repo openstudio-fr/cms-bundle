@@ -102,6 +102,56 @@ trait PageUrlsContract
         self::assertSame([$first => 'https://en.atelier-lune.example/about', $second => 'https://en.atelier-lune.example/workshop'], $urls);
     }
 
+    public function testThePathOfAPageHoldsItsStoredAddress(): void
+    {
+        $addresses = $this->addresses();
+        $page = $this->aPage();
+        $addresses->write($page, 'fr_FR', 'atelier/a-propos');
+
+        $path = $this->servedAt('https://atelier-lune.example', $this->languages(), $addresses)->path($page, 'fr_FR');
+
+        self::assertStringEndsWith('atelier/a-propos', $path);
+    }
+
+    public function testThePathKeepsTheDomainOfTheLanguageOutAndFollowsTheLanguage(): void
+    {
+        $addresses = $this->addresses();
+        $page = $this->aPage();
+        $addresses->write($page, 'fr_FR', 'a-propos');
+        $addresses->write($page, 'en_US', 'about');
+
+        $urls = $this->servedAt('https://atelier-lune.example', $this->languages(), $addresses);
+
+        self::assertStringEndsWith('about', $urls->path($page, 'en_US'));
+        self::assertStringNotContainsString('en.atelier-lune.example', $urls->path($page, 'en_US'));
+        self::assertStringEndsWith('a-propos', $urls->path($page, 'fr_FR'));
+        self::assertStringNotContainsString('about', $urls->path($page, 'fr_FR'));
+    }
+
+    public function testThePathFollowsARename(): void
+    {
+        $addresses = $this->addresses();
+        $page = $this->aPage();
+        $addresses->write($page, 'fr_FR', 'contact');
+        $urls = $this->servedAt('https://atelier-lune.example', $this->languages(), $addresses);
+        self::assertStringEndsWith('contact', $urls->path($page, 'fr_FR'));
+
+        $addresses->write($page, 'fr_FR', 'nous-ecrire');
+
+        self::assertStringEndsWith('nous-ecrire', $urls->path($page, 'fr_FR'));
+    }
+
+    public function testThePathOfALanguageTheAddressIsNotWrittenInHoldsNoAddressOfAnother(): void
+    {
+        $addresses = $this->addresses();
+        $page = $this->aPage();
+        $addresses->write($page, 'fr_FR', 'a-propos');
+
+        $path = $this->servedAt('https://atelier-lune.example', $this->languages(), $addresses)->path($page, 'en_US');
+
+        self::assertStringNotContainsString('a-propos', $path);
+    }
+
     /**
      * French on the address of the site, English on a domain of its own.
      *

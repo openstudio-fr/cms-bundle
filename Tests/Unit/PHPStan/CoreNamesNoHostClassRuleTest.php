@@ -35,7 +35,7 @@ final class CoreNamesNoHostClassRuleTest extends RuleTestCase
             ['Thelia\Model\Lang is not a class the core may name: the core names no class of a host.', 18],
             ['Thelia\Model\Lang is not a class the core may name: the core names no class of a host.', 22],
             ['Propel\Runtime\Connection\ConnectionInterface is not a class the core may name: the core names no class of a host.', 22],
-            ['TheliaCMS\Page\Admin\CmsPageWriter is not a class the core may name: the core names no class of a host.', 29],
+            ['TheliaCMS\Page\Admin\CmsActivityLog is not a class the core may name: the core names no class of a host.', 29],
             ['THELIA_LOCAL_DIR is a constant of Thelia: the core names no constant of a host.', 34],
         ]);
     }

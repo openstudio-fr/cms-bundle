@@ -12,15 +12,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Document;
+namespace OpenStudio\CmsBundle\Page\Document;
 
-use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
-use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
-use OpenStudio\CmsBundle\Page\Document\PageDocuments;
-use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
-use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
-use OpenStudio\CmsBundle\Page\Document\PageDocumentUpload;
-use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
 use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Storage\Transactions;

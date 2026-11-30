@@ -12,16 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
+use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
-use OpenStudio\CmsBundle\Page\Admin\PageFilters;
-use OpenStudio\CmsBundle\Page\Admin\PageListRow;
-use OpenStudio\CmsBundle\Page\Admin\PageResults;
-use OpenStudio\CmsBundle\Page\Admin\PageSection;
-use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\PageDescendants;
 use OpenStudio\CmsBundle\Page\Storage\AdminListedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
@@ -30,8 +26,6 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
-use Thelia\Tools\URL;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Reads the page tree for the back office. Kept apart from the front-office
@@ -53,6 +47,7 @@ final readonly class CmsPageAdminRepository
         private PageContentRows $contents,
         private PageListRows $listing,
         private PageDescendants $descendants,
+        private PageUrls $urls,
     ) {
     }
 
@@ -406,12 +401,12 @@ final readonly class CmsPageAdminRepository
     }
 
     /**
-     * The address of the page in this language as the core gives it, a path (the number of the page when it has
-     * none): where the preview of the screens goes.
+     * The address of the page in this language as the host gives it (`PageUrls::path()`): where the preview of the
+     * screens goes.
      */
     public function addressOf(StoredPage $page, string $locale): string
     {
-        return URL::getInstance()->retrieve(TheliaCMS::PAGE_VIEW, $page->id, $locale)->toString();
+        return $this->urls->path($page->id, $locale);
     }
 
     public function statusOf(StoredPage $page, string $locale): PageStatus

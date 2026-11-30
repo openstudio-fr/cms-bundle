@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Content;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Content;
 use Thelia\Test\FixtureFactory;
@@ -23,7 +24,6 @@ use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Model\CmsItemRevisionQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageRevisionQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

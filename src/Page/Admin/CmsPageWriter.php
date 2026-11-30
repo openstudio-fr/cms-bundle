@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Document;
@@ -29,18 +29,8 @@ use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Locale\Languages;
-use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
-use OpenStudio\CmsBundle\Page\Admin\DraftRendering;
-use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
-use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
-use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
-use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
-use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
-use OpenStudio\CmsBundle\Page\Admin\PageDraft;
-use OpenStudio\CmsBundle\Page\Admin\PageForm;
-use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
-use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
 use OpenStudio\CmsBundle\Page\CmsUrlService;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\Field\WrittenFields;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
@@ -57,8 +47,6 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Page\Document\PageDocumentWriter;
 
 /**
  * Every write to a page goes through here, so the side effects that must travel
@@ -90,7 +78,7 @@ final readonly class CmsPageWriter
         private PageTypeRepository $types,
         private PageDocumentWriter $documents,
         private ContentWriter $content,
-        private ContentTargets $targets,
+        private PageContentTargets $targets,
         private PageHeaderTranslator $headers,
         private TranslationFreshness $freshness,
         private PageAddresses $addresses,
