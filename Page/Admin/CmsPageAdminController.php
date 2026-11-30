@@ -26,6 +26,7 @@ use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageForm;
+use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Admin\PublicationRefusal;

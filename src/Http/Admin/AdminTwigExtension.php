@@ -23,7 +23,7 @@ use Twig\TwigFunction;
 /**
  * What the templates of the screens ask of their host, the same on every host: the address and the version of an
  * asset (`cms_asset()`, `cms_asset_version()`), the token of a write (`cms_admin_token()`), the entries of the
- * navigation (`cms_admin_navigation()`) and whether a screen exists on the host (`cms_route_exists()`).
+ * navigation (`cms_admin_navigation()`) the languages of the switcher (`cms_admin_languages()`) and whether a screen exists on the host (`cms_route_exists()`).
  */
 final class AdminTwigExtension extends AbstractExtension
 {
@@ -32,6 +32,7 @@ final class AdminTwigExtension extends AbstractExtension
         private readonly AdministratorAccess $access,
         private readonly AdminNavigation $navigation,
         private readonly UrlGeneratorInterface $urls,
+        private readonly LanguageSwitcher $switcher,
     ) {
     }
 
@@ -42,6 +43,7 @@ final class AdminTwigExtension extends AbstractExtension
             new TwigFunction('cms_asset_version', $this->assets->version(...)),
             new TwigFunction('cms_admin_token', $this->access->writeToken(...)),
             new TwigFunction('cms_admin_navigation', $this->navigation->entries(...)),
+            new TwigFunction('cms_admin_languages', $this->switcher->entries(...)),
             new TwigFunction('cms_route_exists', $this->routeExists(...)),
         ];
     }

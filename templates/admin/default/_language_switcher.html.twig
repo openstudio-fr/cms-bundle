@@ -1,0 +1,7 @@
+{# The language switcher of a screen on a Symfony host: the languages the site offers, as links to this screen with
+   `edit_locale` replaced; the one being edited is marked. Given `edit_locale`. #}
+<nav class="cms-language-switcher" aria-label="{{ 'Language'|trans({}, 'theliacms') }}" data-testid="cms-language-switcher">
+    {% for language in cms_admin_languages(edit_locale) %}
+        <a class="cms-language-switcher__link{{ language.current ? ' active' : '' }}" href="{{ language.url }}"{% if language.current %} aria-current="true"{% endif %} lang="{{ language.code }}" title="{{ language.title }}" data-testid="cms-language-{{ language.locale }}">{{ language.code|upper }}</a>
+    {% endfor %}
+</nav>

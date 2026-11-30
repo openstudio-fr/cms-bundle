@@ -108,5 +108,11 @@ a { color: var(--cms-admin-accent); }
 
 /* No icon font here: an icon-only button says what it does in words, from its accessible label. */
 .bi { display: none; }
-.btn-outline-danger[aria-label]::after { content: attr(aria-label); }
+.btn[aria-label]:has(> i.bi:only-child)::after { content: attr(aria-label); }
 fieldset { border: 0; margin: 0 0 1rem; padding: 0; }
+
+/* The language switcher of a screen: the languages the site offers, the one being edited marked. */
+.cms-language-switcher { display: inline-flex; gap: .25rem; }
+.cms-language-switcher__link { padding: .125rem .5rem; border: 1px solid var(--cms-admin-line); border-radius: .375rem; font-size: .875rem; color: var(--cms-admin-ink); text-decoration: none; }
+.cms-language-switcher__link:hover { background: var(--cms-admin-page); }
+.cms-language-switcher__link.active { background: var(--cms-admin-accent); border-color: var(--cms-admin-accent); color: #fff; }

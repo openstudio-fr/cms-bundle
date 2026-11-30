@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\Storage\MenuEntryValues;
+use OpenStudio\CmsBundle\Page\PageDescendants;
 use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Page\ScheduledChanges;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
@@ -64,7 +65,7 @@ final class PageInvalidatorTest extends TestCase
             new PartialCache($this->cache, $http),
             $http,
             $this->menus,
-            $this->pages,
+            new PageDescendants($this->pages),
             new SitemapCache($settings, $this->cache),
             new ScheduledChanges($this->cache, $this->pages),
         );

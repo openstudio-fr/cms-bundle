@@ -12,10 +12,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Form\Admin;
+namespace OpenStudio\CmsBundle\Form\Admin;
 
-use OpenStudio\CmsBundle\Form\Admin\FieldData;
-use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\FieldOptions;
 use OpenStudio\CmsBundle\Form\RetentionPolicy;
 use OpenStudio\CmsBundle\Form\Storage\FieldNameTakenException;
@@ -27,11 +25,11 @@ use OpenStudio\CmsBundle\Form\Storage\FormTexts;
 use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Partial\Definition\FormPartial;
 use OpenStudio\CmsBundle\Partial\PartialCache;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use TheliaCMS\Page\Admin\CmsActivityLog;
 
 /**
  * Every write to a form goes through here, so no caller can forget what has to
@@ -43,7 +41,7 @@ final readonly class CmsFormWriter
     public function __construct(
         private FormRows $rows,
         private PartialCache $cache,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         private Transactions $transactions,
     ) {
     }

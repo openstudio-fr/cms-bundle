@@ -12,8 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
+use OpenStudio\CmsBundle\Page\PageDescendants;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 
 /**
@@ -25,7 +26,7 @@ final readonly class PageParentCheck
 {
     public function __construct(
         private PickablePages $pages,
-        private CmsPageAdminRepository $tree,
+        private PageDescendants $tree,
     ) {
     }
 
@@ -39,7 +40,7 @@ final readonly class PageParentCheck
             return null;
         }
 
-        if (null !== $pageId && ($parentId === $pageId || isset($this->tree->descendantIds($pageId)[$parentId]))) {
+        if (null !== $pageId && ($parentId === $pageId || isset($this->tree->of($pageId)[$parentId]))) {
             return 'A page cannot go under itself, nor under a page below it.';
         }
 

@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
@@ -39,7 +40,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\PageParentCheck;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 

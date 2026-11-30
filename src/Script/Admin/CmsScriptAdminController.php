@@ -12,13 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Script\Admin;
+namespace OpenStudio\CmsBundle\Script\Admin;
 
 use OpenStudio\CmsBundle\Consent\ConsentSettings;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
-use OpenStudio\CmsBundle\Script\Admin\CmsScriptRepository;
-use OpenStudio\CmsBundle\Script\Admin\CmsScriptType;
-use OpenStudio\CmsBundle\Script\Admin\ConsentSettingsType;
 use OpenStudio\CmsBundle\Script\ScriptPlacement;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptValues;
@@ -32,7 +30,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Page\Admin\CmsActivityLog;
 use Twig\Environment;
 
 /**
@@ -57,7 +54,7 @@ final readonly class CmsScriptAdminController
         private CmsScriptRepository $scripts,
         private ScriptRows $rows,
         private ConsentSettings $consent,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
     ) {
     }
 

@@ -148,7 +148,8 @@ final class FormSubmissionContractTest extends KernelTestCase
 
     protected function hostHasTheAnswersScreen(): bool
     {
-        return false;
+        // Since lot 6B1 the screen of the answers is imported by `SymfonyRoutes`.
+        return true;
     }
 
     protected function keptBy(int $formId): array

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
 use OpenStudio\CmsBundle\Form\Admin\FieldData;
 use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\AntiSpam;
@@ -32,7 +33,6 @@ use Symfony\Component\Mailer\EventListener\MessageLoggerListener;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Thelia\Model\ConfigQuery;
-use TheliaCMS\Form\Admin\CmsFormWriter;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 

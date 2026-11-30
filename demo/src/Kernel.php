@@ -71,6 +71,7 @@ use OpenStudio\CmsBundle\Settings\SiteIcon;
 use OpenStudio\CmsBundle\Settings\SiteStyles;
 use OpenStudio\CmsBundle\Settings\SiteStylesPlaceWriter;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
+use OpenStudio\CmsBundle\Skill\SkillRepository;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
@@ -188,6 +189,11 @@ final class Kernel extends BaseKernel
                     'editor' => ['password' => 'editor', 'roles' => ['ROLE_CMS_EDITOR']],
                     // May look at the pages and nothing more: what a screen shows and refuses a profile that only reads.
                     'viewer' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_PAGE_VIEW']],
+                    // One right each, to look at the screens of the forms, of their answers and of the settings (the skills): the
+                    // screen contracts cut an administrator down to the right they test.
+                    'viewer-forms' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_FORM_VIEW']],
+                    'viewer-answers' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_FORM_ANSWERS_VIEW']],
+                    'viewer-settings' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_SETTINGS_VIEW']],
                 ]]],
             ],
             'firewalls' => [
@@ -258,6 +264,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.ScriptRows::class, ScriptRows::class)->public();
             $services->alias('test.'.ComponentRows::class, ComponentRows::class)->public();
             $services->alias('test.'.SkillRows::class, SkillRows::class)->public();
+            $services->alias('test.'.SkillRepository::class, SkillRepository::class)->public();
             $services->alias('test.'.PageRevisionRows::class, PageRevisionRows::class)->public();
             $services->alias('test.'.ContentStepRows::class, ContentStepRows::class)->public();
             $services->alias('test.'.PageTypeRows::class, PageTypeRows::class)->public();

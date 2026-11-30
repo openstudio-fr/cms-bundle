@@ -7,7 +7,7 @@
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Forms'|trans({}, 'theliacms') } %}
         {% block actions %}
             {% if may_write %}
-                <a class="btn btn-sm btn-primary" href="{{ path('admin.cms.forms.create', { edit_language_id: edit_language_id }) }}">
+                <a class="btn btn-sm btn-primary" href="{{ path('admin.cms.forms.create', { edit_locale: edit_locale }) }}">
                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                     {{ 'New form'|trans({}, 'theliacms') }}
                 </a>
@@ -22,7 +22,7 @@
                     {{ 'No form yet. A form collects what visitors write to you: a contact request, a quote, a callback. You build its fields here, then place it on a page from the editor.'|trans({}, 'theliacms') }}
                 </p>
                 {% if may_write %}
-                    <a class="btn btn-primary" href="{{ path('admin.cms.forms.create', { edit_language_id: edit_language_id }) }}">{{ 'Create the first form'|trans({}, 'theliacms') }}</a>
+                    <a class="btn btn-primary" href="{{ path('admin.cms.forms.create', { edit_locale: edit_locale }) }}">{{ 'Create the first form'|trans({}, 'theliacms') }}</a>
                 {% endif %}
             </div>
         </div>
@@ -47,7 +47,7 @@
                             {% set record = row.form %}
                             <tr data-testid="cms-form-row-{{ record.id }}">
                                 <td>
-                                    <a href="{{ path('admin.cms.forms.edit', { id: record.id, edit_language_id: edit_language_id }) }}">
+                                    <a href="{{ path('admin.cms.forms.edit', { id: record.id, edit_locale: edit_locale }) }}">
                                         {{ row.title|default('#' ~ record.id) }}
                                     </a>
                                 </td>
@@ -72,7 +72,7 @@
                                 {% if may_read_answers %}
                                 <td>
                                     {% if row.submissionCount > 0 %}
-                                        <a href="{{ path('admin.cms.forms.submissions', { id: record.id, edit_language_id: edit_language_id }) }}">
+                                        <a href="{{ path('admin.cms.forms.submissions', { id: record.id, edit_locale: edit_locale }) }}">
                                             {{ row.submissionCount }}
                                         </a>
                                     {% else %}
@@ -82,11 +82,11 @@
                                 {% endif %}
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
-                                        <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.edit', { id: record.id, edit_language_id: edit_language_id }) }}">
+                                        <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.edit', { id: record.id, edit_locale: edit_locale }) }}">
                                             {{ 'Edit'|trans({}, 'theliacms') }}
                                         </a>
                                         {% if may_read_answers %}
-                                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.submissions', { id: record.id, edit_language_id: edit_language_id }) }}">
+                                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.submissions', { id: record.id, edit_locale: edit_locale }) }}">
                                                 {{ 'Answers'|trans({}, 'theliacms') }}
                                             </a>
                                         {% endif %}

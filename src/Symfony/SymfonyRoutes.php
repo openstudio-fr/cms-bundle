@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony;
 
+use OpenStudio\CmsBundle\Documentation\CmsDocumentationController;
+use OpenStudio\CmsBundle\Form\Admin\CmsFormAdminController;
+use OpenStudio\CmsBundle\Form\Admin\CmsSubmissionAdminController;
 use OpenStudio\CmsBundle\Form\Front\CmsFormSubmitController;
 use OpenStudio\CmsBundle\Front\ContentSecurityPolicyReportController;
 use OpenStudio\CmsBundle\Front\EmbedScriptController;
@@ -21,7 +24,9 @@ use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController;
+use OpenStudio\CmsBundle\Script\Admin\CmsScriptAdminController;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
+use OpenStudio\CmsBundle\Skill\Admin\CmsSkillAdminController;
 use OpenStudio\CmsBundle\Symfony\Http\AdminAssetController;
 use OpenStudio\CmsBundle\Symfony\Http\SymfonyAdminAssets;
 use OpenStudio\CmsBundle\Symfony\Media\MediaController;
@@ -55,8 +60,11 @@ final class SymfonyRoutes
             $routes->import($controller, 'attribute');
         }
 
-        // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there). Tags only so far.
-        $routes->import(CmsTagAdminController::class, 'attribute');
+        // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there): the tags, the
+        // forms and their answers, the skills, the documentation, and the scripts, which the guard keeps closed (404) for everybody.
+        foreach ([CmsTagAdminController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class] as $controller) {
+            $routes->import($controller, 'attribute');
+        }
 
         // The scripts and stylesheets of the screens, outside `/admin/cms`: the guard asks a right per section, a file is no screen.
         $routes->add(SymfonyAdminAssets::ROUTE, '/cms/admin-assets/{path}')

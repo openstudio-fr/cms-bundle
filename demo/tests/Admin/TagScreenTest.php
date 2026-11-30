@@ -118,7 +118,7 @@ final class TagScreenTest extends WebTestCase
         );
     }
 
-    public function testTheScreenIsDrawnInTheMinimalLayoutWithTheTagsEntryOnly(): void
+    public function testTheScreenIsDrawnInTheMinimalLayoutWithTheEntriesOfTheScreensThisHostHas(): void
     {
         $screen = $this->openScreen('/admin/cms/tags');
 
@@ -126,9 +126,13 @@ final class TagScreenTest extends WebTestCase
         self::assertSame('cms-tags', $screen->filterXPath('//body')->attr('data-testid'));
         self::assertSame(1, $screen->filterXPath('//h1')->count());
         $links = $screen->filterXPath('//*[@data-testid="bo-nav-cms"]//a');
-        self::assertCount(1, $links, 'Only the tags screen exists on this host.');
-        self::assertSame('bo-nav-cms-tags', $links->attr('data-testid'));
-        self::assertStringContainsString('active', (string) $links->attr('class'));
+        self::assertSame(
+            ['/admin/cms/tags', '/admin/cms/forms', '/admin/cms/skills', '/admin/cms/documentation'],
+            $links->each(static fn (Crawler $link): string => (string) parse_url((string) $link->attr('href'), \PHP_URL_PATH)),
+            'The screens that exist on this host: tags, forms, skills and the documentation, in the order of the section.',
+        );
+        self::assertStringContainsString('active', (string) $links->eq(0)->attr('class'));
+        self::assertStringNotContainsString('active', (string) $links->eq(1)->attr('class'));
         self::assertSame(0, $screen->filterXPath('//*[@data-cms-linked-pages]')->count(), 'No drawer where the route is not.');
     }
 

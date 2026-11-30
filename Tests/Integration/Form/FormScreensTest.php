@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Form;
 
+use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
 use OpenStudio\CmsBundle\Form\Admin\FieldData;
 use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\FieldType;
-use TheliaCMS\Form\Admin\CmsFormWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
