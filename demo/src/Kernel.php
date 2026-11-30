@@ -194,6 +194,8 @@ final class Kernel extends BaseKernel
                     'viewer-forms' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_FORM_VIEW']],
                     'viewer-answers' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_FORM_ANSWERS_VIEW']],
                     'viewer-settings' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_SETTINGS_VIEW']],
+                    // Signed in to the application and nothing more: no right on the CMS, as a customer account of a host.
+                    'customer' => ['password' => 'customer', 'roles' => ['ROLE_USER']],
                 ]]],
             ],
             'firewalls' => [

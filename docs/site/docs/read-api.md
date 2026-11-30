@@ -152,7 +152,7 @@ X-Robots-Tag: noindex
 {"status":503}
 ```
 
-An address of the maintenance allowlist still gets the real answer. Pages of the site keep the HTML maintenance page (see [Front output](front-output.md#status-codes-and-cache-headers)).
+An address of the maintenance allowlist still gets the real answer, and so does a signed-in administrator of the CMS (a user with a read right on at least one section) whose request carries a session. Pages of the site keep the HTML maintenance page (see [Front output](front-output.md#status-codes-and-cache-headers)).
 
 ## Caching
 
