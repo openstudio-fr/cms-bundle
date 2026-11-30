@@ -4,7 +4,7 @@ The screens of the bundle live in the core and are served under `/admin/cms`. A 
 
 ## Screens served on Symfony
 
-`SymfonyRoutes::configure()` imports the attribute routes of six controllers of the core.
+`SymfonyRoutes::configure()` imports the attribute routes of seven controllers of the core.
 
 | Screen | Routes | Right to open it |
 |---|---|---|
@@ -12,6 +12,7 @@ The screens of the bundle live in the core and are served under `/admin/cms`. A 
 | Forms ([`CmsFormAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/Admin/CmsFormAdminController.php)) | `admin.cms.forms.list` `/admin/cms/forms`, `admin.cms.forms.create` `/admin/cms/forms/new`, `admin.cms.forms.edit` `/admin/cms/forms/{id}`, `admin.cms.forms.delete`, `admin.cms.forms.field_save`, `admin.cms.forms.field_delete`, `admin.cms.forms.field_move` | Forms, view |
 | Answers ([`CmsSubmissionAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/Admin/CmsSubmissionAdminController.php)) | `admin.cms.forms.submissions` `/admin/cms/forms/{id}/submissions`, `admin.cms.forms.submissions_summary`, `admin.cms.forms.submissions_export` (`export.csv`, `export.json`), `admin.cms.forms.submissions_delete`, `admin.cms.forms.submissions_status`, `admin.cms.forms.submissions_bulk` | Answers, view; export needs the export right |
 | Skills ([`CmsSkillAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Skill/Admin/CmsSkillAdminController.php)) | `admin.cms.skills.list` `/admin/cms/skills`, `admin.cms.skills.edit`, `admin.cms.skills.restore`, `admin.cms.skills.move` | Settings, view |
+| Settings ([`CmsSettingsController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Settings/Admin/CmsSettingsController.php)) | `admin.cms.settings.edit` `/admin/cms/settings` | Settings, view (saving: Settings, update) |
 | Documentation ([`CmsDocumentationController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Documentation/CmsDocumentationController.php)) | `admin.cms.documentation` `/admin/cms/documentation` | Pages, view |
 | Scripts ([`CmsScriptAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Script/Admin/CmsScriptAdminController.php)) | `admin.cms.scripts.list`, `admin.cms.scripts.create`, `admin.cms.scripts.edit`, `admin.cms.scripts.delete`, under `/admin/cms/scripts` | Closed: 404 for everybody |
 

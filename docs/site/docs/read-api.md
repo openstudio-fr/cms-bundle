@@ -140,8 +140,19 @@ Every answer is `Cache-Control: no-store` and sets no cookie.
 
 ## Closed site
 
-!!! warning "Not JSON yet"
-    When `maintenance_active` is on, [`MaintenanceListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Vitrine/MaintenanceListener.php) answers every path but `/admin` before the router, the API included: status 503, `Retry-After: 3600`, and the HTML maintenance page as body. A client must check the status before decoding the body. A JSON 503 is planned with lot 6B2 (settings screen).
+When `maintenance_active` is on, [`MaintenanceListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Vitrine/MaintenanceListener.php) answers every path under `/api/cms/` before the router:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Content-Type: application/json
+Retry-After: 3600
+Cache-Control: no-store, private
+X-Robots-Tag: noindex
+
+{"status":503}
+```
+
+An address of the maintenance allowlist still gets the real answer. Pages of the site keep the HTML maintenance page (see [Front output](front-output.md#status-codes-and-cache-headers)).
 
 ## Caching
 

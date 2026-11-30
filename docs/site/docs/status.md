@@ -45,7 +45,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Behaviour | Today on `main` | Comes with |
 |---|---|---|
 | `GET /api/cms/page`, `GET /api/cms/menus/{code}`, `POST /api/cms/forms/{code}` | Yes | |
-| Closed site (maintenance) | Answered 503 with the HTML maintenance page, not JSON | 6B2 (settings screen): a JSON 503 is planned |
+| Closed site (maintenance) | Answered 503 in JSON (`{"status":503}`, `Retry-After`) | |
 | CORS, authentication, rate limit of the read routes | None in the bundle: the host adds them | Not planned |
 
 ## Forms
@@ -66,7 +66,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Skills | Served | |
 | Documentation | Served | |
 | Scripts and consent | Closed: 404 for everybody, on every host | Not planned |
-| Settings (maintenance, home page, 404 page, cache lifetime) | Not served: these values sit in the `cms_setting` table with no screen | 6B2 |
+| Settings | Served: 404 page, maintenance, bin retention, shared cache lifetime, content security policy. No site mode (a shop setting) and no AI block | AI block with step 7 |
 | Pages, tree, bin, page types | Not served: no screen creates a page on a Symfony host yet | 6C |
 | Media library and icons | Not served: files are added through the `MediaLibrary` service only | 6D |
 | Menus | Not served | 6E |

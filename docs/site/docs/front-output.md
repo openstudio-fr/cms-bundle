@@ -131,7 +131,7 @@ The same object is served as JSON in the `head` key of the [page API](read-api.m
 | The home page asked on its own address, where `/` serves its language | 301 to `/`, query dropped |
 | A trailing slash (GET and HEAD) | 301 to the address without it, query kept, in one hop |
 | A former address after a rename or a move | 301 to the current one |
-| Site closed (`maintenance_active`) | 503, `Retry-After: 3600`, `Cache-Control: no-store, private`, a `noindex` meta and no `X-Robots-Tag`. Paths under `/admin`, allow-listed IPs and signed-in administrators pass ([`MaintenanceListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Vitrine/MaintenanceListener.php)) |
+| Site closed (`maintenance_active`) | 503, `Retry-After: 3600`, `Cache-Control: no-store, private`, a `noindex` meta and no `X-Robots-Tag`. Paths under `/admin` and allow-listed IPs pass. On a Symfony host the listener runs before the firewall, so a signed-in administrator gets the closed site on pages too (the back office stays open); an allow-listed IP is the way to see the site while it is closed. The read API answers the closed site in JSON ([Read API](read-api.md#closed-site)) ([`MaintenanceListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Vitrine/MaintenanceListener.php)) |
 | A `noindex` page | `X-Robots-Tag: noindex` (with `nofollow` when set); `nofollow` alone sends no header |
 
 Cache headers are written by [`PageCacheListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Http/PageCacheListener.php) on `kernel.response`:
