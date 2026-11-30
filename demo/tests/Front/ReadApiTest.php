@@ -200,17 +200,47 @@ final class ReadApiTest extends WebTestCase
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
     }
 
-    public function testAClosedSiteAnswers503OnTheApiAsOnAPage(): void
+    public function testAClosedSiteAnswers503InJsonOnEveryRouteOfTheApi(): void
     {
         $page = $this->aPage('Atelier', 'Workshop');
         $this->settings()->set(CmsSettings::MAINTENANCE_ACTIVE, '1');
 
-        $this->client->request('GET', '/api/cms/page?path=/p'.$page.'-fr');
-        self::assertSame(503, $this->client->getResponse()->getStatusCode());
-        self::assertStringNotContainsString('Corps Atelier', (string) $this->client->getResponse()->getContent());
+        foreach ([['GET', '/api/cms/page?path=/p'.$page.'-fr'], ['GET', '/api/cms/menus/footer'], ['POST', '/api/cms/forms/contact']] as [$method, $uri]) {
+            $this->client->request($method, $uri);
+            $response = $this->client->getResponse();
 
-        $this->client->request('GET', '/api/cms/menus/footer');
-        self::assertSame(503, $this->client->getResponse()->getStatusCode());
+            self::assertSame(503, $response->getStatusCode(), $uri);
+            self::assertSame(['status' => 503], json_decode((string) $response->getContent(), true), $uri);
+            self::assertStringStartsWith('application/json', (string) $response->headers->get('Content-Type'), $uri);
+            self::assertSame((string) CmsSettings::RETRY_AFTER, $response->headers->get('Retry-After'), $uri);
+            self::assertSame('noindex', $response->headers->get('X-Robots-Tag'), $uri);
+            self::assertTrue($response->headers->hasCacheControlDirective('no-store'), $uri);
+        }
+    }
+
+    public function testAnAddressOfTheAllowlistReachesTheApiOfAClosedSite(): void
+    {
+        $page = $this->aPage('Atelier', 'Workshop');
+        $this->settings()->set(CmsSettings::MAINTENANCE_ACTIVE, '1');
+        $this->settings()->set(CmsSettings::MAINTENANCE_ALLOWLIST, '127.0.0.1');
+
+        $this->client->request('GET', '/api/cms/page?path=/p'.$page.'-fr');
+
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testAClosedSiteKeepsTheHtmlStandInOnAPage(): void
+    {
+        $page = $this->aPage('Atelier', 'Workshop');
+        $this->settings()->set(CmsSettings::MAINTENANCE_ACTIVE, '1');
+
+        $this->client->request('GET', '/p'.$page.'-fr');
+        $response = $this->client->getResponse();
+
+        self::assertSame(503, $response->getStatusCode());
+        self::assertStringContainsString('<title>', (string) $response->getContent());
+        self::assertStringStartsWith('text/html', (string) $response->headers->get('Content-Type'));
+        self::assertSame((string) CmsSettings::RETRY_AFTER, $response->headers->get('Retry-After'));
     }
 
     public function testAPageCarriesItsCacheTagsAndIsSharedOnlyWithATtlAndNoSession(): void

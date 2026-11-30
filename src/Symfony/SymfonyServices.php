@@ -58,6 +58,8 @@ use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
+use OpenStudio\CmsBundle\Settings\Admin\SiteModeHost;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
@@ -106,6 +108,8 @@ use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredSiteIconSource;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
+use OpenStudio\CmsBundle\Symfony\Settings\NoGeneratorSettingsHost;
+use OpenStudio\CmsBundle\Symfony\Settings\NoSiteModeHost;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteFiles;
 use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
@@ -199,6 +203,9 @@ final class SymfonyServices
         $services->set(SiteConfiguration::class)->args($values);
         $services->alias(SettingStore::class, DbalSettingStore::class);
         $services->alias(HostValues::class, ConfiguredHostValues::class);
+        // No shop and no generator yet: the settings screen offers no site mode and no AI card (step 7 replaces the second).
+        $services->alias(SiteModeHost::class, NoSiteModeHost::class);
+        $services->alias(GeneratorSettingsHost::class, NoGeneratorSettingsHost::class);
         $services->alias(Languages::class, ConfiguredLanguages::class);
         $services->alias(LanguageAlternates::class, ServedPageAlternates::class);
         $services->alias(ProvenanceMarks::class, StoredProvenanceMarks::class);

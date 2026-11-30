@@ -63,6 +63,8 @@ use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
+use OpenStudio\CmsBundle\Settings\Admin\SiteModeHost;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
@@ -143,6 +145,8 @@ use TheliaCMS\Seo\CmsPageHreflangListener;
 use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Seo\PageCanonicalListener;
 use TheliaCMS\Seo\RequestPageHead;
+use TheliaCMS\Settings\Admin\TheliaGeneratorSettingsHost;
+use TheliaCMS\Settings\Admin\TheliaSiteModeHost;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
 use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Settings\TheliaSiteIconSource;
@@ -581,6 +585,9 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(HostValues::class, TheliaHostValues::class);
         // The icon of the site: the file the store form saves, in the image library of the shop.
         $servicesConfigurator->alias(SiteIconSource::class, TheliaSiteIconSource::class);
+        // What only a shop has on the settings screen: the site mode and its profile, the AI layer of Thelia.
+        $servicesConfigurator->alias(SiteModeHost::class, TheliaSiteModeHost::class);
+        $servicesConfigurator->alias(GeneratorSettingsHost::class, TheliaGeneratorSettingsHost::class);
 
         // The languages port of the core: the languages of the shop, of the visitor, of the edited translation.
         $servicesConfigurator->alias(Languages::class, TheliaLanguages::class);

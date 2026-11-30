@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\IpAllowlist;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -39,11 +40,18 @@ use Twig\Environment;
  * logged in browses the site normally, and the addresses on the allow list get
  * through — which is how the work being done can be checked before reopening.
  *
+ * The read API of the module (`/api/cms/…`, Symfony hosts) answers a closed site in JSON, `{"status": 503}`, with the
+ * same `Retry-After` and `no-store`, and `X-Robots-Tag: noindex` as every answer of that API: a client of an API reads
+ * a body it can parse, not the HTML of the stand-in page.
+ *
  * Runs before the router on purpose: a URL that does not resolve has to answer
  * 503 as well, not 404.
  */
 final readonly class MaintenanceListener
 {
+    /** The addresses of the read API of the module: a closed site answers them in JSON. */
+    private const string READ_API_PREFIX = '/api/cms/';
+
     /**
      * Paths that are never closed: the back office, because it is where the site
      * is reopened from, and the development tooling.
@@ -87,6 +95,12 @@ final readonly class MaintenanceListener
             return;
         }
 
+        if ($this->isReadApi($request)) {
+            $event->setResponse($this->closedApiResponse());
+
+            return;
+        }
+
         ContentSecurityPolicyListener::mark($request);
         $event->setResponse($this->closedResponse());
     }
@@ -102,6 +116,22 @@ final readonly class MaintenanceListener
         }
 
         return false;
+    }
+
+    private function isReadApi(Request $request): bool
+    {
+        return str_starts_with($request->getPathInfo(), self::READ_API_PREFIX);
+    }
+
+    private function closedApiResponse(): Response
+    {
+        $response = new JsonResponse(['status' => Response::HTTP_SERVICE_UNAVAILABLE], Response::HTTP_SERVICE_UNAVAILABLE);
+
+        $response->headers->set('Retry-After', (string) CmsSettings::RETRY_AFTER);
+        $response->headers->set('Cache-Control', 'no-store, private');
+        $response->headers->set('X-Robots-Tag', 'noindex');
+
+        return $response;
     }
 
     private function closedResponse(): Response

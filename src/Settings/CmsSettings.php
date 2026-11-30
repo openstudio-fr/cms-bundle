@@ -169,10 +169,10 @@ final readonly class CmsSettings
 
     /**
      * A Thelia shop also turns its prices off or on with the mode
-     * (ShowcasePriceDisplay): its adapter does it after this save.
+     * (ShowcasePriceDisplay): its adapter does it after this save. A null mode leaves the mode alone.
      */
     public function save(
-        SiteMode $mode,
+        ?SiteMode $mode,
         ?int $notFoundPageId,
         bool $maintenanceActive,
         string $maintenanceAllowlist,
@@ -180,7 +180,11 @@ final readonly class CmsSettings
         ?int $trashRetentionDays,
         ?int $httpCacheTtl,
     ): void {
-        $this->store->set(self::SITE_MODE, $mode->value);
+        // A host that offers no mode passes none: what the store holds, or its default, stays as it is.
+        if (null !== $mode) {
+            $this->store->set(self::SITE_MODE, $mode->value);
+        }
+
         $this->store->set(self::NOT_FOUND_PAGE, (string) ($notFoundPageId ?? ''));
         $this->store->set(self::MAINTENANCE_ACTIVE, $maintenanceActive ? '1' : '0');
         $this->store->set(self::MAINTENANCE_ALLOWLIST, trim($maintenanceAllowlist));
