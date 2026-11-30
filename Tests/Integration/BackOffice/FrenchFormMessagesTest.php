@@ -34,6 +34,7 @@ use OpenStudio\CmsBundle\Page\FixedAddressException;
 use OpenStudio\CmsBundle\Page\ReservedSlugException;
 use OpenStudio\CmsBundle\Script\Admin\CmsScriptType;
 use OpenStudio\CmsBundle\Script\Admin\ConsentSettingsType;
+use OpenStudio\CmsBundle\Settings\Admin\CmsSettingsType;
 use OpenStudio\CmsBundle\Settings\Admin\PageTypeFieldType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -45,7 +46,6 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Menu\Admin\CmsMenuItemType;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Settings\Admin\CmsSettingsType;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

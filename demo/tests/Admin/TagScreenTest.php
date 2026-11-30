@@ -127,9 +127,9 @@ final class TagScreenTest extends WebTestCase
         self::assertSame(1, $screen->filterXPath('//h1')->count());
         $links = $screen->filterXPath('//*[@data-testid="bo-nav-cms"]//a');
         self::assertSame(
-            ['/admin/cms/tags', '/admin/cms/forms', '/admin/cms/skills', '/admin/cms/documentation'],
+            ['/admin/cms/tags', '/admin/cms/forms', '/admin/cms/skills', '/admin/cms/settings', '/admin/cms/documentation'],
             $links->each(static fn (Crawler $link): string => (string) parse_url((string) $link->attr('href'), \PHP_URL_PATH)),
-            'The screens that exist on this host: tags, forms, skills and the documentation, in the order of the section.',
+            'The screens that exist on this host: tags, forms, skills, settings and the documentation, in the order of the section.',
         );
         self::assertStringContainsString('active', (string) $links->eq(0)->attr('class'));
         self::assertStringNotContainsString('active', (string) $links->eq(1)->attr('class'));
