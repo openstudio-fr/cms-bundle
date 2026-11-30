@@ -12,20 +12,16 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Content\Editing;
+namespace OpenStudio\CmsBundle\Content\Editing;
 
 use OpenStudio\CmsBundle\Content\Document;
-use OpenStudio\CmsBundle\Content\Editing\ContentKey;
-use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
-use OpenStudio\CmsBundle\Content\Editing\StepOutcome;
-use OpenStudio\CmsBundle\Content\Editing\StepView;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
 use OpenStudio\CmsBundle\Content\Editing\Storage\StoredStep;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Security\AdministratorNames;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use Thelia\Model\AdminQuery;
 
 /**
  * Undo and Redo on the content screen: each change made from the screen keeps
@@ -46,6 +42,7 @@ final readonly class ContentSteps
         private AdministratorAccess $access,
         private ContentStepRows $rows,
         private Transactions $transactions,
+        private AdministratorNames $names,
     ) {
     }
 
@@ -183,13 +180,10 @@ final readonly class ContentSteps
             return null;
         }
 
-        $admin = null === $step->createdBy ? null : AdminQuery::create()->findPk($step->createdBy);
-        $name = null === $admin ? null : trim($admin->getFirstname().' '.$admin->getLastname());
-
         return new StepView(
             $step->action,
             $step->section,
-            null === $admin ? null : ('' !== $name ? $name : $admin->getLogin()),
+            $this->names->displayName($step->createdBy),
             $step->createdAt,
         );
     }

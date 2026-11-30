@@ -16,6 +16,8 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\ContentSteps;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
@@ -29,8 +31,6 @@ use Thelia\Model\Lang;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Editing\ContentSteps;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsContentStepQuery;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPage;
@@ -40,6 +40,7 @@ use TheliaCMS\Model\Map\CmsItemContentTableMap;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\TrashPurger;
+use TheliaCMS\Security\TheliaAdministratorNames;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
@@ -237,6 +238,10 @@ final class ContentUndoTest extends AdminScreenTestCase
         self::assertNotNull($view);
         self::assertNotNull($view->author, 'The step names who made the change.');
         self::assertNotNull($view->date);
+
+        $author = (int) $this->getPropelConnection()->query('SELECT created_by FROM cms_content_step ORDER BY id DESC LIMIT 1')->fetchColumn();
+        self::assertGreaterThan(0, $author);
+        self::assertSame($this->getService(TheliaAdministratorNames::class)->displayName($author), $view->author, 'Named as the shop names its administrators.');
     }
 
     public function testRedoIsRefusedWhenTheDraftChangedElsewhere(): void

@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentSteps;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Editing\StepOutcome;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
@@ -31,9 +33,9 @@ use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
-use Propel\Runtime\Propel;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -45,11 +47,9 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentSteps;
-use TheliaCMS\Content\Editing\ContentWriter;
+use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
-use TheliaCMS\Http\Admin\DraftNotice;
 use TheliaCMS\Page\Admin\EditLanguage;
 
 /**
@@ -591,7 +591,7 @@ final readonly class ContentController
 
         // A screen already stale pays for no call.
         try {
-            $target->contentTarget()->row()->claimDraft(Propel::getConnection('TheliaMain'), $read);
+            $target->contentTarget()->row()->claimDraft($read);
         } catch (StaleDraftException $stale) {
             return $this->runner->refuse($request, $this->notice->refused($stale), $target->screenUrl());
         }
@@ -604,13 +604,13 @@ final readonly class ContentController
 
                 try {
                     // Refused before the current draft is kept: it is not the one replaced.
-                    $content->row()->claimDraft(Propel::getConnection('TheliaMain'), $read);
+                    $content->row()->claimDraft($read);
                     // The draft the answer replaces is kept first: it can be put back.
                     $this->writer->keepDraft($content);
-                    $this->steps->record($content, $generation->kind, $generation->sectionId, fn () => $this->writer->saveContent($content, $document, $provenance, $read));
+                    $this->steps->record($content, $generation->kind, $generation->sectionId, fn () => $this->writer->saveContent($content, $document, ProvenanceMark::encode($provenance), $read));
                 } catch (StaleDraftException $stale) {
                     // A paid answer is not lost: kept among the previous drafts.
-                    $this->writer->keepAside($content, $document, $provenance);
+                    $this->writer->keepAside($content, $document, ProvenanceMark::encode($provenance));
 
                     throw GenerationException::because($this->notice->refused($stale).' '.$this->support->translate('The answer of the generator is kept among the previous drafts: put it back from there.'), $stale);
                 }

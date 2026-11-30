@@ -17,7 +17,6 @@ namespace TheliaCMS\Tests\Unit\Catalogue;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use PHPUnit\Framework\TestCase;
-use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use TheliaCMS\Catalogue\Admin\ItemContentRow;
 use TheliaCMS\Tests\Support\InMemoryItemContentRows;
@@ -108,7 +107,7 @@ final class ItemContentRowTest extends TestCase
 
     public function testSavingTheDraftAsksTheStorageForTheDraftWithItsAuthorMarkAndVersion(): void
     {
-        $this->row()->saveDraft('doc', '<p>doc</p>', 7, '{"m":1}', 5, $this->createStub(ConnectionInterface::class));
+        $this->row()->saveDraft('doc', '<p>doc</p>', 7, '{"m":1}', 5);
 
         $stored = $this->rows->find($this->key);
 
@@ -118,7 +117,7 @@ final class ItemContentRowTest extends TestCase
         self::assertSame('{"m":1}', $stored->draftProvenance);
         self::assertSame(5, $stored->draftVersion);
 
-        $this->row()->saveDraft('doc 2', '<p>doc 2</p>', 7, null, 6, $this->createStub(ConnectionInterface::class));
+        $this->row()->saveDraft('doc 2', '<p>doc 2</p>', 7, null, 6);
 
         self::assertSame('{"m":1}', $this->rows->find($this->key)?->draftProvenance, 'No mark given leaves the mark of the draft.');
     }
@@ -140,7 +139,7 @@ final class ItemContentRowTest extends TestCase
     {
         $this->rows->saveDraft($this->key, 'draft', '<p>draft html</p>', null, '{"d":1}', 1);
 
-        $snapshot = $this->row()->publish('<p>published html</p>', $this->createStub(ConnectionInterface::class));
+        $snapshot = $this->row()->publish('<p>published html</p>');
 
         self::assertSame('draft', $snapshot->document);
         self::assertSame('<p>published html</p>', $snapshot->html);

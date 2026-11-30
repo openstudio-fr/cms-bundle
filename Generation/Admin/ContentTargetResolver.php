@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
@@ -28,8 +30,6 @@ use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Generation\GenerationTargets;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\Admin\CmsPageWriter;

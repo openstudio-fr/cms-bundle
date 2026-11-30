@@ -14,10 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page;
 
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\FixedAddressException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Tests\Support\InMemoryPageAddresses;
+use TheliaCMS\Tests\Support\InMemoryPageRows;
 
 /**
  * Only the part of the service that needs no pages: composing a URL from a page
@@ -29,7 +31,7 @@ final class CmsUrlServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->urls = new CmsUrlService();
+        $this->urls = new CmsUrlService(new InMemoryPageAddresses(), new InMemoryPageRows());
     }
 
     public function testNormalisesASegment(): void

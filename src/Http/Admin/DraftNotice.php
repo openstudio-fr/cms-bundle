@@ -12,15 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Http\Admin;
+namespace OpenStudio\CmsBundle\Http\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
-use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Security\AdministratorNames;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\HttpFoundation\Request;
-use Thelia\Model\AdminQuery;
-use TheliaCMS\Content\Editing\DraftLock;
 
 /**
  * What the screens tell an editor about the other editors of a draft: the
@@ -36,21 +34,25 @@ final readonly class DraftNotice
     /** How long a change by someone else is worth a banner when the screen opens. */
     public const int RECENT_SECONDS = 3600;
 
+    /** What a screen request that posted no version is taken to have read: no version matches it. */
+    public const int NOT_POSTED = -1;
+
     public function __construct(
         private AdminControllerSupport $support,
         private AdministratorAccess $access,
+        private AdministratorNames $names,
     ) {
     }
 
     /**
-     * The version the request posted; `DraftLock::NOT_POSTED` when it posted
+     * The version the request posted; `self::NOT_POSTED` when it posted
      * none, which no draft matches: a screen request without it is refused.
      */
     public static function posted(Request $request): int
     {
         $posted = $request->request->get(self::FIELD);
 
-        return \is_string($posted) && ctype_digit($posted) ? (int) $posted : DraftLock::NOT_POSTED;
+        return \is_string($posted) && ctype_digit($posted) ? (int) $posted : self::NOT_POSTED;
     }
 
     /** Said when a write is refused: who changed the draft, and when. */
@@ -86,15 +88,7 @@ final readonly class DraftNotice
 
     private function who(?int $adminId): string
     {
-        $admin = null === $adminId ? null : AdminQuery::create()->findPk($adminId);
-
-        if (null === $admin) {
-            return $this->support->translate('someone else');
-        }
-
-        $name = trim($admin->getFirstname().' '.$admin->getLastname());
-
-        return '' !== $name ? $name : (string) $admin->getLogin();
+        return $this->names->displayName($adminId) ?? $this->support->translate('someone else');
     }
 
     private function when(?\DateTimeInterface $at): string

@@ -12,15 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Content\Editing;
+namespace OpenStudio\CmsBundle\Content\Editing;
 
 use OpenStudio\CmsBundle\Content\Document;
-use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
-use OpenStudio\CmsBundle\Content\Editing\RestorableDraft;
-use OpenStudio\CmsBundle\Content\Editing\Revision;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * The versions kept of a content, per language: one snapshot per publication,
@@ -48,11 +44,11 @@ final readonly class ContentVersions
      * Keeps what has just been published, inside the transaction of the
      * publication.
      */
-    public function keepPublication(ContentTarget $target, ContentSnapshot $published, ConnectionInterface $connection): void
+    public function keepPublication(ContentTarget $target, ContentSnapshot $published): void
     {
-        $target->revisions()->add($target->key(), $published, null, $this->access->administratorId(), $connection);
+        $target->revisions()->add($target->key(), $published, null, $this->access->administratorId());
 
-        $this->prune($target, null, self::PUBLICATION_RETENTION, $connection);
+        $this->prune($target, null, self::PUBLICATION_RETENTION);
     }
 
     /**
@@ -170,13 +166,13 @@ final readonly class ContentVersions
      * Drops the oldest revisions of one kind beyond what is kept: the
      * publications and the drafts are counted apart.
      */
-    private function prune(ContentTarget $target, ?string $label, int $keep, ?ConnectionInterface $connection = null): void
+    private function prune(ContentTarget $target, ?string $label, int $keep): void
     {
         $key = $target->key();
         $store = $target->revisions();
 
-        foreach ($store->revisions($key, $label, $keep, 1000, $connection) as $revision) {
-            $store->delete($key, $revision->id, $connection);
+        foreach ($store->revisions($key, $label, $keep, 1000) as $revision) {
+            $store->delete($key, $revision->id);
         }
     }
 }

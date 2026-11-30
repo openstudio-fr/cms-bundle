@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\ImageSection;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
@@ -24,7 +25,6 @@ use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;

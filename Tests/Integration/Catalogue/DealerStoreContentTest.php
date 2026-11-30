@@ -18,6 +18,7 @@ use Dealer\Event\DealerEvent;
 use Dealer\Model\Dealer;
 use Dealer\Model\DealerMetaSeo;
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Model\CountryQuery;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
@@ -25,7 +26,6 @@ use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\DealerStores;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 

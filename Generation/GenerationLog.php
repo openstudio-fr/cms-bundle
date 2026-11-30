@@ -24,9 +24,9 @@ use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\RunDetails;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Security\AdministratorNames;
 use Symfony\Component\Clock\Clock;
 use Thelia\Domain\Ai\AiProvenance;
-use Thelia\Model\AdminQuery;
 use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 
@@ -61,6 +61,7 @@ final readonly class GenerationLog
         private AdministratorAccess $access,
         private GenerationLedger $ledger,
         private GatewayFailures $failures,
+        private AdministratorNames $names,
     ) {
     }
 
@@ -304,15 +305,7 @@ final readonly class GenerationLog
      */
     public function starterOf(LedgerEntry $row): ?string
     {
-        $admin = null === $row->values->createdBy ? null : AdminQuery::create()->findPk($row->values->createdBy);
-
-        if (null === $admin) {
-            return null;
-        }
-
-        $name = trim($admin->getFirstname().' '.$admin->getLastname());
-
-        return '' !== $name ? $name : $admin->getLogin();
+        return $this->names->displayName($row->values->createdBy);
     }
 
     /**

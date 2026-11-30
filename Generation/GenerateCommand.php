@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
@@ -32,8 +34,7 @@ use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\TranslationFreshness;
+use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Generation\Admin\TranslationSources;
 use TheliaCMS\Http\ConsoleRequest;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
@@ -197,7 +198,7 @@ final class GenerateCommand extends Command
                 $contentTarget = $this->contentTargets->forItem($item);
                 // The draft the answer replaces is kept first: it can be put back.
                 $this->contentWriter->keepDraft($contentTarget);
-                $this->contentWriter->saveContent($contentTarget, $result->document, $result->provenance);
+                $this->contentWriter->saveContent($contentTarget, $result->document, ProvenanceMark::encode($result->provenance));
 
                 if (null !== $source) {
                     $this->freshness->record($contentTarget, $sourceLocale, $source);
@@ -217,7 +218,7 @@ final class GenerateCommand extends Command
             $contentTarget = $this->contentTargets->forPage($pageId, $locale);
             // The draft the answer replaces is kept first: it can be put back.
             $this->contentWriter->keepDraft($contentTarget);
-            $this->writer->saveContent($pageId, $locale, $result->document, $result->provenance);
+            $this->writer->saveContent($pageId, $locale, $result->document, ProvenanceMark::encode($result->provenance));
 
             if (null !== $source) {
                 $this->freshness->record($contentTarget, $sourceLocale, $source);

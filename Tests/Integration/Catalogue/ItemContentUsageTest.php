@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Catalogue;
 
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\ImageSection;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
@@ -24,7 +25,6 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Media\Admin\MediaUsageFinder;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;

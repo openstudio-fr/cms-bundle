@@ -15,10 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentVersions;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Content\Editing\ContentVersions;
+use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
@@ -192,6 +193,11 @@ final class ConcurrentEditScreenTest extends AdminScreenTestCase
         self::assertStringContainsString('kept among the previous drafts', (string) $this->client->getInternalResponse()->getContent());
         self::assertStringContainsString('Version de Marie', (string) $this->content($page)->getDraftHtml(), 'The answer replaced a draft nobody asked it to.');
         self::assertSame($kept + 1, $this->keptDrafts($page), 'The answer of the model is lost.');
+        self::assertSame(
+            ProvenanceMark::encode(FakeAiGateway::provenance()),
+            $this->getPropelConnection()->query(\sprintf("SELECT provenance FROM cms_page_revision WHERE page_id = %d AND label = 'draft' ORDER BY id DESC LIMIT 1", $page->getId()))->fetchColumn(),
+            'The answer kept aside keeps its mark.',
+        );
     }
 
     private function contentUrl(CmsPage $page): string

@@ -12,14 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Content\Editing;
+namespace OpenStudio\CmsBundle\Content\Editing;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentRenderer;
 use OpenStudio\CmsBundle\Content\DocumentValidator;
-use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
-use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
-use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Pipeline\AccessibilityChecker;
 use OpenStudio\CmsBundle\Content\Pipeline\EmptyContentChecker;
@@ -32,9 +29,6 @@ use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use Propel\Runtime\Propel;
-use Thelia\Domain\Ai\AiProvenance;
-use TheliaCMS\Content\ProvenanceMark;
 
 /**
  * Every write to the document of a page or of a catalogue item goes through
@@ -64,7 +58,7 @@ final readonly class ContentWriter
      * Stores the document and its rendering, without touching the published
      * snapshot: saving never changes what visitors see.
      *
-     * A generation hands in its provenance, which replaces the mark of the
+     * A generation hands in its provenance, as the core stores it (the JSON of the mark), which replaces the mark of the
      * draft. A person editing the draft hands in none, and the mark stays:
      * a section rewritten by hand is still part of a document the model wrote,
      * and nothing here can tell when that stops being true.
@@ -79,7 +73,7 @@ final readonly class ContentWriter
      * @throws InvalidDocumentException when the document cannot be stored
      * @throws StaleDraftException      when the draft moved since the version read
      */
-    public function saveContent(ContentTarget $target, Document $document, ?AiProvenance $provenance = null, ?int $readVersion = null): void
+    public function saveContent(ContentTarget $target, Document $document, ?string $provenance = null, ?int $readVersion = null): void
     {
         $document = $this->validator->validate($document);
 
@@ -88,18 +82,15 @@ final readonly class ContentWriter
         // opens the content next, so a script left in it would run there.
         $html = $this->sanitizer->html($this->normalizer->html($this->renderer->render($document, $target->key()->locale)), $this->mayPublishCustomCode());
 
-        $connection = Propel::getConnection('TheliaMain');
-
-        $this->transactions->run(function () use ($target, $document, $html, $provenance, $readVersion, $connection): void {
+        $this->transactions->run(function () use ($target, $document, $html, $provenance, $readVersion): void {
             $row = $target->row();
-            $version = $row->claimDraft($connection, $readVersion);
+            $version = $row->claimDraft($readVersion);
             $row->saveDraft(
                 $document->toJson(),
                 $html,
                 $this->access->administratorId(),
-                null === $provenance ? null : ProvenanceMark::encode($provenance),
+                $provenance,
                 $version + 1,
-                $connection,
             );
             // After the commit of the outermost unit: a refused save, or a restore that fails after it, leaves no trace.
             $this->transactions->afterCommit($target->afterSaved(...));
@@ -113,12 +104,12 @@ final readonly class ContentWriter
      *
      * @throws InvalidDocumentException when the document cannot be stored
      */
-    public function keepAside(ContentTarget $target, Document $document, ?AiProvenance $provenance = null): void
+    public function keepAside(ContentTarget $target, Document $document, ?string $provenance = null): void
     {
         $document = $this->validator->validate($document);
         $html = $this->sanitizer->html($this->normalizer->html($this->renderer->render($document, $target->key()->locale)), $this->mayPublishCustomCode());
 
-        $this->versions->keepAside($target, new ContentSnapshot($document->toJson(), $html, null === $provenance ? null : ProvenanceMark::encode($provenance)));
+        $this->versions->keepAside($target, new ContentSnapshot($document->toJson(), $html, $provenance));
     }
 
     /**
@@ -159,11 +150,9 @@ final readonly class ContentWriter
             throw $target->notAKeptDraft($revisionId);
         }
 
-        $connection = Propel::getConnection('TheliaMain');
-
-        $this->transactions->run(function () use ($target, $restorable, $readVersion, $connection): void {
+        $this->transactions->run(function () use ($target, $restorable, $readVersion): void {
             // Refused before the current draft is kept: a stale restore keeps nothing.
-            $target->row()->claimDraft($connection, $readVersion);
+            $target->row()->claimDraft($readVersion);
             $this->keepDraft($target);
             $this->saveContent($target, $restorable->document, null, $readVersion);
             // The draft put back brings its own mark, or none.
@@ -236,21 +225,19 @@ final readonly class ContentWriter
      */
     public function publish(ContentTarget $target, ?int $readVersion = null): array
     {
-        $connection = Propel::getConnection('TheliaMain');
-
-        return $this->transactions->run(function () use ($target, $readVersion, $connection): array {
+        return $this->transactions->run(function () use ($target, $readVersion): array {
             $withCustomCode = $this->mayPublishCustomCode();
 
             $row = $target->row();
             // What goes online is the draft its publisher read, or nothing.
-            $row->claimDraft($connection, $readVersion);
+            $row->claimDraft($readVersion);
             ['html' => $html, 'warnings' => $warnings] = $this->publishableHtml($target, $row, $withCustomCode);
             $wasOnline = $row->isOnline();
 
-            $snapshot = $row->publish($html, $connection);
+            $snapshot = $row->publish($html);
 
-            $target->duringPublication($html, $connection);
-            $this->versions->keepPublication($target, $snapshot, $connection);
+            $target->duringPublication($html);
+            $this->versions->keepPublication($target, $snapshot);
 
             // After the commit, with the page written: the cache purge, the log and the webhook of a publication that was rolled back never happen.
             $this->transactions->afterCommit(static fn () => $target->afterPublished($wasOnline, $withCustomCode));

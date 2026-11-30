@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Symfony;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\Form\Countries;
@@ -47,6 +48,7 @@ use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
+use OpenStudio\CmsBundle\Page\PageAnnouncer;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
@@ -58,6 +60,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Security\AdministratorNames;
 use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use OpenStudio\CmsBundle\Settings\Admin\SiteModeHost;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
@@ -72,6 +75,7 @@ use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueRecords;
+use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemContentRows;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Content\DbalContentStepRows;
 use OpenStudio\CmsBundle\Symfony\Form\ConfiguredCountries;
@@ -103,8 +107,10 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageSearchRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
+use OpenStudio\CmsBundle\Symfony\Page\EventPageAnnouncer;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
+use OpenStudio\CmsBundle\Symfony\Security\TableAdministratorNames;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredSiteIconSource;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
@@ -189,6 +195,8 @@ final class SymfonyServices
             ->arg('$signInRoute', $signInRoute);
 
         $services->alias(AdministratorAccess::class, SymfonyAdministratorAccess::class);
+        $services->alias(PageAnnouncer::class, EventPageAnnouncer::class);
+        $services->alias(AdministratorNames::class, TableAdministratorNames::class);
         // The changes made on a screen go to the PSR-3 logger of the application: no table of the bundle.
         $services->alias(ActivityLog::class, PsrActivityLog::class);
         // The scripts and stylesheets of the screens: a route of the bundle, no AssetMapper required of the host.
@@ -227,6 +235,7 @@ final class SymfonyServices
         $services->alias(MenuRows::class, DbalMenuRows::class);
         // No shop on a Symfony host: no product, category or folder exists.
         $services->alias(CatalogueRecords::class, NoCatalogueRecords::class);
+        $services->alias(ItemContentRows::class, NoItemContentRows::class);
         $services->alias(CatalogueMenuTargets::class, NoCatalogueMenuTargets::class);
         $services->alias(FormRows::class, DbalFormRows::class);
         $services->alias(SubmissionRows::class, DbalSubmissionRows::class);

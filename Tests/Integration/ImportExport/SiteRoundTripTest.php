@@ -29,6 +29,7 @@ use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Thelia\Model\ModuleConfigQuery;
+use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPageContentQuery;
@@ -64,7 +65,7 @@ final class SiteRoundTripTest extends CmsIntegrationTestCase
         // A page the generator wrote, then published: the file carries the mark
         // of its draft and of its publication.
         $generated = $this->createPage('Page générée', published: false);
-        $this->writer()->saveContent((int) $generated->getId(), $this->locale(), Document::richText('<h1>Page générée</h1><p>Écrite par le modèle.</p>'), FakeAiGateway::provenance());
+        $this->writer()->saveContent((int) $generated->getId(), $this->locale(), Document::richText('<h1>Page générée</h1><p>Écrite par le modèle.</p>'), ProvenanceMark::encode(FakeAiGateway::provenance()));
         $this->writer()->publish((int) $generated->getId(), $this->locale());
         $image = new LibraryImage();
         $image->setLocale($this->locale())->setFileName('round-trip-page-image.jpg')->setTitle('Image de page');

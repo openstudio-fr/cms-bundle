@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Catalogue\Storage\ImportedItemContent;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\Clock;
 
@@ -531,6 +532,46 @@ trait ItemContentRowsContract
         self::assertSame([['category', 3, 'fr_FR'], ['product', 1, 'fr_FR'], ['product', 2, 'fr_FR']], $keys($this->contentRows()->withPublishedDocument(['fr_FR'])));
         self::assertSame([['product', 1, 'en_US']], $keys($this->contentRows()->withPublishedDocument(['it_IT', 'en_US'])));
         self::assertSame([], $keys($this->contentRows()->withPublishedDocument(['de_DE'])));
+    }
+
+    public function testTheDraftIsClaimedAtItsVersionAndARowNeverSavedIsAtZero(): void
+    {
+        $key = $this->key();
+
+        self::assertSame(0, $this->contentRows()->claimDraft(null, null));
+        self::assertSame(0, $this->contentRows()->claimDraft(null, 0));
+
+        $this->contentRows()->saveDraft($key, 'draft', '<p>draft</p>', 4, null, 3);
+        $row = $this->contentRows()->find($key);
+        self::assertNotNull($row);
+
+        self::assertSame(3, $this->contentRows()->claimDraft($row->id, null));
+        self::assertSame(3, $this->contentRows()->claimDraft($row->id, 3));
+    }
+
+    public function testAClaimOnAVersionThatMovedIsRefusedAndTellsWhoWroteLast(): void
+    {
+        self::mockTime('2026-06-01 10:00:00');
+        // The row of another item first: the row claimed is not the first one the storage holds.
+        $this->contentRows()->saveDraft($this->key(2), 'draft', '<p>draft</p>', 9, null, 7);
+        $key = $this->key();
+        $this->contentRows()->saveDraft($key, 'draft', '<p>draft</p>', 4, null, 3);
+        $row = $this->contentRows()->find($key);
+        self::assertNotNull($row);
+
+        try {
+            $this->contentRows()->claimDraft($row->id, 2);
+            self::fail('A claim on a version that moved went through.');
+        } catch (StaleDraftException $stale) {
+            self::assertSame(2, $stale->readVersion);
+            self::assertSame(3, $stale->currentVersion, 'The version of the row claimed, not of another row.');
+            self::assertSame(4, $stale->updatedBy);
+            self::assertSame('2026-06-01 10:00:00', $stale->updatedAt?->format('Y-m-d H:i:s'));
+        }
+
+        self::assertSame(0, $this->contentRows()->claimDraft(null, null));
+        $this->expectException(StaleDraftException::class);
+        $this->contentRows()->claimDraft(null, 1);
     }
 
     public function testAnImportCreatesTheRowAtVersionZero(): void

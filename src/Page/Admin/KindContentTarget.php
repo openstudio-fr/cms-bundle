@@ -12,15 +12,15 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\ContentRow;
+use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
+use OpenStudio\CmsBundle\Content\Editing\RevisionStore;
 use OpenStudio\CmsBundle\Content\Kind\ContentKind;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\CachePurger;
-use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Editing\ContentRow;
-use TheliaCMS\Content\Editing\ContentTarget;
-use TheliaCMS\Content\Editing\RevisionStore;
 
 /**
  * A content of a kind a module declares, in one language, for the shared
@@ -38,7 +38,7 @@ final readonly class KindContentTarget implements ContentTarget
         private int $contentId,
         private ContentKind $kind,
         private string $locale,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         private CachePurger $httpCache,
     ) {
     }
@@ -89,7 +89,7 @@ final readonly class KindContentTarget implements ContentTarget
     }
 
     /** Neither an address nor a line of the search index. */
-    public function duringPublication(string $html, ConnectionInterface $connection): void
+    public function duringPublication(string $html): void
     {
     }
 

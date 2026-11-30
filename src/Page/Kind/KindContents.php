@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Kind;
+namespace OpenStudio\CmsBundle\Page\Kind;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Kind\ContentKind;
@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Content\Kind\KindContentNotFoundException;
 use OpenStudio\CmsBundle\Content\Kind\PageCannotBeAdoptedException;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
@@ -37,7 +38,6 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use TheliaCMS\Page\Admin\CmsActivityLog;
 
 /**
  * What a module does with its contents of a kind: make one, find them, read
@@ -61,7 +61,7 @@ final readonly class KindContents
         private MenuCache $menuCache,
         private MenuRows $menuRows,
         private FormRows $forms,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         private CmsSettings $settings,
         private PageAddresses $addresses,
         private PageRows $pages,

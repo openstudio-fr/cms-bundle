@@ -124,6 +124,10 @@ final class CoreServices
                 // Value objects and results of the content and of the generation, built by the code that uses them (they
                 // were excluded from the load of the Thelia module):
                 __DIR__.'/Content/Document.php',
+                // Built per call by PageContentTargets, around the page they serve.
+                __DIR__.'/Page/Admin/PageContentTarget.php',
+                __DIR__.'/Page/Admin/PageContentRow.php',
+                __DIR__.'/Page/Admin/KindContentTarget.php',
                 __DIR__.'/Content/Editing/RestorableDraft.php',
                 __DIR__.'/Content/Editing/TranslationSource.php',
                 __DIR__.'/Content/Partial/PartialSection.php',

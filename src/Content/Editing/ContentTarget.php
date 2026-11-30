@@ -12,10 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Content\Editing;
-
-use OpenStudio\CmsBundle\Content\Editing\ContentKey;
-use Propel\Runtime\Connection\ConnectionInterface;
+namespace OpenStudio\CmsBundle\Content\Editing;
 
 /**
  * One content in one language, seen by the shared writer: what is written, how
@@ -65,7 +62,7 @@ interface ContentTarget
     public function inaccessible(array $problems): \Throwable;
 
     /** Work that belongs to the transaction of a publication, once the row is written. */
-    public function duringPublication(string $html, ConnectionInterface $connection): void;
+    public function duringPublication(string $html): void;
 
     public function afterSaved(): void;
 

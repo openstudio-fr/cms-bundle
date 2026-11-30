@@ -22,6 +22,8 @@ use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Storage\StoredTime;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
+use TheliaCMS\Content\Editing\DraftLock;
 use TheliaCMS\Model\CmsItemContent;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\Map\CmsItemContentTableMap;
@@ -99,6 +101,11 @@ final readonly class PropelItemContentRows implements ItemContentRows
         }
 
         return $keys;
+    }
+
+    public function claimDraft(?int $rowId, ?int $readVersion): int
+    {
+        return DraftLock::claim(Propel::getConnection('TheliaMain'), CmsItemContentTableMap::TABLE_NAME, $rowId, $readVersion);
     }
 
     public function saveDraft(ContentKey $key, string $document, string $html, ?int $updatedBy, ?string $provenance, int $version): void

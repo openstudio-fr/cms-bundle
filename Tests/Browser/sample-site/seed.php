@@ -53,6 +53,7 @@ use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\MenuTree;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
@@ -68,13 +69,14 @@ use Thelia\Core\Event\TheliaEvents;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
+use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Install\MenuSeeder;
 use TheliaCMS\Menu\Admin\MenuItemData;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 
 if (!is_file('vendor/autoload.php') || !is_file('.env')) {
@@ -870,7 +872,7 @@ $homeId = (int) TheliaCMS\TheliaCMS::getConfigValue('home_page_id');
 $home = $homeId > 0 ? TheliaCMS\Model\CmsPageQuery::create()->findPk($homeId) : null;
 
 if (null !== $home) {
-    $addresses = new CmsUrlService();
+    $addresses = new CmsUrlService(new TheliaPageAddresses(), new PropelPageRows());
     $homeTexts = [
         'fr_FR' => ['Le magazine du vélo au quotidien', 'Essais de matériel, conseils d’atelier, portraits et itinéraires : ce que nous roulons, testons et racontons depuis 2021.', 'Dernières actualités', 'Nos rubriques', [['Matériel', 'Essais et comparatifs de vélos et d’équipement.'], ['Conseils', 'Entretien, entraînement et sécurité, pas à pas.'], ['Portraits', 'Celles et ceux qui font vivre le vélo.']]],
         'en_US' => ['The everyday cycling magazine', 'Gear tests, workshop advice, portraits and routes: what we ride, test and tell about since 2021.', 'Latest news', 'Our rubrics', [['Gear', 'Tests and comparisons of bikes and equipment.'], ['Advice', 'Maintenance, training and safety, step by step.'], ['Portraits', 'The people who keep cycling alive.']]],

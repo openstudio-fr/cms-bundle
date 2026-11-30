@@ -12,29 +12,23 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\ContentRow;
+use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
+use OpenStudio\CmsBundle\Content\Editing\RevisionStore;
 use OpenStudio\CmsBundle\Content\Pipeline\PlaceholderContentChecker;
-use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
-use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
-use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
-use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
-use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
-use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
+use OpenStudio\CmsBundle\Page\PageAnnouncer;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Search\SearchTextExtractor;
-use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Editing\ContentRow;
-use TheliaCMS\Content\Editing\ContentTarget;
-use TheliaCMS\Content\Editing\RevisionStore;
-use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Webhook\PageWebhooks;
 
 /**
  * A page in one language, for the shared writer: what only a page refuses
@@ -47,7 +41,7 @@ final readonly class PageContentTarget implements ContentTarget
     public function __construct(
         private int $pageId,
         private string $locale,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         // Menus, lists of pages and a shared cache in front of the site hold
         // what a write changes, and none of them can know on its own.
         private PageInvalidator $invalidator,
@@ -57,7 +51,7 @@ final readonly class PageContentTarget implements ContentTarget
         private PageRevisionStore $revisions,
         private CmsUrlService $urls,
         private PageAuthorship $authorship,
-        private PageWebhooks $webhooks,
+        private PageAnnouncer $announcer,
         private PageContentRows $contents,
         private PageRows $pages,
         private PageSearchRows $search,
@@ -136,7 +130,7 @@ final readonly class PageContentTarget implements ContentTarget
      * queries plain text and never the HTML columns, and gives the page the
      * address it lacks in this language.
      */
-    public function duringPublication(string $html, ConnectionInterface $connection): void
+    public function duringPublication(string $html): void
     {
         $this->addressIfMissing();
 
@@ -185,7 +179,7 @@ final readonly class PageContentTarget implements ContentTarget
             $withCustomCode ? ' (custom code allowed)' : '',
         ));
 
-        $this->webhooks->published($this->id(), $this->locale);
+        $this->announcer->published($this->id(), $this->locale);
     }
 
     public function afterRenderedAgain(): void
@@ -205,7 +199,7 @@ final readonly class PageContentTarget implements ContentTarget
 
         // Nothing went offline for a page that was not online in this language.
         if ($wasOnline) {
-            $this->webhooks->unpublished($this->id(), $this->locale);
+            $this->announcer->takenOffline($this->id(), $this->locale);
         }
     }
 

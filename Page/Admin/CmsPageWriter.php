@@ -18,13 +18,16 @@ use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentRenderer;
 use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
 use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
 use OpenStudio\CmsBundle\Page\Admin\DraftRendering;
@@ -37,6 +40,7 @@ use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PageForm;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\Field\WrittenFields;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
@@ -53,11 +57,7 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\TranslationFreshness;
-use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 
 /**
@@ -78,7 +78,7 @@ final readonly class CmsPageWriter
         private CmsSettings $settings,
         private CmsUrlService $urls,
         private PageAuthorship $authorship,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         private PageContentNormalizer $normalizer,
         private PublishedContentSanitizer $sanitizer,
         private DocumentValidator $validator,
@@ -224,7 +224,7 @@ final readonly class CmsPageWriter
      *
      * @throws InvalidDocumentException when the document cannot be stored
      */
-    public function saveContent(int $pageId, string $locale, Document $document, ?AiProvenance $provenance = null, ?int $readVersion = null): void
+    public function saveContent(int $pageId, string $locale, Document $document, ?string $provenance = null, ?int $readVersion = null): void
     {
         $this->content->saveContent($this->targets->forPage($pageId, $locale), $document, $provenance, $readVersion);
     }

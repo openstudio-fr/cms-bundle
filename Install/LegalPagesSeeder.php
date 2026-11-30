@@ -16,6 +16,7 @@ namespace TheliaCMS\Install;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
@@ -24,7 +25,7 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Storage\PropelTransactionBoundary;
@@ -40,7 +41,7 @@ use TheliaCMS\Storage\PropelTransactionBoundary;
 final readonly class LegalPagesSeeder
 {
     public function __construct(
-        private CmsUrlService $urls = new CmsUrlService(),
+        private CmsUrlService $urls = new CmsUrlService(new TheliaPageAddresses(), new PropelPageRows()),
         private PageRows $pages = new PropelPageRows(),
         private Transactions $transactions = new Transactions(new PropelTransactionBoundary()),
         private PageContentRows $contents = new PropelPageContentRows(),

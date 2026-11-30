@@ -15,11 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Content;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use Thelia\Domain\Ai\AiProvenance;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentWriter;
+use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
@@ -133,10 +134,10 @@ final class DraftVersionTest extends CmsIntegrationTestCase
     public function testTheMarkOfTheAiStaysOnADraftThatMovedSinceTheEditorReadIt(): void
     {
         $page = $this->createPage('Marque', published: false);
-        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Écrit par le modèle.</p>'), new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:00:00+00:00'), 1));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Écrit par le modèle.</p>'), ProvenanceMark::encode(new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:00:00+00:00'), 1)));
         $read = $this->version($page);
 
-        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Régénéré ailleurs.</p>'), new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:05:00+00:00'), 2));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Régénéré ailleurs.</p>'), ProvenanceMark::encode(new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:05:00+00:00'), 2)));
 
         try {
             $this->writer()->removeProvenance((int) $page->getId(), $this->locale(), $read);

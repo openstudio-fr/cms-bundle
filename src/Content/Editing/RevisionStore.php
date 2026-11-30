@@ -12,12 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Content\Editing;
-
-use OpenStudio\CmsBundle\Content\Editing\ContentKey;
-use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
-use OpenStudio\CmsBundle\Content\Editing\Revision;
-use Propel\Runtime\Connection\ConnectionInterface;
+namespace OpenStudio\CmsBundle\Content\Editing;
 
 /**
  * Where the versions of one family of contents are stored. Every read and
@@ -29,7 +24,7 @@ interface RevisionStore
     /** The draft the content holds now; null when it has none. */
     public function draftOf(ContentKey $key): ?ContentSnapshot;
 
-    public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy, ?ConnectionInterface $connection = null): void;
+    public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy): void;
 
     /**
      * The revisions of a key, the latest first; the label null selects the
@@ -37,10 +32,10 @@ interface RevisionStore
      *
      * @return list<Revision>
      */
-    public function revisions(ContentKey $key, ?string $label, int $offset = 0, ?int $limit = null, ?ConnectionInterface $connection = null): array;
+    public function revisions(ContentKey $key, ?string $label, int $offset = 0, ?int $limit = null): array;
 
     /** One revision of this key and label; null when the id belongs to another key or label. */
     public function find(ContentKey $key, ?string $label, int $revisionId): ?Revision;
 
-    public function delete(ContentKey $key, int $revisionId, ?ConnectionInterface $connection = null): void;
+    public function delete(ContentKey $key, int $revisionId): void;
 }

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Locale\Languages;
@@ -28,7 +29,6 @@ use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use TheliaCMS\Page\Admin\CmsActivityLog;
 
 /**
  * Every write to a menu goes through here, so no caller can forget the two
@@ -49,7 +49,7 @@ final readonly class CmsMenuWriter
         // Menus are drawn on every page, so a change to one makes every
         // cached page stale.
         private CachePurger $httpCache,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         private Transactions $transactions,
     ) {
     }

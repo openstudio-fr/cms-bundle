@@ -16,20 +16,19 @@ namespace TheliaCMS\Catalogue\Admin;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\ContentRow;
+use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
+use OpenStudio\CmsBundle\Content\Editing\RevisionStore;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\CachePurger;
-use Propel\Runtime\Connection\ConnectionInterface;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentRow;
-use TheliaCMS\Content\Editing\ContentTarget;
-use TheliaCMS\Content\Editing\RevisionStore;
-use TheliaCMS\Page\Admin\CmsActivityLog;
 
 /**
  * A catalogue item in one language, for the shared writer. An item has no
  * refusal of its own and no search index: what it adds is the purge of its
  * key in a shared cache, on every publication, rendering and unpublication,
  * even when nothing was online. Its log entries are filed under the page
- * resource (the default of `CmsActivityLog::record()`) with the id of the item.
+ * resource (the default of `ActivityLog::record()`) with the id of the item.
  */
 final readonly class ItemContentTarget implements ContentTarget
 {
@@ -38,7 +37,7 @@ final readonly class ItemContentTarget implements ContentTarget
         private int $id,
         private string $locale,
         private ItemContentRows $contents,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         private CachePurger $httpCache,
         private ItemRevisionStore $revisions,
     ) {
@@ -89,7 +88,7 @@ final readonly class ItemContentTarget implements ContentTarget
         return ItemAccessibilityException::for($this->type, $this->id, $this->locale, $problems);
     }
 
-    public function duringPublication(string $html, ConnectionInterface $connection): void
+    public function duringPublication(string $html): void
     {
     }
 

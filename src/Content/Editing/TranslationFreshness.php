@@ -12,11 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Content\Editing;
+namespace OpenStudio\CmsBundle\Content\Editing;
 
 use OpenStudio\CmsBundle\Content\Document;
-use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
-use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
 use OpenStudio\CmsBundle\Content\TranslatableWords;
 
 /**
