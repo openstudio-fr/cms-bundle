@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Theme\Place\PlaceOrder;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;

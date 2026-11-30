@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\PublishPagesCommand;

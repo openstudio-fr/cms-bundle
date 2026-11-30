@@ -12,25 +12,20 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
-use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
-use OpenStudio\CmsBundle\Page\Admin\LinkedPage;
-use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
-use OpenStudio\CmsBundle\Page\Admin\LinkedPages;
-use OpenStudio\CmsBundle\Page\Admin\PageFilters;
-use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\PageTagRepository;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Catalogue\CatalogueItems;
-use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Media\Admin\MediaUsageFinder;
 
 /**
  * The pages behind a number of the back office ("used by 3 pages"): one entry
@@ -57,7 +52,7 @@ final readonly class LinkedPagesFinder
         private CmsPageAdminRepository $pages,
         private PageRows $rows,
         private PageListRows $listing,
-        private CatalogueItems $items,
+        private CatalogueItemTitles $itemTitles,
         private UrlGeneratorInterface $urls,
     ) {
     }
@@ -65,9 +60,9 @@ final readonly class LinkedPagesFinder
     /**
      * @return LinkedPages|null null when the element does not exist (an unknown tag, an image that is not the CMS's)
      */
-    public function find(LinkedPageKind $kind, string $key, string $locale, int $languageId): ?LinkedPages
+    public function find(LinkedPageKind $kind, string $key, string $locale): ?LinkedPages
     {
-        $language = [EditLanguage::PARAMETER => $languageId];
+        $language = [EditedLocale::PARAMETER => $locale];
 
         switch ($kind) {
             case LinkedPageKind::Component:
@@ -177,7 +172,7 @@ final readonly class LinkedPagesFinder
 
         foreach (\array_slice($itemRefs, 0, max(0, self::SHOWN - \count($rows))) as $ref) {
             $type = CatalogueItemType::tryFrom($ref['type']);
-            $title = null === $type ? '' : ($this->items->find($type, $ref['id'], $locale)->title ?? '');
+            $title = null === $type ? '' : ($this->itemTitles->titleOf($type, $ref['id'], $locale) ?? '');
             $rows[] = new LinkedPage($ref['type'], $ref['id'], '' === $title ? '#'.$ref['id'] : $title, null, false);
         }
 

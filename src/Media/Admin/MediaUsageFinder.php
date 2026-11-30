@@ -12,15 +12,15 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Admin;
+namespace OpenStudio\CmsBundle\Media\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\Media\Icon\IconName;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
-use TheliaCMS\Catalogue\CatalogueItemType;
 
 /**
  * Which pages use which image.

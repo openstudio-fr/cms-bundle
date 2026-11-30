@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
 use TheliaCMS\Catalogue\CatalogueItem;
-use TheliaCMS\Catalogue\CatalogueItemType;
 
 /**
  * Builds the `ContentTarget` of a catalogue item for the shared writer, and

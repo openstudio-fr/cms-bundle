@@ -46,9 +46,6 @@ final readonly class CmsPageBulkController
 {
     private const string CONFIRM_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/pages/bulk_confirm.html.twig';
 
-    /** The value of the tag select that takes the tag off. */
-    public const string NO_TAG = 'none';
-
     public function __construct(
         private Environment $twig,
         private UrlGeneratorInterface $urls,
@@ -114,9 +111,9 @@ final readonly class CmsPageBulkController
     private function setTag(Request $request, Lang $lang, array $pages): RedirectResponse
     {
         $asked = $request->request->getString('set_tag');
-        $tag = self::NO_TAG === $asked ? null : $this->tags->find((int) $asked);
+        $tag = PageBulkAction::NO_TAG === $asked ? null : $this->tags->find((int) $asked);
 
-        if (self::NO_TAG !== $asked && !$tag instanceof StoredTag) {
+        if (PageBulkAction::NO_TAG !== $asked && !$tag instanceof StoredTag) {
             return $this->backToList($request, $lang, 'warning', $this->support->translate('Choose the tag to give.'));
         }
 

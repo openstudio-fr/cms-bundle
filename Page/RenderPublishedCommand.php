@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\PublishedRendering;
@@ -28,7 +29,6 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Http\ConsoleRequest;
 
 /**

@@ -82,13 +82,18 @@ final class SettingsScreenTest extends WebTestCase
         self::assertSame(0, $screen->filterXPath('//a[contains(@href, "/admin/cms/pages")]')->count());
     }
 
-    public function testThePagesAreTypedAsNumbersWhereThereIsNoPickerSource(): void
+    public function testThe404AndMaintenancePagesArePickedThroughThePageSource(): void
     {
         $screen = $this->openScreen(self::SETTINGS);
 
-        self::assertSame(2, $screen->filterXPath('//input[@name="cms_settings[notFoundPageId]" or @name="cms_settings[maintenancePageId]"][@type="number"]')->count());
-        self::assertSame(0, $screen->filterXPath('//input[@data-cms-picker]')->count());
-        self::assertSame(0, $this->openScreen(self::SETTINGS)->filterXPath('//script[@data-cms-record-picker-messages]')->count(), 'The script of the picker is not loaded without a source to search.');
+        $fields = $screen->filterXPath('//input[@name="cms_settings[notFoundPageId]" or @name="cms_settings[maintenancePageId]"]');
+        self::assertSame(2, $fields->count());
+
+        foreach ($fields as $field) {
+            self::assertStringStartsWith('/admin/cms/partials/sources/pages', (string) $field->getAttribute('data-cms-picker'), 'The page is searched on the page source of the core, served here since lot 6C2a.');
+        }
+
+        self::assertSame(1, $screen->filterXPath('//script[@data-cms-record-picker-messages]')->count(), 'The script of the picker is loaded: there is a source to search.');
     }
 
     public function testTheSettingsAreInTheNavigationAndTheLinkOfTheSkillsListResolves(): void

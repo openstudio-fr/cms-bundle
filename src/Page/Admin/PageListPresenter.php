@@ -12,27 +12,23 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
-use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
-use OpenStudio\CmsBundle\Page\Admin\PageFilters;
-use OpenStudio\CmsBundle\Page\Admin\PageListRow;
-use OpenStudio\CmsBundle\Page\Admin\PageResults;
-use OpenStudio\CmsBundle\Page\Admin\PageSection;
-use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Address\SiteBase;
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagRepository;
 use OpenStudio\CmsBundle\Page\PageTypeDetails;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PublishedAccessibilityFinder;
+use OpenStudio\CmsBundle\Page\SampleTextPageFinder;
+use OpenStudio\CmsBundle\Page\StalePages;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Model\Lang;
-use TheliaCMS\Locale\AlternateUrls;
-use TheliaCMS\Page\PublishedAccessibilityFinder;
-use TheliaCMS\Page\SampleTextPageFinder;
-use TheliaCMS\Page\StalePages;
 
 /**
  * Everything the page listing renders, assembled in one place.
@@ -54,17 +50,17 @@ final readonly class PageListPresenter
         private PageTagRepository $tags,
         private PageTypeRepository $types,
         private StalePages $stalePages,
-        private AlternateUrls $alternates,
+        private SiteBase $siteBase,
+        private AdminAssets $assets,
     ) {
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function present(PageFilters $filters, Lang $lang): array
+    public function present(PageFilters $filters, Language $language): array
     {
-        $locale = $lang->getLocale();
-        $languageId = (int) $lang->getId();
+        $locale = $language->locale;
         $liveCount = $this->pages->countLive();
         $trashCount = $this->pages->countInTrash();
         // Read once for the whole screen: the filter bar, the chips and the
@@ -98,31 +94,30 @@ final readonly class PageListPresenter
 
         return [
             'is_filtering' => $filters->isFiltering(),
-            'rows' => $this->rows($rows, $filters, $languageId, $locale, null === $results, $this->stalePages->ids($locale, array_map(static fn (PageListRow $row): int => $row->id(), $rows)), $tags, $typeNames, $siblings),
+            'rows' => $this->rows($rows, $filters, $locale, null === $results, $this->stalePages->ids($locale, array_map(static fn (PageListRow $row): int => $row->id(), $rows)), $tags, $typeNames, $siblings),
             'results' => $results,
-            'section' => null === $section ? null : $this->section($section, $filters, $languageId),
+            'section' => null === $section ? null : $this->section($section, $filters, $locale),
             'reorderable' => null === $results || null !== $siblings,
             // A changed script is fetched again, not read from the cache of the browser.
-            'tree_script_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-tree.js')), 0, 12),
+            'tree_script_version' => $this->assets->version('assets/page-tree.js'),
             // Where a page dragged on the tree is dropped; rows move by drag where
             // their buttons move them.
-            'place_url' => null === $results || null !== $siblings ? $this->placeUrlTemplate($filters, $languageId) : null,
-            'drag_script_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-drag.js')), 0, 12),
+            'place_url' => null === $results || null !== $siblings ? $this->placeUrlTemplate($filters, $locale) : null,
+            'drag_script_version' => $this->assets->version('assets/page-drag.js'),
             'live_count' => $liveCount,
-            'filters' => $this->filterBar->present($filters, $languageId, $trashCount, $tagNames, $typeNames, $this->pages->statusCounts($locale), $authors, $section?->title),
+            'filters' => $this->filterBar->present($filters, $locale, $trashCount, $tagNames, $typeNames, $this->pages->statusCounts($locale), $authors, $section?->title),
             'filter_query' => $filters->toQueryParams(),
             // The selection is offered on the flat list only: on the tree, a
             // folded branch would go to the bin under a box nobody saw ticked.
             'bulk' => $filters->isFiltering() ? [
-                'url' => $this->urls->generate('admin.cms.pages.bulk', [EditLanguage::PARAMETER => $languageId, ...$filters->toQueryParams()]),
+                'url' => $this->urls->generate('admin.cms.pages.bulk', [EditedLocale::PARAMETER => $locale, ...$filters->toQueryParams()]),
                 'tags' => $tagNames,
-                'no_tag' => CmsPageBulkController::NO_TAG,
-                'language' => (string) $lang->getTitle(),
+                'no_tag' => PageBulkAction::NO_TAG,
+                'language' => $language->title,
                 // A changed script is fetched again, not read from the cache of the browser.
-                'script_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-bulk.js')), 0, 12),
+                'script_version' => $this->assets->version('assets/page-bulk.js'),
             ] : null,
             'edit_locale' => $locale,
-            'edit_language_id' => $languageId,
             'home_page_id' => (int) $this->settings->homePageId(),
             'trash_count' => $trashCount,
             // Pages online with the installer text still on them. Named here
@@ -167,7 +162,7 @@ final readonly class PageListPresenter
      *
      * @return array{id: int, title: string, trail: list<array{title: string, url: string}>, all_url: string, create_url: string, edit_url: string}
      */
-    private function section(PageSection $section, PageFilters $filters, int $languageId): array
+    private function section(PageSection $section, PageFilters $filters, string $locale): array
     {
         // The new page and the settings come back to this list.
         $return = $filters->toReturnParameter();
@@ -177,13 +172,13 @@ final readonly class PageListPresenter
             'id' => $section->id,
             'title' => $section->title,
             'trail' => array_map(
-                fn (array $step): array => ['title' => $step['title'], 'url' => $this->filterBar->listUrl($filters->inside($step['id']), $languageId)],
+                fn (array $step): array => ['title' => $step['title'], 'url' => $this->filterBar->listUrl($filters->inside($step['id']), $locale)],
                 $section->trail,
             ),
             // The tree, with its branches as they were left.
-            'all_url' => $this->filterBar->listUrl(new PageFilters(open: $filters->open, foldChosen: $filters->foldChosen), $languageId),
-            'create_url' => $this->urls->generate('admin.cms.pages.create', [EditLanguage::PARAMETER => $languageId, 'parent' => $section->id, ...$returnQuery]),
-            'edit_url' => $this->route('admin.cms.pages.edit', $section->id, $languageId, extra: $returnQuery),
+            'all_url' => $this->filterBar->listUrl(new PageFilters(open: $filters->open, foldChosen: $filters->foldChosen), $locale),
+            'create_url' => $this->urls->generate('admin.cms.pages.create', [EditedLocale::PARAMETER => $locale, 'parent' => $section->id, ...$returnQuery]),
+            'edit_url' => $this->route('admin.cms.pages.edit', $section->id, $locale, extra: $returnQuery),
         ];
     }
 
@@ -214,7 +209,7 @@ final readonly class PageListPresenter
      *
      * @return list<array<string, mixed>>
      */
-    private function rows(array $rows, PageFilters $filters, int $languageId, string $locale, bool $isTree, array $stale, array $allTags, array $typeNames, ?PageResults $siblings = null): array
+    private function rows(array $rows, PageFilters $filters, string $locale, bool $isTree, array $stale, array $allTags, array $typeNames, ?PageResults $siblings = null): array
     {
         $firstOfParent = [];
         $lastOfParent = [];
@@ -268,7 +263,7 @@ final readonly class PageListPresenter
                 'address' => $row->address,
                 // Opened from the list only when visitors can read it: the
                 // address of a page that is not online answers nothing.
-                'public_url' => $row->status->isOnline() && '' !== $row->address ? $this->alternates->onSiteOf($row->address, $locale) : null,
+                'public_url' => $row->status->isOnline() && '' !== $row->address ? $this->siteBase->absolute($row->address, $locale) : null,
                 'depth' => $row->depth,
                 'level' => $row->depth + 1,
                 'child_count' => $row->childCount,
@@ -282,11 +277,11 @@ final readonly class PageListPresenter
                 'visible' => 1 === $row->page->visible,
                 // Each page above, a link to the list of its pages.
                 'ancestors' => array_map(
-                    fn (int $ancestorId, string $title): array => ['title' => $title, 'url' => $this->filterBar->listUrl($filters->inside($ancestorId), $languageId)],
+                    fn (int $ancestorId, string $title): array => ['title' => $title, 'url' => $this->filterBar->listUrl($filters->inside($ancestorId), $locale)],
                     $row->ancestorIds,
                     $row->ancestorTitles,
                 ),
-                'children_url' => $row->hasChildren() ? $this->filterBar->listUrl($filters->inside($id), $languageId) : null,
+                'children_url' => $row->hasChildren() ? $this->filterBar->listUrl($filters->inside($id), $locale) : null,
                 'anchor' => self::rowAnchor($id),
                 // The page a row dropped before or after this one goes under.
                 'parent_id' => $parent,
@@ -295,7 +290,7 @@ final readonly class PageListPresenter
                     'count' => $row->moreSiblings,
                     'parent_id' => $parent,
                     'parent_title' => $titles[$parent] ?? '',
-                    'url' => $this->filterBar->listUrl($filters->inside($parent), $languageId),
+                    'url' => $this->filterBar->listUrl($filters->inside($parent), $locale),
                 ] : null,
                 'tag' => $tags[(int) $row->page->tagId]['name'] ?? null,
                 'tag_badge' => $tags[(int) $row->page->tagId]['badge'] ?? PageTagColor::NO_COLOR_BADGE,
@@ -303,16 +298,16 @@ final readonly class PageListPresenter
                 'modified_at' => $row->modifiedAt,
                 // A type the site no longer describes is named by its code.
                 'type' => $typeNames[$row->page->pageType] ?? $row->page->pageType,
-                'toggle_url' => $row->hasChildren() ? $this->filterBar->toggleUrl($filters, $languageId, $id) : null,
-                'edit_url' => $this->route('admin.cms.pages.edit', $id, $languageId, extra: $returnQuery),
-                'builder_url' => $this->route('admin.cms.pages.content.edit', $id, $languageId, extra: $returnQuery),
+                'toggle_url' => $row->hasChildren() ? $this->filterBar->toggleUrl($filters, $locale, $id) : null,
+                'edit_url' => $this->route('admin.cms.pages.edit', $id, $locale, extra: $returnQuery),
+                'builder_url' => $this->route('admin.cms.pages.content.edit', $id, $locale, extra: $returnQuery),
                 // The actions that come back to this screen carry the state of it
                 // in their address, so acting on a row does not fold the tree the
                 // editor just opened or drop the search they are working from.
-                'visibility_url' => $this->route('admin.cms.pages.visibility', $id, $languageId, $filters),
-                'delete_url' => $this->route('admin.cms.pages.delete', $id, $languageId, $filters),
-                'move_up_url' => $this->moveUrl($id, 'up', $languageId, $filters),
-                'move_down_url' => $this->moveUrl($id, 'down', $languageId, $filters),
+                'visibility_url' => $this->route('admin.cms.pages.visibility', $id, $locale, $filters),
+                'delete_url' => $this->route('admin.cms.pages.delete', $id, $locale, $filters),
+                'move_up_url' => $this->moveUrl($id, 'up', $locale, $filters),
+                'move_down_url' => $this->moveUrl($id, 'down', $locale, $filters),
                 // Reordering is only offered on the tree: a position moved from a
                 // list of results would be a position among siblings the editor
                 // cannot see.
@@ -333,15 +328,14 @@ final readonly class PageListPresenter
      * On the pages of one page, a page that went inside another one is no longer
      * on it: the list lands on the page it went into.
      */
-    public function listShowing(StoredPage $page, PageFilters $filters, Lang $lang): string
+    public function listShowing(StoredPage $page, PageFilters $filters, string $locale): string
     {
         $id = $page->id;
-        $languageId = (int) $lang->getId();
 
         if ($filters->isFiltering()) {
             $row = null === $filters->inside || $filters->inside === $page->parent ? $id : $page->parent;
 
-            return $this->filterBar->listUrl($filters, $languageId).'#'.self::rowAnchor($row);
+            return $this->filterBar->listUrl($filters, $locale).'#'.self::rowAnchor($row);
         }
 
         $folded = array_values(array_filter(
@@ -354,7 +348,7 @@ final readonly class PageListPresenter
             $filters = $filters->opening(...$folded);
         }
 
-        return $this->filterBar->listUrl($filters, $languageId).'#'.self::rowAnchor($id);
+        return $this->filterBar->listUrl($filters, $locale).'#'.self::rowAnchor($id);
     }
 
     /**
@@ -362,11 +356,11 @@ final readonly class PageListPresenter
      * for the page dragged: the state of the list travels with it, so the list
      * comes back as the editor had it.
      */
-    private function placeUrlTemplate(PageFilters $filters, int $languageId): string
+    private function placeUrlTemplate(PageFilters $filters, string $locale): string
     {
         $generated = $this->urls->generate('admin.cms.pages.place', [
             'id' => 0,
-            EditLanguage::PARAMETER => $languageId,
+            EditedLocale::PARAMETER => $locale,
             ...$filters->toQueryParams(),
         ]);
 
@@ -401,22 +395,22 @@ final readonly class PageListPresenter
     /**
      * @param array<string, string> $extra
      */
-    private function route(string $name, int $id, int $languageId, ?PageFilters $filters = null, array $extra = []): string
+    private function route(string $name, int $id, string $locale, ?PageFilters $filters = null, array $extra = []): string
     {
         return $this->urls->generate($name, [
             'id' => $id,
-            EditLanguage::PARAMETER => $languageId,
+            EditedLocale::PARAMETER => $locale,
             ...$filters?->toQueryParams() ?? [],
             ...$extra,
         ]);
     }
 
-    private function moveUrl(int $id, string $direction, int $languageId, PageFilters $filters): string
+    private function moveUrl(int $id, string $direction, string $locale, PageFilters $filters): string
     {
         return $this->urls->generate('admin.cms.pages.move', [
             'id' => $id,
             'direction' => $direction,
-            EditLanguage::PARAMETER => $languageId,
+            EditedLocale::PARAMETER => $locale,
             ...$filters->toQueryParams(),
         ]);
     }

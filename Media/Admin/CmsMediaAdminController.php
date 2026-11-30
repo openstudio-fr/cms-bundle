@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Media\Admin\MediaItem;
 use OpenStudio\CmsBundle\Media\Admin\MediaQuery;
 use OpenStudio\CmsBundle\Media\Admin\MediaUpload;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
+use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconCitations;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;

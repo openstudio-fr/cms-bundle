@@ -16,6 +16,7 @@ namespace TheliaCMS\Hook;
 
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Page\SampleTextPageFinder;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -27,7 +28,6 @@ use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
 use Thelia\Core\Template\Parser\ParserResolver;
 use TheliaCMS\Dashboard\ShowcaseStats;
-use TheliaCMS\Page\SampleTextPageFinder;
 use Twig\Environment;
 
 /**

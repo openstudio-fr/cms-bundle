@@ -23,18 +23,19 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Install\LegalPageTemplates;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Page\Admin\PageListPresenter;
+use OpenStudio\CmsBundle\Page\FoundPageNamer;
+use OpenStudio\CmsBundle\Page\PublishedAccessibilityFinder;
+use OpenStudio\CmsBundle\Page\SampleTextPageFinder;
+use OpenStudio\CmsBundle\Page\StalePages;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use Thelia\Model\Lang;
 use TheliaCMS\Dashboard\ShowcaseStats;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\PageListPresenter;
-use TheliaCMS\Page\FoundPageNamer;
-use TheliaCMS\Page\PublishedAccessibilityFinder;
-use TheliaCMS\Page\SampleTextPageFinder;
-use TheliaCMS\Page\StalePages;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
@@ -89,7 +90,7 @@ final class PageReportsCostTest extends CmsIntegrationTestCase
             'stale ids' => fn () => $this->getService(StalePages::class)->ids($locale, $this->ids),
             'stale counts' => fn () => $this->getService(StalePages::class)->counts(),
             'accessibility' => fn () => $this->getService(PublishedAccessibilityFinder::class)->publishedPagesWithProblems($locale),
-            'list' => fn () => $this->getService(PageListPresenter::class)->present(new PageFilters(foldChosen: true), Lang::getDefaultLanguage()),
+            'list' => fn () => $this->getService(PageListPresenter::class)->present(new PageFilters(foldChosen: true), TheliaLanguages::from(Lang::getDefaultLanguage())),
             'dashboard' => fn () => $this->getService(ShowcaseStats::class)->collect($locale),
         ];
         $measured = [];

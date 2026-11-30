@@ -29,6 +29,9 @@ enum PageBulkAction: string
     case Publish = 'publish';
     case Unpublish = 'unpublish';
 
+    /** The value of the tag choice that takes the tag off. */
+    public const string NO_TAG = 'none';
+
     /**
      * The resource each one is checked on: what shows on the site is a
      * publication, apart from changing the pages.

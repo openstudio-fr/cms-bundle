@@ -16,6 +16,7 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
+use OpenStudio\CmsBundle\Page\Admin\LinkedPagesFinder;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -51,7 +52,7 @@ final readonly class LinkedPagesController
         $this->support->denyUnless($kind->resource(), AccessLevel::View, 'You are not allowed to access the CMS section.');
 
         $lang = $this->languages->resolve($request);
-        $linked = $this->finder->find($kind, (string) $request->query->get('key', ''), $lang->getLocale(), $lang->getId()) ?? throw new NotFoundHttpException();
+        $linked = $this->finder->find($kind, (string) $request->query->get('key', ''), $lang->getLocale()) ?? throw new NotFoundHttpException();
 
         return new Response($this->twig->render(self::TEMPLATE, [
             'linked' => $linked,

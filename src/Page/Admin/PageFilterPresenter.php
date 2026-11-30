@@ -12,13 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
-use OpenStudio\CmsBundle\Page\Admin\PageDate;
-use OpenStudio\CmsBundle\Page\Admin\PageFilters;
-use OpenStudio\CmsBundle\Page\Admin\PageSort;
-use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -36,6 +34,7 @@ final readonly class PageFilterPresenter
     public function __construct(
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
+        private AdminAssets $assets,
     ) {
     }
 
@@ -75,7 +74,7 @@ final readonly class PageFilterPresenter
      *     hidden_params: array<string, string>,
      * }
      */
-    public function present(PageFilters $filters, int $languageId, int $trashCount, array $tags = [], array $types = [], array $counts = [], array $authors = [], ?string $section = null): array
+    public function present(PageFilters $filters, string $locale, int $trashCount, array $tags = [], array $types = [], array $counts = [], array $authors = [], ?string $section = null): array
     {
         return [
             // The names the form posts under, taken from the object that reads
@@ -101,7 +100,7 @@ final readonly class PageFilterPresenter
             'status_menu_count' => \count($filters->statuses) + (null === $filters->visible ? 0 : 1),
             'period_menu_count' => null === $filters->date ? 0 : 1,
             // A changed script is fetched again, not read from the cache of the browser.
-            'script_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-filters.js')), 0, 12),
+            'script_version' => $this->assets->version('assets/page-filters.js'),
             'status_options' => $this->statusOptions($filters, $counts),
             'visibility' => match ($filters->visible) {
                 true => PageFilters::VISIBLE_ONLY,
@@ -119,29 +118,29 @@ final readonly class PageFilterPresenter
             'from' => $filters->from?->format(PageFilters::DAY_FORMAT) ?? '',
             'to' => $filters->to?->format(PageFilters::DAY_FORMAT) ?? '',
             'author_options' => $this->authorOptions($filters, $authors),
-            'sort_headers' => $this->sortHeaders($filters, $languageId),
+            'sort_headers' => $this->sortHeaders($filters, $locale),
             // The creation date has no column, so no header to reverse it from.
             'reverse_url' => null === $filters->sort
                 ? null
-                : $this->listUrl($filters->sortedBy($filters->sort), $languageId),
-            'chips' => $this->chips($filters, $languageId, $tags, $types, $authors, $section),
-            'sort_chip' => $this->sortChip($filters, $languageId),
-            'clear_url' => $this->listUrl(new PageFilters(open: $filters->open, foldChosen: $filters->foldChosen), $languageId),
+                : $this->listUrl($filters->sortedBy($filters->sort), $locale),
+            'chips' => $this->chips($filters, $locale, $tags, $types, $authors, $section),
+            'sort_chip' => $this->sortChip($filters, $locale),
+            'clear_url' => $this->listUrl(new PageFilters(open: $filters->open, foldChosen: $filters->foldChosen), $locale),
             // Offered only when something is unfolded, and there is no "unfold
             // everything": on a site of several hundred pages that button gives
             // back the wall of rows this screen exists to avoid.
             'fold_all_url' => [] === $filters->open
                 ? null
-                : $this->listUrl($filters->withoutAnyBranchOpen(), $languageId),
+                : $this->listUrl($filters->withoutAnyBranchOpen(), $locale),
             'trash_url' => $this->urls->generate('admin.cms.pages.trash', array_filter([
-                EditLanguage::PARAMETER => $languageId,
+                EditedLocale::PARAMETER => $locale,
                 PageFilters::SEARCH => '' === $filters->search ? null : $filters->search,
             ], static fn (mixed $value): bool => null !== $value)),
             'trash_count' => $trashCount,
             // Carried through the filter form so submitting it does not fold the
             // tree, switch the language back or leave the page whose pages are listed.
             'hidden_params' => array_filter([
-                EditLanguage::PARAMETER => (string) $languageId,
+                EditedLocale::PARAMETER => $locale,
                 PageFilters::INSIDE => null === $filters->inside ? null : (string) $filters->inside,
                 PageFilters::OPEN => $filters->foldChosen || [] !== $filters->open
                     ? implode(',', $filters->open)
@@ -153,17 +152,17 @@ final readonly class PageFilterPresenter
     /**
      * The address of the listing with one branch folded or unfolded.
      */
-    public function toggleUrl(PageFilters $filters, int $languageId, int $pageId): string
+    public function toggleUrl(PageFilters $filters, string $locale, int $pageId): string
     {
         // Back to the row: without the script that opens it in place, the
         // screen is loaded again and would start from the top.
-        return $this->listUrl($filters->toggling($pageId), $languageId).'#'.PageListPresenter::rowAnchor($pageId);
+        return $this->listUrl($filters->toggling($pageId), $locale).'#'.PageListPresenter::rowAnchor($pageId);
     }
 
-    public function listUrl(PageFilters $filters, int $languageId): string
+    public function listUrl(PageFilters $filters, string $locale): string
     {
         return $this->urls->generate('admin.cms.pages.list', [
-            EditLanguage::PARAMETER => $languageId,
+            EditedLocale::PARAMETER => $locale,
             ...$filters->toQueryParams(),
         ]);
     }
@@ -228,13 +227,13 @@ final readonly class PageFilterPresenter
      *
      * @return array<string, array{url: string, aria_sort: string}>
      */
-    private function sortHeaders(PageFilters $filters, int $languageId): array
+    private function sortHeaders(PageFilters $filters, string $locale): array
     {
         $headers = [];
 
         foreach ([PageSort::Title, PageSort::Modified] as $sort) {
             $headers[$sort->value] = [
-                'url' => $this->listUrl($filters->sortedBy($sort), $languageId),
+                'url' => $this->listUrl($filters->sortedBy($sort), $locale),
                 'aria_sort' => $sort !== $filters->sort ? 'none' : ($filters->isDescending() ? 'descending' : 'ascending'),
             ];
         }
@@ -306,7 +305,7 @@ final readonly class PageFilterPresenter
      *
      * @return list<array{label: string, remove_url: string}>
      */
-    private function chips(PageFilters $filters, int $languageId, array $tags, array $types, array $authors, ?string $section = null): array
+    private function chips(PageFilters $filters, string $locale, array $tags, array $types, array $authors, ?string $section = null): array
     {
         $chips = [];
 
@@ -314,21 +313,21 @@ final readonly class PageFilterPresenter
         if (null !== $filters->inside && null !== $section) {
             $chips[] = [
                 'label' => $this->translate('Inside "%title%"', ['%title%' => $section]),
-                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::INSIDE), $languageId),
+                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::INSIDE), $locale),
             ];
         }
 
         if ('' !== $filters->search) {
             $chips[] = [
                 'label' => $this->translate('Containing "%word%"', ['%word%' => $filters->search]),
-                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::SEARCH), $languageId),
+                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::SEARCH), $locale),
             ];
         }
 
         foreach ($filters->statuses as $status) {
             $chips[] = [
                 'label' => $this->translate($status->label()),
-                'remove_url' => $this->listUrl($filters->withoutStatus($status), $languageId),
+                'remove_url' => $this->listUrl($filters->withoutStatus($status), $locale),
             ];
         }
 
@@ -337,7 +336,7 @@ final readonly class PageFilterPresenter
                 'label' => $filters->visible
                     ? $this->translate('Shown on the site')
                     : $this->translate('Hidden from the site'),
-                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::VISIBILITY), $languageId),
+                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::VISIBILITY), $locale),
             ];
         }
 
@@ -346,14 +345,14 @@ final readonly class PageFilterPresenter
                 'label' => PageFilters::NO_TAG === $filters->tag
                     ? $this->translate('Without a tag')
                     : $this->translate('Tag: %name%', ['%name%' => $tags[$filters->tag] ?? '#'.$filters->tag]),
-                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::TAG), $languageId),
+                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::TAG), $locale),
             ];
         }
 
         if (null !== $filters->type) {
             $chips[] = [
                 'label' => $this->translate('Type: %name%', ['%name%' => $types[$filters->type] ?? $filters->type]),
-                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::TYPE), $languageId),
+                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::TYPE), $locale),
             ];
         }
 
@@ -363,14 +362,14 @@ final readonly class PageFilterPresenter
                     '%date%' => $this->translate($filters->date->label()),
                     '%period%' => $this->period($filters->from, $filters->to),
                 ]),
-                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::DATE), $languageId),
+                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::DATE), $locale),
             ];
         }
 
         if (null !== $filters->author) {
             $chips[] = [
                 'label' => $this->translate('Last changed by %name%', ['%name%' => $this->authorName($filters->author, $authors[$filters->author] ?? null)]),
-                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::AUTHOR), $languageId),
+                'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::AUTHOR), $locale),
             ];
         }
 
@@ -392,7 +391,7 @@ final readonly class PageFilterPresenter
      *
      * @return array{label: string, remove_url: string}|null
      */
-    private function sortChip(PageFilters $filters, int $languageId): ?array
+    private function sortChip(PageFilters $filters, string $locale): ?array
     {
         if (null === $filters->sort) {
             return null;
@@ -401,7 +400,7 @@ final readonly class PageFilterPresenter
         // Removing the sort gives the tree back when nothing else is on.
         return [
             'label' => $this->translate($filters->sort->chipLabel($filters->isDescending())),
-            'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::SORT), $languageId),
+            'remove_url' => $this->listUrl($filters->withoutFilter(PageFilters::SORT), $locale),
         ];
     }
 

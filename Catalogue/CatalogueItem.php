@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+
 /**
  * A product, a category, a content or a folder, read in one language: what
  * the screens and the generator need to know of the item a document belongs

@@ -37,7 +37,7 @@ final class PageListTranslationTest extends AdminScreenTestCase
         $label = $this->row($page->getId(), $other)->filter(\sprintf('[data-testid="cms-page-untranslated-%d"]', $page->getId()));
         self::assertSame(1, $label->count(), 'The name on the row comes from another language, and the row says so.');
         self::assertSame('Settings to translate', trim($label->text()), 'It names what is missing: the settings, where the title is written.');
-        self::assertSame(\sprintf('/admin/cms/pages/%d?edit_language_id=%d', $page->getId(), $other->getId()), (string) $label->attr('href'), 'It leads to the settings of the page, in the language of the list.');
+        self::assertSame(\sprintf('/admin/cms/pages/%d?edit_locale=%s', $page->getId(), $other->getLocale()), (string) $label->attr('href'), 'It leads to the settings of the page, in the language of the list.');
 
         self::assertSame(0, $this->untranslatedLabels($page->getId(), Lang::getDefaultLanguage()), 'In its own language the page is not to be translated.');
 

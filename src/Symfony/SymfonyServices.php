@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Symfony;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
@@ -57,6 +58,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
+use OpenStudio\CmsBundle\Partial\Admin\PageSourceController;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -74,6 +76,7 @@ use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
+use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueItemTitles;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueRecords;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemContentRows;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
@@ -237,6 +240,7 @@ final class SymfonyServices
         $services->alias(CatalogueRecords::class, NoCatalogueRecords::class);
         $services->alias(ItemContentRows::class, NoItemContentRows::class);
         $services->alias(CatalogueMenuTargets::class, NoCatalogueMenuTargets::class);
+        $services->alias(CatalogueItemTitles::class, NoCatalogueItemTitles::class);
         $services->alias(FormRows::class, DbalFormRows::class);
         $services->alias(SubmissionRows::class, DbalSubmissionRows::class);
         $services->alias(ThrottleCounter::class, DbalThrottleCounter::class);
@@ -267,7 +271,7 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsTagAdminController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsTagAdminController::class, PageSourceController::class] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

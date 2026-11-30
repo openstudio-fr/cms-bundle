@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Twig;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use Thelia\Domain\Ai\Twig\AiTransparencyExtension;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Catalogue\PrintedDocuments;
 use TheliaCMS\Preview\ItemDraftRequest;

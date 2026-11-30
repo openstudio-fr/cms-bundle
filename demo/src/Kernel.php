@@ -21,6 +21,7 @@ use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Liip\ImagineBundle\LiipImagineBundle;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
@@ -205,6 +206,7 @@ final class Kernel extends BaseKernel
                     'viewer-forms' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_FORM_VIEW']],
                     'viewer-answers' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_FORM_ANSWERS_VIEW']],
                     'viewer-settings' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_SETTINGS_VIEW']],
+                    'viewer-menus' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_MENU_VIEW']],
                     // Signed in to the application and nothing more: no right on the CMS, as a customer account of a host.
                     'customer' => ['password' => 'customer', 'roles' => ['ROLE_USER']],
                 ]]],
@@ -289,6 +291,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PageRows::class, PageRows::class)->public();
             $services->alias('test.'.AdvertisedLanguages::class, AdvertisedLanguages::class)->public();
             $services->alias('test.'.ItemContentRows::class, ItemContentRows::class)->public();
+            $services->alias('test.'.CatalogueItemTitles::class, CatalogueItemTitles::class)->public();
             $services->alias('test.'.AdministratorNames::class, AdministratorNames::class)->public();
             $services->alias('test.'.AdministratorIdentifiers::class, AdministratorIdentifiers::class)->public();
             $services->alias('test.'.ContentWriter::class, ContentWriter::class)->public();

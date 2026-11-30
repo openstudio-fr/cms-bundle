@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Catalogue;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;

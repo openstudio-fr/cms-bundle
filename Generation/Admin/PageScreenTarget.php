@@ -33,6 +33,7 @@ use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
 use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
 use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
+use OpenStudio\CmsBundle\Page\Admin\PageOnlineMessage;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
@@ -46,7 +47,6 @@ use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\GenerationTargets;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Page\Admin\PageOnlineMessage;
 
 /**
  * A page on the content screen: its fields and the search engine proposal

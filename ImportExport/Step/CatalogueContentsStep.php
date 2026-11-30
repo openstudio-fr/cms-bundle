@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport\Step;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ImportedItemContent;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Document;
@@ -26,7 +27,6 @@ use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Clock;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Content\ProvenanceMark;
 
 /**

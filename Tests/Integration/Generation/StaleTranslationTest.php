@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentVersions;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
@@ -23,6 +24,7 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\StalePages;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
@@ -37,7 +39,6 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Dashboard\ShowcaseStats;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
@@ -45,7 +46,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
-use TheliaCMS\Page\StalePages;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
@@ -381,7 +381,7 @@ final class StaleTranslationTest extends AdminScreenTestCase
         $badge = $this->listOf($target)->filter(\sprintf('[data-testid="cms-page-stale-%d"]', $page->getId()));
         self::assertSame(1, $badge->count(), 'The list of pages in that language says so on the row.');
         self::assertStringContainsString('/admin/cms/pages/'.$page->getId().'/content', (string) $badge->attr('href'), 'The badge leads to the content screen.');
-        self::assertStringContainsString('edit_language_id='.$target->getId(), (string) $badge->attr('href'), 'In the language of the list.');
+        self::assertStringContainsString('edit_locale='.$target->getLocale(), (string) $badge->attr('href'), 'In the language of the list.');
         self::assertSame(0, $this->listOf(Lang::getDefaultLanguage())->filter(\sprintf('[data-testid="cms-page-stale-%d"]', $page->getId()))->count(), 'The source itself is not out of date.');
         self::assertSame(1, $this->staleCount($target), 'The dashboard counts it.');
         self::assertSame(0, $this->staleCount(Lang::getDefaultLanguage()));
@@ -411,8 +411,8 @@ final class StaleTranslationTest extends AdminScreenTestCase
         self::assertSame(1, $content->count(), 'And the content to translate again: both are said.');
         self::assertSame('Settings to translate', trim($settings->text()));
         self::assertSame('Content to translate again', trim($content->text()));
-        self::assertSame(\sprintf('/admin/cms/pages/%d?edit_language_id=%d', $page->getId(), $target->getId()), (string) $settings->attr('href'), 'One leads to the settings.');
-        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_language_id=%d', $page->getId(), $target->getId()), (string) $content->attr('href'), 'The other to the content.');
+        self::assertSame(\sprintf('/admin/cms/pages/%d?edit_locale=%s', $page->getId(), $target->getLocale()), (string) $settings->attr('href'), 'One leads to the settings.');
+        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_locale=%s', $page->getId(), $target->getLocale()), (string) $content->attr('href'), 'The other to the content.');
 
         SavedDraft::of($this->getService(CmsPageWriter::class), $page, $target->getLocale(), new PageDraft(title: 'Our opening hours'));
 
