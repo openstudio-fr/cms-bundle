@@ -19,7 +19,9 @@ use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
+use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\IpAllowlist;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -46,9 +48,19 @@ use Twig\Environment;
  *
  * Runs before the router on purpose: a URL that does not resolve has to answer
  * 503 as well, not 404.
+ *
+ * A host that does not know who is signed in before routing (Symfony: the firewall runs after this listener, so
+ * `isSignedIn()` is false at this point) has the decision deferred for a request that carries a session: the request
+ * is marked here and `onKernelRequestAfterFirewall()` decides, once the firewall has set the token. A request with no
+ * session cannot be signed in, so it is decided here as ever. On Thelia the session is read at once and nothing is
+ * deferred. The trade-off: a request with a session that asks an address nothing answers gets the 404 of the router
+ * (which runs between the two) instead of the 503.
  */
 final readonly class MaintenanceListener
 {
+    /** Set on a request whose decision is left to `onKernelRequestAfterFirewall()`. */
+    public const string DEFERRED = '_cms_maintenance_deferred';
+
     /** The addresses of the read API of the module: a closed site answers them in JSON. */
     private const string READ_API_PREFIX = '/api/cms/';
 
@@ -69,6 +81,8 @@ final readonly class MaintenanceListener
         private CmsPageRenderer $renderer,
         private Languages $languages,
         private Environment $twig,
+        /** Whether the host tells who is signed in before the routing (Thelia); false where the firewall runs after this listener (Symfony). */
+        private bool $knowsTheAdministratorBeforeRouting = true,
     ) {
     }
 
@@ -89,11 +103,51 @@ final readonly class MaintenanceListener
             return;
         }
 
+        if (!$this->knowsTheAdministratorBeforeRouting && $request->hasPreviousSession()) {
+            $request->attributes->set(self::DEFERRED, true);
+
+            return;
+        }
+
         // An administrator already signed in sees the site as it is: they are
         // the one working on it.
         if ($this->access->isSignedIn()) {
             return;
         }
+
+        $this->close($event);
+    }
+
+    /** Takes the request marked by `onKernelRequest()`, now that the firewall has said who is signed in. */
+    #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
+    public function onKernelRequestAfterFirewall(RequestEvent $event): void
+    {
+        if (!$event->isMainRequest() || true !== $event->getRequest()->attributes->get(self::DEFERRED)) {
+            return;
+        }
+
+        if ($this->access->isSignedIn() && $this->holdsACmsRight()) {
+            return;
+        }
+
+        $this->close($event);
+    }
+
+    /** An administrator of the CMS: a user with a read right on at least one section (a customer account of the host has none). */
+    private function holdsACmsRight(): bool
+    {
+        foreach (CmsResources::all() as $right) {
+            if ($this->access->isGranted($right, AccessLevel::View)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function close(RequestEvent $event): void
+    {
+        $request = $event->getRequest();
 
         if ($this->isReadApi($request)) {
             $event->setResponse($this->closedApiResponse());

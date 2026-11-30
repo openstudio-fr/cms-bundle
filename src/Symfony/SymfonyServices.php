@@ -117,6 +117,7 @@ use OpenStudio\CmsBundle\Symfony\Storage\DbalTransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Theme\ThemeLoader;
 use OpenStudio\CmsBundle\Symfony\Theme\TwigFrontTheme;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
+use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -211,6 +212,8 @@ final class SymfonyServices
         $services->alias(ProvenanceMarks::class, StoredProvenanceMarks::class);
         // No shop: a site nobody told is a showcase, whose search page and cart-less header are the ones to serve.
         $services->set(CmsSettings::class)->autowire(true)->autoconfigure(true)->arg('$defaultSiteMode', SiteMode::Showcase);
+        // The firewall runs after this listener: it asks who is signed in once the firewall has said (`MaintenanceListener`).
+        $services->set(MaintenanceListener::class)->autowire(true)->autoconfigure(true)->arg('$knowsTheAdministratorBeforeRouting', false);
         $services->alias(PageAddresses::class, DbalPageAddresses::class);
         $services->alias(PageUrls::class, ConfiguredPageUrls::class);
         $services->alias(MediaLibrary::class, DbalMediaLibrary::class);

@@ -45,7 +45,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Behaviour | Today on `main` | Comes with |
 |---|---|---|
 | `GET /api/cms/page`, `GET /api/cms/menus/{code}`, `POST /api/cms/forms/{code}` | Yes | |
-| Closed site (maintenance) | Answered 503 in JSON (`{"status":503}`, `Retry-After`) | |
+| Closed site (maintenance) | Answered 503 in JSON (`{"status":503}`, `Retry-After`); a signed-in administrator of the CMS sees the site | |
 | CORS, authentication, rate limit of the read routes | None in the bundle: the host adds them | Not planned |
 
 ## Forms
