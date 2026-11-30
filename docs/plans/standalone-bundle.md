@@ -289,12 +289,12 @@ in the Symfony host with no other package installed, `demo/vendor` holds no pack
 (`composer.lock` of the demonstration host names none; the packages added by the step are `symfony/mailer` and
 its `egulias/email-validator`). The items left open are listed in "Left open at the end of step 5".
 
-**6. Screens.** The 31 screens extend a layout the adapter provides; scripts and stylesheets served through
-AssetMapper in a Symfony host. The screens are counted as the page templates that extend `@BackOfficeDefaultTwig/base.html.twig` (31 at `d6c936f` and on
+**6. Screens.** The 31 screens extend a layout the adapter provides; scripts and stylesheets served in a Symfony host
+by a public route of the bundle (`/cms/admin-assets/{path}`, lot 6A: no package required of a host; AssetMapper was planned). The screens are counted as the page templates that extend `@BackOfficeDefaultTwig/base.html.twig` (31 at `d6c936f` and on
 main on 2026-11-26; the page of a component replaced the page of a site component). The scripts and stylesheets were 18 at
 `d6c936f` and are 25 on main on 2026-11-26 (2 463 lines more: `section-form.js`, `record-picker.js` and `.css`,
 `component-preview.js`, `page-drag.js`, `preview-choices.js`, `toasts.js`); none holds an address of `/admin` or an
-`import`, the addresses come from `data-*` attributes, so they load through AssetMapper as they are. Phoenix bridge: layout, side navigation, toasts, form theme.
+`import`, the addresses come from `data-*` attributes, so they load from any address as they are. Phoenix bridge: layout, side navigation, toasts, form theme.
 One screen is new, the toolkit of components: the catalogue as an integrator browses it, with for each
 component its examples, the table of its props, the preview at each width and its code. Since 2026-11-26 (ADR
 bundle 0002) its generic part is a package of its own, written first and proved on a library of components with
@@ -2301,7 +2301,7 @@ Lots, one pull request each, validated by the developer on 2026-11-26 (the moves
 | The Thelia side was proved through the kernel only, not in a browser (the developer decided that the dev database stays empty) | 5H | Not planned |
 | A list of pages (`Partial:cms-page-list`) shows the configured 404 page and the home page like any other page, on both hosts (no list reads `notFoundPageId()`; seen in the browser check, screenshot `01-sections-fr-full-page.png`) | 5H, orchestrator review | To decide: leave out the 404 page from the lists, a correction on TheliaCMS first |
 | The demonstration suite counts 18 more assertions when `/tmp/openstudio-cms-demo/media` holds files of an earlier run (20609 against 20591 on a fresh folder, `demo-5h-review3-freshmedia.out`): a case reads every file of the folder | 5H, orchestrator review | Step 6, with the media directory per run above |
-| Fourteen form types of the core name `symfony/validator` constraints (`CmsPageType`, `CmsMenuType`, `CmsMediaType`, `CmsFormFieldType`…): the demonstration host has no such package, and the tags form no longer needs it (checked by the form, messages of the module) | 6A | Before 6C: each screen reaching Symfony gets the same treatment, or the bundle requires the package of a Symfony host |
+| Fourteen form types of the core name `symfony/validator` constraints (`CmsPageType`, `CmsMenuType`, `CmsMediaType`, `CmsFormFieldType`…): the demonstration host has no such package, and the tags form no longer needs it (checked by the form, messages of the module) | 6A | Settled at 6B1: the bundle requires `symfony/validator` (developer's decision of 2026-11-29) |
 | `content/_section_form_theme.html.twig` names `@BackOfficeDefaultTwigForm/bo_form_theme.html.twig`, the form theme of the Thelia back office | 6A | 6C (the content screen) |
 | `AdminControllerSupport::redirectInLanguage()` writes `edit_locale`; the screens not moved still read and write `edit_language_id` in their templates and scripts (`edit_language` uses) | 6A | Each screen in its own lot (6C to 6F) |
 | The activity of the other writers (`CmsActivityLog`) is not behind the port yet | 6A | Each writer with its screen |

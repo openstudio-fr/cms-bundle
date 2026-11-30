@@ -1,0 +1,103 @@
+# Back-office screens
+
+The screens of the bundle live in the core and are served under `/admin/cms`. A Symfony host gets the ones listed below today; the others arrive lot by lot (see [Status](status.md#back-office-screens)). They are drawn in a neutral layout, `@CmsAdmin`, that your application can replace with its own back-office.
+
+## Screens served on Symfony
+
+`SymfonyRoutes::configure()` imports the attribute routes of six controllers of the core.
+
+| Screen | Routes | Right to open it |
+|---|---|---|
+| Tags of pages ([`CmsTagAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Page/Admin/CmsTagAdminController.php)) | `admin.cms.tags.list` `/admin/cms/tags`, `admin.cms.tags.edit` `/admin/cms/tags/{id}`, `admin.cms.tags.delete` | Pages, view |
+| Forms ([`CmsFormAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/Admin/CmsFormAdminController.php)) | `admin.cms.forms.list` `/admin/cms/forms`, `admin.cms.forms.create` `/admin/cms/forms/new`, `admin.cms.forms.edit` `/admin/cms/forms/{id}`, `admin.cms.forms.delete`, `admin.cms.forms.field_save`, `admin.cms.forms.field_delete`, `admin.cms.forms.field_move` | Forms, view |
+| Answers ([`CmsSubmissionAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/Admin/CmsSubmissionAdminController.php)) | `admin.cms.forms.submissions` `/admin/cms/forms/{id}/submissions`, `admin.cms.forms.submissions_summary`, `admin.cms.forms.submissions_export` (`export.csv`, `export.json`), `admin.cms.forms.submissions_delete`, `admin.cms.forms.submissions_status`, `admin.cms.forms.submissions_bulk` | Answers, view; export needs the export right |
+| Skills ([`CmsSkillAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Skill/Admin/CmsSkillAdminController.php)) | `admin.cms.skills.list` `/admin/cms/skills`, `admin.cms.skills.edit`, `admin.cms.skills.restore`, `admin.cms.skills.move` | Settings, view |
+| Documentation ([`CmsDocumentationController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Documentation/CmsDocumentationController.php)) | `admin.cms.documentation` `/admin/cms/documentation` | Pages, view |
+| Scripts ([`CmsScriptAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Script/Admin/CmsScriptAdminController.php)) | `admin.cms.scripts.list`, `admin.cms.scripts.create`, `admin.cms.scripts.edit`, `admin.cms.scripts.delete`, under `/admin/cms/scripts` | Closed: 404 for everybody |
+
+Creating, changing and deleting ask the create, update and delete levels of the same right. The skills are the texts the page generator reads; on a Symfony host they can be edited, but no generator runs before step 7.
+
+The scripts and stylesheets of the screens are served by `cms.admin_asset`, `GET /cms/admin-assets/{path}` ([`AdminAssetController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Http/AdminAssetController.php)), outside `/admin/cms` and without AssetMapper. It serves `js`, `css`, `svg`, `png`, `jpg` and `webp` files of the bundle, cached for a year (`immutable`), to anybody.
+
+## The guard
+
+[`CmsAdminGuard`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Security/CmsAdminGuard.php) listens to `kernel.controller` at priority 128 and acts on every path that is `/admin/cms` or starts with `/admin/cms/`. No `access_control` rule is needed.
+
+| Request | Answer |
+|---|---|
+| Any request under `/admin/cms/scripts` | 404 |
+| Anonymous, opening a screen (GET or HEAD, `text/html`, not XHR) | 302 to your sign-in route, with `_target_path` set to the screen |
+| Anonymous, anything else | 403 |
+| Signed in, without the view level of the section's right | 403 |
+| Signed in, a write (POST and other unsafe methods) without a valid token | 403; JSON `{"error": ...}` for an XHR request |
+
+Then each controller checks the create, update or delete level it needs, and answers 403 when it is missing.
+
+The token of a write is a Symfony CSRF token with the id `openstudio_cms`, sent as the body field `_token` or the header `X-CSRF-Token`. The layout prints it in `<meta name="bo-token">`; templates get it with `cms_admin_token()`.
+
+## Rights and roles
+
+A right of the bundle ([`CmsResources`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Security/CmsResources.php)) at a level (view, create, update, delete) is checked as a Symfony Security attribute, `cms.<right>.<level>` ([`CmsAttributes`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Security/CmsAttributes.php)):
+
+| Right | Attributes |
+|---|---|
+| Pages | `cms.page.view`, `cms.page.create`, `cms.page.update`, `cms.page.delete` |
+| Publishing pages | `cms.page.publish.*` |
+| Menus | `cms.menu.*` |
+| Forms | `cms.form.*` |
+| Answers | `cms.form.answers.*` |
+| Export of answers | `cms.form.answers.export.*` |
+| Media | `cms.media.*` |
+| Settings | `cms.settings.*` |
+| Custom code | `cms.custom-code.*` |
+| Generation | `cms.generate.*` |
+
+The voter of the bundle, [`CmsRoleVoter`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Security/CmsRoleVoter.php), grants an attribute to a user who holds, through your role hierarchy:
+
+- `ROLE_CMS_ADMIN`: every attribute;
+- `ROLE_CMS_EDITOR`: every attribute but the settings and the custom code;
+- the role of that one attribute: `ROLE_` and the attribute in capitals, dots and dashes as underscores, such as `ROLE_CMS_FORM_ANSWERS_VIEW` or `ROLE_CMS_CUSTOM_CODE_DELETE`.
+
+It abstains on any other attribute. It is registered by autoconfiguration (no priority): add voters of your own next to it, or remove its service and grant the `cms.*` attributes your way.
+
+Each user who changes something gets an integer id in `cms_administrator`, from their user identifier, written at their first change. That id is what the tables record as the author.
+
+Changes made on a screen are logged through the `ActivityLog` port: on Symfony, [`PsrActivityLog`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Http/PsrActivityLog.php) writes them to your PSR-3 logger at `info` level, with `action`, `resource`, `object_id`, `administrator_id` and `path` in the context. No table of the bundle holds them.
+
+## Layout
+
+The screens extend `@CmsAdmin/base.html.twig` and embed `@CmsAdmin/_page_header.html.twig`. On Symfony the namespace `CmsAdmin` points to [`templates/admin/default/`](https://github.com/openstudio-fr/cms-bundle/tree/main/templates/admin/default), through the bundle's Twig loader at priority -10. A Twig path of your application for the same namespace wins:
+
+```yaml
+# config/packages/twig.yaml
+twig:
+    paths:
+        '%kernel.project_dir%/templates/cms-admin': CmsAdmin
+```
+
+Your `templates/cms-admin/base.html.twig` then draws the screens inside your back-office ([`demo/tests/Admin/AdminLayoutTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Admin/AdminLayoutTest.php) proves it). It must offer the blocks the screens fill: `title`, `head_extra`, `body_testid`, `content` and `scripts_extra`. The default layout also has `head`, `stylesheets`, `body`, `side_nav`, `top_nav`, `flash` and `footer`, and prints `cms_admin_token()` in `<meta name="bo-token">`, which the scripts of the screens read.
+
+| Twig name | Kind | Gives |
+|---|---|---|
+| `cms_admin_form_themes` | global | The form themes of the screens: `['bootstrap_5_layout.html.twig']` on Symfony ([`AdminFormThemesExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Twig/AdminFormThemesExtension.php)) |
+| `cms_asset(path)`, `cms_asset_version(path)` | function | The address and the version of a script or stylesheet of the screens |
+| `cms_admin_token()` | function | The token of a write |
+| `cms_admin_navigation()` | function | The entries of the CMS menu the user may open and the host serves: on Symfony, tags, forms, skills, documentation |
+| `cms_admin_languages(editedLocale)` | function | The entries of the language switcher |
+| `cms_route_exists(name)` | function | Whether a route exists on this host |
+
+These functions are registered by [`AdminTwigExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Http/Admin/AdminTwigExtension.php).
+
+!!! note "To be written"
+    How to replace `cms_admin_form_themes` with the form themes of your back-office: the global is a constant today, and no configuration key changes it. The Phoenix bridge (lot 6H) is planned to map it.
+
+## Edited language
+
+A screen edits the content of one language, given by the query parameter `edit_locale` ([`EditedLocale`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Locale/EditedLocale.php)). On Symfony, [`ConfiguredLanguages::edited()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Locale/ConfiguredLanguages.php) takes it when it names an active language and keeps it in the session under `openstudio_cms.edit_locale`; otherwise the language kept in the session, otherwise the default language. The switcher `@CmsAdmin/_language_switcher.html.twig` lists the active languages as links to the current screen with `edit_locale` replaced; the forms screens show it.
+
+## Forms and answers
+
+- The forms screen builds a form: settings, fields, their order. Building forms and reading answers are separate rights.
+- The answers screen lists the answers of one form, filtered by email, status, dates and choice answers, with a summary by period, status and choice.
+- `export.csv` and `export.json` stream the filtered answers as a download (`Content-Disposition: attachment`, `private, no-store`), and log an `EXPORT` action.
+- One answer, or a selection, can be deleted or change status.

@@ -1,0 +1,81 @@
+# Extending
+
+The core reaches its host through interfaces, the ports. `SymfonyServices::configure()` points each of them to an implementation of the Symfony adapter. Your application can replace one, listen to the events of the bundle, and add services to its extension points.
+
+## Replacing a port
+
+Each port is a plain service alias in [`SymfonyServices::configure()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/SymfonyServices.php). Set your own alias after that call:
+
+```php
+SymfonyServices::configure($services, 'app_login', $site);
+
+$services->set(App\Cms\LdapAdministratorAccess::class);
+$services->alias(OpenStudio\CmsBundle\Security\AdministratorAccess::class, App\Cms\LdapAdministratorAccess::class);
+```
+
+Your implementation is done when it passes the contract of the port (below).
+
+| Port (interface in `src/`) | Symfony implementation (`src/Symfony/`) | Contract |
+|---|---|---|
+| `Security\AdministratorAccess`: who is signed in, what they may do, whether a write is genuine, where to sign in | `Security\SymfonyAdministratorAccess` | `Security/AdministratorAccessContract` |
+| `Http\Admin\ActivityLog`: where a change made on a screen is written | `Http\PsrActivityLog` | `Http/ActivityLogContract` |
+| `Http\Admin\AdminAssets`: the scripts and stylesheets of the screens | `Http\SymfonyAdminAssets` | `Http/AdminAssetsContract` |
+| `Settings\SettingStore`: the settings of the product, as strings | `Settings\DbalSettingStore` | `Settings/SettingStoreContract` |
+| `Settings\HostValues`: name, description, sender, address of the site, rate limit | `Settings\ConfiguredHostValues` | `Settings/HostValuesContract` |
+| `Settings\SiteIconSource`: the icon of the site | `Settings\ConfiguredSiteIconSource` | `Settings/SiteIconContract` |
+| `Locale\Languages`: the offered, default, visitor and edited languages | `Locale\ConfiguredLanguages` | `Locale/LanguagesContract` |
+| `Locale\LanguageAlternates`: the page in each language, for a switcher | `Locale\ServedPageAlternates` | `Front/HomeAndSwitcherContract` |
+| `Address\PageAddresses`: one address per page and language, former addresses | `Address\DbalPageAddresses` | `Address/PageAddressesContract` |
+| `Address\PageUrls`: the absolute address of a page | `Address\ConfiguredPageUrls` | `Address/PageUrlsContract` |
+| `Media\Library\MediaLibrary`, `MediaTags`, `SvgCleaner` | `Media\DbalMediaLibrary`, `DbalMediaTags`, `DomSvgCleaner` | `Media/MediaLibraryContract`, `MediaIntakeContract`, `MediaServingContract`, `MediaVariantsContract`, `MediaTagsContract`, `SvgCleanerContract` |
+| `Theme\FrontTheme`: the folders, templates and component names of the theme | `Theme\TwigFrontTheme` | `Theme/FrontThemeContract` |
+| `Form\Countries`: the countries a form offers | `Form\ConfiguredCountries` | `Form/CountriesContract` |
+| `Form\Mail\MailDelivery`: how a form mail leaves | `Form\SymfonyMailDelivery` | Within `Form/FormSubmissionContract` |
+| `Form\Mail\SubmissionAnnouncer`: how the host learns of a kept answer | `Form\EventSubmissionAnnouncer` | Within `Form/FormSubmissionContract` |
+| `Generation\ProvenanceMarks`: the mark of a page written by an AI | `Generation\StoredProvenanceMarks` | `Generation/ProvenanceMarksContract` |
+| `Catalogue\CatalogueRecords`, `Menu\CatalogueMenuTargets`: the shop records a page or a menu may name | `Catalogue\NoCatalogueRecords`, `Menu\NoCatalogueMenuTargets` (no shop) | `Catalogue/CatalogueRecordsContract` |
+| `Storage\TransactionBoundary`: transactions on the shared connection | `Storage\DbalTransactionBoundary` | `Storage/TransactionsContract` |
+| The storage of each aggregate: `PageRows`, `PageContentRows`, `PageListRows`, `PageReportRows`, `PageSearchRows`, `PageRevisionRows`, `PageTypeRows`, `PageTagRows`, `PageDocuments`, `ContentStepRows`, `ComponentRows`, `MenuRows`, `FormRows`, `SubmissionRows`, `ThrottleCounter`, `ScriptRows`, `SkillRows`, `GenerationLedger`, `IconNameRows`, `VideoConversionRows` | The `Dbal*` class of the same name | The `*Contract` of the same name under `Tests/Contract/` |
+
+The storage ports share the tables and the transaction of the Symfony adapter. They are listed for completeness, not as a place to start.
+
+## Contract tests: the definition of done
+
+A port's behaviour is written once, as a PHP trait under [`Tests/Contract/`](https://github.com/openstudio-fr/cms-bundle/tree/main/Tests/Contract). Each adapter has a test class that uses the trait and answers its abstract methods; the Thelia adapter, the Symfony adapter and an in-memory double all pass the same cases.
+
+Example: [`SettingStoreContract`](https://github.com/openstudio-fr/cms-bundle/blob/main/Tests/Contract/Settings/SettingStoreContract.php) is played on Symfony by [`demo/tests/Settings/DbalSettingStoreTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Settings/DbalSettingStoreTest.php), a `KernelTestCase` that does `use SettingStoreContract;` and implements `store()`, `inAnotherLanguage()` and `withNoRequest()`.
+
+To write an adapter of your own:
+
+1. Implement the interface.
+2. Write a test class that uses the contract trait of the port and gives it your implementation and the host operations it asks for.
+3. Run it until every case passes. Add the cases proper to your adapter in the same class.
+
+The contract traits are in the `TheliaCMS\Tests\Contract\` namespace (a name that changes at step 8) and are not shipped as a package yet: copy the autoload line of [`demo/composer.json`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/composer.json) (`autoload-dev`).
+
+## Events
+
+| Event | Dispatched | Can change the outcome |
+|---|---|---|
+| [`OpenStudio\CmsBundle\Form\SubmissionCheckEvent`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/SubmissionCheckEvent.php) | When a form message is valid, before the rate limit | Yes: `refuse($message)` |
+| [`OpenStudio\CmsBundle\Form\FormSubmitted`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/FormSubmitted.php) | When an answer is kept, before the mails | No |
+
+Both are dispatched under their class name. Details and examples on [Forms](forms.md#events). The bundle dispatches no other event.
+
+## Extension points
+
+These interfaces carry `#[AutoconfigureTag]`: an autoconfigured service of your application that implements one is picked up with no other configuration.
+
+| Interface | Tag | Use |
+|---|---|---|
+| [`Theme\Place\PlaceWriter`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Theme/Place/PlaceWriter.php) | `thelia_cms.place_writer` | Write HTML in a place of the theme. See [Front output](front-output.md#places) |
+| [`Maintenance\MaintenancePurge`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Maintenance/MaintenancePurge.php) | `openstudio_cms.maintenance_purge` | Delete data kept for a while; run by `openstudio_cms:maintenance:purge` |
+| [`Http\CachePurgerInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Http/CachePurgerInterface.php) | `thelia_cms.cache_purger` | Tell your reverse proxy (Varnish, Fastly, Cloudflare) which cache tags are stale. The bundle ships none |
+| [`Content\SectionDefinitionInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/SectionDefinitionInterface.php), [`Content\SectionProviderInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/SectionProviderInterface.php) | `thelia_cms.section`, `thelia_cms.section_provider` | Add sections to the catalogue |
+| [`Partial\PartialDefinitionInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Partial/PartialDefinitionInterface.php) | `thelia_cms.partial` | Add a dynamic block (a list, a form) |
+| [`Content\Kind\ContentKind`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/Kind/ContentKind.php) | `thelia_cms.content_kind` | Declare a kind of content held in hidden pages |
+
+The tag names starting with `thelia_cms.` will change at step 8.
+
+!!! note "To be written"
+    How to write a section, a partial and a content kind for a Symfony host, with a working example each. Sources: the interfaces above, `docs/creating-a-component.md` and `docs/sections.md` (written for Thelia; to check on Symfony before reuse), and the sections of the core under `src/Content/`.

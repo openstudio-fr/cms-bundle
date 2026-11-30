@@ -1,0 +1,34 @@
+name: Integrator docs
+
+# Builds the integrator documentation (docs/site/) in strict mode, so that a broken link, a page left out of the
+# navigation or an unknown anchor fails the pull request. The code paths are listed because a change there usually
+# asks for a change of the pages; whether the pages name each parameter and route is checked by
+# Tests/Unit/Docs/IntegratorDocsTest in the unit suite (ci.yml). Nothing is published.
+on:
+  pull_request:
+    paths:
+      - 'docs/site/**'
+      - 'src/**'
+      - 'demo/**'
+      - 'composer.json'
+      - '.github/workflows/docs.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the integrator docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Build with MkDocs Material in strict mode
+        # The same pinned image as docs/site/README.md, so a local build and this one agree.
+        run: docker run --rm -v "$PWD":/docs squidfunk/mkdocs-material:9.5.50 build --strict -f docs/site/mkdocs.yml -d /tmp/site

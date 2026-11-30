@@ -1,0 +1,82 @@
+# Integrator documentation of OpenStudioCMS, built with MkDocs and the Material theme.
+# The configuration lives next to its pages (docs/site/docs/) so that MkDocs never reads the
+# other files of docs/, which document the Thelia module and its contributors.
+# Build: see README.md in this folder.
+
+site_name: OpenStudioCMS
+site_description: Integrating the OpenStudioCMS bundle into a Symfony application
+repo_url: https://github.com/openstudio-fr/cms-bundle
+repo_name: openstudio-fr/cms-bundle
+edit_uri: edit/main/docs/site/docs/
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Status and roadmap: status.md
+  - Symfony host:
+      - Getting started: getting-started.md
+      - Configuration reference: configuration.md
+      - Front output: front-output.md
+      - Read API: read-api.md
+      - Forms: forms.md
+      - Back-office screens: back-office.md
+      - Media library: media-library.md
+      - Extending: extending.md
+  - Other hosts:
+      - Thelia module: thelia-module.md
+      - Phoenix bridge: phoenix-bridge.md
+  - Upgrading: upgrading.md
+  - Contributing to these docs: contributing-to-these-docs.md

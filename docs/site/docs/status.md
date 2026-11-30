@@ -1,0 +1,89 @@
+# Status and roadmap
+
+What a Symfony host gets from `main` today, area by area, and the step that brings what is missing. Steps and lots are the ones of the project plan; a lot name (6B2, 6C) is a planned piece of work, not a release.
+
+!!! info "Keep this page current"
+    Every pull request that changes what an integrator sees updates the row it touches here, in the same pull request. One row per behaviour; the "Comes with" column names a step or a lot, never a date.
+
+## Steps
+
+| Step | Content | State |
+|---|---|---|
+| 0 to 4 | Repository, core boundary, ports, media library, storage | Done |
+| 5 | Public output: pages, default theme, head of a page, sitemap, read API, forms | Done |
+| 6 | Back-office screens, lot by lot (6A to 6I) | In progress: 6A and 6B1 merged |
+| 7 | AI: writing a page from a brief on a Symfony host | Planned |
+| 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | Planned |
+| 9 | `openstudio/cms-bundle` 1.0.0 on Packagist, then the Thelia module requires it | Planned |
+
+## Installing
+
+| Behaviour | Today on `main` | Comes with |
+|---|---|---|
+| Install with Composer | No. The bundle is not on Packagist, and the root `composer.json` is the manifest of the Thelia module (`thelia/cms-module`, which requires `thelia/core`). A Symfony host autoloads `OpenStudio\CmsBundle\` from a checkout, as `demo/composer.json` does | Step 8 (package), step 9 (Packagist) |
+| Bundle class | None. The host calls `CoreServices::configure()`, `SymfonyServices::configure()` and `SymfonyRoutes::configure()` from its kernel | Step 8 |
+| Doctrine migrations | None shipped. The host generates them with `doctrine:migrations:diff` from the schema listeners of the bundle (35 tables) | Step 8 |
+| Translations of the bundle | Not loaded on a Symfony host. Texts show in English unless the host ships them in its own `theliacms` translation domain (`demo/translations/theliacms.fr_FR.php` covers 11 messages) | Step 8 (final domain and catalogue) |
+| Final names | The Twig namespace of the bundle templates is `TheliaCMSModule`, the translation domain `theliacms`, some service tags start with `thelia_cms.`. These names will change | Step 8 |
+
+## Front output
+
+| Behaviour | Today on `main` | Comes with |
+|---|---|---|
+| A page served on its address, in its language, with its head, status codes and cache headers | Yes | |
+| Default theme and page template, overridable by the host | Yes | |
+| `/sitemap.xml` | Yes | |
+| Search page on `/search` and `/recherche` | Yes | |
+| Sitemap cache emptied when a page changes | Only when a tag changes. Until a screen writes pages, the cache lasts `cacheTtl` seconds or until the next scheduled publication | 6C to 6F (the screens that write pages) |
+| A page holding a form | Answered `private, no-store`: never shared by a cache | Step 8 (host guide) |
+| `absolute_url()` and `ux_icon()` in a theme page template | Not offered by the default theme | Step 6 |
+| Signed previews, the edit button on a page | Not on Symfony | 6F |
+| The configured 404 page and the home page in a list of pages (`Partial:cms-page-list`) | Listed like any other page | To decide |
+
+## Read API
+
+| Behaviour | Today on `main` | Comes with |
+|---|---|---|
+| `GET /api/cms/page`, `GET /api/cms/menus/{code}`, `POST /api/cms/forms/{code}` | Yes | |
+| Closed site (maintenance) | Answered 503 with the HTML maintenance page, not JSON | 6B2 (settings screen): a JSON 503 is planned |
+| CORS, authentication, rate limit of the read routes | None in the bundle: the host adds them | Not planned |
+
+## Forms
+
+| Behaviour | Today on `main` | Comes with |
+|---|---|---|
+| Submission by HTML post and by JSON | Yes | |
+| Mails to the recipients and copy to the visitor | Yes with `symfony/mailer` and a transport; without it the mails are skipped and logged | |
+| `FormSubmitted` event after an answer is kept | Yes | |
+| Answers screen, export | Yes | |
+
+## Back-office screens
+
+| Screen | Today on `main` | Comes with |
+|---|---|---|
+| Tags | Served | |
+| Forms, answers | Served | |
+| Skills | Served | |
+| Documentation | Served | |
+| Scripts and consent | Closed: 404 for everybody, on every host | Not planned |
+| Settings (maintenance, home page, 404 page, cache lifetime) | Not served: these values sit in the `cms_setting` table with no screen | 6B2 |
+| Pages, tree, bin, page types | Not served: no screen creates a page on a Symfony host yet | 6C |
+| Media library and icons | Not served: files are added through the `MediaLibrary` service only | 6D |
+| Menus | Not served | 6E |
+| Content editor and components | Not served | 6F |
+| Components showcase | Not served | 6G |
+| Phoenix back-office bridge | Not available | 6H |
+| Every screen checked in a browser, with and without the bridge | Not done | 6I |
+
+## AI
+
+| Behaviour | Today on `main` | Comes with |
+|---|---|---|
+| Writing a page from a brief, translating, generation screens | Absent on a Symfony host. The page payload and the default template still carry the provenance mark and label of a page generated elsewhere | Step 7 (gateway on `symfony/ai-platform`) |
+
+## Database
+
+| Behaviour | Today on `main` | Comes with |
+|---|---|---|
+| MySQL and MariaDB | Supported. The storage uses `INSERT ... ON DUPLICATE KEY UPDATE` and `SELECT ... FOR UPDATE` | |
+| PostgreSQL, SQLite | Not supported | Not planned |
