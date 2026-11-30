@@ -17,10 +17,8 @@ namespace TheliaCMS\Catalogue\Admin;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Content\Editing\ContentRow;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
-use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Editing\ContentRow;
-use TheliaCMS\Content\Editing\DraftLock;
 
 /**
  * The row of a catalogue item in one language, seen by the shared writer: what the storage held when it was read
@@ -81,12 +79,12 @@ final readonly class ItemContentRow implements ContentRow
         return $this->content?->draftUpdatedBy;
     }
 
-    public function claimDraft(ConnectionInterface $connection, ?int $readVersion): int
+    public function claimDraft(?int $readVersion): int
     {
-        return DraftLock::claim($connection, 'cms_item_content', $this->content?->id, $readVersion);
+        return $this->rows->claimDraft($this->content?->id, $readVersion);
     }
 
-    public function saveDraft(string $document, string $html, ?int $updatedBy, ?string $provenance, int $version, ConnectionInterface $connection): void
+    public function saveDraft(string $document, string $html, ?int $updatedBy, ?string $provenance, int $version): void
     {
         $this->rows->saveDraft($this->key, $document, $html, $updatedBy, $provenance, $version);
     }
@@ -96,7 +94,7 @@ final readonly class ItemContentRow implements ContentRow
         $this->rows->replaceDraftProvenance($this->key, $provenance);
     }
 
-    public function publish(string $html, ConnectionInterface $connection): ContentSnapshot
+    public function publish(string $html): ContentSnapshot
     {
         $snapshot = new ContentSnapshot($this->draftDocument(), $html, $this->draftProvenance());
         $this->rows->publish($this->key, $snapshot);

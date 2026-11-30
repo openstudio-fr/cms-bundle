@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Page\Storage\TranslatedPageContent;
-use TheliaCMS\Content\Editing\TranslationFreshness;
 
 /**
  * The pages whose draft in a language was written from a draft that changed

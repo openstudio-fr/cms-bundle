@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Webhook;
 
+use OpenStudio\CmsBundle\Page\PageAnnouncer;
 use Thelia\Domain\Webhook\WebhookPublisher;
 use TheliaCMS\Model\CmsPageQuery;
 
@@ -22,7 +23,7 @@ use TheliaCMS\Model\CmsPageQuery;
  * a language. Called once the change is committed; the publisher of the core
  * never throws, so a receiver that fails never fails the publication.
  */
-final readonly class PageWebhooks
+final readonly class PageWebhooks implements PageAnnouncer
 {
     public function __construct(
         private WebhookPublisher $publisher,
@@ -34,7 +35,7 @@ final readonly class PageWebhooks
         $this->publish(WebhookEvents::PAGE_PUBLISHED, $pageId, $locale);
     }
 
-    public function unpublished(int $pageId, string $locale): void
+    public function takenOffline(int $pageId, string $locale): void
     {
         $this->publish(WebhookEvents::PAGE_UNPUBLISHED, $pageId, $locale);
     }

@@ -32,7 +32,10 @@ Your implementation is done when it passes the contract of the port (below).
 | `Form\Countries`: the countries a form offers | `Form\ConfiguredCountries` | `Form/CountriesContract` |
 | `Form\Mail\MailDelivery`: how a form mail leaves | `Form\SymfonyMailDelivery` | Within `Form/FormSubmissionContract` |
 | `Form\Mail\SubmissionAnnouncer`: how the host learns of a kept answer | `Form\EventSubmissionAnnouncer` | Within `Form/FormSubmissionContract` |
+| `Security\AdministratorNames`: what an administrator is called on a screen (the steps of a content, the banner of a draft) | `Security\TableAdministratorNames` (the identifier kept in `cms_administrator`; no display name on a Symfony host) | `Security/AdministratorNamesContract` |
+| `Page\PageAnnouncer`: how the host learns that a page went online or offline | `Page\EventPageAnnouncer` (the two events below) | `demo/tests/Page/PageAnnouncementTest` (no contract trait: Thelia tells by webhooks) |
 | `Generation\ProvenanceMarks`: the mark of a page written by an AI | `Generation\StoredProvenanceMarks` | `Generation/ProvenanceMarksContract` |
+| `Catalogue\Storage\ItemContentRows`: the documents of the catalogue items | `Catalogue\NoItemContentRows` (no shop: every read answers empty, every write is a `LogicException`) | `Catalogue/ItemContentRowsContract` (Thelia and the double) |
 | `Catalogue\CatalogueRecords`, `Menu\CatalogueMenuTargets`: the shop records a page or a menu may name | `Catalogue\NoCatalogueRecords`, `Menu\NoCatalogueMenuTargets` (no shop) | `Catalogue/CatalogueRecordsContract` |
 | `Storage\TransactionBoundary`: transactions on the shared connection | `Storage\DbalTransactionBoundary` | `Storage/TransactionsContract` |
 | The storage of each aggregate: `PageRows`, `PageContentRows`, `PageListRows`, `PageReportRows`, `PageSearchRows`, `PageRevisionRows`, `PageTypeRows`, `PageTagRows`, `PageDocuments`, `ContentStepRows`, `ComponentRows`, `MenuRows`, `FormRows`, `SubmissionRows`, `ThrottleCounter`, `ScriptRows`, `SkillRows`, `GenerationLedger`, `IconNameRows`, `VideoConversionRows` | The `Dbal*` class of the same name | The `*Contract` of the same name under `Tests/Contract/` |
@@ -59,6 +62,8 @@ The contract traits are in the `TheliaCMS\Tests\Contract\` namespace (a name tha
 |---|---|---|
 | [`OpenStudio\CmsBundle\Form\SubmissionCheckEvent`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/SubmissionCheckEvent.php) | When a form message is valid, before the rate limit | Yes: `refuse($message)` |
 | [`OpenStudio\CmsBundle\Form\FormSubmitted`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/FormSubmitted.php) | When an answer is kept, before the mails | No |
+| [`OpenStudio\CmsBundle\Page\PagePublished`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Page/PagePublished.php) | When a page goes online in a language, after the commit (`pageId`, `locale`); a listener that fails does not undo the publication | No |
+| [`OpenStudio\CmsBundle\Page\PageTakenOffline`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Page/PageTakenOffline.php) | When a page that was online goes offline in a language, after the commit; not dispatched for a page that was not online | No |
 
 Both are dispatched under their class name. Details and examples on [Forms](forms.md#events). The bundle dispatches no other event.
 

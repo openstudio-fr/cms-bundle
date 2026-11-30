@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
 use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
@@ -22,7 +23,6 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\Admin\ItemAccessibilityException;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;

@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Generation\Admin\TranslationSources;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

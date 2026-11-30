@@ -11,7 +11,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 |---|---|---|
 | 0 to 4 | Repository, core boundary, ports, media library, storage | Done |
 | 5 | Public output: pages, default theme, head of a page, sitemap, read API, forms | Done |
-| 6 | Back-office screens, lot by lot (6A to 6I) | In progress: 6A and 6B1 merged |
+| 6 | Back-office screens, lot by lot (6A to 6I) | In progress: 6A, 6B1, 6B2, 6M and the editing layer merged or in review |
 | 7 | AI: writing a page from a brief on a Symfony host | Planned |
 | 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | Planned |
 | 9 | `openstudio/cms-bundle` 1.0.0 on Packagist, then the Thelia module requires it | Planned |
@@ -68,6 +68,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Scripts and consent | Closed: 404 for everybody, on every host | Not planned |
 | Settings | Served: 404 page, maintenance, bin retention, shared cache lifetime, content security policy. No site mode (a shop setting) and no AI block | AI block with step 7 |
 | Pages, tree, bin, page types | Not served: no screen creates a page on a Symfony host yet | 6C |
+| Writing a draft or publishing a page from code | The editing layer is in the core: `ContentWriter`, `ContentSteps`, `KindContents` and `PageContentTargets` work on a Symfony host, and a page published or taken offline is announced by the events `PagePublished` and `PageTakenOffline`. There is no catalogue item on Symfony: `ItemContentRows` is answered empty. The page writer itself (`CmsPageWriter`) is still Thelia only | 6C (the page writer and the page screens) |
 | Media library and icons | Not served: files are added through the `MediaLibrary` service only | 6D |
 | Menus | Not served | 6E |
 | Content editor and components | Not served | 6F |

@@ -12,15 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\Revision;
+use OpenStudio\CmsBundle\Content\Editing\RevisionStore;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
-use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Editing\RevisionStore;
 
 /**
  * The versions of the pages: the draft a page holds now, and the revisions kept in `cms_page_revision` through
@@ -41,12 +40,12 @@ final readonly class PageRevisionStore implements RevisionStore
         return null === $content ? null : new ContentSnapshot($content->draftDocument, $content->draftHtml, $content->draftProvenance);
     }
 
-    public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy, ?ConnectionInterface $connection = null): void
+    public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy): void
     {
         $this->rows->add($key->id, $key->locale, $snapshot, $label, $createdBy);
     }
 
-    public function revisions(ContentKey $key, ?string $label, int $offset = 0, ?int $limit = null, ?ConnectionInterface $connection = null): array
+    public function revisions(ContentKey $key, ?string $label, int $offset = 0, ?int $limit = null): array
     {
         return $this->rows->revisions($key->id, $key->locale, $label, $offset, $limit);
     }
@@ -56,7 +55,7 @@ final readonly class PageRevisionStore implements RevisionStore
         return $this->rows->find($key->id, $key->locale, $label, $revisionId);
     }
 
-    public function delete(ContentKey $key, int $revisionId, ?ConnectionInterface $connection = null): void
+    public function delete(ContentKey $key, int $revisionId): void
     {
         $this->rows->remove($key->id, $key->locale, $revisionId);
     }

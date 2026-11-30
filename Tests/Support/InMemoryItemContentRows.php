@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Catalogue\Storage\ItemDocuments;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Storage\StoredTime;
 
 /**
@@ -99,6 +100,18 @@ final class InMemoryItemContentRows implements ItemContentRows
         ));
 
         return array_map(fn (int $id): ContentKey => new ContentKey($this->rows[$id]['type'], $this->rows[$id]['item'], $this->rows[$id]['locale']), $this->sorted($ids));
+    }
+
+    public function claimDraft(?int $rowId, ?int $readVersion): int
+    {
+        $row = null === $rowId ? null : ($this->rows[$rowId] ?? null);
+        $version = null === $row ? 0 : $row['draftVersion'];
+
+        if (null !== $readVersion && $readVersion !== $version) {
+            throw new StaleDraftException($readVersion, $version, $row['draftUpdatedBy'] ?? null, null === $row ? null : StoredTime::read($row['updated']));
+        }
+
+        return $version;
     }
 
     public function saveDraft(ContentKey $key, string $document, string $html, ?int $updatedBy, ?string $provenance, int $version): void

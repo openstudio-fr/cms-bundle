@@ -26,6 +26,7 @@ use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Usage;
 use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
+use TheliaCMS\Tests\Support\InMemoryAdministratorNames;
 use TheliaCMS\Tests\Support\InMemoryGenerationLedger;
 use TheliaCMS\Tests\Support\RefusingGenerationLedger;
 
@@ -116,7 +117,7 @@ final class GenerationLogClaimTest extends TestCase
 
     private function log(GenerationLedger $ledger): GenerationLog
     {
-        return new GenerationLog(new InMemoryAdministratorAccess(), $ledger, new GatewayFailures(new IdentityTranslator()));
+        return new GenerationLog(new InMemoryAdministratorAccess(), $ledger, new GatewayFailures(new IdentityTranslator()), new InMemoryAdministratorNames());
     }
 
     private function request(int $page, string $locale): GenerationRequest

@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\HighlightsSection;
 use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
@@ -29,7 +30,7 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Page\CmsUrlService;
+use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
@@ -78,7 +79,7 @@ final readonly class HomePageSeeder
     ];
 
     public function __construct(
-        private CmsUrlService $urls = new CmsUrlService(),
+        private CmsUrlService $urls = new CmsUrlService(new TheliaPageAddresses(), new PropelPageRows()),
         private DocumentRenderer $renderer = new DocumentRenderer(new SectionCatalog([new RichTextSection(), new HighlightsSection()])),
         private CmsSettings $settings = new CmsSettings(new ModuleConfigSettingStore()),
         private PageRows $pages = new PropelPageRows(),

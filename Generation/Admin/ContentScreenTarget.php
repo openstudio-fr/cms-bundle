@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use Thelia\Model\Lang;
-use TheliaCMS\Content\Editing\ContentTarget;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\GenerationTarget;
 

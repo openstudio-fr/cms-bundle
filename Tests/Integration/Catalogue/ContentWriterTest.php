@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
@@ -29,7 +30,6 @@ use TheliaCMS\Catalogue\Admin\EmptyItemContentException;
 use TheliaCMS\Catalogue\Admin\ItemHeadingStructureException;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsItemRevisionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

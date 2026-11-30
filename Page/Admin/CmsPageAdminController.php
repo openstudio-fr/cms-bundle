@@ -17,6 +17,7 @@ namespace TheliaCMS\Page\Admin;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageType;
@@ -30,6 +31,7 @@ use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Admin\PublicationRefusal;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
@@ -58,10 +60,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Lang;
-use TheliaCMS\Http\Admin\DraftNotice;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Notice\NativeContentNotice;
-use TheliaCMS\Page\CmsUrlService;
 use Twig\Environment;
 
 /**

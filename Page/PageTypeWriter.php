@@ -16,6 +16,7 @@ namespace TheliaCMS\Page;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
@@ -29,7 +30,6 @@ use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 
 /**
@@ -42,7 +42,7 @@ final readonly class PageTypeWriter
 {
     public function __construct(
         private PageTypeRepository $types,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         private PageDocumentWriter $documents,
         private PageAddresses $addresses,
         private PageTypeRows $rows,

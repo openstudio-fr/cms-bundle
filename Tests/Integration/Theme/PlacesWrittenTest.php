@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Theme;
 
 use OpenStudio\CmsBundle\Consent\ConsentSettings;
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Menu\MenuCache;
@@ -30,7 +31,6 @@ use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\ModuleConfigQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuQuery;

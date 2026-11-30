@@ -19,13 +19,11 @@ use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\Revision;
-use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Editing\RevisionStore;
+use OpenStudio\CmsBundle\Content\Editing\RevisionStore;
 
 /**
  * The versions of the documents of catalogue items: the draft an item holds now, and the revisions kept in
- * `cms_item_revision` through `ItemRevisionRows`. The connection a caller hands over is the one of the unit of
- * work the rows write on.
+ * `cms_item_revision` through `ItemRevisionRows`.
  */
 final readonly class ItemRevisionStore implements RevisionStore
 {
@@ -42,12 +40,12 @@ final readonly class ItemRevisionStore implements RevisionStore
         return null === $content ? null : new ContentSnapshot($content->draftDocument, $content->draftHtml, $content->draftProvenance);
     }
 
-    public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy, ?ConnectionInterface $connection = null): void
+    public function add(ContentKey $key, ContentSnapshot $snapshot, ?string $label, ?int $createdBy): void
     {
         $this->rows->add($key, $snapshot, $label, $createdBy);
     }
 
-    public function revisions(ContentKey $key, ?string $label, int $offset = 0, ?int $limit = null, ?ConnectionInterface $connection = null): array
+    public function revisions(ContentKey $key, ?string $label, int $offset = 0, ?int $limit = null): array
     {
         return $this->rows->revisions($key, $label, $offset, $limit);
     }
@@ -57,7 +55,7 @@ final readonly class ItemRevisionStore implements RevisionStore
         return $this->rows->find($key, $label, $revisionId);
     }
 
-    public function delete(ContentKey $key, int $revisionId, ?ConnectionInterface $connection = null): void
+    public function delete(ContentKey $key, int $revisionId): void
     {
         $this->rows->remove($key, $revisionId);
     }

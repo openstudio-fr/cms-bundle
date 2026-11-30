@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Locale\Languages;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -24,7 +25,6 @@ use Thelia\Model\Admin;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;

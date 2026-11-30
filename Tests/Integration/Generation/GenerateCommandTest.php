@@ -17,6 +17,9 @@ namespace TheliaCMS\Tests\Integration\Generation;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentSchema;
 use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Content\Editing\ContentVersions;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use Psr\Log\NullLogger;
@@ -27,9 +30,7 @@ use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Editing\ContentVersions;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Content\Editing\TranslationFreshness;
+use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Generation\Admin\TranslationSources;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
@@ -96,6 +97,30 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
         self::assertSame(Command::SUCCESS, $saved->getStatusCode(), $saved->getDisplay());
         self::assertSame([], $this->api->requests[1]->providerOptions, 'Without --effort, nothing is sent: the effort of the usage in the AI settings of Thelia applies.');
         self::assertInstanceOf(Document::class, $this->getService(ItemContentRepository::class)->draftDocument(CatalogueItemType::Product, $id, $this->locale()));
+    }
+
+    public function testTheMarkOfTheAnswerIsStoredWithTheDraftOfAPageAndOfAnItem(): void
+    {
+        $locale = $this->locale();
+        $mark = ProvenanceMark::encode(FakeAiGateway::provenance());
+        self::assertNotNull($mark);
+        $answer = json_encode(['version' => 1, 'sections' => [['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Marque</h2>']]]], \JSON_THROW_ON_ERROR);
+
+        $page = $this->createPage('Marquée', published: false);
+        $this->api->answer(FakeAiGateway::response($answer, provenance: FakeAiGateway::provenance()));
+        $tester = $this->generate(['--page' => (string) $page->getId(), '--locale' => $locale, '--brief' => 'Présente.']);
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+
+        $factory = $this->createFixtureFactory();
+        $product = $factory->product($factory->category(), $factory->taxRule(), $factory->currency());
+        $product->setLocale($locale)->setTitle('Vernis marqué')->save();
+        $this->api->answer(FakeAiGateway::response($answer, provenance: FakeAiGateway::provenance()));
+        $tester = $this->generate(['--item' => 'product:'.$product->getId(), '--locale' => $locale, '--brief' => 'Présente.']);
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+
+        $connection = $this->getPropelConnection();
+        self::assertSame($mark, $connection->query(\sprintf("SELECT draft_provenance FROM cms_page_content WHERE page_id = %d AND locale = '%s'", $page->getId(), $locale))->fetchColumn());
+        self::assertSame($mark, $connection->query(\sprintf("SELECT draft_provenance FROM cms_item_content WHERE item_type = 'product' AND item_id = %d AND locale = '%s'", $product->getId(), $locale))->fetchColumn());
     }
 
     public function testTheSearchFieldsOfAPageAreWrittenWithItsDraftAndShownInTheOutput(): void

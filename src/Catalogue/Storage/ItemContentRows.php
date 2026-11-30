@@ -16,11 +16,12 @@ namespace OpenStudio\CmsBundle\Catalogue\Storage;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 
 /**
  * The documents of the catalogue items, in `cms_item_content`: one row per item (type and id) and language, created
- * by the first write of a draft. Only the Thelia adapter implements it: the table stays with the Thelia host (decided
- * on 2026-11-16), and the core reaches it through this interface.
+ * by the first write of a draft. The table stays with the Thelia host (decided on 2026-11-16), and the core reaches it
+ * through this interface; a Symfony host has no items (`NoItemContentRows`).
  *
  * The key is the family of the item (`product`, `category`, `content`, `folder`, `dealer`), its id and the language.
  * Every gesture names it, so a row of one key is never reached through another. The strings are stored as given,
@@ -74,6 +75,20 @@ interface ItemContentRows
      * @return list<ContentKey>
      */
     public function withPublishedDocument(array $locales): array;
+
+    /**
+     * Locks the row of the id given for the unit of work in hand and reads the version of its draft: a second
+     * writer waits for the first to commit, then reads the version it left. The id is the one `StoredItemContent`
+     * carries, null for a row never saved (version 0, nothing to lock). The version is read in the storage, never
+     * from a row read earlier, which may be older than the draft.
+     *
+     * @param int|null $readVersion the version the writer read; null writes whatever the draft holds
+     *
+     * @return int the version of the draft now, 0 for a row never saved
+     *
+     * @throws StaleDraftException when the version read is not the version of the draft
+     */
+    public function claimDraft(?int $rowId, ?int $readVersion): int;
 
     /**
      * Stores the draft at the version given, `updated_at` with it. A null provenance leaves the mark of the draft

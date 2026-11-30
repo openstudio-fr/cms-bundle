@@ -15,14 +15,14 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
+use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\TranslationBackfillOutcome;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Catalogue\CatalogueItemType;
-use TheliaCMS\Content\Editing\ContentTarget;
-use TheliaCMS\Content\Editing\TranslationFreshness;
 
 /**
  * Ties the translations written before a site was updated to the draft they

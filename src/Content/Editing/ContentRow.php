@@ -12,11 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Content\Editing;
-
-use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
-use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
-use Propel\Runtime\Connection\ConnectionInterface;
+namespace OpenStudio\CmsBundle\Content\Editing;
 
 /**
  * The row that holds one content in one language, as the writer reads and
@@ -47,23 +43,23 @@ interface ContentRow
     public function draftAuthor(): ?int;
 
     /**
-     * Locks the row for the transaction of `$connection` and reads the version
-     * of its draft (`DraftLock`).
+     * Locks the row for the transaction in hand and reads the version of its
+     * draft.
      *
      * @param int|null $readVersion the version the writer read; null writes whatever the draft holds
      *
      * @throws StaleDraftException when the version read is not the version of the draft
      */
-    public function claimDraft(ConnectionInterface $connection, ?int $readVersion): int;
+    public function claimDraft(?int $readVersion): int;
 
     /** Stores the draft at the version given; a null provenance leaves the mark of the draft as it is. */
-    public function saveDraft(string $document, string $html, ?int $updatedBy, ?string $provenance, int $version, ConnectionInterface $connection): void;
+    public function saveDraft(string $document, string $html, ?int $updatedBy, ?string $provenance, int $version): void;
 
     /** Replaces the mark of the draft, with none when null. */
     public function replaceDraftProvenance(?string $provenance): void;
 
     /** Puts the draft online as it is, with the HTML given. */
-    public function publish(string $html, ConnectionInterface $connection): ContentSnapshot;
+    public function publish(string $html): ContentSnapshot;
 
     /** Replaces the published HTML only: the date of the last update is not an edit. */
     public function rewritePublishedHtml(string $html): void;

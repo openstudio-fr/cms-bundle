@@ -47,8 +47,11 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
+use OpenStudio\CmsBundle\Page\Kind\KindContents;
+use OpenStudio\CmsBundle\Page\PageAnnouncer;
 use OpenStudio\CmsBundle\Page\ServedPage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
@@ -62,6 +65,7 @@ use OpenStudio\CmsBundle\Partial\PartialFragmentRenderer;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRendererInterface;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
+use OpenStudio\CmsBundle\Security\AdministratorNames;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use OpenStudio\CmsBundle\Settings\Admin\SiteModeHost;
@@ -126,9 +130,7 @@ use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Menu\TheliaCatalogueMenuTargets;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
 use TheliaCMS\Page\Admin\CmsActivityLog;
-use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PropelPageDocuments;
-use TheliaCMS\Page\Kind\KindContents;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageListRows;
 use TheliaCMS\Page\PropelPageReportRows;
@@ -141,6 +143,7 @@ use TheliaCMS\Script\PropelScriptRows;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
 use TheliaCMS\Security\CmsAdminResourcesCompiler;
 use TheliaCMS\Security\TheliaAdministratorAccess;
+use TheliaCMS\Security\TheliaAdministratorNames;
 use TheliaCMS\Seo\CmsPageHreflangListener;
 use TheliaCMS\Seo\CmsPageSeoElement;
 use TheliaCMS\Seo\PageCanonicalListener;
@@ -154,6 +157,7 @@ use TheliaCMS\Skill\PropelSkillRows;
 use TheliaCMS\Storage\PropelTransactionBoundary;
 use TheliaCMS\Theme\TheliaFrontTheme;
 use TheliaCMS\Vitrine\ShowcasePriceDisplay;
+use TheliaCMS\Webhook\PageWebhooks;
 use TheliaCMS\Webhook\SubmissionWebhook;
 use TheliaCMS\Webhook\WebhookEventsCompiler;
 // The class CmsPageIndex extends. Importing it costs nothing when TntSearch is
@@ -386,7 +390,7 @@ class TheliaCMS extends BaseModule
      */
     private function regenerateRewrittenUrls(): void
     {
-        $urls = new CmsUrlService();
+        $urls = new CmsUrlService(new TheliaPageAddresses(), new PropelPageRows());
 
         // A hidden content of a kind (the header zone included) has no address to put back.
         foreach ((new PropelPageRows())->idsOutOfTheBin(exceptModel: ContentKinds::MODEL) as $pageId) {
@@ -515,10 +519,7 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/Catalogue/CatalogueItem.php',
                 // Payloads of the webhooks: built by the transformer of the core.
                 __DIR__.'/Webhook/*Payload.php',
-                // Built per call by ContentTargets, around the page or the item they serve.
-                __DIR__.'/Page/Admin/PageContentTarget.php',
-                __DIR__.'/Page/Admin/PageContentRow.php',
-                __DIR__.'/Page/Admin/KindContentTarget.php',
+                // Built per call by ContentTargets, around the item they serve.
                 __DIR__.'/Catalogue/Admin/ItemContentTarget.php',
                 __DIR__.'/Catalogue/Admin/ItemContentRow.php',
                 // Built by their providers, one per partial or per component
@@ -574,6 +575,10 @@ class TheliaCMS extends BaseModule
 
         // The access port of the core: who is signed in, what they may do, the token of a write.
         $servicesConfigurator->alias(AdministratorAccess::class, TheliaAdministratorAccess::class);
+        // What an administrator is called on a screen: the first and last name, else the login.
+        // A page that went online or offline is told by the webhooks.
+        $servicesConfigurator->alias(PageAnnouncer::class, PageWebhooks::class);
+        $servicesConfigurator->alias(AdministratorNames::class, TheliaAdministratorNames::class);
 
         // The activity log port of the core: the system log of the back office.
         $servicesConfigurator->alias(ActivityLog::class, CmsActivityLog::class);

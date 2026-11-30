@@ -12,16 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page;
+namespace OpenStudio\CmsBundle\Page;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Locale\TranslatableText;
-use OpenStudio\CmsBundle\Page\AddressProposal;
-use OpenStudio\CmsBundle\Page\FixedAddressException;
-use OpenStudio\CmsBundle\Page\PageSlugSource;
-use OpenStudio\CmsBundle\Page\ReservedSlugException;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
-use TheliaCMS\Address\TheliaPageAddresses;
 
 /**
  * Builds the hierarchical URL of a page and keeps the store of addresses
@@ -56,13 +51,13 @@ final class CmsUrlService
     ];
 
     /**
-     * The defaults serve the seeders and the module class, which run with no
-     * container on activation.
+     * The seeders and the module class, which run with no container on
+     * activation, hand in the adapters of their host.
      */
     public function __construct(
+        private readonly PageAddresses $addresses,
+        private readonly PageRows $pages,
         private readonly PageSlugSource $slugSource = new PageSlugSource(),
-        private readonly PageAddresses $addresses = new TheliaPageAddresses(),
-        private readonly PageRows $pages = new PropelPageRows(),
     ) {
     }
 

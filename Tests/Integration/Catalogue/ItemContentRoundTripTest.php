@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Catalogue;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use Thelia\Model\Product;
@@ -23,7 +24,7 @@ use Thelia\Model\RewritingUrlQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\CatalogueItemType;
 use TheliaCMS\Catalogue\ItemContentRepository;
-use TheliaCMS\Content\Editing\ContentWriter;
+use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsItemContentQuery;
@@ -51,7 +52,7 @@ final class ItemContentRoundTripTest extends CmsIntegrationTestCase
         $product = $this->product('ROUND-TRIP-REF');
         $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()), Document::richText('<h2>Questions</h2><p>Une réponse reconnaissable.</p>'));
         $this->itemWriter()->publish($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()));
-        $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()), Document::richText('<h2>Questions</h2><p>Une réponse du modèle.</p>'), FakeAiGateway::provenance());
+        $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()), Document::richText('<h2>Questions</h2><p>Une réponse du modèle.</p>'), ProvenanceMark::encode(FakeAiGateway::provenance()));
         $this->itemWriter()->publish($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()));
         $before = $this->contents()->find(CatalogueItemType::Product, (int) $product->getId(), $this->locale());
         self::assertNotNull($before?->publishedProvenance);

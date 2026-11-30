@@ -12,15 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentRow;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
-use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Content\Editing\ContentRow;
 
 /**
  * The content of a page in a language as the shared writer sees it: what the row held when it was read, and the
@@ -83,12 +82,12 @@ final readonly class PageContentRow implements ContentRow
         return $this->content?->draftUpdatedBy;
     }
 
-    public function claimDraft(ConnectionInterface $connection, ?int $readVersion): int
+    public function claimDraft(?int $readVersion): int
     {
         return $this->rows->claimDraft($this->pageId, $this->locale, $readVersion);
     }
 
-    public function saveDraft(string $document, string $html, ?int $updatedBy, ?string $provenance, int $version, ConnectionInterface $connection): void
+    public function saveDraft(string $document, string $html, ?int $updatedBy, ?string $provenance, int $version): void
     {
         $this->rows->saveDraft($this->pageId, $this->locale, $document, $html, $updatedBy, $provenance, $version);
     }
@@ -98,7 +97,7 @@ final readonly class PageContentRow implements ContentRow
         $this->rows->replaceDraftProvenance($this->pageId, $this->locale, $provenance);
     }
 
-    public function publish(string $html, ConnectionInterface $connection): ContentSnapshot
+    public function publish(string $html): ContentSnapshot
     {
         $snapshot = new ContentSnapshot($this->draftDocument(), $html, $this->draftProvenance());
         $this->rows->publish($this->pageId, $this->locale, $snapshot);

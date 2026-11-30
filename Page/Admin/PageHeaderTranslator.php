@@ -14,17 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
+use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Page\ReservedSlugException;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use TheliaCMS\Content\Editing\ContentWriter;
-use TheliaCMS\Page\CmsUrlService;
 
 /**
  * Writes the header a translation proposed for a page, in the language it was
@@ -42,7 +43,7 @@ final readonly class PageHeaderTranslator
     public function __construct(
         private CmsUrlService $urls,
         private PageAuthorship $authorship,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         private PublishedContentSanitizer $sanitizer,
         private PageInvalidator $invalidator,
         private ContentWriter $content,

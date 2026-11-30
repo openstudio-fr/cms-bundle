@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\PageContentRow;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Page\Admin\PageContentRow;
 use TheliaCMS\Tests\Support\InMemoryPageContentRows;
 use TheliaCMS\Tests\Support\InMemoryPageRows;
 
