@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Locale;
 
-use Thelia\Model\LangQuery;
+use Thelia\Model\Lang;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 /**
  * `cms_language_id(locale)`: the id the shop gives the language of a locale, which the language switcher of the Thelia
- * back office (`BoLanguageSwitcher`) is given. Null for a locale the shop does not have.
+ * back office (`BoLanguageSwitcher`) is given. Null for a locale the shop does not have or has switched off.
  */
 final class TheliaLanguageIds extends AbstractExtension
 {
@@ -31,8 +31,13 @@ final class TheliaLanguageIds extends AbstractExtension
 
     public function idOf(string $locale): ?int
     {
-        $language = LangQuery::create()->findOneByLocale($locale);
+        // The languages the shop has switched on, kept by the model for the request: no statement of its own when something read them before.
+        foreach (Lang::getActiveLangs() as $language) {
+            if ($language->getLocale() === $locale) {
+                return (int) $language->getId();
+            }
+        }
 
-        return null === $language ? null : (int) $language->getId();
+        return null;
     }
 }

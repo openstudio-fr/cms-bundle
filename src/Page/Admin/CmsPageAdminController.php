@@ -12,29 +12,21 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
+use OpenStudio\CmsBundle\Address\SiteBase;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\MediaKind;
-use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
-use OpenStudio\CmsBundle\Page\Admin\CmsPageType;
-use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
-use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
-use OpenStudio\CmsBundle\Page\Admin\PageDocumentRows;
-use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
-use OpenStudio\CmsBundle\Page\Admin\PageDraft;
-use OpenStudio\CmsBundle\Page\Admin\PageFilters;
-use OpenStudio\CmsBundle\Page\Admin\PageForm;
-use OpenStudio\CmsBundle\Page\Admin\PageListPresenter;
-use OpenStudio\CmsBundle\Page\Admin\PageOnlineMessage;
-use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
-use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
-use OpenStudio\CmsBundle\Page\Admin\PageStatus;
-use OpenStudio\CmsBundle\Page\Admin\PublicationRefusal;
+use OpenStudio\CmsBundle\Notice\NativeContentBanner;
 use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentFormat;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
@@ -61,12 +53,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Model\Lang;
-use TheliaCMS\Locale\TheliaLanguages;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
-use TheliaCMS\Notice\NativeContentNotice;
 use Twig\Environment;
 
 /**
@@ -80,9 +69,6 @@ final readonly class CmsPageAdminController
     private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/pages/edit.html.twig';
     private const string TRASH_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/pages/trash.html.twig';
 
-    /** Same query parameter as the back-office language switcher component. */
-    private const string EDIT_LANGUAGE_PARAMETER = EditLanguage::PARAMETER;
-
     public function __construct(
         private CmsSettings $settings,
         private Environment $twig,
@@ -92,12 +78,14 @@ final readonly class CmsPageAdminController
         private TranslatorInterface $translator,
         private CmsPageAdminRepository $pages,
         private CmsPageWriter $writer,
-        private EditLanguage $languages,
+        private Languages $languages,
         private CmsUrlService $addresses,
         private PageListPresenter $listing,
-        private NativeContentNotice $nativeContents,
+        private NativeContentBanner $nativeContents,
         private CmsMediaLibrary $library,
-        private CmsMediaWriter $media,
+        private ImageUploads $media,
+        private AdminAssets $assets,
+        private SiteBase $siteBase,
         private PageTypeRepository $pageTypes,
         private PageTagRepository $tags,
         private PageFields $fields,
@@ -117,8 +105,8 @@ final readonly class CmsPageAdminController
         $lang = $this->editLang($request);
 
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
-            ...$this->listing->present(PageFilters::fromRequest($request), TheliaLanguages::from($lang)),
-            'edit_language_id' => (int) $lang->getId(),
+            ...$this->listing->present(PageFilters::fromRequest($request), $lang),
+            'edit_locale' => $lang->locale,
             'native_content_count' => $this->nativeContents->bannerCount(),
             'may_publish' => $this->mayPublish(),
         ]));
@@ -171,8 +159,8 @@ final readonly class CmsPageAdminController
         $model = $this->pageTypes->modelOf($code);
 
         $pageId = null !== $model
-            ? $this->writer->startFromModel($model->id, $lang->getLocale(), $title)
-            : $this->writer->saveDraft(null, $lang->getLocale(), new PageDraft(title: mb_substr($title, 0, 255)), new PageForm(pageType: $code));
+            ? $this->writer->startFromModel($model->id, $lang->locale, $title)
+            : $this->writer->saveDraft(null, $lang->locale, new PageDraft(title: mb_substr($title, 0, 255)), new PageForm(pageType: $code));
 
         return $this->backToEdit($request, $pageId, $lang);
     }
@@ -201,7 +189,7 @@ final readonly class CmsPageAdminController
             return new JsonResponse(['error' => $this->support->translate('Give the page a title first.')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $locale = $this->editLang($request)->getLocale();
+        $locale = $this->editLang($request)->locale;
         $parent = $request->request->getInt('parent');
 
         try {
@@ -235,7 +223,7 @@ final readonly class CmsPageAdminController
         }
 
         try {
-            $address = $this->addresses->checkFixedAddress((string) $request->request->get('address', ''), $pageId, $this->editLang($request)->getLocale());
+            $address = $this->addresses->checkFixedAddress((string) $request->request->get('address', ''), $pageId, $this->editLang($request)->locale);
         } catch (FixedAddressException $exception) {
             return new JsonResponse(['error' => $exception->text->trans($this->translator)], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
@@ -250,7 +238,7 @@ final readonly class CmsPageAdminController
 
         // A content of a kind has no settings screen: it is written on its content screen.
         if (null !== $this->kinds->of($page)) {
-            return $this->support->redirectInLanguage('admin.cms.pages.content.edit', (string) $this->editLang($request)->getLocale(), ['id' => $id]);
+            return $this->support->redirectInLanguage('admin.cms.pages.content.edit', (string) $this->editLang($request)->locale, ['id' => $id]);
         }
 
         return $this->handleForm($request, $page);
@@ -262,7 +250,7 @@ final readonly class CmsPageAdminController
         $this->support->denyUnlessMayPublish();
         $lang = $this->editLang($request);
 
-        $this->publishPage($request, $this->livePageOrFail($id), $lang->getLocale(), DraftNotice::posted($request));
+        $this->publishPage($request, $this->livePageOrFail($id), $lang->locale, DraftNotice::posted($request));
 
         return $this->backToEdit($request, $id, $lang);
     }
@@ -274,11 +262,11 @@ final readonly class CmsPageAdminController
         $lang = $this->editLang($request);
 
         $page = $this->livePageOrFail($id);
-        $this->writer->unpublish($page->id, $lang->getLocale());
+        $this->writer->unpublish($page->id, $lang->locale);
 
         // A content of a kind has no settings screen of its own: it is written on the content screen.
         return null !== $this->kinds->of($page)
-            ? $this->support->redirectInLanguage('admin.cms.pages.content.edit', (string) $lang->getLocale(), ['id' => $id])
+            ? $this->support->redirectInLanguage('admin.cms.pages.content.edit', $lang->locale, ['id' => $id])
             : $this->backToEdit($request, $id, $lang);
     }
 
@@ -289,7 +277,7 @@ final readonly class CmsPageAdminController
         $lang = $this->editLang($request);
 
         try {
-            if ($this->writer->removeProvenance($this->livePageOrFail($id)->id, $lang->getLocale(), DraftNotice::posted($request))) {
+            if ($this->writer->removeProvenance($this->livePageOrFail($id)->id, $lang->locale, DraftNotice::posted($request))) {
                 $this->support->flash($request, 'success', $this->support->translate('The AI mark has been removed from this page in this language.'));
             }
         } catch (StaleDraftException $stale) {
@@ -345,7 +333,7 @@ final readonly class CmsPageAdminController
             return new JsonResponse(['error' => $this->support->translate('This page is not on the list any more. Load the list again.')], Response::HTTP_CONFLICT);
         }
 
-        $refusal = $this->parents->refusal($id, $where->parentUnder($target->id, $target->parent), $lang->getLocale());
+        $refusal = $this->parents->refusal($id, $where->parentUnder($target->id, $target->parent), $lang->locale);
 
         if (null !== $refusal) {
             return new JsonResponse(['error' => $this->support->translate($refusal)], Response::HTTP_CONFLICT);
@@ -354,7 +342,7 @@ final readonly class CmsPageAdminController
         $this->writer->place($page->id, $target->id, $where);
 
         // The page in hand is the one of before the move: the list is drawn where the page is now.
-        return new JsonResponse(['url' => $this->listing->listShowing($this->pages->findOutOfTheBin($id) ?? $page, PageFilters::fromRequest($request), $lang->getLocale())]);
+        return new JsonResponse(['url' => $this->listing->listShowing($this->pages->findOutOfTheBin($id) ?? $page, PageFilters::fromRequest($request), $lang->locale)]);
     }
 
     #[Route('/{id}/duplicate', name: 'duplicate', requirements: ['id' => '\\d+'], methods: ['POST'])]
@@ -365,7 +353,7 @@ final readonly class CmsPageAdminController
 
         $copyId = $this->writer->duplicate(
             $this->ordinaryPageOrFail($id)->id,
-            $lang->getLocale(),
+            $lang->locale,
             $this->support->translate('(copy)'),
         );
 
@@ -406,14 +394,13 @@ final readonly class CmsPageAdminController
         $filters = PageFilters::fromRequest($request);
 
         return new Response($this->twig->render(self::TRASH_TEMPLATE, [
-            'pages' => $this->pages->trash($lang->getLocale(), $filters),
+            'pages' => $this->pages->trash($lang->locale, $filters),
             'search' => $filters->search,
             // The whole bin, not the rows a search left: a badge that counts the
             // matches says the bin holds one page when it holds a hundred.
             'trash_count' => $this->pages->countInTrash(),
             'live_count' => $this->pages->countLive(),
-            'edit_locale' => $lang->getLocale(),
-            'edit_language_id' => $lang->getId(),
+            'edit_locale' => $lang->locale,
             'may_publish' => $this->mayPublish(),
         ]));
     }
@@ -432,7 +419,7 @@ final readonly class CmsPageAdminController
         }
 
         try {
-            $this->writer->restore($page->id, $lang->getLocale());
+            $this->writer->restore($page->id, $lang->locale);
         } catch (\DomainException $exception) {
             throw new BadRequestHttpException($exception->getMessage(), $exception);
         }
@@ -446,7 +433,7 @@ final readonly class CmsPageAdminController
     private function handleForm(Request $request, StoredPage $page): Response
     {
         $lang = $this->editLang($request);
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         $isNew = 0 === $page->id;
         $form = $this->buildForm($page, $isNew ? new StoredPageTexts($locale) : $this->rows->textsIn($page->id, $locale), $lang);
         $form->handleRequest($request);
@@ -487,7 +474,7 @@ final readonly class CmsPageAdminController
             // The list the editor came from, and what carries it to the next
             // screen and through the actions of this one.
             'back_url' => $this->urls->generate('admin.cms.pages.list', [
-                self::EDIT_LANGUAGE_PARAMETER => $lang->getId(),
+                EditedLocale::PARAMETER => $lang->locale,
                 ...PageFilters::fromReturnParameter((string) $request->query->get(PageFilters::RETURN, ''))->toQueryParams(),
             ]),
             'return_query' => PageFilters::returnQuery($request),
@@ -498,10 +485,9 @@ final readonly class CmsPageAdminController
             'page_id' => $isNew ? null : $page->id,
             'status' => $isNew ? PageStatus::Draft : $this->pages->statusOf($page, $locale),
             'edit_locale' => $locale,
-            'edit_language_id' => $lang->getId(),
             'ai_marked' => !$isNew && $this->pages->isAiMarked($page, $locale),
             'is_home' => $this->isHome($page),
-            'preview_url' => $isNew ? null : $this->pages->addressOf($page, $locale),
+            'preview_url' => $isNew ? null : $this->previewUrl($page, $locale),
             'documents' => $isNew ? [] : $this->documentRows->forPage($page->id, $locale),
             'document_extensions' => PageDocumentFormat::extensions(),
             'document_max_size' => (int) UploadedFile::getMaxFilesize(),
@@ -515,7 +501,7 @@ final readonly class CmsPageAdminController
             'may_change_documents' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Update),
             'may_delete_documents' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Delete),
             // The browser keeps the script until its version changes.
-            'assets_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-address.js').(string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/media-picker.js').(string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-documents.js').(string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/page-actions.js')), 0, 12),
+            'assets_version' => substr(hash('xxh3', implode('', array_map($this->assets->version(...), ['assets/page-address.js', 'assets/media-picker.js', 'assets/page-documents.js', 'assets/page-actions.js']))), 0, 12),
         ]));
     }
 
@@ -579,12 +565,13 @@ final readonly class CmsPageAdminController
         return $form->has($name) ? $form->get($name) : $form;
     }
 
-    private function buildForm(StoredPage $page, StoredPageTexts $texts, Lang $lang): FormInterface
+    private function buildForm(StoredPage $page, StoredPageTexts $texts, Language $lang): FormInterface
     {
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         $isNew = 0 === $page->id;
         $definitions = $this->fields->definitionsOfStored($page);
         $typeLabels = [];
+        $uploadUrl = $this->routeOrNull('admin.cms.media.add');
 
         foreach ($this->pageTypes->allDetails() as $code => $details) {
             $title = $details->title($locale);
@@ -623,8 +610,8 @@ final readonly class CmsPageAdminController
             'fields' => $this->fields->valuesFrom($page, $texts, $definitions),
         ], [
             'parent_source' => $this->urls->generate('admin.cms.partials.sources.pages', ['locale' => $locale] + ($isNew ? [] : ['except' => $page->id])),
-            'image_picker_url' => $this->urls->generate('admin.cms.media.picker'),
-            'image_upload_url' => $this->urls->generate('admin.cms.media.add'),
+            'image_picker_url' => $this->routeOrNull('admin.cms.media.picker'),
+            'image_upload_url' => $uploadUrl,
             'page_type_choices' => array_map(strval(...), array_keys($typeLabels)),
             'page_type_labels' => $typeLabels,
             'is_model' => 1 === $page->model,
@@ -633,11 +620,35 @@ final readonly class CmsPageAdminController
             'field_definitions' => $definitions,
             'field_locale' => $locale,
             'tag_choices' => $this->tags->namesById(),
-            'allow_image_upload' => $this->support->isGranted(CmsResources::MEDIA, AccessLevel::Create),
-            'address_proposal_url' => $this->urls->generate('admin.cms.pages.address_proposal', [self::EDIT_LANGUAGE_PARAMETER => $lang->getId()]),
-            'fixed_address_check_url' => $this->urls->generate('admin.cms.pages.fixed_address_check', [self::EDIT_LANGUAGE_PARAMETER => $lang->getId()]),
+            // The upload goes where the media screens are served: a host without them offers the picker no upload.
+            'allow_image_upload' => null !== $uploadUrl && $this->support->isGranted(CmsResources::MEDIA, AccessLevel::Create),
+            'address_proposal_url' => $this->urls->generate('admin.cms.pages.address_proposal', [EditedLocale::PARAMETER => $lang->locale]),
+            'fixed_address_check_url' => $this->urls->generate('admin.cms.pages.fixed_address_check', [EditedLocale::PARAMETER => $lang->locale]),
             'page_id' => $page->id,
         ]);
+    }
+
+    /**
+     * Where the preview of the page goes: its address under the base of the site in this language, so a site under a
+     * sub-folder is reached there (Thelia already gives a full address, which stays as it is).
+     */
+    private function previewUrl(StoredPage $page, string $locale): string
+    {
+        $path = $this->pages->addressOf($page, $locale);
+
+        return '' === $path ? '' : $this->siteBase->absolute($path, $locale);
+    }
+
+    /**
+     * The address of a screen another lot serves, null on a host that does not serve it yet.
+     */
+    private function routeOrNull(string $route): ?string
+    {
+        try {
+            return $this->urls->generate($route);
+        } catch (RouteNotFoundException) {
+            return null;
+        }
     }
 
     /**
@@ -772,9 +783,9 @@ final readonly class CmsPageAdminController
         $this->support->denyUnless(CmsResources::PAGE, $access, 'You are not allowed to change CMS pages.');
     }
 
-    private function editLang(Request $request): Lang
+    private function editLang(Request $request): Language
     {
-        return $this->languages->resolve($request);
+        return $this->languages->edited($request);
     }
 
     /**
@@ -790,7 +801,7 @@ final readonly class CmsPageAdminController
     private function backToList(Request $request, ?int $row = null): RedirectResponse
     {
         return $this->support->redirect('admin.cms.pages.list', [
-            self::EDIT_LANGUAGE_PARAMETER => $this->editLang($request)->getId(),
+            EditedLocale::PARAMETER => $this->editLang($request)->locale,
             ...$this->returnedFilters($request)->toQueryParams(),
             // The row acted on, where the screen was: a long list loaded again starts from the top.
         ], null === $row ? null : PageListPresenter::rowAnchor($row));
@@ -806,8 +817,8 @@ final readonly class CmsPageAdminController
     /**
      * Back to the settings, keeping the list the editor came from.
      */
-    private function backToEdit(Request $request, int $id, Lang $lang): RedirectResponse
+    private function backToEdit(Request $request, int $id, Language $lang): RedirectResponse
     {
-        return $this->support->redirectInLanguage('admin.cms.pages.edit', (string) $lang->getLocale(), ['id' => $id, ...PageFilters::returnQuery($request)]);
+        return $this->support->redirectInLanguage('admin.cms.pages.edit', $lang->locale, ['id' => $id, ...PageFilters::returnQuery($request)]);
     }
 }

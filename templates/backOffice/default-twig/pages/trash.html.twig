@@ -11,7 +11,7 @@
         {% endblock %}
 
         {% block actions %}
-            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.list', { edit_language_id: edit_language_id }) }}" data-testid="cms-trash-back">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.list', { edit_locale: edit_locale }) }}" data-testid="cms-trash-back">
                 <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
                 {{ 'Back to pages'|trans({}, 'theliacms') }}
                 <span class="badge bg-secondary ms-1">{{ live_count }}</span>
@@ -23,7 +23,7 @@
        page they deleted looks for it by name, and being told to scroll a bin of a
        hundred rows is the same problem one screen further along. #}
     <form method="get" action="{{ path('admin.cms.pages.trash') }}" class="card mb-3" data-testid="cms-trash-filters">
-        <input type="hidden" name="edit_language_id" value="{{ edit_language_id }}">
+        <input type="hidden" name="edit_locale" value="{{ edit_locale }}">
         <div class="card-body">
             <div class="row g-2 align-items-end">
                 <div class="col-md-9">
@@ -37,7 +37,7 @@
                         <i class="bi bi-search me-1" aria-hidden="true"></i>{{ 'Search'|trans({}, 'theliacms') }}
                     </button>
                     {% if search %}
-                        <a href="{{ path('admin.cms.pages.trash', { edit_language_id: edit_language_id }) }}"
+                        <a href="{{ path('admin.cms.pages.trash', { edit_locale: edit_locale }) }}"
                            class="btn btn-outline-secondary flex-shrink-0">{{ 'Clear'|trans({}, 'theliacms') }}</a>
                     {% endif %}
                 </div>
@@ -89,7 +89,7 @@
                                     {# Restoring puts the published content back online. #}
                                     {% if not may_publish %}
                                     {% elseif row.restorable %}
-                                        <form method="post" action="{{ path('admin.cms.pages.restore', { id: page.id, edit_language_id: edit_language_id }) }}">
+                                        <form method="post" action="{{ path('admin.cms.pages.restore', { id: page.id, edit_locale: edit_locale }) }}">
                                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Restore'|trans({}, 'theliacms') }}</button>
                                         </form>

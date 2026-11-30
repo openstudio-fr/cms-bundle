@@ -459,6 +459,7 @@ return [
     'Page shown when an address does not exist' => 'Page affichée quand une adresse n’existe pas',
     'Pages matching your search, with the pages they sit under' => 'Les pages qui correspondent à votre recherche, avec les pages dont elles dépendent',
     'Pages of answers' => 'Pages de réponses',
+    'Pagination' => 'Pagination',
     'Pages of the site, deepest levels folded until you open them' => 'Les pages du site, les niveaux inférieurs restant repliés jusqu\'à ce que vous les ouvriez',
     'Pages of this type are displayed with the cmspage-{code}.html.twig template of the theme.' => 'Les pages de ce type sont affichées avec le template d’affichage cmspage-{code}.html.twig du thème.',
     'Pages online' => 'Pages en ligne',

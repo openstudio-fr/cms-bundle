@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Media\Admin;
 
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
 use OpenStudio\CmsBundle\Media\Admin\MediaUpload;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
@@ -42,7 +43,7 @@ use TheliaCMS\Media\Video\VideoConversions;
 /**
  * Every write the media screens perform. Nothing is persisted in a controller.
  */
-final readonly class CmsMediaWriter
+final readonly class CmsMediaWriter implements ImageUploads
 {
     public function __construct(
         private MediaLibrary $media,

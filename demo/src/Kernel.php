@@ -57,10 +57,12 @@ use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
 use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Head\PageHeads;
 use OpenStudio\CmsBundle\Page\PageInvalidator;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
@@ -229,7 +231,8 @@ final class Kernel extends BaseKernel
             siteDescription: 'A Symfony application that runs the product without Thelia',
             senderAddress: 'cms@demo.example',
             // The address the site is served on: a browser given the site by `public/index.php` sets it, so that its links lead back to it.
-            siteUrl: self::variable('DEMO_SITE_URL') ?: 'https://demo.example',
+            // `none` gives a host that tells no address of its site: its links are built from the request (a test of a site under a sub-folder).
+            siteUrl: 'none' === self::variable('DEMO_SITE_URL') ? '' : (self::variable('DEMO_SITE_URL') ?: 'https://demo.example'),
             senderAttempts: 4,
             cacheTtl: 900,
             headingCheckMode: 'block',
@@ -289,6 +292,9 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PageTypeRows::class, PageTypeRows::class)->public();
             $services->alias('test.'.PageTagRows::class, PageTagRows::class)->public();
             $services->alias('test.'.PageRows::class, PageRows::class)->public();
+            $services->alias('test.'.PageTagWriter::class, PageTagWriter::class)->public();
+            $services->alias('test.'.PageDocumentRepository::class, PageDocumentRepository::class)->public();
+            $services->alias('test.'.PageDocumentStorage::class, PageDocumentStorage::class)->public();
             $services->alias('test.'.AdvertisedLanguages::class, AdvertisedLanguages::class)->public();
             $services->alias('test.'.ItemContentRows::class, ItemContentRows::class)->public();
             $services->alias('test.'.CatalogueItemTitles::class, CatalogueItemTitles::class)->public();

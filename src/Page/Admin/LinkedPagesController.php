@@ -12,11 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
-use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
-use OpenStudio\CmsBundle\Page\Admin\LinkedPagesFinder;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,7 +39,7 @@ final readonly class LinkedPagesController
     public function __construct(
         private Environment $twig,
         private AdminControllerSupport $support,
-        private EditLanguage $languages,
+        private Languages $languages,
         private LinkedPagesFinder $finder,
     ) {
     }
@@ -51,12 +50,12 @@ final readonly class LinkedPagesController
         $kind = LinkedPageKind::from($kind);
         $this->support->denyUnless($kind->resource(), AccessLevel::View, 'You are not allowed to access the CMS section.');
 
-        $lang = $this->languages->resolve($request);
-        $linked = $this->finder->find($kind, (string) $request->query->get('key', ''), $lang->getLocale()) ?? throw new NotFoundHttpException();
+        $lang = $this->languages->edited($request);
+        $linked = $this->finder->find($kind, (string) $request->query->get('key', ''), $lang->locale) ?? throw new NotFoundHttpException();
 
         return new Response($this->twig->render(self::TEMPLATE, [
             'linked' => $linked,
-            'edit_language_id' => $lang->getId(),
+            'edit_locale' => $lang->locale,
         ]));
     }
 }

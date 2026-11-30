@@ -1,0 +1,171 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Thelia package.
+ * http://www.thelia.net
+ *
+ * (c) OpenStudio <info@thelia.net>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace TheliaCMS\Tests\Integration\Page;
+
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Document\PageDocument;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Security\CmsResources;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Component\DomCrawler\Crawler;
+use Thelia\Core\Security\AccessManager;
+use Thelia\Model\Lang;
+use Thelia\Model\LangQuery;
+use Thelia\Test\FixtureFactory;
+use TheliaCMS\Http\Admin\TheliaAdminAssets;
+use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Tests\Contract\Admin\LinkedPagesScreenContract;
+use TheliaCMS\Tests\Contract\Admin\PageDocumentScreenContract;
+use TheliaCMS\Tests\Contract\Admin\PageScreenContract;
+use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
+
+/**
+ * The page screens on Thelia, requested over HTTP by an administrator: the contracts of the list, the settings, the
+ * bin, the bulk actions, the documents and the drawers of the pages behind a number, drawn in the layout of the Thelia
+ * back office, and what only this host has (the link to the content editor, the links of the screens not moved yet).
+ */
+final class PageScreenTest extends AdminScreenTestCase
+{
+    use LinkedPagesScreenContract;
+    use PageDocumentScreenContract;
+    use PageScreenContract;
+
+    protected function tearDown(): void
+    {
+        $storage = TheliaLocalFiles::documents();
+
+        foreach ($this->getPropelConnection()->query('SELECT file FROM cms_page_document')->fetchAll(\PDO::FETCH_COLUMN) as $file) {
+            $storage->delete((string) $file);
+        }
+
+        parent::tearDown();
+    }
+
+    public function testTheLinksOfTheListLeadToTheContentEditorOfThisHost(): void
+    {
+        $page = $this->createPage('Un contenu');
+
+        $screen = $this->screen('/admin/cms/pages');
+
+        self::assertSame(1, $screen->filterXPath(\sprintf('//*[@data-testid="cms-page-row-%d"]//a[contains(@href, "/admin/cms/pages/%1$d/content")]', $page->getId()))->count(), 'The content editor is served here: the row links to it.');
+    }
+
+    public function testALinkOfTheOldParameterStillOpensTheLanguageItNames(): void
+    {
+        $other = LangQuery::create()->filterByLocale($this->locale(), Criteria::NOT_EQUAL)->filterByActive(true)->findOne();
+        self::assertNotNull($other);
+        $page = $this->createPage('Ancien lien');
+
+        $screen = $this->screen(\sprintf('/admin/cms/pages/%d?edit_language_id=%d', $page->getId(), $other->getId()));
+
+        self::assertStringContainsString('edit_locale='.$other->getLocale(), (string) $screen->filterXPath('//*[@data-testid="cms-page-back-to-list"]')->attr('href'), 'The screen carries the language by its locale from there on.');
+    }
+
+    protected function openScreen(string $url): Crawler
+    {
+        return $this->screen($url);
+    }
+
+    protected function sendRequest(string $method, string $url, array $parameters = [], array $server = []): int
+    {
+        return $this->send($method, $url, $parameters, [] === $server ? self::SAME_SITE : $server);
+    }
+
+    protected function sendFiles(string $url, array $parameters, array $files, array $server): int
+    {
+        $this->client->request('POST', $url, $parameters, [] === $files ? [] : ['files' => $files], $server);
+
+        return $this->client->getResponse()->getStatusCode();
+    }
+
+    protected function lastScreen(): Crawler
+    {
+        return $this->client->getCrawler();
+    }
+
+    protected function followTheRedirect(): Crawler
+    {
+        return $this->client->followRedirect();
+    }
+
+    protected function lastLocation(): string
+    {
+        return (string) $this->client->getResponse()->headers->get('Location');
+    }
+
+    protected function lastBody(): string
+    {
+        return (string) $this->client->getResponse()->getContent();
+    }
+
+    protected function signInAsViewerOfPages(): void
+    {
+        $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
+            CmsResources::PAGE => [AccessManager::VIEW],
+        ]));
+    }
+
+    protected function pageRows(): PageRows
+    {
+        return $this->getService(PropelPageRows::class);
+    }
+
+    protected function pageWriter(): CmsPageWriter
+    {
+        return $this->getService(CmsPageWriter::class);
+    }
+
+    protected function adminPages(): CmsPageAdminRepository
+    {
+        return $this->getService(CmsPageAdminRepository::class);
+    }
+
+    protected function pageTags(): PageTagWriter
+    {
+        return $this->getService(PageTagWriter::class);
+    }
+
+    protected function scriptVersion(string $path): string
+    {
+        $this->screen('/admin/cms/tags');
+
+        // The adapter itself: the alias of the port is inlined into the services that ask for it.
+        return $this->getService(TheliaAdminAssets::class)->version($path);
+    }
+
+    protected function twoLocales(): array
+    {
+        $default = Lang::getDefaultLanguage()->getLocale();
+        $other = LangQuery::create()->filterByLocale($default, Criteria::NOT_EQUAL)->filterByActive(true)->findOne();
+        self::assertNotNull($other);
+
+        return [$default, $other->getLocale()];
+    }
+
+    protected function documentsOf(int $pageId, string $locale): array
+    {
+        return (new PageDocumentRepository(new PropelPageDocuments(), new PropelPageRows()))->forPage($pageId, $locale);
+    }
+
+    protected function documentFileExists(PageDocument $document): bool
+    {
+        return is_file(TheliaLocalFiles::documents()->path($document->file));
+    }
+}

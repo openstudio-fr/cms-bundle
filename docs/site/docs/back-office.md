@@ -4,10 +4,14 @@ The screens of the bundle live in the core and are served under `/admin/cms`. A 
 
 ## Screens served on Symfony
 
-`SymfonyRoutes::configure()` imports the attribute routes of eight controllers of the core.
+`SymfonyRoutes::configure()` imports the attribute routes of twelve controllers of the core.
 
 | Screen | Routes | Right to open it |
 |---|---|---|
+| Pages ([`CmsPageAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Page/Admin/CmsPageAdminController.php)) | `admin.cms.pages.list` `/admin/cms/pages`, `admin.cms.pages.create` `/admin/cms/pages/new`, `admin.cms.pages.from_type`, `admin.cms.pages.address_proposal`, `admin.cms.pages.fixed_address_check`, `admin.cms.pages.edit` `/admin/cms/pages/{id}`, `admin.cms.pages.publish`, `admin.cms.pages.unpublish`, `admin.cms.pages.remove_ai_mark`, `admin.cms.pages.visibility`, `admin.cms.pages.move`, `admin.cms.pages.place`, `admin.cms.pages.duplicate`, `admin.cms.pages.set_as_home`, `admin.cms.pages.delete`, `admin.cms.pages.trash` `/admin/cms/pages/trash`, `admin.cms.pages.restore` | Pages, view (each gesture asks the create, update, delete or publish level) |
+| Bulk actions on pages ([`CmsPageBulkController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Page/Admin/CmsPageBulkController.php)) | `admin.cms.pages.bulk` `POST /admin/cms/pages/bulk` | Pages, view; each action asks its own level |
+| Documents of a page ([`CmsPageDocumentController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Page/Admin/CmsPageDocumentController.php)) | `admin.cms.pages.documents.add` `/admin/cms/pages/{id}/documents`, `admin.cms.pages.documents.describe`, `admin.cms.pages.documents.order`, `admin.cms.pages.documents.delete` | Pages, view; update to add, describe and order, delete to delete |
+| Pages behind a number ([`LinkedPagesController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Page/Admin/LinkedPagesController.php)) | `admin.cms.linked_pages` `GET /admin/cms/linked-pages/{kind}` (`component`, `tag`, `page-type`, `media`) | The right of the screen the number is on |
 | Tags of pages ([`CmsTagAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Page/Admin/CmsTagAdminController.php)) | `admin.cms.tags.list` `/admin/cms/tags`, `admin.cms.tags.edit` `/admin/cms/tags/{id}`, `admin.cms.tags.delete` | Pages, view |
 | Forms ([`CmsFormAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/Admin/CmsFormAdminController.php)) | `admin.cms.forms.list` `/admin/cms/forms`, `admin.cms.forms.create` `/admin/cms/forms/new`, `admin.cms.forms.edit` `/admin/cms/forms/{id}`, `admin.cms.forms.delete`, `admin.cms.forms.field_save`, `admin.cms.forms.field_delete`, `admin.cms.forms.field_move` | Forms, view |
 | Answers ([`CmsSubmissionAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Form/Admin/CmsSubmissionAdminController.php)) | `admin.cms.forms.submissions` `/admin/cms/forms/{id}/submissions`, `admin.cms.forms.submissions_summary`, `admin.cms.forms.submissions_export` (`export.csv`, `export.json`), `admin.cms.forms.submissions_delete`, `admin.cms.forms.submissions_status`, `admin.cms.forms.submissions_bulk` | Answers, view; export needs the export right |
@@ -16,6 +20,8 @@ The screens of the bundle live in the core and are served under `/admin/cms`. A 
 | Documentation ([`CmsDocumentationController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Documentation/CmsDocumentationController.php)) | `admin.cms.documentation` `/admin/cms/documentation` | Pages, view |
 | Page source of the pickers ([`PageSourceController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Partial/Admin/PageSourceController.php)) | `admin.cms.partials.sources.pages` `GET /admin/cms/partials/sources/pages` | Pages, menus, forms or settings, view |
 | Scripts ([`CmsScriptAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Script/Admin/CmsScriptAdminController.php)) | `admin.cms.scripts.list`, `admin.cms.scripts.create`, `admin.cms.scripts.edit`, `admin.cms.scripts.delete`, under `/admin/cms/scripts` | Closed: 404 for everybody |
+
+The page screens link to screens another lot serves (the content editor, the media library). A host that does not serve them gets no link and no field: the content editor link, the image picker and the upload field of the page form are left out, and an item of the shop in a list of pages is named without a link. The page form offers no image upload on a Symfony host until the media screens are served; the native contents banner of the list is printed on a Thelia shop only.
 
 The page source answers the page pickers of the settings and forms screens: `?q=` searches pages by title (the answer lists the first 20 and says how many matched in `X-Total-Count`), `?id=` names the page already chosen, `?locale=` picks the language of the titles and `?except=` leaves out a page and the pages under it. It answers a JSON list of `id`, `name`, `label` and `path`.
 
@@ -70,7 +76,7 @@ Changes made on a screen are logged through the `ActivityLog` port: on Symfony, 
 
 ## Layout
 
-The screens extend `@CmsAdmin/base.html.twig` and embed `@CmsAdmin/_page_header.html.twig`. On Symfony the namespace `CmsAdmin` points to [`templates/admin/default/`](https://github.com/openstudio-fr/cms-bundle/tree/main/templates/admin/default), through the bundle's Twig loader at priority -10. A Twig path of your application for the same namespace wins:
+The screens extend `@CmsAdmin/base.html.twig` and embed `@CmsAdmin/_page_header.html.twig`. On Symfony the namespace `CmsAdmin` points to [`templates/admin/default/`](https://github.com/openstudio-fr/cms-bundle/tree/main/templates/admin/default), through the bundle's Twig loader at priority -10. Three more partials of the namespace are given what a screen of the pages needs: `_pagination.html.twig` (given `route`, `current_page`, `last_page`, `route_params`, `testid`: previous, the pages around the current one with the first and the last, an ellipsis, next), `_editor_scripts.html.twig` (given `location`: the scripts of a rich-text editor, none by default) and `_hook_cards.html.twig` (given `hooks` and `parameters`: the cards that modules add to a screen through hooks, none by default). A Twig path of your application for the same namespace wins:
 
 ```yaml
 # config/packages/twig.yaml
@@ -86,7 +92,7 @@ Your `templates/cms-admin/base.html.twig` then draws the screens inside your bac
 | `cms_admin_form_themes` | global | The form themes of the screens: `['bootstrap_5_layout.html.twig']` on Symfony ([`AdminFormThemesExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Twig/AdminFormThemesExtension.php)) |
 | `cms_asset(path)`, `cms_asset_version(path)` | function | The address and the version of a script or stylesheet of the screens |
 | `cms_admin_token()` | function | The token of a write |
-| `cms_admin_navigation()` | function | The entries of the CMS menu the user may open and the host serves: on Symfony, tags, forms, skills, documentation |
+| `cms_admin_navigation()` | function | The entries of the CMS menu the user may open and the host serves: on Symfony, pages, tags, forms, skills, settings, documentation |
 | `cms_admin_languages(editedLocale)` | function | The entries of the language switcher |
 | `cms_route_exists(name)` | function | Whether a route exists on this host |
 
@@ -94,6 +100,10 @@ These functions are registered by [`AdminTwigExtension`](https://github.com/open
 
 !!! note "To be written"
     How to replace `cms_admin_form_themes` with the form themes of your back-office: the global is a constant today, and no configuration key changes it. The Phoenix bridge (lot 6H) is planned to map it.
+
+## Site under a sub-folder
+
+A site served under a sub-folder of its host (`https://example.com/shop/`) keeps its links under that folder. The address of the site, `SiteConfiguration::siteUrl`, should say so (`https://example.com/shop`). When it is empty, the links the screens and the head of a page print (the preview of a page, the public link of the list, the home page of a language, the image shared) are built from the request, with its base path, so they stay under the folder too. A language that has a domain of its own is addressed on that domain.
 
 ## Edited language
 

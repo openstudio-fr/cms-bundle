@@ -1,0 +1,39 @@
+{# The pagination of a screen on a Symfony host: previous, the pages around the current one with the first and the last,
+   an ellipsis for what is left out, next. Given `route`, `current_page`, `last_page`, `route_params` (empty values are
+   dropped), `testid`. #}
+{% if last_page > 1 %}
+    {%- set params = route_params|filter(value => value is not null and value != '') -%}
+    {%- set start = max(1, current_page - 2) -%}
+    {%- set end = min(last_page, current_page + 2) -%}
+    <nav aria-label="{{ 'Pagination'|trans({}, 'theliacms') }}" data-testid="{{ testid }}">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item{{ current_page <= 1 ? ' disabled' : '' }}">
+                {% if current_page <= 1 %}
+                    <span class="page-link" aria-hidden="true">&lsaquo;</span>
+                {% else %}
+                    <a class="page-link" href="{{ path(route, params|merge({ page: current_page - 1 })) }}" aria-label="{{ 'Previous'|trans({}, 'theliacms') }}">&lsaquo;</a>
+                {% endif %}
+            </li>
+            {% if start > 1 %}
+                <li class="page-item"><a class="page-link" href="{{ path(route, params|merge({ page: 1 })) }}">1</a></li>
+                {% if start > 2 %}<li class="page-item disabled"><span class="page-link">&hellip;</span></li>{% endif %}
+            {% endif %}
+            {% for number in start..end %}
+                <li class="page-item{{ number == current_page ? ' active' : '' }}"{% if number == current_page %} aria-current="page"{% endif %}>
+                    <a class="page-link" href="{{ path(route, params|merge({ page: number })) }}">{{ number }}</a>
+                </li>
+            {% endfor %}
+            {% if end < last_page %}
+                {% if end < last_page - 1 %}<li class="page-item disabled"><span class="page-link">&hellip;</span></li>{% endif %}
+                <li class="page-item"><a class="page-link" href="{{ path(route, params|merge({ page: last_page })) }}">{{ last_page }}</a></li>
+            {% endif %}
+            <li class="page-item{{ current_page >= last_page ? ' disabled' : '' }}">
+                {% if current_page >= last_page %}
+                    <span class="page-link" aria-hidden="true">&rsaquo;</span>
+                {% else %}
+                    <a class="page-link" href="{{ path(route, params|merge({ page: current_page + 1 })) }}" aria-label="{{ 'Next'|trans({}, 'theliacms') }}">&rsaquo;</a>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+{% endif %}

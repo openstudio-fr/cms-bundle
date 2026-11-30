@@ -15,6 +15,9 @@ declare(strict_types=1);
 namespace App\Tests\Admin;
 
 use Doctrine\DBAL\Connection;
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
@@ -27,8 +30,8 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
  * Left open by lot 5E: the sitemap kept in the cache of a Symfony host is emptied when a page changes. The tag screen
- * writes through the invalidator of the core, so a tag renamed, recolored or deleted empties it, and the TTL is no
- * longer the only thing that holds until a page screen reaches this host.
+ * writes through the invalidator of the core, so a tag renamed, recolored or deleted empties it; so do the gestures of the page screens (a page published or taken
+ * offline), which write through the page writer and the same invalidator.
  */
 final class SitemapAfterTagChangeTest extends WebTestCase
 {
@@ -86,6 +89,25 @@ final class SitemapAfterTagChangeTest extends WebTestCase
         $this->client->request('POST', $form->getUri(), $form->getPhpValues(), [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
 
         self::assertSame('<old/>', $this->sitemap('<new/>'), 'No page shows the tag: nothing to drop.');
+    }
+
+    public function testGesturesOfThePageScreensEmptyTheSitemapCache(): void
+    {
+        $writer = self::getContainer()->get('test.'.CmsPageWriter::class);
+        self::assertInstanceOf(CmsPageWriter::class, $writer);
+        $id = $writer->saveDraft(null, 'fr_FR', new PageDraft(title: 'Dans le plan du site'));
+        $writer->saveContent($id, 'fr_FR', Document::richText('<h1>Dans le plan du site</h1><p>Écrite pour le test.</p>'));
+
+        foreach (['publish' => '/admin/cms/pages/%d/publish', 'unpublish' => '/admin/cms/pages/%d/unpublish'] as $gesture => $path) {
+            $this->sitemap('<old/>');
+            $action = \sprintf($path, $id);
+            $screen = $this->client->request('GET', '/admin/cms/pages/'.$id);
+            $form = $screen->filterXPath(\sprintf('//form[contains(@action, "%s")]', $action));
+            $this->client->request('POST', $form->form()->getUri(), $form->form()->getPhpValues(), [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+
+            self::assertResponseStatusCodeSame(302);
+            self::assertSame('<new/>', $this->sitemap('<new/>'), 'The sitemap is drawn again after '.$gesture.'.');
+        }
     }
 
     private function sitemap(string $drawn): string
