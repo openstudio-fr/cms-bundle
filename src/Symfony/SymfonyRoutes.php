@@ -20,7 +20,10 @@ use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
+use OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
+use OpenStudio\CmsBundle\Symfony\Http\AdminAssetController;
+use OpenStudio\CmsBundle\Symfony\Http\SymfonyAdminAssets;
 use OpenStudio\CmsBundle\Symfony\Media\MediaController;
 use OpenStudio\CmsBundle\Symfony\ReadApi\FormApiController;
 use OpenStudio\CmsBundle\Symfony\ReadApi\MenuApiController;
@@ -51,6 +54,15 @@ final class SymfonyRoutes
         foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsFormSubmitController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
+
+        // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there). Tags only so far.
+        $routes->import(CmsTagAdminController::class, 'attribute');
+
+        // The scripts and stylesheets of the screens, outside `/admin/cms`: the guard asks a right per section, a file is no screen.
+        $routes->add(SymfonyAdminAssets::ROUTE, '/cms/admin-assets/{path}')
+            ->controller(AdminAssetController::class)
+            ->methods(['GET', 'HEAD'])
+            ->requirements(['path' => '.+']);
 
         // The search page. Thelia keeps `/search` for the product search of a shop and hands it to the pages on a showcase site
         // (a condition on the route, which a Symfony host would need `symfony/expression-language` to compile): a Symfony host

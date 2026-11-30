@@ -12,13 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
-use OpenStudio\CmsBundle\Page\Admin\PageTagType;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagExistsException;
 use OpenStudio\CmsBundle\Page\PageTagName;
 use OpenStudio\CmsBundle\Page\PageTagRepository;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -31,8 +32,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
-use TheliaCMS\Page\PageTagWriter;
 use Twig\Environment;
 
 /**

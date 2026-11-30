@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Support;
 
+use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,8 +25,6 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class InMemoryLanguages implements Languages
 {
-    public const string PARAMETER = 'edit_locale';
-
     private const string SESSION_KEY = 'edit_locale';
 
     /**
@@ -74,7 +73,7 @@ final class InMemoryLanguages implements Languages
     public function edited(Request $request): Language
     {
         $session = $request->hasSession() ? $request->getSession() : null;
-        $requested = $this->offered($request->query->getString(self::PARAMETER));
+        $requested = $this->offered($request->query->getString(EditedLocale::PARAMETER));
 
         if ($requested instanceof Language) {
             $session?->set(self::SESSION_KEY, $requested->locale);

@@ -33,6 +33,8 @@ use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
@@ -42,6 +44,7 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
@@ -78,6 +81,8 @@ use OpenStudio\CmsBundle\Symfony\Form\SymfonyMailDelivery;
 use OpenStudio\CmsBundle\Symfony\Front\PageController;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Generation\StoredProvenanceMarks;
+use OpenStudio\CmsBundle\Symfony\Http\PsrActivityLog;
+use OpenStudio\CmsBundle\Symfony\Http\SymfonyAdminAssets;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Locale\ServedPageAlternates;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
@@ -179,6 +184,10 @@ final class SymfonyServices
             ->arg('$signInRoute', $signInRoute);
 
         $services->alias(AdministratorAccess::class, SymfonyAdministratorAccess::class);
+        // The changes made on a screen go to the PSR-3 logger of the application: no table of the bundle.
+        $services->alias(ActivityLog::class, PsrActivityLog::class);
+        // The scripts and stylesheets of the screens: a route of the bundle, no AssetMapper required of the host.
+        $services->alias(AdminAssets::class, SymfonyAdminAssets::class);
 
         // Built again in the container from its values, argument by name.
         $values = [];
@@ -239,7 +248,7 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsTagAdminController::class] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

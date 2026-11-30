@@ -17,10 +17,10 @@ namespace TheliaCMS\ImportExport\Step;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagName;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Page\PageTypeWriter;
 
 /**
@@ -122,7 +122,7 @@ final readonly class PageTaxonomy
             return null;
         }
 
-        return $this->tagWriter->add($name, $this->tagColorOf($page, $name, $report), $connection)->id;
+        return $this->tagWriter->add($name, $this->tagColorOf($page, $name, $report))->id;
     }
 
     /**

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony\Locale;
 
+use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
@@ -33,8 +34,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
  */
 final readonly class ConfiguredLanguages implements Languages
 {
-    public const string PARAMETER = 'edit_locale';
-
     public const string SESSION_KEY = 'openstudio_cms.edit_locale';
 
     public function __construct(
@@ -133,7 +132,7 @@ final readonly class ConfiguredLanguages implements Languages
     public function edited(Request $request): Language
     {
         $session = $request->hasSession() ? $request->getSession() : null;
-        $requested = $this->offered($request->query->getString(self::PARAMETER));
+        $requested = $this->offered($request->query->getString(EditedLocale::PARAMETER));
 
         if ($requested instanceof Language) {
             $session?->set(self::SESSION_KEY, $requested->locale);

@@ -16,8 +16,8 @@ namespace TheliaCMS\Tests\Integration\Kind;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageWriter;

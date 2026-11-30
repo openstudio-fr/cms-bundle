@@ -18,7 +18,7 @@
             </p>
         </div>
         <form method="post" action="{{ path('admin.cms.pages.native_content_notice.dismiss') }}">
-            <input type="hidden" name="_token" value="{{ assignToken() }}">
+            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
             <button type="submit" class="btn btn-sm btn-outline-secondary" data-testid="cms-native-content-notice-dismiss">
                 {{ 'Hide this message'|trans({}, 'theliacms') }}
             </button>

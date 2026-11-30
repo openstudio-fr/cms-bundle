@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Settings\Admin;
 
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
@@ -29,7 +30,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Settings\EditorProfileSeeder;

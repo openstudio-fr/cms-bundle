@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% set is_new = menu is null %}
 {% set issues = rows|filter(row => not row.target.isUsable)|length %}
@@ -23,10 +23,10 @@
 {% endblock %}
 
 {% block content %}
-    {% form_theme menu_form with bo_form_themes only %}
-    {% if item_form %}{% form_theme item_form with bo_form_themes only %}{% endif %}
+    {% form_theme menu_form with cms_admin_form_themes only %}
+    {% if item_form %}{% form_theme item_form with cms_admin_form_themes only %}{% endif %}
 
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: block('title') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
             {{ is_new ? 'New menu'|trans({}, 'theliacms') : menu.titleIn(edit_locale)|default('#' ~ menu.id) }}
             {% if not is_new %}<code class="ms-2 fs-6">{{ menu.code }}</code>{% endif %}
@@ -89,7 +89,7 @@
                             <div class="d-flex flex-wrap align-items-center gap-2">
                                 {% if not is_detached %}
                                     <form method="post" action="{{ path('admin.cms.menus.detach', { id: menu.id, edit_language_id: edit_language_id }) }}">
-                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                         <button class="btn btn-sm btn-outline-primary" type="submit" data-testid="cms-menu-detach">
                                             {{ 'Give this language a menu of its own'|trans({}, 'theliacms') }}
                                         </button>
@@ -179,14 +179,14 @@
                                             <td class="text-end" style="width: 12rem">
                                                 <div class="d-inline-flex gap-1">
                                                     <form method="post" action="{{ path('admin.cms.menus.entry_move', { id: menu.id, itemId: row.id, direction: 'up', edit_language_id: edit_language_id }) }}">
-                                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
                                                                 aria-label="{{ 'Move up'|trans({}, 'theliacms') }}" {{ row.canMoveUp ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                     <form method="post" action="{{ path('admin.cms.menus.entry_move', { id: menu.id, itemId: row.id, direction: 'down', edit_language_id: edit_language_id }) }}">
-                                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
                                                                 aria-label="{{ 'Move down'|trans({}, 'theliacms') }}" {{ row.canMoveDown ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-down" aria-hidden="true"></i>
@@ -198,7 +198,7 @@
                                                     </a>
                                                     <form method="post" action="{{ path('admin.cms.menus.entry_delete', { id: menu.id, itemId: row.id, edit_language_id: edit_language_id }) }}"
                                                           onsubmit="return confirm('{{ 'Remove this entry and everything nested under it?'|trans({}, 'theliacms')|e('js') }}')">
-                                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}">
                                                             <i class="bi bi-trash3" aria-hidden="true"></i>
                                                         </button>
@@ -218,7 +218,7 @@
                 <div class="card-header">{{ 'Menu settings'|trans({}, 'theliacms') }}</div>
                 <div class="card-body">
                     {{ form_start(menu_form) }}
-                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         {{ form_errors(menu_form) }}
                         {{ form_row(menu_form.title) }}
                         {{ form_row(menu_form.code) }}
@@ -244,7 +244,7 @@
                     </div>
                     <div class="card-body">
                         {{ form_start(item_form) }}
-                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             {# Errors that belong to the entry as a whole rather than to one of
                                its fields — being told nothing happened is worse than the refusal. #}
                             {{ form_errors(item_form) }}

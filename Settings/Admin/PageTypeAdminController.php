@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Settings\Admin;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\PageTemplateResolver;
@@ -38,7 +39,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Lang;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Page\PageTypeWriter;
@@ -348,7 +348,7 @@ final readonly class PageTypeAdminController
 
     private function backToEdit(string $code, Lang $lang): RedirectResponse
     {
-        return $this->support->redirectInLanguage('admin.cms.settings.page_types.edit', $lang->getId(), ['code' => $code]);
+        return $this->support->redirectInLanguage('admin.cms.settings.page_types.edit', (string) $lang->getLocale(), ['code' => $code]);
     }
 
     private static function blankToNull(?string $value): ?string

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Script\Admin;
 
 use OpenStudio\CmsBundle\Consent\ConsentSettings;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Script\Admin\CmsScriptRepository;
 use OpenStudio\CmsBundle\Script\Admin\CmsScriptType;
 use OpenStudio\CmsBundle\Script\Admin\ConsentSettingsType;
@@ -31,7 +32,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\CmsActivityLog;
 use Twig\Environment;
 

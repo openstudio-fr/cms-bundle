@@ -1,10 +1,10 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% block title %}{{ 'Bin'|trans({}, 'theliacms') }}{% endblock %}
 {% block body_testid %}cms-pages-trash{% endblock %}
 
 {% block content %}
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: 'Bin'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Bin'|trans({}, 'theliacms') } %}
         {% block title %}
             {{ 'Bin'|trans({}, 'theliacms') }}
             <span class="badge bg-secondary">{{ trash_count }}</span>
@@ -90,7 +90,7 @@
                                     {% if not may_publish %}
                                     {% elseif row.restorable %}
                                         <form method="post" action="{{ path('admin.cms.pages.restore', { id: page.id, edit_language_id: edit_language_id }) }}">
-                                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Restore'|trans({}, 'theliacms') }}</button>
                                         </form>
                                     {% else %}

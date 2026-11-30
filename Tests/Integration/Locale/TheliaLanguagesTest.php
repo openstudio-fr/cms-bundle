@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Locale;
 
+use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -88,6 +89,48 @@ final class TheliaLanguagesTest extends IntegrationTestCase
         self::assertNull($languages->find('en_US')?->domain, 'The address stays in the row, unused.');
     }
 
+    public function testALegacyLinkByIdStillEditsItsLanguage(): void
+    {
+        $languages = $this->languagesWith($this->site());
+        $session = $this->newSession();
+        $id = LangQuery::create()->findOneByLocale('en_US')?->getId();
+        $request = Request::create('http://localhost/admin/cms', 'GET', [EditLanguage::PARAMETER => $id]);
+        $request->setSession($session);
+
+        self::assertSame('en_US', $languages->edited($request)->locale);
+        self::assertSame('en_US', $languages->edited($this->askingToEdit(null, $session))->locale, 'The next screen edits it too.');
+    }
+
+    public function testALanguageIsAskedByItsCodeToo(): void
+    {
+        $languages = $this->languagesWith($this->site());
+        $request = Request::create('http://localhost/admin/cms', 'GET', [EditedLocale::PARAMETER => 'it']);
+        $request->setSession($this->newSession());
+
+        self::assertSame('it_IT', $languages->edited($request)->locale);
+    }
+
+    public function testALocaleBeatsAnIdWhenBothAreAsked(): void
+    {
+        $languages = $this->languagesWith($this->site());
+        $id = LangQuery::create()->findOneByLocale('fr_FR')?->getId();
+        $request = Request::create('http://localhost/admin/cms', 'GET', [EditLanguage::PARAMETER => $id, EditedLocale::PARAMETER => 'en_US']);
+        $request->setSession($this->newSession());
+
+        self::assertSame('en_US', $languages->edited($request)->locale);
+    }
+
+    public function testALanguageChosenByLocaleIsTheOneTheSessionOfTheShopHoldsAfterwards(): void
+    {
+        $languages = $this->languagesWith($this->site());
+        $session = $this->newSession();
+        self::assertInstanceOf(Session::class, $session);
+
+        $languages->edited($this->askingToEdit('en_US', $session));
+
+        self::assertSame('en_US', $session->getAdminEditionLang()->getLocale(), 'The product and folder screens of the shop follow the choice.');
+    }
+
     protected function languagesWith(array $languages): Languages
     {
         $given = array_map(static fn (Language $language): string => $language->locale, $languages);
@@ -153,8 +196,8 @@ final class TheliaLanguagesTest extends IntegrationTestCase
         $parameters = [];
 
         if (null !== $locale) {
-            // The switcher of the back office asks by id; a language the shop does not have has none.
-            $parameters[EditLanguage::PARAMETER] = LangQuery::create()->findOneByLocale($locale)?->getId() ?? 999999;
+            // A screen of the module asks by locale, whichever the language of the shop.
+            $parameters[EditedLocale::PARAMETER] = $locale;
         }
 
         $request = Request::create('http://localhost/admin/cms', 'GET', $parameters);

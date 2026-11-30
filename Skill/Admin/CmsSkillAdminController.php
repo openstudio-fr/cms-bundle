@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Skill\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Skill\Admin\CmsSkillType;
@@ -26,7 +27,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use Twig\Environment;
 
 /**

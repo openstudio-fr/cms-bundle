@@ -1,10 +1,10 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% block title %}{{ 'Skills'|trans({}, 'theliacms') }}{% endblock %}
 {% block body_testid %}cms-skills{% endblock %}
 
 {% block content %}
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: 'Skills'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Skills'|trans({}, 'theliacms') } %}
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.edit') }}">
                 <i class="bi bi-sliders me-1" aria-hidden="true"></i>{{ 'Settings'|trans({}, 'theliacms') }}
@@ -38,14 +38,14 @@
                                 {% if may_update %}
                                     <div class="d-inline-flex align-items-center gap-1">
                                         <form method="post" action="{{ path('admin.cms.skills.move', { code: skill.code, direction: 'up' }) }}">
-                                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-{{ skill.code }}"
                                                     aria-label="{{ 'Move %name% up'|trans({ '%name%': skill.name }, 'theliacms') }}" {{ loop.first ? 'disabled' : '' }}>
                                                 <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                         <form method="post" action="{{ path('admin.cms.skills.move', { code: skill.code, direction: 'down' }) }}">
-                                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-{{ skill.code }}"
                                                     aria-label="{{ 'Move %name% down'|trans({ '%name%': skill.name }, 'theliacms') }}" {{ loop.last ? 'disabled' : '' }}>
                                                 <i class="bi bi-arrow-down" aria-hidden="true"></i>

@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Form\FieldType;
 use OpenStudio\CmsBundle\Form\RetentionPolicy;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Form\Storage\StoredFormField;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
@@ -36,7 +37,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
@@ -132,7 +132,7 @@ final readonly class CmsFormAdminController
 
         $this->writer->delete($this->formOrFail($id));
 
-        return $this->support->redirectInLanguage('admin.cms.forms.list', $this->languages->resolve($request)->getId());
+        return $this->support->redirectInLanguage('admin.cms.forms.list', (string) $this->languages->resolve($request)->getLocale());
     }
 
     /**
@@ -356,6 +356,6 @@ final readonly class CmsFormAdminController
 
     private function backToEdit(int $id, Lang $lang): RedirectResponse
     {
-        return $this->support->redirectInLanguage('admin.cms.forms.edit', $lang->getId(), ['id' => $id]);
+        return $this->support->redirectInLanguage('admin.cms.forms.edit', (string) $lang->getLocale(), ['id' => $id]);
     }
 }

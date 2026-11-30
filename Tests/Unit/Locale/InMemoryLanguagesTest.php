@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Locale;
 
+use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\Languages;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -51,7 +52,7 @@ final class InMemoryLanguagesTest extends TestCase
 
     protected function askingToEdit(?string $locale, SessionInterface $session): Request
     {
-        $request = Request::create('/admin/cms', 'GET', null === $locale ? [] : [InMemoryLanguages::PARAMETER => $locale]);
+        $request = Request::create('/admin/cms', 'GET', null === $locale ? [] : [EditedLocale::PARAMETER => $locale]);
         $request->setSession($session);
 
         return $request;

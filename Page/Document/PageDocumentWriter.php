@@ -21,12 +21,12 @@ use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentUpload;
 use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
+use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Page\PageInvalidator;
 
 /**
  * Every write to the files of a page: the row and the file on disk go

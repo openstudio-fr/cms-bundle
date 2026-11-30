@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% block title %}{{ 'Prepare the SVG'|trans({}, 'theliacms') }}{% endblock %}
 {% block body_testid %}cms-media-svg{% endblock %}
@@ -527,7 +527,7 @@
 
                 {# Last, once the steps were read: what becomes of the file. #}
                 <form method="post" id="cms-svg-answer" action="{{ path('admin.cms.media.svg.submit', route_parameters) }}" class="card" data-testid="cms-svg-form">
-                    <input type="hidden" name="_token" value="{{ assignToken() }}">
+                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                     <input type="hidden" name="level" value="{{ level }}">
                     {% if lossy %}<input type="hidden" name="lossy" value="1">{% endif %}
                     {% for name, value in color_carry %}

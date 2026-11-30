@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Http\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +36,6 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Security\User\UserInterface;
 use Thelia\Tools\TokenProvider;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Security\TheliaAdministratorAccess;
 use TheliaCMS\TheliaCMS;
 
@@ -141,8 +141,8 @@ final class AdminControllerSupportTest extends TestCase
     public function testRedirectsInTheLanguageTheEditorWorksIn(): void
     {
         self::assertSame(
-            '/admin/cms/pages/7?q=news&edit_language_id=3#tab-documents',
-            $this->support()->redirectInLanguage('admin.cms.pages.edit', 3, ['id' => 7, 'q' => 'news', 'edit_language_id' => 1], 'tab-documents')->getTargetUrl(),
+            '/admin/cms/pages/7?q=news&edit_locale=en_US#tab-documents',
+            $this->support()->redirectInLanguage('admin.cms.pages.edit', 'en_US', ['id' => 7, 'q' => 'news', 'edit_locale' => 'fr_FR'], 'tab-documents')->getTargetUrl(),
         );
     }
 

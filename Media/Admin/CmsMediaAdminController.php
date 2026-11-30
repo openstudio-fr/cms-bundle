@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use OpenStudio\CmsBundle\Media\Admin\MediaDescriptionType;
 use OpenStudio\CmsBundle\Media\Admin\MediaItem;
@@ -46,7 +47,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\CatalogueItems;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
@@ -250,7 +250,7 @@ final readonly class CmsMediaAdminController
         // no alternative text is not publishable, and the moment it lands is
         // the moment the editor knows what it shows.
         if (1 === \count($upload->stored)) {
-            return $this->support->redirectInLanguage('admin.cms.media.edit', $lang->getId(), ['id' => $upload->stored[0]->id]);
+            return $this->support->redirectInLanguage('admin.cms.media.edit', (string) $lang->getLocale(), ['id' => $upload->stored[0]->id]);
         }
 
         // Several: the describe queue of these images, one after the other. A

@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {#
     The content screen of a page: the brief and the generator on
@@ -105,7 +105,7 @@
                             <form method="post" action="{{ subject.url(move) }}" class="d-inline" data-cms-step="{{ move }}"
                                   {%- if attribute(steps, move ~ '_section') %} data-cms-step-section="{{ attribute(steps, move ~ '_section') }}"{% endif %}
                                   data-testid="cms-content-{{ move }}">
-                                <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                 {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
                                 <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{ step ?: nothing }}" aria-label="{{ step ?: name }}"{% if not step %} disabled{% endif %}>
                                     <i class="bi {{ move == 'undo' ? 'bi-arrow-counterclockwise' : 'bi-arrow-clockwise' }}" aria-hidden="true"></i>
@@ -117,7 +117,7 @@
                 {# Right after Undo and Redo, before the rest: it is the action that matters, and a group that wraps keeps it with the others. A model of a page type is never published: its pages are. #}
                 {% if may_publish and subject.publishable %}
                     <form method="post" action="{{ subject.url('publish') }}" class="d-inline" data-testid="cms-content-publish" data-cms-publish>
-                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
                         {# Not `disabled`: a disabled button leaves the tab order and says nothing. The script and the server refuse the click. #}
                         <button type="submit" class="btn btn-sm btn-success" title="{{ subject.publishHint }}" aria-describedby="cms-content-publish-hint"{% if not subject.hasContent %} aria-disabled="true"{% endif %}>
@@ -128,7 +128,7 @@
                 {% endif %}
                 {% if may_publish and subject.routes.unpublish is defined %}
                     <form method="post" action="{{ subject.routes.unpublish }}" class="d-inline" data-testid="cms-content-unpublish">
-                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         <button type="submit" class="btn btn-sm btn-outline-danger">{{ 'Unpublish'|trans({}, 'theliacms') }}</button>
                     </form>
                 {% endif %}
@@ -238,10 +238,10 @@
                             <div class="d-flex flex-wrap gap-2">
                                 {% if translation.retranslate_form and ai_translation %}
                                     <div data-testid="cms-content-retranslate">
-                                        {% form_theme translation.retranslate_form with bo_form_themes only %}
+                                        {% form_theme translation.retranslate_form with cms_admin_form_themes only %}
                                         {{ form_start(translation.retranslate_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate', 'data-cms-confirm': 'Write this language again from the %language% version? The current draft is kept with the previous drafts.'|trans({ '%language%': translation.label }, 'theliacms') } }) }}
                                             {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             {{ form_widget(translation.retranslate_form.source, { attr: { hidden: 'hidden' } }) }}
                                             {% do translation.retranslate_form.source.setRendered %}
                                             <button type="submit" class="btn btn-sm btn-primary"{% if not may_generate %} disabled{% endif %}>
@@ -254,7 +254,7 @@
                                 {% if may_change %}
                                     <div data-testid="cms-content-translation-current">
                                         <form method="post" action="{{ subject.url('translation') }}">
-                                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             <input type="hidden" name="source" value="{{ translation.source }}">
                                             <button type="submit" class="btn btn-sm btn-outline-secondary">
                                                 <i class="bi bi-check2" aria-hidden="true"></i> {{ 'Mark it up to date'|trans({}, 'theliacms') }}
@@ -299,10 +299,10 @@
                             {{ 'The generator reads the brief of the type %type% first: write here what is particular to this page.'|trans({ '%type%': subject.target.typeTitle }, 'theliacms') }}
                         </p>
                     {% endif %}
-                    {% form_theme brief_form with bo_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                    {% form_theme brief_form with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
                     {{ form_start(brief_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' }|merge(replaces_draft ? { 'data-cms-confirm': 'Replace the whole draft? Its %count% section(s) will be lost.'|trans({ '%count%': subject.document.sections|length }, 'theliacms') } : {}) }) }}
                         {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
-                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         {{ form_row(brief_form.text) }}
                         <div class="row g-2">
                             <div class="col-6">{{ form_row(brief_form.tone) }}</div>
@@ -367,10 +367,10 @@
                         <section class="cms-content__section" data-testid="cms-content-change">
                             <h2 class="cms-content__heading">{{ 'Ask for a change'|trans({}, 'theliacms') }}</h2>
                             <p class="text-muted small">{{ 'On the whole draft: the sections the change does not concern are kept as they are.'|trans({}, 'theliacms') }}</p>
-                            {% form_theme change_form with bo_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                            {% form_theme change_form with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
                             {{ form_start(change_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' } }) }}
                                 {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                 {{ form_row(change_form.text, { label: false }) }}
                                 {{ form_row(change_form.reference, { attr: { 'data-testid': 'cms-content-change-reference' } }) }}
                                 <button type="submit" class="btn btn-outline-primary" data-testid="cms-content-revise">
@@ -390,7 +390,7 @@
                         {# Dragged by its handle, dropped elsewhere in the list: the script
                            posts the new rank to the address the arrows post to. The token
                            travels in the body, never in a URL. #}
-                        <ol class="cms-content__sections"{% if reorderable %} data-cms-reorder="{{ subject.url('move') }}" data-cms-reorder-token="{{ assignToken() }}"{% endif %}>
+                        <ol class="cms-content__sections"{% if reorderable %} data-cms-reorder="{{ subject.url('move') }}" data-cms-reorder-token="{{ cms_admin_token() }}"{% endif %}>
                             {% for section in sections %}
                                 <li class="cms-content__item" data-section="{{ section.id }}" data-component="{{ section.component }}" data-cms-section-item>
                                     <div class="cms-content__item-head">
@@ -408,7 +408,7 @@
                                                 {# The first section has nowhere to go up to, the last nowhere down to. #}
                                                 {% if not loop.first %}
                                                     <form method="post" action="{{ subject.url('move') }}" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-up-{{ section.id }}">
-                                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
                                                         <input type="hidden" name="section" value="{{ section.id }}">
                                                         <input type="hidden" name="direction" value="up">
@@ -419,7 +419,7 @@
                                                 {% endif %}
                                                 {% if not loop.last %}
                                                     <form method="post" action="{{ subject.url('move') }}" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-down-{{ section.id }}">
-                                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
                                                         <input type="hidden" name="section" value="{{ section.id }}">
                                                         <input type="hidden" name="direction" value="down">
@@ -431,7 +431,7 @@
                                                 {# A component the site put away is not copied, as it is not added. #}
                                                 {% if section.duplicable %}
                                                     <form method="post" action="{{ subject.url('duplicate') }}" class="cms-content__item-move-form" data-cms-duplicate data-testid="cms-section-duplicate-{{ section.id }}">
-                                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
                                                         <input type="hidden" name="section" value="{{ section.id }}">
                                                         <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Duplicate this section'|trans({}, 'theliacms') }}" aria-label="{{ 'Duplicate section %rank%'|trans({ '%rank%': section.rank }, 'theliacms') }}">
@@ -440,7 +440,7 @@
                                                     </form>
                                                 {% endif %}
                                                 <form method="post" action="{{ subject.url('remove') }}" class="cms-content__item-remove-form" data-cms-remove data-testid="cms-section-remove-{{ section.id }}">
-                                                    <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                     {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
                                                     <input type="hidden" name="section" value="{{ section.id }}">
                                                     <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="{{ 'Remove this section'|trans({}, 'theliacms') }}" aria-label="{{ 'Remove section %rank%'|trans({ '%rank%': section.rank }, 'theliacms') }}">
@@ -485,10 +485,10 @@
                                                 </form>
                                             </div>
                                             <p class="cms-content__add-hint">{{ 'Rewrite this section'|trans({}, 'theliacms') }}</p>
-                                            {% form_theme section.form with bo_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                                            {% form_theme section.form with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
                                             {{ form_start(section.form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' } }) }}
                                                 {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                                <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                 {{ form_widget(section.form.section) }}
                                                 {{ form_row(section.form.text, { label: false }) }}
                                                 {{ form_row(section.form.reference, { attr: { 'data-testid': 'cms-section-rewrite-reference-' ~ section.id } }) }}
@@ -511,7 +511,7 @@
                         <h2 class="cms-content__heading">{{ 'Translation'|trans({}, 'theliacms') }}</h2>
                         <p class="text-muted small">{{ 'If this language translates another one, say which, to be told when that one changes.'|trans({}, 'theliacms') }}</p>
                         <form method="post" action="{{ subject.url('translation') }}" class="d-flex flex-wrap gap-2 align-items-end">
-                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <div>
                                 <label class="form-label small" for="cms-content-translation-source">{{ 'Translates'|trans({}, 'theliacms') }}</label>
                                 <select class="form-select form-select-sm" id="cms-content-translation-source" name="source">
@@ -537,7 +537,7 @@
                                     <time datetime="{{ draft.date|date('c') }}">{{ draft.date|date('d/m/Y H:i') }}</time>
                                     <span class="text-muted">{{ '%count% section(s)'|trans({ '%count%': draft.sections }, 'theliacms') }}</span>
                                     <form method="post" action="{{ subject.url('restore') }}" data-cms-restore data-testid="cms-content-restore-{{ draft.id }}">
-                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                         {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
                                         <input type="hidden" name="revision" value="{{ draft.id }}">
                                         <button type="submit" class="btn btn-sm btn-outline-secondary">
@@ -632,10 +632,10 @@
                     <div class="cms-content__empty" data-testid="cms-content-translate">
                         <p class="cms-content__empty-title">{{ 'This page is written in %languages%, not in this language yet'|trans({ '%languages%': subject.translationSources|map(source => source.label)|join(', ') }, 'theliacms') }}</p>
                         <p class="cms-content__empty-hint">{{ 'The generator can write this language from one of them: the same sections, their texts written for the new reader. Or write it from a brief of its own on the left.'|trans({}, 'theliacms') }}</p>
-                        {% form_theme translate_form with bo_form_themes only %}
+                        {% form_theme translate_form with cms_admin_form_themes only %}
                         {{ form_start(translate_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate', class: 'cms-content__translate' } }) }}
                             {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
-                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             {% if subject.translationSources|length > 1 %}
                                 {{ form_row(translate_form.source) }}
                             {% else %}
@@ -683,7 +683,7 @@
                                 {% for component in group.choices %}
                                     <li>
                                         <form method="post" action="{{ subject.url('add') }}" data-cms-add data-testid="cms-content-add-{{ component.name }}">
-                                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
                                             <input type="hidden" name="component" value="{{ component.name }}">
                                             <button type="submit" class="cms-content__add-choice" title="{{ component.name }}">
@@ -703,9 +703,9 @@
                                in the preview, kept as a prototype of the site and added to
                                the draft from the panel on the left. #}
                             <h3 class="cms-content__add-family">{{ 'A new component'|trans({}, 'theliacms') }}</h3>
-                            {% form_theme prototype_reference.request with bo_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                            {% form_theme prototype_reference.request with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
                             <form method="post" action="{{ subject.url('component_generate') }}" class="cms-content__prototype-form" enctype="multipart/form-data" data-cms-generate novalidate data-testid="cms-content-prototype-request">
-                                <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                 <label class="form-label" for="cms-content-prototype-request">{{ 'Prototype a component'|trans({}, 'theliacms') }}</label>
                                 <textarea class="form-control" id="cms-content-prototype-request" name="request" rows="3" required
                                           placeholder="{{ 'A table of two to four plans side by side, one put forward'|trans({}, 'theliacms') }}"></textarea>

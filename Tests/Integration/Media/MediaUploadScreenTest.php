@@ -200,7 +200,7 @@ final class MediaUploadScreenTest extends AdminScreenTestCase
 
         $stored = $this->getService(CmsMediaLibrary::class)->images();
         self::assertCount(1, $stored);
-        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_language_id=%d', $stored[0]->id, $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_locale=%s', $stored[0]->id, \Thelia\Model\LangQuery::create()->findPk($this->languageId())?->getLocale()), (string) $this->client->getResponse()->headers->get('Location'));
     }
 
     public function testTheListIsAPlaceToDropFilesOn(): void

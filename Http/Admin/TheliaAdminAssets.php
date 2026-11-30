@@ -12,19 +12,19 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Twig;
+namespace TheliaCMS\Http\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
+use OpenStudio\CmsBundle\Http\Admin\AdminAssetSource;
 use Symfony\Component\Filesystem\Exception\IOExceptionInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\TheliaCMS;
-use Twig\Environment;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFunction;
+use TwigEngine\Extension\AssetExtension;
 
 /**
  * A script or a stylesheet of the back office of the module, served as the
- * installed module holds it: `{{ cms_asset('assets/content-editor.js') }}`.
+ * installed module holds it.
  *
  * `module_asset()` of the core copies an asset to the public directory the
  * first time a page asks for it and, outside debug mode, never again: after
@@ -32,35 +32,31 @@ use Twig\TwigFunction;
  * before. The copy is replaced here when it no longer matches its source,
  * by size or by date: the core's copy keeps the date of its source, so a
  * copy that is up to date costs two reads of the disk and nothing more.
+ *
+ * `module_asset()` is reached through the service behind it, not through the Twig environment: the environment
+ * builds the extension that asks for this adapter.
  */
-final class BackOfficeAssetExtension extends AbstractExtension
+final readonly class TheliaAdminAssets implements AdminAssets
 {
-    private const string SOURCE = __DIR__.'/../templates/backOffice/default-twig/';
-
-    public function getFunctions(): array
+    public function __construct(private AssetExtension $moduleAssets)
     {
-        return [
-            new TwigFunction('cms_asset', $this->asset(...), ['needs_environment' => true]),
-            new TwigFunction('cms_asset_version', static fn (string $path): string => substr(hash('xxh3', (string) @filemtime(self::SOURCE.$path)), 0, 12)),
-        ];
     }
 
-    public function asset(Environment $twig, string $path): string
+    public function url(string $path): string
     {
-        $moduleAsset = $twig->getFunction('module_asset')?->getCallable();
-
-        if (!\is_callable($moduleAsset)) {
-            throw new \LogicException('cms_asset() needs module_asset() of the TwigEngine module.');
-        }
-
-        $url = (string) $moduleAsset(TheliaCMS::getModuleCode(), $path);
+        $url = $this->moduleAssets->moduleAsset(TheliaCMS::getModuleCode(), $path);
         $served = self::servedFile($url);
 
         if (null !== $served) {
-            self::refresh(self::SOURCE.$path, $served);
+            self::refresh(AdminAssetSource::directory().'/'.$path, $served);
         }
 
         return $url;
+    }
+
+    public function version(string $path): string
+    {
+        return AdminAssetSource::versionOf($path);
     }
 
     /**

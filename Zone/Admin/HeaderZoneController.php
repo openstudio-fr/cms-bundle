@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Zone\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
@@ -52,14 +52,14 @@ final readonly class HeaderZoneController
         if ($request->isMethod('POST')) {
             $this->support->denyUnless(CmsResources::PAGE, AccessLevel::Update, 'You are not allowed to change CMS pages.');
 
-            return $this->open($this->zones->ensure(), (int) $lang->getId());
+            return $this->open($this->zones->ensure(), (string) $lang->getLocale());
         }
 
         $this->support->denyUnless(CmsResources::PAGE, AccessLevel::View, 'You are not allowed to see CMS pages.');
         $zone = $this->zones->find();
 
         if (null !== $zone) {
-            return $this->open($zone, (int) $lang->getId());
+            return $this->open($zone, (string) $lang->getLocale());
         }
 
         return new Response($this->twig->render(self::TEMPLATE, [
@@ -68,8 +68,8 @@ final readonly class HeaderZoneController
         ]));
     }
 
-    private function open(StoredPage $zone, int $languageId): Response
+    private function open(StoredPage $zone, string $locale): Response
     {
-        return $this->support->redirectInLanguage('admin.cms.pages.content.edit', $languageId, ['id' => $zone->id]);
+        return $this->support->redirectInLanguage('admin.cms.pages.content.edit', $locale, ['id' => $zone->id]);
     }
 }

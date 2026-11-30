@@ -1,12 +1,12 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% block title %}{{ item.title }}{% endblock %}
 {% block body_testid %}cms-media-edit{% endblock %}
 
 {% block content %}
-    {% form_theme form with bo_form_themes only %}
+    {% form_theme form with cms_admin_form_themes only %}
 
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: block('title') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
             {{ parent() }}
             {% if not item.isDescribed %}
@@ -109,7 +109,7 @@
 
                         <form method="post" class="d-flex flex-column gap-2" data-testid="cms-icon-rename"
                               action="{{ path('admin.cms.media.icon_rename', list_parameters|merge({ id: item.id, edit_language_id: edit_language_id })) }}">
-                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <label for="cms-icon-rename-name" class="form-label small mb-0">{{ 'Icon name'|trans({}, 'theliacms') }}</label>
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text font-monospace">cms:</span>
@@ -120,7 +120,7 @@
 
                         <form method="post" data-testid="cms-icon-remove"
                               action="{{ path('admin.cms.media.icon_remove', list_parameters|merge({ id: item.id, edit_language_id: edit_language_id })) }}">
-                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <button type="submit" class="btn btn-sm btn-outline-secondary" data-testid="cms-icon-remove-submit" {{ icon_citation.isCited ? 'disabled' : '' }}>{{ 'Remove the icon name'|trans({}, 'theliacms') }}</button>
                         </form>
 
@@ -172,7 +172,7 @@
             {# `novalidate`: the alternative text is required *unless* the image
                is decorative, and the browser cannot know that. #}
             {{ form_start(form, { attr: { novalidate: 'novalidate' } }) }}
-                <input type="hidden" name="_token" value="{{ assignToken() }}">
+                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                 {# A video has neither alternative text nor decorative flag, and the
                    text of an icon belongs to where it is placed. #}
                 {% if item.iconName is not null %}
@@ -214,7 +214,7 @@
                browser's confirm(). #}
             <form method="post" class="mt-3 pt-3 border-top" data-cms-media-delete
                   action="{{ path('admin.cms.media.delete', list_parameters|merge({ id: item.id, edit_language_id: edit_language_id })) }}">
-                <input type="hidden" name="_token" value="{{ assignToken() }}">
+                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                 <button type="submit" class="btn btn-sm btn-outline-danger" {{ used_by > 0 ? 'disabled' : '' }}>
                     <i class="bi bi-trash3 me-1" aria-hidden="true"></i>{{ (item.video ? 'Delete this video' : 'Delete this image')|trans({}, 'theliacms') }}
                 </button>

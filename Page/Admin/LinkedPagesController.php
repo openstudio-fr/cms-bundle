@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use Twig\Environment;
 
 /**

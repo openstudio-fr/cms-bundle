@@ -1,12 +1,12 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% block title %}{{ 'Site settings'|trans({}, 'theliacms') }}{% endblock %}
 {% block body_testid %}cms-settings{% endblock %}
 
 {% block content %}
-    {% form_theme form with bo_form_themes only %}
+    {% form_theme form with cms_admin_form_themes only %}
 
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: 'Site settings'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Site settings'|trans({}, 'theliacms') } %}
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.list') }}" data-testid="cms-settings-page-types">
                 <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>{{ 'Page templates'|trans({}, 'theliacms') }}
@@ -21,7 +21,7 @@
     {% endembed %}
 
     {{ form_start(form) }}
-        <input type="hidden" name="_token" value="{{ assignToken() }}">
+        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
         {{ form_errors(form) }}
 
         <div class="row g-3">

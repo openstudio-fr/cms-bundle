@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Menu\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Menu\Admin\CmsMenuType;
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
@@ -32,7 +33,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
@@ -155,7 +155,7 @@ final readonly class CmsMenuAdminController
 
         $this->writer->deleteMenu($menu);
 
-        return $this->support->redirectInLanguage('admin.cms.menus.list', $this->languages->resolve($request)->getId());
+        return $this->support->redirectInLanguage('admin.cms.menus.list', (string) $this->languages->resolve($request)->getLocale());
     }
 
     /**
@@ -588,6 +588,6 @@ final readonly class CmsMenuAdminController
 
     private function backToEdit(int $id, Lang $lang): RedirectResponse
     {
-        return $this->support->redirectInLanguage('admin.cms.menus.edit', $lang->getId(), ['id' => $id]);
+        return $this->support->redirectInLanguage('admin.cms.menus.edit', (string) $lang->getLocale(), ['id' => $id]);
     }
 }

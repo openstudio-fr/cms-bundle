@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Locale;
 
+use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
@@ -193,7 +194,7 @@ final class ConfiguredLanguagesTest extends KernelTestCase
 
     protected function askingToEdit(?string $locale, SessionInterface $session): Request
     {
-        $request = Request::create('/admin/cms', 'GET', null === $locale ? [] : [ConfiguredLanguages::PARAMETER => $locale]);
+        $request = Request::create('/admin/cms', 'GET', null === $locale ? [] : [EditedLocale::PARAMETER => $locale]);
         $request->setSession($session);
 
         return $request;

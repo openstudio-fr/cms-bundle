@@ -1,10 +1,10 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% block title %}{{ 'Media'|trans({}, 'theliacms') }}{% endblock %}
 {% block body_testid %}cms-media-list{% endblock %}
 
 {% block content %}
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: 'Media'|trans({}, 'theliacms') } %}{% endembed %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Media'|trans({}, 'theliacms') } %}{% endembed %}
 
     {# The form posts on its own so it keeps working without JavaScript:
        files chosen are sent at once. The script of the screen makes it a
@@ -36,7 +36,7 @@
               describeLater: 'Describe later'|trans({}, 'theliacms'),
               showVideos: 'See the video added|See the %count% videos added'|trans({}, 'theliacms'),
           }|json_encode }}">
-        <input type="hidden" name="_token" value="{{ assignToken() }}">
+        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
         <div class="d-flex flex-wrap gap-3 align-items-center">
             <i class="bi bi-cloud-arrow-up fs-3 text-body-secondary" aria-hidden="true"></i>
             <div class="flex-grow-1">
@@ -211,7 +211,7 @@
         <form method="post" id="cms-media-bulk" data-cms-media-bulk data-testid="cms-media-bulk"
               class="d-flex flex-wrap align-items-center gap-2 mb-3 p-2 border rounded bg-body-tertiary sticky-top"
               action="{{ path('admin.cms.media.bulk', query.addressParameters|merge({ edit_language_id: edit_language_id })) }}">
-            <input type="hidden" name="_token" value="{{ assignToken() }}">
+            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
             <div class="form-check mb-0 me-2">
                 <input class="form-check-input" type="checkbox" id="cms-media-select-all" data-cms-media-select-all hidden>
                 <label class="form-check-label small" for="cms-media-select-all" data-cms-media-selected hidden>{{ 'Select the page'|trans({}, 'theliacms') }}</label>

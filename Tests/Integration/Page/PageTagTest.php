@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Page\PageCard;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagExistsException;
 use OpenStudio\CmsBundle\Page\PageTagRepository;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
@@ -32,7 +33,6 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsTagQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Model\Map\CmsTagTableMap;
-use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

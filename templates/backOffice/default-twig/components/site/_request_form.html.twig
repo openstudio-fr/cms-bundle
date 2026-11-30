@@ -11,7 +11,7 @@
           failed: 'The request failed (%status%). Nothing was changed.'|trans({}, 'theliacms'),
       }|json_encode }}"
       onsubmit="this.querySelector('[data-busy]').hidden = false; this.querySelector('button[type=submit]').disabled = true;">
-    <input type="hidden" name="_token" value="{{ assignToken() }}">
+    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
     {% for name, value in hidden|default({}) %}
         <input type="hidden" name="{{ name }}" value="{{ value }}">
     {% endfor %}

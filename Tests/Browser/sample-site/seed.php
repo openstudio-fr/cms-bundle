@@ -113,7 +113,7 @@ $held = static function (string $public, string $property) use ($container): obj
 
 $pages = $held(TheliaCMS\Page\Admin\CmsPageAdminController::class, 'writer');
 $media = $held(TheliaCMS\Media\Admin\CmsMediaAdminController::class, 'writer');
-$tags = $held(TheliaCMS\Page\Admin\CmsTagAdminController::class, 'writer');
+$tags = $held(OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController::class, 'writer');
 $types = $held(TheliaCMS\Settings\Admin\PageTypeAdminController::class, 'writer');
 $typeList = $held(TheliaCMS\Settings\Admin\PageTypeAdminController::class, 'pageTypes');
 $menus = $held(TheliaCMS\Menu\Admin\CmsMenuAdminController::class, 'writer');

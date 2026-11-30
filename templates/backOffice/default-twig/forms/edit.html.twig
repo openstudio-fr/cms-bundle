@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% set is_new = cms_form is null %}
 
@@ -16,10 +16,10 @@
 {% endblock %}
 
 {% block content %}
-    {% form_theme settings_form with bo_form_themes only %}
-    {% if field_form %}{% form_theme field_form with bo_form_themes only %}{% endif %}
+    {% form_theme settings_form with cms_admin_form_themes only %}
+    {% if field_form %}{% form_theme field_form with cms_admin_form_themes only %}{% endif %}
 
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: block('title') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
             {{ is_new ? 'New form'|trans({}, 'theliacms') : cms_form_title|default('#' ~ cms_form.id) }}
             {% if not is_new %}<code class="ms-2 fs-6">{{ cms_form.code }}</code>{% endif %}
@@ -90,14 +90,14 @@
                                             <td class="text-end datatable-sticky-actions" style="width: 12rem">
                                                 <div class="d-inline-flex gap-1">
                                                     <form method="post" action="{{ path('admin.cms.forms.field_move', { id: cms_form.id, fieldId: row.field.id, direction: 'up', edit_language_id: edit_language_id }) }}">
-                                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
                                                                 aria-label="{{ 'Move up'|trans({}, 'theliacms') }}" {{ row.canMoveUp ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                     <form method="post" action="{{ path('admin.cms.forms.field_move', { id: cms_form.id, fieldId: row.field.id, direction: 'down', edit_language_id: edit_language_id }) }}">
-                                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
                                                                 aria-label="{{ 'Move down'|trans({}, 'theliacms') }}" {{ row.canMoveDown ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-down" aria-hidden="true"></i>
@@ -109,7 +109,7 @@
                                                     </a>
                                                     <form method="post" action="{{ path('admin.cms.forms.field_delete', { id: cms_form.id, fieldId: row.field.id, edit_language_id: edit_language_id }) }}"
                                                           onsubmit="return confirm('{{ 'Remove this field? The answers already received keep it.'|trans({}, 'theliacms')|e('js') }}')">
-                                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}">
                                                             <i class="bi bi-trash3" aria-hidden="true"></i>
                                                         </button>
@@ -132,7 +132,7 @@
                 </div>
                 <div class="card-body">
                     {{ form_start(settings_form) }}
-                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         {{ form_errors(settings_form) }}
 
                         {{ form_row(settings_form.title) }}
@@ -190,7 +190,7 @@
                     </div>
                     <div class="card-body">
                         {{ form_start(field_form) }}
-                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             {{ form_errors(field_form) }}
                             {{ form_row(field_form.type) }}
                             {{ form_row(field_form.label) }}

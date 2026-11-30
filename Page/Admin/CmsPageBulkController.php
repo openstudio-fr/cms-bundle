@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\Admin\PageBulkAction;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PublicationRefusal;
@@ -28,7 +29,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use Twig\Environment;
 
 /**
@@ -301,6 +301,6 @@ final readonly class CmsPageBulkController
     {
         $this->support->flash($request, $type, $message);
 
-        return $this->support->redirectInLanguage('admin.cms.pages.list', (int) $lang->getId(), PageFilters::fromRequest($request)->toQueryParams());
+        return $this->support->redirectInLanguage('admin.cms.pages.list', (string) $lang->getLocale(), PageFilters::fromRequest($request)->toQueryParams());
     }
 }

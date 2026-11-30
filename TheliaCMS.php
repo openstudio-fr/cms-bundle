@@ -32,6 +32,8 @@ use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Http\SharedPageCache;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
@@ -103,6 +105,8 @@ use TheliaCMS\Form\TheliaMailDelivery;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Generation\TheliaProvenanceMarks;
+use TheliaCMS\Http\Admin\CmsAdminTemplatesCompiler;
+use TheliaCMS\Http\Admin\TheliaAdminAssets;
 use TheliaCMS\Http\SharedCache\CmsSharedCacheContributor;
 use TheliaCMS\Http\SharedCache\CoreSharedCache;
 use TheliaCMS\Http\SharedCache\SharedMaxAgeCapListener;
@@ -119,6 +123,7 @@ use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Menu\TheliaCatalogueMenuTargets;
 use TheliaCMS\Notice\NativeContentConsoleNotice;
+use TheliaCMS\Page\Admin\CmsActivityLog;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\Kind\KindContents;
@@ -481,7 +486,7 @@ class TheliaCMS extends BaseModule
 
     public static function getCompilers(): array
     {
-        return [new CmsAdminResourcesCompiler(), new WebhookEventsCompiler()];
+        return [new CmsAdminResourcesCompiler(), new WebhookEventsCompiler(), new CmsAdminTemplatesCompiler()];
     }
 
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void
@@ -565,6 +570,11 @@ class TheliaCMS extends BaseModule
 
         // The access port of the core: who is signed in, what they may do, the token of a write.
         $servicesConfigurator->alias(AdministratorAccess::class, TheliaAdministratorAccess::class);
+
+        // The activity log port of the core: the system log of the back office.
+        $servicesConfigurator->alias(ActivityLog::class, CmsActivityLog::class);
+        // The scripts and stylesheets of the screens: module_asset() of the core, the copy refreshed when the module is updated.
+        $servicesConfigurator->alias(AdminAssets::class, TheliaAdminAssets::class);
 
         // The settings port of the core: the settings of the product in module_config, the values of the shop.
         $servicesConfigurator->alias(SettingStore::class, ModuleConfigSettingStore::class);

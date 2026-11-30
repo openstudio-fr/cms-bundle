@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\ImportExport\Step\MediaStep;
 use OpenStudio\CmsBundle\Menu\MenuCache;
+use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Partial\Definition\FormPartial;
 use OpenStudio\CmsBundle\Partial\PartialCache;
 use Propel\Runtime\Propel;
@@ -33,7 +34,6 @@ use TheliaCMS\ImportExport\Step\MenusStep;
 use TheliaCMS\ImportExport\Step\PagesStep;
 use TheliaCMS\ImportExport\Step\PageTypesStep;
 use TheliaCMS\ImportExport\Step\SettingsStep;
-use TheliaCMS\Page\PageInvalidator;
 
 /**
  * Applies an export file to this site.

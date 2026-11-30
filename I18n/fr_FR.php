@@ -233,6 +233,7 @@ return [
     'General' => 'Général',
     'Geometric sans serif' => 'Sans serif géométrique',
     'Give the tag a name.' => 'Donnez un nom à l’étiquette.',
+    'This name is too long: %count% characters at most.' => 'Ce nom est trop long : %count% caractères au plus.',
     'Give the type a code.' => 'Donnez un code au type.',
     'Give this snippet a name you will recognise in six months.' => 'Donnez à ce script un nom que vous reconnaîtrez dans six mois.',
     'Google is told nothing is allowed until the visitor says otherwise, before any tag runs. What they agree to is passed on straight away.' => 'Google reçoit un refus par défaut avant l’exécution de la moindre balise. Ce que le visiteur accepte lui est transmis aussitôt.',
