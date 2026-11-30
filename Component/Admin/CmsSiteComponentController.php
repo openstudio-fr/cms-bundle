@@ -31,6 +31,7 @@ use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\DraftRendering;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -48,7 +49,6 @@ use TheliaCMS\Generation\Component\ComponentCandidate;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use Twig\Environment;
 
 /**

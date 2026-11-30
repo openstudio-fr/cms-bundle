@@ -26,7 +26,7 @@ final class NamesHost
 
     public function inFull(): object
     {
-        return new \TheliaCMS\Page\Admin\CmsPageWriter();
+        return new \TheliaCMS\Page\Admin\CmsActivityLog();
     }
 
     public function directory(): string

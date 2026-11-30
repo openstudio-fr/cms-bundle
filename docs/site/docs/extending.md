@@ -26,7 +26,7 @@ Your implementation is done when it passes the contract of the port (below).
 | `Locale\Languages`: the offered, default, visitor and edited languages | `Locale\ConfiguredLanguages` | `Locale/LanguagesContract` |
 | `Locale\LanguageAlternates`: the page in each language, for a switcher | `Locale\ServedPageAlternates` | `Front/HomeAndSwitcherContract` |
 | `Address\PageAddresses`: one address per page and language, former addresses | `Address\DbalPageAddresses` | `Address/PageAddressesContract` |
-| `Address\PageUrls`: the absolute address of a page | `Address\ConfiguredPageUrls` | `Address/PageUrlsContract` |
+| `Address\PageUrls`: the absolute address of a page, and `path()`, the path a screen links to (the stored address rooted at `/`, empty for a page with no address) | `Address\ConfiguredPageUrls` | `Address/PageUrlsContract` |
 | `Media\Library\MediaLibrary`, `MediaTags`, `SvgCleaner` | `Media\DbalMediaLibrary`, `DbalMediaTags`, `DomSvgCleaner` | `Media/MediaLibraryContract`, `MediaIntakeContract`, `MediaServingContract`, `MediaVariantsContract`, `MediaTagsContract`, `SvgCleanerContract` |
 | `Theme\FrontTheme`: the folders, templates and component names of the theme | `Theme\TwigFrontTheme` | `Theme/FrontThemeContract` |
 | `Form\Countries`: the countries a form offers | `Form\ConfiguredCountries` | `Form/CountriesContract` |
@@ -55,6 +55,10 @@ To write an adapter of your own:
 3. Run it until every case passes. Add the cases proper to your adapter in the same class.
 
 The contract traits are in the `TheliaCMS\Tests\Contract\` namespace (a name that changes at step 8) and are not shipped as a package yet: copy the autoload line of [`demo/composer.json`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/composer.json) (`autoload-dev`).
+
+## Calling the page writer
+
+`OpenStudio\CmsBundle\Page\Admin\CmsPageWriter` is a service of the container on a Symfony host: it creates a page, saves its settings and content, publishes it, takes it offline, moves it to the bin and restores it, each gesture in one transaction, with the cache dropped, the activity log written and `PagePublished` / `PageTakenOffline` dispatched once the transaction has committed. It is internal until 1.0: its methods and its constructor may change in any release, and an application should write pages through the screens (when they are served) rather than call it. It is not in the public surface described on this page.
 
 ## Events
 

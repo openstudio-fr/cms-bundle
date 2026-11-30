@@ -36,6 +36,17 @@ final class InMemoryPageAddressesTest extends TestCase
 
     private int $lastPage = 0;
 
+    public function testThePathIsTheStoredAddressRootedAndEmptyWhenThereIsNone(): void
+    {
+        $addresses = $this->addresses();
+        $page = $this->aPage();
+        $addresses->write($page, 'fr_FR', 'atelier/a-propos');
+        $urls = $this->servedAt('https://atelier-lune.example', [], $addresses);
+
+        self::assertSame('/atelier/a-propos', $urls->path($page, 'fr_FR'));
+        self::assertSame('', $urls->path($page, 'en_US'));
+    }
+
     protected function addresses(): PageAddresses
     {
         return $this->addresses = new InMemoryPageAddresses();

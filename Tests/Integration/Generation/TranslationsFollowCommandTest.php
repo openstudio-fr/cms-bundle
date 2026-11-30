@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -33,7 +34,6 @@ use TheliaCMS\Generation\TranslationsFollowCommand;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\Map\CmsItemContentTableMap;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 

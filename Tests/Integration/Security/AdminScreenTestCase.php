@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Security;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -26,7 +27,6 @@ use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\ReadsTheHeaderZone;

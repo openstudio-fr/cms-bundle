@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Locale\TranslatableText;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
@@ -30,7 +31,6 @@ use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Page\Document\PageDocumentWriter;
 
 /**
  * Every change to the page types goes through here, with the rules that keep

@@ -262,7 +262,7 @@ parameters:
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
 			identifier: argument.type
 			count: 1
-			path: Page/Admin/CmsPageWriter.php
+			path: src/Page/Admin/CmsPageWriter.php
 
 		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
@@ -541,7 +541,7 @@ parameters:
 			path: Tests/Integration/Front/PageDocumentDownloadTest.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Page\\Admin\\CmsPageWriter and TheliaCMS\\Page\\Admin\\CmsPageWriter will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Page\\Admin\\CmsPageWriter and OpenStudio\\CmsBundle\\Page\\Admin\\CmsPageWriter will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Front/PageDocumentDownloadTest.php
@@ -685,7 +685,7 @@ parameters:
 			path: Tests/Integration/Page/ModelPageSettingsScreenTest.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Page\\Admin\\CmsPageWriter and TheliaCMS\\Page\\Admin\\CmsPageWriter will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Page\\Admin\\CmsPageWriter and OpenStudio\\CmsBundle\\Page\\Admin\\CmsPageWriter will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Page/ModelPageSettingsScreenTest.php
@@ -775,7 +775,7 @@ parameters:
 			path: Tests/Integration/Security/AdminScreenTestCase.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Page\\Admin\\CmsPageWriter and TheliaCMS\\Page\\Admin\\CmsPageWriter will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Page\\Admin\\CmsPageWriter and OpenStudio\\CmsBundle\\Page\\Admin\\CmsPageWriter will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Security/AdminScreenTestCase.php

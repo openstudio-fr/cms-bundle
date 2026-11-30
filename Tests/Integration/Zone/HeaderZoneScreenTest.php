@@ -167,8 +167,8 @@ final class HeaderZoneScreenTest extends AdminScreenTestCase
         return $this->foundZone();
     }
 
-    private function writer(): \TheliaCMS\Page\Admin\CmsPageWriter
+    private function writer(): \OpenStudio\CmsBundle\Page\Admin\CmsPageWriter
     {
-        return $this->getService(\TheliaCMS\Page\Admin\CmsPageWriter::class);
+        return $this->getService(\OpenStudio\CmsBundle\Page\Admin\CmsPageWriter::class);
     }
 }

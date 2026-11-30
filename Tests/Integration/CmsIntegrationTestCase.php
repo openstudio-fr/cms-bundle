@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\ImportExport\ExportFormat;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Partial\PartialCache;
@@ -32,7 +33,6 @@ use Thelia\Model\LangQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 

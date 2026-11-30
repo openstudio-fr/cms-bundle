@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Storage\PageListCriteria;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
@@ -23,7 +24,6 @@ use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageListRows;
 use TheliaCMS\Page\PropelPageRows;

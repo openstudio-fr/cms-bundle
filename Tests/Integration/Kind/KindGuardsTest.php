@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Kind;
 
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Thelia\Model\RewritingUrl;
@@ -24,7 +25,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Page\PublishPagesCommand;
 use TheliaCMS\Page\RenderPublishedCommand;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

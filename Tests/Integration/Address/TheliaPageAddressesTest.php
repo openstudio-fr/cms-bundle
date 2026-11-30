@@ -86,6 +86,14 @@ final class TheliaPageAddressesTest extends IntegrationTestCase
         self::assertNull(RewritingUrlQuery::create()->findOneByUrl('ancien-contenu'));
     }
 
+    public function testThePathOfAPageWithNoAddressIsWhatTheUrlServiceOfTheCoreFallsBackOn(): void
+    {
+        $page = $this->aPage();
+        $urls = $this->servedAt('https://atelier-lune.example', [], $this->addresses());
+
+        self::assertStringContainsString('cmspage_id='.$page, $urls->path($page, 'fr_FR'));
+    }
+
     protected function addresses(): PageAddresses
     {
         $addresses = new TheliaPageAddresses();

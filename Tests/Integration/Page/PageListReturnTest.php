@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use Thelia\Model\Lang;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

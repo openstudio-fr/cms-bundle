@@ -51,6 +51,8 @@ use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\MenuTargetResolver;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
 use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
@@ -97,6 +99,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use TheliaCMS\Tests\Support\RecordingCachePurger;
 
 /**
  * A Symfony application with Doctrine and no Thelia, that loads the services of the core the way
@@ -243,9 +246,13 @@ final class Kernel extends BaseKernel
         if ('test' === $this->environment) {
             // The logger keeps what it is given, for the tests that read the activity log (`App\Tests\Support\RecordingLogger`).
             $services->set('logger', 'App\Tests\Support\RecordingLogger');
+            // A shared cache that keeps the tags it is told to drop (tagged by autoconfiguration), for the tests of the writer.
+            $services->set(RecordingCachePurger::class)->public();
             // The adapters are inlined into the services that ask for the ports: the tests reach them by these aliases.
             $services->alias('test.'.AdministratorAccess::class, AdministratorAccess::class)->public();
             $services->alias('test.'.AdminAssets::class, AdminAssets::class)->public();
+            $services->alias('test.'.CmsPageWriter::class, CmsPageWriter::class)->public();
+            $services->alias('test.'.CmsPageAdminRepository::class, CmsPageAdminRepository::class)->public();
             $services->alias('test.'.PageInvalidator::class, PageInvalidator::class)->public();
             $services->alias('test.'.AdminNavigation::class, AdminNavigation::class)->public();
             $services->alias('test.'.SettingStore::class, SettingStore::class)->public();

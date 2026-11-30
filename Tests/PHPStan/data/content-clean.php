@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content\Probe;
 
-use TheliaCMS\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 
 final class Clean
 {

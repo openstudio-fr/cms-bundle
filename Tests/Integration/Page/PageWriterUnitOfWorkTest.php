@@ -14,18 +14,21 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
-use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
@@ -262,6 +265,108 @@ final class PageWriterUnitOfWorkTest extends CmsIntegrationTestCase
 
         self::assertSame((int) $target->getId(), (new PropelPageRows())->find($id)->parent);
         self::assertNotSame([], $purger->purged);
+    }
+
+    public function testTheSearchEngineTextsArePurgedOnceTheOutermostUnitHasCommittedNeverBefore(): void
+    {
+        $page = $this->createPage('Page à référencer');
+        $id = (int) $page->getId();
+        $locale = $this->locale();
+        $purger = $this->spy();
+        $writer = $this->writerPurgingWith($purger);
+
+        try {
+            $this->getService(Transactions::class)->run(static function () use ($writer, $id, $locale): void {
+                self::assertSame(['meta_title'], $writer->saveSeo($id, $locale, ['meta_title' => 'Un titre pour les moteurs']));
+
+                throw new \RuntimeException('The unit the save joined fails after it.');
+            });
+        } catch (\RuntimeException) {
+        }
+
+        self::assertSame([], $purger->purged, 'The purge waits for the outermost unit: it did not run.');
+        self::assertSame(0, $this->logEntriesAbout($id, 'written in'), 'Nor did the log.');
+
+        self::assertSame(['meta_title'], $writer->saveSeo($id, $locale, ['meta_title' => 'Un titre pour les moteurs']));
+
+        self::assertNotSame([], $purger->purged);
+        self::assertSame(1, $this->logEntriesAbout($id, 'written in'));
+    }
+
+    public function testARestoredPageIsPurgedAndLoggedOnceTheOutermostUnitHasCommittedNeverBefore(): void
+    {
+        $page = $this->createPage('Page à restaurer dans une unité');
+        $id = (int) $page->getId();
+        $locale = $this->locale();
+        $this->writer()->moveToTrash($id);
+        $purger = $this->spy();
+        $writer = $this->writerPurgingWith($purger);
+
+        try {
+            $this->getService(Transactions::class)->run(static function () use ($writer, $id, $locale): void {
+                $writer->restore($id, $locale);
+
+                throw new \RuntimeException('The unit the restore joined fails after it.');
+            });
+        } catch (\RuntimeException) {
+        }
+
+        self::assertNotNull((new PropelPageRows())->find($id)?->deletedAt, 'The unit is rolled back: the page is still in the bin.');
+        self::assertSame([], $purger->purged, 'The purge waits for the outermost unit: it did not run.');
+        self::assertSame(0, $this->logEntriesAbout($id, 'restored from the bin'), 'Nor did the log.');
+
+        $writer->restore($id, $locale);
+
+        self::assertNull((new PropelPageRows())->find($id)->deletedAt);
+        self::assertNotSame([], $purger->purged);
+        self::assertSame(1, $this->logEntriesAbout($id, 'restored from the bin'));
+    }
+
+    public function testTheMarkOfAnAiIsTakenOffAndLoggedAndOnlyALivePageIsPurged(): void
+    {
+        $provenance = '{"ai_generated":true,"usage":"theliacms.page_generation","model":"fake-model","generated_at":"2026-11-19T10:00:00+00:00","log_id":1}';
+        $draft = (int) $this->createPage('Page marquée en brouillon', published: false)->getId();
+        $live = (int) $this->createPage('Page marquée en ligne', published: false)->getId();
+        $purger = $this->spy();
+        $writer = $this->writerPurgingWith($purger);
+
+        foreach ([$draft, $live] as $id) {
+            $writer->saveContent($id, $this->locale(), Document::richText('<h2>Marquée</h2><p>Un texte.</p>'), $provenance);
+        }
+
+        $writer->publish($live, $this->locale());
+        $purgedBefore = $purger->purged;
+
+        self::assertTrue($writer->removeProvenance($draft, $this->locale()));
+        self::assertSame($purgedBefore, $purger->purged, 'A mark taken off a draft changes nothing a visitor sees.');
+        self::assertSame(1, $this->logEntriesAbout($draft, 'AI mark removed'));
+
+        self::assertTrue($writer->removeProvenance($live, $this->locale()));
+        self::assertNotSame($purgedBefore, $purger->purged, 'A mark taken off a live page changes what is served.');
+        self::assertSame(1, $this->logEntriesAbout($live, 'AI mark removed'));
+    }
+
+    public function testTheHomePageIsLoggedOnceItIsSet(): void
+    {
+        $page = $this->createPage('Nouvelle page d\'accueil');
+        $id = (int) $page->getId();
+
+        $this->writerPurgingWith($this->spy())->setAsHome($id);
+
+        self::assertSame(1, $this->logEntriesAbout($id, 'set as the home page'));
+    }
+
+    private function logEntriesAbout(int $pageId, string $messagePart): int
+    {
+        $count = 0;
+
+        foreach (AdminLogQuery::create()->filterByResource(CmsResources::PAGE)->filterByResourceId($pageId)->find() as $entry) {
+            if (str_contains((string) $entry->getMessage(), $messagePart)) {
+                ++$count;
+            }
+        }
+
+        return $count;
     }
 
     private function depth(): int

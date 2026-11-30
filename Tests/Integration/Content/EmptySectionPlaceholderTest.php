@@ -17,9 +17,9 @@ namespace TheliaCMS\Tests\Integration\Content;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\ImageSection;
 use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Thelia\Model\Lang;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

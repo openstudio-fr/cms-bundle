@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\Lang;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

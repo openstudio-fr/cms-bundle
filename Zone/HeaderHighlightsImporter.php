@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Zone\HeaderHighlightsImport;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
@@ -33,7 +34,6 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Http\ConsoleRequest;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 
 /**
  * Copies the banner of the HeaderHighlights module into the header zone, as a

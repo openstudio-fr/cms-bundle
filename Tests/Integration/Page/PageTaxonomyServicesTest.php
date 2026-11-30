@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
 use OpenStudio\CmsBundle\Page\PageTagColor;
 use OpenStudio\CmsBundle\Page\PageTagRepository;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
@@ -27,7 +28,6 @@ use Thelia\Core\HttpFoundation\Request;
 use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Document\PageDocumentWriter;
 use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Page\PropelPageTypeRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;

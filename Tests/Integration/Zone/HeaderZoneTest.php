@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Zone;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
@@ -25,7 +26,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\RecordingCachePurger;
 

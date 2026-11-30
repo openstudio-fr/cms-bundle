@@ -19,12 +19,12 @@ use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
 use OpenStudio\CmsBundle\Maintenance\PurgeReport;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use TheliaCMS\Page\Document\PageDocumentWriter;
 
 /**
  * Deletes for good the pages that have been in the bin longer than the site

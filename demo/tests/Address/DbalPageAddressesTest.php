@@ -97,6 +97,17 @@ final class DbalPageAddressesTest extends KernelTestCase
         $addresses->removeOfAllPages();
     }
 
+    public function testThePathIsTheStoredAddressRootedAndEmptyWhenThereIsNone(): void
+    {
+        $addresses = $this->addresses();
+        $page = $this->aPage();
+        $addresses->write($page, 'fr_FR', 'atelier/a-propos');
+        $urls = $this->servedAt('https://atelier-lune.example', [new Language('fr_FR', 'fr', 'Français'), new Language('en_US', 'en', 'English')], $addresses);
+
+        self::assertSame('/atelier/a-propos', $urls->path($page, 'fr_FR'));
+        self::assertSame('', $urls->path($page, 'en_US'));
+    }
+
     protected function addresses(): PageAddresses
     {
         $connection = self::getContainer()->get('doctrine.dbal.default_connection');

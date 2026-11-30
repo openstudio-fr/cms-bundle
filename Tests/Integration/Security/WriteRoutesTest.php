@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Security;
 
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouterInterface;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsTag;
-use TheliaCMS\Page\Admin\CmsPageWriter;
 
 /**
  * The rules every route of the CMS back office follows, read from the router

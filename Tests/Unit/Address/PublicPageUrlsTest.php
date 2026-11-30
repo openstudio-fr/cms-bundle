@@ -87,6 +87,11 @@ final class PublicPageUrlsTest extends TestCase
                 return $this->inner->url($pageId, $locale);
             }
 
+            public function path(int $pageId, string $locale): string
+            {
+                return $this->inner->path($pageId, $locale);
+            }
+
             public function urls(array $pageIds, string $locale): array
             {
                 ++$this->calls;

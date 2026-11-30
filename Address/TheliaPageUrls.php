@@ -16,6 +16,7 @@ namespace TheliaCMS\Address;
 
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Locale\Languages;
+use Thelia\Tools\URL;
 use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\TheliaCMS;
 
@@ -39,6 +40,11 @@ final readonly class TheliaPageUrls implements PageUrls
     public function url(int $pageId, string $locale): ?string
     {
         return $this->urls([$pageId], $locale)[$pageId] ?? null;
+    }
+
+    public function path(int $pageId, string $locale): string
+    {
+        return (string) URL::getInstance()->retrieve(TheliaCMS::PAGE_VIEW, $pageId, $locale)->toString();
     }
 
     public function urls(array $pageIds, string $locale): array

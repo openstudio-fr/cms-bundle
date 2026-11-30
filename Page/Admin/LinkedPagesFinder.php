@@ -16,6 +16,7 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPage;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPageKind;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPages;

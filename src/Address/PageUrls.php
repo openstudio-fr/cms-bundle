@@ -36,4 +36,12 @@ interface PageUrls
      * @return array<int, string> by page id
      */
     public function urls(array $pageIds, string $locale): array;
+
+    /**
+     * The path the site serves the page at in a language, for a link of the screens (the preview of a page): never
+     * the address of a language's domain, never null. A page with no address in the language gets what the host
+     * answers to it instead: Thelia, the address its URL service falls back on; Symfony, the empty string, no route
+     * answering a page that has no address.
+     */
+    public function path(int $pageId, string $locale): string;
 }
