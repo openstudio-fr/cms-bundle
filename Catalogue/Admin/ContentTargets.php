@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Content\Pipeline\PlaceholderContentChecker;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
+use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
@@ -33,7 +34,6 @@ use TheliaCMS\Page\Admin\KindContentTarget;
 use TheliaCMS\Page\Admin\PageContentTarget;
 use TheliaCMS\Page\Admin\PageRevisionStore;
 use TheliaCMS\Page\CmsUrlService;
-use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Webhook\PageWebhooks;
 
 /**

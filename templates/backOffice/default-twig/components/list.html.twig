@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% block title %}{{ 'Components'|trans({}, 'theliacms') }}{% endblock %}
 {% block body_testid %}cms-components{% endblock %}
@@ -15,7 +15,7 @@
         module: { class: 'text-bg-success', text: 'text-success', icon: 'bi-puzzle', label: 'Origin: module'|trans({}, 'theliacms') },
         partial: { class: 'text-bg-secondary', text: 'text-secondary', icon: 'bi-layout-text-window', label: 'Origin: partial'|trans({}, 'theliacms') },
     } %}
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: 'Components'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Components'|trans({}, 'theliacms') } %}
         {% block actions %}
             {% if may_ask and cms_ai_available('theliacms.component') %}
                 <a class="btn btn-sm btn-primary me-1" href="{{ path('admin.cms.components.site.new') }}" data-testid="cms-components-new">
@@ -96,7 +96,7 @@
                                     </div>
                                 {% else %}
                                     <form method="post" action="{{ path('admin.cms.components.availability') }}" class="d-inline">
-                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                         <input type="hidden" name="component" value="{{ component.name }}">
                                         <input type="hidden" name="offered" value="{{ component.offered ? '0' : '1' }}">
                                         <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">

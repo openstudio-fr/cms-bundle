@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,7 +32,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Generation\Admin\ToolkitLink;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use Twig\Environment;
 
 /**

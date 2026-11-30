@@ -16,11 +16,11 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\PageTagRepository;
+use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use TheliaCMS\Dashboard\ShowcaseStats;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Admin\CmsPageAdminRepository;
-use TheliaCMS\Page\PageTagWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 

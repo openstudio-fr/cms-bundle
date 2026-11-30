@@ -12,8 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Http\Admin;
+namespace OpenStudio\CmsBundle\Http\Admin;
 
+use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -26,7 +27,6 @@ use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Page\Admin\EditLanguage;
 
 /**
  * What every back-office screen of the module does the same way: translate a
@@ -132,11 +132,11 @@ final readonly class AdminControllerSupport
     /**
      * Back to a screen in the language the editor was working in.
      *
-     * @param int                  $languageId the id of the edited language, as EditLanguage resolved it
+     * @param string               $locale     the locale of the edited language, as the host resolved it
      * @param array<string, mixed> $parameters
      */
-    public function redirectInLanguage(string $route, int $languageId, array $parameters = [], ?string $fragment = null): RedirectResponse
+    public function redirectInLanguage(string $route, string $locale, array $parameters = [], ?string $fragment = null): RedirectResponse
     {
-        return $this->redirect($route, [...$parameters, EditLanguage::PARAMETER => $languageId], $fragment);
+        return $this->redirect($route, [...$parameters, EditedLocale::PARAMETER => $locale], $fragment);
     }
 }

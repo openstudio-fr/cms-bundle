@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Notice;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Tools\TokenProvider;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 
 /**
  * Closes the native content notice of the Pages screen, for the whole shop.

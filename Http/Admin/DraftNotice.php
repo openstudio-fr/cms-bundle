@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Http\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\HttpFoundation\Request;

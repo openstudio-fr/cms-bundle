@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% set is_new = script is null %}
 
@@ -6,9 +6,9 @@
 {% block body_testid %}cms-script-edit{% endblock %}
 
 {% block content %}
-    {% form_theme form with bo_form_themes only %}
+    {% form_theme form with cms_admin_form_themes only %}
 
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: block('title') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}{{ is_new ? 'Add a snippet'|trans({}, 'theliacms') : script.title }}{% endblock %}
 
         {% block actions %}
@@ -19,7 +19,7 @@
     {% endembed %}
 
     {{ form_start(form) }}
-        <input type="hidden" name="_token" value="{{ assignToken() }}">
+        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
         <div class="row g-3">
             <div class="col-lg-7">
                 <div class="card">

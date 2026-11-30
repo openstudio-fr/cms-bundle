@@ -30,6 +30,7 @@ use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\Propel;
@@ -48,7 +49,6 @@ use TheliaCMS\Content\Editing\ContentSteps;
 use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Http\Admin\DraftNotice;
 use TheliaCMS\Page\Admin\EditLanguage;
 

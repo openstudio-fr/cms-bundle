@@ -40,6 +40,7 @@ use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\Field\WrittenFields;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
+use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\NewPage;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
@@ -58,7 +59,6 @@ use TheliaCMS\Content\Editing\ContentWriter;
 use TheliaCMS\Content\Editing\TranslationFreshness;
 use TheliaCMS\Page\CmsUrlService;
 use TheliaCMS\Page\Document\PageDocumentWriter;
-use TheliaCMS\Page\PageInvalidator;
 
 /**
  * Every write to a page goes through here, so the side effects that must travel

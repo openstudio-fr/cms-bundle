@@ -19,16 +19,17 @@ use OpenStudio\CmsBundle\Page\PageTagName;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Length;
-use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The fields of a tag, used to add one and to edit one.
  *
- * The messages of the constraints are translated here: the validator looks
- * them up in the `validators` domain, where the module has no catalogue.
+ * The name is checked here, by the form, rather than by the validator component: a Symfony application that runs the
+ * screen needs no package beyond the form component, and the messages are the module's own, in its domain.
  */
 final class PageTagType extends AbstractType
 {
@@ -41,12 +42,10 @@ final class PageTagType extends AbstractType
     {
         $builder->add('name', TextType::class, [
             'label' => 'Name',
-            'constraints' => [
-                new NotBlank(message: $this->translate('Give the tag a name.')),
-                new Length(max: PageTagName::MAX_LENGTH),
-            ],
             'help' => 'Shown as it is on every page that carries it, in every language.',
         ]);
+
+        $builder->get('name')->addEventListener(FormEvents::POST_SUBMIT, $this->checkTheName(...));
 
         $builder->add('color', PageTagColorType::class);
     }
@@ -54,6 +53,18 @@ final class PageTagType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['translation_domain' => TranslationDomain::NAME]);
+    }
+
+    /** The field trims what it was given: a name of spaces only reads as nothing. */
+    private function checkTheName(FormEvent $event): void
+    {
+        $name = trim((string) $event->getData());
+
+        if ('' === $name) {
+            $event->getForm()->addError(new FormError($this->translate('Give the tag a name.')));
+        } elseif (mb_strlen($name) > PageTagName::MAX_LENGTH) {
+            $event->getForm()->addError(new FormError($this->translator->trans('This name is too long: %count% characters at most.', ['%count%' => PageTagName::MAX_LENGTH], TranslationDomain::NAME)));
+        }
     }
 
     private function translate(string $message): string

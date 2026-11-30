@@ -233,6 +233,7 @@ return [
     'General' => 'General',
     'Geometric sans serif' => 'Geometric sans serif',
     'Give the tag a name.' => 'Give the tag a name.',
+    'This name is too long: %count% characters at most.' => 'This name is too long: %count% characters at most.',
     'Give the type a code.' => 'Give the type a code.',
     'Give this snippet a name you will recognise in six months.' => 'Give this snippet a name you will recognise in six months.',
     'Google is told nothing is allowed until the visitor says otherwise, before any tag runs. What they agree to is passed on straight away.' => 'Google is told nothing is allowed until the visitor says otherwise, before any tag runs. What they agree to is passed on straight away.',

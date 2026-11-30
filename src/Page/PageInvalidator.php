@@ -12,18 +12,17 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page;
+namespace OpenStudio\CmsBundle\Page;
 
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
-use OpenStudio\CmsBundle\Page\ScheduledChanges;
+use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Partial\PartialCache;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
-use TheliaCMS\Menu\Admin\CmsMenuRepository;
-use TheliaCMS\Page\Admin\CmsPageAdminRepository;
 
 /**
  * Drops what shows a page once it changed: the page itself in a shared cache,
@@ -40,8 +39,8 @@ final readonly class PageInvalidator
         private MenuCache $menuCache,
         private PartialCache $partials,
         private CachePurger $httpCache,
-        private CmsMenuRepository $menus,
-        private CmsPageAdminRepository $tree,
+        private MenuRows $menus,
+        private PageRows $pages,
         private SitemapCache $sitemap,
         private ScheduledChanges $scheduledChanges,
     ) {
@@ -68,12 +67,12 @@ final readonly class PageInvalidator
         $shown = $pageIds;
 
         foreach ($pageIds as $pageId) {
-            array_push($shown, ...array_values($this->tree->descendantIds($pageId)));
+            array_push($shown, ...$this->descendantsOf($pageId));
         }
 
         $tags = array_map(CacheTags::page(...), array_values(array_unique($shown)));
 
-        if ($this->menus->linksTo(MenuTargetType::Page, $pageIds)) {
+        if ($this->menus->linksTo(MenuTargetType::Page->value, $pageIds)) {
             $this->menuCache->invalidate();
             $tags[] = CacheTags::MENUS;
         }
@@ -93,5 +92,33 @@ final readonly class PageInvalidator
         $this->partials->invalidate(PageListPartial::NAME);
         $this->sitemap->invalidate();
         $this->scheduledChanges->forget();
+    }
+
+    /**
+     * The pages under this one at any depth, binned ones included: one statement per level, the last one finding
+     * nobody.
+     *
+     * @return list<int>
+     */
+    private function descendantsOf(int $pageId): array
+    {
+        $found = [];
+        $frontier = [$pageId];
+
+        while ([] !== $frontier) {
+            $children = $this->pages->childrenOf($frontier);
+            $frontier = [];
+
+            foreach ($children as $childId) {
+                if (isset($found[$childId])) {
+                    continue;
+                }
+
+                $found[$childId] = $childId;
+                $frontier[] = $childId;
+            }
+        }
+
+        return array_values($found);
     }
 }

@@ -1,0 +1,6 @@
+{# The header of a screen: its title on the left, the actions of the screen on the right. Same blocks as the
+   header of the Thelia back office: `title` (set by the `title` variable) and `actions`. #}
+<div class="cms-admin-header">
+    <h1 class="cms-admin-header__title">{% block title %}{{ title }}{% endblock %}</h1>
+    <div class="cms-admin-header__actions">{% block actions %}{% endblock %}</div>
+</div>

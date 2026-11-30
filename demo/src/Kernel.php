@@ -33,6 +33,8 @@ use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
+use OpenStudio\CmsBundle\Http\Admin\AdminNavigation;
 use OpenStudio\CmsBundle\Http\PageCacheListener;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
@@ -49,6 +51,7 @@ use OpenStudio\CmsBundle\Page\CmsPageRenderer;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Head\PageHeads;
+use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
@@ -91,8 +94,8 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
  * the Thelia module does, then those of the Symfony adapter. Its cache and logs go to the temporary
  * directory, out of the repository.
  *
- * Two users sign in on /login: `admin` (ROLE_CMS_ADMIN) and `editor` (ROLE_CMS_EDITOR), with their
- * name as password.
+ * Three users sign in on /login: `admin` (ROLE_CMS_ADMIN), `editor` (ROLE_CMS_EDITOR) and `viewer` (the view of
+ * the pages), with their name as password.
  */
 final class Kernel extends BaseKernel
 {
@@ -183,6 +186,8 @@ final class Kernel extends BaseKernel
                 'demo' => ['memory' => ['users' => [
                     'admin' => ['password' => 'admin', 'roles' => ['ROLE_CMS_ADMIN']],
                     'editor' => ['password' => 'editor', 'roles' => ['ROLE_CMS_EDITOR']],
+                    // May look at the pages and nothing more: what a screen shows and refuses a profile that only reads.
+                    'viewer' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_PAGE_VIEW']],
                 ]]],
             ],
             'firewalls' => [
@@ -220,8 +225,13 @@ final class Kernel extends BaseKernel
         $services->set(ProbePlaceWriter::class);
 
         if ('test' === $this->environment) {
+            // The logger keeps what it is given, for the tests that read the activity log (`App\Tests\Support\RecordingLogger`).
+            $services->set('logger', 'App\Tests\Support\RecordingLogger');
             // The adapters are inlined into the services that ask for the ports: the tests reach them by these aliases.
             $services->alias('test.'.AdministratorAccess::class, AdministratorAccess::class)->public();
+            $services->alias('test.'.AdminAssets::class, AdminAssets::class)->public();
+            $services->alias('test.'.PageInvalidator::class, PageInvalidator::class)->public();
+            $services->alias('test.'.AdminNavigation::class, AdminNavigation::class)->public();
             $services->alias('test.'.SettingStore::class, SettingStore::class)->public();
             $services->alias('test.'.HostValues::class, HostValues::class)->public();
             $services->alias('test.'.Languages::class, Languages::class)->public();

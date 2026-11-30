@@ -23,7 +23,7 @@
                   show: 'Show the new documents'|trans({}, 'theliacms'),
               }|json_encode }}"
               data-testid="cms-page-document-upload">
-            <input type="hidden" name="_token" value="{{ assignToken() }}">
+            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
             <label for="cms-page-document-files" class="form-label fw-semibold">{{ 'Add files'|trans({}, 'theliacms') }}</label>
             <div class="input-group">
                 <input type="file" class="form-control" id="cms-page-document-files" name="files[]" multiple required
@@ -69,7 +69,7 @@
                             {% if may_change_documents %}
                                 {% for move in [{ ids: document.moveUp, route: 'up', icon: 'bi-arrow-up', label: 'Move %title% up' }, { ids: document.moveDown, route: 'down', icon: 'bi-arrow-down', label: 'Move %title% down' }] %}
                                     <form method="post" action="{{ path('admin.cms.pages.documents.order', { id: page_id, edit_language_id: edit_language_id }|merge(return_query|default({}))) }}">
-                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                         {% for id in move.ids ?? [] %}<input type="hidden" name="documents[]" value="{{ id }}">{% endfor %}
                                         <button type="submit" class="btn btn-sm btn-outline-secondary" {{ move.ids is null ? 'disabled' : '' }}
                                                 title="{{ move.label|trans({ '%title%': document.title }, 'theliacms') }}"
@@ -92,7 +92,7 @@
 
                     {% if may_change_documents %}
                         <form method="post" class="row g-2 mt-1 ms-2" action="{{ path('admin.cms.pages.documents.describe', { id: page_id, documentId: document.id, edit_language_id: edit_language_id }|merge(return_query|default({}))) }}">
-                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <div class="col-lg-4">
                                 <label class="form-label small mb-1" for="cms-page-document-title-input-{{ document.id }}">{{ 'Title'|trans({}, 'theliacms') }}</label>
                                 <input type="text" class="form-control form-control-sm" id="cms-page-document-title-input-{{ document.id }}" name="title" maxlength="255"
@@ -118,7 +118,7 @@
                                 <div class="d-flex justify-content-end gap-2">
                                     <form method="dialog"><button type="submit" class="btn btn-outline-secondary" data-testid="cms-page-document-delete-cancel-{{ document.id }}">{{ 'Cancel'|trans({}, 'theliacms') }}</button></form>
                                     <form method="post" action="{{ path('admin.cms.pages.documents.delete', { id: page_id, documentId: document.id, edit_language_id: edit_language_id }|merge(return_query|default({}))) }}">
-                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                         <button type="submit" class="btn btn-danger" data-testid="cms-page-document-delete-confirm-{{ document.id }}">{{ 'Delete this document'|trans({}, 'theliacms') }}</button>
                                     </form>
                                 </div>

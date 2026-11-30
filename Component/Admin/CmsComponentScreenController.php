@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SitePropRows;
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -34,7 +35,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use TheliaCMS\Generation\Admin\SectionFormBuilder;
 use TheliaCMS\Generation\Admin\ToolkitLink;
 use TheliaCMS\Generation\Component\ComponentCandidates;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 

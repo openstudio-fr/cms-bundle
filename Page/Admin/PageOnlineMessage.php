@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 
 /**
  * What a publication of a page says once it went through: the content is

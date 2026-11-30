@@ -12,16 +12,17 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Twig;
+namespace TheliaCMS\Tests\Unit\Http\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminAssetSource;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Twig\BackOfficeAssetExtension;
+use TheliaCMS\Http\Admin\TheliaAdminAssets;
 
 /**
  * The copy of an asset the site serves follows the file of the installed module.
  */
-final class BackOfficeAssetExtensionTest extends TestCase
+final class AdminAssetSourceAndRefreshTest extends TestCase
 {
     private string $directory;
 
@@ -41,7 +42,7 @@ final class BackOfficeAssetExtensionTest extends TestCase
         $source = $this->file('source.js', 'console.log("2.14.0");', '2026-11-06 10:00:00');
         $served = $this->file('served.js', 'console.log("2.13.0");', '2026-10-30 10:00:00');
 
-        self::assertTrue(BackOfficeAssetExtension::refresh($source, $served));
+        self::assertTrue(TheliaAdminAssets::refresh($source, $served));
         self::assertFileEquals($source, $served);
         clearstatcache();
         self::assertSame(filemtime($source), filemtime($served), 'The copy takes the date of its source, which the next page compares.');
@@ -53,7 +54,7 @@ final class BackOfficeAssetExtensionTest extends TestCase
         $source = $this->file('source.css', 'a{color:red}', '2026-11-06 10:00:00');
         $served = $this->file('served.css', 'a{color:red}', '2026-11-06 11:00:00');
 
-        self::assertTrue(BackOfficeAssetExtension::refresh($source, $served), 'An older source, from an archive, counts as well.');
+        self::assertTrue(TheliaAdminAssets::refresh($source, $served), 'An older source, from an archive, counts as well.');
     }
 
     public function testACopyUpToDateIsLeftAsItIs(): void
@@ -61,15 +62,15 @@ final class BackOfficeAssetExtensionTest extends TestCase
         $source = $this->file('source.js', 'console.log("2.14.0");', '2026-11-06 10:00:00');
         $served = $this->file('served.js', 'console.log("2.14.0");', '2026-11-06 10:00:00');
 
-        self::assertFalse(BackOfficeAssetExtension::refresh($source, $served));
+        self::assertFalse(TheliaAdminAssets::refresh($source, $served));
     }
 
     public function testNothingIsWrittenWithoutASourceOrACopy(): void
     {
         $served = $this->file('served.js', 'console.log("2.13.0");', '2026-10-30 10:00:00');
 
-        self::assertFalse(BackOfficeAssetExtension::refresh($this->directory.'/missing.js', $served));
-        self::assertFalse(BackOfficeAssetExtension::refresh($served, $this->directory.'/missing.js'), 'The first copy is the core\'s.');
+        self::assertFalse(TheliaAdminAssets::refresh($this->directory.'/missing.js', $served));
+        self::assertFalse(TheliaAdminAssets::refresh($served, $this->directory.'/missing.js'), 'The first copy is the core\'s.');
         self::assertSame([basename($served)], $this->files());
     }
 
@@ -79,9 +80,8 @@ final class BackOfficeAssetExtensionTest extends TestCase
      */
     public function testTheVersionOfAnAssetFollowsItsSource(): void
     {
-        $version = (new BackOfficeAssetExtension())->getFunctions()[1]->getCallable();
+        $version = AdminAssetSource::versionOf(...);
 
-        self::assertIsCallable($version);
         self::assertMatchesRegularExpression('/^[0-9a-f]{12}$/', $version('assets/linked-pages.js'));
         self::assertSame($version('assets/linked-pages.js'), $version('assets/linked-pages.js'));
         self::assertNotSame($version('assets/linked-pages.js'), $version('assets/missing-asset.js'), 'A file that is not there has no date to hash.');

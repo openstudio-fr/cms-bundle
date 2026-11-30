@@ -16,6 +16,7 @@ namespace TheliaCMS\Page\Admin;
 
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\MediaKind;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageType;
@@ -56,7 +57,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Lang;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Http\Admin\DraftNotice;
 use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Notice\NativeContentNotice;
@@ -241,7 +241,7 @@ final readonly class CmsPageAdminController
 
         // A content of a kind has no settings screen: it is written on its content screen.
         if (null !== $this->kinds->of($page)) {
-            return $this->support->redirectInLanguage('admin.cms.pages.content.edit', $this->editLang($request)->getId(), ['id' => $id]);
+            return $this->support->redirectInLanguage('admin.cms.pages.content.edit', (string) $this->editLang($request)->getLocale(), ['id' => $id]);
         }
 
         return $this->handleForm($request, $page);
@@ -269,7 +269,7 @@ final readonly class CmsPageAdminController
 
         // A content of a kind has no settings screen of its own: it is written on the content screen.
         return null !== $this->kinds->of($page)
-            ? $this->support->redirectInLanguage('admin.cms.pages.content.edit', $lang->getId(), ['id' => $id])
+            ? $this->support->redirectInLanguage('admin.cms.pages.content.edit', (string) $lang->getLocale(), ['id' => $id])
             : $this->backToEdit($request, $id, $lang);
     }
 
@@ -799,6 +799,6 @@ final readonly class CmsPageAdminController
      */
     private function backToEdit(Request $request, int $id, Lang $lang): RedirectResponse
     {
-        return $this->support->redirectInLanguage('admin.cms.pages.edit', $lang->getId(), ['id' => $id, ...PageFilters::returnQuery($request)]);
+        return $this->support->redirectInLanguage('admin.cms.pages.edit', (string) $lang->getLocale(), ['id' => $id, ...PageFilters::returnQuery($request)]);
     }
 }

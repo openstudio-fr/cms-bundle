@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentUpload;
@@ -30,7 +31,6 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Model\Lang;
-use TheliaCMS\Http\Admin\AdminControllerSupport;
 use TheliaCMS\Page\Document\PageDocumentWriter;
 
 /**
@@ -198,6 +198,6 @@ final readonly class CmsPageDocumentController
 
     private function backToTab(Request $request, int $pageId, Lang $lang): RedirectResponse
     {
-        return $this->support->redirectInLanguage('admin.cms.pages.edit', $lang->getId(), ['id' => $pageId, ...PageFilters::returnQuery($request)], 'tab-documents');
+        return $this->support->redirectInLanguage('admin.cms.pages.edit', (string) $lang->getLocale(), ['id' => $pageId, ...PageFilters::returnQuery($request)], 'tab-documents');
     }
 }

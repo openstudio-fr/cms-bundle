@@ -22,7 +22,7 @@
                         <td class="text-end">
                             {% if may_publish and language.status.value in ['published', 'modified'] %}
                                 <form method="post" action="{{ language.unpublish_url }}" class="d-inline" data-testid="cms-item-content-unpublish">
-                                    <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Take offline'|trans({}, 'theliacms') }}</button>
                                 </form>
                             {% endif %}

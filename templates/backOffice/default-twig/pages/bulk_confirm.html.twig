@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {% set is_trash = action == 'trash' %}
 {% set heading = is_trash
@@ -9,7 +9,7 @@
 {% block body_testid %}cms-pages-bulk-confirm{% endblock %}
 
 {% block content %}
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: heading } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: heading } %}
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ cancel_url }}">
                 <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
@@ -73,7 +73,7 @@
             <a class="btn btn-outline-secondary" href="{{ cancel_url }}">{{ 'Cancel'|trans({}, 'theliacms') }}</a>
             {% if is_trash or ready is not empty %}
                 <form method="post" action="{{ confirm_url }}" data-testid="cms-pages-bulk-confirm-form">
-                    <input type="hidden" name="_token" value="{{ assignToken() }}">
+                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                     <input type="hidden" name="action" value="{{ action }}">
                     <input type="hidden" name="confirmed" value="1">
                     {% for id in page_ids %}<input type="hidden" name="pages[]" value="{{ id }}">{% endfor %}

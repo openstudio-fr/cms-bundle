@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\ImportExport\ExportFormat;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Partial\PartialCache;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -32,7 +33,6 @@ use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Admin\CmsPageWriter;
-use TheliaCMS\Page\PageInvalidator;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 

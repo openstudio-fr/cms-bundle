@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Page\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\Security\SecurityContext;
@@ -26,7 +27,7 @@ use Thelia\Model\AdminLog;
  * Silently does nothing outside an HTTP request: the same writers run from
  * commands and from the module installer, where there is no admin to blame.
  */
-final readonly class CmsActivityLog
+final readonly class CmsActivityLog implements ActivityLog
 {
     public function __construct(
         private RequestStack $requestStack,

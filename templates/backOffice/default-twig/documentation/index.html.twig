@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {#
     What the module lets an editor do. The text is one template per language
@@ -11,7 +11,7 @@
 {% block body_testid %}cms-documentation{% endblock %}
 
 {% block content %}
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: 'Documentation'|trans({}, 'theliacms') } %}{% endembed %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Documentation'|trans({}, 'theliacms') } %}{% endembed %}
 
     {% set body %}{% include text %}{% endset %}
 

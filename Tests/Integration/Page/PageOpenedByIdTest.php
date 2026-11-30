@@ -397,7 +397,7 @@ final class PageOpenedByIdTest extends CmsIntegrationTestCase
 
     private function aTagId(): int
     {
-        return $this->getService(\TheliaCMS\Page\PageTagWriter::class)->add('Opened by id '.uniqid())->id;
+        return $this->getService(\OpenStudio\CmsBundle\Page\PageTagWriter::class)->add('Opened by id '.uniqid())->id;
     }
 
     public function testASetIsWrittenByIdAndAPageAlreadyAsAskedIsLeftOutOfWhatChanged(): void

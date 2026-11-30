@@ -12,16 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page;
+namespace OpenStudio\CmsBundle\Page;
 
-use OpenStudio\CmsBundle\Page\PageTagColor;
-use OpenStudio\CmsBundle\Page\PageTagExistsException;
-use OpenStudio\CmsBundle\Page\PageTagName;
-use OpenStudio\CmsBundle\Page\PageTagRepository;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
-use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Page\Admin\CmsActivityLog;
 
 /**
  * Every change to the tags goes through here.
@@ -34,7 +29,7 @@ final readonly class PageTagWriter
 {
     public function __construct(
         private PageTagRepository $tags,
-        private CmsActivityLog $activityLog,
+        private ActivityLog $activityLog,
         private PageInvalidator $invalidator,
         private PageTagRows $rows,
     ) {
@@ -47,7 +42,7 @@ final readonly class PageTagWriter
      *
      * @throws \InvalidArgumentException when the name is empty or too long
      */
-    public function add(string $name, ?PageTagColor $color = null, ?ConnectionInterface $connection = null): StoredTag
+    public function add(string $name, ?PageTagColor $color = null): StoredTag
     {
         $name = PageTagName::normalize($name);
 

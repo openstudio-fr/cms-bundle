@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+{# The minimal layout of the screens of the bundle on a Symfony host: no framework of CSS, no font, no script of its
+   own. A host that draws its own back office maps the namespace `CmsAdmin` to its folder (twig.paths) and wins. #}
+<html lang="{{ app.request.locale|default('en')|replace({'_': '-'}) }}" dir="ltr">
+    {% block head %}
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="referrer" content="same-origin">
+            <meta name="robots" content="noindex, nofollow">
+            {# The token of the requests that write, which the scripts send in the body. #}
+            <meta name="bo-token" content="{{ cms_admin_token() }}">
+
+            <title>{% block title %}{{ 'Back-office'|trans({}, 'theliacms') }}{% endblock %}</title>
+
+            {% block stylesheets %}
+                <link rel="stylesheet" href="{{ cms_asset('assets/cms-admin.css') }}?v={{ cms_asset_version('assets/cms-admin.css') }}">
+            {% endblock %}
+
+            {% block head_extra %}{% endblock %}
+        </head>
+    {% endblock %}
+
+    <body data-testid="{% block body_testid %}bo-page{% endblock %}">
+        {% block body %}
+            <div class="cms-admin-layout">
+                {% block side_nav %}
+                    <nav class="cms-admin-nav" aria-label="CMS" data-testid="bo-nav-cms">
+                        <p class="cms-admin-nav__title">{{ 'CMS'|trans({}, 'theliacms') }}</p>
+                        <ul class="cms-admin-nav__list">
+                            {% for entry in cms_admin_navigation() %}
+                                <li><a class="cms-admin-nav__link{{ entry.active ? ' active' : '' }}" href="{{ entry.url }}"{% if entry.active %} aria-current="page"{% endif %}{% if entry.testId %} data-testid="{{ entry.testId }}"{% endif %}>{{ entry.label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                {% endblock %}
+
+                <div class="cms-admin-main">
+                    {% block top_nav %}{% endblock %}
+
+                    <main class="cms-admin-content" data-testid="bo-main">
+                        {% block flash %}
+                            {% for type, messages in app.flashes %}
+                                {% for message in messages %}
+                                    {# Bootstrap has no alert-error: an error is shown as danger. #}
+                                    <div class="alert alert-{{ type == 'error' ? 'danger' : type }}" role="alert" data-testid="bo-flash-{{ type }}">{{ message }}</div>
+                                {% endfor %}
+                            {% endfor %}
+                        {% endblock %}
+
+                        {% block content %}{% endblock %}
+                    </main>
+
+                    {% block footer %}{% endblock %}
+                </div>
+            </div>
+        {% endblock %}
+
+        {% block scripts_extra %}{% endblock %}
+    </body>
+</html>

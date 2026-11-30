@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {#
     The page of a component, whatever its origin: the panel on the left (its
@@ -87,7 +87,7 @@
                 {% endif %}
                 {% if component and prototype and may_make %}
                     <form method="post" action="{{ path('admin.cms.components.site.promote', { component: component.code }) }}" data-testid="cms-site-component-promote">
-                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         <button class="btn btn-sm btn-primary text-nowrap" type="submit">
                             <i class="bi bi-check2-all me-1" aria-hidden="true"></i>{{ 'Keep for the whole site'|trans({}, 'theliacms') }}
                         </button>
@@ -170,7 +170,7 @@
                 <div class="cms-content__panel-body">
                     {% if controls %}
                         {# The props typed here draw the frame beside and are kept nowhere. #}
-                        {% form_theme controls with bo_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_section_form_theme.html.twig']) only %}
+                        {% form_theme controls with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_section_form_theme.html.twig']) only %}
                         {% import '@TheliaCMSModule/backOffice/default-twig/content/_section_form.html.twig' as section_form %}
                         <div data-cms-props-pane="edit" data-cms-picker-locale="{{ app.request.locale }}"
                              data-cms-preview-labels="{{ {
@@ -188,7 +188,7 @@
                              }|json_encode|e('html_attr') }}"
                              data-cms-component-preview data-testid="cms-component-controls">
                             {{ form_start(controls, { attr: { id: 'cms-component-controls', 'data-cms-section-form': '', 'data-cms-component': name, 'data-cms-preview-form': '', novalidate: 'novalidate', target: 'cms-component-preview-frame' } }) }}
-                                <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                 {{ section_form.fields(controls) }}
                                 {# Without the script, this button draws the frame; the script draws it as the values change. #}
                                 <button type="submit" class="btn btn-sm btn-primary" data-cms-preview-show data-testid="cms-component-preview-show">
@@ -295,7 +295,7 @@
                 <section class="cms-content__section">
                     <h3 class="h6 text-uppercase text-muted">{{ 'Make a variant'|trans({}, 'theliacms') }}</h3>
                     <form method="post" action="{{ path('admin.cms.components.site.copy', { component: component.code }) }}" data-testid="cms-site-component-copy">
-                        <input type="hidden" name="_token" value="{{ assignToken() }}">
+                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         <p class="text-muted small">{{ 'A new component that starts from this one, with its template, styles and props. It is a prototype until you keep it for the whole site; this one does not change.'|trans({}, 'theliacms') }}</p>
                         <div class="mb-2">
                             <label class="form-label small" for="cms-site-component-copy-code">{{ 'Code'|trans({}, 'theliacms') }}</label>
@@ -339,7 +339,7 @@
                     {% else %}
                         <form method="post" action="{{ path('admin.cms.components.site.delete', { component: component.code }) }}" data-testid="cms-site-component-delete"
                               onsubmit="return confirm('{{ 'Delete this component? It cannot be undone.'|trans({}, 'theliacms')|e('js') }}')">
-                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <p class="text-muted small">{{ 'No page and no component uses it. Deleting it cannot be undone.'|trans({}, 'theliacms') }}</p>
                             <button class="btn btn-sm btn-outline-danger" type="submit">
                                 <i class="bi bi-trash me-1" aria-hidden="true"></i>{{ 'Delete the component'|trans({}, 'theliacms') }}

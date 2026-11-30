@@ -1,4 +1,4 @@
-{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+{% extends '@CmsAdmin/base.html.twig' %}
 
 {#
     A version the generator proposed. When it made a component, the page takes
@@ -84,7 +84,7 @@
                     {# The decision, in view whatever the panel shows. #}
                     {% if may_make and not in_place %}
                         <form method="post" action="{{ path('admin.cms.components.site.keep', { id: candidate.logId }) }}" data-testid="cms-site-component-keep">
-                            <input type="hidden" name="_token" value="{{ assignToken() }}">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <button class="btn btn-sm btn-success text-nowrap" type="submit">
                                 <i class="bi bi-check2 me-1" aria-hidden="true"></i>{{ kept_code ? 'Keep this version'|trans({}, 'theliacms') : 'Keep the component'|trans({}, 'theliacms') }}
                             </button>
@@ -157,7 +157,7 @@
 {% block content %}
     {# Rendered here: inside the embed, `_self` is the header, not this page. #}
     {% set back_link = _self.back(kept_code) %}
-    {% embed '@BackOfficeDefaultTwig/_page_header.html.twig' with { title: title } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: title } %}
         {% block actions %}
             {{ back_link }}
         {% endblock %}
