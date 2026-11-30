@@ -172,4 +172,20 @@ final class CmsSettingsTest extends TestCase
         self::assertSame(3650, $settings->trashRetentionDays());
         self::assertSame(CmsSettings::MAX_HTTP_CACHE_TTL, $settings->httpCacheTtl());
     }
+
+    public function testSavingWithNoModeLeavesTheModeAloneEvenIfNeverStored(): void
+    {
+        $store = new InMemorySettingStore();
+        $settings = new CmsSettings($store, SiteMode::Showcase);
+
+        $settings->save(null, null, false, '', null, null, null);
+
+        self::assertNull($store->get(CmsSettings::SITE_MODE));
+        self::assertSame(SiteMode::Showcase, $settings->siteMode(), 'The default of the host still speaks.');
+
+        $store->set(CmsSettings::SITE_MODE, SiteMode::Commerce->value);
+        $settings->save(null, null, false, '', null, null, null);
+
+        self::assertSame(SiteMode::Commerce, $settings->siteMode());
+    }
 }

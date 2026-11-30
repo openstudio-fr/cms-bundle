@@ -8,15 +8,18 @@
 
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Site settings'|trans({}, 'theliacms') } %}
         {% block actions %}
-            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.list') }}" data-testid="cms-settings-page-types">
+            {% if cms_route_exists('admin.cms.settings.page_types.list') %}<a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.list') }}" data-testid="cms-settings-page-types">
                 <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>{{ 'Page templates'|trans({}, 'theliacms') }}
-            </a>
-            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.zones.header', { edit_language_id: edit_language_id }) }}" data-testid="cms-settings-header-zone">
+            </a>{% endif %}
+
+            {% if cms_route_exists('admin.cms.zones.header') %}<a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.zones.header', { edit_locale: edit_locale }) }}" data-testid="cms-settings-header-zone">
                 <i class="bi bi-layout-text-window-reverse me-1" aria-hidden="true"></i>{{ 'Header zone'|trans({}, 'theliacms') }}
-            </a>
-            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.list', { edit_language_id: edit_language_id }) }}">
+            </a>{% endif %}
+
+            {% if cms_route_exists('admin.cms.pages.list') %}<a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.list', { edit_locale: edit_locale }) }}">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to pages'|trans({}, 'theliacms') }}
-            </a>
+            </a>{% endif %}
+
         {% endblock %}
     {% endembed %}
 
@@ -25,7 +28,7 @@
         {{ form_errors(form) }}
 
         <div class="row g-3">
-            <div class="col-lg-6">
+            {% if offers_site_mode %}<div class="col-lg-6">
                 <div class="card h-100">
                     <div class="card-header">{{ 'This site'|trans({}, 'theliacms') }}</div>
                     <div class="card-body">
@@ -50,7 +53,8 @@
                         {% endif %}
                     </div>
                 </div>
-            </div>
+            </div>{% endif %}
+
 
             {# Two short cards stacked beside the tall one, rather than one of
                them alone on a row of its own with a hole next to it. #}
@@ -127,7 +131,7 @@
                 </div>
             </div>
 
-            <div class="col-12">
+            {% if has_generator %}<div class="col-12">
                 <div class="card" data-testid="cms-settings-generator">
                     <div class="card-header">{{ 'Generator'|trans({}, 'theliacms') }}</div>
                     <div class="card-body">
@@ -167,7 +171,8 @@
 
                         <p class="text-muted small" data-testid="cms-settings-effort-help">
                             {{ 'The reasoning effort is set per usage, or per range of model, in the AI settings of Thelia.'|trans({}, 'theliacms') }}
-                            <a href="{{ path('admin.configuration.ai.usages.default') }}">{{ 'Open the AI settings of Thelia'|trans({}, 'theliacms') }}</a>
+                            {% if ai_settings_url %}<a href="{{ ai_settings_url }}">{{ 'Open the AI settings of Thelia'|trans({}, 'theliacms') }}</a>{% endif %}
+
                         </p>
 
                         <p class="text-muted small mb-0">
@@ -175,7 +180,8 @@
                         </p>
                     </div>
                 </div>
-            </div>
+            </div>{% endif %}
+
         </div>
 
         <div class="d-flex gap-2 mt-3">
@@ -187,5 +193,6 @@
 {% block scripts_extra %}
     {{ parent() }}
     {# The 404 and maintenance pages are searched rather than listed whole. #}
-    {{ include('@TheliaCMSModule/backOffice/default-twig/_record_picker.html.twig') }}
+    {% if cms_route_exists('admin.cms.partials.sources.pages') %}{{ include('@TheliaCMSModule/backOffice/default-twig/_record_picker.html.twig') }}{% endif %}
+
 {% endblock %}
