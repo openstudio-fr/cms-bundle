@@ -169,12 +169,6 @@ parameters:
 			path: Locale/AlternateUrls.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: Media/Admin/CmsMediaAdminController.php
-
-		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
 			identifier: argument.type
 			count: 1

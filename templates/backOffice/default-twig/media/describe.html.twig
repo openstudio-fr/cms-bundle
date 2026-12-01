@@ -5,8 +5,8 @@
 
 {% block content %}
     {% form_theme form with cms_admin_form_themes only %}
-    {% set here = list_parameters|merge({ edit_language_id: edit_language_id }) %}
-    {% set queue = queue_parameters|merge({ edit_language_id: edit_language_id }) %}
+    {% set here = list_parameters|merge({ edit_locale: edit_locale }) %}
+    {% set queue = queue_parameters|merge({ edit_locale: edit_locale }) %}
 
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block actions %}
@@ -20,7 +20,7 @@
         <p class="mb-0 text-body-secondary" data-testid="cms-media-describe-position">
             {{ 'Image %position% of %total% to describe'|trans({ '%position%': position + 1, '%total%': total }, 'theliacms') }}
         </p>
-        {{ component('BoLanguageSwitcher', { currentLanguageId: edit_language_id }) }}
+        {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }, false) }}
     </div>
 
     <div class="row g-4">

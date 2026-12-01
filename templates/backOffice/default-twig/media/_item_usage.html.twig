@@ -1,0 +1,8 @@
+{# A catalogue item that uses the image: named in the language being edited, linked to its content where the host serves it. #}
+<li class="list-group-item d-flex justify-content-between align-items-center" data-testid="cms-media-item-usage">
+    <a{% if cms_route_exists('admin.cms.catalogue.content.edit') %} href="{{ path('admin.cms.catalogue.content.edit', { type: usage.type, id: usage.id, edit_locale: edit_locale }) }}"{% endif %}>
+        {{ usage.title|default('#' ~ usage.id) }}
+        <span class="text-muted small">({{ usage.type|trans({}, 'theliacms') }})</span>
+    </a>
+    <span class="text-muted small">{{ usage.locales|join(', ') }}</span>
+</li>

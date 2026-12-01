@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Admin;
+namespace OpenStudio\CmsBundle\Media\Admin;
 
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
@@ -115,9 +115,9 @@ final readonly class SvgWay
      *
      * @return array<string, mixed>
      */
-    public function parameters(int $languageId): array
+    public function parameters(string $locale): array
     {
-        return SvgPreparationController::parameters([$this->token, ...$this->queue], $this->images, $this->replace, $languageId, $this->total, null, $this->picker);
+        return SvgPreparationController::parameters([$this->token, ...$this->queue], $this->images, $this->replace, $locale, $this->total, null, $this->picker);
     }
 
     /** A value of the address that is not text (an array put there by hand) reads as nothing. */

@@ -11,15 +11,15 @@
        place to drop files on, sends them one by one and shows each land. #}
     <form method="post" enctype="multipart/form-data"
           class="border border-2 rounded p-3 mb-3" style="border-style: dashed !important"
-          action="{{ path('admin.cms.media.add', { edit_language_id: edit_language_id }) }}"
+          action="{{ path('admin.cms.media.add', { edit_locale: edit_locale }) }}"
           data-testid="cms-media-upload-form"
           data-cms-media-upload
           data-accepted="{{ accepted_mime_types }}"
           data-max-size="{{ max_upload_size }}"
           data-video-accepted="{{ accepted_video_mime_types }}"
           data-max-video-size="{{ max_video_upload_size }}"
-          data-describe-url="{{ path('admin.cms.media.describe', { edit_language_id: edit_language_id }) }}"
-          data-prepare-url="{{ path('admin.cms.media.svg.show', { token: token_placeholder, edit_language_id: edit_language_id }) }}"
+          data-describe-url="{{ path('admin.cms.media.describe', { edit_locale: edit_locale }) }}"
+          data-prepare-url="{{ path('admin.cms.media.svg.show', { token: token_placeholder, edit_locale: edit_locale }) }}"
           data-token-placeholder="{{ token_placeholder }}"
           data-messages="{{ {
               sending: 'Sending…'|trans({}, 'theliacms'),
@@ -63,7 +63,7 @@
        filters included: clearing a search does not turn the rows back into
        cards. #}
     {% set in_list = query.view.value == 'list' %}
-    {% set bare_list = { edit_language_id: edit_language_id }|merge(in_list ? { view: 'list' } : {}) %}
+    {% set bare_list = { edit_locale: edit_locale }|merge(in_list ? { view: 'list' } : {}) %}
 
     {% if has_library %}
         {% set filter_labels = {
@@ -82,7 +82,7 @@
            reloaded as it is. #}
         <form method="get" class="row g-2 align-items-start mb-3" action="{{ path('admin.cms.media.list') }}"
               data-testid="cms-media-filters">
-            <input type="hidden" name="edit_language_id" value="{{ edit_language_id }}">
+            <input type="hidden" name="edit_locale" value="{{ edit_locale }}">
             {% if in_list %}<input type="hidden" name="view" value="list">{% endif %}
             {# A line of its own: beside five lists and the buttons it was left
                a few pixels, its words cut after the first letter. #}
@@ -149,7 +149,7 @@
                     {% for view in views %}
                         {% set current = view == query.view %}
                         <a class="btn {{ current ? 'btn-secondary' : 'btn-outline-secondary' }} text-nowrap"
-                           href="{{ path('admin.cms.media.list', query.viewParameters(view)|merge({ edit_language_id: edit_language_id })) }}"
+                           href="{{ path('admin.cms.media.list', query.viewParameters(view)|merge({ edit_locale: edit_locale })) }}"
                            {{ current ? 'aria-current="true"' }} data-testid="cms-media-view-{{ view.value }}">
                             <i class="bi {{ view.value == 'list' ? 'bi-list-ul' : 'bi-grid-3x3-gap' }} me-1" aria-hidden="true"></i>{{ (view.value == 'list' ? 'List' : 'Grid')|trans({}, 'theliacms') }}
                         </a>
@@ -186,7 +186,7 @@
             </p>
             {% if tally.undescribed > 0 %}
                 <a class="btn btn-sm btn-warning" data-testid="cms-media-describe-start"
-                   href="{{ path('admin.cms.media.describe', query.parameters|merge({ edit_language_id: edit_language_id })) }}">
+                   href="{{ path('admin.cms.media.describe', query.parameters|merge({ edit_locale: edit_locale })) }}">
                     <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>{{ 'Describe them one by one'|trans({}, 'theliacms') }}
                 </a>
             {% endif %}
@@ -210,7 +210,7 @@
            as it is, the script counts and asks before deleting. #}
         <form method="post" id="cms-media-bulk" data-cms-media-bulk data-testid="cms-media-bulk"
               class="d-flex flex-wrap align-items-center gap-2 mb-3 p-2 border rounded bg-body-tertiary sticky-top"
-              action="{{ path('admin.cms.media.bulk', query.addressParameters|merge({ edit_language_id: edit_language_id })) }}">
+              action="{{ path('admin.cms.media.bulk', query.addressParameters|merge({ edit_locale: edit_locale })) }}">
             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
             <div class="form-check mb-0 me-2">
                 <input class="form-check-input" type="checkbox" id="cms-media-select-all" data-cms-media-select-all hidden>
@@ -267,7 +267,7 @@
                         {# `scale-down`, not `cover`: a media library has to show
                            the real shape of a file, and never blow a small image
                            up to fill the card. #}
-                        <a href="{{ path('admin.cms.media.edit', query.addressParameters|merge({ id: item.id, edit_language_id: edit_language_id })) }}"
+                        <a href="{{ path('admin.cms.media.edit', query.addressParameters|merge({ id: item.id, edit_locale: edit_locale })) }}"
                            class="ratio ratio-4x3 bg-body-secondary rounded-top overflow-hidden"
                            {# Size and weight on hover and on the sheet: on a card of a
                               library of hundreds, the name and the state come first. #}
@@ -285,7 +285,7 @@
                         </a>
                         <div class="card-body p-2 small">
                             <a class="d-block text-truncate fw-medium text-decoration-none"
-                               href="{{ path('admin.cms.media.edit', query.addressParameters|merge({ id: item.id, edit_language_id: edit_language_id })) }}"
+                               href="{{ path('admin.cms.media.edit', query.addressParameters|merge({ id: item.id, edit_locale: edit_locale })) }}"
                                title="{{ item.title }}">{{ item.title }}</a>
 
 
@@ -332,7 +332,7 @@
         {% if grid.pageCount > 1 %}
             {% set from = max(1, grid.page - 2) %}
             {% set to = min(grid.pageCount, grid.page + 2) %}
-            {% set link = query.parameters|merge({ edit_language_id: edit_language_id }) %}
+            {% set link = query.parameters|merge({ edit_locale: edit_locale }) %}
             <nav class="mt-4" aria-label="{{ 'Pages of the media'|trans({}, 'theliacms') }}" data-testid="cms-media-pages">
                 <ul class="pagination justify-content-center flex-wrap">
                     <li class="page-item {{ grid.page == 1 ? 'disabled' }}">

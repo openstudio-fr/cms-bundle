@@ -23,6 +23,8 @@ use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaAdminController;
+use OpenStudio\CmsBundle\Media\Admin\SvgPreparationController;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminController;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageBulkController;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageDocumentController;
@@ -68,8 +70,8 @@ final class SymfonyRoutes
         }
 
         // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there): the tags, the
-        // forms and their answers, the skills, the documentation, the settings, the page source of the pickers, and the scripts, which the guard keeps closed (404) for everybody.
-        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class] as $controller) {
+        // forms and their answers, the skills, the documentation, the settings, the page source of the pickers, the media library with the preparation of its SVG files, and the scripts, which the guard keeps closed (404) for everybody.
+        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 

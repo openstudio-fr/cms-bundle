@@ -39,7 +39,9 @@ use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
+use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
@@ -106,7 +108,6 @@ use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
-use OpenStudio\CmsBundle\Symfony\Media\NoImageUploads;
 use OpenStudio\CmsBundle\Symfony\Media\RunVideoConversionHandler;
 use OpenStudio\CmsBundle\Symfony\Media\SymfonyVideoConversionQueue;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
@@ -138,6 +139,7 @@ use OpenStudio\CmsBundle\Symfony\Theme\ThemeLoader;
 use OpenStudio\CmsBundle\Symfony\Theme\TwigFrontTheme;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -262,7 +264,12 @@ final class SymfonyServices
         $services->alias(CatalogueMenuTargets::class, NoCatalogueMenuTargets::class);
         $services->alias(CatalogueItemTitles::class, NoCatalogueItemTitles::class);
         $services->alias(NativeContentBanner::class, NoNativeContentBanner::class);
-        $services->alias(ImageUploads::class, NoImageUploads::class);
+        // The media intake is the core's: the page form offers the upload where `admin.cms.media.add` exists, which this host serves.
+        $services->alias(ImageUploads::class, CmsMediaWriter::class);
+        // The cache of ux-icons is private to it: a host without ux-icons has nothing to empty when an icon is named, renamed or
+        // taken away, and an application cache pool must not stand for it.
+        $services->set(IconCacheInvalidator::class)
+            ->args([new Reference('.ux_icons.cache', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $services->alias(FormRows::class, DbalFormRows::class);
         $services->alias(SubmissionRows::class, DbalSubmissionRows::class);
         $services->alias(ThrottleCounter::class, DbalThrottleCounter::class);

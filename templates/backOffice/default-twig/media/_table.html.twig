@@ -24,7 +24,7 @@
             </thead>
             <tbody>
                 {% for item in grid.items %}
-                    {% set sheet = path('admin.cms.media.edit', query.addressParameters|merge({ id: item.id, edit_language_id: edit_language_id })) %}
+                    {% set sheet = path('admin.cms.media.edit', query.addressParameters|merge({ id: item.id, edit_locale: edit_locale })) %}
                     <tr data-testid="cms-media-row-{{ item.id }}">
                         <td>
                             <input class="form-check-input" type="checkbox" form="cms-media-bulk" name="images[]" value="{{ item.id }}"

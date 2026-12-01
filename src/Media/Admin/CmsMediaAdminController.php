@@ -12,18 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Admin;
+namespace OpenStudio\CmsBundle\Media\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
-use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
-use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
-use OpenStudio\CmsBundle\Media\Admin\MediaCatalog;
-use OpenStudio\CmsBundle\Media\Admin\MediaDescriptionType;
-use OpenStudio\CmsBundle\Media\Admin\MediaItem;
-use OpenStudio\CmsBundle\Media\Admin\MediaQuery;
-use OpenStudio\CmsBundle\Media\Admin\MediaUpload;
-use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
-use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconCitations;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
@@ -48,10 +44,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Model\Lang;
-use Thelia\Model\LangQuery;
-use TheliaCMS\Catalogue\CatalogueItems;
-use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
 /**
@@ -65,7 +57,7 @@ final readonly class CmsMediaAdminController
     private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/media/edit.html.twig';
     private const string DESCRIBE_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/media/describe.html.twig';
 
-    private const string EDIT_LANGUAGE_PARAMETER = EditLanguage::PARAMETER;
+    private const string EDIT_LANGUAGE_PARAMETER = EditedLocale::PARAMETER;
 
     public function __construct(
         private Environment $twig,
@@ -75,8 +67,9 @@ final readonly class CmsMediaAdminController
         private MediaCatalog $catalog,
         private MediaUsageFinder $usages,
         private CmsMediaWriter $writer,
-        private EditLanguage $languages,
-        private CatalogueItems $items,
+        private Languages $languages,
+        private CatalogueItemTitles $items,
+        private AdminAssets $assets,
         private UrlGeneratorInterface $urls,
         private IconRenaming $iconRenaming,
         private IconNames $iconNames,
@@ -90,12 +83,12 @@ final readonly class CmsMediaAdminController
     {
         $lang = $this->editLang($request);
         $query = MediaQuery::fromRequest($request);
-        $tally = $this->catalog->tally($lang->getLocale());
+        $tally = $this->catalog->tally($lang->locale);
         $phpLimit = (int) UploadedFile::getMaxFilesize();
         $videoCeiling = $this->videoIntake->maxBytes();
 
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
-            'grid' => $this->catalog->browse($query, $lang->getLocale()),
+            'grid' => $this->catalog->browse($query, $lang->locale),
             'tally' => $tally,
             'query' => $query,
             'filters' => MediaFilter::cases(),
@@ -120,9 +113,8 @@ final readonly class CmsMediaAdminController
             // stops it, the ceiling of the module or PHP's.
             'max_upload_refusal' => (CmsMediaType::MAX_IMAGE_BYTES <= (int) UploadedFile::getMaxFilesize() ? MediaUploadRefusal::TooHeavy : MediaUploadRefusal::TooLarge)->message(),
             'max_video_upload_refusal' => ($this->videoIntake->phpLimitsAllow($phpLimit) ? ($this->videoIntake->converts() ? MediaUploadRefusal::RawVideoTooHeavy : MediaUploadRefusal::VideoTooHeavy) : MediaUploadRefusal::TooLarge)->message(),
-            'assets_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/media-upload.js').(string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/media-list.js')), 0, 12),
-            'edit_locale' => $lang->getLocale(),
-            'edit_language_id' => $lang->getId(),
+            'assets_version' => substr(hash('xxh3', $this->assets->version('assets/media-upload.js').$this->assets->version('assets/media-list.js')), 0, 12),
+            'edit_locale' => $lang->locale,
         ]));
     }
 
@@ -137,7 +129,7 @@ final readonly class CmsMediaAdminController
     #[Route('/picker', name: 'picker', methods: ['GET'])]
     public function picker(Request $request): JsonResponse
     {
-        $locale = $this->editLang($request)->getLocale();
+        $locale = $this->editLang($request)->locale;
         $id = $request->query->getInt('id');
         $asked = $request->query->getString('kind');
         $kind = 'all' === $asked ? null : (MediaKind::Video->value === $asked ? MediaKind::Video : MediaKind::Image);
@@ -200,13 +192,13 @@ final readonly class CmsMediaAdminController
             static fn (mixed $file): bool => $file instanceof UploadedFile,
         ));
 
-        $upload = $this->writer->add($files, $lang->getLocale());
+        $upload = $this->writer->add($files, $lang->locale);
 
         if (\in_array('application/json', $request->getAcceptableContentTypes(), true)) {
             return new JsonResponse([
                 'stored' => array_map(static fn (MediaRecord $image): array => [
                     'id' => $image->id,
-                    'title' => (string) $image->textsIn($lang->getLocale())->title,
+                    'title' => (string) $image->textsIn($lang->locale)->title,
                     'video' => $image->isVideo(),
                 ], $upload->stored),
                 'prepared' => $upload->prepared,
@@ -216,7 +208,7 @@ final readonly class CmsMediaAdminController
                     $upload->preparedTokens(),
                     $upload->storedIds(),
                     null,
-                    $lang->getId(),
+                    $lang->locale,
                     picker: $request->query->getBoolean('picker'),
                 )),
                 'refused' => $this->refusals($upload),
@@ -242,7 +234,7 @@ final readonly class CmsMediaAdminController
                 $upload->preparedTokens(),
                 $upload->storedIds(),
                 null,
-                $lang->getId(),
+                $lang->locale,
             ));
         }
 
@@ -254,7 +246,7 @@ final readonly class CmsMediaAdminController
         // no alternative text is not publishable, and the moment it lands is
         // the moment the editor knows what it shows.
         if (1 === \count($upload->stored)) {
-            return $this->support->redirectInLanguage('admin.cms.media.edit', (string) $lang->getLocale(), ['id' => $upload->stored[0]->id]);
+            return $this->support->redirectInLanguage('admin.cms.media.edit', $lang->locale, ['id' => $upload->stored[0]->id]);
         }
 
         // Several: the describe queue of these images, one after the other. A
@@ -271,7 +263,7 @@ final readonly class CmsMediaAdminController
         ));
 
         return $this->support->redirect('admin.cms.media.describe', [
-            self::EDIT_LANGUAGE_PARAMETER => $lang->getId(),
+            self::EDIT_LANGUAGE_PARAMETER => $lang->locale,
             'images' => implode(',', $describable),
         ]);
     }
@@ -296,7 +288,7 @@ final readonly class CmsMediaAdminController
     public function describe(Request $request): Response
     {
         $lang = $this->editLang($request);
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         $query = MediaQuery::fromRequest($request);
         $queue = $this->catalog->toDescribe($query, $locale, $request->query->getInt('at'));
         $position = $queue->page - 1;
@@ -321,7 +313,7 @@ final readonly class CmsMediaAdminController
 
             // Described, it left the queue: the next one is at its position.
             return $this->support->redirect('admin.cms.media.describe', [
-                self::EDIT_LANGUAGE_PARAMETER => $lang->getId(),
+                self::EDIT_LANGUAGE_PARAMETER => $lang->locale,
                 'at' => $position,
             ] + $query->queueParameters());
         }
@@ -334,7 +326,6 @@ final readonly class CmsMediaAdminController
             'list_parameters' => $query->parameters(),
             'queue_parameters' => $query->queueParameters(),
             'edit_locale' => $locale,
-            'edit_language_id' => $lang->getId(),
         ]));
     }
 
@@ -342,7 +333,7 @@ final readonly class CmsMediaAdminController
     public function edit(Request $request, int $id): Response
     {
         $lang = $this->editLang($request);
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         $image = $this->ownedImageOrFail($id);
 
         $form = $this->buildForm($image, $locale);
@@ -360,7 +351,7 @@ final readonly class CmsMediaAdminController
 
             return $this->support->redirect('admin.cms.media.edit', [
                 'id' => $id,
-                self::EDIT_LANGUAGE_PARAMETER => $lang->getId(),
+                self::EDIT_LANGUAGE_PARAMETER => $lang->locale,
             ] + MediaQuery::fromRequest($request)->addressParameters());
         }
 
@@ -369,9 +360,9 @@ final readonly class CmsMediaAdminController
         return new Response($this->twig->render(self::EDIT_TEMPLATE, [
             // The list the image was opened from, to go back to it.
             'list_parameters' => MediaQuery::fromRequest($request)->addressParameters(),
-            'descriptions' => $this->descriptionsWithLanguageId($image),
+            'descriptions' => $this->catalog->descriptionsOf($image),
             'known_tags' => array_keys($this->library->tagCounts()),
-            'assets_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/media-sheet.js')), 0, 12),
+            'assets_version' => substr(hash('xxh3', $this->assets->version('assets/media-sheet.js')), 0, 12),
             'form' => $form->createView(),
             'item' => $item,
             // How many pages and items cite the icon, when the image is one.
@@ -379,7 +370,6 @@ final readonly class CmsMediaAdminController
             'usages' => $this->usages->pagesUsing($id, $locale),
             'item_usages' => $this->itemUsages($id, $locale),
             'edit_locale' => $locale,
-            'edit_language_id' => $lang->getId(),
         ]));
     }
 
@@ -418,7 +408,7 @@ final readonly class CmsMediaAdminController
      * The other fields are saved; the file is shown on the preparation screen,
      * and replaces the image once the editor has seen what is stored.
      */
-    private function replaceWithSvg(Request $request, Lang $lang, int $id, UploadedFile $file): RedirectResponse
+    private function replaceWithSvg(Request $request, Language $lang, int $id, UploadedFile $file): RedirectResponse
     {
         try {
             $token = $this->writer->prepareSvg($file);
@@ -434,10 +424,10 @@ final readonly class CmsMediaAdminController
                 ['%reason%' => $this->support->translate(($refusal ?? MediaUploadRefusal::Failed)->message())],
             ));
 
-            return $this->support->redirect('admin.cms.media.edit', ['id' => $id, self::EDIT_LANGUAGE_PARAMETER => $lang->getId()]);
+            return $this->support->redirect('admin.cms.media.edit', ['id' => $id, self::EDIT_LANGUAGE_PARAMETER => $lang->locale]);
         }
 
-        return $this->support->redirect('admin.cms.media.svg.show', SvgPreparationController::parameters([$token], [], $id, $lang->getId()));
+        return $this->support->redirect('admin.cms.media.svg.show', SvgPreparationController::parameters([$token], [], $id, $lang->locale));
     }
 
     /**
@@ -507,7 +497,7 @@ final readonly class CmsMediaAdminController
 
                 foreach ($images as $image) {
                     if (($uses[$image->id] ?? 0) > 0) {
-                        $kept[] = (string) ($image->textsIn($lang->getLocale())->title ?: '#'.$image->id);
+                        $kept[] = (string) ($image->textsIn($lang->locale)->title ?: '#'.$image->id);
 
                         continue;
                     }
@@ -561,7 +551,7 @@ final readonly class CmsMediaAdminController
             $usages[] = [
                 'type' => $usage['type']->value,
                 'id' => $usage['id'],
-                'title' => $this->items->find($usage['type'], $usage['id'], $locale)?->title ?? '',
+                'title' => $this->items->titleOf($usage['type'], $usage['id'], $locale) ?? '',
                 'locales' => $usage['locales'],
             ];
         }
@@ -606,52 +596,29 @@ final readonly class CmsMediaAdminController
         $this->support->denyUnless(CmsResources::MEDIA, $access, 'You are not allowed to change CMS media.');
     }
 
-    /**
-     * The descriptions of the core carry the locale; the sheet still links its
-     * languages by `edit_language_id`.
-     *
-     * @return list<array{languageId: int, locale: string, code: string, state: 'described'|'missing'|'decorative'}>
-     */
-    private function descriptionsWithLanguageId(MediaRecord $image): array
+    private function editLang(Request $request): Language
     {
-        $descriptions = $this->catalog->descriptionsOf($image);
-
-        if ([] === $descriptions) {
-            return [];
-        }
-
-        $ids = [];
-
-        foreach (LangQuery::create()->filterByLocale(array_column($descriptions, 'locale'))->find() as $language) {
-            $ids[(string) $language->getLocale()] = (int) $language->getId();
-        }
-
-        return array_map(static fn (array $description): array => ['languageId' => $ids[$description['locale']] ?? 0] + $description, $descriptions);
+        return $this->languages->edited($request);
     }
 
-    private function editLang(Request $request): Lang
-    {
-        return $this->languages->resolve($request);
-    }
-
-    private function backToSheet(Request $request, Lang $lang, MediaRecord $image, string $message, string $level = 'success'): RedirectResponse
+    private function backToSheet(Request $request, Language $lang, MediaRecord $image, string $message, string $level = 'success'): RedirectResponse
     {
         $this->support->flash($request, $level, $message);
 
         return $this->support->redirect('admin.cms.media.edit', [
             'id' => $image->id,
-            self::EDIT_LANGUAGE_PARAMETER => $lang->getId(),
+            self::EDIT_LANGUAGE_PARAMETER => $lang->locale,
         ] + MediaQuery::fromRequest($request)->addressParameters());
     }
 
-    private function backToList(Request $request, Lang $lang, ?string $message = null, string $level = 'success'): RedirectResponse
+    private function backToList(Request $request, Language $lang, ?string $message = null, string $level = 'success'): RedirectResponse
     {
         if (null !== $message) {
             $this->support->flash($request, $level, $message);
         }
 
         return $this->support->redirect('admin.cms.media.list', [
-            self::EDIT_LANGUAGE_PARAMETER => $lang->getId(),
+            self::EDIT_LANGUAGE_PARAMETER => $lang->locale,
         ] + MediaQuery::fromRequest($request)->addressParameters());
     }
 }

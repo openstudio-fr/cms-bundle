@@ -149,6 +149,19 @@ final class DbalMediaVariantsTest extends KernelTestCase
         self::assertSame([80, 60], [$high[0], $high[1]]);
     }
 
+    public function testTheWidthAskedWithABangKeepsTheRatioAsTheThumbnailsOfTheScreensAskIt(): void
+    {
+        $photo = $this->library()->store(MediaFiles::raster('png', 200, 150), 'Photo', 'fr_FR');
+
+        $response = $this->respond('/image-library/'.$photo->id.'/full/100,!/0/default.png');
+        $size = getimagesizefromstring((string) $response->getContent());
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertIsArray($size);
+        self::assertSame([100, 75], [$size[0], $size[1]]);
+        self::assertSame(400, $this->respond('/image-library/'.$photo->id.'/full/,100!/0/default.png')->getStatusCode(), 'The bang after a height alone is no size.');
+    }
+
     public function testAVideoIsSentUnderItsOwnType(): void
     {
         $quickTime = $this->library()->store(MediaFiles::quickTime(), 'Clip', 'fr_FR');

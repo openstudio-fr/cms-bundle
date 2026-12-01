@@ -1,6 +1,6 @@
 # Media library
 
-On a Symfony host the bundle keeps its own media library: records in five `cms_media*` tables, files in one directory, variants drawn by LiipImagineBundle, SVG files cleaned by the bundle. No screen manages it yet (lot 6D): your code adds files through the `MediaLibrary` service.
+On a Symfony host the bundle keeps its own media library: records in five `cms_media*` tables, files in one directory, variants drawn by LiipImagineBundle, SVG files cleaned by the bundle. The media screens of the back office manage it (see [Back-office screens](back-office.md)); your code can also add files through the `MediaLibrary` service.
 
 ## Configuration
 
@@ -24,7 +24,7 @@ An image address follows the IIIF image API ([`VariantRequestReader`](https://gi
 | Segment | Values |
 |---|---|
 | `region` | `full`, `square`, `x,y,w,h` in pixels, `pct:x,y,w,h` |
-| `size` | `max`, `pct:n`, `w,`, `,h`, `w,h`, `!w,h` (fit inside), `*w,h` (letterbox on white); a leading `^` allows enlarging |
+| `size` | `max`, `pct:n`, `w,`, `w,!` (the form the back-office thumbnails ask, same as `w,`), `,h`, `w,h`, `!w,h` (fit inside), `*w,h` (letterbox on white); a leading `^` allows enlarging |
 | `rotation` | `0` to `360`, at most two decimals; `!n` mirrors first |
 | `quality` | `default`, `color`, `gray`, `bitonal`; only `gray` changes the pixels |
 | `format` | `jpg`, `jpeg`, `png`, `gif`, `webp`; `jp2` with Imagick built for it |
@@ -57,10 +57,6 @@ The type is read from the content, never from the name: `bmp`, `gif`, `jpeg`, `p
 
 Every SVG is cleaned before it is stored, by [`DomSvgCleaner`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Media/DomSvgCleaner.php), written for the bundle under LGPL. It rebuilds the drawing from a list of allowed elements and attributes: scripts, `foreignObject`, event handlers, comments, processing instructions and the DOCTYPE go, and a reference outside the document is reported. It parses with no entity substitution, no DTD and no network, and refuses an oversized document. The allowed lists are the cases of [`SvgCleanerContract`](https://github.com/openstudio-fr/cms-bundle/blob/main/Tests/Contract/Media/SvgCleanerContract.php).
 
-## Not there yet
-
-- The media screen, the picker and the upload form: lot 6D2.
-- Icons of the library on a screen: lot 6D2.
 
 ## Converting videos
 
