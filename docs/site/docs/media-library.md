@@ -59,8 +59,15 @@ Every SVG is cleaned before it is stored, by [`DomSvgCleaner`](https://github.co
 
 ## Not there yet
 
-- The media screen, the picker and the upload form: lot 6D.
-- Icons of the library on a screen: lot 6D.
+- The media screen, the picker and the upload form: lot 6D2.
+- Icons of the library on a screen: lot 6D2.
 
-!!! note "To be written"
-    Whether video conversion (posters, `cms_video_conversion`) runs on a Symfony host, and what it needs. Not checked against the code yet.
+## Converting videos
+
+A phone video (MOV, WebM, or an MP4 above 50 MB) is stored as sent, listed as processing in `cms_video_conversion`, then replaced under the same id by a web MP4 with a poster image. Only the code of the media screens queues a conversion, and they are not served on a Symfony host yet (lot 6D2): the service that runs it, `VideoConverter`, and its queue are ready for them. What a Symfony host has to know:
+
+- **ffmpeg must be installed** on the server that runs the conversion: set `THELIA_CMS_FFMPEG_PATH` to its path, or leave it to `ffmpeg` in the `PATH`. Without it a conversion ends as failed with its reason, the file as sent is kept, and the screens refuse a video they cannot convert.
+- **With Symfony Messenger** in the application (a `MessageBusInterface`, wired as `messenger.default_bus`), the queue dispatches `OpenStudio\CmsBundle\Media\Video\RunVideoConversion` to the default bus, with no transport stamp. Route it to a transport in `framework.messenger.routing` to convert in a worker (`messenger:consume`); with no routing Messenger handles it at once, in the request. The handler is registered by the bundle.
+- **Without Messenger** the bundle needs nothing else: the conversions queued during a request run after the response is sent (`kernel.terminate`), and the ones queued in a command run when it ends (`console.terminate`). The visitor does not wait for them, but the PHP process does: a long conversion needs a `max_execution_time` that allows it (the command line has none) and a web server that closes the connection before `kernel.terminate`, as PHP-FPM does.
+
+The port is `OpenStudio\CmsBundle\Media\Video\VideoConversionQueue` (`push(int $conversionId)`), answered on Symfony by [`SymfonyVideoConversionQueue`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Media/SymfonyVideoConversionQueue.php) and played by [`VideoConversionQueueContract`](https://github.com/openstudio-fr/cms-bundle/blob/main/Tests/Contract/Media/VideoConversionQueueContract.php).

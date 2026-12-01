@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
 use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconName;
 use OpenStudio\CmsBundle\Media\MediaKind;
@@ -45,7 +46,6 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 
 /**
  * A form for the props of one section, read from the schema of its

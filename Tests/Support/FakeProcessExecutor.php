@@ -33,6 +33,8 @@ final class FakeProcessExecutor implements ProcessExecutor
         public string $conversionError = '',
         public bool $posterSucceeds = true,
         public bool $writesAnEmptyConversion = false,
+        public bool $posterNeedsTheFirstFrame = false,
+        public ?\Throwable $breaksTheConversionWith = null,
     ) {
     }
 
@@ -46,6 +48,10 @@ final class FakeProcessExecutor implements ProcessExecutor
 
         $target = (string) end($command);
 
+        if (null !== $this->breaksTheConversionWith && str_ends_with($target, '.mp4')) {
+            throw $this->breaksTheConversionWith;
+        }
+
         if (str_ends_with($target, '.mp4')) {
             if (!$this->conversionSucceeds) {
                 return new ProcessOutcome(1, $this->conversionError);
@@ -54,7 +60,10 @@ final class FakeProcessExecutor implements ProcessExecutor
             file_put_contents($target, $this->writesAnEmptyConversion ? '' : Mp4Videos::bytes());
         }
 
-        if (str_ends_with($target, '.jpg') && $this->posterSucceeds) {
+        // A clip shorter than the second asked has no frame there: only the first one is found.
+        $frameFound = !$this->posterNeedsTheFirstFrame || '0' === ($command[array_search('-ss', $command, true) + 1] ?? null);
+
+        if (str_ends_with($target, '.jpg') && $this->posterSucceeds && $frameFound) {
             imagejpeg(imagecreatetruecolor(8, 8), $target);
         }
 

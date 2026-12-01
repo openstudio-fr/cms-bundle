@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
 use Thelia\Test\IntegrationTestCase;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Tests\Contract\Media\ImageUploadsContract;
 
 /**

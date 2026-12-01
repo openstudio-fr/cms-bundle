@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconCitations;
@@ -24,7 +25,6 @@ use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Model\CmsComponent;
 use TheliaCMS\Model\CmsItemContent;
 use TheliaCMS\Model\CmsItemRevision;

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Tool;
 
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -22,7 +23,6 @@ use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Domain\Ai\AiToolDefinition;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 
 /**
  * Copies a picture of the web, the address of which the brief cites, into the

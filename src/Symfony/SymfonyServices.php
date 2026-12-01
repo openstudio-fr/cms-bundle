@@ -44,6 +44,7 @@ use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionQueue;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
@@ -106,6 +107,8 @@ use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
 use OpenStudio\CmsBundle\Symfony\Media\NoImageUploads;
+use OpenStudio\CmsBundle\Symfony\Media\RunVideoConversionHandler;
+use OpenStudio\CmsBundle\Symfony\Media\SymfonyVideoConversionQueue;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Menu\NoCatalogueMenuTargets;
 use OpenStudio\CmsBundle\Symfony\Notice\NoNativeContentBanner;
@@ -137,6 +140,7 @@ use OpenStudio\CmsBundle\Theme\FrontTheme;
 use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * The services of the Symfony adapter, loaded by a Symfony application after
@@ -197,6 +201,8 @@ final class SymfonyServices
                 __DIR__.'/ReadApi/ApiResponse.php',
                 // Defined below: a Twig loader that is tagged by hand, with its priority.
                 __DIR__.'/Theme/ThemeLoader.php',
+                // Defined below, only where the application has Messenger.
+                __DIR__.'/Media/RunVideoConversionHandler.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
@@ -242,6 +248,12 @@ final class SymfonyServices
         $services->alias(PageDocuments::class, DbalPageDocuments::class);
         $services->alias(IconNameRows::class, DbalIconNameRows::class);
         $services->alias(VideoConversionRows::class, DbalVideoConversionRows::class);
+        // The videos are converted by the Messenger bus of the application when it has one, else once the response is sent.
+        $services->alias(VideoConversionQueue::class, SymfonyVideoConversionQueue::class);
+
+        if (interface_exists(MessageBusInterface::class)) {
+            $services->set(RunVideoConversionHandler::class)->autowire(true)->autoconfigure(true);
+        }
         $services->alias(GenerationLedger::class, DbalGenerationLedger::class);
         $services->alias(MenuRows::class, DbalMenuRows::class);
         // No shop on a Symfony host: no product, category or folder exists.

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\AbstractTypeExtension;
@@ -27,7 +28,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Generation\Admin\SectionFormBuilder;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
 
 /**

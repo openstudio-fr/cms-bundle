@@ -66,6 +66,7 @@ final class CoreServices
                 __DIR__.'/Page/Document/StoredPageDocument.php',
                 __DIR__.'/Storage/StoredTime.php',
                 __DIR__.'/Media/Video/VideoConversion.php',
+                __DIR__.'/Media/Video/RunVideoConversion.php',
                 __DIR__.'/Generation/Ledger/LedgerValues.php',
                 __DIR__.'/Generation/Ledger/LedgerProgress.php',
                 __DIR__.'/Generation/Ledger/LedgerEntry.php',

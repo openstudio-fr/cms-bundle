@@ -16,6 +16,8 @@ namespace TheliaCMS\Media\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
+use OpenStudio\CmsBundle\Media\Admin\MediaCatalog;
 use OpenStudio\CmsBundle\Media\Admin\MediaDescriptionType;
 use OpenStudio\CmsBundle\Media\Admin\MediaItem;
 use OpenStudio\CmsBundle\Media\Admin\MediaQuery;
@@ -47,6 +49,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
+use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
@@ -366,7 +369,7 @@ final readonly class CmsMediaAdminController
         return new Response($this->twig->render(self::EDIT_TEMPLATE, [
             // The list the image was opened from, to go back to it.
             'list_parameters' => MediaQuery::fromRequest($request)->addressParameters(),
-            'descriptions' => $this->catalog->descriptionsOf($image),
+            'descriptions' => $this->descriptionsWithLanguageId($image),
             'known_tags' => array_keys($this->library->tagCounts()),
             'assets_version' => substr(hash('xxh3', (string) @filemtime(__DIR__.'/../../templates/backOffice/default-twig/assets/media-sheet.js')), 0, 12),
             'form' => $form->createView(),
@@ -601,6 +604,29 @@ final readonly class CmsMediaAdminController
     private function denyUnless(AccessLevel $access): void
     {
         $this->support->denyUnless(CmsResources::MEDIA, $access, 'You are not allowed to change CMS media.');
+    }
+
+    /**
+     * The descriptions of the core carry the locale; the sheet still links its
+     * languages by `edit_language_id`.
+     *
+     * @return list<array{languageId: int, locale: string, code: string, state: 'described'|'missing'|'decorative'}>
+     */
+    private function descriptionsWithLanguageId(MediaRecord $image): array
+    {
+        $descriptions = $this->catalog->descriptionsOf($image);
+
+        if ([] === $descriptions) {
+            return [];
+        }
+
+        $ids = [];
+
+        foreach (LangQuery::create()->filterByLocale(array_column($descriptions, 'locale'))->find() as $language) {
+            $ids[(string) $language->getLocale()] = (int) $language->getId();
+        }
+
+        return array_map(static fn (array $description): array => ['languageId' => $ids[$description['locale']] ?? 0] + $description, $descriptions);
     }
 
     private function editLang(Request $request): Lang
