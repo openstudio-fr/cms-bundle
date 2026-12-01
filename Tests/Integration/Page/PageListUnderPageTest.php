@@ -18,12 +18,12 @@ use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Page\PageListQuery;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use TheliaCMS\Model\CmsPage;
-use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

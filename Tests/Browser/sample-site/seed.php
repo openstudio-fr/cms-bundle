@@ -116,8 +116,8 @@ $held = static function (string $public, string $property) use ($container): obj
 $pages = $held(OpenStudio\CmsBundle\Page\Admin\CmsPageAdminController::class, 'writer');
 $media = $held(TheliaCMS\Media\Admin\CmsMediaAdminController::class, 'writer');
 $tags = $held(OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController::class, 'writer');
-$types = $held(TheliaCMS\Settings\Admin\PageTypeAdminController::class, 'writer');
-$typeList = $held(TheliaCMS\Settings\Admin\PageTypeAdminController::class, 'pageTypes');
+$types = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'writer');
+$typeList = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'pageTypes');
 $menus = $held(TheliaCMS\Menu\Admin\CmsMenuAdminController::class, 'writer');
 
 // Rendering reads the request (address of the shop, language): one made up, as on the command line,

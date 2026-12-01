@@ -69,7 +69,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Scripts and consent | Closed: 404 for everybody, on every host | Not planned |
 | Settings | Served: 404 page, maintenance, bin retention, shared cache lifetime, content security policy. No site mode (a shop setting) and no AI block | AI block with step 7 |
 | Pages: list and filters, tree, settings, publish, duplicate, move, home page, bin, bulk actions, documents, pages behind a number | Served. The link to the content editor, the image picker and the upload of the page form are left out until their screens are served; the native contents banner and the items of the shop are Thelia only | |
-| Page types | Not served | 6C3 |
+| Page types (page templates) | Served. The model page opens on the settings of the page: the link to the content editor is left out until it is served | |
 | Writing a draft or publishing a page from code | The editing layer is in the core: `ContentWriter`, `ContentSteps`, `KindContents` and `PageContentTargets` work on a Symfony host, and a page published or taken offline is announced by the events `PagePublished` and `PageTakenOffline`. There is no catalogue item on Symfony: `ItemContentRows` is answered empty. The reads of the page screens (the list and its filters, the lists of pages behind a number, the reports on pages online) are services of the core too. The page writer (`CmsPageWriter`) is a service of a Symfony host too, internal until 1.0 (it creates, saves, publishes, takes offline, bins and restores a page on the DBAL ports); the page screens call it | |
 | Media library and icons | Not served: files are added through the `MediaLibrary` service only | 6D |
 | Menus | Not served | 6E |

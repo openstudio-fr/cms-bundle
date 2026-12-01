@@ -70,6 +70,7 @@ final readonly class AdminNavigation
     {
         $path = $this->path();
         $entries = [];
+        $bases = [];
 
         foreach (self::ENTRIES as [$key, $right, $route, $label, $testId]) {
             if (!$this->access->isGranted($right, AccessLevel::View)) {
@@ -83,9 +84,24 @@ final readonly class AdminNavigation
             }
 
             $entries[] = new NavigationEntry($key, $this->translator->trans($label, [], TranslationDomain::NAME), $url, $testId, self::isUnder($path, (string) parse_url($url, \PHP_URL_PATH)));
+            $bases[$key] = (string) parse_url($url, \PHP_URL_PATH);
         }
 
-        return $entries;
+        // A screen under another one (page templates, under the settings) lights its own entry only: the longest address.
+        $deepest = '';
+
+        foreach ($entries as $entry) {
+            if ($entry->active && \strlen($bases[$entry->key]) > \strlen($deepest)) {
+                $deepest = $bases[$entry->key];
+            }
+        }
+
+        return array_map(
+            static fn (NavigationEntry $entry): NavigationEntry => $entry->active && $bases[$entry->key] !== $deepest
+                ? new NavigationEntry($entry->key, $entry->label, $entry->url, $entry->testId, false)
+                : $entry,
+            $entries,
+        );
     }
 
     /**

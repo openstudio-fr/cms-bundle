@@ -22,8 +22,8 @@ use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Page\PageTypeWriter;
 
 /**
  * The page types a site file describes.
@@ -87,8 +87,7 @@ final readonly class PageTypesStep
                     self::stringOrNull($translation['description'] ?? null),
                     $brief,
                     $fields,
-                    $connection,
-                    self::stringOrNull($row['instructions'] ?? null),
+                    instructions: self::stringOrNull($row['instructions'] ?? null),
                 );
             }
         }

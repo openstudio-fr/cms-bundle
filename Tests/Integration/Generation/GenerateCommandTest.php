@@ -143,7 +143,7 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
 
     public function testTheFieldsOfATypedPageAreWrittenWithItsDraft(): void
     {
-        $types = $this->getService(\TheliaCMS\Page\PageTypeWriter::class);
+        $types = $this->getService(\OpenStudio\CmsBundle\Page\PageTypeWriter::class);
         $types->add('command-fields');
         $types->saveField('command-fields', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
         $page = $this->createPage('Une recette', published: false);

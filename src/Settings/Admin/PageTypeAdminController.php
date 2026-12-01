@@ -12,10 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Settings\Admin;
+namespace OpenStudio\CmsBundle\Settings\Admin;
 
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
@@ -24,11 +27,9 @@ use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeDetails;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
-use OpenStudio\CmsBundle\Settings\Admin\PageTypeCreateType;
-use OpenStudio\CmsBundle\Settings\Admin\PageTypeEditType;
-use OpenStudio\CmsBundle\Settings\Admin\PageTypeFieldType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -37,11 +38,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Model\Lang;
-use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Page\PageTypeWriter;
 use Twig\Environment;
 
 /**
@@ -68,7 +67,7 @@ final readonly class PageTypeAdminController
         private PageTypeRepository $pageTypes,
         private PageTypeWriter $writer,
         private PageTemplateResolver $templates,
-        private EditLanguage $languages,
+        private Languages $languages,
         private CmsPageWriter $pages,
     ) {
     }
@@ -99,7 +98,7 @@ final readonly class PageTypeAdminController
         $rows = [];
         $pageCounts = $this->pageTypes->pageCountsByType();
         $models = $this->pageTypes->modelIds();
-        $locale = $this->languages->resolve($request)->getLocale();
+        $locale = $this->languages->edited($request)->locale;
 
         foreach ($this->pageTypes->allDetails() as $code => $details) {
             $rows[] = [
@@ -155,7 +154,7 @@ final readonly class PageTypeAdminController
     public function edit(Request $request, string $code): Response
     {
         $details = $this->typeOrFail($code);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $form = $this->settingsForm($details, $lang);
         $form->handleRequest($request);
 
@@ -169,7 +168,7 @@ final readonly class PageTypeAdminController
 
             $this->writer->describe(
                 $code,
-                $lang->getLocale(),
+                $lang->locale,
                 $data['title'] ?? null,
                 $data['description'] ?? null,
                 '' === $text ? null : new Brief($text, self::blankToNull($data['briefTone'] ?? null), self::blankToNull($data['briefAudience'] ?? null)),
@@ -191,7 +190,7 @@ final readonly class PageTypeAdminController
     public function saveField(Request $request, string $code, string $field): Response
     {
         $details = $this->typeOrFail($code);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $existing = 'new' === $field ? null : ($details->fields()->find($field) ?? throw new NotFoundHttpException());
 
         $form = $this->fieldForm($details, $lang, $existing);
@@ -203,7 +202,7 @@ final readonly class PageTypeAdminController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->writer->saveField($code, $existing?->code, $lang->getLocale(), PageTypeFieldType::definition((array) $form->getData(), $existing?->code));
+                $this->writer->saveField($code, $existing?->code, $lang->locale, PageTypeFieldType::definition((array) $form->getData(), $existing?->code));
 
                 return $this->backToEdit($code, $lang);
             } catch (InvalidFieldsException $exception) {
@@ -228,7 +227,7 @@ final readonly class PageTypeAdminController
 
         $this->writer->deleteField($code, $field);
 
-        return $this->backToEdit($code, $this->languages->resolve($request));
+        return $this->backToEdit($code, $this->languages->edited($request));
     }
 
     #[Route('/{code}/fields/{field}/move/{direction}', name: 'field_move', requirements: ['code' => PageTypeCode::ROUTE_REQUIREMENT, 'field' => '[a-z][a-z0-9_]*', 'direction' => 'up|down'], methods: ['POST'])]
@@ -239,7 +238,7 @@ final readonly class PageTypeAdminController
 
         $this->writer->moveField($code, $field, 'up' === $direction ? -1 : 1);
 
-        return $this->backToEdit($code, $this->languages->resolve($request));
+        return $this->backToEdit($code, $this->languages->edited($request));
     }
 
     /**
@@ -251,23 +250,20 @@ final readonly class PageTypeAdminController
     {
         $this->denyUnless(AccessLevel::Update);
         $details = $this->typeOrFail($code);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
 
         $modelId = $this->pageTypes->modelOf($code)->id ?? $this->pages->createModel(
             $code,
-            $lang->getLocale(),
-            $this->support->translate('%type% (model)', ['%type%' => $details->title($lang->getLocale())]),
+            $lang->locale,
+            $this->support->translate('%type% (model)', ['%type%' => $details->title($lang->locale)]),
         );
 
-        return new RedirectResponse($this->urls->generate('admin.cms.pages.content.edit', [
-            'id' => $modelId,
-            EditLanguage::PARAMETER => $lang->getId(),
-        ]));
+        return new RedirectResponse($this->modelAddress($modelId, $lang));
     }
 
-    private function screen(PageTypeDetails $details, Lang $lang, FormInterface $settingsForm, FormInterface $fieldForm, ?FieldDefinition $editedField): Response
+    private function screen(PageTypeDetails $details, Language $lang, FormInterface $settingsForm, FormInterface $fieldForm, ?FieldDefinition $editedField): Response
     {
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         $fields = $details->fields()->fields;
         $rows = [];
 
@@ -294,14 +290,13 @@ final readonly class PageTypeAdminController
             'pages' => $this->pageTypes->countPagesOfType($details->code),
             'template' => $this->templates->resolve($details->code),
             'edit_locale' => $locale,
-            'edit_language_id' => $lang->getId(),
             'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessLevel::Update),
         ]));
     }
 
-    private function settingsForm(PageTypeDetails $details, Lang $lang): FormInterface
+    private function settingsForm(PageTypeDetails $details, Language $lang): FormInterface
     {
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
 
         return $this->forms->create(PageTypeEditType::class, [
             'title' => $details->titles[$locale] ?? null,
@@ -311,15 +306,15 @@ final readonly class PageTypeAdminController
             'briefAudience' => $details->briefAudience,
             'instructions' => $details->instructions,
         ], [
-            'action' => $this->urls->generate('admin.cms.settings.page_types.edit', ['code' => $details->code, EditLanguage::PARAMETER => $lang->getId()]),
+            'action' => $this->urls->generate('admin.cms.settings.page_types.edit', ['code' => $details->code, EditedLocale::PARAMETER => $lang->locale]),
         ]);
     }
 
-    private function fieldForm(PageTypeDetails $details, Lang $lang, ?FieldDefinition $field): FormInterface
+    private function fieldForm(PageTypeDetails $details, Language $lang, ?FieldDefinition $field): FormInterface
     {
         return $this->forms->create(PageTypeFieldType::class, null === $field ? ['kind' => 'text'] : [
             'kind' => $field->kind->value,
-            'label' => $field->labels[$lang->getLocale()] ?? null,
+            'label' => $field->labels[$lang->locale] ?? null,
             'code' => $field->code,
             'unit' => $field->unit,
             'choices' => implode("\n", $field->choices),
@@ -332,9 +327,23 @@ final readonly class PageTypeAdminController
             'action' => $this->urls->generate('admin.cms.settings.page_types.field_save', [
                 'code' => $details->code,
                 'field' => $field->code ?? 'new',
-                EditLanguage::PARAMETER => $lang->getId(),
+                EditedLocale::PARAMETER => $lang->locale,
             ]),
         ]);
+    }
+
+    /**
+     * The content editor where the host serves it, else the settings of the model page.
+     */
+    private function modelAddress(int $modelId, Language $lang): string
+    {
+        $parameters = ['id' => $modelId, EditedLocale::PARAMETER => $lang->locale];
+
+        try {
+            return $this->urls->generate('admin.cms.pages.content.edit', $parameters);
+        } catch (RouteNotFoundException) {
+            return $this->urls->generate('admin.cms.pages.edit', $parameters);
+        }
     }
 
     private function typeOrFail(string $code): PageTypeDetails
@@ -346,9 +355,9 @@ final readonly class PageTypeAdminController
         return $this->pageTypes->details($code);
     }
 
-    private function backToEdit(string $code, Lang $lang): RedirectResponse
+    private function backToEdit(string $code, Language $lang): RedirectResponse
     {
-        return $this->support->redirectInLanguage('admin.cms.settings.page_types.edit', (string) $lang->getLocale(), ['code' => $code]);
+        return $this->support->redirectInLanguage('admin.cms.settings.page_types.edit', $lang->locale, ['code' => $code]);
     }
 
     private static function blankToNull(?string $value): ?string

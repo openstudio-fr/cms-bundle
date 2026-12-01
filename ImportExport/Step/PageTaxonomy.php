@@ -20,8 +20,8 @@ use OpenStudio\CmsBundle\Page\PageTagName;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Propel\Runtime\Connection\ConnectionInterface;
-use TheliaCMS\Page\PageTypeWriter;
 
 /**
  * The type, the model status and the tag of an imported page.
@@ -88,7 +88,7 @@ final readonly class PageTaxonomy
         }
 
         if (!\in_array($code, $knownTypes, true)) {
-            $this->pageTypeWriter->add($code, $connection);
+            $this->pageTypeWriter->add($code);
             $knownTypes[] = $code;
             $report->warn(\sprintf('Page type "%s" did not exist on this site: it was created.', $code));
         }

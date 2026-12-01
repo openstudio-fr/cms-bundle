@@ -73,13 +73,12 @@ final class SettingsScreenTest extends WebTestCase
         self::assertNull($this->store()->get('generator_ai_label'));
     }
 
-    public function testNoLinkLeadsToAScreenTheHostDoesNotHave(): void
+    public function testNoLinkLeadsToAScreenTheHostDoesNotHaveYet(): void
     {
         $screen = $this->openScreen(self::SETTINGS);
 
-        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-settings-page-types"]')->count());
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-settings-page-types"]')->count(), 'The page templates are served since lot 6C3.');
         self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-settings-header-zone"]')->count());
-        self::assertSame(0, $screen->filterXPath('//a[contains(@href, "/admin/cms/page-types")]')->count());
     }
 
     public function testThe404AndMaintenancePagesArePickedThroughThePageSource(): void

@@ -246,6 +246,17 @@ trait PageTypeRowsContract
         self::assertSame('Brief', $type->brief);
     }
 
+    public function testWritingNoFieldsAtAllEmptiesThemAndKeepsTheType(): void
+    {
+        $code = $this->aCode();
+        $id = $this->pageTypeRows()->writeFields($code, '[{"code":"a"}]');
+
+        self::assertSame($id, $this->pageTypeRows()->writeFields($code, null));
+
+        self::assertNull($this->pageTypeRows()->fieldsOf($code));
+        self::assertSame($id, $this->pageTypeRows()->type($code)?->id);
+    }
+
     public function testWritingTheFieldsStampsTheUpdateDateAndKeepsTheCreationDate(): void
     {
         self::mockTime('2026-06-01 10:00:00');
