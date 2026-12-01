@@ -21,7 +21,7 @@
         {% endblock %}
 
         {% block actions %}
-            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.list', { edit_language_id: edit_language_id }) }}">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.list', { edit_locale: edit_locale }) }}">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to page templates'|trans({}, 'theliacms') }}
             </a>
         {% endblock %}
@@ -41,17 +41,18 @@
                     {% if model %}
                         <p class="mb-2">{{ 'The demo content new pages of this type are copied from. It is never published, and is not listed with the other pages.'|trans({}, 'theliacms') }}</p>
                         <div class="d-flex flex-wrap gap-2">
-                            <a class="btn btn-sm btn-primary" href="{{ path('admin.cms.pages.content.edit', { id: model.id, edit_language_id: edit_language_id }) }}" data-testid="cms-page-type-model-content">
+                            {% if cms_route_exists('admin.cms.pages.content.edit') %}<a class="btn btn-sm btn-primary" href="{{ path('admin.cms.pages.content.edit', { id: model.id, edit_locale: edit_locale }) }}" data-testid="cms-page-type-model-content">
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i> {{ 'Edit the content of the model'|trans({}, 'theliacms') }}
-                            </a>
-                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.edit', { id: model.id, edit_language_id: edit_language_id }) }}">
+                            </a>{% endif %}
+
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.edit', { id: model.id, edit_locale: edit_locale }) }}">
                                 {{ 'Settings and fields of the model'|trans({}, 'theliacms') }}
                             </a>
                         </div>
                     {% else %}
                         <p class="mb-2">{{ 'This type has no model yet: new pages of the type start empty. Create one, then write its demo content from a brief or by hand.'|trans({}, 'theliacms') }}</p>
                         {% if may_update %}
-                            <form method="post" action="{{ path('admin.cms.settings.page_types.model', { code: type.code, edit_language_id: edit_language_id }) }}">
+                            <form method="post" action="{{ path('admin.cms.settings.page_types.model', { code: type.code, edit_locale: edit_locale }) }}">
                                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                 <button class="btn btn-sm btn-primary" type="submit" data-testid="cms-page-type-model-create">
                                     {{ 'Create the model page'|trans({}, 'theliacms') }}
@@ -65,7 +66,7 @@
             <div class="card mb-3">
                 <div class="card-header d-flex align-items-center justify-content-between">
                     <span>{{ 'Fields of the pages'|trans({}, 'theliacms') }}</span>
-                    {{ component('BoLanguageSwitcher', { currentLanguageId: edit_language_id }) }}
+                    {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }, false) }}
                 </div>
 
                 {% if rows is empty %}
@@ -98,22 +99,22 @@
                                         <td class="text-end" style="width: 12rem">
                                             {% if may_update %}
                                                 <div class="d-inline-flex gap-1">
-                                                    <form method="post" action="{{ path('admin.cms.settings.page_types.field_move', { code: type.code, field: row.field.code, direction: 'up', edit_language_id: edit_language_id }) }}">
+                                                    <form method="post" action="{{ path('admin.cms.settings.page_types.field_move', { code: type.code, field: row.field.code, direction: 'up', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="{{ 'Move up'|trans({}, 'theliacms') }}" {{ row.can_move_up ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
-                                                    <form method="post" action="{{ path('admin.cms.settings.page_types.field_move', { code: type.code, field: row.field.code, direction: 'down', edit_language_id: edit_language_id }) }}">
+                                                    <form method="post" action="{{ path('admin.cms.settings.page_types.field_move', { code: type.code, field: row.field.code, direction: 'down', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="{{ 'Move down'|trans({}, 'theliacms') }}" {{ row.can_move_down ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-down" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
-                                                    <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.field_save', { code: type.code, field: row.field.code, edit_language_id: edit_language_id }) }}">
+                                                    <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.field_save', { code: type.code, field: row.field.code, edit_locale: edit_locale }) }}">
                                                         {{ 'Edit'|trans({}, 'theliacms') }}
                                                     </a>
-                                                    <form method="post" action="{{ path('admin.cms.settings.page_types.field_delete', { code: type.code, field: row.field.code, edit_language_id: edit_language_id }) }}"
+                                                    <form method="post" action="{{ path('admin.cms.settings.page_types.field_delete', { code: type.code, field: row.field.code, edit_locale: edit_locale }) }}"
                                                           onsubmit="return confirm('{{ 'Remove this field? The values pages hold for it are no longer shown.'|trans({}, 'theliacms')|e('js') }}')">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}" data-testid="cms-page-type-field-delete-{{ row.field.code }}">
@@ -158,7 +159,7 @@
                     <div class="card-header d-flex align-items-center justify-content-between">
                         <span>{{ edited_field ? 'Edit field'|trans({}, 'theliacms') : 'Add a field'|trans({}, 'theliacms') }}</span>
                         {% if edited_field %}
-                            <a class="btn btn-sm btn-link p-0" href="{{ path('admin.cms.settings.page_types.edit', { code: type.code, edit_language_id: edit_language_id }) }}">
+                            <a class="btn btn-sm btn-link p-0" href="{{ path('admin.cms.settings.page_types.edit', { code: type.code, edit_locale: edit_locale }) }}">
                                 {{ 'Cancel'|trans({}, 'theliacms') }}
                             </a>
                         {% endif %}

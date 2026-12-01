@@ -90,6 +90,18 @@ final class AdminNavigationTest extends TestCase
         self::assertSame([false], $on('/admin/other'));
     }
 
+    public function testAScreenUnderAnotherLightsItsOwnEntryOnly(): void
+    {
+        $active = static fn (string $path): array => array_map(
+            static fn (NavigationEntry $entry): string => $entry->key,
+            array_values(array_filter(self::navigation(self::everything(), self::ROUTES, $path)->entries(), static fn (NavigationEntry $entry): bool => $entry->active)),
+        );
+
+        self::assertSame(['page-templates'], $active('/admin/cms/settings/page-types'));
+        self::assertSame(['page-templates'], $active('/admin/cms/settings/page-types/recipe/fields/new'));
+        self::assertSame(['settings'], $active('/admin/cms/settings'), 'The settings screen itself lights the settings.');
+    }
+
     public function testTheSectionIsOnDisplayOnTheRootOfTheModuleAndBelowIt(): void
     {
         $section = static fn (string $path): bool => self::navigation([], self::ROUTES, $path)->onASection();

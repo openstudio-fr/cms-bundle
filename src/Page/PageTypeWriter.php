@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page;
+namespace OpenStudio\CmsBundle\Page;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Generation\Brief;
@@ -21,22 +21,16 @@ use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
-use OpenStudio\CmsBundle\Page\PageTypeCode;
-use OpenStudio\CmsBundle\Page\PageTypeInUseException;
-use OpenStudio\CmsBundle\Page\PageTypeRepository;
-use OpenStudio\CmsBundle\Page\RemovedAddresses;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeDescription;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
-use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * Every change to the page types goes through here, with the rules that keep
  * a page from ending up with a type the site does not have. The rows are
- * written through PageTypeRows; the connection a caller hands over is the one
- * of the unit of work the rows write on.
+ * written through PageTypeRows, inside the unit of work of the host.
  */
 final readonly class PageTypeWriter
 {
@@ -56,7 +50,7 @@ final readonly class PageTypeWriter
      *
      * @throws \InvalidArgumentException when the code is not a valid one
      */
-    public function add(string $code, ?ConnectionInterface $connection = null): void
+    public function add(string $code): void
     {
         if (!PageTypeCode::isValid($code)) {
             throw new \InvalidArgumentException(\sprintf('"%s" is not a valid page type code.', $code));
@@ -128,7 +122,6 @@ final readonly class PageTypeWriter
         ?string $description,
         ?Brief $brief,
         ?FieldDefinitions $fields = null,
-        ?ConnectionInterface $connection = null,
         ?string $instructions = null,
     ): void {
         if (!PageTypeCode::isValid($code)) {

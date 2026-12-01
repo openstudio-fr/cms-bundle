@@ -101,7 +101,7 @@ final class InMemoryPageTypeRows implements PageTypeRows
         return $id;
     }
 
-    public function writeFields(string $code, string $fields): int
+    public function writeFields(string $code, ?string $fields): int
     {
         $id = $this->idOf($code) ?? $this->insert($code);
         $this->types[$id]['fields'] = $fields;

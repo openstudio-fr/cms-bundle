@@ -109,7 +109,7 @@ final readonly class PropelPageTypeRows implements PageTypeRows
         return (int) $type->getId();
     }
 
-    public function writeFields(string $code, string $fields): int
+    public function writeFields(string $code, ?string $fields): int
     {
         $type = $this->foundOrNew($code)->setFields($fields)->setUpdatedAt(StoredTime::now());
         $type->save();

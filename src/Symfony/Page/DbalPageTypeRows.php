@@ -125,7 +125,7 @@ final readonly class DbalPageTypeRows implements PageTypeRows
         });
     }
 
-    public function writeFields(string $code, string $fields): int
+    public function writeFields(string $code, ?string $fields): int
     {
         $id = $this->idOf($code);
         $now = StoredTime::now();

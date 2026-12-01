@@ -63,6 +63,8 @@ use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Head\PageHeads;
 use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
@@ -259,6 +261,8 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.CmsPageWriter::class, CmsPageWriter::class)->public();
             $services->alias('test.'.CmsPageAdminRepository::class, CmsPageAdminRepository::class)->public();
             $services->alias('test.'.PageInvalidator::class, PageInvalidator::class)->public();
+            $services->alias('test.'.PageTypeRepository::class, PageTypeRepository::class)->public();
+            $services->alias('test.'.PageTypeWriter::class, PageTypeWriter::class)->public();
             $services->alias('test.'.AdminNavigation::class, AdminNavigation::class)->public();
             $services->alias('test.'.SettingStore::class, SettingStore::class)->public();
             $services->alias('test.'.HostValues::class, HostValues::class)->public();

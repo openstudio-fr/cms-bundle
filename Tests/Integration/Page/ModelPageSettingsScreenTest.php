@@ -16,10 +16,10 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Page\PageTypeWriter;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
