@@ -12,35 +12,21 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Video;
+namespace OpenStudio\CmsBundle\Media\Video;
 
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
-use OpenStudio\CmsBundle\Media\Video\VideoConversion;
-use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
-use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
 
 /**
  * The conversion of the videos of the media library: the row that says where a
- * video stands, and the job that converts it.
+ * video stands, and the job that converts it, which the queue of the host runs.
  */
 final class VideoConversions
 {
-    /**
-     * The queue of the heavy jobs of the core (exports, imports): a conversion
-     * runs for minutes and must not hold up the mails of the shop. Without a
-     * queue configured (`MESSENGER_TRANSPORT_DSN` empty) the core runs it at
-     * once, in the request that sent the video.
-     */
-    public const string TRANSPORT = 'async_heavy';
-
     /** @var array<int, VideoConversion|null> read conversions by library image id, null for an id known to have none */
     private array $known = [];
 
     public function __construct(
-        private readonly MessageBusInterface $bus,
+        private readonly VideoConversionQueue $queue,
         private readonly VideoConversionRows $rows,
     ) {
     }
@@ -57,7 +43,7 @@ final class VideoConversions
 
         $this->known[$video->id] = $conversion;
 
-        $this->bus->dispatch(new Envelope(new ConvertVideo($id), [new TransportNamesStamp([self::TRANSPORT])]));
+        $this->queue->push($id);
 
         return $conversion;
     }

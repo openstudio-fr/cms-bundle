@@ -12,23 +12,17 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Admin;
+namespace OpenStudio\CmsBundle\Media\Admin;
 
 use OpenStudio\CmsBundle\Locale\Languages;
-use OpenStudio\CmsBundle\Media\Admin\MediaGrid;
-use OpenStudio\CmsBundle\Media\Admin\MediaItem;
-use OpenStudio\CmsBundle\Media\Admin\MediaQuery;
-use OpenStudio\CmsBundle\Media\Admin\MediaTally;
-use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\MediaFile;
 use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\MediaKind;
+use OpenStudio\CmsBundle\Media\Video\VideoConversions;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
-use Thelia\Model\LangQuery;
-use TheliaCMS\Media\Video\VideoConversions;
 
 /**
  * Builds what the media screens display, so the controller only has to render.
@@ -126,7 +120,7 @@ final readonly class MediaCatalog
      * Where the image stands in each language of the shop: described, still
      * to describe, or decorative, which holds for every language.
      *
-     * @return list<array{languageId: int, locale: string, code: string, state: 'described'|'missing'|'decorative'}>
+     * @return list<array{locale: string, code: string, state: 'described'|'missing'|'decorative'}>
      */
     public function descriptionsOf(MediaRecord $image): array
     {
@@ -136,14 +130,12 @@ final readonly class MediaCatalog
             return [];
         }
 
-        foreach (LangQuery::create()->filterByActive(1)->orderByPosition()->find() as $language) {
-            $locale = (string) $language->getLocale();
-            $alt = trim((string) $image->textsIn($locale)->alt);
+        foreach ($this->languages->active() as $language) {
+            $alt = trim((string) $image->textsIn($language->locale)->alt);
 
             $descriptions[] = [
-                'languageId' => (int) $language->getId(),
-                'locale' => $locale,
-                'code' => strtoupper((string) $language->getCode()),
+                'locale' => $language->locale,
+                'code' => strtoupper($language->code),
                 'state' => $image->decorative ? 'decorative' : ('' === $alt ? 'missing' : 'described'),
             ];
         }

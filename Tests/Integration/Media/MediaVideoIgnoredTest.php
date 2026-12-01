@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Media;
 
 use OpenStudio\CmsBundle\Content\ImageSource;
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
@@ -23,7 +24,6 @@ use OpenStudio\CmsBundle\Media\MediaFilter;
 use OpenStudio\CmsBundle\Media\MediaKind;
 use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\Tool\SearchMediaTool;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Tests\Integration\Generation\TargetOfPage;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;

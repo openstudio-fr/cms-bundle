@@ -38,6 +38,7 @@ use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Http\SharedPageCache;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
 use OpenStudio\CmsBundle\Media\Icon\CmsIconRegistry;
 use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
@@ -46,6 +47,7 @@ use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
+use OpenStudio\CmsBundle\Media\Video\VideoConversionQueue;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
@@ -125,11 +127,11 @@ use TheliaCMS\Install\LegalPagesSeeder;
 use TheliaCMS\Install\MenuSeeder;
 use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Locale\TheliaLanguages;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaMediaTags;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
+use TheliaCMS\Media\Video\MessengerVideoConversionQueue;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Menu\TheliaCatalogueMenuTargets;
@@ -629,6 +631,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(PageDocuments::class, PropelPageDocuments::class);
         $servicesConfigurator->alias(IconNameRows::class, PropelIconNameRows::class);
         $servicesConfigurator->alias(VideoConversionRows::class, PropelVideoConversionRows::class);
+        // The videos wait on the heavy queue of the core of Thelia.
+        $servicesConfigurator->alias(VideoConversionQueue::class, MessengerVideoConversionQueue::class);
         $servicesConfigurator->alias(GenerationLedger::class, PropelGenerationLedger::class);
         $servicesConfigurator->alias(MenuRows::class, PropelMenuRows::class);
         // The records of the shop a document may name, read through the models of the core of Thelia.

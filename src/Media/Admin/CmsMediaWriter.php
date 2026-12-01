@@ -12,12 +12,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Admin;
+namespace OpenStudio\CmsBundle\Media\Admin;
 
-use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
-use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
-use OpenStudio\CmsBundle\Media\Admin\MediaUpload;
-use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
@@ -32,13 +28,13 @@ use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
 use OpenStudio\CmsBundle\Media\Library\UnsupportedMediaException;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use OpenStudio\CmsBundle\Media\Svg\SvgUpload;
+use OpenStudio\CmsBundle\Media\Video\VideoConversions;
 use OpenStudio\CmsBundle\Media\Video\VideoIntake;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Media\Video\VideoConversions;
 
 /**
  * Every write the media screens perform. Nothing is persisted in a controller.

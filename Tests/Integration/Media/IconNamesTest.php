@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\CmsIconRegistry;
 use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
@@ -26,7 +27,6 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\UX\Icons\IconFactory;
 use Symfony\UX\Icons\Registry\CacheIconRegistry;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
@@ -246,7 +246,7 @@ final class IconNamesTest extends CmsIntegrationTestCase
             $failing,
             $this->getService(IconCacheInvalidator::class),
             $this->getService(\OpenStudio\CmsBundle\Media\Video\VideoIntake::class),
-            $this->getService(\TheliaCMS\Media\Video\VideoConversions::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Video\VideoConversions::class),
         );
         $before = LibraryImageQuery::create()->count();
 

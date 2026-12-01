@@ -15,22 +15,23 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Media\Video;
 
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
+use OpenStudio\CmsBundle\Media\Video\VideoConversions;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoIntake;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
 use TheliaCMS\Media\Video\ConvertVideo;
+use TheliaCMS\Media\Video\MessengerVideoConversionQueue;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
-use TheliaCMS\Media\Video\VideoConversions;
 use TheliaCMS\Model\CmsVideoConversionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeProcessExecutor;
@@ -85,8 +86,8 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
         $message = $this->dispatched[0]->getMessage();
         self::assertInstanceOf(ConvertVideo::class, $message);
         self::assertSame((int) $row->getId(), $message->conversionId);
-        self::assertSame([VideoConversions::TRANSPORT], $this->dispatched[0]->last(TransportNamesStamp::class)?->getTransportNames());
-        self::assertSame('async_heavy', VideoConversions::TRANSPORT);
+        self::assertSame([MessengerVideoConversionQueue::TRANSPORT], $this->dispatched[0]->last(TransportNamesStamp::class)?->getTransportNames());
+        self::assertSame('async_heavy', MessengerVideoConversionQueue::TRANSPORT);
     }
 
     public function testARawVideoUpToOneHundredMegabytesIsTakenAndOneByteMoreIsRefusedWithItsOwnMessage(): void
@@ -219,7 +220,7 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
             $this->getService(\OpenStudio\CmsBundle\Media\Icon\IconNames::class),
             $this->getService(\OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator::class),
             new VideoIntake(new FfmpegBinary($executor)),
-            new VideoConversions($bus, new PropelVideoConversionRows()),
+            new VideoConversions(new MessengerVideoConversionQueue($bus), new PropelVideoConversionRows()),
         );
     }
 }

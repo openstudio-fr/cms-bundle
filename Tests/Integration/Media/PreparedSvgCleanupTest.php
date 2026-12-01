@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconCacheInvalidator;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
@@ -21,7 +22,6 @@ use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Contracts\Cache\CacheInterface;
-use TheliaCMS\Media\Admin\CmsMediaWriter;
 use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
@@ -97,7 +97,7 @@ final class PreparedSvgCleanupTest extends CmsIntegrationTestCase
             }), $media, new PropelIconNameRows()),
             $this->getService(IconCacheInvalidator::class),
             $this->getService(\OpenStudio\CmsBundle\Media\Video\VideoIntake::class),
-            $this->getService(\TheliaCMS\Media\Video\VideoConversions::class),
+            $this->getService(\OpenStudio\CmsBundle\Media\Video\VideoConversions::class),
             $logger,
         );
 

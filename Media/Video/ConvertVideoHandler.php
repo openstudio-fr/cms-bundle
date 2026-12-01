@@ -14,166 +14,22 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Media\Video;
 
-use OpenStudio\CmsBundle\Locale\Languages;
-use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
-use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
-use OpenStudio\CmsBundle\Media\Library\MediaRecord;
-use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
-use OpenStudio\CmsBundle\Media\Video\ProcessExecutor;
-use OpenStudio\CmsBundle\Media\Video\VideoConversion;
-use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
-use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
-use OpenStudio\CmsBundle\Media\Video\VideoFailure;
-use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\HttpFoundation\File\File;
+use OpenStudio\CmsBundle\Media\Video\VideoConverter;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * Converts a video of the media library for the web, and puts it back in the
- * place of the file that was sent: same row, so same id, so the same address
- * (`/video-library/<id>.mp4`) for every page that already points at it.
- *
- * A job runs once to its end: a row that is no longer processing (a job
- * delivered twice, a video converted meanwhile) is left as it is. A failure is
- * recorded on the row and never thrown: a queue would play it again, and the
- * same file fails the same way.
+ * Plays the job of the heavy queue of the core: the conversion itself is the
+ * one of the bundle, whatever the host.
  */
 #[AsMessageHandler]
 final readonly class ConvertVideoHandler
 {
-    /** Ten minutes of a phone video take about two on a server: half an hour is a file that will not end. */
-    private const int CONVERSION_TIMEOUT = 1800;
-
-    private const int POSTER_TIMEOUT = 120;
-
-    /** The second of the video the poster is taken from. */
-    private const int POSTER_SECOND = 2;
-
-    public function __construct(
-        private Languages $languages,
-        private FfmpegBinary $ffmpeg,
-        private ProcessExecutor $executor,
-        private MediaLibrary $images,
-        private CmsMediaLibrary $library,
-        private VideoConversionRows $conversions,
-    ) {
+    public function __construct(private VideoConverter $converter)
+    {
     }
 
     public function __invoke(ConvertVideo $message): void
     {
-        $row = $this->conversions->find($message->conversionId);
-
-        if (null === $row || VideoConversionStatus::Processing !== $row->status) {
-            return;
-        }
-
-        $video = $this->images->find($row->videoId);
-
-        // The video was deleted while it waited.
-        if (!$video instanceof MediaRecord) {
-            $this->conversions->forgetVideo($row->videoId);
-
-            return;
-        }
-
-        $directory = sys_get_temp_dir().\DIRECTORY_SEPARATOR.'theliacms-video-'.bin2hex(random_bytes(6));
-        $filesystem = new Filesystem();
-
-        try {
-            $filesystem->mkdir($directory);
-            $this->convert($row, $video, $directory);
-        } catch (\Throwable $exception) {
-            $this->fail($row, VideoFailure::Unexpected, $exception::class);
-        } finally {
-            $filesystem->remove($directory);
-        }
-    }
-
-    private function convert(VideoConversion $row, MediaRecord $video, string $directory): void
-    {
-        $source = $this->images->pathOf($video);
-
-        if (null === $source || !is_file($source)) {
-            $this->fail($row, VideoFailure::FileMissing);
-
-            return;
-        }
-
-        if (!$this->ffmpeg->isAvailable()) {
-            $this->fail($row, VideoFailure::FfmpegMissing);
-
-            return;
-        }
-
-        $converted = $directory.\DIRECTORY_SEPARATOR.'converted.mp4';
-        $outcome = $this->executor->run($this->ffmpeg->conversionCommand($source, $converted), self::CONVERSION_TIMEOUT);
-
-        // A file that ffmpeg left empty is no video, whatever its exit code.
-        if (!$outcome->succeeded() || !is_file($converted) || 0 === filesize($converted)) {
-            $this->fail($row, VideoFailure::ConversionFailed, $outcome->errorOutput);
-
-            return;
-        }
-
-        // The poster is taken from the converted file, which is already
-        // upright and at its final size, and before it is moved into the library.
-        $posterFile = $this->takePoster($converted, $directory);
-
-        $locale = $this->languages->default()->locale;
-        $title = $video->textsIn($locale)->title;
-
-        $this->images->replace($video->id, new File($converted), $locale);
-
-        $this->conversions->finish($row->id, $this->storePoster($posterFile, $title, $locale));
-    }
-
-    /**
-     * One frame about two seconds in, or the first one of a clip that is shorter.
-     * A video without a poster is still a video: nothing here fails the job.
-     */
-    private function takePoster(string $converted, string $directory): ?string
-    {
-        $poster = $directory.\DIRECTORY_SEPARATOR.'poster.jpg';
-
-        foreach ([self::POSTER_SECOND, 0] as $seconds) {
-            $this->executor->run($this->ffmpeg->posterCommand($converted, $poster, $seconds), self::POSTER_TIMEOUT);
-
-            if (is_file($poster) && filesize($poster) > 0) {
-                return $poster;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * The poster joins the library as an image of the CMS, decorative: it
-     * shows what the video shows and the video carries the meaning.
-     */
-    private function storePoster(?string $posterFile, ?string $videoTitle, string $locale): ?int
-    {
-        if (null === $posterFile) {
-            return null;
-        }
-
-        try {
-            $name = trim(pathinfo((string) $videoTitle, \PATHINFO_FILENAME));
-            $poster = $this->images->store(new File($posterFile), ('' === $name ? 'video' : $name).' (poster).jpg', $locale);
-            $this->images->markDecorative($poster->id, true);
-            $this->library->tag($poster->id);
-
-            return $poster->id;
-        } catch (\Throwable) {
-            return null;
-        }
-    }
-
-    private function fail(VideoConversion $row, VideoFailure $failure, string $detail = ''): void
-    {
-        // The last line of what ffmpeg said is the one that names the error.
-        $lines = preg_split('/\R/', trim($detail)) ?: [];
-        $detail = mb_substr(trim((string) end($lines)), 0, 255);
-
-        $this->conversions->fail($row->id, $failure, '' === $detail ? null : $detail);
+        $this->converter->convert($message->conversionId);
     }
 }
