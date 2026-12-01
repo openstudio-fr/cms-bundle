@@ -2481,6 +2481,19 @@ Each screen of 6B to 6F gets a screen contract built as `TagScreenContract` is.
 - Suites (journals of `var/measure/`): unit `unit-6c3-final.out` (3642, 92168 assertions), integration `integration-6c3-final.out` (3538, 7 skipped, 1 incomplete, 20745 assertions, after `bin/test-prepare` and a renamed `var/cache/test`), demo `demo-6c3-final.out` (1840, 24357 assertions, fresh container and media folder); each new test alone on a fresh database (`alone-6c3-final-PageTypeScreensBytesTest.out`, `-PageTypeScreenTest.out`, `-PageTypeWriterUnitOfWorkTest.out`, `-demo-PageTypeScreenTest.out`, green); `stan-6c3-final.out`, `cs-6c3-final.out`, `lint-6c3-final.out`, `docs-6c3-final.out` clean.
 - Left for 6D and 6F. 6F: `admin.cms.pages.content.edit` is guarded here too (the model card and `modelAddress()`); once the route exists on Symfony the card shows the link and the redirect goes to the editor, and the Symfony case `testTheModelOpensOnTheSettingsOfItsPageWhereTheContentEditorIsNotServed` then becomes the Thelia one (move it to the contract with the route as a parameter). 6D: nothing here touches the media. Step 7: the brief, the tone, the audience and the instructions of a type are edited on Symfony and wait for the generator. Not verified: the model opening on the content editor on Symfony, a type of a site with a page tree under a sub-folder, the generator reading the instructions.
 
+### CI repair (2026-12-01)
+
+Actions was blocked by billing from 2026-11-23 to 2026-12-01 and about 60 PRs were merged on the DDEV suites only (MariaDB 10.11, the lock of the host, the php.ini of DDEV); the first CI run after it failed on 6 jobs of 7 with every local suite green. Six causes, none a defect of the shipped code:
+
+- Symfony version: twig-bridge 7.4.24 (CI) stops printing `required` on the labels of an expanded choice (`label_required: false` in `choice_widget_expanded`), the host lock holds 7.4.22. `AdminScreenTestCase::withoutTheRequiredClassOfChoiceLabels()` is applied to the recorded bytes and to the screen in `SettingsScreenBytesTest` and `PageScreensBytesTest` (the only two whose fixtures print such a label); the fixtures are unchanged.
+- MySQL 8 against MariaDB: the case of a `lang` table in utf8mb3 used a TEMPORARY table, which MySQL cannot open twice in one statement (1137), and the statement reads `lang` once per expansion of the recursive expression. A real table converted to utf8mb3 reads fine on MySQL 8 (throwaway container). The case moved to `PropelPageReportRowsLangTableTest`, outside the suite transaction, which converts the real `lang` of the test database and puts it back.
+- ICU: the control "intl cannot name Sark in French" no longer holds on a newer ICU. `TheliaCountriesTest` uses `QQ`, a code ISO 3166 leaves to the users, which intl never names.
+- Flexy `dev-main`: `Molecules:Button:Base` became documented upstream, so a case reading it as "undocumented" failed. `ThemeComponentUndocumentedTest` reads a component of its own (`Tests/Fixtures/theme-components/`) through the Twig loader.
+- php.ini of the CI: `variables_order` without `E` leaves `$_SERVER` and `$_ENV` empty in the built-in server, so `demo/src/Kernel.php` printed the default site address. `variable()` falls back on `getenv()`; the demo has no other reader of these variables.
+- PHP 8.5 job: `sass:build` could not download dart-sass (HTTP 618), a transient failure; nothing changed in `ci.yml`.
+
+Each fix was seen red first (journals `*-cirepair-red*.out`, `demo-cirepair-gpcs-red.out`). Journals of the final gates: `*-cirepair-final.out` in `var/measure/`.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

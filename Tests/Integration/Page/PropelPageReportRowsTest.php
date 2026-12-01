@@ -103,27 +103,6 @@ final class PropelPageReportRowsTest extends IntegrationTestCase
         self::assertSame([$page], array_map(static fn ($row): int => $row->pageId, $this->pageReportRows()->publishedHtmlHolding(["\u{1F600}"])), 'A word with a four-byte character is spelled out to be found.');
     }
 
-    /** A site come from Thelia 2 can keep `lang` in utf8mb3: the language tried first is compared with a column in utf8mb4. */
-    public function testThePickablePagesAreReadWithALangTableKeptInUtf8mb3(): void
-    {
-        $mark = 'Mb3'.bin2hex(random_bytes(3));
-        $root = $this->storePage();
-        $other = $this->storePage(['parent' => $root]);
-        $this->storeTexts($root, 'zz_ZZ', ['title' => $mark]);
-        $this->storeTexts($other, 'es_ES', ['title' => 'Solo español']);
-        $connection = Propel::getConnection('TheliaMain');
-        $connection->exec('CREATE TEMPORARY TABLE lang (id INT, locale VARCHAR(5), by_default TINYINT) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci');
-
-        try {
-            $connection->exec("INSERT INTO lang VALUES (1, 'es_ES', 1)");
-
-            self::assertSame([$root, $other], array_map(static fn ($item): int => $item->id, $this->pageReportRows()->pickable($mark, 'zz_ZZ', [], 20)));
-            self::assertSame('Solo español [es] ('.$mark.')', $this->pageReportRows()->pickablePage($other, 'zz_ZZ')?->name);
-        } finally {
-            $connection->exec('DROP TEMPORARY TABLE lang');
-        }
-    }
-
     /**
      * @param list<\OpenStudio\CmsBundle\Page\Storage\PublishedPageHtml> $rows
      */

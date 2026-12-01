@@ -59,15 +59,6 @@ final class ThemeComponentSectionTest extends CmsIntegrationTestCase
         self::assertFalse($props['description']->required, 'Documented as nullable.');
     }
 
-    public function testAnUndocumentedComponentStillReadsItsDeclaredProps(): void
-    {
-        $read = $this->getService(ComponentPropsReader::class)->read('Molecules:Button:Base');
-        $names = array_map(static fn ($prop) => $prop->name, $read['schema']->props);
-
-        self::assertContains('icon_left', $names, 'camelCase in Twig, snake_case in a document.');
-        self::assertContains('fill', $names);
-    }
-
     public function testAComponentTheThemeDoesNotShipIsAnError(): void
     {
         $this->expectException(\InvalidArgumentException::class);
