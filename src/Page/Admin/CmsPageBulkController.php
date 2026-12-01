@@ -12,14 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
-use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
-use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
-use OpenStudio\CmsBundle\Page\Admin\PageBulkAction;
-use OpenStudio\CmsBundle\Page\Admin\PageFilters;
-use OpenStudio\CmsBundle\Page\Admin\PublicationRefusal;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\PageTagRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
@@ -30,7 +28,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Model\Lang;
 use Twig\Environment;
 
 /**
@@ -52,7 +49,7 @@ final readonly class CmsPageBulkController
         private AdminControllerSupport $support,
         private CmsPageAdminRepository $pages,
         private CmsPageWriter $writer,
-        private EditLanguage $languages,
+        private Languages $languages,
         private PageTagRepository $tags,
         private PublicationRefusal $refusals,
         private PageRows $rows,
@@ -62,7 +59,7 @@ final readonly class CmsPageBulkController
     #[Route('/bulk', name: 'bulk', methods: ['POST'], priority: 1)]
     public function bulk(Request $request): Response
     {
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $action = PageBulkAction::tryFrom($request->request->getString('action'));
 
         if (null === $action) {
@@ -71,7 +68,7 @@ final readonly class CmsPageBulkController
 
         $this->support->denyUnless($action->resource(), $action->access(), CmsResources::PAGE_PUBLISH === $action->resource() ? 'You are not allowed to publish CMS pages.' : 'You are not allowed to change CMS pages.');
 
-        $pages = $this->pages->selected(array_map(intval(...), $request->request->all('pages')), $lang->getLocale());
+        $pages = $this->pages->selected(array_map(intval(...), $request->request->all('pages')), $lang->locale);
 
         if ([] === $pages) {
             return $this->backToList($request, $lang, 'warning', $this->support->translate('Select at least one page.'));
@@ -93,7 +90,7 @@ final readonly class CmsPageBulkController
     /**
      * @param non-empty-list<StoredPage> $pages
      */
-    private function setVisibility(Request $request, Lang $lang, array $pages, bool $visible): RedirectResponse
+    private function setVisibility(Request $request, Language $lang, array $pages, bool $visible): RedirectResponse
     {
         $changed = \count($this->writer->setVisibility($this->idsOf($pages), $visible));
 
@@ -108,7 +105,7 @@ final readonly class CmsPageBulkController
     /**
      * @param non-empty-list<StoredPage> $pages
      */
-    private function setTag(Request $request, Lang $lang, array $pages): RedirectResponse
+    private function setTag(Request $request, Language $lang, array $pages): RedirectResponse
     {
         $asked = $request->request->getString('set_tag');
         $tag = PageBulkAction::NO_TAG === $asked ? null : $this->tags->find((int) $asked);
@@ -134,7 +131,7 @@ final readonly class CmsPageBulkController
      *
      * @param non-empty-list<StoredPage> $pages
      */
-    private function trash(Request $request, Lang $lang, array $pages): RedirectResponse
+    private function trash(Request $request, Language $lang, array $pages): RedirectResponse
     {
         $binned = [];
 
@@ -157,16 +154,16 @@ final readonly class CmsPageBulkController
      *
      * @param non-empty-list<StoredPage> $pages
      */
-    private function publish(Request $request, Lang $lang, array $pages): RedirectResponse
+    private function publish(Request $request, Language $lang, array $pages): RedirectResponse
     {
         $published = 0;
-        $titles = $this->titlesOf($pages, $lang->getLocale());
+        $titles = $this->titlesOf($pages, $lang->locale);
 
         foreach ($pages as $page) {
             $title = $titles[$page->id];
 
             try {
-                $warnings = $this->writer->publish($page->id, $lang->getLocale());
+                $warnings = $this->writer->publish($page->id, $lang->locale);
                 ++$published;
 
                 foreach ($warnings as $warning) {
@@ -182,21 +179,21 @@ final readonly class CmsPageBulkController
 
         return $this->backToList($request, $lang, 0 === $published ? 'warning' : 'success', $this->support->translate(
             '%count% page(s) published in “%language%”.',
-            ['%count%' => $published, '%language%' => (string) $lang->getTitle()],
+            ['%count%' => $published, '%language%' => $lang->title],
         ));
     }
 
     /**
      * @param non-empty-list<StoredPage> $pages
      */
-    private function unpublish(Request $request, Lang $lang, array $pages): RedirectResponse
+    private function unpublish(Request $request, Language $lang, array $pages): RedirectResponse
     {
-        $online = $this->pages->onlineIn($this->idsOf($pages), $lang->getLocale());
+        $online = $this->pages->onlineIn($this->idsOf($pages), $lang->locale);
         $unpublished = 0;
 
         foreach ($pages as $page) {
             if (isset($online[$page->id])) {
-                $this->writer->unpublish($page->id, $lang->getLocale());
+                $this->writer->unpublish($page->id, $lang->locale);
                 ++$unpublished;
             }
         }
@@ -205,7 +202,7 @@ final readonly class CmsPageBulkController
             ? $this->nothingToChange($request, $lang)
             : $this->backToList($request, $lang, 'success', $this->support->translate(
                 '%count% page(s) unpublished in “%language%”.',
-                ['%count%' => $unpublished, '%language%' => (string) $lang->getTitle()],
+                ['%count%' => $unpublished, '%language%' => $lang->title],
             ));
     }
 
@@ -215,19 +212,18 @@ final readonly class CmsPageBulkController
      *
      * @param non-empty-list<StoredPage> $pages
      */
-    private function confirm(Request $request, Lang $lang, PageBulkAction $action, array $pages): Response
+    private function confirm(Request $request, Language $lang, PageBulkAction $action, array $pages): Response
     {
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         $filters = PageFilters::fromRequest($request)->toQueryParams();
         $selected = $this->idsOf($pages);
         $titles = $this->titlesOf($pages, $locale);
         $context = [
             'action' => $action->value,
             'page_ids' => $selected,
-            'language' => (string) $lang->getTitle(),
-            'edit_language_id' => (int) $lang->getId(),
-            'confirm_url' => $this->urls->generate('admin.cms.pages.bulk', [EditLanguage::PARAMETER => $lang->getId(), ...$filters]),
-            'cancel_url' => $this->urls->generate('admin.cms.pages.list', [EditLanguage::PARAMETER => $lang->getId(), ...$filters]),
+            'language' => $lang->title,
+            'confirm_url' => $this->urls->generate('admin.cms.pages.bulk', [EditedLocale::PARAMETER => $lang->locale, ...$filters]),
+            'cancel_url' => $this->urls->generate('admin.cms.pages.list', [EditedLocale::PARAMETER => $lang->locale, ...$filters]),
         ];
 
         if (PageBulkAction::Trash === $action) {
@@ -287,7 +283,7 @@ final readonly class CmsPageBulkController
         return array_replace(array_fill_keys($this->idsOf($pages), ''), $titles);
     }
 
-    private function nothingToChange(Request $request, Lang $lang): RedirectResponse
+    private function nothingToChange(Request $request, Language $lang): RedirectResponse
     {
         return $this->backToList($request, $lang, 'info', $this->support->translate('Nothing to change: the selected pages were already so.'));
     }
@@ -296,10 +292,10 @@ final readonly class CmsPageBulkController
      * Back to the list the selection was made on: its filters travel in the
      * address of the form, like those of the buttons of a row.
      */
-    private function backToList(Request $request, Lang $lang, string $type, string $message): RedirectResponse
+    private function backToList(Request $request, Language $lang, string $type, string $message): RedirectResponse
     {
         $this->support->flash($request, $type, $message);
 
-        return $this->support->redirectInLanguage('admin.cms.pages.list', (string) $lang->getLocale(), PageFilters::fromRequest($request)->toQueryParams());
+        return $this->support->redirectInLanguage('admin.cms.pages.list', $lang->locale, PageFilters::fromRequest($request)->toQueryParams());
     }
 }

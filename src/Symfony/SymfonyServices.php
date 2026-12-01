@@ -39,6 +39,7 @@ use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
@@ -46,7 +47,12 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Notice\NativeContentBanner;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminController;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageBulkController;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageDocumentController;
 use OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController;
+use OpenStudio\CmsBundle\Page\Admin\LinkedPagesController;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\PageAnnouncer;
@@ -99,8 +105,10 @@ use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
+use OpenStudio\CmsBundle\Symfony\Media\NoImageUploads;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Menu\NoCatalogueMenuTargets;
+use OpenStudio\CmsBundle\Symfony\Notice\NoNativeContentBanner;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageListRows;
@@ -241,6 +249,8 @@ final class SymfonyServices
         $services->alias(ItemContentRows::class, NoItemContentRows::class);
         $services->alias(CatalogueMenuTargets::class, NoCatalogueMenuTargets::class);
         $services->alias(CatalogueItemTitles::class, NoCatalogueItemTitles::class);
+        $services->alias(NativeContentBanner::class, NoNativeContentBanner::class);
+        $services->alias(ImageUploads::class, NoImageUploads::class);
         $services->alias(FormRows::class, DbalFormRows::class);
         $services->alias(SubmissionRows::class, DbalSubmissionRows::class);
         $services->alias(ThrottleCounter::class, DbalThrottleCounter::class);
@@ -271,7 +281,7 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsTagAdminController::class, PageSourceController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

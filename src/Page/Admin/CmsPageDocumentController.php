@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page\Admin;
+namespace OpenStudio\CmsBundle\Page\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
-use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
-use OpenStudio\CmsBundle\Page\Admin\PageFilters;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentUpload;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
@@ -32,7 +32,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Model\Lang;
 
 /**
  * The files of a page, from the Documents tab of its edit screen. Each action
@@ -53,7 +52,7 @@ final readonly class CmsPageDocumentController
         private CmsPageAdminRepository $pages,
         private PageDocumentWriter $writer,
         private PageDocumentRepository $documents,
-        private EditLanguage $languages,
+        private Languages $languages,
     ) {
     }
 
@@ -65,7 +64,7 @@ final readonly class CmsPageDocumentController
     public function add(Request $request, int $id): Response
     {
         $this->denyUnless(AccessLevel::Update);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $page = $this->livePageOrFail($id);
 
         /** @var list<UploadedFile> $files */
@@ -106,7 +105,7 @@ final readonly class CmsPageDocumentController
     public function describe(Request $request, int $id, int $documentId): Response
     {
         $this->denyUnless(AccessLevel::Update);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $this->documentOfPageOrFail($id, $documentId);
 
         $title = $request->request->getString('title');
@@ -125,7 +124,7 @@ final readonly class CmsPageDocumentController
             return $this->backToTab($request, $id, $lang);
         }
 
-        $this->writer->describe($documentId, $lang->getLocale(), $title, $description);
+        $this->writer->describe($documentId, $lang->locale, $title, $description);
         $this->support->flash($request, 'success', $this->support->translate('Document saved.'));
 
         return $this->backToTab($request, $id, $lang);
@@ -138,7 +137,7 @@ final readonly class CmsPageDocumentController
     public function order(Request $request, int $id): Response
     {
         $this->denyUnless(AccessLevel::Update);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $page = $this->livePageOrFail($id);
 
         try {
@@ -154,7 +153,7 @@ final readonly class CmsPageDocumentController
     public function delete(Request $request, int $id, int $documentId): Response
     {
         $this->denyUnless(AccessLevel::Delete);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $this->documentOfPageOrFail($id, $documentId);
 
         $this->writer->delete($documentId);
@@ -197,8 +196,8 @@ final readonly class CmsPageDocumentController
         $this->support->denyUnless(CmsResources::PAGE, $access, 'You are not allowed to change CMS pages.');
     }
 
-    private function backToTab(Request $request, int $pageId, Lang $lang): RedirectResponse
+    private function backToTab(Request $request, int $pageId, Language $lang): RedirectResponse
     {
-        return $this->support->redirectInLanguage('admin.cms.pages.edit', (string) $lang->getLocale(), ['id' => $pageId, ...PageFilters::returnQuery($request)], 'tab-documents');
+        return $this->support->redirectInLanguage('admin.cms.pages.edit', $lang->locale, ['id' => $pageId, ...PageFilters::returnQuery($request)], 'tab-documents');
     }
 }

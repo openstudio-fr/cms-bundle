@@ -23,8 +23,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * (the address of an image, of a page) into one a third party can fetch.
  *
  * The domain of the language when it is active and has one (a host serves one
- * per language), else the address of the site the host is told, else the scheme
- * and host of the request being served, else nothing.
+ * per language), else the address of the site the host is told, else the scheme,
+ * host and base path (the sub-folder the site is served under) of the request
+ * being served, else nothing.
  */
 final readonly class SiteBase
 {
@@ -53,7 +54,10 @@ final readonly class SiteBase
             return $configured;
         }
 
-        return $this->requestStack->getMainRequest()?->getSchemeAndHttpHost() ?? '';
+        $request = $this->requestStack->getMainRequest();
+
+        // A site served under a sub-folder of its host (`/sub`) is reached there, not at the root of the host.
+        return null === $request ? '' : $request->getSchemeAndHttpHost().$request->getBasePath();
     }
 
     /**

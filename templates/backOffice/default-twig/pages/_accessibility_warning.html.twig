@@ -22,7 +22,8 @@
         <ul class="mb-0">
             {% for page in accessibility_pages.pages %}
                 <li>
-                    <a class="alert-link" href="{{ path('admin.cms.pages.content.edit', { id: page.id, edit_locale: page.locale }) }}">{{- page.title -}}</a>
+                    {% if cms_route_exists('admin.cms.pages.content.edit') %}<a class="alert-link" href="{{ path('admin.cms.pages.content.edit', { id: page.id, edit_locale: page.locale }) }}">{{- page.title -}}</a>{% else %}<strong>{{- page.title -}}</strong>{% endif %}
+
                     <span>({{ page.language }})</span>
                     <span class="d-block small">{{ page.problems|join(' ') }}</span>
                 </li>

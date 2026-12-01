@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Notice;
 
+use OpenStudio\CmsBundle\Notice\NativeContentBanner;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use Thelia\Model\ContentQuery;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
@@ -30,7 +31,7 @@ use TheliaCMS\Settings\ModuleConfigSettingStore;
  * container service can be asked for, so the store defaults to the one of the
  * module.
  */
-final readonly class NativeContentNotice
+final readonly class NativeContentNotice implements NativeContentBanner
 {
     /** `module_config` row holding the merchant's "do not show this again". */
     public const string DISMISSED_SETTING = 'native_content_notice_dismissed';

@@ -20,4 +20,6 @@ Example:
 
 ## Unreleased
 
-No entry yet.
+- **A host that serves a site under a sub-folder and gives no `siteUrl`**: nothing to do, the links built from the request now carry the base path; set `siteUrl` (with the folder) to make it explicit. See [Site under a sub-folder](back-office.md#site-under-a-sub-folder).
+- **A host that replaces the `@CmsAdmin` layout**: also provide `_pagination.html.twig`, `_editor_scripts.html.twig` and `_hook_cards.html.twig` if you want more than the defaults of the bundle (the page screens include them). See [Back-office screens](back-office.md#layout).
+- **A host that replaces a port**: `Notice\NativeContentBanner` and `Media\Admin\ImageUploads` are new, with null implementations aliased by `SymfonyServices`. See [Extending](extending.md).

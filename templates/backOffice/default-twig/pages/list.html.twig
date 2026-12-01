@@ -76,13 +76,13 @@
         {% endblock %}
 
         {% block actions %}
-            {{ component('BoLanguageSwitcher', { currentLanguageId: edit_language_id }) }}
+            {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }, false) }}
             <a class="btn btn-sm btn-outline-secondary" href="{{ filters.trash_url }}" data-testid="cms-pages-trash-link">
                 <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
                 {{ 'Bin'|trans({}, 'theliacms') }}
                 {% if trash_count > 0 %}<span class="badge bg-secondary ms-1">{{ trash_count }}</span>{% endif %}
             </a>
-            <a class="btn btn-sm btn-primary" href="{{ path('admin.cms.pages.create', { edit_language_id: edit_language_id }) }}" data-testid="cms-pages-new">
+            <a class="btn btn-sm btn-primary" href="{{ path('admin.cms.pages.create', { edit_locale: edit_locale }) }}" data-testid="cms-pages-new">
                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                 {{ 'New page'|trans({}, 'theliacms') }}
             </a>
@@ -96,7 +96,7 @@
     {% if page_templates is not empty %}
         {# A page of a type that is a template starts as a copy of its model,
            named here: the editor writes the title, the model the rest. #}
-        <form class="card card-body mb-3" method="post" action="{{ path('admin.cms.pages.from_type', { edit_language_id: edit_language_id }) }}" data-testid="cms-pages-from-type">
+        <form class="card card-body mb-3" method="post" action="{{ path('admin.cms.pages.from_type', { edit_locale: edit_locale }) }}" data-testid="cms-pages-from-type">
             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
             <div class="row g-2 align-items-end">
                 <div class="col-md-4">
@@ -124,7 +124,7 @@
         <div class="card">
             <div class="card-body text-center py-5">
                 <p class="text-muted mb-3">{{ 'No page yet. Pages are the content of your site: your home page, your services, your contact page.'|trans({}, 'theliacms') }}</p>
-                <a class="btn btn-primary" href="{{ path('admin.cms.pages.create', { edit_language_id: edit_language_id }) }}">{{ 'Create the first page'|trans({}, 'theliacms') }}</a>
+                <a class="btn btn-primary" href="{{ path('admin.cms.pages.create', { edit_locale: edit_locale }) }}">{{ 'Create the first page'|trans({}, 'theliacms') }}</a>
             </div>
         </div>
     {% else %}
@@ -342,7 +342,7 @@
                                                settings of the page, in the language of the list. #}
                                             <a href="{{ row.edit_url }}" class="badge text-bg-warning ms-2 text-decoration-none" data-testid="cms-page-untranslated-{{ row.id }}">{{ 'Settings to translate'|trans({}, 'theliacms') }}</a>
                                         {% endif %}
-                                        {% if row.is_stale_translation %}
+                                        {% if row.is_stale_translation and row.builder_url %}
                                             {# Written from another language whose draft changed since: the
                                                content screen of the page writes it again or marks it up to date. #}
                                             <a href="{{ row.builder_url }}" class="badge text-bg-warning ms-2 text-decoration-none" data-testid="cms-page-stale-{{ row.id }}">{{ 'Content to translate again'|trans({}, 'theliacms') }}</a>
@@ -422,10 +422,11 @@
                                                     </button>
                                                 </form>
                                             {% endif %}
-                                            <a class="btn btn-sm btn-outline-secondary" href="{{ row.builder_url }}"
+                                            {% if row.builder_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ row.builder_url }}"
                                                aria-label="{{ 'Edit the content of %title%'|trans({ '%title%': row.title }, 'theliacms') }}">
                                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                                            </a>
+                                            </a>{% endif %}
+
                                             {% if may_publish %}
                                                 <form method="post" action="{{ row.visibility_url }}">
                                                     <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
@@ -464,15 +465,13 @@
 
                 {% if is_filtering and results.lastPage > 1 %}
                     <div class="card-footer">
-                        {{ component('BoPagination', {
+                        {{ include('@CmsAdmin/_pagination.html.twig', {
                             route: 'admin.cms.pages.list',
-                            currentPage: results.page,
-                            lastPage: results.lastPage,
-                            routeParams: filter_query|merge({ edit_language_id: edit_language_id }),
-                            align: 'center',
-                            spacing: '',
+                            current_page: results.page,
+                            last_page: results.lastPage,
+                            route_params: filter_query|merge({ edit_locale: edit_locale }),
                             testid: 'cms-pages-pagination',
-                        }) }}
+                        }, false) }}
                     </div>
                 {% endif %}
             {% endif %}

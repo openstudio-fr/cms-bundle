@@ -28,6 +28,7 @@ use OpenStudio\CmsBundle\Page\StalePages;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -81,7 +82,8 @@ final readonly class PageListPresenter
         // A page that is gone, in the bin or a model holds no page to list.
         $section = null === $filters->inside ? null : $this->pages->section($filters->inside, $locale);
 
-        if (null === $section) {
+        // Only a page that is asked for and not there is dropped: dropping a filter that was never set resets the page number.
+        if (null !== $filters->inside && null === $section) {
             $filters = $filters->withoutFilter(PageFilters::INSIDE);
         }
 
@@ -300,7 +302,8 @@ final readonly class PageListPresenter
                 'type' => $typeNames[$row->page->pageType] ?? $row->page->pageType,
                 'toggle_url' => $row->hasChildren() ? $this->filterBar->toggleUrl($filters, $locale, $id) : null,
                 'edit_url' => $this->route('admin.cms.pages.edit', $id, $locale, extra: $returnQuery),
-                'builder_url' => $this->route('admin.cms.pages.content.edit', $id, $locale, extra: $returnQuery),
+                // The content editor is another lot's screen: a host that does not serve it yet has no link to it.
+                'builder_url' => $this->routeOrNull('admin.cms.pages.content.edit', $id, $locale, extra: $returnQuery),
                 // The actions that come back to this screen carry the state of it
                 // in their address, so acting on a row does not fold the tree the
                 // editor just opened or drop the search they are working from.
@@ -403,6 +406,18 @@ final readonly class PageListPresenter
             ...$filters?->toQueryParams() ?? [],
             ...$extra,
         ]);
+    }
+
+    /**
+     * @param array<string, string> $extra
+     */
+    private function routeOrNull(string $name, int $id, string $locale, array $extra = []): ?string
+    {
+        try {
+            return $this->route($name, $id, $locale, extra: $extra);
+        } catch (RouteNotFoundException) {
+            return null;
+        }
     }
 
     private function moveUrl(int $id, string $direction, string $locale, PageFilters $filters): string
