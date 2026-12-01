@@ -149,6 +149,12 @@ final readonly class VariantRequestReader
             return ['kind' => 'height', 'numbers' => [(int) $parts[1]], 'enlarge' => $enlarge];
         }
 
+        // `w,!`: the width asked, the ratio kept. The form the CMS asks of Thelia for the thumbnails of its screens (Thelia
+        // understands it), so a Symfony host answers it too: as `w,`, which keeps the ratio.
+        if ($plain && 1 === preg_match('/^([1-9]\d{0,5}),!$/', $body, $parts)) {
+            return ['kind' => 'width', 'numbers' => [(int) $parts[1]], 'enlarge' => $enlarge];
+        }
+
         throw new InvalidVariantRequest(\sprintf('The size "%s" is not valid.', $size));
     }
 

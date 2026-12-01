@@ -37,7 +37,7 @@ use TheliaCMS\Tests\Contract\Admin\PageScreenContract;
 /**
  * The page screens on a Symfony application, in the minimal layout of the bundle: the contracts of the list, the
  * settings, the bin, the bulk actions, the documents and the drawers of the pages behind a number, and what is this
- * host's own (the sign-in, the editor, the customer, no upload field, the links to screens it does not serve).
+ * host's own (the sign-in, the editor, the customer, the upload field and the picker, the links to screens it does not serve).
  */
 final class PageScreenTest extends WebTestCase
 {
@@ -88,12 +88,13 @@ final class PageScreenTest extends WebTestCase
         self::assertSame('Écrite par un éditeur', $this->pageRows()->textsIn($this->idFromLocation($this->lastLocation()), 'fr_FR')->title);
     }
 
-    public function testThePageFormOffersNoUploadAndNoPickerWhereTheMediaScreensAreNotServed(): void
+    public function testThePageFormOffersTheUploadAndThePickerOfTheMediaScreensThisHostServes(): void
     {
         $screen = $this->openScreen('/admin/cms/pages/new');
 
-        self::assertSame(0, $screen->filterXPath('//input[@type="file"][contains(@name, "imageUpload")]')->count(), 'No upload field: the media intake of this host is not served yet.');
-        self::assertSame(0, $screen->filterXPath('//*[@data-cms-media-picker]')->count());
+        self::assertSame(1, $screen->filterXPath('//input[@type="file"][contains(@name, "imageUpload")]')->count(), 'The upload field: the media intake of this host is served.');
+        self::assertGreaterThan(0, $screen->filterXPath('//*[@data-cms-image-picker="/admin/cms/media/picker"]')->count(), 'The editor is given the picker.');
+        self::assertGreaterThan(0, $screen->filterXPath('//*[@data-cms-image-upload]')->count());
     }
 
     public function testTheLinksToTheScreensOfOtherLotsAreLeftOut(): void
@@ -106,7 +107,7 @@ final class PageScreenTest extends WebTestCase
         self::assertSame(0, $list->filterXPath('//a[contains(@href, "/content")]')->count(), 'No link to the content editor, which this host does not serve yet.');
         self::assertSame(0, $edit->filterXPath('//a[contains(@href, "/content")]')->count());
         self::assertSame(0, $list->filterXPath('//a[starts-with(@aria-label, "Edit the content of")]')->count(), 'No button of a row leads to the content editor.');
-        self::assertSame(0, $edit->filterXPath('//script[contains(@src, "media-picker")]')->count(), 'No script of the media picker: its screens are not served.');
+        self::assertSame(1, $edit->filterXPath('//script[contains(@src, "media-picker")]')->count(), 'The script of the media picker: its screens are served.');
         self::assertSame(0, $list->filterXPath('//*[@data-testid="cms-native-content-notice"]')->count(), 'No notice of native contents: this host has none.');
     }
 

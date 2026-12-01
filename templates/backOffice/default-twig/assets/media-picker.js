@@ -49,11 +49,14 @@
 
     function withParameters(url, parameters) {
         var address = new URL(url, window.location.href);
-        var language = new URL(window.location.href).searchParams.get('edit_language_id');
+        var current = new URL(window.location.href).searchParams;
 
-        if (language) {
-            address.searchParams.set('edit_language_id', language);
-        }
+        // The language being edited: its locale (every host), or the identifier a link of an older screen carries (Thelia).
+        ['edit_locale', 'edit_language_id'].forEach(function (name) {
+            if (current.get(name)) {
+                address.searchParams.set(name, current.get(name));
+            }
+        });
 
         Object.keys(parameters).forEach(function (key) {
             if (parameters[key] !== '' && parameters[key] !== null && parameters[key] !== undefined) {

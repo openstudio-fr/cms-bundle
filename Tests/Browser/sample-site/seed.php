@@ -114,7 +114,7 @@ $held = static function (string $public, string $property) use ($container): obj
 };
 
 $pages = $held(OpenStudio\CmsBundle\Page\Admin\CmsPageAdminController::class, 'writer');
-$media = $held(TheliaCMS\Media\Admin\CmsMediaAdminController::class, 'writer');
+$media = $held(OpenStudio\CmsBundle\Media\Admin\CmsMediaAdminController::class, 'writer');
 $tags = $held(OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController::class, 'writer');
 $types = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'writer');
 $typeList = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'pageTypes');

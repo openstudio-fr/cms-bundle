@@ -57,7 +57,7 @@ final class MediaSheetScreenTest extends AdminScreenTestCase
             ->attr('href');
 
         self::assertStringContainsString(\sprintf('/admin/cms/media/%d?', $image->getId()), (string) $link);
-        self::assertStringContainsString('edit_language_id='.$other->getId(), (string) $link);
+        self::assertStringContainsString('edit_locale='.$other->getLocale(), (string) $link);
         self::assertStringContainsString('tag=Chaises', (string) $link);
     }
 

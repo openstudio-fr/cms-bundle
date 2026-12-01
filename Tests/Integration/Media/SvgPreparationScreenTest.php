@@ -202,7 +202,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         self::assertCount(1, $stored);
         self::assertSame('logo.svg', (string) $stored[0]->textsIn($this->locale())->title, 'Named after the file it came in.');
         self::assertStringEndsWith('.svg', $stored[0]->fileName);
-        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_language_id=%d', $stored[0]->id, $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_locale=%s', $stored[0]->id, $this->locale()), (string) $this->client->getResponse()->headers->get('Location'));
     }
 
     public function testAMixedSendingGoesThroughEachSvgThenTheQueueOfAllThreeImages(): void
@@ -367,7 +367,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         $this->answer($screen, 'skip');
 
         self::assertCount(1, $this->getService(CmsMediaLibrary::class)->images(), 'The skipped file is not stored.');
-        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_language_id=%d', $png[0]->id, $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'), 'One image of the sending: its sheet.');
+        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_locale=%s', $png[0]->id, $this->locale()), (string) $this->client->getResponse()->headers->get('Location'), 'One image of the sending: its sheet.');
     }
 
     public function testThePreviewsAreServedAsImagesAndNothingElse(): void
@@ -413,7 +413,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
         self::assertSame(1, $screen->filter('[data-testid="cms-svg-replacing"]')->count());
         $this->answer($screen, 'add');
 
-        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_language_id=%d', $image->getId(), $this->languageId()), (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertStringEndsWith(\sprintf('/admin/cms/media/%d?edit_locale=%s', $image->getId(), $this->locale()), (string) $this->client->getResponse()->headers->get('Location'));
         $replaced = $this->reloaded($image);
         self::assertNotNull($replaced);
         self::assertStringEndsWith('.svg', $replaced->getFileName());

@@ -20,7 +20,7 @@
             <a class="btn btn-sm btn-outline-secondary" href="{{ item.url }}" target="_blank" rel="noopener">
                 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> {{ 'Open the file'|trans({}, 'theliacms') }}
             </a>
-            <a class="btn btn-sm btn-outline-secondary" data-testid="cms-media-back" href="{{ path('admin.cms.media.list', list_parameters|merge({ edit_language_id: edit_language_id })) }}">
+            <a class="btn btn-sm btn-outline-secondary" data-testid="cms-media-back" href="{{ path('admin.cms.media.list', list_parameters|merge({ edit_locale: edit_locale })) }}">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to media'|trans({}, 'theliacms') }}
             </a>
         {% endblock %}
@@ -40,16 +40,16 @@
         <div class="d-flex flex-wrap align-items-center gap-2" data-testid="cms-media-descriptions">
             <span class="small text-body-secondary">{{ 'Description by language'|trans({}, 'theliacms') }}</span>
             {% for description in descriptions %}
-                <a class="badge text-decoration-none {{ description.state == 'described' ? 'text-bg-success' : (description.state == 'missing' ? 'text-bg-warning' : 'text-bg-light') }} {{ description.languageId == edit_language_id ? 'border border-2 border-dark' }}"
-                   href="{{ path('admin.cms.media.edit', list_parameters|merge({ id: item.id, edit_language_id: description.languageId })) }}"
+                <a class="badge text-decoration-none {{ description.state == 'described' ? 'text-bg-success' : (description.state == 'missing' ? 'text-bg-warning' : 'text-bg-light') }} {{ description.locale == edit_locale ? 'border border-2 border-dark' }}"
+                   href="{{ path('admin.cms.media.edit', list_parameters|merge({ id: item.id, edit_locale: description.locale })) }}"
                    data-locale="{{ description.locale }}" data-state="{{ description.state }}"
-                   {{ description.languageId == edit_language_id ? 'aria-current="true"' }}>
+                   {{ description.locale == edit_locale ? 'aria-current="true"' }}>
                     {{ description.code }} · {{ state_labels[description.state] }}
                 </a>
             {% endfor %}
         </div>
         {% endif %}
-        {{ component('BoLanguageSwitcher', { currentLanguageId: edit_language_id }) }}
+        {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }, false) }}
     </div>
 
     <div class="row g-3">
@@ -108,7 +108,7 @@
                         {% include '@TheliaCMSModule/backOffice/default-twig/media/_icon_citations.html.twig' with { citation: icon_citation, always: true } only %}
 
                         <form method="post" class="d-flex flex-column gap-2" data-testid="cms-icon-rename"
-                              action="{{ path('admin.cms.media.icon_rename', list_parameters|merge({ id: item.id, edit_language_id: edit_language_id })) }}">
+                              action="{{ path('admin.cms.media.icon_rename', list_parameters|merge({ id: item.id, edit_locale: edit_locale })) }}">
                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <label for="cms-icon-rename-name" class="form-label small mb-0">{{ 'Icon name'|trans({}, 'theliacms') }}</label>
                             <div class="input-group input-group-sm">
@@ -119,7 +119,7 @@
                         </form>
 
                         <form method="post" data-testid="cms-icon-remove"
-                              action="{{ path('admin.cms.media.icon_remove', list_parameters|merge({ id: item.id, edit_language_id: edit_language_id })) }}">
+                              action="{{ path('admin.cms.media.icon_remove', list_parameters|merge({ id: item.id, edit_locale: edit_locale })) }}">
                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <button type="submit" class="btn btn-sm btn-outline-secondary" data-testid="cms-icon-remove-submit" {{ icon_citation.isCited ? 'disabled' : '' }}>{{ 'Remove the icon name'|trans({}, 'theliacms') }}</button>
                         </form>
@@ -148,20 +148,14 @@
                     <ul class="list-group list-group-flush">
                         {% for usage in usages %}
                             <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <a href="{{ path('admin.cms.pages.edit', { id: usage.pageId, edit_language_id: edit_language_id }) }}">
+                                <a href="{{ path('admin.cms.pages.edit', { id: usage.pageId, edit_locale: edit_locale }) }}">
                                     {{ usage.title|default('#' ~ usage.pageId) }}
                                 </a>
                                 <span class="text-muted small">{{ usage.locales|join(', ') }}</span>
                             </li>
                         {% endfor %}
                         {% for usage in item_usages %}
-                            <li class="list-group-item d-flex justify-content-between align-items-center" data-testid="cms-media-item-usage">
-                                <a href="{{ path('admin.cms.catalogue.content.edit', { type: usage.type, id: usage.id, edit_language_id: edit_language_id }) }}">
-                                    {{ usage.title|default('#' ~ usage.id) }}
-                                    <span class="text-muted small">({{ usage.type|trans({}, 'theliacms') }})</span>
-                                </a>
-                                <span class="text-muted small">{{ usage.locales|join(', ') }}</span>
-                            </li>
+                            {{ include('@TheliaCMSModule/backOffice/default-twig/media/_item_usage.html.twig', { usage: usage, edit_locale: edit_locale }, false) }}
                         {% endfor %}
                     </ul>
                 {% endif %}
@@ -213,7 +207,7 @@
             {# Asked in a dialog of the screen by its script, not by the
                browser's confirm(). #}
             <form method="post" class="mt-3 pt-3 border-top" data-cms-media-delete
-                  action="{{ path('admin.cms.media.delete', list_parameters|merge({ id: item.id, edit_language_id: edit_language_id })) }}">
+                  action="{{ path('admin.cms.media.delete', list_parameters|merge({ id: item.id, edit_locale: edit_locale })) }}">
                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                 <button type="submit" class="btn btn-sm btn-outline-danger" {{ used_by > 0 ? 'disabled' : '' }}>
                     <i class="bi bi-trash3 me-1" aria-hidden="true"></i>{{ (item.video ? 'Delete this video' : 'Delete this image')|trans({}, 'theliacms') }}

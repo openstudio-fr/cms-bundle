@@ -12,11 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Media\Admin;
+namespace OpenStudio\CmsBundle\Media\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
-use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
-use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconName;
 use OpenStudio\CmsBundle\Media\Icon\IconNameTakenException;
@@ -43,8 +44,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Model\Lang;
-use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
 /**
@@ -84,7 +83,7 @@ final readonly class SvgPreparationController
         private SvgChangeWording $wording,
         private CmsMediaWriter $writer,
         private CmsMediaLibrary $library,
-        private EditLanguage $languages,
+        private Languages $languages,
         private IconUsageDecision $usage,
         private PathRounding $rounding,
     ) {
@@ -99,7 +98,7 @@ final readonly class SvgPreparationController
      *
      * @return array<string, mixed>
      */
-    public static function parameters(array $tokens, array $imageIds, ?int $replace, int $languageId, ?int $total = null, ?string $level = null, bool $picker = false, ?SvgColoring $coloring = null, bool $icon = false, bool $colorsTouched = false): array
+    public static function parameters(array $tokens, array $imageIds, ?int $replace, string $locale, ?int $total = null, ?string $level = null, bool $picker = false, ?SvgColoring $coloring = null, bool $icon = false, bool $colorsTouched = false): array
     {
         $rest = \array_slice($tokens, 1);
         $total ??= \count($tokens);
@@ -115,14 +114,14 @@ final readonly class SvgPreparationController
             'picker' => $picker ? '1' : null,
             'usage' => $icon ? 'icon' : null,
             SvgWay::COLORS_TOUCHED_PARAMETER => $colorsTouched ? '1' : null,
-            EditLanguage::PARAMETER => $languageId,
+            EditedLocale::PARAMETER => $locale,
         ], static fn (mixed $value): bool => null !== $value && '' !== $value);
     }
 
     #[Route('/{token}', name: 'show', requirements: ['token' => self::TOKEN_REQUIREMENT], methods: ['GET'])]
     public function show(Request $request, string $token): Response
     {
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $way = SvgWay::fromRequest($request->query->all(), $token);
         $file = $this->store->find($token);
 
@@ -191,9 +190,9 @@ final readonly class SvgPreparationController
      * @param bool                                $lossy        the lossy mode holds: the levels are offered and previewed
      * @param array<string, SvgPreparationResult> $lossyResults each level prepared on its own, by name
      */
-    private function screen(Lang $lang, PreparedSvgFile $file, SvgWay $way, ?string $level, IconUsageDraft $draft, bool $icon, ?string $iconName, ?string $problem, bool $colorsTouched, bool $lossy, bool $tooDetailed, array $lossyResults): Response
+    private function screen(Language $lang, PreparedSvgFile $file, SvgWay $way, ?string $level, IconUsageDraft $draft, bool $icon, ?string $iconName, ?string $problem, bool $colorsTouched, bool $lossy, bool $tooDetailed, array $lossyResults): Response
     {
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         $result = $draft->result;
 
         return new Response($this->twig->render(self::SHOW_TEMPLATE, [
@@ -221,7 +220,7 @@ final readonly class SvgPreparationController
             'colors_touched' => $colorsTouched,
             'color_carry' => $colorsTouched ? $result->coloring->values() : [],
             'tints' => SvgPreviewTint::cases(),
-            'route_parameters' => $way->parameters($lang->getId()),
+            'route_parameters' => $way->parameters($lang->locale),
         ]), null === $problem ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
@@ -264,7 +263,7 @@ final readonly class SvgPreparationController
     #[Route('/{token}', name: 'submit', requirements: ['token' => self::TOKEN_REQUIREMENT], methods: ['POST'])]
     public function submit(Request $request, string $token): Response
     {
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $way = SvgWay::fromRequest($request->query->all(), $token);
         $file = $this->store->find($token);
 
@@ -287,7 +286,7 @@ final readonly class SvgPreparationController
 
         $asked = SvgColoring::fromValues($request->request->all());
         $touched = SvgWay::colorsTouched($request->request->all(), $asked);
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         // The usage is read from the answer, never from the address: it is the
         // choice of the editor on this file, and only a file added to the
         // library can be an icon.
@@ -422,7 +421,7 @@ final readonly class SvgPreparationController
      * The next file of the way that is still there, or the end of the way.
      * A file that waited too long is said, and the way goes on without it.
      */
-    private function next(Request $request, Lang $lang, SvgWay $way, ?int $added, ?SvgColoring $coloring, bool $icon, bool $colorsTouched): Response
+    private function next(Request $request, Language $lang, SvgWay $way, ?int $added, ?SvgColoring $coloring, bool $icon, bool $colorsTouched): Response
     {
         $images = null === $added ? $way->images : [...$way->images, $added];
         $queue = $way->queue;
@@ -431,7 +430,7 @@ final readonly class SvgPreparationController
             $token = array_shift($queue);
 
             if ($this->store->find($token) instanceof PreparedSvgFile) {
-                return $this->support->redirect('admin.cms.media.svg.show', self::parameters([$token, ...$queue], $images, $way->replace, $lang->getId(), $way->total, null, $way->picker, $coloring, $icon, $colorsTouched));
+                return $this->support->redirect('admin.cms.media.svg.show', self::parameters([$token, ...$queue], $images, $way->replace, $lang->locale, $way->total, null, $way->picker, $coloring, $icon, $colorsTouched));
             }
 
             $this->support->flash($request, 'warning', $this->support->translate('This file has expired, send it again.'));
@@ -444,10 +443,10 @@ final readonly class SvgPreparationController
     /**
      * @param list<int> $images the images stored along the way
      */
-    private function end(Request $request, Lang $lang, array $images, ?int $replace): Response
+    private function end(Request $request, Language $lang, array $images, ?int $replace): Response
     {
         if (null !== $replace) {
-            return $this->support->redirect('admin.cms.media.edit', ['id' => $replace, EditLanguage::PARAMETER => $lang->getId()]);
+            return $this->support->redirect('admin.cms.media.edit', ['id' => $replace, EditedLocale::PARAMETER => $lang->locale]);
         }
 
         if ([] === $images) {
@@ -455,7 +454,7 @@ final readonly class SvgPreparationController
         }
 
         if (1 === \count($images)) {
-            return $this->support->redirect('admin.cms.media.edit', ['id' => $images[0], EditLanguage::PARAMETER => $lang->getId()]);
+            return $this->support->redirect('admin.cms.media.edit', ['id' => $images[0], EditedLocale::PARAMETER => $lang->locale]);
         }
 
         $this->support->flash($request, 'success', $this->support->translate(
@@ -464,12 +463,12 @@ final readonly class SvgPreparationController
         ));
 
         return $this->support->redirect('admin.cms.media.describe', [
-            EditLanguage::PARAMETER => $lang->getId(),
+            EditedLocale::PARAMETER => $lang->locale,
             'images' => implode(',', $images),
         ]);
     }
 
-    private function afterExpired(Request $request, Lang $lang, SvgWay $way): Response
+    private function afterExpired(Request $request, Language $lang, SvgWay $way): Response
     {
         if ($way->picker) {
             return $this->picked(null, $this->support->translate('This file has expired, send it again.'));
@@ -484,7 +483,7 @@ final readonly class SvgPreparationController
      * A file the library cannot read is told, and the way stops there: back to
      * the list, where the editor sends it again.
      */
-    private function refused(Request $request, Lang $lang, PreparedSvgFile $file, UnreadableSvgException $exception, bool $picker): Response
+    private function refused(Request $request, Language $lang, PreparedSvgFile $file, UnreadableSvgException $exception, bool $picker): Response
     {
         $this->store->forget($file->token);
         $refusal = $this->support->translate('Not added: %files%.', [
@@ -512,8 +511,8 @@ final readonly class SvgPreparationController
         ]));
     }
 
-    private function backToList(Lang $lang): RedirectResponse
+    private function backToList(Language $lang): RedirectResponse
     {
-        return $this->support->redirect('admin.cms.media.list', [EditLanguage::PARAMETER => $lang->getId()]);
+        return $this->support->redirect('admin.cms.media.list', [EditedLocale::PARAMETER => $lang->locale]);
     }
 }
