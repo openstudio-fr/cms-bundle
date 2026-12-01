@@ -162,6 +162,17 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
         return $this->client->getResponse()->getStatusCode();
     }
 
+    /**
+     * A detail of the Symfony form theme that moves with the version of Symfony, not with the module: since
+     * twig-bridge 7.4.24 the labels of the choices of an expanded choice (radios, checkboxes) no longer carry the
+     * `required` class (`label_required: false` in `choice_widget_expanded`). A bytes test applies this to the
+     * screen AND to the recorded bytes, so both print the choices the same way on any version.
+     */
+    protected static function withoutTheRequiredClassOfChoiceLabels(string $html): string
+    {
+        return str_replace('class="form-check-label required"', 'class="form-check-label"', $html);
+    }
+
     protected function locale(): string
     {
         return Lang::getDefaultLanguage()->getLocale();

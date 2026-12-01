@@ -38,7 +38,7 @@ final class TheliaCountriesTest extends CmsIntegrationTestCase
     public function testACountryThatIsNotVisibleIsLeftOut(): void
     {
         $this->country('XK', visible: 1, titles: ['en_US' => 'Shown Test Land']);
-        $this->country('CQ', visible: 0, titles: ['en_US' => 'Hidden Test Land']);
+        $this->country('QQ', visible: 0, titles: ['en_US' => 'Hidden Test Land']);
 
         $names = $this->countries()->names('en_US');
 
@@ -60,9 +60,9 @@ final class TheliaCountriesTest extends CmsIntegrationTestCase
 
     public function testACountryIntlCannotNameTakesItsTitleInTheDefaultLanguage(): void
     {
-        $this->country('CQ', visible: 1, titles: ['en_US' => 'Default Language Land']);
+        $this->country('QQ', visible: 1, titles: ['en_US' => 'Default Language Land']);
 
-        self::assertSame('', CountryChoices::regionName('CQ', 'fr_FR'), 'The control: intl cannot name Sark in French.');
+        self::assertSame('', CountryChoices::regionName('QQ', 'fr_FR'), 'The control: intl never names QQ, a code user-assigned in ISO 3166, in any language.');
         self::assertContains('Default Language Land', $this->countries()->names('fr_FR'));
     }
 
@@ -81,13 +81,13 @@ final class TheliaCountriesTest extends CmsIntegrationTestCase
 
     public function testACountryNoLanguageNamesIsLeftOut(): void
     {
-        $this->country('CQ', visible: 1, titles: ['fr_FR' => 'Terre Française Seule']);
+        $this->country('QQ', visible: 1, titles: ['fr_FR' => 'Terre Française Seule']);
 
         $names = $this->countries()->names('it_IT');
 
         self::assertNotContains('Terre Française Seule', $names);
         self::assertNotContains('', $names);
-        self::assertNotContains('CQ', $names);
+        self::assertNotContains('QQ', $names);
     }
 
     /**

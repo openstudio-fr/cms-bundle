@@ -151,10 +151,14 @@ final class Kernel extends BaseKernel
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
 
-    /** What the environment gives a setting of the demonstration site, empty when it gives none. */
+    /**
+     * What the environment gives a setting of the demonstration site, empty when it gives none. `getenv()` last: with a
+     * `variables_order` without `E` (the default `php.ini` of the CI) the built-in server fills neither `$_SERVER` nor `$_ENV`
+     * with the environment of the process.
+     */
     private static function variable(string $name): string
     {
-        return (string) ($_SERVER[$name] ?? $_ENV[$name] ?? '');
+        return (string) ($_SERVER[$name] ?? $_ENV[$name] ?? (false === ($value = getenv($name)) ? '' : $value));
     }
 
     public function getLogDir(): string
