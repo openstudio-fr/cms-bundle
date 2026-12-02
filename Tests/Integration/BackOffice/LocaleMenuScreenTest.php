@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\BackOffice;
 
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuRepository;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuWriter;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Menu\Admin\CmsMenuRepository;
-use TheliaCMS\Menu\Admin\CmsMenuWriter;
 use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuItemQuery;

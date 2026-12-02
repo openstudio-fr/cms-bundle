@@ -6,7 +6,7 @@
 {% block content %}
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Menus'|trans({}, 'theliacms') } %}
         {% block actions %}
-            <a class="btn btn-sm btn-primary" href="{{ path('admin.cms.menus.create', { edit_language_id: edit_language_id }) }}">
+            <a class="btn btn-sm btn-primary" href="{{ path('admin.cms.menus.create', { edit_locale: edit_locale }) }}">
                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                 {{ 'New menu'|trans({}, 'theliacms') }}
             </a>
@@ -17,7 +17,7 @@
         <div class="card">
             <div class="card-body text-center py-5">
                 <p class="text-muted mb-3">{{ 'No menu yet. A menu is the navigation of your site: the links in the header, the links in the footer.'|trans({}, 'theliacms') }}</p>
-                <a class="btn btn-primary" href="{{ path('admin.cms.menus.create', { edit_language_id: edit_language_id }) }}">{{ 'Create the first menu'|trans({}, 'theliacms') }}</a>
+                <a class="btn btn-primary" href="{{ path('admin.cms.menus.create', { edit_locale: edit_locale }) }}">{{ 'Create the first menu'|trans({}, 'theliacms') }}</a>
             </div>
         </div>
     {% else %}
@@ -37,7 +37,7 @@
                             {% set menu = row.menu %}
                             <tr data-testid="cms-menu-row-{{ menu.id }}">
                                 <td>
-                                    <a href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_language_id: edit_language_id }) }}">
+                                    <a href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_locale: edit_locale }) }}">
                                         {{ menu.titleIn(edit_locale)|default('#' ~ menu.id) }}
                                     </a>
                                     {% if not menu.visible %}
@@ -54,7 +54,7 @@
                                         <span class="badge text-bg-light border ms-1 d-inline-flex align-items-center" data-testid="cms-menu-locale-{{ menu.id }}-{{ locale }}"
                                               title="{{ 'This language has a menu of its own'|trans({}, 'theliacms') }}">
                                             {% if own_language %}
-                                                <img src="{{ asset('backoffice/img/svgFlags/' ~ own_language.code ~ '.svg') }}" alt="" width="16" height="11" class="me-1">
+                                                {{ include('@CmsAdmin/_language_flag.html.twig', { code: own_language.code }) }}
                                                 {{ own_language.code|upper }}
                                             {% else %}
                                                 {{ locale }}
@@ -74,10 +74,10 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
-                                        <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_language_id: edit_language_id }) }}">
+                                        <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_locale: edit_locale }) }}">
                                             {{ 'Edit'|trans({}, 'theliacms') }}
                                         </a>
-                                        <form method="post" action="{{ path('admin.cms.menus.delete', { id: menu.id, edit_language_id: edit_language_id }) }}"
+                                        <form method="post" action="{{ path('admin.cms.menus.delete', { id: menu.id, edit_locale: edit_locale }) }}"
                                               onsubmit="return confirm('{{ (row.locales is empty ? 'Delete this menu and all of its entries?' : 'Delete this menu, all of its entries and the menus of its languages?')|trans({}, 'theliacms')|e('js') }}')">
                                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}">

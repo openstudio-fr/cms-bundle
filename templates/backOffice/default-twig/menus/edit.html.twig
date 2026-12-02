@@ -33,7 +33,7 @@
         {% endblock %}
 
         {% block actions %}
-            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.menus.list', { edit_language_id: edit_language_id }) }}">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.menus.list', { edit_locale: edit_locale }) }}">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to menus'|trans({}, 'theliacms') }}
             </a>
         {% endblock %}
@@ -65,7 +65,7 @@
                 <div class="card mb-3">
                     <div class="card-header d-flex align-items-center justify-content-between">
                         <span>{{ 'Entries'|trans({}, 'theliacms') }}</span>
-                        {{ component('BoLanguageSwitcher', { currentLanguageId: edit_language_id }) }}
+                        {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }) }}
                     </div>
 
                     {% set own_language = languages[edit_locale]|default(null) %}
@@ -88,7 +88,7 @@
                         {% if may_write %}
                             <div class="d-flex flex-wrap align-items-center gap-2">
                                 {% if not is_detached %}
-                                    <form method="post" action="{{ path('admin.cms.menus.detach', { id: menu.id, edit_language_id: edit_language_id }) }}">
+                                    <form method="post" action="{{ path('admin.cms.menus.detach', { id: menu.id, edit_locale: edit_locale }) }}">
                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                         <button class="btn btn-sm btn-outline-primary" type="submit" data-testid="cms-menu-detach">
                                             {{ 'Give this language a menu of its own'|trans({}, 'theliacms') }}
@@ -98,7 +98,7 @@
 
                                 {% if may_replace and realign_sources is not empty %}
                                     <form method="get" class="d-inline-flex gap-1" action="{{ path('admin.cms.menus.realign', { id: menu.id }) }}">
-                                        <input type="hidden" name="edit_language_id" value="{{ edit_language_id }}">
+                                        <input type="hidden" name="edit_locale" value="{{ edit_locale }}">
                                         <label class="visually-hidden" for="cms-menu-realign-source">{{ 'Realign on…'|trans({}, 'theliacms') }}</label>
                                         <select class="form-select form-select-sm w-auto" id="cms-menu-realign-source" name="source" data-testid="cms-menu-realign-source">
                                             {% for source in realign_sources %}
@@ -116,11 +116,11 @@
 
                                 {% if may_replace and is_detached and shared_menu %}
                                     <a class="btn btn-sm btn-outline-secondary" data-testid="cms-menu-realign-shared"
-                                       href="{{ path('admin.cms.menus.realign', { id: shared_menu.id, source: edit_locale, edit_language_id: edit_language_id }) }}">
+                                       href="{{ path('admin.cms.menus.realign', { id: shared_menu.id, source: edit_locale, edit_locale: edit_locale }) }}">
                                         {{ 'Make the shared menu a copy of this one'|trans({}, 'theliacms') }}
                                     </a>
                                     <a class="btn btn-sm btn-outline-danger" data-testid="cms-menu-reattach"
-                                       href="{{ path('admin.cms.menus.reattach', { id: menu.id, edit_language_id: edit_language_id }) }}">
+                                       href="{{ path('admin.cms.menus.reattach', { id: menu.id, edit_locale: edit_locale }) }}">
                                         {{ 'Go back to the shared menu'|trans({}, 'theliacms') }}
                                     </a>
                                 {% endif %}
@@ -178,14 +178,14 @@
                                             </td>
                                             <td class="text-end" style="width: 12rem">
                                                 <div class="d-inline-flex gap-1">
-                                                    <form method="post" action="{{ path('admin.cms.menus.entry_move', { id: menu.id, itemId: row.id, direction: 'up', edit_language_id: edit_language_id }) }}">
+                                                    <form method="post" action="{{ path('admin.cms.menus.entry_move', { id: menu.id, itemId: row.id, direction: 'up', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
                                                                 aria-label="{{ 'Move up'|trans({}, 'theliacms') }}" {{ row.canMoveUp ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
-                                                    <form method="post" action="{{ path('admin.cms.menus.entry_move', { id: menu.id, itemId: row.id, direction: 'down', edit_language_id: edit_language_id }) }}">
+                                                    <form method="post" action="{{ path('admin.cms.menus.entry_move', { id: menu.id, itemId: row.id, direction: 'down', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
                                                                 aria-label="{{ 'Move down'|trans({}, 'theliacms') }}" {{ row.canMoveDown ? '' : 'disabled' }}>
@@ -193,10 +193,10 @@
                                                         </button>
                                                     </form>
                                                     <a class="btn btn-sm btn-outline-secondary"
-                                                       href="{{ path('admin.cms.menus.entry_save', { id: menu.id, itemId: row.id, edit_language_id: edit_language_id }) }}">
+                                                       href="{{ path('admin.cms.menus.entry_save', { id: menu.id, itemId: row.id, edit_locale: edit_locale }) }}">
                                                         {{ 'Edit'|trans({}, 'theliacms') }}
                                                     </a>
-                                                    <form method="post" action="{{ path('admin.cms.menus.entry_delete', { id: menu.id, itemId: row.id, edit_language_id: edit_language_id }) }}"
+                                                    <form method="post" action="{{ path('admin.cms.menus.entry_delete', { id: menu.id, itemId: row.id, edit_locale: edit_locale }) }}"
                                                           onsubmit="return confirm('{{ 'Remove this entry and everything nested under it?'|trans({}, 'theliacms')|e('js') }}')">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}">
@@ -237,7 +237,7 @@
                     <div class="card-header d-flex align-items-center justify-content-between">
                         <span>{{ edited_item ? 'Edit entry'|trans({}, 'theliacms') : 'Add an entry'|trans({}, 'theliacms') }}</span>
                         {% if edited_item %}
-                            <a class="btn btn-sm btn-link p-0" href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_language_id: edit_language_id }) }}">
+                            <a class="btn btn-sm btn-link p-0" href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_locale: edit_locale }) }}">
                                 {{ 'Cancel'|trans({}, 'theliacms') }}
                             </a>
                         {% endif %}
@@ -254,10 +254,14 @@
                             <noscript><style>[data-cms-menu-target-field][hidden] { display: block !important; }</style></noscript>
                             {{ form_row(item_form.targetType) }}
                             {{ form_row(item_form.pageId) }}
-                            {{ form_row(item_form.contentId) }}
-                            {{ form_row(item_form.folderId) }}
-                            {{ form_row(item_form.categoryId) }}
-                            {{ form_row(item_form.productId) }}
+                            {% if item_form.contentId is defined %}{{ form_row(item_form.contentId) }}{% endif %}
+
+                            {% if item_form.folderId is defined %}{{ form_row(item_form.folderId) }}{% endif %}
+
+                            {% if item_form.categoryId is defined %}{{ form_row(item_form.categoryId) }}{% endif %}
+
+                            {% if item_form.productId is defined %}{{ form_row(item_form.productId) }}{% endif %}
+
                             {{ form_row(item_form.url) }}
                             {{ form_row(item_form.label) }}
                             {{ form_row(item_form.parent) }}

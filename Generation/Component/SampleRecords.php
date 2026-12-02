@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
 use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuRepository;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Category;
@@ -30,7 +31,6 @@ use Thelia\Model\Folder;
 use Thelia\Model\FolderQuery;
 use Thelia\Model\Product;
 use Thelia\Model\ProductQuery;
-use TheliaCMS\Menu\Admin\CmsMenuRepository;
 
 /**
  * The records of the shop a `reference` of the sample of a component may

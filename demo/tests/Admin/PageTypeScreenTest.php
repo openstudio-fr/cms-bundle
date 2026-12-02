@@ -136,7 +136,7 @@ final class PageTypeScreenTest extends WebTestCase
     {
         $paths = $this->openScreen(self::TYPES)->filterXPath('//*[@data-testid="bo-nav-cms"]//a')->each(static fn (Crawler $link): string => (string) parse_url((string) $link->attr('href'), \PHP_URL_PATH));
 
-        self::assertSame(['/admin/cms/pages', self::TYPES, '/admin/cms/tags', '/admin/cms/forms', '/admin/cms/media', '/admin/cms/skills', '/admin/cms/settings', '/admin/cms/documentation'], array_values(array_filter($paths, static fn (string $path): bool => str_starts_with($path, '/admin/cms'))), 'The screens served, in the order of the navigation.');
+        self::assertSame(['/admin/cms/pages', self::TYPES, '/admin/cms/tags', '/admin/cms/menus', '/admin/cms/forms', '/admin/cms/media', '/admin/cms/skills', '/admin/cms/settings', '/admin/cms/documentation'], array_values(array_filter($paths, static fn (string $path): bool => str_starts_with($path, '/admin/cms'))), 'The screens served, in the order of the navigation.');
     }
 
     public function testAnAnonymousVisitorIsSentToTheSignIn(): void

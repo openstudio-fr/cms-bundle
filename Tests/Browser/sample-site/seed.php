@@ -50,6 +50,7 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Menu\Admin\MenuItemData;
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\MenuTree;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
@@ -71,7 +72,6 @@ use Thelia\Model\ContentQuery;
 use Thelia\Model\FolderQuery;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Install\MenuSeeder;
-use TheliaCMS\Menu\Admin\MenuItemData;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Model\CmsPage;
@@ -118,7 +118,7 @@ $media = $held(OpenStudio\CmsBundle\Media\Admin\CmsMediaAdminController::class, 
 $tags = $held(OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController::class, 'writer');
 $types = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'writer');
 $typeList = $held(OpenStudio\CmsBundle\Settings\Admin\PageTypeAdminController::class, 'pageTypes');
-$menus = $held(TheliaCMS\Menu\Admin\CmsMenuAdminController::class, 'writer');
+$menus = $held(OpenStudio\CmsBundle\Menu\Admin\CmsMenuAdminController::class, 'writer');
 
 // Rendering reads the request (address of the shop, language): one made up, as on the command line,
 // at the address DDEV gives the host, or else at the DEFAULT_URI of its .env.

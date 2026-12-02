@@ -205,18 +205,6 @@ parameters:
 			path: Media/ImportCatalogueImagesCommand.php
 
 		-
-			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: Menu/Admin/CmsMenuRepository.php
-
-		-
-			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: Menu/Admin/CmsMenuWriter.php
-
-		-
 			message: '#^Parameter \#2 \$defaultValue of static method Thelia\\Module\\BaseModule\:\:getConfigValue\(\) expects string\|null, false given\.$#'
 			identifier: argument.type
 			count: 1
