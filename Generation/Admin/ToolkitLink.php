@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Admin;
 
 use FlexyBundle\Toolkit\StoryProviderInterface;
+use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -33,7 +34,7 @@ use TheliaCMS\Content\Section\SectionStories;
  * and reading SectionStories there would load an interface that does not
  * exist.
  */
-final readonly class ToolkitLink
+final readonly class ToolkitLink implements ToolkitAddresses
 {
     private bool $storiesAvailable;
 

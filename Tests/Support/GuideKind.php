@@ -44,9 +44,9 @@ final readonly class GuideKind implements ContentKind
         return $this->code;
     }
 
-    public function backUrl(int $contentId, int $languageId): string
+    public function backUrl(int $contentId, string $locale): string
     {
-        return \sprintf('/admin/guides-of-the-test?edit_language_id=%d', $languageId);
+        return \sprintf('/admin/guides-of-the-test?edit_locale=%s', $locale);
     }
 
     public function backLabel(): string

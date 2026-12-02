@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Component\Admin;
 
+use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\SectionAvailability;
@@ -24,6 +25,7 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SitePropRows;
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
+use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -32,8 +34,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Generation\Admin\SectionFormBuilder;
-use TheliaCMS\Generation\Admin\ToolkitLink;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
@@ -66,7 +66,7 @@ final readonly class CmsComponentScreenController
         private AdminControllerSupport $support,
         private EditLanguage $languages,
         private PreviewWidths $previewWidths,
-        private ToolkitLink $toolkit,
+        private ToolkitAddresses $toolkit,
     ) {
     }
 

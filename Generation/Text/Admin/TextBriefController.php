@@ -17,6 +17,8 @@ namespace TheliaCMS\Generation\Text\Admin;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
@@ -30,8 +32,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Generation\Text\TextRequest;
 

@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Catalogue\Storage\ImportedItemContent;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
@@ -27,7 +28,6 @@ use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Clock;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
-use TheliaCMS\Content\ProvenanceMark;
 
 /**
  * The documents of the catalogue items, each put on the item its key names here.
@@ -93,10 +93,10 @@ final readonly class CatalogueContentsStep
                 $this->itemContents->overwrite(new ContentKey($type->value, $id, $locale), new ImportedItemContent(
                     $draftDocument,
                     $draftHtml,
-                    ProvenanceMark::normalize($content['draft_provenance'] ?? null),
+                    ProvenanceNormalizer::normalize($content['draft_provenance'] ?? null),
                     $publishedDocument,
                     $publishedHtml,
-                    ProvenanceMark::normalize($content['published_provenance'] ?? null),
+                    ProvenanceNormalizer::normalize($content['published_provenance'] ?? null),
                     $publishedAt,
                     ImportedDate::parse($content['updated_at'] ?? null) ?? $publishedAt ?? Clock::get()->now(),
                 ));

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentValidator;
 use OpenStudio\CmsBundle\Content\RichTextSection;
@@ -25,7 +26,6 @@ use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsFormQuery;
 use TheliaCMS\Model\CmsPageContent;

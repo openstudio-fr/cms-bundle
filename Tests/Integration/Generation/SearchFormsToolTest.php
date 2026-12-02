@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
-use TheliaCMS\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\SearchFormsTool;
 use TheliaCMS\Model\CmsForm;

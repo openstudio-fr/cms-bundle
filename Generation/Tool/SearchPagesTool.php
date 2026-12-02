@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Tool;
 
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 
 /**
  * The pages of the site a page may link to: the ones online in the language

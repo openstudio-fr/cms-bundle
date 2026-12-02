@@ -36,7 +36,7 @@ interface ContentKind
     public function code(): string;
 
     /** Where the content screen links back to, in the language being edited. */
-    public function backUrl(int $contentId, int $languageId): string;
+    public function backUrl(int $contentId, string $locale): string;
 
     /** Translated: the label of that link. */
     public function backLabel(): string;

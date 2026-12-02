@@ -19,9 +19,9 @@ use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Symfony\Component\DomCrawler\Crawler;
-use TheliaCMS\Generation\Admin\SectionFormBuilder;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 

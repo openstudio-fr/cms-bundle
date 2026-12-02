@@ -12,12 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation;
+namespace OpenStudio\CmsBundle\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Section;
-use OpenStudio\CmsBundle\Generation\Brief;
-use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 
 /**

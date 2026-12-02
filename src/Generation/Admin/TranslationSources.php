@@ -12,9 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
@@ -22,7 +23,6 @@ use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
-use TheliaCMS\Catalogue\ItemContentRepository;
 
 /**
  * The languages a target holds a draft in, other than the one on screen:

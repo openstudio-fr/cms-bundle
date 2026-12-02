@@ -17,7 +17,12 @@ namespace TheliaCMS\Tests\Integration\Kind;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Page\Kind\KindContents;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Thelia\Core\HttpFoundation\Session\Session as TheliaSession;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Model\CmsPageContent;
@@ -60,11 +65,44 @@ final class KindScreenTest extends AdminScreenTestCase
 
         $back = $screen->filter('[data-testid="cms-content-back"]');
         self::assertSame(GuideKind::BACK_LABEL, trim($back->text()));
-        self::assertSame(\sprintf('/admin/guides-of-the-test?edit_language_id=%d', $this->languageId()), $back->attr('href'));
+        self::assertSame(\sprintf('/admin/guides-of-the-test?edit_locale=%s', $this->locale()), $back->attr('href'), 'The kind is given the locale being edited.');
         self::assertStringContainsString(\sprintf('Guide #%d read in %s.', $id, $this->locale()), $screen->filter('[data-testid="cms-content-notes"]')->text());
         self::assertSame(GuideKind::PUBLISH_HINT, $screen->filter('[data-testid="cms-content-publish"] button')->attr('title'));
         self::assertSame(1, $screen->filter('[data-testid="cms-content-unpublish"]')->count(), 'It is taken offline from its screen, as the zone is.');
         self::assertSame(0, $screen->filter('[data-testid="cms-page-preview-btn"]')->count(), 'It has no address to preview it at.');
+    }
+
+    /**
+     * The kind is given the locale being edited and links with it: the list of pages the link opens is the one of that
+     * language, as the link of before (`edit_language_id`) opened it.
+     *
+     * Sabotage: have `PageScreenTarget::subject()` pass the locale of the default language to `backUrl()`, or
+     * `HeaderZoneKind::backUrl()` write another parameter than `EditedLocale::PARAMETER`: the link names the wrong
+     * language and this is red.
+     */
+    public function testTheBackLinkOfTheHeaderZoneOpensThePagesInTheLanguageBeingEdited(): void
+    {
+        $other = LangQuery::create()->filterByActive(true)->filterByLocale($this->locale(), Criteria::NOT_EQUAL)->orderByPosition()->findOne();
+        self::assertNotNull($other);
+        $locale = (string) $other->getLocale();
+        $zone = $this->ensuredZone();
+
+        $screen = $this->screen(\sprintf('/admin/cms/pages/%d/content?edit_language_id=%d', $zone->getId(), $other->getId()));
+        $href = (string) $screen->filter('[data-testid="cms-content-back"]')->attr('href');
+        self::assertSame('/admin/cms/pages?edit_locale='.$locale, $href);
+
+        $edited = new \stdClass();
+        $edited->locale = '';
+        $this->getService(EventDispatcherInterface::class)->addListener(KernelEvents::RESPONSE, static function (ResponseEvent $event) use ($edited): void {
+            $session = $event->getRequest()->hasSession(true) ? $event->getRequest()->getSession() : null;
+
+            if ($event->isMainRequest() && $session instanceof TheliaSession) {
+                $edited->locale = (string) $session->getAdminEditionLang()->getLocale();
+            }
+        });
+        $this->screen($href);
+
+        self::assertSame($locale, $edited->locale, 'The language being edited is the one of the link.');
     }
 
     public function testPublishingFromTheScreenSaysItAndTakingItOfflineComesBackToTheScreen(): void
@@ -106,7 +144,7 @@ final class KindScreenTest extends AdminScreenTestCase
 
         $screen = $this->screen($this->url($id));
         self::assertSame($this->say('Back to pages'), trim($screen->filter('[data-testid="cms-content-back"]')->text()));
-        self::assertSame(\sprintf('/admin/cms/pages?edit_language_id=%d', $this->languageId()), $screen->filter('[data-testid="cms-content-back"]')->attr('href'));
+        self::assertSame(\sprintf('/admin/cms/pages?edit_locale=%s', $this->locale()), $screen->filter('[data-testid="cms-content-back"]')->attr('href'));
         self::assertSame($this->say('Publishing puts the draft online in the header of every page of the site, in this language.'), $screen->filter('[data-testid="cms-content-publish"] button')->attr('title'));
 
         $publish = $screen->filter('[data-testid="cms-content-publish"] button')->form();
@@ -254,11 +292,6 @@ final class KindScreenTest extends AdminScreenTestCase
     private function url(int $id): string
     {
         return \sprintf('/admin/cms/pages/%d/content', $id);
-    }
-
-    private function languageId(): int
-    {
-        return (int) LangQuery::create()->findOneByLocale($this->locale())?->getId();
     }
 
     private function say(string $message): string

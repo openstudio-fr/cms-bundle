@@ -22,7 +22,12 @@ use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
+use OpenStudio\CmsBundle\Generation\Admin\ContentSubject;
+use OpenStudio\CmsBundle\Generation\Admin\TranslationSources;
 use OpenStudio\CmsBundle\Generation\Alongside;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
@@ -43,9 +48,6 @@ use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
-use TheliaCMS\Generation\GenerationTargets;
 use TheliaCMS\Page\Admin\EditLanguage;
 
 /**
@@ -141,7 +143,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
             languageId: (int) $this->lang->getId(),
             statusLabel: $status->label(),
             statusBadgeClass: $status->badgeClass(),
-            backUrl: null === $kind ? $this->urls->generate('admin.cms.pages.edit', $parameters) : $kind->backUrl($this->page->id, (int) $this->lang->getId()),
+            backUrl: null === $kind ? $this->urls->generate('admin.cms.pages.edit', $parameters) : $kind->backUrl($this->page->id, $locale),
             // A content of a kind has no settings tab: its settings are those of a page.
             backLabel: null === $kind ? $this->support->translate('Back to settings') : $kind->backLabel(),
             draftPreviewUrl: $this->previewLinks->contentUrlFor($this->page->id, $locale),

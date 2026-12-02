@@ -53,6 +53,11 @@ final class CoreServices
                 __DIR__.'/Content/Site/SiteComponent.php',
                 __DIR__.'/Content/Site/InvalidSiteComponentException.php',
                 __DIR__.'/Generation/Brief.php',
+                // Built by the code that reads a ledger or a screen, around values it holds.
+                __DIR__.'/Generation/GenerationTarget.php',
+                __DIR__.'/Generation/GenerationRequest.php',
+                __DIR__.'/Generation/Admin/ContentSubject.php',
+                __DIR__.'/Catalogue/CatalogueItem.php',
                 __DIR__.'/Generation/ReferenceFile.php',
                 __DIR__.'/Generation/ReferenceFileRefusedException.php',
                 __DIR__.'/Generation/Component/ComponentRequest.php',

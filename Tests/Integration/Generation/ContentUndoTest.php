@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSteps;
@@ -31,7 +32,6 @@ use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Model\Content;
 use Thelia\Model\Lang;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Model\CmsContentStepQuery;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPage;

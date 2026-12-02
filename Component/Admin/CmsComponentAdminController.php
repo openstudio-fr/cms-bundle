@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Component\Admin;
 
+use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\Partial\PartialSection;
 use OpenStudio\CmsBundle\Content\SectionAvailability;
@@ -31,7 +32,6 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Generation\Admin\ToolkitLink;
 use Twig\Environment;
 
 /**
@@ -58,7 +58,7 @@ final readonly class CmsComponentAdminController
         private SectionAvailability $availability,
         private SectionUsageFinder $usage,
         private SiteComponentPermission $permission,
-        private ToolkitLink $toolkit,
+        private ToolkitAddresses $toolkit,
     ) {
     }
 

@@ -84,6 +84,21 @@ final class SiteComponentImportTest extends CmsIntegrationTestCase
         self::assertSame($mark, $repository->find('PriceTable')?->provenance);
     }
 
+    public function testAMarkOfAComponentThatIsNotOneTheCoreWroteIsLeftOut(): void
+    {
+        $repository = $this->getService(SiteComponentRepository::class);
+        $repository->save((new SiteComponentValidator())->validate(PriceTable::component()), SiteComponentRepository::STATUS_READY);
+
+        $json = json_decode(json_encode($this->getService(SiteExporter::class)->export(), \JSON_THROW_ON_ERROR), true);
+        $json['components'][0]['provenance'] = '{"ai_generated":true,"usage":"x","model":"<script>alert(1)</script>"}';
+        CmsComponentQuery::create()->filterByCode('PriceTable')->delete();
+        $this->getService(SiteImporter::class)->import(SiteDocument::fromArray($json), new ImportOptions());
+
+        $component = $repository->find('PriceTable');
+        self::assertNotNull($component);
+        self::assertNull($component->provenance, 'A mark missing a field of the core is not one.');
+    }
+
     /**
      * Sabotage: in SiteComponentRepository::save(), keep the call the row has
      * when none is given: the version of the file keeps the mark of the call

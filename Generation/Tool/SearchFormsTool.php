@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Tool;
 
 use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
-use TheliaCMS\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 
 /**
  * The forms of the site a page may embed with `Partial:cms-form`: a contact

@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
-use TheliaCMS\Content\ProvenanceMark;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationTarget;
+use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
 
 /**
  * The calls of the generator of components, read back from the ledger: a
@@ -28,14 +28,14 @@ use TheliaCMS\Generation\GenerationTarget;
 final readonly class ComponentCandidates
 {
     public function __construct(
-        private GenerationLog $log,
+        private GenerationHistory $history,
         private GenerationLedger $ledger,
     ) {
     }
 
     public function find(int $logId): ?ComponentCandidate
     {
-        $this->log->interruptStale(GenerationTarget::TYPE_COMPONENT);
+        $this->history->interruptStale(GenerationTarget::TYPE_COMPONENT);
 
         $row = $this->ledger->find($logId);
 
@@ -49,7 +49,7 @@ final readonly class ComponentCandidates
      */
     public function history(int $componentId, int $limit = 20): array
     {
-        $this->log->interruptStale(GenerationTarget::TYPE_COMPONENT, $componentId);
+        $this->history->interruptStale(GenerationTarget::TYPE_COMPONENT, $componentId);
 
         return array_map(self::fromRow(...), $this->ledger->history(GenerationTarget::TYPE_COMPONENT, $componentId, null, $limit));
     }
@@ -127,13 +127,13 @@ final readonly class ComponentCandidates
             (string) $row->values->prompt,
             (int) $row->values->targetId,
             (string) $row->values->locale,
-            GenerationLog::STATUS_DONE === $row->values->status ? self::componentOf($row->values->document)?->withProvenance(ProvenanceMark::normalize($row->values->provenance)) : null,
+            GenerationHistory::STATUS_DONE === $row->values->status ? self::componentOf($row->values->document)?->withProvenance(ProvenanceNormalizer::normalize($row->values->provenance)) : null,
             $row->values->error,
             (float) $row->values->costUsd,
             (int) $row->values->turns,
             (int) $row->values->durationMs,
             $row->createdAt,
-            $existing && GenerationLog::STATUS_DONE === $row->values->status ? ComponentResult::EXISTING : ComponentResult::COMPONENT,
+            $existing && GenerationHistory::STATUS_DONE === $row->values->status ? ComponentResult::EXISTING : ComponentResult::COMPONENT,
             $existing && \is_string($answer['existing'] ?? null) ? $answer['existing'] : null,
             \is_string($answer['based_on'] ?? null) ? $answer['based_on'] : null,
             \is_string($answer['reason'] ?? null) ? $answer['reason'] : '',

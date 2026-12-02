@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickableItem;
-use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Partial\Catalogue\PickableProducts;
 
 final readonly class SearchProductsTool implements GeneratorToolInterface

@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
-use TheliaCMS\Generation\GenerationTarget;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
 
 /**
  * What the content screen shows and where its forms post, for the page it
