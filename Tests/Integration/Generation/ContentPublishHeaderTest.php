@@ -112,7 +112,9 @@ final class ContentPublishHeaderTest extends AdminScreenTestCase
     public function testAScheduledPageSaysWhenItGoesOnline(): void
     {
         $page = $this->createPage('Programmée', published: false);
-        $goesOnline = new \DateTimeImmutable('+10 days');
+        // At the minute: MySQL 8 rounds the fraction of a second the column drops, MariaDB truncates it, so a date taken
+        // at 59.5 s or later would be read back one minute later on MySQL 8.
+        $goesOnline = new \DateTimeImmutable(date('Y-m-d H:i:00', strtotime('+10 days')));
         $page->setPublishAt($goesOnline)->save();
 
         $messages = $this->publishFromTheContentScreen($page->getId());
