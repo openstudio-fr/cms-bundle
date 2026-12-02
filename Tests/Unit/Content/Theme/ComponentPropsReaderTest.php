@@ -56,6 +56,29 @@ final class ComponentPropsReaderTest extends TestCase
         self::assertSame([], $read['id_lists']);
     }
 
+    public function testTheCommentsInsideThePropsTagLeaveEveryDeclarationReadable(): void
+    {
+        // Flexy writes the showcase documentation of a prop as a Twig comment line inside the tag.
+        $read = $this->reader()->readSource(<<<'TWIG'
+            {# @prop text string Text of the button #}
+            {% props
+                ## ?string Name of the icon before the text
+                iconLeft = null,
+                ## 'base'|'secondary'|null Colour variant
+                color = 'base',
+                accent = '#e30613', # a quoted # is a value, this one a comment
+                ## bool Takes the whole width of its container
+                fill = false,
+            %}
+            TWIG);
+        $props = $this->byName($read);
+
+        self::assertSame(['icon_left', 'color', 'accent', 'fill', 'text'], array_keys($props));
+        self::assertFalse($props['icon_left']->required);
+        self::assertSame('base', $props['color']->default);
+        self::assertSame('#e30613', $props['accent']->default);
+    }
+
     public function testAPropMayBeAVideoOfTheLibraryAtTheTopOrInTheRowsOfAList(): void
     {
         $read = $this->reader()->readSource(<<<'TWIG'
@@ -440,5 +463,66 @@ final class ComponentPropsReaderTest extends TestCase
         self::assertFalse($props['badge']->required, 'icon|null is optional.');
         self::assertSame([PropType::Text, PropType::Icon], array_map(static fn (Prop $field): PropType => $field->type, $props['features']->items));
         self::assertFalse($props['features']->items[1]->required);
+    }
+
+    public function testAnAddressIsReadAtTheTopAndInTheRowsOfAList(): void
+    {
+        $read = $this->reader()->readSource(<<<'TWIG'
+            {# @prop title string The heading #}
+            {# @prop primaryUrl url Where the main button goes #}
+            {# @prop moreUrl url|null Where the second button goes, when there is one #}
+            {# @prop links list<{label: string, href: url, backup: url|null}> The links under the heading #}
+            {% props title = '', primaryUrl, moreUrl = '', links = [] %}
+            TWIG);
+        $props = $this->byName($read);
+
+        self::assertSame(PropType::Url, $props['primary_url']->type);
+        self::assertTrue($props['primary_url']->required);
+        self::assertSame(PropType::Url, $props['more_url']->type);
+        self::assertFalse($props['more_url']->required);
+        self::assertSame([PropType::Text, PropType::Url, PropType::Url], array_map(static fn (Prop $field): PropType => $field->type, $props['links']->items));
+        self::assertTrue($props['links']->items[1]->required);
+        self::assertFalse($props['links']->items[2]->required);
+    }
+
+    public function testAnAddressThatIsNotOneIsRefusedAndEveryFieldAtFaultIsNamed(): void
+    {
+        $schema = $this->reader()->readSource(<<<'TWIG'
+            {# @prop title string The heading #}
+            {# @prop primaryUrl url|null Where the main button goes #}
+            {# @prop moreUrl url|null Where the second button goes #}
+            {# @prop links list<{label: string, href: url}> The links under the heading #}
+            {% props title, primaryUrl = '', moreUrl = '', links = [] %}
+            TWIG)['schema'];
+
+        try {
+            $schema->normalize([
+                'title' => '',
+                'primary_url' => 'javascript:alert(1)',
+                'more_url' => '/the-project',
+                'links' => [['label' => 'Roadmap', 'href' => 'data:text/html,x']],
+            ]);
+            self::fail('A script address and an empty heading must be refused.');
+        } catch (InvalidDocumentException $exception) {
+            $problems = implode("\n", $exception->problems);
+
+            self::assertStringContainsString('"title" is required.', $problems);
+            self::assertStringContainsString('"primary_url" must be a path of the site', $problems);
+            self::assertStringContainsString('"href" must be a path of the site', $problems);
+            self::assertStringNotContainsString('more_url', $problems);
+        }
+    }
+
+    public function testAnAddressOfTheSiteOrOfTheWebIsKeptAndAnEmptyOneIsLeftOut(): void
+    {
+        $schema = $this->reader()->readSource(<<<'TWIG'
+            {# @prop primaryUrl url|null Where the main button goes #}
+            {# @prop moreUrl url|null Where the second button goes #}
+            {% props primaryUrl = '', moreUrl = '' %}
+            TWIG)['schema'];
+
+        self::assertSame(['primary_url' => '/the-project#roadmap', 'more_url' => ''], $schema->normalize(['primary_url' => ' /the-project#roadmap ', 'more_url' => '']));
+        self::assertSame('https://thelia.net/en', $schema->normalize(['primary_url' => 'https://thelia.net/en'])['primary_url']);
+        self::assertSame('mailto:hello@example.test', $schema->normalize(['primary_url' => 'mailto:hello@example.test'])['primary_url']);
     }
 }

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Partial\PartialSection;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -74,6 +75,11 @@ final readonly class SectionChoices
 
     public function __construct(
         private SectionCatalog $catalog,
+        // The `translator` service, not the Thelia translator the interface is
+        // aliased to: it reads the `theliacms` catalogue of the active theme,
+        // where a theme words its own components, and in the back office it
+        // still answers for the words of the module.
+        #[Autowire(service: 'translator')]
         private TranslatorInterface $translator,
     ) {
     }
@@ -92,9 +98,9 @@ final readonly class SectionChoices
             $choices[$family][] = [
                 'name' => $name,
                 'icon' => $known['icon'] ?? self::iconOf($family),
-                'label' => null !== $known ? $this->trans($known['label']) : $definition->label(),
                 // A component the module does not know keeps its own words,
                 // translated when the site ships a key for them.
+                'label' => $this->trans(null !== $known ? $known['label'] : $definition->label()),
                 'summary' => $this->trans(null !== $known ? $known['summary'] : $definition->description()),
             ];
         }
@@ -115,11 +121,12 @@ final readonly class SectionChoices
 
     /**
      * The name an editor reads for a section of this component: the words
-     * of the dialog when the component is one the module knows.
+     * of the dialog when the component is one the module knows, else the
+     * fallback, translated when the site ships a key for it.
      */
     public function label(string $name, string $fallback): string
     {
-        return isset(self::KNOWN[$name]) ? $this->trans(self::KNOWN[$name]['label']) : $fallback;
+        return $this->trans(self::KNOWN[$name]['label'] ?? $fallback);
     }
 
     private static function familyOf(string $name): string
