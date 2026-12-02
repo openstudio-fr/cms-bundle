@@ -26,6 +26,13 @@ $container->parameters()
     ->set(SymfonyServices::COUNTRIES, ['FR', 'BE', 'CH']);
 ```
 
+## Signed preview of a draft
+
+The route `cms.page.preview` (`/cms-preview/{id}/{locale}/{expires}/{signature}`) is public and signed. Your application provides two things for it:
+
+1. `framework.secret` set to a value of your own. The signature is derived from it, so rotating the secret revokes every link already shared. A link also expires 72 hours after it was made.
+2. A firewall, or an `access_control` rule, that leaves `/cms-preview/` open to anonymous visitors. A host whose firewall closes every path must add it, or the link redirects to the sign-in page.
+
 ## Arguments of `SymfonyServices::configure()`
 
 | Argument | Type | Default | Effect |

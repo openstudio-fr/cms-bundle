@@ -159,5 +159,12 @@ Added by `SymfonyRoutes::configure()`:
 | `cms.search` | `/search` or `/recherche` | GET | The search page, at priority -100: a route of your application on the same path wins |
 | `openstudio_cms_sitemap` | `/sitemap.xml` | GET, HEAD | The sitemap |
 | `cms.form.submit` | `/cms-form/{code}` | POST | A form posted as HTML: see [Forms](forms.md) |
+| `cms.page.preview` | `/cms-preview/{id}/{locale}/{expires}/{signature}` | GET | The draft of a page, for whoever holds the signed link: see below |
+
+### Signed preview of a draft
+
+`cms.page.preview` shows the draft of one page in one language, as the page will look, to a reader with no account. The link is the whole authorisation: `PreviewLink::urlFor($pageId, $locale)` builds it, with an expiry date 72 hours ahead and a signature (HMAC-SHA256 of the page, the language and the expiry, keyed from `framework.secret`). Nothing is stored. A link that is expired, forged, or for a page or language that has no draft answers 404. `?content=1` draws the sections alone, without the header, footer or title of the page template.
+
+The answer carries `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store, max-age=0`, and the content security policy of the site when it is on. The route is public: a firewall that closes every path must leave `/cms-preview/` open (see [Configuration](configuration.md#signed-preview-of-a-draft)). No screen of a Symfony host builds such a link yet.
 
 The media addresses are on [Media library](media-library.md), the API on [Read API](read-api.md), the screens on [Back-office screens](back-office.md).
