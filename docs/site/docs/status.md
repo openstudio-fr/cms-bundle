@@ -37,7 +37,8 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Sitemap cache emptied when a page changes | When a tag changes and when a page screen publishes, takes offline, moves, hides, bins or restores a page. A page written from code outside the writer, or a scheduled publication, still waits for `cacheTtl` seconds or the next scheduled publication | 6D to 6F (the other screens that write pages) |
 | A page holding a form | Answered `private, no-store`: never shared by a cache | Step 8 (host guide) |
 | `absolute_url()` and `ux_icon()` in a theme page template | Not offered by the default theme | Step 6 |
-| Signed previews, the edit button on a page | Not on Symfony | 6F |
+| Signed preview of the draft of a page | Served (`/cms-preview/…`), public and signed; no screen builds the link yet | 6F2 (the editor of a page) |
+| Signed previews of a component or an item, the edit button on a page | Not on Symfony | 6F |
 | The configured 404 page and the home page in a list of pages (`Partial:cms-page-list`) | Listed like any other page | To decide |
 
 ## Read API
@@ -64,6 +65,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Tags | Served | |
 | Forms, answers | Served | |
 | Page source of the pickers (`admin.cms.partials.sources.pages`) | Served: the page pickers of the settings and forms screens work | |
+| Menu, form and icon sources of the pickers, and the render of a block (`admin.cms.partials.sources.{menus,forms,icons}`, `admin.cms.partials.render`) | Served. The folder, product, category and content sources are a shop's: not on Symfony | |
 | Skills | Served | |
 | Documentation | Served | |
 | Scripts and consent | Closed: 404 for everybody, on every host | Not planned |

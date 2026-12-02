@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Partial\Admin;
+namespace OpenStudio\CmsBundle\Partial\Admin;
 
 use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
@@ -26,7 +26,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Partial\Catalogue\PickableFolders;
 
 /**
  * Serves the editor what it cannot know on its own about dynamic blocks: how
@@ -41,7 +40,6 @@ final readonly class CmsPartialController
 {
     public function __construct(
         private PartialRenderer $partials,
-        private PickableFolders $folders,
         private CmsMenuRepository $menus,
         private CmsFormRepository $forms,
         private Languages $languages,
@@ -82,31 +80,13 @@ final readonly class CmsPartialController
     }
 
     /**
-     * Folders an editor may pick for a component of the theme.
-     */
-    #[Route('/admin/cms/partials/sources/folders', name: 'admin.cms.partials.sources.folders', methods: ['GET'])]
-    public function folders(Request $request): Response
-    {
-        $locale = $request->getLocale();
-
-        return new JsonResponse(array_map(
-            static function ($folder) use ($locale): array {
-                $folder->setLocale($locale);
-
-                return ['id' => (int) $folder->getId(), 'name' => (string) $folder->getTitle()];
-            },
-            $this->folders->visible(),
-        ));
-    }
-
-    /**
      * Menus an editor may pick for a component of the theme: one per code,
      * the language a page is read in picks its menu.
      */
     #[Route('/admin/cms/partials/sources/menus', name: 'admin.cms.partials.sources.menus', methods: ['GET'])]
     public function menus(Request $request): Response
     {
-        $locale = $request->getLocale();
+        $locale = $this->localeAsked($request);
 
         return new JsonResponse(array_map(
             static function (StoredMenu $menu) use ($locale): array {
@@ -124,7 +104,7 @@ final readonly class CmsPartialController
     #[Route('/admin/cms/partials/sources/forms', name: 'admin.cms.partials.sources.forms', methods: ['GET'])]
     public function forms(Request $request): Response
     {
-        $locale = $request->getLocale();
+        $locale = $this->localeAsked($request);
 
         return new JsonResponse(array_map(
             static function (StoredForm $form) use ($locale): array {
@@ -134,6 +114,21 @@ final readonly class CmsPartialController
             },
             $this->forms->liveForms(),
         ));
+    }
+
+    /**
+     * The language the picker reads in (`?locale=`, which the pickers send), when the host offers it: else the language of
+     * the request.
+     */
+    private function localeAsked(Request $request): string
+    {
+        $asked = $request->query->get('locale');
+
+        if (\is_string($asked) && null !== $this->languages->find($asked)) {
+            return $asked;
+        }
+
+        return $request->getLocale();
     }
 
     /**

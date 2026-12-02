@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Partial\Admin;
 
 use OpenStudio\CmsBundle\Partial\Admin\SourceAnswers;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -88,5 +89,23 @@ final readonly class CatalogueSourceController
     public function folders(Request $request): Response
     {
         return $this->answers->answer($request, $this->folders->find(...), $this->folders->search(...), $this->folders->total(...));
+    }
+
+    /**
+     * Folders an editor may pick for a component of the theme: the online ones, whole.
+     */
+    #[Route('/admin/cms/partials/sources/folders', name: 'admin.cms.partials.sources.folders', methods: ['GET'])]
+    public function visibleFolders(Request $request): Response
+    {
+        $locale = $request->getLocale();
+
+        return new JsonResponse(array_map(
+            static function ($folder) use ($locale): array {
+                $folder->setLocale($locale);
+
+                return ['id' => (int) $folder->getId(), 'name' => (string) $folder->getTitle()];
+            },
+            $this->folders->visible(),
+        ));
     }
 }

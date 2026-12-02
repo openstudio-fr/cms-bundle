@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaAdminController;
+use OpenStudio\CmsBundle\Media\Admin\IconSourceController;
 use OpenStudio\CmsBundle\Media\Admin\SvgPreparationController;
 use OpenStudio\CmsBundle\Menu\Admin\CmsMenuAdminController;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminController;
@@ -31,7 +32,9 @@ use OpenStudio\CmsBundle\Page\Admin\CmsPageBulkController;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageDocumentController;
 use OpenStudio\CmsBundle\Page\Admin\CmsTagAdminController;
 use OpenStudio\CmsBundle\Page\Admin\LinkedPagesController;
+use OpenStudio\CmsBundle\Partial\Admin\CmsPartialController;
 use OpenStudio\CmsBundle\Partial\Admin\PageSourceController;
+use OpenStudio\CmsBundle\Preview\CmsPagePreviewController;
 use OpenStudio\CmsBundle\Script\Admin\CmsScriptAdminController;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Settings\Admin\CmsSettingsController;
@@ -66,13 +69,13 @@ final class SymfonyRoutes
             ->methods(['GET', 'HEAD'])
             ->requirements(['id' => '\d{1,18}']);
 
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsFormSubmitController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsFormSubmitController::class, CmsPagePreviewController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 
         // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there): the tags, the
-        // forms and their answers, the skills, the documentation, the settings, the page source of the pickers, the media library with the preparation of its SVG files, the menus, and the scripts, which the guard keeps closed (404) for everybody.
-        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class, CmsMenuAdminController::class] as $controller) {
+        // forms and their answers, the skills, the documentation, the settings, the sources of the pickers (pages, menus, forms, icons) and the render of a block, the media library with the preparation of its SVG files, the menus, and the scripts, which the guard keeps closed (404) for everybody.
+        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class, CmsMenuAdminController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 
