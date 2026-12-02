@@ -17,7 +17,7 @@ namespace TheliaCMS\Generation\Tool;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Generation\CatalogSheet;
-use TheliaCMS\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 
 /**
  * The full sheet of one section, props and example: what the model asks for

@@ -108,6 +108,7 @@ Your `templates/cms-admin/base.html.twig` then draws the screens inside your bac
 | `cms_admin_navigation()` | function | The entries of the CMS menu the user may open and the host serves: on Symfony, pages, page templates, tags, forms, skills, settings, documentation |
 | `cms_admin_languages(editedLocale)` | function | The entries of the language switcher |
 | `cms_route_exists(name)` | function | Whether a route exists on this host |
+| `cms_ai_available(usage)` | function | Whether the host can serve a generation for the usage (`theliacms.page_generation`, `theliacms.page_translation`, `theliacms.component`, `theliacms.text`): false for every usage on Symfony until the generator is served, so a screen draws no button that calls one. Registered by [`GeneratorAvailabilityExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Twig/GeneratorAvailabilityExtension.php) |
 
 These functions are registered by [`AdminTwigExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Http/Admin/AdminTwigExtension.php).
 

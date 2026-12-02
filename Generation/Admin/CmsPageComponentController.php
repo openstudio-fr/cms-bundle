@@ -24,8 +24,10 @@ use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
@@ -51,7 +53,6 @@ use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationTargets;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
 use TheliaCMS\Page\Admin\EditLanguage;
 

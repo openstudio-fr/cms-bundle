@@ -20,13 +20,13 @@ use OpenStudio\CmsBundle\Generation\CatalogSheet;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Domain\Ai\AiToolDefinition;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentResult;
-use TheliaCMS\Generation\GenerationRequest;
 
 /**
  * The tool that lets the generator writing a page make a component of the

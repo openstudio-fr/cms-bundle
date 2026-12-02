@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use PHPUnit\Framework\TestCase;
 use Thelia\Domain\Ai\AiToolDefinition;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\GenerationRequest;
 use TheliaCMS\Generation\Tool\GeneratorToolInterface;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 

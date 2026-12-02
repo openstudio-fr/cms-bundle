@@ -36,6 +36,8 @@ Your implementation is done when it passes the contract of the port (below).
 | `Page\PageAnnouncer`: how the host learns that a page went online or offline | `Page\EventPageAnnouncer` (the two events below) | `demo/tests/Page/PageAnnouncementTest` (no contract trait: Thelia tells by webhooks) |
 | `Generation\ProvenanceMarks`: the mark of a page written by an AI | `Generation\StoredProvenanceMarks` | `Generation/ProvenanceMarksContract` |
 | `Catalogue\Storage\ItemContentRows`: the documents of the catalogue items | `Catalogue\NoItemContentRows` (no shop: every read answers empty, every write is a `LogicException`) | `Catalogue/ItemContentRowsContract` (Thelia and the double) |
+| `Generation\GeneratorAvailability`: whether the host can serve a generation, per usage (`theliacms.page_generation`, `theliacms.page_translation`, `theliacms.component`, `theliacms.text`); the Twig function `cms_ai_available(usage)` draws its answer | `Generation\NoGeneratorAvailability` (no generator yet: false for every usage, so no button that calls one is drawn) | `Generation/GeneratorAvailabilityContract` |
+| `Component\Admin\ToolkitAddresses`: the page where the host shows every component of the theme drawn, and the anchor of one component on it | `Component\NoToolkitAddresses` (no toolkit: both answers are null, the link is not drawn) | `Component/ToolkitAddressesContract` |
 | `Notice\NativeContentBanner`: how many contents of the shop the Pages screen speaks of, null for none | `Notice\NoNativeContentBanner` (no shop: always null, no banner) | Within `demo/tests/Admin/PageScreenTest` (Thelia: `NativeContentNoticeTest`) |
 | `Media\Admin\ImageUploads`: the intake of the images sent with the page form | The core's `CmsMediaWriter`, as on Thelia (the media screens are served: the form offers the upload field and the picker) | `Media/ImageUploadsContract` |
 | `Catalogue\CatalogueRecords`, `Menu\CatalogueMenuTargets`: the shop records a page or a menu may name | `Catalogue\NoCatalogueRecords`, `Menu\NoCatalogueMenuTargets` (no shop) | `Catalogue/CatalogueRecordsContract` |
@@ -88,6 +90,10 @@ These interfaces carry `#[AutoconfigureTag]`: an autoconfigured service of your 
 | [`Content\Kind\ContentKind`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/Kind/ContentKind.php) | `thelia_cms.content_kind` | Declare a kind of content held in hidden pages |
 
 The tag names starting with `thelia_cms.` will change at step 8.
+
+### A kind of content
+
+A `ContentKind` says where the content screen links back to with `backUrl(int $contentId, string $locale): string`. The locale is the one being edited (`fr_FR`), not a language identifier of the host: build the link with `EditedLocale::PARAMETER` (`edit_locale`), which every screen of the bundle reads.
 
 !!! note "To be written"
     How to write a section, a partial and a content kind for a Symfony host, with a working example each. Sources: the interfaces above, `docs/creating-a-component.md` and `docs/sections.md` (written for Thelia; to check on Symfony before reuse), and the sections of the core under `src/Content/`.

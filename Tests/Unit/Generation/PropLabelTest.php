@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation;
 
+use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Admin\SectionFormBuilder;
 
 /**
  * A prop of the theme that has no label of its own is shown by its name,

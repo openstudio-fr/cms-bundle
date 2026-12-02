@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
-use TheliaCMS\Generation\GenerationRequest;
 
 /**
  * The body of a skill the prompt only named: read when the page calls for

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Front;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
@@ -28,7 +29,6 @@ use Thelia\Model\Admin;
 use Thelia\Model\Lang;
 use Thelia\Model\ModuleConfigQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Catalogue\CatalogueItem;
 use TheliaCMS\Catalogue\ItemContentPlaceWriter;
 use TheliaCMS\Front\EditButtonPlaceWriter;
 use TheliaCMS\Preview\ItemPreviewLink;

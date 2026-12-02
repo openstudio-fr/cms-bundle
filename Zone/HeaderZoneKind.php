@@ -17,9 +17,9 @@ namespace TheliaCMS\Zone;
 use OpenStudio\CmsBundle\Content\Kind\ContentKind;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Zone\Admin\ZoneScreenNotes;
 
 /**
@@ -42,9 +42,9 @@ final readonly class HeaderZoneKind implements ContentKind
         return HeaderZone::KIND;
     }
 
-    public function backUrl(int $contentId, int $languageId): string
+    public function backUrl(int $contentId, string $locale): string
     {
-        return $this->urls->generate('admin.cms.pages.list', [EditLanguage::PARAMETER => $languageId]);
+        return $this->urls->generate('admin.cms.pages.list', [EditedLocale::PARAMETER => $locale]);
     }
 
     public function backLabel(): string

@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Page\PageTypeDetails;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\PropelPageRows;
 

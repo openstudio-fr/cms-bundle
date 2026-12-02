@@ -12,10 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
-use TheliaCMS\Generation\Tool\MakeComponentTool;
 
 /**
  * The progress of a generation, written to the browser as it happens, as
@@ -27,6 +26,12 @@ use TheliaCMS\Generation\Tool\MakeComponentTool;
  */
 final class GenerationStream implements GenerationObserverInterface
 {
+    /**
+     * The name of the tool that makes a component of the site, as the generator names it (`MakeComponentTool::NAME`,
+     * which a unit test holds equal to this).
+     */
+    public const string MAKE_COMPONENT_TOOL = 'make_component';
+
     private int $announced = 0;
 
     /**
@@ -52,7 +57,7 @@ final class GenerationStream implements GenerationObserverInterface
             'tools' => $tools,
             'message' => match (true) {
                 [] === $tools => ($this->translate)($this->messages['answered'] ?? 'The model answered: the site is checking the document.', []),
-                \in_array(MakeComponentTool::NAME, $tools, true) => ($this->translate)('The model is making a component of the site: it takes up to a minute.', []),
+                \in_array(self::MAKE_COMPONENT_TOOL, $tools, true) => ($this->translate)('The model is making a component of the site: it takes up to a minute.', []),
                 default => ($this->translate)('The model is looking through the site (%tools%).', ['%tools%' => implode(', ', $tools)]),
             },
         ]);

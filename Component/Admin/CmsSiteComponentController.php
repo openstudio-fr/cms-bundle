@@ -27,9 +27,12 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Content\Site\SitePropRows;
+use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
+use OpenStudio\CmsBundle\Generation\Admin\TypedComponentProps;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\DraftRendering;
@@ -43,12 +46,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Generation\Admin\GenerationStream;
-use TheliaCMS\Generation\Admin\TypedComponentProps;
 use TheliaCMS\Generation\Component\ComponentCandidate;
 use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\GenerationLog;
 use Twig\Environment;
 
 /**
@@ -212,7 +212,7 @@ final readonly class CmsSiteComponentController
             'pages' => null === $kept ? 0 : ($this->usage->pageCounts()['Site:'.$kept] ?? 0),
             'may_make' => $this->mayMake(),
             'may_ask' => $this->permission->mayAsk(),
-            'failed' => GenerationLog::STATUS_DONE !== $candidate->status,
+            'failed' => GenerationHistory::STATUS_DONE !== $candidate->status,
         ]);
     }
 

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\EmbedAddress;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;

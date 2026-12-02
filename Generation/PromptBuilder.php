@@ -14,17 +14,18 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\DocumentSchema;
 use OpenStudio\CmsBundle\Generation\CatalogSheet;
 use OpenStudio\CmsBundle\Generation\EditorValues;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
 use OpenStudio\CmsBundle\Page\Field\FieldKind;
 use OpenStudio\CmsBundle\Skill\Skill;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
-use TheliaCMS\Catalogue\CatalogueItem;
 
 /**
  * What the model is told, in two parts.

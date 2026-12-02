@@ -12,9 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Catalogue;
-
-use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+namespace OpenStudio\CmsBundle\Catalogue;
 
 /**
  * A product, a category, a content or a folder, read in one language: what

@@ -15,6 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use PHPUnit\Framework\TestCase;
@@ -22,8 +25,6 @@ use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Translation\IdentityTranslator;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationRequest;
-use TheliaCMS\Generation\GenerationTarget;
 use TheliaCMS\Generation\Usage;
 use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
 use TheliaCMS\Tests\Support\InMemoryAdministratorNames;
@@ -117,7 +118,9 @@ final class GenerationLogClaimTest extends TestCase
 
     private function log(GenerationLedger $ledger): GenerationLog
     {
-        return new GenerationLog(new InMemoryAdministratorAccess(), $ledger, new GatewayFailures(new IdentityTranslator()), new InMemoryAdministratorNames());
+        $access = new InMemoryAdministratorAccess();
+
+        return new GenerationLog($access, $ledger, new GatewayFailures(new IdentityTranslator()), new InMemoryAdministratorNames(), new GenerationHistory($access, $ledger));
     }
 
     private function request(int $page, string $locale): GenerationRequest

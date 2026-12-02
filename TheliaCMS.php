@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
+use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
@@ -31,6 +32,7 @@ use OpenStudio\CmsBundle\Form\Mail\SubmissionAnnouncer;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
+use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
@@ -114,6 +116,7 @@ use TheliaCMS\Form\PropelSubmissionRows;
 use TheliaCMS\Form\PropelThrottleCounter;
 use TheliaCMS\Form\TheliaCountries;
 use TheliaCMS\Form\TheliaMailDelivery;
+use TheliaCMS\Generation\Admin\ToolkitLink;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Generation\TheliaProvenanceMarks;
@@ -522,9 +525,6 @@ class TheliaCMS extends BaseModule
                 // autoconfiguration would tag them and the editor would offer
                 // a "Fake" block in production.
                 __DIR__.'/Tests/*',
-                // Value objects: instantiated by the services that build them,
-                // never wired by the container.
-                __DIR__.'/Catalogue/CatalogueItem.php',
                 // Payloads of the webhooks: built by the transformer of the core.
                 __DIR__.'/Webhook/*Payload.php',
                 // Built per call by ContentTargets, around the item they serve.
@@ -534,12 +534,12 @@ class TheliaCMS extends BaseModule
                 // of the theme, never wired by the container.
                 __DIR__.'/Generation/Component/ComponentResult.php',
                 __DIR__.'/Generation/Component/ComponentCandidate.php',
-                __DIR__.'/Generation/GenerationRequest.php',
                 __DIR__.'/Generation/GenerationResult.php',
-                __DIR__.'/Generation/GenerationTarget.php',
-                __DIR__.'/Generation/Admin/ContentSubject.php',
                 __DIR__.'/Generation/Admin/GenerationOutcome.php',
                 __DIR__.'/Generation/Usage.php',
+                // The function `cms_ai_available()` is the core's since lot 6F1 (src/Twig): these two stay in place, unregistered.
+                __DIR__.'/Twig/AiAvailabilityExtension.php',
+                __DIR__.'/Twig/AiAvailabilityRuntime.php',
                 // Registered below, guarded: it implements an interface of the
                 // Flexy theme.
                 __DIR__.'/Content/Section/SectionStories.php',
@@ -563,6 +563,10 @@ class TheliaCMS extends BaseModule
             ->autowire(true)
             ->autoconfigure(true)
             ->public();
+        // What the screens of the core ask before they offer a button that calls the generator, per usage.
+        $servicesConfigurator->alias(GeneratorAvailability::class, AiAvailability::class);
+        // Where the screens of the components link to the toolkit of the Flexy theme, where there is one.
+        $servicesConfigurator->alias(ToolkitAddresses::class, ToolkitLink::class);
 
         // The API other modules call to write their contents of a kind: nothing of
         // this module takes it, so a private service would be dropped from the

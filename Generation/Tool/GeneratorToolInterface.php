@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use TheliaCMS\Generation\GenerationRequest;
 
 /**
  * A question the model may ask the site while it writes: what products

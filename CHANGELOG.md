@@ -9,6 +9,9 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **`ContentKind::backUrl()` takes the locale being edited.** The signature is `backUrl(int $contentId, string $locale)`
+  where it was `backUrl(int $contentId, int $languageId)`: a module that declares a kind of content changes its
+  signature and writes the language into its link with the `edit_locale` parameter, the one every screen of the core reads.
 - **A fixed address keeps its accents, in lowercase.** A page given the fixed
   address `Ancien-Site/Café-Crème.html` now answers on
   `ancien-site/café-crème.html`. Until now the sanitizer of Thelia rewrote

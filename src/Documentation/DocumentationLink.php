@@ -12,13 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Documentation;
+namespace OpenStudio\CmsBundle\Documentation;
 
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Hook\CmsDocumentationLinkHook;
 
 /**
  * The address of the part of the documentation that explains a screen of the
@@ -49,7 +48,7 @@ final readonly class DocumentationLink
             return null;
         }
 
-        $section = CmsDocumentationLinkHook::sectionOf($route);
+        $section = DocumentationSections::sectionOf($route);
 
         return $this->urls->generate('admin.cms.documentation').(null === $section ? '' : '#'.$section);
     }

@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Catalogue\ItemContentRepository;
 use TheliaCMS\Tests\Support\InMemoryContentStepRows;
 use TheliaCMS\Tests\Support\InMemoryItemContentRows;
 use TheliaCMS\Tests\Support\InMemoryItemRevisionRows;

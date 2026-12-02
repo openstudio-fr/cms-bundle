@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use TheliaCMS\Generation\GenerationRequest;
 
 /**
  * Every tool offered to the model, and the dispatch of its calls.

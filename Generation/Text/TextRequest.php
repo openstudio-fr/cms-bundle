@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Text;
 
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
-use TheliaCMS\Generation\GenerationRequest;
 
 /**
  * A text asked for one rich-text field: the brief and the object as the

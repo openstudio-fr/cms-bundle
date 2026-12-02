@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Thelia package.
+ * http://www.thelia.net
+ *
+ * (c) OpenStudio <info@thelia.net>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace TheliaCMS\Tests\Unit\Generation;
+
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use TheliaCMS\Tests\Contract\Generation\GenerationHistoryContract;
+use TheliaCMS\Tests\Support\InMemoryGenerationLedger;
+
+/**
+ * The history of the generations over the double the unit tests of the core read the ledger from.
+ */
+final class InMemoryGenerationHistoryTest extends TestCase
+{
+    use ClockSensitiveTrait;
+    use GenerationHistoryContract;
+
+    private InMemoryGenerationLedger $ledger;
+
+    protected function setUp(): void
+    {
+        $this->ledger = new InMemoryGenerationLedger();
+    }
+
+    protected function ledger(): GenerationLedger
+    {
+        return $this->ledger;
+    }
+}

@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Hook;
 
+use OpenStudio\CmsBundle\Documentation\DocumentationSections;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Hook\CmsDocumentationLinkHook;
 
 /**
  * The section of the documentation each screen of the CMS links to.
@@ -50,12 +50,17 @@ final class CmsDocumentationLinkHookTest extends TestCase
     #[DataProvider('screens')]
     public function testAScreenLinksToTheSectionExplainingIt(string $route, string $section): void
     {
-        self::assertSame($section, CmsDocumentationLinkHook::sectionOf($route));
+        self::assertSame($section, DocumentationSections::sectionOf($route));
     }
 
     public function testAScreenNobodyMappedLinksToTheTopOfTheDocumentation(): void
     {
-        self::assertNull(CmsDocumentationLinkHook::sectionOf('admin.cms.something-new.list'));
+        self::assertNull(DocumentationSections::sectionOf('admin.cms.something-new.list'));
+    }
+
+    public function testARouteIsMappedByItsStartOnly(): void
+    {
+        self::assertNull(DocumentationSections::sectionOf('app.admin.cms.pages.list'), 'A route of the application that holds the start of a section further in is not that section.');
     }
 
     /**

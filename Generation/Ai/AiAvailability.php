@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\AiUnavailability;
+use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Domain\Ai\AiJurisdiction;
 use Thelia\Domain\Ai\AiUsageRegistryInterface;
@@ -53,7 +54,7 @@ use TheliaCMS\Generation\Text\TextGenerator;
  * answers without a connection, the database of the tests having none, and
  * the unit test of the rules scripts the one method that reads the connection.
  */
-class AiAvailability implements ResetInterface
+class AiAvailability implements GeneratorAvailability, ResetInterface
 {
     /**
      * Every usage of the module a screen may offer a button for.
@@ -79,9 +80,9 @@ class AiAvailability implements ResetInterface
     ) {
     }
 
-    public function isAvailable(string $usageId): bool
+    public function isAvailable(string $usage): bool
     {
-        return null === $this->reason($usageId);
+        return null === $this->reason($usage);
     }
 
     /**

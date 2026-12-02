@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Admin;
 
+use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSteps;
@@ -23,12 +24,17 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SitePropRows;
+use OpenStudio\CmsBundle\Documentation\DocumentationLink;
 use OpenStudio\CmsBundle\Generation\Admin\BriefType;
 use OpenStudio\CmsBundle\Generation\Admin\ChangeType;
+use OpenStudio\CmsBundle\Generation\Admin\ContentSubject;
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
 use OpenStudio\CmsBundle\Generation\Admin\ReferenceFileType;
 use OpenStudio\CmsBundle\Generation\Admin\SectionChoices;
+use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use OpenStudio\CmsBundle\Generation\Admin\TranslateType;
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
@@ -43,11 +49,8 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Documentation\DocumentationLink;
 use TheliaCMS\Generation\Component\ComponentCandidate;
 use TheliaCMS\Generation\Component\ComponentCandidates;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\GenerationRequest;
 use Twig\Environment;
 
 /**
@@ -68,9 +71,9 @@ final readonly class ContentScreen
         private TranslatorInterface $translator,
         private AdministratorAccess $access,
         private SectionCatalog $catalog,
-        private GenerationLog $log,
+        private GenerationHistory $history,
         private SectionFormBuilder $sectionForms,
-        private ToolkitLink $toolkit,
+        private ToolkitAddresses $toolkit,
         private PreviewWidths $previewWidths,
         private SectionChoices $sectionChoices,
         private ComponentCandidates $candidates,
@@ -96,13 +99,13 @@ final readonly class ContentScreen
             'last_brief' => $lastBrief,
             // The recall names the file the brief came with; the form does not
             // put it back, the ledger holding none of its text.
-            'last_brief_reference' => null === $lastBrief ? null : $this->log->latestBriefReference($subject->target, $subject->locale),
+            'last_brief_reference' => null === $lastBrief ? null : $this->history->latestBriefReference($subject->target, $subject->locale),
             'brief_form' => $this->forms->create(BriefType::class, $lastBrief, ['action' => $subject->url('generate')])->createView(),
             'change_form' => $this->forms->create(ChangeType::class, null, ['action' => $subject->url('revise')])->createView(),
             'translate_form' => $this->translateForm($subject),
             'translation' => $this->translation($subject),
             'sections' => null === $document ? [] : $this->sections($document, $subject, $mayChange),
-            'history' => array_map($this->row(...), $this->log->history($subject->target, $subject->locale, 20)),
+            'history' => array_map($this->row(...), $this->history->history($subject->target, $subject->locale, 20)),
             'outcome' => $this->outcome($request, $subject),
             'header_outcome' => $this->headerOutcome($request, $subject),
             'may_generate' => $mayGenerate,
@@ -218,7 +221,7 @@ final readonly class ContentScreen
             'props' => null === $candidate->component ? [] : $this->propRows->of($candidate->component),
             'preview_url' => $previewUrl,
             'preview_content_url' => null === $previewUrl ? null : $previewUrl.'?'.PreviewLink::CONTENT_ONLY.'=1',
-            'failed' => GenerationLog::STATUS_DONE !== $candidate->status,
+            'failed' => GenerationHistory::STATUS_DONE !== $candidate->status,
             'figures' => $this->translator->trans('%turns% turn(s), %duration% s, %cost% USD', [
                 '%turns%' => $candidate->turns,
                 '%duration%' => number_format($candidate->durationMs / 1000, 1, '.', ''),
@@ -236,7 +239,7 @@ final readonly class ContentScreen
      */
     private function lastBrief(ContentSubject $subject): ?array
     {
-        $brief = $this->log->latestBrief($subject->target, $subject->locale);
+        $brief = $this->history->latestBrief($subject->target, $subject->locale);
 
         return null === $brief ? null : ['text' => $brief->text, 'tone' => $brief->tone, 'audience' => $brief->audience];
     }
@@ -419,10 +422,10 @@ final readonly class ContentScreen
             'kind' => $this->kindLabel((string) $row->values->kind),
             'status' => $this->statusLabel((string) $row->values->status),
             'status_class' => match ($row->values->status) {
-                GenerationLog::STATUS_DONE => 'text-bg-success',
-                GenerationLog::STATUS_REFUSED, GenerationLog::STATUS_INVALID => 'text-bg-warning',
-                GenerationLog::STATUS_RUNNING => 'text-bg-info',
-                GenerationLog::STATUS_INTERRUPTED => 'text-bg-secondary',
+                GenerationHistory::STATUS_DONE => 'text-bg-success',
+                GenerationHistory::STATUS_REFUSED, GenerationHistory::STATUS_INVALID => 'text-bg-warning',
+                GenerationHistory::STATUS_RUNNING => 'text-bg-info',
+                GenerationHistory::STATUS_INTERRUPTED => 'text-bg-secondary',
                 default => 'text-bg-danger',
             },
             'cost' => number_format((float) $row->values->costUsd, 3, '.', ''),
@@ -435,8 +438,8 @@ final readonly class ContentScreen
                 'read' => $page->wasRead(),
                 'error' => null === $page->errorCode ? null : $this->readFailureLabel($page->errorCode),
                 'tokens' => $page->tokens,
-            ], GenerationLog::webPagesOf($row)),
-            'left_out' => GenerationLog::leftOutOf($row),
+            ], GenerationHistory::webPagesOf($row)),
+            'left_out' => GenerationHistory::leftOutOf($row),
         ];
     }
 
@@ -455,7 +458,7 @@ final readonly class ContentScreen
             return null;
         }
 
-        $row = $this->log->find($id, $subject->target, $subject->locale);
+        $row = $this->history->find($id, $subject->target, $subject->locale);
 
         if (null === $row) {
             return null;
@@ -467,10 +470,10 @@ final readonly class ContentScreen
             '%cost%' => number_format((float) $row->values->costUsd, 3, '.', ''),
         ], TranslationDomain::NAME);
 
-        $leftOut = GenerationLog::leftOutOf($row);
+        $leftOut = GenerationHistory::leftOutOf($row);
 
         return match ($row->values->status) {
-            GenerationLog::STATUS_DONE => [] !== $leftOut ? [
+            GenerationHistory::STATUS_DONE => [] !== $leftOut ? [
                 'type' => 'warning',
                 'message' => $this->translator->trans('The draft is written (%figures%), without part of what the brief asked:', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => $leftOut,
@@ -482,7 +485,7 @@ final readonly class ContentScreen
             // Refused by the model, which stopped with a reason, or by a check of
             // the site before the model answered (a file joined to the brief
             // that instructs): the sentence of the ledger says which check.
-            GenerationLog::STATUS_REFUSED => null === $row->values->stopReason ? [
+            GenerationHistory::STATUS_REFUSED => null === $row->values->stopReason ? [
                 'type' => 'warning',
                 'message' => $this->translator->trans('A check of the site stopped this request (%figures%). Nothing was changed.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [(string) $row->values->error],
@@ -491,17 +494,17 @@ final readonly class ContentScreen
                 'message' => $this->translator->trans('The model declined to write this (%figures%). Reword the brief.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [],
             ],
-            GenerationLog::STATUS_INVALID => [
+            GenerationHistory::STATUS_INVALID => [
                 'type' => 'warning',
                 'message' => $this->translator->trans('The model answered with a document the site cannot store, twice (%figures%). Nothing was changed; try again or reword the brief.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [(string) $row->values->error],
             ],
-            GenerationLog::STATUS_RUNNING => [
+            GenerationHistory::STATUS_RUNNING => [
                 'type' => 'info',
                 'message' => $this->translator->trans('The generation is still running (%figures%). Come back to this page in a moment.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [],
             ],
-            GenerationLog::STATUS_INTERRUPTED => [
+            GenerationHistory::STATUS_INTERRUPTED => [
                 'type' => 'danger',
                 'message' => $this->translator->trans('The generation was interrupted before it ended (%figures%). Nothing was changed; try again.', ['%figures%' => $figures], TranslationDomain::NAME),
                 'details' => [],
@@ -563,7 +566,7 @@ final readonly class ContentScreen
             GenerationRequest::KIND_SECTION => 'Section',
             GenerationRequest::KIND_TRANSLATION => 'Translation',
             GenerationRequest::KIND_TEXT => 'Text of a field',
-            GenerationLog::KIND_MANUAL => 'By hand',
+            GenerationHistory::KIND_MANUAL => 'By hand',
             default => $kind,
         }, [], TranslationDomain::NAME);
     }
@@ -602,7 +605,7 @@ final readonly class ContentScreen
             $parts[] = $this->translator->trans('%count% retry(ies)', ['%count%' => (int) $row->values->retries], TranslationDomain::NAME);
         }
 
-        foreach (GenerationLog::toolsOf($row) as $name => $count) {
+        foreach (GenerationHistory::toolsOf($row) as $name => $count) {
             $parts[] = $count > 1 ? $name.' ×'.$count : $name;
         }
 
@@ -616,12 +619,12 @@ final readonly class ContentScreen
     private function statusLabel(string $status): string
     {
         return $this->translator->trans(match ($status) {
-            GenerationLog::STATUS_DONE => 'Written',
-            GenerationLog::STATUS_REFUSED => 'Declined',
-            GenerationLog::STATUS_INVALID => 'Refused by the site',
-            GenerationLog::STATUS_FAILED => 'Failed',
-            GenerationLog::STATUS_RUNNING => 'Running',
-            GenerationLog::STATUS_INTERRUPTED => 'Interrupted',
+            GenerationHistory::STATUS_DONE => 'Written',
+            GenerationHistory::STATUS_REFUSED => 'Declined',
+            GenerationHistory::STATUS_INVALID => 'Refused by the site',
+            GenerationHistory::STATUS_FAILED => 'Failed',
+            GenerationHistory::STATUS_RUNNING => 'Running',
+            GenerationHistory::STATUS_INTERRUPTED => 'Interrupted',
             default => $status,
         }, [], TranslationDomain::NAME);
     }

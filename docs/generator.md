@@ -84,7 +84,7 @@ works as before: a page is written, edited, published and translated by hand.
   worker (`ResetInterface`). The service is public, and not final, so the tests
   of the screens can replace it.
 - **In the templates.** `cms_ai_available('theliacms.component')`, a Twig
-  function answered by `Twig\AiAvailabilityRuntime`. The usage is the one the
+  function answered by `Twig\GeneratorAvailabilityRuntime` of the core. The usage is the one the
   entry's call runs under:
 
 | Entry | Usage |
