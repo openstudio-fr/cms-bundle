@@ -7,6 +7,20 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [2.43.0] - 2026-12-02
+
+### Added
+
+- **A component of the theme can document a prop as `url`.** `{# @prop href url
+  Where the button goes #}` (`url|null` when it may stay empty), at the top of
+  a template or in the fields of a row, is read as an address: a path of the
+  site or an absolute `http(s)`, `mailto` or `tel` address. Any other value,
+  `javascript:alert(1)` first of all, is refused when the section is saved,
+  with the name of the field in the message and with every other problem of
+  the section, where a prop documented as `string` takes any text and left the
+  filtering to the rendered page. A prop documented as `string` is read as
+  before.
+
 ## [2.42.6] - 2026-12-02
 
 ### Fixed

@@ -40,6 +40,9 @@ use Twig\Environment;
  * `embed` for a video of YouTube, Vimeo or Dailymotion named by its address,
  * handed to it as the markup of a facade that loads the player on a click
  * (not in the rows of a list),
+ * `url` for an address, a path of the site or an absolute http(s), mailto or
+ * tel address: any other (`javascript:` first of all) is refused when the
+ * section is saved, where a prop documented as `string` takes any text,
  * `icon` for the name of an icon (`cms:<name>` or one of the theme), printed with `ux_icon()`,
  * `product`, `category`, `folder`, `form` or `menu` for one record picked by
  * its id, and `product[]` or `category[]` for several, in the order they were
@@ -437,6 +440,10 @@ final readonly class ComponentPropsReader
             return Prop::embed($name, $name, $required, $description);
         }
 
+        if (\in_array('url', $kinds, true)) {
+            return Prop::url($name, $name, \is_string($default) ? $default : '', $required, $description);
+        }
+
         if (\in_array('icon', $kinds, true)) {
             return Prop::icon($name, $name, $required, $description);
         }
@@ -584,6 +591,10 @@ final readonly class ComponentPropsReader
 
         if (\in_array('icon', $kinds, true)) {
             return Prop::icon($name, $name, $required, $help);
+        }
+
+        if (\in_array('url', $kinds, true)) {
+            return Prop::url($name, $name, '', $required, $help);
         }
 
         if ([] !== $choices) {

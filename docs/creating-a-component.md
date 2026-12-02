@@ -75,8 +75,13 @@ from two places:
   (an editor types JSON by hand), a list of
   quoted alternatives (`'primary'|'secondary'`) a choice, `html` markup
   (handed to the component as it is, to print with `|raw`, and filtered by
-  the writer on the rendered page), and anything else a line of
+  the writer on the rendered page), `url` an address (a path of the site,
+  or an absolute `http(s)`, `mailto` or `tel` address: the editor is told when
+  the field holds anything else, `javascript:` first of all, and nothing is
+  saved), and anything else a line of
   text, 500 characters at most. A type naming `null` makes the prop optional.
+  A prop that takes an address documented as `string` takes any text: use
+  `url` for the links an editor types.
 - a list the editor fills row by row is documented with the shape of a row,
   type and spaces included: `list<{name: string, quantity: string, image:
   image|null}>` (`array<{…}>` reads the same). Each field is typed like a
