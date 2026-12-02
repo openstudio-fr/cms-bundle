@@ -170,6 +170,9 @@ final class PlacesWrittenTest extends CmsIntegrationTestCase
     {
         $text = preg_replace('#<lastmod>[^<]*</lastmod>#', '<lastmod>DATE</lastmod>', $text) ?? $text;
         $text = preg_replace('#/pages/\d+/#', '/pages/ID/', $text) ?? $text;
+        // SEOne 1.9.0 writes `layout.head.bottom` first and prints an empty line for the site verification codes it does
+        // not have (`templates/theme-hook/head-bottom.html.twig`): no place of the module starts with an empty line.
+        $text = preg_replace('#\A\n+#', '', $text) ?? $text;
 
         return preg_replace('#<loc>https?://[^/<]+#', '<loc>https://HOST', $text) ?? $text;
     }
