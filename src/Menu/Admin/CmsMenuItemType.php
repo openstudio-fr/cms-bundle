@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Menu\Admin;
+namespace OpenStudio\CmsBundle\Menu\Admin;
 
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Menu\MenuAddress;
@@ -30,6 +30,7 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -44,6 +45,20 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class CmsMenuItemType extends AbstractType
 {
+    private const string PAGE_SOURCE = 'admin.cms.partials.sources.pages';
+
+    /**
+     * The picker source of each kind of the catalogue and the query it takes: the routes of the adapter that serves a shop.
+     *
+     * @var array<string, array{string, array<string, int>}>
+     */
+    private const array CATALOGUE_SOURCES = [
+        'content' => ['admin.cms.partials.sources.contents', []],
+        'folder' => ['admin.cms.partials.sources.folders.search', []],
+        'category' => ['admin.cms.partials.sources.categories', ['offline' => 1]],
+        'product' => ['admin.cms.partials.sources.products', ['offline' => 1]],
+    ];
+
     public function __construct(
         private readonly MenuAddress $addresses,
         private readonly MenuTargetCheck $targets,
@@ -54,25 +69,54 @@ final class CmsMenuItemType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $locale = $options['source_locale'];
+        $stored = MenuTargetType::fromStorage($options['stored_type']);
+        $pickers = [];
+
+        // A kind of the catalogue is offered where its picker source exists: a route of another adapter is tested, never
+        // assumed. An entry already stored with a kind the host does not offer keeps it (its number, with no picker).
+        foreach (self::CATALOGUE_SOURCES as $value => [$source, $query]) {
+            $pickers[$value] = $this->sourceAddress($source, $query, $locale);
+        }
+
+        $kinds = [MenuTargetType::Page->label() => MenuTargetType::Page->value];
+
+        foreach (self::CATALOGUE_SOURCES as $value => $unused) {
+            $kind = MenuTargetType::from($value);
+
+            if (null !== $pickers[$value] || (null !== $options['stored_type'] && $stored === $kind)) {
+                $kinds[$kind->label()] = $kind->value;
+            }
+        }
+
+        $kinds[MenuTargetType::Url->label()] = MenuTargetType::Url->value;
+        $kinds[MenuTargetType::None->label()] = MenuTargetType::None->value;
+
         $builder
             ->add('targetType', ChoiceType::class, [
                 'label' => 'This entry points at',
-                'choices' => [
-                    MenuTargetType::Page->label() => MenuTargetType::Page->value,
-                    MenuTargetType::Content->label() => MenuTargetType::Content->value,
-                    MenuTargetType::Folder->label() => MenuTargetType::Folder->value,
-                    MenuTargetType::Category->label() => MenuTargetType::Category->value,
-                    MenuTargetType::Product->label() => MenuTargetType::Product->value,
-                    MenuTargetType::Url->label() => MenuTargetType::Url->value,
-                    MenuTargetType::None->label() => MenuTargetType::None->value,
-                ],
+                'choices' => $kinds,
                 'attr' => ['data-cms-menu-target-select' => 'true'],
             ])
-            ->add('pageId', IntegerType::class, $this->target(MenuTargetType::Page, 'Page', 'admin.cms.partials.sources.pages', $options['source_locale']))
-            ->add('contentId', IntegerType::class, $this->target(MenuTargetType::Content, 'Content', 'admin.cms.partials.sources.contents', $options['source_locale']))
-            ->add('folderId', IntegerType::class, $this->target(MenuTargetType::Folder, 'Folder', 'admin.cms.partials.sources.folders.search', $options['source_locale']))
-            ->add('categoryId', IntegerType::class, $this->target(MenuTargetType::Category, 'Category', 'admin.cms.partials.sources.categories', $options['source_locale'], ['offline' => 1]))
-            ->add('productId', IntegerType::class, $this->target(MenuTargetType::Product, 'Product', 'admin.cms.partials.sources.products', $options['source_locale'], ['offline' => 1], 'Choose in the list, or type a few letters of the title or the start of the reference to narrow it.'))
+            ->add('pageId', IntegerType::class, $this->target(MenuTargetType::Page, 'Page', $this->sourceAddress(self::PAGE_SOURCE, [], $locale)));
+
+        $labels = [MenuTargetType::Content->value => 'Content', MenuTargetType::Folder->value => 'Folder', MenuTargetType::Category->value => 'Category', MenuTargetType::Product->value => 'Product'];
+        $fields = [MenuTargetType::Content->value => 'contentId', MenuTargetType::Folder->value => 'folderId', MenuTargetType::Category->value => 'categoryId', MenuTargetType::Product->value => 'productId'];
+
+        foreach ($fields as $value => $field) {
+            if (!\in_array($value, $kinds, true)) {
+                continue;
+            }
+
+            $builder->add($field, IntegerType::class, $this->target(
+                MenuTargetType::from($value),
+                $labels[$value],
+                $pickers[$value],
+                MenuTargetType::Product->value === $value ? 'Choose in the list, or type a few letters of the title or the start of the reference to narrow it.' : 'Choose in the list, or type a few letters of the title to narrow it.',
+            ));
+        }
+
+        $builder
             // Not a UrlType: a menu entry legitimately points at a path of the
             // site, at an anchor, or at a mailto: address.
             ->add('url', TextType::class, [
@@ -141,31 +185,47 @@ final class CmsMenuItemType extends AbstractType
                 // The language the entry is edited in: the targets are named
                 // in it, as its label is written in it.
                 'source_locale' => null,
+                // The kind the entry is stored with, when it is edited: kept in the list even where the host does not offer it.
+                'stored_type' => null,
             ])
             ->setAllowedTypes('parent_choices', 'array')
-            ->setAllowedTypes('source_locale', ['null', 'string']);
+            ->setAllowedTypes('source_locale', ['null', 'string'])
+            ->setAllowedTypes('stored_type', ['null', 'string']);
+    }
+
+    /**
+     * The address of a picker source, null when the host serves no such route.
+     *
+     * @param array<string, int> $query
+     */
+    private function sourceAddress(string $source, array $query, ?string $locale): ?string
+    {
+        try {
+            return $this->urls->generate($source, $query + array_filter(['locale' => $locale]));
+        } catch (RouteNotFoundException) {
+            return null;
+        }
     }
 
     /**
      * The options of the field of one kind of target: a number the record
      * picker fills from the searched source, offline records included since a
-     * menu may be prepared before its target goes online.
-     *
-     * @param array<string, int> $query
+     * menu may be prepared before its target goes online. Without a source the
+     * field is a plain number, kept for an entry stored with a kind the host
+     * does not offer.
      *
      * @return array<string, mixed>
      */
-    private function target(MenuTargetType $type, string $label, string $source, ?string $locale, array $query = [], string $help = 'Choose in the list, or type a few letters of the title to narrow it.'): array
+    private function target(MenuTargetType $type, string $label, ?string $source, string $help = 'Choose in the list, or type a few letters of the title to narrow it.'): array
     {
         return [
             'label' => $label,
             'required' => true,
             'help' => $help,
-            'attr' => [
-                'min' => 1,
-                'data-cms-picker' => $this->urls->generate($source, $query + array_filter(['locale' => $locale])),
+            'attr' => ['min' => 1] + (null === $source ? [] : [
+                'data-cms-picker' => $source,
                 'data-cms-picker-searchable' => '1',
-            ],
+            ]),
             'row_attr' => ['data-cms-menu-target-field' => $type->value],
         ];
     }
@@ -202,7 +262,7 @@ final class CmsMenuItemType extends AbstractType
      */
     private function requireTarget(FormInterface $form, MenuTargetType $type, string $field, array $data, string $message): void
     {
-        if ($form->get($field)->getErrors()->count() > 0) {
+        if (!$form->has($field) || $form->get($field)->getErrors()->count() > 0) {
             return;
         }
 

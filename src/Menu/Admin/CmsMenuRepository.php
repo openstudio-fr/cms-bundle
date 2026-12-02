@@ -12,8 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Menu\Admin;
+namespace OpenStudio\CmsBundle\Menu\Admin;
 
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\MenuPlacement;
 use OpenStudio\CmsBundle\Menu\MenuTargetResolver;
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
@@ -21,8 +23,6 @@ use OpenStudio\CmsBundle\Menu\MenuTree;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
-use Thelia\Model\Lang;
-use Thelia\Model\LangQuery;
 
 /**
  * Reads menus for the back office.
@@ -37,6 +37,7 @@ final readonly class CmsMenuRepository
         private MenuRows $rows,
         private MenuTargetResolver $targets,
         private MenuTree $tree,
+        private Languages $languages,
     ) {
     }
 
@@ -110,14 +111,14 @@ final readonly class CmsMenuRepository
     /**
      * The active languages by locale, to name them and show their flag.
      *
-     * @return array<string, Lang>
+     * @return array<string, Language>
      */
     public function languages(): array
     {
         $languages = [];
 
-        foreach (LangQuery::create()->filterByActive(1)->orderByPosition()->find() as $lang) {
-            $languages[(string) $lang->getLocale()] = $lang;
+        foreach ($this->languages->active() as $language) {
+            $languages[$language->locale] = $language;
         }
 
         return $languages;

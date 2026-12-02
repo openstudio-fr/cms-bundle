@@ -27,6 +27,7 @@ use OpenStudio\CmsBundle\Generation\Admin\ChangeType;
 use OpenStudio\CmsBundle\Generation\Admin\TranslateType;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use OpenStudio\CmsBundle\Media\Admin\MediaDescriptionType;
+use OpenStudio\CmsBundle\Menu\Admin\CmsMenuItemType;
 use OpenStudio\CmsBundle\Menu\Admin\CmsMenuType;
 use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
@@ -45,7 +46,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Menu\Admin\CmsMenuItemType;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

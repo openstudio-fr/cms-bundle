@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Menu\Admin;
+namespace OpenStudio\CmsBundle\Menu\Admin;
 
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
 

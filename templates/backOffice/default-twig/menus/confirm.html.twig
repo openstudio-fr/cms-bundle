@@ -30,13 +30,13 @@
             </dl>
 
             <form method="post" class="d-flex gap-2"
-                  action="{{ path('admin.cms.menus.' ~ action, { id: menu.id, edit_language_id: edit_language_id }) }}">
+                  action="{{ path('admin.cms.menus.' ~ action, { id: menu.id, edit_locale: edit_locale }) }}">
                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                 {% if is_realign %}<input type="hidden" name="source" value="{{ source }}">{% endif %}
                 <button type="submit" class="btn btn-danger" data-testid="cms-menu-confirm">
                     {{ (is_realign ? 'Replace the entries' : 'Delete this menu and go back')|trans({}, 'theliacms') }}
                 </button>
-                <a class="btn btn-outline-secondary" href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_language_id: edit_language_id }) }}">
+                <a class="btn btn-outline-secondary" href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_locale: edit_locale }) }}">
                     {{ 'Cancel'|trans({}, 'theliacms') }}
                 </a>
             </form>

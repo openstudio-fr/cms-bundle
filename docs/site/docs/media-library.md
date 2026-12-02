@@ -60,7 +60,7 @@ Every SVG is cleaned before it is stored, by [`DomSvgCleaner`](https://github.co
 
 ## Converting videos
 
-A phone video (MOV, WebM, or an MP4 above 50 MB) is stored as sent, listed as processing in `cms_video_conversion`, then replaced under the same id by a web MP4 with a poster image. Only the code of the media screens queues a conversion, and they are not served on a Symfony host yet (lot 6D2): the service that runs it, `VideoConverter`, and its queue are ready for them. What a Symfony host has to know:
+A phone video (MOV, WebM, or an MP4 above 50 MB) is stored as sent, listed as processing in `cms_video_conversion`, then replaced under the same id by a web MP4 with a poster image. Only the code of the media screens queues a conversion; they are served on a Symfony host, and the service that runs it, `VideoConverter`, runs through the queue below. What a Symfony host has to know:
 
 - **ffmpeg must be installed** on the server that runs the conversion: set `THELIA_CMS_FFMPEG_PATH` to its path, or leave it to `ffmpeg` in the `PATH`. Without it a conversion ends as failed with its reason, the file as sent is kept, and the screens refuse a video they cannot convert.
 - **With Symfony Messenger** in the application (a `MessageBusInterface`, wired as `messenger.default_bus`), the queue dispatches `OpenStudio\CmsBundle\Media\Video\RunVideoConversion` to the default bus, with no transport stamp. Route it to a transport in `framework.messenger.routing` to convert in a worker (`messenger:consume`); with no routing Messenger handles it at once, in the request. The handler is registered by the bundle.

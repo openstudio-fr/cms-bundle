@@ -52,6 +52,8 @@ a { color: var(--cms-admin-accent); }
 .fw-medium { font-weight: 500; }
 .align-baseline { vertical-align: baseline; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* `.form-control` sets a display: the field a script hides (the number a record picker stands in for) must stay hidden. */
+[hidden] { display: none !important; }
 .row { display: flex; flex-wrap: wrap; margin: 0 -.5rem; }
 .row > * { padding: 0 .5rem; }
 .col { flex: 1 0 0; }

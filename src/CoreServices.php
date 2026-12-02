@@ -71,6 +71,8 @@ final class CoreServices
                 __DIR__.'/Generation/Ledger/LedgerProgress.php',
                 __DIR__.'/Generation/Ledger/LedgerEntry.php',
                 __DIR__.'/Generation/Ledger/LedgerColumns.php',
+                __DIR__.'/Menu/Admin/MenuItemData.php',
+                __DIR__.'/Menu/Admin/MenuItemRow.php',
                 __DIR__.'/Menu/Storage/StoredMenu.php',
                 __DIR__.'/Menu/Storage/StoredMenuEntry.php',
                 __DIR__.'/Menu/Storage/MenuEntryValues.php',

@@ -12,10 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Menu\Admin;
+namespace OpenStudio\CmsBundle\Menu\Admin;
 
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
-use OpenStudio\CmsBundle\Menu\Admin\CmsMenuType;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
@@ -32,8 +35,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Model\Lang;
-use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
 /**
@@ -66,20 +67,20 @@ final readonly class CmsMenuAdminController
         private AdminControllerSupport $support,
         private CmsMenuRepository $menus,
         private CmsMenuWriter $writer,
-        private EditLanguage $languages,
+        private Languages $languages,
+        private AdminAssets $assets,
     ) {
     }
 
     #[Route('', name: 'list', methods: ['GET'])]
     public function list(Request $request): Response
     {
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
 
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
-            'menus' => $this->menus->menus($lang->getLocale()),
+            'menus' => $this->menus->menus($lang->locale),
             'languages' => $this->menus->languages(),
-            'edit_locale' => $lang->getLocale(),
-            'edit_language_id' => $lang->getId(),
+            'edit_locale' => $lang->locale,
         ]));
     }
 
@@ -88,9 +89,9 @@ final readonly class CmsMenuAdminController
     {
         $this->denyUnless(AccessLevel::Create);
 
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $form = $this->forms->create(CmsMenuType::class, ['code' => null, 'title' => null, 'visible' => true], [
-            'action' => $this->urls->generate('admin.cms.menus.create', [EditLanguage::PARAMETER => $lang->getId()]),
+            'action' => $this->urls->generate('admin.cms.menus.create', [EditedLocale::PARAMETER => $lang->locale]),
         ]);
         $form->handleRequest($request);
 
@@ -112,8 +113,7 @@ final readonly class CmsMenuAdminController
             'rows' => [],
             'item_form' => null,
             'edited_item' => null,
-            'edit_locale' => $lang->getLocale(),
-            'edit_language_id' => $lang->getId(),
+            'edit_locale' => $lang->locale,
             'may_write' => true,
             'may_replace' => false,
             'place_url_template' => null,
@@ -125,7 +125,7 @@ final readonly class CmsMenuAdminController
     public function edit(Request $request, int $id): Response
     {
         $menu = $this->menuOrFail($id);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
 
         if ($request->isMethod('GET') && ($served = $this->servedRow($menu, $lang)) !== $id) {
             return $this->backToEdit($served, $lang);
@@ -155,7 +155,7 @@ final readonly class CmsMenuAdminController
 
         $this->writer->deleteMenu($menu);
 
-        return $this->support->redirectInLanguage('admin.cms.menus.list', (string) $this->languages->resolve($request)->getLocale());
+        return $this->support->redirectInLanguage('admin.cms.menus.list', $this->languages->edited($request)->locale);
     }
 
     /**
@@ -166,7 +166,7 @@ final readonly class CmsMenuAdminController
     public function saveEntry(Request $request, int $id, string $itemId): Response
     {
         $menu = $this->menuOrFail($id);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
 
         if ($request->isMethod('GET') && ($served = $this->servedRow($menu, $lang)) !== $id) {
             return $this->backToEdit($served, $lang);
@@ -181,7 +181,7 @@ final readonly class CmsMenuAdminController
             $this->denyUnless(null === $item ? AccessLevel::Create : AccessLevel::Update);
 
             try {
-                $this->writer->saveItem($menu, $item, $lang->getLocale(), $this->itemData($form));
+                $this->writer->saveItem($menu, $item, $lang->locale, $this->itemData($form));
 
                 return $this->backToEdit($id, $lang);
             } catch (\DomainException $exception) {
@@ -200,7 +200,7 @@ final readonly class CmsMenuAdminController
         $menu = $this->menuOrFail($id);
         $this->writer->deleteItem($menu, $this->itemOrFail($menu, $itemId));
 
-        return $this->backToEdit($id, $this->languages->resolve($request));
+        return $this->backToEdit($id, $this->languages->edited($request));
     }
 
     #[Route('/{id}/entries/{itemId}/move/{direction}', name: 'entry_move', requirements: ['id' => '\d+', 'itemId' => '\d+', 'direction' => 'up|down'], methods: ['POST'])]
@@ -211,7 +211,7 @@ final readonly class CmsMenuAdminController
         $menu = $this->menuOrFail($id);
         $this->writer->move($menu, $this->itemOrFail($menu, $itemId), 'up' === $direction ? -1 : 1);
 
-        return $this->backToEdit($id, $this->languages->resolve($request));
+        return $this->backToEdit($id, $this->languages->edited($request));
     }
 
     /**
@@ -250,7 +250,7 @@ final readonly class CmsMenuAdminController
         $this->denyUnless(AccessLevel::Update);
 
         $menu = $this->menuOrFail($id);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $target = $id;
 
         try {
@@ -258,7 +258,7 @@ final readonly class CmsMenuAdminController
                 throw new \DomainException('This language already has a menu of its own.');
             }
 
-            $target = $this->writer->detach($menu->code, $lang->getLocale())->id;
+            $target = $this->writer->detach($menu->code, $lang->locale)->id;
             $this->flash($request, 'success', 'This language has a menu of its own now, a copy of the shared one.');
         } catch (\DomainException $exception) {
             $this->flash($request, 'danger', $exception->getMessage());
@@ -277,7 +277,7 @@ final readonly class CmsMenuAdminController
         $this->denyUnlessMayReplace();
 
         $menu = $this->menuOrFail($id);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $code = $menu->code;
         $targetLocale = $menu->menuLocale;
         $source = $request->isMethod('POST') ? $request->request->getString('source') : $request->query->getString('source');
@@ -333,7 +333,7 @@ final readonly class CmsMenuAdminController
         $this->denyUnlessMayReplace();
 
         $menu = $this->menuOrFail($id);
-        $lang = $this->languages->resolve($request);
+        $lang = $this->languages->edited($request);
         $locale = $menu->menuLocale;
         $shared = $this->menus->findByCode($menu->code);
         $back = null === $shared ? $id : $shared->id;
@@ -365,12 +365,12 @@ final readonly class CmsMenuAdminController
 
     private function screen(
         StoredMenu $menu,
-        Lang $lang,
+        Language $lang,
         ?FormInterface $menuForm = null,
         ?FormInterface $itemForm = null,
         ?StoredMenuEntry $editedItem = null,
     ): Response {
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         $code = $menu->code;
         $menuLocale = $menu->menuLocale;
         $shared = $menu->isShared() ? $menu : $this->menus->findByCode($code);
@@ -386,7 +386,6 @@ final readonly class CmsMenuAdminController
             'item_form' => ($itemForm ?? $this->itemForm($menu, $lang, null))->createView(),
             'edited_item' => $editedItem,
             'edit_locale' => $locale,
-            'edit_language_id' => $lang->getId(),
             'may_write' => $this->support->isGranted(CmsResources::MENU, AccessLevel::Update),
             'may_replace' => $this->mayReplace(),
             'place_url_template' => $this->placeUrlTemplate($menu, $lang),
@@ -394,11 +393,11 @@ final readonly class CmsMenuAdminController
         ]));
     }
 
-    private function menuForm(StoredMenu $menu, Lang $lang): FormInterface
+    private function menuForm(StoredMenu $menu, Language $lang): FormInterface
     {
         return $this->forms->create(CmsMenuType::class, [
             'code' => $menu->code,
-            'title' => $menu->titleIn($lang->getLocale()),
+            'title' => $menu->titleIn($lang->locale),
             'visible' => $menu->visible,
         ], [
             'code_locked' => !$menu->isShared(),
@@ -406,7 +405,7 @@ final readonly class CmsMenuAdminController
             // edits a single entry, whose URL it must not post to.
             'action' => $this->urls->generate('admin.cms.menus.edit', [
                 'id' => $menu->id,
-                EditLanguage::PARAMETER => $lang->getId(),
+                EditedLocale::PARAMETER => $lang->locale,
             ]),
         ]);
     }
@@ -419,12 +418,12 @@ final readonly class CmsMenuAdminController
      * and the segment is then swapped: generating it with `{id}` in place would
      * simply fail to match.
      */
-    private function placeUrlTemplate(StoredMenu $menu, Lang $lang): string
+    private function placeUrlTemplate(StoredMenu $menu, Language $lang): string
     {
         $generated = $this->urls->generate('admin.cms.menus.entry_place', [
             'id' => $menu->id,
             'itemId' => 0,
-            EditLanguage::PARAMETER => $lang->getId(),
+            EditedLocale::PARAMETER => $lang->locale,
         ]);
 
         return str_replace('/entries/0/place', '/entries/{id}/place', $generated);
@@ -436,14 +435,12 @@ final readonly class CmsMenuAdminController
      */
     private function assetsVersion(): string
     {
-        $script = __DIR__.'/../../templates/backOffice/default-twig/assets/menu-editor.js';
-
-        return substr(hash('xxh3', (string) @filemtime($script)), 0, 12);
+        return substr(hash('xxh3', $this->assets->version('assets/menu-editor.js')), 0, 12);
     }
 
-    private function itemForm(StoredMenu $menu, Lang $lang, ?StoredMenuEntry $item): FormInterface
+    private function itemForm(StoredMenu $menu, Language $lang, ?StoredMenuEntry $item): FormInterface
     {
-        $locale = $lang->getLocale();
+        $locale = $lang->locale;
         $type = MenuTargetType::fromStorage($item?->targetType);
         $targetId = null === $item ? null : (int) $item->targetId;
 
@@ -462,10 +459,11 @@ final readonly class CmsMenuAdminController
         ], [
             'parent_choices' => $this->menus->parentChoices($menu, $locale, $item?->id),
             'source_locale' => $locale,
+            'stored_type' => $item?->targetType,
             'action' => $this->urls->generate('admin.cms.menus.entry_save', [
                 'id' => $menu->id,
                 'itemId' => null === $item ? 'new' : $item->id,
-                EditLanguage::PARAMETER => $lang->getId(),
+                EditedLocale::PARAMETER => $lang->locale,
             ]),
         ]);
     }
@@ -477,10 +475,10 @@ final readonly class CmsMenuAdminController
 
         $targetId = match ($type) {
             MenuTargetType::Page => $data['pageId'],
-            MenuTargetType::Content => $data['contentId'],
-            MenuTargetType::Folder => $data['folderId'],
-            MenuTargetType::Category => $data['categoryId'],
-            MenuTargetType::Product => $data['productId'],
+            MenuTargetType::Content => $data['contentId'] ?? null,
+            MenuTargetType::Folder => $data['folderId'] ?? null,
+            MenuTargetType::Category => $data['categoryId'] ?? null,
+            MenuTargetType::Product => $data['productId'] ?? null,
             default => null,
         };
 
@@ -500,14 +498,14 @@ final readonly class CmsMenuAdminController
     /**
      * @return int|null the id of the menu, null when the code was refused
      */
-    private function saveMenu(FormInterface $form, ?StoredMenu $menu, Lang $lang): ?int
+    private function saveMenu(FormInterface $form, ?StoredMenu $menu, Language $lang): ?int
     {
         $this->denyUnless(null === $menu ? AccessLevel::Create : AccessLevel::Update);
 
         $data = $form->getData();
 
         try {
-            return $this->writer->saveMenu($menu, $lang->getLocale(), (string) $data['code'], (string) $data['title'], (bool) $data['visible']);
+            return $this->writer->saveMenu($menu, $lang->locale, (string) $data['code'], (string) $data['title'], (bool) $data['visible']);
         } catch (\DomainException $exception) {
             $form->get('code')->addError(new FormError($this->support->translate($exception->getMessage())));
 
@@ -529,9 +527,9 @@ final readonly class CmsMenuAdminController
      * The row of the code that serves the language: its own menu when it has
      * one, the shared menu otherwise.
      */
-    private function servedRow(StoredMenu $menu, Lang $lang): int
+    private function servedRow(StoredMenu $menu, Language $lang): int
     {
-        $own = $this->menus->findForLocale($menu->code, $lang->getLocale());
+        $own = $this->menus->findForLocale($menu->code, $lang->locale);
 
         return ($own ?? $this->menus->findByCode($menu->code) ?? $menu)->id;
     }
@@ -542,19 +540,18 @@ final readonly class CmsMenuAdminController
             return $this->support->translate('Shared menu');
         }
 
-        return (string) ($this->menus->languages()[$menuLocale] ?? null)?->getTitle() ?: $menuLocale;
+        return ($this->menus->languages()[$menuLocale] ?? null)?->title ?: $menuLocale;
     }
 
     /**
      * @param array<string, mixed> $context
      */
-    private function confirmation(StoredMenu $menu, Lang $lang, string $action, array $context): Response
+    private function confirmation(StoredMenu $menu, Language $lang, string $action, array $context): Response
     {
         return new Response($this->twig->render(self::CONFIRM_TEMPLATE, [
             'menu' => $menu,
             'action' => $action,
-            'edit_locale' => $lang->getLocale(),
-            'edit_language_id' => $lang->getId(),
+            'edit_locale' => $lang->locale,
             ...$context,
         ]));
     }
@@ -586,8 +583,8 @@ final readonly class CmsMenuAdminController
         $this->support->denyUnless(CmsResources::MENU, $access, 'You are not allowed to change menus.');
     }
 
-    private function backToEdit(int $id, Lang $lang): RedirectResponse
+    private function backToEdit(int $id, Language $lang): RedirectResponse
     {
-        return $this->support->redirectInLanguage('admin.cms.menus.edit', (string) $lang->getLocale(), ['id' => $id]);
+        return $this->support->redirectInLanguage('admin.cms.menus.edit', $lang->locale, ['id' => $id]);
     }
 }
