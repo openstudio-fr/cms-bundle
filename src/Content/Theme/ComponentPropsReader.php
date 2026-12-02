@@ -41,6 +41,9 @@ use Twig\Environment;
  * `embed` for a video of YouTube, Vimeo or Dailymotion named by its address,
  * handed to it as the markup of a facade that loads the player on a click
  * (not in the rows of a list),
+ * `url` for an address, a path of the site or an absolute http(s), mailto or
+ * tel address: any other (`javascript:` first of all) is refused when the
+ * section is saved, where a prop documented as `string` takes any text,
  * `icon` for the name of an icon (`cms:<name>` or one of the theme), printed with `ux_icon()`,
  * `product`, `category`, `folder`, `form` or `menu` for one record picked by
  * its id, and `product[]` or `category[]` for several, in the order they were
@@ -247,7 +250,7 @@ final readonly class ComponentPropsReader
 
         $declared = [];
 
-        foreach (self::splitTopLevel($match[1]) as $argument) {
+        foreach (self::splitTopLevel(self::withoutComments($match[1])) as $argument) {
             $argument = trim($argument);
 
             if ('' === $argument) {
@@ -262,6 +265,48 @@ final readonly class ComponentPropsReader
         }
 
         return $declared;
+    }
+
+    /**
+     * The arguments of a tag without its line comments: Twig reads `#` up to the
+     * end of the line as a comment inside a tag, which is where Flexy documents a
+     * prop for its showcase (`## ?string Name of the icon`). A `#` inside a quoted
+     * string is kept.
+     */
+    private static function withoutComments(string $arguments): string
+    {
+        $kept = '';
+        $quote = null;
+        $length = \strlen($arguments);
+
+        for ($i = 0; $i < $length; ++$i) {
+            $char = $arguments[$i];
+
+            if (null !== $quote) {
+                $kept .= $char;
+
+                if ('\\' === $char && $i + 1 < $length) {
+                    $kept .= $arguments[++$i];
+                } elseif ($char === $quote) {
+                    $quote = null;
+                }
+
+                continue;
+            }
+
+            if ('"' === $char || "'" === $char) {
+                $quote = $char;
+            } elseif ('#' === $char) {
+                $end = strpos($arguments, "\n", $i);
+                $i = false === $end ? $length : $end - 1;
+
+                continue;
+            }
+
+            $kept .= $char;
+        }
+
+        return $kept;
     }
 
     /**
@@ -395,6 +440,10 @@ final readonly class ComponentPropsReader
 
         if (\in_array('embed', $kinds, true)) {
             return Prop::embed($name, $name, $required, $description);
+        }
+
+        if (\in_array('url', $kinds, true)) {
+            return Prop::url($name, $name, \is_string($default) ? $default : '', $required, $description);
         }
 
         if (\in_array('icon', $kinds, true)) {
@@ -544,6 +593,10 @@ final readonly class ComponentPropsReader
 
         if (\in_array('icon', $kinds, true)) {
             return Prop::icon($name, $name, $required, $help);
+        }
+
+        if (\in_array('url', $kinds, true)) {
+            return Prop::url($name, $name, '', $required, $help);
         }
 
         if ([] !== $choices) {

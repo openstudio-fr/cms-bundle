@@ -34,6 +34,44 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
+## [2.43.0] - 2026-12-02
+
+### Added
+
+- **A component of the theme can document a prop as `url`.** `{# @prop href url
+  Where the button goes #}` (`url|null` when it may stay empty), at the top of
+  a template or in the fields of a row, is read as an address: a path of the
+  site or an absolute `http(s)`, `mailto` or `tel` address. Any other value,
+  `javascript:alert(1)` first of all, is refused when the section is saved,
+  with the name of the field in the message and with every other problem of
+  the section, where a prop documented as `string` takes any text and left the
+  filtering to the rendered page. A prop documented as `string` is read as
+  before.
+
+## [2.42.6] - 2026-12-02
+
+### Fixed
+
+- **A component whose `{% props %}` tag holds comment lines keeps all its props.**
+  Flexy now documents the props of a component for its showcase with a Twig
+  comment line inside the tag (`## ?string Name of the icon before the text`).
+  The comment was read as part of the next declaration, which was then lost:
+  the Button of the theme only offered its text, without its icons, colour or
+  size. The comments are left out before the declarations are read; a `#`
+  inside a quoted default stays.
+
+## [2.42.5] - 2026-12-02
+
+### Fixed
+
+- **The components of a theme are named in the language of the back office.**
+  The dialog that adds a section and the column of the sections listed the
+  name of a component of the theme as its source gives it ("Hero Base") and
+  left its line in English, whatever keys the theme shipped in its `theliacms`
+  catalogue: `SectionChoices` asked the Thelia translator, which does not read
+  the catalogue of the theme. It now asks the `translator` service, as the
+  forms of the sections do. A name with no key stays as it was.
+
 ## [2.42.4] - 2026-11-26
 
 ### Fixed
