@@ -22,6 +22,8 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;

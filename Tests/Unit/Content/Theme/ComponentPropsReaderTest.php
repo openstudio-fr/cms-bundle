@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
@@ -436,6 +437,28 @@ final class ComponentPropsReaderTest extends TestCase
         self::assertSame('@Parts/Atoms/Pill/Base.html.twig', $reader->templateOf('Atoms:Pill:Base'));
         self::assertSame('The label of the parts theme', $reader->read('Atoms:Pill:Base')['schema']->props[0]->help);
         self::assertNull((new ComponentPropsReader(new Environment($loader), $urls, new InMemoryFrontTheme(componentNamespace: 'Other')))->templateOf('Atoms:Pill:Base'), 'A theme names its own namespace; no other one is read.');
+    }
+
+    /**
+     * A host without a shop (Symfony) has no list of products, categories nor folders: the field of such a record is a
+     * plain number there, and the lists it has are still offered.
+     */
+    public function testARecordWhoseListTheHostDoesNotServeHasNoPicker(): void
+    {
+        $urls = $this->createStub(UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturnCallback(static fn (string $route): string => 'admin.cms.partials.sources.forms' === $route ? '/'.$route : throw new RouteNotFoundException($route));
+        $reader = new ComponentPropsReader(new Environment(new ArrayLoader()), $urls, new InMemoryFrontTheme());
+
+        $props = $this->byName($reader->readSource(<<<'TWIG'
+            {# @prop productId product The product shown #}
+            {# @prop productIds product[] The products of the row #}
+            {# @prop form form The form of the page #}
+            {% props productId, productIds = [], form %}
+            TWIG));
+
+        self::assertSame([PropType::Reference, 'product', null], [$props['product_id']->type, $props['product_id']->record, $props['product_id']->picker]);
+        self::assertNull($props['product_ids']->items[0]->picker, 'In the rows of a list too.');
+        self::assertSame('/admin.cms.partials.sources.forms', $props['form']->picker, 'A list the host serves is still offered.');
     }
 
     private function reader(): ComponentPropsReader

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Component;
+namespace OpenStudio\CmsBundle\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
@@ -67,7 +67,7 @@ final readonly class ComponentCandidates
 
     /**
      * What a call keeps in the `document` of its row: the component as the
-     * answer wrote it (ComponentPrompt::json), with the name it was copied
+     * answer wrote it (`json()`), with the name it was copied
      * from and why after a copy; for a call that found the component the
      * site already has, its name and the reason, and no component.
      */
@@ -76,18 +76,18 @@ final readonly class ComponentCandidates
         $flags = \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PRETTY_PRINT;
 
         if (null === $component) {
-            return json_encode(['outcome' => ComponentResult::EXISTING, 'existing' => $existing, 'reason' => $reason], $flags);
+            return json_encode(['outcome' => ComponentCandidate::EXISTING, 'existing' => $existing, 'reason' => $reason], $flags);
         }
 
         if (null === $basedOn) {
-            return ComponentPrompt::json($component);
+            return self::json($component);
         }
 
-        return json_encode(['outcome' => ComponentResult::COMPONENT, 'based_on' => $basedOn, 'reason' => $reason] + json_decode(ComponentPrompt::json($component), true, 8, \JSON_THROW_ON_ERROR), $flags);
+        return json_encode(['outcome' => ComponentCandidate::COMPONENT, 'based_on' => $basedOn, 'reason' => $reason] + json_decode(self::json($component), true, 8, \JSON_THROW_ON_ERROR), $flags);
     }
 
     /**
-     * The component as the answer wrote it (ComponentPrompt::json), or null
+     * The component as the answer wrote it (`json()`), or null
      * when the row holds none: a row that says `existing` never holds one,
      * whatever else it carries. A row written before the outcomes has no
      * `outcome` and is a component.
@@ -96,7 +96,7 @@ final readonly class ComponentCandidates
     {
         $answer = json_decode((string) $json, true);
 
-        if (!\is_array($answer) || !\is_string($answer['code'] ?? null) || ComponentResult::COMPONENT !== ($answer['outcome'] ?? ComponentResult::COMPONENT)) {
+        if (!\is_array($answer) || !\is_string($answer['code'] ?? null) || ComponentCandidate::COMPONENT !== ($answer['outcome'] ?? ComponentCandidate::COMPONENT)) {
             return null;
         }
 
@@ -114,11 +114,27 @@ final readonly class ComponentCandidates
         );
     }
 
+    /**
+     * The component as the answer writes it: props and sample as JSON strings.
+     */
+    public static function json(SiteComponent $component): string
+    {
+        return json_encode([
+            'code' => $component->code,
+            'label' => $component->label,
+            'description' => $component->description,
+            'props' => json_encode($component->props, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
+            'sample' => json_encode((object) $component->sample, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
+            'template' => $component->template,
+            'css' => $component->css,
+        ], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PRETTY_PRINT);
+    }
+
     private static function fromRow(LedgerEntry $row): ComponentCandidate
     {
         $answer = json_decode((string) $row->values->document, true);
         $answer = \is_array($answer) ? $answer : [];
-        $existing = ComponentResult::EXISTING === ($answer['outcome'] ?? null);
+        $existing = ComponentCandidate::EXISTING === ($answer['outcome'] ?? null);
 
         return new ComponentCandidate(
             (int) $row->id,
@@ -133,7 +149,7 @@ final readonly class ComponentCandidates
             (int) $row->values->turns,
             (int) $row->values->durationMs,
             $row->createdAt,
-            $existing && GenerationHistory::STATUS_DONE === $row->values->status ? ComponentResult::EXISTING : ComponentResult::COMPONENT,
+            $existing && GenerationHistory::STATUS_DONE === $row->values->status ? ComponentCandidate::EXISTING : ComponentCandidate::COMPONENT,
             $existing && \is_string($answer['existing'] ?? null) ? $answer['existing'] : null,
             \is_string($answer['based_on'] ?? null) ? $answer['based_on'] : null,
             \is_string($answer['reason'] ?? null) ? $answer['reason'] : '',

@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
+use OpenStudio\CmsBundle\Generation\Admin\ContentScreenTarget;
 use OpenStudio\CmsBundle\Generation\Admin\ContentSubject;
 use OpenStudio\CmsBundle\Generation\Admin\TranslationSources;
 use OpenStudio\CmsBundle\Generation\Alongside;
@@ -33,6 +34,7 @@ use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Locale\Language;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
@@ -40,6 +42,7 @@ use TheliaCMS\Catalogue\Admin\EmptyItemContentException;
 use TheliaCMS\Catalogue\Admin\ItemAccessibilityException;
 use TheliaCMS\Catalogue\Admin\ItemHeadingStructureException;
 use TheliaCMS\Catalogue\DealerStores;
+use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Preview\ItemPreviewLink;
 
@@ -82,9 +85,9 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
     ) {
     }
 
-    public function lang(): Lang
+    public function language(): Language
     {
-        return $this->lang;
+        return TheliaLanguages::from($this->lang);
     }
 
     public function locale(): string
@@ -113,7 +116,6 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
         return new ContentSubject(
             target: $this->generationTarget(),
             locale: $item->locale,
-            languageId: (int) $this->lang->getId(),
             statusLabel: $status->label(),
             statusBadgeClass: $status->badgeClass(),
             backUrl: $this->editUrl(),

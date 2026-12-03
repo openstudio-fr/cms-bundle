@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
 use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
@@ -34,6 +35,7 @@ use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
+use OpenStudio\CmsBundle\Generation\Admin\PageContentController;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
@@ -94,6 +96,7 @@ use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueItemTitles;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueRecords;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemContentRows;
+use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Component\NoToolkitAddresses;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Content\DbalContentStepRows;
@@ -272,6 +275,7 @@ final class SymfonyServices
         // No shop on a Symfony host: no product, category or folder exists.
         $services->alias(CatalogueRecords::class, NoCatalogueRecords::class);
         $services->alias(ItemContentRows::class, NoItemContentRows::class);
+        $services->alias(ItemRevisionRows::class, NoItemRevisionRows::class);
         $services->alias(CatalogueMenuTargets::class, NoCatalogueMenuTargets::class);
         $services->alias(CatalogueItemTitles::class, NoCatalogueItemTitles::class);
         $services->alias(NativeContentBanner::class, NoNativeContentBanner::class);
@@ -311,7 +315,7 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class, PageContentController::class] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

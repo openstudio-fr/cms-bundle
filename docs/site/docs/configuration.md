@@ -55,7 +55,7 @@ The values a Thelia shop keeps in its own configuration, and six settings of the
 | `senderAttempts` | int | `6` | Messages a sender (one form, one IP address) may post in a window |
 | `senderMinutes` | int | `60` | Length of that window, in minutes; also the wait announced on a 429 |
 | `cacheTtl` | int | `3600` | Seconds the menus and the sitemap are kept in cache; 0 or less gives 3600 for the sitemap |
-| `headingCheckMode` | string | `'warn'` | `block` keeps offline a page whose headings are broken; `warn` publishes it with a warning. Read when a page is published: no screen publishes a page on Symfony yet (6C, 6F) |
+| `headingCheckMode` | string | `'warn'` | `block` keeps offline a page whose headings are broken; `warn` publishes it with a warning. Read when a page is published, from the page screens or the content editor |
 | `accessibilityCheckMode` | string | `'warn'` | The same for an undescribed image or a link that says nothing |
 | `footerMenuHook` | bool | `false` | Whether the `footer` menu is written in the place `layout.footer.top` |
 | `itemContentHook` | bool | `true` | Whether the content of a catalogue item is written in `product.content` and `category.bottom`. A Symfony host has no catalogue, so it has no effect there |

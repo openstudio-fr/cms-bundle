@@ -32,6 +32,7 @@ use OpenStudio\CmsBundle\Form\Mail\SubmissionAnnouncer;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
+use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
@@ -116,6 +117,7 @@ use TheliaCMS\Form\PropelSubmissionRows;
 use TheliaCMS\Form\PropelThrottleCounter;
 use TheliaCMS\Form\TheliaCountries;
 use TheliaCMS\Form\TheliaMailDelivery;
+use TheliaCMS\Generation\Admin\TheliaContentTargetResolver;
 use TheliaCMS\Generation\Admin\ToolkitLink;
 use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Generation\PropelGenerationLedger;
@@ -533,7 +535,6 @@ class TheliaCMS extends BaseModule
                 // Built by their providers, one per partial or per component
                 // of the theme, never wired by the container.
                 __DIR__.'/Generation/Component/ComponentResult.php',
-                __DIR__.'/Generation/Component/ComponentCandidate.php',
                 __DIR__.'/Generation/GenerationResult.php',
                 __DIR__.'/Generation/Admin/GenerationOutcome.php',
                 __DIR__.'/Generation/Usage.php',
@@ -567,6 +568,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(GeneratorAvailability::class, AiAvailability::class);
         // Where the screens of the components link to the toolkit of the Flexy theme, where there is one.
         $servicesConfigurator->alias(ToolkitAddresses::class, ToolkitLink::class);
+        // What the content screen is about: a page (the core's resolver) or a catalogue item of the shop.
+        $servicesConfigurator->alias(ContentTargetResolver::class, TheliaContentTargetResolver::class);
 
         // The API other modules call to write their contents of a kind: nothing of
         // this module takes it, so a private service would be dropped from the

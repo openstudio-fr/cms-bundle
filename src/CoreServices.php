@@ -145,6 +145,10 @@ final class CoreServices
                 __DIR__.'/Generation/PageHeader.php',
                 __DIR__.'/Generation/HeaderOutcome.php',
                 __DIR__.'/Generation/Alongside.php',
+                // Built per request by the resolver of the content screen, around the page it serves.
+                __DIR__.'/Generation/Admin/PageScreenTarget.php',
+                // Built by ComponentCandidates from a row of the ledger.
+                __DIR__.'/Generation/Component/ComponentCandidate.php',
                 // Wired by hand in TheliaCMS::configureServices(), only when ux-icons is installed: it
                 // implements one of its interfaces and joins its chain of registries by a tag.
                 __DIR__.'/Media/Icon/CmsIconRegistry.php',

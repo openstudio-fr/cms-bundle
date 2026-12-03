@@ -33,10 +33,11 @@ use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
  * dates normalised). Recorded with `RECORD_ADMIN_BYTES=1`, compared otherwise. Serves the lots 6F1 to 6F4: the
  * fixtures are never recorded again after the code.
  *
- * One difference lot 6F1 allows: the back link of the editor of a page of a kind names the language by its locale
- * (`edit_locale=en_US`, the parameter of every screen of the core), where `main` named it by its identifier
- * (`edit_language_id=2`); both land on the list of pages in the same language (`KindScreenTest`). It is written back
- * as `main` wrote it before comparing, so the fixtures stay the bytes of `main`.
+ * One difference the lots allow: the links name the language by its locale (`edit_locale=en_US`, the parameter of
+ * every screen of the core), where `main` named it by its identifier (`edit_language_id=2`). Lot 6F1 changed the back
+ * link of the editor of a page of a kind (both land on the list of pages in the same language: `KindScreenTest`), lot
+ * 6F2 every link and form of the editor of a page (the screen reads both). Each is written back as `main` wrote it,
+ * with the identifier of that locale, before comparing, so the fixtures stay the bytes of `main`.
  *
  * The generation is unavailable in the database of the tests (no connection, no model): the screens are recorded so,
  * the AI of the shop being the real answer of the shop (`$this->ai` turned off for every usage), and the editor of a page
@@ -211,12 +212,12 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
             ], '${1}'.$mask, $html);
         }
 
-        $html = $this->asBeforeTheBackLink($html);
+        $html = $this->asBeforeTheLocale($html);
 
         return self::owned($html);
     }
 
-    private function asBeforeTheBackLink(string $html): string
+    private function asBeforeTheLocale(string $html): string
     {
         $ids = [];
 
@@ -225,8 +226,8 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
         }
 
         return (string) preg_replace_callback(
-            '#(<a [^>]*href="/admin/cms/pages\?)edit_locale=([A-Za-z_]+)("[^>]*data-testid="cms-content-back")#',
-            static fn (array $found): string => $found[1].'edit_language_id='.($ids[$found[2]] ?? $found[2]).$found[3],
+            '#edit_locale=([A-Za-z_]+)#',
+            static fn (array $found): string => 'edit_language_id='.($ids[$found[1]] ?? $found[1]),
             $html,
         );
     }

@@ -391,7 +391,7 @@ final class PageOpenedByIdTest extends CmsIntegrationTestCase
         $request = $this->getService(\Symfony\Component\HttpFoundation\RequestStack::class)->getMainRequest();
         self::assertNotNull($request);
 
-        $target = $this->getService(\TheliaCMS\Generation\Admin\ContentTargetResolver::class)->resolve($request, (int) $page->getId());
+        $target = $this->getService(\TheliaCMS\Generation\Admin\TheliaContentTargetResolver::class)->resolve($request, (int) $page->getId());
 
         self::assertStringContainsString('Target draft', (string) $target->draftHtml());
         self::assertNotNull($target->draftDocument());

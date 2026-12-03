@@ -19,17 +19,12 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\TranslationFreshness;
-use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
-use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
+use OpenStudio\CmsBundle\Generation\Admin\ContentScreenTarget;
+use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
+use OpenStudio\CmsBundle\Generation\Admin\PageTargetResolver;
 use OpenStudio\CmsBundle\Generation\Admin\TranslationSources;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
-use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
-use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
-use OpenStudio\CmsBundle\Page\Admin\PageFilters;
-use OpenStudio\CmsBundle\Page\Admin\PageOnlineMessage;
-use OpenStudio\CmsBundle\Page\PageTypeRepository;
-use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -39,73 +34,30 @@ use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Preview\ItemPreviewLink;
 
 /**
- * Finds what the content screen is about from its address: a page by its id
- * alone, a catalogue item by its type and id, and answers 404 when there is
- * none. It resolves the language being edited too, in the order the lookups
- * need.
+ * The content screen of the shop: a page, read by the core (`PageTargetResolver`), or a catalogue item by its type
+ * and id, 404 when there is none. The language of an item is resolved before the item: its texts are read in it.
  */
-final readonly class ContentTargetResolver
+final readonly class TheliaContentTargetResolver implements ContentTargetResolver
 {
     public function __construct(
+        private PageTargetResolver $pages,
         private UrlGeneratorInterface $urls,
         private AdminControllerSupport $support,
         private EditLanguage $languages,
-        private CmsPageAdminRepository $pages,
-        private CmsPageWriter $pageWriter,
         private CatalogueItems $items,
         private ItemContentRepository $itemContents,
         private ContentWriter $writer,
         private ContentTargets $contentTargets,
         private GenerationTargets $generationTargets,
-        private PreviewLink $pagePreviewLinks,
         private ItemPreviewLink $itemPreviewLinks,
         private TranslationSources $translationSources,
         private TranslationFreshness $freshness,
-        private PageTypeRepository $pageTypes,
-        private SiteComponentPermission $componentPermission,
-        private PageOnlineMessage $onlineMessage,
-        private ContentKinds $kinds,
     ) {
     }
 
-    /**
-     * @param string|null $type the type of the catalogue item; null for a page
-     *
-     * @throws NotFoundHttpException when the page or the item does not exist
-     */
     public function resolve(Request $request, int $id, ?string $type = null): ContentScreenTarget
     {
-        return null === $type ? $this->page($request, $id) : $this->item($request, CatalogueItemType::from($type), $id);
-    }
-
-    /**
-     * The page is looked up before the language: resolving the language writes
-     * it in the session, which a page that does not exist must not do.
-     */
-    private function page(Request $request, int $id): PageScreenTarget
-    {
-        // `findLive()` answers none for a hidden content whose kind no active module declares.
-        $page = $this->pages->findLive($id) ?? throw new NotFoundHttpException();
-
-        return new PageScreenTarget(
-            $page,
-            $this->languages->resolve($request),
-            $this->urls,
-            $this->support,
-            $this->pages,
-            $this->pageWriter,
-            $this->writer,
-            $this->contentTargets,
-            $this->generationTargets,
-            $this->pagePreviewLinks,
-            $this->translationSources,
-            $this->freshness,
-            $this->pageTypes,
-            $this->componentPermission,
-            $this->onlineMessage,
-            $this->kinds,
-            PageFilters::returnQuery($request),
-        );
+        return null === $type ? $this->pages->page($request, $id) : $this->item($request, CatalogueItemType::from($type), $id);
     }
 
     /**

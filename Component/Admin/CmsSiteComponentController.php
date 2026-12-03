@@ -30,6 +30,8 @@ use OpenStudio\CmsBundle\Content\Site\SitePropRows;
 use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
 use OpenStudio\CmsBundle\Generation\Admin\TypedComponentProps;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
@@ -46,8 +48,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Generation\Component\ComponentCandidate;
-use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use Twig\Environment;
 

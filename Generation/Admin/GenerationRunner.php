@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Generation\Admin\ContentScreen;
 use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\GenerationException;
@@ -45,10 +46,10 @@ use TheliaCMS\Generation\PageGenerator;
 final readonly class GenerationRunner
 {
     /** The query parameter the screen reads the outcome of a call from. */
-    public const string OUTCOME = 'done';
+    public const string OUTCOME = ContentScreen::OUTCOME;
 
     /** What a translation did with the header of a page: read from the address like the outcome of the call, a stream leaving no flash message behind. */
-    public const string HEADER = 'header';
+    public const string HEADER = ContentScreen::HEADER;
 
     private const array STREAM_HEADERS = [
         'Content-Type' => 'text/event-stream; charset=UTF-8',

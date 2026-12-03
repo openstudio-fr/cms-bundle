@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -251,7 +252,20 @@ final readonly class SitePropReader
             return null;
         }
 
-        return Prop::reference($name, $label, $record->value, $required, $help, $this->urls?->generate($record->pickerRoute()), $record->isSearched());
+        return Prop::reference($name, $label, $record->value, $required, $help, $this->pickerAddress($record), $record->isSearched());
+    }
+
+    /**
+     * The list the field picks its record from, null without a router or where the host serves no such list (a
+     * Symfony host has no products, categories nor folders): the field is then a plain number.
+     */
+    private function pickerAddress(PickedRecord $record): ?string
+    {
+        try {
+            return $this->urls?->generate($record->pickerRoute());
+        } catch (RouteNotFoundException) {
+            return null;
+        }
     }
 
     /**

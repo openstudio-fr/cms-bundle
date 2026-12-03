@@ -24,7 +24,9 @@ use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Generation\Admin\ContentScreen;
 use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
@@ -50,7 +52,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Generation\Component\ComponentCandidates;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
@@ -75,7 +76,7 @@ use TheliaCMS\Page\Admin\EditLanguage;
 final readonly class CmsPageComponentController
 {
     /** The query parameter of the content screen that names the candidate on show. */
-    public const string PARAMETER = 'component';
+    public const string PARAMETER = ContentScreen::CANDIDATE;
 
     public function __construct(
         private UrlGeneratorInterface $urls,

@@ -37,7 +37,8 @@ use TheliaCMS\Tests\Contract\Admin\PageScreenContract;
 /**
  * The page screens on a Symfony application, in the minimal layout of the bundle: the contracts of the list, the
  * settings, the bin, the bulk actions, the documents and the drawers of the pages behind a number, and what is this
- * host's own (the sign-in, the editor, the customer, the upload field and the picker, the links to screens it does not serve).
+ * host's own (the sign-in, the editor, the customer, the upload field and the picker, the links to the content editor,
+ * served here since lot 6F2, and the editor itself written by hand, without the generator).
  */
 final class PageScreenTest extends WebTestCase
 {
@@ -97,18 +98,51 @@ final class PageScreenTest extends WebTestCase
         self::assertGreaterThan(0, $screen->filterXPath('//*[@data-cms-image-upload]')->count());
     }
 
-    public function testTheLinksToTheScreensOfOtherLotsAreLeftOut(): void
+    public function testTheListAndTheSettingsLinkToTheContentEditorInTheLanguageEdited(): void
     {
-        $id = $this->pageWriter()->saveDraft(null, 'fr_FR', new \OpenStudio\CmsBundle\Page\Admin\PageDraft(title: 'Sans éditeur de contenu'));
+        $id = $this->pageWriter()->saveDraft(null, 'fr_FR', new \OpenStudio\CmsBundle\Page\Admin\PageDraft(title: 'Avec éditeur de contenu'));
+        $content = \sprintf('/admin/cms/pages/%d/content?edit_locale=fr_FR', $id);
 
-        $list = $this->openScreen('/admin/cms/pages');
-        $edit = $this->openScreen(\sprintf('/admin/cms/pages/%d', $id));
+        $list = $this->openScreen('/admin/cms/pages?edit_locale=fr_FR');
+        $edit = $this->openScreen(\sprintf('/admin/cms/pages/%d?edit_locale=fr_FR', $id));
 
-        self::assertSame(0, $list->filterXPath('//a[contains(@href, "/content")]')->count(), 'No link to the content editor, which this host does not serve yet.');
-        self::assertSame(0, $edit->filterXPath('//a[contains(@href, "/content")]')->count());
-        self::assertSame(0, $list->filterXPath('//a[starts-with(@aria-label, "Edit the content of")]')->count(), 'No button of a row leads to the content editor.');
+        self::assertGreaterThan(0, $list->filterXPath(\sprintf('//a[starts-with(@href, "%s")]', $content))->count(), 'The list links to the content editor, served here since lot 6F2.');
+        self::assertSame(1, $edit->filterXPath(\sprintf('//a[starts-with(@href, "%s")]', $content))->count(), 'And the settings of the page.');
+        self::assertSame(1, $list->filterXPath('//a[starts-with(@aria-label, "Edit the content of")]')->count(), 'The button of the row leads to it.');
         self::assertSame(1, $edit->filterXPath('//script[contains(@src, "media-picker")]')->count(), 'The script of the media picker: its screens are served.');
         self::assertSame(0, $list->filterXPath('//*[@data-testid="cms-native-content-notice"]')->count(), 'No notice of native contents: this host has none.');
+    }
+
+    /**
+     * The content editor of a page on this host (lot 6F2): the screen in the language edited, its switcher, the form of
+     * a section by hand, and no form of the generator, whose routes stay with the Thelia adapter until step 7; a change
+     * by hand is written.
+     */
+    public function testTheContentEditorOfAPageIsWrittenByHandWithoutTheGenerator(): void
+    {
+        $id = $this->pageWriter()->saveDraft(null, 'fr_FR', new \OpenStudio\CmsBundle\Page\Admin\PageDraft(title: 'Écrite à la main'));
+        $this->pageWriter()->saveContent($id, 'fr_FR', new \OpenStudio\CmsBundle\Content\Document([
+            new \OpenStudio\CmsBundle\Content\Section('intro', 'cms:richtext', ['html' => '<h2>Intro</h2><p>Un texte.</p>']),
+        ]));
+        $address = \sprintf('/admin/cms/pages/%d/content?edit_locale=fr_FR', $id);
+
+        $screen = $this->openScreen($address);
+
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-page-content"]')->count(), 'The content editor of the page.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-language-switcher"]')->count(), 'The language switcher of the bundle.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-section-edit-intro"]//form[@data-cms-section-form]')->count(), 'The form of the section, by hand.');
+        self::assertGreaterThan(0, $screen->filterXPath('//*[@data-testid="cms-section-edit-intro"]//div[contains(@class, "cms-content__field-head")]/label[contains(@class, "form-label")]')->count(), 'The rows of the section theme, their label drawn by the Bootstrap theme of this host (`parent()` through `@CmsAdmin/_form_theme_base`).');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-content-brief"] | //*[@data-testid="cms-content-change"] | //form[@data-cms-generate] | //*[@data-testid="cms-content-translate"]')->count(), 'No form of the generator.');
+        foreach (['generate', 'revise', 'section', 'translate', 'component'] as $route) {
+            self::assertSame(0, $screen->filterXPath(\sprintf('//form[contains(@action, "/content/%s")]', $route))->count(), 'Nothing posts to /content/'.$route.'.');
+        }
+
+        $form = $screen->filterXPath('//*[@data-testid="cms-section-edit-intro"]//form[@data-cms-section-form]')->form();
+        $form['cms_section_intro[html]'] = '<h2>Intro</h2><p>Un texte corrigé.</p>';
+
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+        self::assertSame($address, $this->lastLocation());
+        self::assertStringContainsString('Un texte corrigé.', (string) $this->adminPages()->draftHtml($this->adminPages()->findLive($id) ?? throw new \LogicException('the page'), 'fr_FR'));
     }
 
     public function testThePagesEntryIsInTheNavigationAndActiveOnTheScreen(): void
@@ -121,7 +155,7 @@ final class PageScreenTest extends WebTestCase
         self::assertStringContainsString('active', (string) $links->eq($position)->attr('class'));
     }
 
-    public function testTheWarningsOnPagesOnlineNameThePagesWithoutALinkToTheContentEditor(): void
+    public function testTheWarningsOnPagesOnlineLinkThePagesToTheContentEditor(): void
     {
         $sample = $this->pageWriter()->saveDraft(null, 'fr_FR', new \OpenStudio\CmsBundle\Page\Admin\PageDraft(title: 'Texte d\'exemple'));
         $image = $this->pageWriter()->saveDraft(null, 'fr_FR', new \OpenStudio\CmsBundle\Page\Admin\PageDraft(title: 'Image sans description'));
@@ -134,7 +168,7 @@ final class PageScreenTest extends WebTestCase
             $warning = $list->filterXPath(\sprintf('//*[@data-testid="%s"]', $testid));
             self::assertSame(1, $warning->count(), 'The warning is on the list.');
             self::assertStringContainsString($title, $warning->text(''));
-            self::assertSame(0, $warning->filterXPath('.//a[contains(@href, "/content")]')->count(), 'No link to the content editor, which this host does not serve.');
+            self::assertSame(1, $warning->filterXPath('.//a[contains(@href, "/content?edit_locale=fr_FR")]')->count(), 'A link to the content editor of the page, in its language.');
         }
     }
 

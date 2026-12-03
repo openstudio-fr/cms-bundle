@@ -26,8 +26,8 @@ use TheliaCMS\Tests\Contract\Admin\PageTypeScreenContract;
 
 /**
  * The page types screen on a Symfony application, in the minimal layout of the bundle: the contract of the screen, and
- * what is this host's own: no content editor, so the model opens on its settings; the sign-in; who may see it; the
- * navigation and the link of the settings.
+ * what is this host's own: the model opens on its content editor, served here since lot 6F2; the sign-in; who may see it;
+ * the navigation and the link of the settings.
  */
 final class PageTypeScreenTest extends WebTestCase
 {
@@ -47,7 +47,7 @@ final class PageTypeScreenTest extends WebTestCase
         parent::tearDown();
     }
 
-    public function testTheModelOpensOnTheSettingsOfItsPageWhereTheContentEditorIsNotServed(): void
+    public function testTheModelOpensOnItsContentEditorInTheLanguageEdited(): void
     {
         $this->typeWriter()->add('recipe');
         [, $other] = $this->twoLocales();
@@ -58,20 +58,22 @@ final class PageTypeScreenTest extends WebTestCase
 
         $model = $this->typeRepository()->modelOf('recipe');
         self::assertNotNull($model);
-        self::assertSame(\sprintf('/admin/cms/pages/%d?edit_locale=%s', $model->id, $other), $this->lastLocation());
-        self::assertSame(1, $this->openScreen($this->lastLocation())->filterXPath('//*[@data-testid="cms-page-model-badge"]')->count(), 'The settings of the model page open.');
+        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_locale=%s', $model->id, $other), $this->lastLocation());
+        self::assertSame(1, $this->openScreen($this->lastLocation())->filterXPath('//*[@data-testid="cms-page-content"]')->count(), 'The content editor of the model page opens.');
     }
 
-    public function testTheCardOfTheModelHasNoLinkToTheContentEditor(): void
+    public function testTheCardOfTheModelLinksToItsContentEditorAndToItsSettings(): void
     {
         $this->typeWriter()->add('recipe');
         $this->postOnThePageOf('recipe');
 
         $card = $this->openScreen(self::TYPES.'/recipe')->filterXPath('//*[@data-testid="cms-page-type-model"]');
 
-        self::assertSame(0, $card->filterXPath('.//*[@data-testid="cms-page-type-model-content"]')->count());
-        self::assertSame(0, $card->filterXPath('.//a[contains(@href, "/content")]')->count());
-        self::assertSame(1, $card->filterXPath('.//a[contains(@href, "/admin/cms/pages/")]')->count(), 'The link to the settings and fields of the model stays.');
+        $model = $this->typeRepository()->modelOf('recipe');
+        self::assertNotNull($model);
+        self::assertSame(1, $card->filterXPath('.//*[@data-testid="cms-page-type-model-content"]')->count());
+        self::assertSame(1, $card->filterXPath(\sprintf('.//a[contains(@href, "/admin/cms/pages/%d/content?")]', $model->id))->count(), 'The content editor of the model, served here.');
+        self::assertSame(1, $card->filterXPath(\sprintf('.//a[contains(@href, "/admin/cms/pages/%d?")]', $model->id))->count(), 'The link to the settings and fields of the model stays.');
     }
 
     public function testEveryLinkAndFormOfTheEditScreenCarriesTheLocaleBeingEdited(): void

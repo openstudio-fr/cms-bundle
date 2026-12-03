@@ -1,5 +1,5 @@
 {#
-    The rows of a section form, on top of the back-office theme. The theme
+    The rows of a section form, on top of the theme of the host (`@CmsAdmin/_form_theme_base`). The theme
     writes the help of a field inside its label, so two fields side by side
     have their inputs at different heights when one help is longer. Here a
     row is label, field, then errors under the field, and the help is a
@@ -7,7 +7,7 @@
     stylesheet, held open by a click by the script. The stylesheet lines the
     parts of every field of a line up (`.cms-content__field`, a subgrid).
 #}
-{% use '@BackOfficeDefaultTwigForm/bo_form_theme.html.twig' %}
+{% use '@CmsAdmin/_form_theme_base.html.twig' %}
 
 {%- block form_label -%}
     {%- set help = null -%}

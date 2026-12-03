@@ -7,8 +7,30 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- **The content editor of a page is served on a Symfony host.** Eleven routes
+  (`admin.cms.pages.content.{edit,update,remove,move,duplicate,add,restore,translation,undo,redo,publish}`)
+  edit and publish the draft of a page in the core, on Thelia as on Symfony; the route names are unchanged. The
+  forms that ask the generator are absent where their route is, and the editor of a shop item stays a Thelia
+  screen.
+
 ### Changed
 
+- **The content editor of a page links with `edit_locale`.** The links, the redirects and the forms of the editor
+  (including the redirect after a component is added to a page) carry `edit_locale=fr_FR` where they carried
+  `edit_language_id=<id>`; the former parameter is still read.
+- **`ContentScreenTarget::language()` replaces `lang()`, and `ContentSubject::languageId` is gone.** The language
+  of the content screen is a `Language` of the core. `ContentTargetResolver` is an interface of the core
+  (`OpenStudio\CmsBundle\Generation\Admin`) that a host implements to say what the screen is about; the
+  language switcher of the screen is `@CmsAdmin/_language_switcher.html.twig`.
+- **`ComponentCandidate` and `ComponentCandidates` moved to `OpenStudio\CmsBundle\Generation\Component`.** The
+  classes of the module that named them take the new namespace; the constants of `ComponentResult`,
+  `GenerationRunner` and `CmsPageComponentController` that held their values are kept as aliases.
+- **The form theme of the section forms is `@CmsAdmin/_form_theme_base.html.twig`.** On Thelia it is the form
+  theme of the back office, as before; a host overrides the file for its own.
+- **The pickers of products, categories and folders of the section forms are offered only where their source
+  route exists.** Without it the field is a plain number field.
 - **`ContentKind::backUrl()` takes the locale being edited.** The signature is `backUrl(int $contentId, string $locale)`
   where it was `backUrl(int $contentId, int $languageId)`: a module that declares a kind of content changes its
   signature and writes the language into its link with the `edit_locale` parameter, the one every screen of the core reads.
