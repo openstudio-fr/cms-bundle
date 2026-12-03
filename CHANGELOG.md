@@ -7,6 +7,15 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- **The content screen no longer tells a profile it may publish when it may
+  not.** A profile without the right on the generator reads a notice above the
+  draft; it said "Your profile may read this screen and publish" even to a
+  profile without the right to publish. That profile now reads "Your profile
+  may read this screen, not ask the generator to write."; a profile that may
+  publish reads the notice as before.
+
 ## [2.43.0] - 2026-12-02
 
 ### Added
