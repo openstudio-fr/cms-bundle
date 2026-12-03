@@ -227,7 +227,7 @@ final class KindScreenTest extends AdminScreenTestCase
     }
 
     /**
-     * Sabotage: let `ContentTargetResolver::page()` and
+     * Sabotage: let `PageTargetResolver::page()` and
      * `CmsPageAdminController::livePageOrFail()` accept a hidden page whose
      * kind is not declared: the screen answers 200 and the posts 302.
      */

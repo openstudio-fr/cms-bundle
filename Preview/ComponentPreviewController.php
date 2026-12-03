@@ -26,6 +26,7 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentStyles;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use OpenStudio\CmsBundle\Generation\Admin\TypedComponentProps;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyListener;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
@@ -41,7 +42,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Generation\Component\ComponentCandidates;
 use Twig\Environment;
 
 /**

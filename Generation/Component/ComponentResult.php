@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
 use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Generation\Usage;
 
@@ -27,9 +28,10 @@ use TheliaCMS\Generation\Usage;
  */
 final readonly class ComponentResult
 {
-    public const string COMPONENT = 'component';
+    // The outcomes the ledger keeps, read back by the core.
+    public const string COMPONENT = ComponentCandidate::COMPONENT;
 
-    public const string EXISTING = 'existing';
+    public const string EXISTING = ComponentCandidate::EXISTING;
 
     public const string COPY = 'copy';
 

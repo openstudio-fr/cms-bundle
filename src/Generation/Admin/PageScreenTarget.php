@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
@@ -22,8 +22,6 @@ use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
-use OpenStudio\CmsBundle\Generation\Admin\ContentSubject;
-use OpenStudio\CmsBundle\Generation\Admin\TranslationSources;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTarget;
@@ -31,6 +29,8 @@ use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Page\Admin\AccessibilityException;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
@@ -38,6 +38,7 @@ use OpenStudio\CmsBundle\Page\Admin\EmptyPageContentException;
 use OpenStudio\CmsBundle\Page\Admin\HeadingStructureException;
 use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
 use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
+use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
 use OpenStudio\CmsBundle\Page\Admin\PageOnlineMessage;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
@@ -45,10 +46,8 @@ use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Thelia\Model\Lang;
-use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Page\Admin\EditLanguage;
 
 /**
  * A page on the content screen: its fields and the search engine proposal
@@ -57,7 +56,11 @@ use TheliaCMS\Page\Admin\EditLanguage;
  */
 final readonly class PageScreenTarget implements ContentScreenTarget
 {
-    /** The routes of the screen, by the name the templates ask for; the last two are served by `CmsPageComponentController`. */
+    /**
+     * The routes of the screen, by the name the templates ask for. Those of the generator (`generate`, `revise`,
+     * `section`, `translate`, and the last two, served by `CmsPageComponentController`) are the adapter's until step 7:
+     * a host that does not serve them gets no address for them, and the screen offers none of their forms.
+     */
     private const array ROUTES = [
         'generate' => 'admin.cms.pages.content.generate',
         'revise' => 'admin.cms.pages.content.revise',
@@ -77,18 +80,20 @@ final readonly class PageScreenTarget implements ContentScreenTarget
         'component_keep' => 'admin.cms.pages.content.component.keep',
     ];
 
+    private const array GENERATOR_ROUTES = ['generate', 'revise', 'section', 'translate', 'component_generate', 'component_keep'];
+
     /**
      * @param array<string, string> $returnQuery the list the editor came from, carried by every route of the screen
      */
     public function __construct(
         private StoredPage $page,
-        private Lang $lang,
+        private Language $language,
         private UrlGeneratorInterface $urls,
         private AdminControllerSupport $support,
         private CmsPageAdminRepository $pages,
         private CmsPageWriter $pageWriter,
         private ContentWriter $writer,
-        private ContentTargets $contentTargets,
+        private PageContentTargets $contentTargets,
         private GenerationTargets $generationTargets,
         private PreviewLink $previewLinks,
         private TranslationSources $translationSources,
@@ -101,14 +106,14 @@ final readonly class PageScreenTarget implements ContentScreenTarget
     ) {
     }
 
-    public function lang(): Lang
+    public function language(): Language
     {
-        return $this->lang;
+        return $this->language;
     }
 
     public function locale(): string
     {
-        return (string) $this->lang->getLocale();
+        return $this->language->locale;
     }
 
     public function screenUrl(): string
@@ -132,7 +137,13 @@ final readonly class PageScreenTarget implements ContentScreenTarget
         }
 
         foreach (self::ROUTES as $action => $name) {
-            $routes[$action] = $this->urls->generate($name, $parameters);
+            try {
+                $routes[$action] = $this->urls->generate($name, $parameters);
+            } catch (RouteNotFoundException $missing) {
+                if (!\in_array($action, self::GENERATOR_ROUTES, true)) {
+                    throw $missing;
+                }
+            }
         }
 
         $row = $this->contentTarget()->row();
@@ -140,7 +151,6 @@ final readonly class PageScreenTarget implements ContentScreenTarget
         return new ContentSubject(
             target: $this->generationTarget(),
             locale: $locale,
-            languageId: (int) $this->lang->getId(),
             statusLabel: $status->label(),
             statusBadgeClass: $status->badgeClass(),
             backUrl: null === $kind ? $this->urls->generate('admin.cms.pages.edit', $parameters) : $kind->backUrl($this->page->id, $locale),
@@ -279,11 +289,11 @@ final readonly class PageScreenTarget implements ContentScreenTarget
     }
 
     /**
-     * @return array<string, int|string|null>
+     * @return array<string, int|string>
      */
     private function parameters(): array
     {
-        return ['id' => $this->page->id, EditLanguage::PARAMETER => $this->lang->getId(), ...$this->returnQuery];
+        return ['id' => $this->page->id, EditedLocale::PARAMETER => $this->language->locale, ...$this->returnQuery];
     }
 
     /**

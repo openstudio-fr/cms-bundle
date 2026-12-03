@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -108,6 +109,26 @@ final class SitePropReaderTest extends TestCase
         self::assertSame([PropType::Reference, 'product', '/admin.cms.partials.sources.products', true], [$products->items[0]->type, $products->items[0]->record, $products->items[0]->picker, $products->items[0]->searchable]);
         self::assertFalse($menu->searchable, 'The menus are few enough to be listed.');
         self::assertSame(['category' => null, 'products' => [['id' => 12]], 'menu' => null], $schema->normalize(['products' => [['id' => '12']]]), 'An id is stored as a number.');
+    }
+
+    /**
+     * A host without a shop (Symfony) has no list of products, categories nor folders: the field of such a record is a
+     * plain number there, and the lists it has are still offered.
+     */
+    public function testARecordWhoseListTheHostDoesNotServeHasNoPicker(): void
+    {
+        $urls = $this->createStub(UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturnCallback(static fn (string $route): string => 'admin.cms.partials.sources.menus' === $route ? '/'.$route : throw new RouteNotFoundException($route));
+
+        [$category, $products, $menu] = (new SitePropReader($urls))->read([
+            ['name' => 'category', 'type' => 'reference', 'label' => 'Category', 'record' => 'category'],
+            ['name' => 'products', 'type' => 'items', 'label' => 'Products', 'items' => [['name' => 'id', 'type' => 'reference', 'label' => 'Product', 'record' => 'product', 'required' => true]]],
+            ['name' => 'menu', 'type' => 'reference', 'label' => 'Menu', 'record' => 'menu'],
+        ])->props;
+
+        self::assertSame([PropType::Reference, 'category', null], [$category->type, $category->record, $category->picker]);
+        self::assertNull($products->items[0]->picker, 'In the rows of a list too.');
+        self::assertSame('/admin.cms.partials.sources.menus', $menu->picker, 'A list the host serves is still offered.');
     }
 
     public function testTheGeneratorIsToldAboutTheIcon(): void

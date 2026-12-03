@@ -37,8 +37,8 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Sitemap cache emptied when a page changes | When a tag changes and when a page screen publishes, takes offline, moves, hides, bins or restores a page. A page written from code outside the writer, or a scheduled publication, still waits for `cacheTtl` seconds or the next scheduled publication | 6D to 6F (the other screens that write pages) |
 | A page holding a form | Answered `private, no-store`: never shared by a cache | Step 8 (host guide) |
 | `absolute_url()` and `ux_icon()` in a theme page template | Not offered by the default theme | Step 6 |
-| Signed preview of the draft of a page | Served (`/cms-preview/…`), public and signed; no screen builds the link yet | 6F2 (the editor of a page) |
-| Signed previews of a component or an item, the edit button on a page | Not on Symfony | 6F |
+| Signed preview of the draft of a page | Served (`/cms-preview/…`), public and signed; the content editor of a page builds the link | |
+| Signed previews of a component or an item, the edit button on a page | Not on Symfony | 6F3 |
 | The configured 404 page and the home page in a list of pages (`Partial:cms-page-list`) | Listed like any other page | To decide |
 
 ## Read API
@@ -70,12 +70,13 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Documentation | Served | |
 | Scripts and consent | Closed: 404 for everybody, on every host | Not planned |
 | Settings | Served: 404 page, maintenance, bin retention, shared cache lifetime, content security policy. No site mode (a shop setting) and no AI block | AI block with step 7 |
-| Pages: list and filters, tree, settings, publish, duplicate, move, home page, bin, bulk actions, documents, pages behind a number | Served. The link to the content editor is left out until it is served; the image picker and the upload of the page form are offered; the native contents banner and the items of the shop are Thelia only | |
-| Page types (page templates) | Served. The model page opens on the settings of the page: the link to the content editor is left out until it is served | |
+| Pages: list and filters, tree, settings, publish, duplicate, move, home page, bin, bulk actions, documents, pages behind a number | Served. The page list and the settings link to the content editor; the image picker and the upload of the page form are offered; the native contents banner and the items of the shop are Thelia only | |
+| Page types (page templates) | Served. The model page opens on the content editor | |
 | Writing a draft or publishing a page from code | The editing layer is in the core: `ContentWriter`, `ContentSteps`, `KindContents` and `PageContentTargets` work on a Symfony host, and a page published or taken offline is announced by the events `PagePublished` and `PageTakenOffline`. There is no catalogue item on Symfony: `ItemContentRows` is answered empty. The reads of the page screens (the list and its filters, the lists of pages behind a number, the reports on pages online) are services of the core too. The page writer (`CmsPageWriter`) is a service of a Symfony host too, internal until 1.0 (it creates, saves, publishes, takes offline, bins and restores a page on the DBAL ports); the page screens call it | |
 | Media library and icons | Served: list, upload of images, videos and SVG files (with their preparation screen), descriptions per language, icon names, bulk actions, deletion, picker. The video conversion is queued by Messenger when the application has it, else runs after the response; ffmpeg required, see the media page | |
 | Menus | Served: list, creation, a title per language, entries (page, web address, heading) nested three levels deep, moved, hidden, deleted, a language with a menu of its own. A host with no shop offers three kinds of entry (the shop kinds need their picker source) | |
-| Content editor and components | Not served. Its ports and reads are in the core: `cms_ai_available()` is a core Twig function (false for every usage on Symfony), the history of the generations of a page reads the ledger without a generator, and the section forms and their updates are core classes | 6F |
+| Content editor of a page | Served: sections added, changed, moved, duplicated, removed and restored, undo and redo, translation of the draft, publication. The forms that ask a generator are absent (step 7); the pickers of products, categories and folders are offered only where their source route exists, so a Symfony host has none; the editor of a shop item is Thelia only | AI forms with step 7 |
+| Components (the component screens and the add-to-page form) | Not served. The section forms and their updates are core classes; `cms_ai_available()` is a core Twig function (false for every usage on Symfony) | 6F3 |
 | Components showcase | Not served | 6G |
 | Phoenix back-office bridge | Not available | 6H |
 | Every screen checked in a browser, with and without the bridge | Not done | 6I |

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
 use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Document;
@@ -25,14 +25,8 @@ use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SitePropRows;
 use OpenStudio\CmsBundle\Documentation\DocumentationLink;
-use OpenStudio\CmsBundle\Generation\Admin\BriefType;
-use OpenStudio\CmsBundle\Generation\Admin\ChangeType;
-use OpenStudio\CmsBundle\Generation\Admin\ContentSubject;
-use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
-use OpenStudio\CmsBundle\Generation\Admin\ReferenceFileType;
-use OpenStudio\CmsBundle\Generation\Admin\SectionChoices;
-use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
-use OpenStudio\CmsBundle\Generation\Admin\TranslateType;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
@@ -49,8 +43,6 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Generation\Component\ComponentCandidate;
-use TheliaCMS\Generation\Component\ComponentCandidates;
 use Twig\Environment;
 
 /**
@@ -60,6 +52,15 @@ use Twig\Environment;
  */
 final readonly class ContentScreen
 {
+    /** The query parameter that names the call the screen was reloaded after: the outcome is read from the ledger. */
+    public const string OUTCOME = 'done';
+
+    /** The query parameter that says what a translation did with the header of the page. */
+    public const string HEADER = 'header';
+
+    /** The query parameter that names the component prototyped from the screen (a row of the ledger). */
+    public const string CANDIDATE = 'component';
+
     private const string TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/content/edit.html.twig';
 
     /** How much of a section is quoted in the list of sections. */
@@ -100,8 +101,9 @@ final readonly class ContentScreen
             // The recall names the file the brief came with; the form does not
             // put it back, the ledger holding none of its text.
             'last_brief_reference' => null === $lastBrief ? null : $this->history->latestBriefReference($subject->target, $subject->locale),
-            'brief_form' => $this->forms->create(BriefType::class, $lastBrief, ['action' => $subject->url('generate')])->createView(),
-            'change_form' => $this->forms->create(ChangeType::class, null, ['action' => $subject->url('revise')])->createView(),
+            // The forms that ask the generator, where the host serves their route (step 7 brings them to every host).
+            'brief_form' => null === $subject->offered('generate') ? null : $this->forms->create(BriefType::class, $lastBrief, ['action' => $subject->offered('generate')])->createView(),
+            'change_form' => null === $subject->offered('revise') ? null : $this->forms->create(ChangeType::class, null, ['action' => $subject->offered('revise')])->createView(),
             'translate_form' => $this->translateForm($subject),
             'translation' => $this->translation($subject),
             'sections' => null === $document ? [] : $this->sections($document, $subject, $mayChange),
@@ -197,7 +199,7 @@ final readonly class ContentScreen
 
     private function prototype(Request $request, ContentSubject $subject): ?array
     {
-        $id = $request->query->getInt(CmsPageComponentController::PARAMETER);
+        $id = $request->query->getInt(self::CANDIDATE);
 
         if ($id <= 0 || !isset($subject->routes['component_keep'])) {
             return null;
@@ -251,13 +253,15 @@ final readonly class ContentScreen
      */
     private function translateForm(ContentSubject $subject): ?FormView
     {
-        if ($subject->hasContent() || [] === $subject->translationSources) {
+        $action = $subject->offered('translate');
+
+        if (null === $action || $subject->hasContent() || [] === $subject->translationSources) {
             return null;
         }
 
         return $this->forms
             ->create(TranslateType::class, ['source' => $subject->translationSources[0]['locale']], [
-                'action' => $subject->url('translate'),
+                'action' => $action,
                 'sources' => array_column($subject->translationSources, 'locale', 'label'),
             ])
             ->createView();
@@ -292,7 +296,8 @@ final readonly class ContentScreen
         $named = static fn (string $id): array => $held[$id] ?? ['id' => $id, 'rank' => null, 'excerpt' => ''];
         $labels = array_column($subject->translationSources, 'label', 'locale');
         $label = $labels[$link->sourceLocale] ?? $link->sourceLocale;
-        $retranslate = $link->isStale() && $subject->hasContent() && isset($labels[$link->sourceLocale]);
+        $action = $subject->offered('translate');
+        $retranslate = null !== $action && $link->isStale() && $subject->hasContent() && isset($labels[$link->sourceLocale]);
 
         return [
             'source' => $link->sourceLocale,
@@ -303,7 +308,7 @@ final readonly class ContentScreen
             'removed' => array_map($named, $link->removed),
             'retranslate_form' => $retranslate
                 ? $this->forms->create(TranslateType::class, ['source' => $link->sourceLocale], [
-                    'action' => $subject->url('translate'),
+                    'action' => $action,
                     'sources' => [$label => $link->sourceLocale],
                 ])->createView()
                 : null,
@@ -316,7 +321,8 @@ final readonly class ContentScreen
      */
     private static function assetsVersion(): string
     {
-        $assets = __DIR__.'/../../templates/backOffice/default-twig/assets/';
+        // The root of the bundle, three folders up from src/Generation/Admin/.
+        $assets = \dirname(__DIR__, 3).'/templates/backOffice/default-twig/assets/';
 
         $times = array_map(static fn (string $file): string => (string) @filemtime($assets.$file), ['content-editor.js', 'content-editor.css', 'media-picker.js', 'image-crop.js', 'section-form.js']);
 
@@ -326,7 +332,7 @@ final readonly class ContentScreen
     /**
      * @param bool $mayEdit whether the form to change the props by hand is offered
      *
-     * @return list<array{id: string, rank: int, component: string, label: string, excerpt: string, form: FormView, edit: FormView|null}>
+     * @return list<array{id: string, rank: int, component: string, label: string, excerpt: string, duplicable: bool, form: FormView|null, edit: FormView|null}>
      */
     private function sections(Document $document, ContentSubject $subject, bool $mayEdit): array
     {
@@ -345,8 +351,8 @@ final readonly class ContentScreen
                 // Changing a word by hand costs nothing: the right to change
                 // the page is enough, where the generator takes its own.
                 'edit' => $mayEdit && null !== $definition ? $this->sectionForms->build($definition, $section, $subject->url('update'))->createView() : null,
-                'form' => $this->forms
-                    ->createNamed(self::sectionFormName($section->id), ChangeType::class, ['section' => $section->id], ['section' => true, 'action' => $subject->url('section')])
+                'form' => null === $subject->offered('section') ? null : $this->forms
+                    ->createNamed(self::sectionFormName($section->id), ChangeType::class, ['section' => $section->id], ['section' => true, 'action' => $subject->offered('section')])
                     ->createView(),
             ];
         }
@@ -452,7 +458,7 @@ final readonly class ContentScreen
      */
     private function outcome(Request $request, ContentSubject $subject): ?array
     {
-        $id = $request->query->getInt(GenerationRunner::OUTCOME);
+        $id = $request->query->getInt(self::OUTCOME);
 
         if ($id <= 0) {
             return null;
@@ -527,7 +533,7 @@ final readonly class ContentScreen
      */
     private function headerOutcome(Request $request, ContentSubject $subject): ?array
     {
-        $outcome = null === $subject->target->item ? HeaderOutcome::fromQuery((string) $request->query->get(GenerationRunner::HEADER)) : null;
+        $outcome = null === $subject->target->item ? HeaderOutcome::fromQuery((string) $request->query->get(self::HEADER)) : null;
 
         if (!$outcome instanceof HeaderOutcome) {
             return null;

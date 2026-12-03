@@ -12,10 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Component;
+namespace OpenStudio\CmsBundle\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
-use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 
 /**
  * One call of the generator of components, as the ledger keeps it: what was
@@ -24,6 +23,12 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
  */
 final readonly class ComponentCandidate
 {
+    /** The outcome of a call that wrote a component, also after a copy. */
+    public const string COMPONENT = 'component';
+
+    /** The outcome of a call that found a component of the site already doing what was asked. */
+    public const string EXISTING = 'existing';
+
     /**
      * @param int $componentId the row of the component it changes; 0 for a new one
      */
@@ -40,7 +45,7 @@ final readonly class ComponentCandidate
         public int $turns,
         public int $durationMs,
         public ?\DateTimeInterface $createdAt,
-        public string $outcome = ComponentResult::COMPONENT,
+        public string $outcome = self::COMPONENT,
         public ?string $existing = null,
         public ?string $basedOn = null,
         public string $reason = '',
@@ -52,7 +57,7 @@ final readonly class ComponentCandidate
      */
     public function isExisting(): bool
     {
-        return ComponentResult::EXISTING === $this->outcome;
+        return self::EXISTING === $this->outcome;
     }
 
     /**

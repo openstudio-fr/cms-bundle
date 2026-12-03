@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 
@@ -637,9 +638,22 @@ final readonly class ComponentPropsReader
             $record,
             $required,
             $description,
-            $this->urls->generate(PickedRecord::from($record)->pickerRoute()),
+            $this->pickerAddress(PickedRecord::from($record)),
             PickedRecord::from($record)->isSearched(),
         );
+    }
+
+    /**
+     * The list the field picks its record from, null where the host serves no such list (a Symfony host has no
+     * products, categories nor folders): the field is then a plain number.
+     */
+    private function pickerAddress(PickedRecord $record): ?string
+    {
+        try {
+            return $this->urls->generate($record->pickerRoute());
+        } catch (RouteNotFoundException) {
+            return null;
+        }
     }
 
     /**

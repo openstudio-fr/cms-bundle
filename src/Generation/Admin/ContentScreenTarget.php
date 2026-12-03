@@ -12,19 +12,18 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
 use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
-use OpenStudio\CmsBundle\Generation\Admin\ContentSubject;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
-use Thelia\Model\Lang;
+use OpenStudio\CmsBundle\Locale\Language;
 
 /**
  * One content on the content screen, in the language being edited: what the
@@ -32,11 +31,12 @@ use Thelia\Model\Lang;
  * What only one family does (the fields of a page, the component the
  * generator may make) is its answer here, an empty one for the other.
  *
- * Built per request by `ContentTargetResolver`; not a service.
+ * Built per request by a `ContentTargetResolver`; not a service.
  */
 interface ContentScreenTarget
 {
-    public function lang(): Lang;
+    /** The language being edited. */
+    public function language(): Language;
 
     public function locale(): string;
 

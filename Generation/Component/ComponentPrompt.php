@@ -26,6 +26,7 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\Component\SampleMedia;
 use OpenStudio\CmsBundle\Generation\Component\SampleMediaItem;
@@ -324,15 +325,8 @@ final readonly class ComponentPrompt
      */
     public static function json(SiteComponent $component): string
     {
-        return json_encode([
-            'code' => $component->code,
-            'label' => $component->label,
-            'description' => $component->description,
-            'props' => json_encode($component->props, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
-            'sample' => json_encode((object) $component->sample, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
-            'template' => $component->template,
-            'css' => $component->css,
-        ], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PRETTY_PRINT);
+        // The core reads it back from the ledger (`ComponentCandidates::componentOf()`): one writing for both.
+        return ComponentCandidates::json($component);
     }
 
     /**

@@ -149,7 +149,7 @@ final class ComponentSaveTest extends AdminScreenTestCase
         $before = (string) $this->content($page)?->getPublishedHtml();
 
         self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>Typed in the controls</p>'])));
-        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_language_id=%d', $page->getId(), Lang::getDefaultLanguage()->getId()), $this->client->getResponse()->headers->get('Location'));
+        self::assertSame(\sprintf('/admin/cms/pages/%d/content?edit_locale=%s', $page->getId(), Lang::getDefaultLanguage()->getLocale()), $this->client->getResponse()->headers->get('Location'));
 
         $sections = Document::fromJson((string) $this->content($page)?->getDraftDocument())->sections;
         self::assertCount(2, $sections);

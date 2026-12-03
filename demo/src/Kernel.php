@@ -156,7 +156,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL');
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator');
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -226,6 +226,8 @@ final class Kernel extends BaseKernel
                     'viewer-settings' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_SETTINGS_VIEW']],
                     'viewer-media' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_MEDIA_VIEW']],
                     'viewer-menus' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_MENU_VIEW']],
+                    // Looks at the pages and changes them, without publishing: the content editor shows no publish button and refuses it.
+                    'editor-pages' => ['password' => 'editor', 'roles' => ['ROLE_CMS_PAGE_VIEW', 'ROLE_CMS_PAGE_UPDATE']],
                     // Signed in to the application and nothing more: no right on the CMS, as a customer account of a host.
                     'customer' => ['password' => 'customer', 'roles' => ['ROLE_USER']],
                 ]]],
@@ -264,6 +266,12 @@ final class Kernel extends BaseKernel
         $services->set(SignInController::class)->tag('controller.service_arguments');
         // A writer of a place of the application: the tag is autoconfigured.
         $services->set(ProbePlaceWriter::class);
+
+        if ('test' === $this->environment && '1' === self::variable('DEMO_GENERATOR_AVAILABLE')) {
+            // A host that says the generator is available before it serves its routes (what step 7 brings in two moves): the content screen must still draw none of its forms.
+            $services->set('App\Tests\Support\GeneratorAvailableEverywhere');
+            $services->alias(GeneratorAvailability::class, 'App\Tests\Support\GeneratorAvailableEverywhere');
+        }
 
         if ('test' === $this->environment) {
             // The logger keeps what it is given, for the tests that read the activity log (`App\Tests\Support\RecordingLogger`).

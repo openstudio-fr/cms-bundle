@@ -20,7 +20,7 @@
 {% block scripts_extra %}
     {# The rich-text editor of the back office, when a module answers the
        hook: the html props are textareas it upgrades, and textareas without it. #}
-    {{ safe_hook('wysiwyg.js', { location: 'cms-content-js' }) }}
+    {{ include('@CmsAdmin/_editor_scripts.html.twig', { location: 'cms-content-js' }) }}
     {# The picker of images, which content-editor.js binds on every form:
        loaded before it. #}
     {{ include('@TheliaCMSModule/backOffice/default-twig/media/_picker.html.twig', { media_picker_version: assets_version }) }}
@@ -88,7 +88,7 @@
                 </a>
             {% endif %}
 
-            {{ component('BoLanguageSwitcher', { currentLanguageId: subject.languageId }) }}
+            {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: subject.locale }) }}
 
             <div class="cms-content__actions">
                 {# Undo and Redo of the changes made on this screen, by whoever
@@ -186,7 +186,7 @@
                     {% endif %}
                 </div>
                 {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_notice.html.twig') }}
-                {% if not may_generate %}
+                {% if not may_generate and brief_form %}
                     <div class="alert alert-secondary small" role="status" data-testid="cms-content-no-right">
                         {{ 'Your profile may read this screen and publish, not ask the generator to write.'|trans({}, 'theliacms') }}
                     </div>
@@ -272,7 +272,7 @@
                 {% endif %}
 
                 {% set brief_heading = (not subject.hasContent ? 'Write it from a brief' : 'Write it again from a brief')|trans({}, 'theliacms') %}
-                {% set brief_body %}
+                {% set brief_body %}{% if brief_form %}{# No brief form where the host does not serve its route: the generator is the adapter's until step 7. #}
                     {% set replaces_draft = subject.hasContent %}
                     {% if replaces_draft %}
                         {# Writing from a brief throws the draft away: said where
@@ -312,7 +312,8 @@
                         <button type="submit" class="btn btn-primary" data-testid="cms-content-generate"{% if not may_generate %} disabled{% endif %}>
                             <i class="bi bi-stars" aria-hidden="true"></i> {{ (replaces_draft ? 'Replace the draft' : 'Write the draft')|trans({}, 'theliacms') }}
                         </button>
-                    {{ form_end(brief_form) }}
+                    {{ form_end(brief_form) }}{% endif %}
+
                 {% endset %}
 
                 {# Once the page has a brief, the screen recalls it in a few lines
@@ -321,7 +322,7 @@
                    writing it from a brief is a button away, never the first
                    thing shown. Without content nor brief, the form is the first
                    thing to fill. #}
-                {% if ai_page or last_brief %}
+                {% if brief_form and (ai_page or last_brief) %}
                 <section class="cms-content__section" data-testid="cms-content-brief">
                     {% if last_brief or subject.hasContent %}
                         {% if last_brief %}
@@ -363,7 +364,7 @@
                 {% endif %}
 
                 {% if sections is not empty %}
-                    {% if may_generate and ai_page %}
+                    {% if may_generate and ai_page and change_form %}
                         <section class="cms-content__section" data-testid="cms-content-change">
                             <h2 class="cms-content__heading">{{ 'Ask for a change'|trans({}, 'theliacms') }}</h2>
                             <p class="text-muted small">{{ 'On the whole draft: the sections the change does not concern are kept as they are.'|trans({}, 'theliacms') }}</p>
@@ -471,7 +472,7 @@
                                             {{ include('@TheliaCMSModule/backOffice/default-twig/content/_section_form.html.twig', { form: section.edit, component: section.component }) }}
                                         </dialog>
                                     {% endif %}
-                                    {% if may_generate and ai_page %}
+                                    {% if may_generate and ai_page and section.form %}
                                         <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-rewrite-{{ section.id }}" data-cms-dialog-open data-testid="cms-section-rewrite-open-{{ section.id }}">
                                             {{ 'Rewrite this section'|trans({}, 'theliacms') }}
                                         </button>

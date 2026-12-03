@@ -25,7 +25,7 @@ use OpenStudio\CmsBundle\Generation\GenerationTarget;
 final readonly class ContentSubject
 {
     /**
-     * @param array<string, string>                                              $routes              the screen, generate, revise, section, update, remove, translate, translation and publish routes, with their parameters
+     * @param array<string, string>                                              $routes              the screen, generate, revise, section, update, remove, translate, translation and publish routes, with their parameters; the routes of the generator only where the host serves them
      * @param list<array{locale: string, label: string}>                         $translationSources  the languages the target holds a draft in, to write this one from
      * @param bool                                                               $publishable         false for the model of a page type, which is never published
      * @param string|null                                                        $draftPagePreviewUrl the whole page showing the draft: the page itself, or the page of a catalogue item when the item has one online
@@ -37,7 +37,6 @@ final readonly class ContentSubject
     public function __construct(
         public GenerationTarget $target,
         public string $locale,
-        public int $languageId,
         public string $statusLabel,
         public string $statusBadgeClass,
         public string $backUrl,
@@ -75,5 +74,13 @@ final readonly class ContentSubject
     public function url(string $action): string
     {
         return $this->routes[$action] ?? throw new \LogicException(\sprintf('The content screen has no "%s" route.', $action));
+    }
+
+    /**
+     * The address of an action the host may not serve (the generator, until every host has it): null when it does not.
+     */
+    public function offered(string $action): ?string
+    {
+        return $this->routes[$action] ?? null;
     }
 }
