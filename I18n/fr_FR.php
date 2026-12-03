@@ -848,6 +848,7 @@ return [
     'Written' => 'Écrit',
     'You are not allowed to use the generator.' => 'Vous n’êtes pas autorisé à utiliser le générateur.',
     'Your profile may read this screen and publish, not ask the generator to write.' => 'Votre profil peut lire cet écran et publier, pas demander au générateur d’écrire.',
+    'Your profile may read this screen, not ask the generator to write.' => 'Votre profil peut lire cet écran, pas demander au générateur d’écrire.',
     'families, professionals, first-time buyers…' => 'familles, professionnels, premiers acheteurs…',
     'warm, direct, institutional…' => 'chaleureux, direct, institutionnel…',
     'Edit by hand' => 'Modifier à la main',
