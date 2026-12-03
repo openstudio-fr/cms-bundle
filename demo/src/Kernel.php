@@ -29,6 +29,8 @@ use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\DocumentRenderer;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
+use OpenStudio\CmsBundle\Content\SectionAvailability;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
@@ -83,6 +85,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -228,6 +231,9 @@ final class Kernel extends BaseKernel
                     'viewer-menus' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_MENU_VIEW']],
                     // Looks at the pages and changes them, without publishing: the content editor shows no publish button and refuses it.
                     'editor-pages' => ['password' => 'editor', 'roles' => ['ROLE_CMS_PAGE_VIEW', 'ROLE_CMS_PAGE_UPDATE']],
+                    // The screens of the components: the settings alone, the settings changed (no custom code), the settings and the pages looked at.
+                    'editor-settings' => ['password' => 'editor', 'roles' => ['ROLE_CMS_SETTINGS_VIEW', 'ROLE_CMS_SETTINGS_UPDATE']],
+                    'viewer-settings-pages' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_SETTINGS_VIEW', 'ROLE_CMS_PAGE_VIEW']],
                     // Signed in to the application and nothing more: no right on the CMS, as a customer account of a host.
                     'customer' => ['password' => 'customer', 'roles' => ['ROLE_USER']],
                 ]]],
@@ -310,6 +316,9 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.GeneratorAvailability::class, GeneratorAvailability::class)->public();
             $services->alias('test.'.ToolkitAddresses::class, ToolkitAddresses::class)->public();
             $services->alias('test.'.PreviewLink::class, PreviewLink::class)->public();
+            $services->alias('test.'.ComponentPreviewLink::class, ComponentPreviewLink::class)->public();
+            $services->alias('test.'.SectionCatalog::class, SectionCatalog::class)->public();
+            $services->alias('test.'.SectionAvailability::class, SectionAvailability::class)->public();
             $services->alias('test.'.CmsMenuWriter::class, CmsMenuWriter::class)->public();
             $services->alias('test.'.CmsMenuRepository::class, CmsMenuRepository::class)->public();
             $services->alias('test.'.IconNames::class, IconNames::class)->public();

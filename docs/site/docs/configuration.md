@@ -33,6 +33,14 @@ The route `cms.page.preview` (`/cms-preview/{id}/{locale}/{expires}/{signature}`
 1. `framework.secret` set to a value of your own. The signature is derived from it, so rotating the secret revokes every link already shared. A link also expires 72 hours after it was made.
 2. A firewall, or an `access_control` rule, that leaves `/cms-preview/` open to anonymous visitors. A host whose firewall closes every path must add it, or the link redirects to the sign-in page.
 
+## Signed preview of a component
+
+The route `cms.component.preview` (`/cms-component-preview/{subject}/{locale}/{expires}/{signature}`) is public and signed, like the page preview, with the same `framework.secret`. A link is valid one hour. Your application provides:
+
+1. `framework.secret` set to a value of your own.
+2. A firewall, or an `access_control` rule, that leaves `/cms-component-preview/` open to anonymous visitors: a host whose firewall closes every path must add it, or the frame of a component screen redirects to the sign-in page.
+3. The session of the administrator on that path. A GET needs nobody, but a POST (the preview with the props typed in the controls) is refused unless an administrator is signed in, so the firewall that serves the path must read the session (the firewall of the demonstration application is a single `main` firewall with no `access_control`, which does).
+
 ## Arguments of `SymfonyServices::configure()`
 
 | Argument | Type | Default | Effect |

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Preview;
+namespace OpenStudio\CmsBundle\Preview;
 
 use OpenStudio\CmsBundle\Content\EmbedFacade;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
@@ -32,8 +32,6 @@ use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PublishedPage;
-use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
-use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

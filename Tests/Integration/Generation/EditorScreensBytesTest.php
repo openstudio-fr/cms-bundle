@@ -36,8 +36,9 @@ use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
  * One difference the lots allow: the links name the language by its locale (`edit_locale=en_US`, the parameter of
  * every screen of the core), where `main` named it by its identifier (`edit_language_id=2`). Lot 6F1 changed the back
  * link of the editor of a page of a kind (both land on the list of pages in the same language: `KindScreenTest`), lot
- * 6F2 every link and form of the editor of a page (the screen reads both). Each is written back as `main` wrote it,
- * with the identifier of that locale, before comparing, so the fixtures stay the bytes of `main`.
+ * 6F2 every link and form of the editor of a page (the screen reads both), lot 6F3 the options of the language a
+ * component is added to a page in (`cms-component-language`, posted as a locale). Each is written back as `main`
+ * wrote it, with the identifier of that locale, before comparing, so the fixtures stay the bytes of `main`.
  *
  * The generation is unavailable in the database of the tests (no connection, no model): the screens are recorded so,
  * the AI of the shop being the real answer of the shop (`$this->ai` turned off for every usage), and the editor of a page
@@ -225,9 +226,20 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
             $ids[(string) $lang->getLocale()] = (int) $lang->getId();
         }
 
-        return (string) preg_replace_callback(
+        $html = (string) preg_replace_callback(
             '#edit_locale=([A-Za-z_]+)#',
             static fn (array $found): string => 'edit_language_id='.($ids[$found[1]] ?? $found[1]),
+            $html,
+        );
+
+        // The options of the language a component is added to a page in, and of that select only.
+        return (string) preg_replace_callback(
+            '#<select\b[^>]*\bid="cms-component-language"[^>]*>.*?</select>#s',
+            static fn (array $select): string => (string) preg_replace_callback(
+                '#(<option value=")([A-Za-z_]+)(")#',
+                static fn (array $found): string => $found[1].($ids[$found[2]] ?? $found[2]).$found[3],
+                $select[0],
+            ),
             $html,
         );
     }

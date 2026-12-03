@@ -9,6 +9,16 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
+- **The component screens are served on a Symfony host, with their signed preview.** Twelve routes
+  (`admin.cms.components.{list,availability,show,add_to_page}` and
+  `admin.cms.components.site.{new,candidate,keep,show,promote,sample,copy,delete}`) and the public
+  `cms.component.preview` (`/cms-component-preview/…`, signed from `framework.secret`, valid one hour) are served
+  in the core, on Thelia as on Symfony; the route names and addresses are unchanged. A POST to the preview, which
+  draws the component with typed props, needs a signed-in administrator and the token of the back office. The
+  "Components" entry shows in the navigation of a Symfony host. Asking the generator for a component
+  (`admin.cms.components.site.generate`) stays a Thelia screen until step 7: the forms, links and notices that call
+  it are drawn only where that route exists. The default layout of a Symfony host loads a script of its own,
+  `cms-admin.js`, to open the "add to the page" dialog.
 - **The content editor of a page is served on a Symfony host.** Eleven routes
   (`admin.cms.pages.content.{edit,update,remove,move,duplicate,add,restore,translation,undo,redo,publish}`)
   edit and publish the draft of a page in the core, on Thelia as on Symfony; the route names are unchanged. The
@@ -17,6 +27,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The form that adds a component to a page posts the language as a locale.** The `language` field holds `fr_FR`
+  where it held a language identifier; a post with an identifier is refused as an unknown language.
 - **The content editor of a page links with `edit_locale`.** The links, the redirects and the forms of the editor
   (including the redirect after a component is added to a page) carry `edit_locale=fr_FR` where they carried
   `edit_language_id=<id>`; the former parameter is still read.

@@ -160,11 +160,18 @@ Added by `SymfonyRoutes::configure()`:
 | `openstudio_cms_sitemap` | `/sitemap.xml` | GET, HEAD | The sitemap |
 | `cms.form.submit` | `/cms-form/{code}` | POST | A form posted as HTML: see [Forms](forms.md) |
 | `cms.page.preview` | `/cms-preview/{id}/{locale}/{expires}/{signature}` | GET | The draft of a page, for whoever holds the signed link: see below |
+| `cms.component.preview` | `/cms-component-preview/{subject}/{locale}/{expires}/{signature}` | GET, POST | A component alone on a page of the theme, for the frame of its screen: see below |
 
 ### Signed preview of a draft
 
 `cms.page.preview` shows the draft of one page in one language, as the page will look, to a reader with no account. The link is the whole authorisation: `PreviewLink::urlFor($pageId, $locale)` builds it, with an expiry date 72 hours ahead and a signature (HMAC-SHA256 of the page, the language and the expiry, keyed from `framework.secret`). Nothing is stored. A link that is expired, forged, or for a page or language that has no draft answers 404. `?content=1` draws the sections alone, without the header, footer or title of the page template.
 
-The answer carries `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store, max-age=0`, and the content security policy of the site when it is on. The route is public: a firewall that closes every path must leave `/cms-preview/` open (see [Configuration](configuration.md#signed-preview-of-a-draft)). No screen of a Symfony host builds such a link yet.
+The answer carries `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store, max-age=0`, and the content security policy of the site when it is on. The route is public: a firewall that closes every path must leave `/cms-preview/` open (see [Configuration](configuration.md#signed-preview-of-a-draft)). On a Symfony host the content editor of pages builds it.
+
+### Signed preview of a component
+
+`cms.component.preview` draws one component of the catalogue, or a component the site has just generated (`candidate-{id}`), alone in the page template of the theme, in one language: the frame of the component screens. [`ComponentPreviewLink`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Preview/ComponentPreviewLink.php) builds the address, signed with HMAC-SHA256 from `framework.secret` like the page preview, valid one hour. Nothing is stored. An expired or forged link, or an unknown component, answers 404. A GET draws the sample of the component; `?content=1` leaves out the header, footer and title of the page template.
+
+A POST draws the component with the props typed in the controls of its screen. The signed link is not enough for it: an administrator must be signed in, and the form carries the token of the back office (see [the guard](back-office.md#the-guard)); otherwise the answer is 403. The firewall must therefore see the session on this path. Like the page preview, the answer is `noindex, nofollow`, `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store`, and the route is public: a firewall that closes every path must leave `/cms-component-preview/` open (see [Configuration](configuration.md#signed-preview-of-a-component)).
 
 The media addresses are on [Media library](media-library.md), the API on [Read API](read-api.md), the screens on [Back-office screens](back-office.md).

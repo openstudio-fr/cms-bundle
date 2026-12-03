@@ -2334,7 +2334,7 @@ Decided on 2026-11-27; 6C split into 6C1a, 6C1b, 6C2 and 6C3 on 2026-11-30 (deve
 | 6F2 (done) | The content editor of pages: the item routes in a controller Thelia only, the AI routes in an adapter controller until step 7 |
 | 6F3 | The component screens and their signed preview |
 | 6F4 | The header zone |
-| 6G | Plugging the showcase in: `SectionStories` handed to the showcase package; Flexy keeps its toolkit until its 1.7.0 |
+| 6G | Plugging the showcase in: `SectionStories` handed to the showcase package, and the bundle plugged in as a provider (ADR bundle 0002, decision 2; widened on 2026-12-03, developer's decision): the components of its catalogue, the components switched off left out, and its own preview address drawn through the theme, by decorating the package's `PreviewUrlGeneratorInterface` for its library and handing every other library to the inner service (an alias would take Flexy's preview too); Flexy keeps its toolkit until its 1.7.0 |
 | 6H | The Phoenix bridge, a package of its own (private registry of `phoenix-twig`): layout, side navigation, toasts and form theme, mapped to `CmsAdmin` |
 | 6I | Closing in a browser: every screen in the demonstration host, with and without the bridge; the showcase shows every component |
 

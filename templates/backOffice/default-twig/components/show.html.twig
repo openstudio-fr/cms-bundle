@@ -27,7 +27,7 @@
         {# As on the content screen: the rich-text editor of the back office
            when a module answers the hook, the pickers a form binds, then the
            behaviours of the form. #}
-        {{ safe_hook('wysiwyg.js', { location: 'cms-content-js' }) }}
+        {{ include('@CmsAdmin/_editor_scripts.html.twig', { location: 'cms-content-js' }) }}
         {{ include('@TheliaCMSModule/backOffice/default-twig/media/_picker.html.twig', { media_picker_version: assets_version }) }}
         {{ include('@TheliaCMSModule/backOffice/default-twig/content/_image_crop.html.twig') }}
         {{ include('@TheliaCMSModule/backOffice/default-twig/_record_picker.html.twig') }}
@@ -172,7 +172,7 @@
                         {# The props typed here draw the frame beside and are kept nowhere. #}
                         {% form_theme controls with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_section_form_theme.html.twig']) only %}
                         {% import '@TheliaCMSModule/backOffice/default-twig/content/_section_form.html.twig' as section_form %}
-                        <div data-cms-props-pane="edit" data-cms-picker-locale="{{ app.request.locale }}"
+                        <div data-cms-props-pane="edit" data-cms-picker-locale="{{ frame_locale }}"
                              data-cms-preview-labels="{{ {
                                  ratios: 'Proportions'|trans({}, 'theliacms'),
                                  imageRatio: 'Ratio of the image'|trans({}, 'theliacms'),
@@ -259,7 +259,7 @@
                another from it, read its code; its deletion last, apart. #}
             <section class="cms-content__section">
                 <h3 class="h6 text-uppercase text-muted">{{ 'Make it change'|trans({}, 'theliacms') }}</h3>
-                {% if may_ask and cms_ai_available('theliacms.component') %}
+                {% if may_ask and cms_ai_available('theliacms.component') and cms_route_exists('admin.cms.components.site.generate') %}
                     {{ include('@TheliaCMSModule/backOffice/default-twig/components/site/_request_form.html.twig', {
                         testid: 'cms-site-component-change',
                         hidden: { component: component.code },
@@ -268,7 +268,7 @@
                         help: 'You see the new version before it replaces this one.'|trans({}, 'theliacms'),
                         button: 'Change it'|trans({}, 'theliacms'),
                     }) }}
-                {% elseif may_ask %}
+                {% elseif may_ask and cms_route_exists('admin.cms.components.site.generate') %}
                     <p class="text-muted small">{{ 'The generator is not available: the AI of the shop is turned off, or no model is set up for components. Turn it on in the AI settings of Thelia.'|trans({}, 'theliacms') }}</p>
                 {% endif %}
                 {# Each request opens the version it gave. #}
@@ -356,7 +356,7 @@
     {% if controls and may_add_to_page %}
         <div class="modal fade" id="cms-component-add-dialog" tabindex="-1" aria-labelledby="cms-component-add-title" aria-hidden="true">
             <div class="modal-dialog">
-                <div class="modal-content" data-cms-picker-locale="{{ app.request.locale }}" data-testid="cms-component-add-to-page">
+                <div class="modal-content" data-cms-picker-locale="{{ frame_locale }}" data-testid="cms-component-add-to-page">
                     <div class="modal-header">
                         <h2 class="modal-title fs-6" id="cms-component-add-title">{{ 'Add to a page'|trans({}, 'theliacms') }}</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans({}, 'theliacms') }}"></button>
@@ -365,13 +365,13 @@
                         <div class="mb-3">
                             <label class="form-label" for="cms-component-page">{{ 'Page'|trans({}, 'theliacms') }}</label>
                             <input type="number" min="1" class="form-control" id="cms-component-page" name="page" form="cms-component-controls" aria-describedby="cms-component-page-help"
-                                   data-cms-picker="{{ path('admin.cms.partials.sources.pages', { locale: app.request.locale }) }}" data-cms-picker-searchable="1" data-testid="cms-component-page">
+                                   data-cms-picker="{{ path('admin.cms.partials.sources.pages', { locale: frame_locale }) }}" data-cms-picker-searchable="1" data-testid="cms-component-page">
                         </div>
                         <div class="mb-2">
                             <label class="form-label" for="cms-component-language">{{ 'Language'|trans({}, 'theliacms') }}</label>
                             <select class="form-select" id="cms-component-language" name="language" form="cms-component-controls" data-testid="cms-component-language">
                                 {% for language in languages %}
-                                    <option value="{{ language.id }}"{{ language.id == default_language ? ' selected' }}>{{ language.title }}</option>
+                                    <option value="{{ language.locale }}"{{ language.locale == default_language ? ' selected' }}>{{ language.title }}</option>
                                 {% endfor %}
                             </select>
                         </div>

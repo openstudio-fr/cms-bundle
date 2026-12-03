@@ -52,7 +52,7 @@ final class MediaScreenTest extends WebTestCase
         parent::tearDown();
     }
 
-    public function testTheNavigationOfTheHostOffersTheMediaBetweenTheFormsAndTheSkills(): void
+    public function testTheNavigationOfTheHostOffersTheMediaBetweenTheFormsAndTheComponents(): void
     {
         $links = $this->openScreen(self::LIST)->filterXPath('//*[@data-testid="bo-nav-cms"]//a');
         $paths = $links->each(static fn (Crawler $link): string => (string) parse_url((string) $link->attr('href'), \PHP_URL_PATH));
@@ -60,7 +60,7 @@ final class MediaScreenTest extends WebTestCase
         self::assertContains(self::LIST, $paths, 'The entry of the navigation.');
         $order = array_values(array_filter($paths, static fn (string $path): bool => str_starts_with($path, '/admin/cms')));
         self::assertSame(array_search('/admin/cms/forms', $order, true) + 1, array_search(self::LIST, $order, true), 'After the forms.');
-        self::assertSame(array_search(self::LIST, $order, true) + 1, array_search('/admin/cms/skills', $order, true), 'Before the skills.');
+        self::assertSame(array_search(self::LIST, $order, true) + 1, array_search('/admin/cms/components', $order, true), 'Before the components.');
         self::assertSame(1, $this->lastScreen()->filterXPath('//*[@data-testid="bo-nav-cms"]//a[contains(concat(" ", normalize-space(@class), " "), " active ")]')->count());
         self::assertSame(self::LIST, (string) parse_url((string) $this->lastScreen()->filterXPath('//*[@data-testid="bo-nav-cms"]//a[contains(concat(" ", normalize-space(@class), " "), " active ")]')->attr('href'), \PHP_URL_PATH), 'The screen lights its own entry.');
     }

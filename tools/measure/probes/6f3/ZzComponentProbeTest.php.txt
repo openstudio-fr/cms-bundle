@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TheliaCMS\Tests\Integration\Probe;
+
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use Thelia\Domain\Ai\AiGatewayInterface;
+use Thelia\Model\Map\LangTableMap;
+use TheliaCMS\Generation\Component\ComponentPrompt;
+use TheliaCMS\Model\Map\CmsComponentTableMap;
+use TheliaCMS\Model\Map\CmsPageContentTableMap;
+use TheliaCMS\Model\Map\CmsPageGenerationTableMap;
+use TheliaCMS\Model\Map\CmsPageI18nTableMap;
+use TheliaCMS\Model\Map\CmsPageTableMap;
+use TheliaCMS\Tests\Integration\CountsStatements;
+use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+
+/**
+ * Throwaway probe of lot 6F3: statements of a whole request on each component screen.
+ */
+final class ZzComponentProbeTest extends AdminScreenTestCase
+{
+    use CountsStatements;
+
+    private const array MAPS = [CmsPageTableMap::class, CmsPageI18nTableMap::class, CmsPageContentTableMap::class, LangTableMap::class, CmsComponentTableMap::class, CmsPageGenerationTableMap::class];
+
+    public function testProbe(): void
+    {
+        $api = new FakeAiGateway();
+        static::getContainer()->set(AiGatewayInterface::class, $api);
+        $repository = $this->getService(SiteComponentRepository::class);
+        $repository->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
+        $theme = null;
+
+        foreach ($this->getService(SectionCatalog::class)->all() as $name => $definition) {
+            if ($definition instanceof ThemeComponentSection) {
+                $theme = $name;
+                break;
+            }
+        }
+
+        self::assertNotNull($theme);
+        $form = SectionFormBuilder::COMPONENT_FORM;
+
+        // GETs (warm-up first)
+        $this->get('list GET', '/admin/cms/components');
+        $this->get('show theme GET', '/admin/cms/components/'.$theme);
+        $this->get('show site GET', '/admin/cms/components/Site:PriceTable');
+        $this->get('site.new GET', '/admin/cms/components/site/new');
+
+        // candidate: made through the generate POST with a fake answer
+        $api->answer(FakeAiGateway::response(ComponentPrompt::json(PriceTable::component())));
+        $new = $this->screen('/admin/cms/components/site/new');
+        $token = $this->tokenOfTheForm($new, '/admin/cms/components/site/generate');
+        self::assertSame(302, $this->send('POST', '/admin/cms/components/site/generate', ['_token' => $token, 'request' => 'Un tableau de prix.']));
+        $candidate = (string) $this->client->getResponse()->headers->get('Location');
+        $this->get('site.candidate GET', $candidate);
+
+        // availability POST
+        $list = $this->screen('/admin/cms/components');
+        $token = $this->tokenOfTheForm($list, '/admin/cms/components/availability');
+        $this->post('availability POST', '/admin/cms/components/availability', ['_token' => $token, 'component' => 'Partial:cms-form', 'offered' => '0'], 302);
+        $this->post('availability POST back', '/admin/cms/components/availability', ['_token' => $token, 'component' => 'Partial:cms-form', 'offered' => '1'], 302);
+
+        // site.sample POST (props typed in the controls of the site component screen)
+        $screen = $this->screen('/admin/cms/components/Site:PriceTable');
+        $typed = $screen->filter('form[data-cms-preview-form]')->form();
+        $sampleToken = (string) $screen->filter('form[data-cms-preview-form] input[name="_token"]')->attr('value');
+        $values = $typed->getPhpValues();
+        $this->post('site.sample POST', '/admin/cms/components/site/PriceTable/sample', $values, 302);
+
+        // preview GETs and POST
+        $frame = (string) parse_url($this->getService(ComponentPreviewLink::class)->section(RichTextSection::NAME, 'en_US'), \PHP_URL_PATH);
+        $this->get('preview GET', $frame);
+        $siteFrame = (string) parse_url($this->getService(ComponentPreviewLink::class)->section('Site:PriceTable', 'en_US'), \PHP_URL_PATH);
+        $this->get('preview site GET', $siteFrame);
+        $rich = $this->screen('/admin/cms/components/'.RichTextSection::NAME);
+        $richToken = (string) $rich->filter('form[data-cms-preview-form] input[name="_token"]')->attr('value');
+        $this->post('preview POST', $frame, ['_token' => $richToken, $form => ['html' => '<p>Typed in the controls</p>']], 200);
+
+        // add to page (as ZzAddToPageProbeTest)
+        $page = $this->createPage('Probe add', published: false);
+        $screen = $this->screen('/admin/cms/components/cms:richtext');
+        $addToken = $this->tokenOfTheScripts($screen);
+        $default = (int) \Thelia\Model\Lang::getDefaultLanguage()->getId();
+        $this->post('add_to_page POST', '/admin/cms/components/cms:richtext/add-to-page', ['_token' => $addToken, 'page' => $page->getId(), 'language' => $default, 'html' => '<p>X</p>'], null);
+    }
+
+    private function get(string $label, string $url): void
+    {
+        $this->screenOrAny($url);
+        $this->forgetWhatWasRead(self::MAPS);
+        $status = 0;
+        $count = $this->statementsFor(function () use ($url, &$status): void { $status = $this->send('GET', $url); });
+        $this->report($label, $count, $status);
+    }
+
+    private function post(string $label, string $url, array $parameters, ?int $expected): void
+    {
+        $this->forgetWhatWasRead(self::MAPS);
+        $status = 0;
+        $count = $this->statementsFor(function () use ($url, $parameters, &$status): void { $status = $this->send('POST', $url, $parameters); });
+        $this->report($label, $count, $status);
+        if (null !== $expected) {
+            self::assertSame($expected, $status, $label);
+        }
+    }
+
+    private function screenOrAny(string $url): void
+    {
+        $this->send('GET', $url);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), $url);
+    }
+
+    private function report(string $what, int $count, int $status): void
+    {
+        fwrite(\STDERR, \sprintf("PROBE %s: %d (status %d)\n", $what, $count, $status));
+    }
+}

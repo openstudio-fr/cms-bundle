@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TheliaCMS\Tests\Integration\Probe;
+
+use Thelia\Model\Lang;
+use Thelia\Model\Map\LangTableMap;
+use TheliaCMS\Model\Map\CmsPageContentTableMap;
+use TheliaCMS\Model\Map\CmsPageI18nTableMap;
+use TheliaCMS\Model\Map\CmsPageTableMap;
+use TheliaCMS\Tests\Integration\CountsStatements;
+use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+
+/**
+ * Throwaway probe of lot 6F2: the statements of POST /admin/cms/components/{name}/add-to-page, cold static caches of
+ * Lang each time, with the language posted (the lookup `TheliaLanguageIds::idOf()` runs) and without (it does not).
+ */
+final class ZzAddToPageProbeTest extends AdminScreenTestCase
+{
+    use CountsStatements;
+
+    public function testProbe(): void
+    {
+        $page = $this->createPage('Probe add', published: false);
+        $screen = $this->screen('/admin/cms/components/cms:richtext');
+        $token = $this->tokenOfTheScripts($screen);
+        $maps = [CmsPageTableMap::class, CmsPageI18nTableMap::class, CmsPageContentTableMap::class, LangTableMap::class];
+        $post = function (int $language) use ($page, $token): int {
+            return $this->send('POST', '/admin/cms/components/cms:richtext/add-to-page', ['_token' => $token, 'page' => $page->getId(), 'language' => $language, 'html' => '<p>X</p>']);
+        };
+        $default = (int) Lang::getDefaultLanguage()->getId();
+
+        $post($default);
+
+        foreach (['with language' => $default, 'without language' => 0, 'with language again' => $default, 'without language again' => 0] as $label => $language) {
+            $this->forgetWhatWasRead($maps);
+            Lang::resetDefaultLanguageCache();
+            Lang::resetActiveLangsCache();
+            $status = 0;
+            $statements = $this->statementsSentBy(function () use ($post, $language, &$status): void {
+                $status = $post($language);
+            });
+            $lang = array_values(array_filter($statements, static fn (string $s): bool => str_contains($s, '`lang`')));
+            fwrite(\STDERR, \sprintf("PROBE add-to-page %s: status %d, %d statements, %d on lang\n", $label, $status, \count($statements), \count($lang)));
+
+            foreach ($lang as $query) {
+                fwrite(\STDERR, '    '.substr(preg_replace('/\s+/', ' ', $query), 0, 170)."\n");
+            }
+        }
+    }
+}

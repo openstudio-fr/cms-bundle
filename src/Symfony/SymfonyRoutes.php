@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony;
 
+use OpenStudio\CmsBundle\Component\Admin\CmsComponentAdminController;
+use OpenStudio\CmsBundle\Component\Admin\CmsComponentScreenController;
+use OpenStudio\CmsBundle\Component\Admin\CmsSiteComponentController;
+use OpenStudio\CmsBundle\Component\Admin\ComponentToPageController;
 use OpenStudio\CmsBundle\Documentation\CmsDocumentationController;
 use OpenStudio\CmsBundle\Form\Admin\CmsFormAdminController;
 use OpenStudio\CmsBundle\Form\Admin\CmsSubmissionAdminController;
@@ -36,6 +40,7 @@ use OpenStudio\CmsBundle\Page\Admin\LinkedPagesController;
 use OpenStudio\CmsBundle\Partial\Admin\CmsPartialController;
 use OpenStudio\CmsBundle\Partial\Admin\PageSourceController;
 use OpenStudio\CmsBundle\Preview\CmsPagePreviewController;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewController;
 use OpenStudio\CmsBundle\Script\Admin\CmsScriptAdminController;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Settings\Admin\CmsSettingsController;
@@ -70,13 +75,13 @@ final class SymfonyRoutes
             ->methods(['GET', 'HEAD'])
             ->requirements(['id' => '\d{1,18}']);
 
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsFormSubmitController::class, CmsPagePreviewController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, ComponentPreviewController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 
         // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there): the tags, the
-        // forms and their answers, the skills, the documentation, the settings, the sources of the pickers (pages, menus, forms, icons) and the render of a block, the media library with the preparation of its SVG files, the menus, the content editor of a page (by hand: the generator stays the Thelia adapter's until step 7), and the scripts, which the guard keeps closed (404) for everybody.
-        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class, CmsMenuAdminController::class, PageContentController::class] as $controller) {
+        // forms and their answers, the skills, the documentation, the settings, the sources of the pickers (pages, menus, forms, icons) and the render of a block, the media library with the preparation of its SVG files, the menus, the content editor of a page (by hand: the generator stays the Thelia adapter's until step 7), the components (their list, their page, the components made on the site and a component added to a page; asking the generator for one stays the Thelia adapter's), and the scripts, which the guard keeps closed (404) for everybody.
+        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsSiteComponentController::class, ComponentToPageController::class, CmsComponentScreenController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 
