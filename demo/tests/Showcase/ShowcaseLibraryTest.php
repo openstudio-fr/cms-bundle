@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Symfony\Component\ShowcaseToolkitAddresses;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 use TheliaCMS\Tests\Contract\Showcase\ShowcaseLibraryContract;
 use Twig\Environment;
 
@@ -122,6 +123,19 @@ final class ShowcaseLibraryTest extends WebTestCase
         $component = $this->openScreen('/admin/cms/components/'.RichTextSection::NAME)->filterXPath('//*[@data-testid="cms-component-toolkit"]');
         self::assertSame(1, $component->count());
         self::assertSame('/_showcase/cms/cms:richtext', $component->attr('href'), 'The page of a component links to its own page in the showcase.');
+    }
+
+    public function testAUserTheShowcaseRefusesSeesNoLinkToIt(): void
+    {
+        // The access rule of the showcase is ROLE_CMS_ADMIN (the kernel), and in debug it lets everyone in: a kernel
+        // without debug, and a viewer of the settings, who opens the components.
+        self::ensureKernelShutdown();
+        $this->client = self::createClient(['debug' => false]);
+        $this->client->loginUser(new InMemoryUser('viewer-settings', 'viewer', ['ROLE_CMS_SETTINGS_VIEW']), 'main');
+
+        self::assertSame(0, $this->openScreen('/admin/cms/components')->filterXPath('//*[@data-testid="cms-components-toolkit"]')->count());
+        self::assertSame(0, $this->openScreen('/admin/cms/components/'.RichTextSection::NAME)->filterXPath('//*[@data-testid="cms-component-toolkit"]')->count());
+        self::assertSame(404, $this->sendRequest('GET', '/_showcase/'), 'The link would have led to a page the showcase refuses.');
     }
 
     public function testTheToolkitOfThisHostIsTheShowcaseWhereItsRoutesAreImportedAndTheRequestMayOpenIt(): void

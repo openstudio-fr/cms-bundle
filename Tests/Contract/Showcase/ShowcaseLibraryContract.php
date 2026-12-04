@@ -134,12 +134,19 @@ trait ShowcaseLibraryContract
 
     public function testTheAddressOfAFrameIsSignedForTheComponentItNames(): void
     {
-        $markup = $this->twig()->createTemplate((string) $this->exampleOf(RichTextSection::NAME)->source)->render();
-        preg_match('#<iframe src="(/cms-component-preview/section-cms:richtext/[^"]+)"#', $markup, $matches);
+        // Another component than the free text, whose frame the case above opens.
+        $name = $this->aComponentToPutAway();
+        $markup = $this->twig()->createTemplate((string) $this->exampleOf($name)->source)->render();
+
+        self::assertSame(1, preg_match('#<iframe src="(/cms-component-preview/[^"]+)"#', $markup, $matches), 'The frame names the address of the preview: '.$markup);
+        $address = html_entity_decode($matches[1]);
+        self::assertStringContainsString('/section-'.$name.'/', rawurldecode($address), 'The frame of a component is the preview of that component.');
+        self::assertSame(200, $this->fetchFrame($address)['status']);
 
         // Another component under the same signature: the preview refuses it.
-        $forged = str_replace('section-cms:richtext', 'section-cms:image', html_entity_decode($matches[1]));
+        $forged = (string) preg_replace('#/section-[^/]+/#', '/section-'.RichTextSection::NAME.'/', $address, 1);
 
+        self::assertNotSame($address, $forged);
         self::assertSame(404, $this->fetchFrame($forged)['status']);
     }
 
