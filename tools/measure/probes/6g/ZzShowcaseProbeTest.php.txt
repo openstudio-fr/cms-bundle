@@ -43,12 +43,12 @@ final class ZzShowcaseProbeTest extends AdminScreenTestCase
 
         self::assertNotNull($theme, 'The host has a theme with components.');
 
-        $this->count('list', '/admin/cms/components');
-        $this->count('show module section', '/admin/cms/components/'.RichTextSection::NAME);
-        $this->count('show theme component', '/admin/cms/components/'.$theme);
+        $this->measure('list', '/admin/cms/components');
+        $this->measure('show module section', '/admin/cms/components/'.RichTextSection::NAME);
+        $this->measure('show theme component', '/admin/cms/components/'.$theme);
     }
 
-    private function count(string $label, string $url): void
+    private function measure(string $label, string $url): void
     {
         $this->send('GET', $url);
         self::assertSame(200, $this->client->getResponse()->getStatusCode(), $url);

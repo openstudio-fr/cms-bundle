@@ -171,6 +171,19 @@ final class CmsComponentLibraryTest extends TestCase
         }
     }
 
+    public function testTheFrameOfAnExampleFollowsTheHeightOfItsSectionAndFallsBackTo480Pixels(): void
+    {
+        $source = (string) iterator_to_array($this->examples->getExamples(), false)[0]->source;
+
+        self::assertStringContainsString('height: 480px', $source, 'Until it is measured, and when it cannot be.');
+        self::assertSame(1, preg_match('/ onload="([^"]+)"/', $source, $handler), 'The frame measures its content once loaded.');
+        self::assertStringContainsString('this.style.height=this.contentDocument.documentElement.scrollHeight', $handler[1]);
+        self::assertMatchesRegularExpression('/^try\{.+\}catch\(e\)\{\}$/', $handler[1], 'A document that cannot be read leaves the frame as it is.');
+        self::assertSame(1, substr_count($source, '{{'), 'The handler holds no Twig of its own: the only expression is the address of the preview.');
+        self::assertStringNotContainsString('{%', $source);
+        self::assertStringNotContainsString('{#', $source);
+    }
+
     public function testTheProviderIsTheLibrarysOwnAndNotAServiceTaggedForEveryLibrary(): void
     {
         self::assertSame([$this->examples], [...$this->library->getExampleProviders()]);

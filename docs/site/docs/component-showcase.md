@@ -50,8 +50,10 @@ The screens of the CMS link to the showcase on a Symfony host: the list of the c
 The code the showcase prints under an example is its source:
 
 ```twig
-<iframe src="{{ cms_component_preview('cms:richtext') }}" title="cms:richtext" loading="lazy" style="display: block; width: 100%; height: 480px; border: 0"></iframe>
+<iframe src="{{ cms_component_preview('cms:richtext') }}" title="cms:richtext" loading="lazy" style="display: block; width: 100%; height: 480px; border: 0" onload="try{this.style.height=this.contentDocument.documentElement.scrollHeight+'px'}catch(e){}"></iframe>
 ```
+
+The frame is 480 pixels high until the preview has loaded, then takes the height of the section, so a tall one (a highlights band, a long form) is not cut. The preview is served by the host of the showcase, which makes its document readable; if it is not (another origin, a content security policy that forbids the inline handler), the frame stays at 480 pixels and scrolls.
 
 `cms_component_preview(name)` gives the address of the signed preview of a component, in the default language of the site; it is signed when the page is drawn and valid one hour (see [Back-office screens](back-office.md)).
 
