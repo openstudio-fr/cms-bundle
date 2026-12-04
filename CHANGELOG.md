@@ -85,6 +85,15 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   `HeaderZoneController` to `OpenStudio\CmsBundle\Zone\Admin` (`TheliaCMS\Zone\Admin\` before).
   The kind is declared by the core on both hosts. `ZoneScreenNotes` takes a `CompetingHeaderNotice` as its fourth
   argument. The entry of the header zone links with `edit_locale`.
+- **The generators call the AI port of the core, not the gateway of Thelia.** `PageGenerator`, `TextGenerator`,
+  `ComponentGenerator` and `ReferenceFileGuardrail` take a `Gateway`, and the Thelia adapter hands it the gateway of the
+  AI layer (`TheliaGateway`): the requests that reach Thelia are the same. `GenerationResult::$provenance` and
+  `ComponentResult::$provenance` are an `OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance`, `ProvenanceMark::encode()`
+  takes the array of its `toArray()`, `Usage::plusTokens()` reads a `GatewayResponse`, and `FinishReason` carries the
+  string the ledger keeps as the stop reason. `GatewayFailures`, `ObservedStream`, `SentBackAnswer` and
+  `StreamCutException` speak `GatewayRefusal`, `StreamText` and `StreamEnd`. A stream may also give `StreamProgress`
+  (an event of the host that is neither text nor the end, with nothing in it), and a stream that closes without its end
+  raises `GatewayRefusal::endedWithoutItsEnd()` (provider down, retryable, `withoutItsEnd` true).
 
 ### Fixed
 

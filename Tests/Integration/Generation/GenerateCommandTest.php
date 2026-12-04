@@ -37,6 +37,8 @@ use TheliaCMS\Catalogue\CatalogueItems;
 use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\DocumentChecker;
 use TheliaCMS\Generation\GenerateCommand;
 use TheliaCMS\Generation\GenerationLog;
@@ -102,7 +104,7 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
     public function testTheMarkOfTheAnswerIsStoredWithTheDraftOfAPageAndOfAnItem(): void
     {
         $locale = $this->locale();
-        $mark = ProvenanceMark::encode(FakeAiGateway::provenance());
+        $mark = ProvenanceMark::encode(FakeAiGateway::provenance()->toArray());
         self::assertNotNull($mark);
         $answer = json_encode(['version' => 1, 'sections' => [['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Marque</h2>']]]], \JSON_THROW_ON_ERROR);
 
@@ -372,7 +374,7 @@ final class GenerateCommandTest extends CmsIntegrationTestCase
     {
         $command = new GenerateCommand(
             new PageGenerator(
-                $this->api,
+                new TheliaGateway($this->api, new TheliaGatewayTranslation()),
                 $this->getService(GeneratorSettings::class),
                 $this->getService(PromptBuilder::class),
                 $this->getService(GeneratorTools::class),

@@ -23,6 +23,7 @@ use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\AiUsageRegistryInterface;
 use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
 use Thelia\Domain\Ai\Exception\AiJurisdictionRefusedException;
+use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
 use Thelia\Domain\Ai\Guardrail\AiGuardrailRunner;
 use Thelia\Domain\Ai\Guardrail\GuardrailAvailability;
 use Thelia\Domain\Ai\Guardrail\GuardrailMode;
@@ -32,6 +33,8 @@ use Thelia\Domain\Ai\Provider\AiTargetResolver;
 use Thelia\Domain\Ai\Service\AiSettings;
 use Thelia\Domain\Ai\UntrustedContent;
 use Thelia\Domain\Ai\UntrustedSource;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
 use TheliaCMS\Generation\PageGenerator;
@@ -57,7 +60,7 @@ final class ReferenceFileGuardrailTest extends CmsIntegrationTestCase
 
         $this->api = new FakeAiGateway();
         $this->guardrail = new ReferenceFileGuardrail(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(AiUsageRegistryInterface::class),
             $this->getService(AiTargetResolver::class),
             $this->getService(AiSettings::class),
@@ -116,15 +119,16 @@ final class ReferenceFileGuardrailTest extends CmsIntegrationTestCase
             ->answer(FakeAiGateway::response('I would say it is a reference, probably.'))
             ->answer(FakeAiGateway::response('', finishReason: AiFinishReason::MaxTokens))
             ->answer(new AiBudgetExceededException(ReferenceFileGuardrail::USAGE))
-            ->answer(new AiJurisdictionRefusedException('anthropic-main', AiJurisdiction::OutsideEuropeanUnion));
+            ->answer(new AiJurisdictionRefusedException('anthropic-main', AiJurisdiction::OutsideEuropeanUnion))
+            ->answer(new AiProviderUnavailableException('anthropic-main', true, 'overloaded_error', null, 7));
 
         $reasons = [];
 
-        foreach (range(1, 4) as $_) {
+        foreach (range(1, 5) as $_) {
             $reasons[] = $this->guardrail->inspect(GuardrailStage::Input, $this->request(self::FILE), null)->reason;
         }
 
-        self::assertSame([GuardrailAvailability::UNAVAILABLE, 'truncated', GuardrailAvailability::UNAVAILABLE, GuardrailAvailability::JURISDICTION], $reasons);
+        self::assertSame([GuardrailAvailability::UNAVAILABLE, 'truncated', GuardrailAvailability::UNAVAILABLE, GuardrailAvailability::JURISDICTION, GuardrailAvailability::UNAVAILABLE], $reasons);
     }
 
     public function testALongFileIsReadWholeBySlicesThatOverlap(): void

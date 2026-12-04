@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
 use OpenStudio\CmsBundle\Generation\GenerationException;
-use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
 
 /**
  * A stream that was cut half way: the provider failed after the first event
@@ -28,15 +28,15 @@ use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
  */
 final class StreamCutException extends GenerationException
 {
-    /** The row of the usage log of the core written for the cut request, when the core named one. */
+    /** The row of the usage log of the host written for the cut request, when the host named one. */
     public ?int $coreLogId = null;
 
     /** The failure of the provider, null when the stream just ended. */
-    public ?AiProviderUnavailableException $unavailable = null;
+    public ?GatewayRefusal $unavailable = null;
 
-    public static function after(AiProviderUnavailableException $unavailable): self
+    public static function after(GatewayRefusal $unavailable): self
     {
-        $cut = self::because($unavailable->getMessage(), $unavailable);
+        $cut = self::because(($unavailable->getPrevious() ?? $unavailable)->getMessage(), $unavailable);
         $cut->coreLogId = $unavailable->logId;
         $cut->unavailable = $unavailable;
 

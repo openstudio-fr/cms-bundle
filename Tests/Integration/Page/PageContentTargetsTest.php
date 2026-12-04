@@ -41,7 +41,7 @@ final class PageContentTargetsTest extends CmsIntegrationTestCase
 
     public function testAnAnswerKeptAsideKeepsItsMarkOnAPageAndOnAnItem(): void
     {
-        $mark = ProvenanceMark::encode(FakeAiGateway::provenance());
+        $mark = ProvenanceMark::encode(FakeAiGateway::provenance()->toArray());
         $writer = $this->getService(ContentWriter::class);
         $document = Document::richText('<h2>Écarté</h2><p>Une réponse payée.</p>');
         $page = $this->createPage('Écartée', published: false);

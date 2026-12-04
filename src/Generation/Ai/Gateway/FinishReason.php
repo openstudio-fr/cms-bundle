@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Generation\Ai\Gateway;
 
 /**
- * Why the model stopped writing.
+ * Why the model stopped writing. The value is what the usage ledger keeps in its stop reason.
  */
-enum FinishReason
+enum FinishReason: string
 {
-    case Completed;
-    case ToolCalls;
-    case MaxTokens;
-    case ContentFilter;
-    case Other;
+    case Completed = 'completed';
+    case ToolCalls = 'tool_calls';
+    case MaxTokens = 'max_tokens';
+    case ContentFilter = 'content_filter';
+    case Other = 'other';
 }

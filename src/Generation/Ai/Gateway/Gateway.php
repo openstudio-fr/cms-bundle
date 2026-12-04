@@ -29,11 +29,11 @@ interface Gateway
     public function complete(GatewayRequest $request): GatewayResponse;
 
     /**
-     * The events come in order: any number of StreamText, then exactly one StreamEnd, the last, which carries the whole
-     * response. A stream cut half way raises its GatewayRefusal while it is iterated, after the texts already given;
+     * The events come in order: any number of StreamText (and StreamProgress for an event of the host that is neither
+     * text nor end), then exactly one StreamEnd, the last, which carries the whole response. A stream cut half way raises its GatewayRefusal while it is iterated, after the texts already given;
      * a refusal that comes before the first text is raised by the same iteration.
      *
-     * @return iterable<StreamText|StreamEnd>
+     * @return iterable<StreamText|StreamEnd|StreamProgress>
      *
      * @throws GatewayRefusal
      */

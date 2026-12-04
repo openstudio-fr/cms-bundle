@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsages;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\OutputSchema;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamProgress;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolDefinition;
@@ -72,6 +73,12 @@ trait GatewayContract
      * @param list<string> $deltas
      */
     abstract protected function hostEndsWithoutAnEnd(array $deltas): void;
+
+    /**
+     * A stream that gives a text, then an event of the host that is neither text nor end (a tool call received, where
+     * the host has such events), then the end.
+     */
+    abstract protected function hostStreamsAnEventThatIsNeitherTextNorEnd(string $text, HostAnswer $end): void;
 
     /**
      * What reached the host, call by call, in order.
@@ -267,9 +274,9 @@ trait GatewayContract
     {
         $this->hostStreams(['{"ver', 'sion":1}'], new HostAnswer('{"version":1}', logId: 7, toolCalls: [new ToolCall('toolu_1', 'search_pages', [])]));
 
-        $events = iterator_to_array($this->gateway()->stream($this->request()), false);
+        $events = array_values(array_filter(iterator_to_array($this->gateway()->stream($this->request()), false), static fn (object $event): bool => !$event instanceof StreamProgress));
 
-        self::assertCount(3, $events, 'The tool call received is no event of the port.');
+        self::assertCount(3, $events, 'The tool call received is no text and no end: at most a progress.');
         self::assertInstanceOf(StreamText::class, $events[0]);
         self::assertInstanceOf(StreamText::class, $events[1]);
         self::assertSame(['{"ver', 'sion":1}'], [$events[0]->text, $events[1]->text]);
@@ -298,6 +305,7 @@ trait GatewayContract
             self::assertSame(['{"ver'], $seen, 'The text received before the cut was given first.');
             self::assertSame(RefusalKind::ProviderDown, $refusal->kind);
             self::assertTrue($refusal->retryable);
+            self::assertFalse($refusal->withoutItsEnd, 'A failure the provider reported is not a stream closed without its end.');
             self::assertSame(9001, $refusal->logId);
             self::assertStringNotContainsString(HostFailure::PROVIDER_TEXT, $refusal->getMessage());
         }
@@ -319,7 +327,20 @@ trait GatewayContract
             self::assertCount(1, $seen);
             self::assertSame(RefusalKind::ProviderDown, $refusal->kind);
             self::assertTrue($refusal->retryable);
+            self::assertTrue($refusal->withoutItsEnd, 'The port says the stream closed without its end.');
         }
+    }
+
+    public function testAnEventOfTheHostThatIsNeitherTextNorEndIsGivenAsProgressInItsPlace(): void
+    {
+        $this->hostStreamsAnEventThatIsNeitherTextNorEnd('{"ver', new HostAnswer('{"version":1}'));
+
+        $events = iterator_to_array($this->gateway()->stream($this->request()), false);
+
+        self::assertCount(3, $events);
+        self::assertInstanceOf(StreamText::class, $events[0]);
+        self::assertInstanceOf(StreamProgress::class, $events[1], 'The event is given, in its place, with nothing of the host in it.');
+        self::assertInstanceOf(StreamEnd::class, $events[2]);
     }
 
     public function testEveryOtherEndIsGivenAsItIs(): void

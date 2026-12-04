@@ -36,6 +36,8 @@ use Thelia\Domain\Webhook\WebhookHttpClientFactory;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\DocumentChecker;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\PageGenerator;
@@ -218,7 +220,7 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
     private function generator(FakeAiGateway $api, ImportImageTool $importer): PageGenerator
     {
         return new PageGenerator(
-            $api,
+            new TheliaGateway($api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),

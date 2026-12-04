@@ -52,7 +52,7 @@ final class ItemContentRoundTripTest extends CmsIntegrationTestCase
         $product = $this->product('ROUND-TRIP-REF');
         $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()), Document::richText('<h2>Questions</h2><p>Une réponse reconnaissable.</p>'));
         $this->itemWriter()->publish($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()));
-        $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()), Document::richText('<h2>Questions</h2><p>Une réponse du modèle.</p>'), ProvenanceMark::encode(FakeAiGateway::provenance()));
+        $this->itemWriter()->saveContent($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()), Document::richText('<h2>Questions</h2><p>Une réponse du modèle.</p>'), ProvenanceMark::encode(FakeAiGateway::provenance()->toArray()));
         $this->itemWriter()->publish($this->itemTarget(CatalogueItemType::Product, (int) $product->getId(), $this->locale()));
         $before = $this->contents()->find(CatalogueItemType::Product, (int) $product->getId(), $this->locale());
         self::assertNotNull($before?->publishedProvenance);

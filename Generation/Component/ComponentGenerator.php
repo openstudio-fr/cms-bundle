@@ -22,6 +22,13 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\OutputSchema;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedSource;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedText;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
@@ -34,17 +41,10 @@ use OpenStudio\CmsBundle\Generation\RunDetails;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiAudience;
 use Thelia\Domain\Ai\AiCapability;
-use Thelia\Domain\Ai\AiGatewayInterface;
-use Thelia\Domain\Ai\AiMessage;
-use Thelia\Domain\Ai\AiOutputSchema;
-use Thelia\Domain\Ai\AiRequest;
 use Thelia\Domain\Ai\AiTier;
 use Thelia\Domain\Ai\AiTransparency;
 use Thelia\Domain\Ai\AsAiUsage;
-use Thelia\Domain\Ai\Exception\AiExceptionInterface;
 use Thelia\Domain\Ai\Guardrail\GuardrailMode;
-use Thelia\Domain\Ai\UntrustedContent;
-use Thelia\Domain\Ai\UntrustedSource;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\ObservedStream;
 use TheliaCMS\Generation\Ai\SentBackAnswer;
@@ -94,7 +94,7 @@ final readonly class ComponentGenerator
     private const int RETRIES = 1;
 
     public function __construct(
-        private AiGatewayInterface $gateway,
+        private Gateway $gateway,
         private GeneratorSettings $settings,
         private ComponentPrompt $prompts,
         private SiteComponentValidator $validator,
@@ -117,14 +117,14 @@ final readonly class ComponentGenerator
     {
         $started = hrtime(true);
         $model = '';
-        $conversation = new AiRequest(
+        $conversation = new GatewayRequest(
             self::USAGE,
-            [AiMessage::user($this->prompts->userMessage($request))],
+            [GatewayMessage::user($this->prompts->userMessage($request))],
             implode("\n\n", array_column($this->prompts->system(), 'text')),
             // The file joined to the request travels as data the gateway wraps,
             // never in the message: whatever it asks, the request is the request.
-            untrustedContents: null === $request->reference ? [] : [new UntrustedContent(UntrustedSource::Document, $request->reference->text, $request->reference->name)],
-            outputSchema: new AiOutputSchema('site_component', ComponentPrompt::schema()),
+            untrusted: null === $request->reference ? [] : [new UntrustedText(UntrustedSource::Document, $request->reference->text, $request->reference->name)],
+            schema: new OutputSchema('site_component', ComponentPrompt::schema()),
             maxOutputTokens: $this->settings->maxTokens(),
             correlationId: CorrelationId::new('theliacms', 'component', $request->componentId ?? 0),
         );
@@ -187,7 +187,7 @@ final readonly class ComponentGenerator
                     $this->log->touch($rowId, $model, $usage, $turns, (int) ((hrtime(true) - $started) / 1_000_000), $costUsd, $coreLogId);
 
                     continue;
-                } catch (AiExceptionInterface $exception) {
+                } catch (GatewayRefusal $exception) {
                     $failedLogId = $this->failures->logIdOf($exception);
                     $coreLogId = $failedLogId ?? $coreLogId;
                     $costUsd += $this->failures->costOf($failedLogId);
@@ -196,8 +196,8 @@ final readonly class ComponentGenerator
                 }
 
                 $model = $response->model;
-                $finishReason = $response->finishReason->value;
-                $usage = $usage->plusTokens($response->tokenUsage);
+                $finishReason = $response->finish->value;
+                $usage = $usage->plusTokens($response);
                 $costUsd += (float) $response->cost;
                 $coreLogId = $response->logId;
                 $provenance = $response->provenance;
@@ -221,7 +221,7 @@ final readonly class ComponentGenerator
                     if (ComponentResult::COPY === $outcome) {
                         [$name, $source] = $this->copiedNamed($answer);
                         $copying = ['name' => $name, 'reason' => trim((string) ($answer['reason'] ?? ''))];
-                        $conversation = $conversation->withMessages(SentBackAnswer::of($response), AiMessage::user(ComponentPrompt::copy($source, $name)));
+                        $conversation = $conversation->withMessages(SentBackAnswer::of($response), GatewayMessage::user(ComponentPrompt::copy($source, $name)));
 
                         continue;
                     }
@@ -247,7 +247,7 @@ final readonly class ComponentGenerator
 
                     $this->logger->info('TheliaCMS: the generated component was refused and sent back: {problems}', ['problems' => implode(' ', $exception->problems)]);
                     $observer?->onCorrection($corrections, $exception->problems);
-                    $conversation = $conversation->withMessages(SentBackAnswer::of($response), AiMessage::user(ComponentPrompt::correction($exception->problems)));
+                    $conversation = $conversation->withMessages(SentBackAnswer::of($response), GatewayMessage::user(ComponentPrompt::correction($exception->problems)));
 
                     continue;
                 }
@@ -269,7 +269,7 @@ final readonly class ComponentGenerator
             $exception->logId = $record(GenerationLog::STATUS_FAILED, $exception->getMessage());
 
             throw $exception;
-        } catch (AiExceptionInterface $exception) {
+        } catch (GatewayRefusal $exception) {
             // What the core refuses outside the call itself, a message it
             // cannot take among them: the same ledger row, the same words.
             $failure = $this->failures->exceptionFor($exception);

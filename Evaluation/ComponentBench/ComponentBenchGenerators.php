@@ -22,6 +22,8 @@ use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use TheliaCMS\Generation\Ai\GatewayFailures;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\GenerationLog;
@@ -49,7 +51,7 @@ final readonly class ComponentBenchGenerators
     public function around(AiGatewayInterface $gateway): ComponentGenerator
     {
         return new ComponentGenerator(
-            $gateway,
+            new TheliaGateway($gateway, new TheliaGatewayTranslation()),
             $this->settings,
             $this->prompts,
             $this->validator,

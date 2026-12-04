@@ -53,6 +53,8 @@ use Thelia\Domain\Ai\Guardrail\GuardrailVerdict;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\DocumentChecker;
@@ -255,7 +257,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
     private function pages(): PageGenerator
     {
         return new PageGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),
@@ -276,7 +278,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
     private function texts(): TextGenerator
     {
         return new TextGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             new TextPrompt($this->getService(SkillRepository::class), $this->getService(ShopContext::class)),
             $this->getService(GeneratorTools::class),
@@ -291,7 +293,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
     private function components(): ComponentGenerator
     {
         return new ComponentGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             new ComponentPrompt($this->getService(SkillRepository::class), $this->getService(SectionCatalog::class), $this->getService(ShopContext::class), new BlockStyles()),
             new SiteComponentValidator(),
