@@ -43,6 +43,8 @@ final class InMemoryFrontThemeTest extends TestCase
             ['@Host/probe.html.twig' => 'host {{ first }} and {{ second }}'],
             'Toolkit',
             $headingLooks,
+            // The double plays a host that serves the views of the theme by their name, as Thelia does.
+            array_values(array_unique(array_map(static fn (string $file): string => basename($file, '.html.twig'), array_merge(...array_map(static fn (array $folder): array => array_keys($folder['files']), $folders))))),
         );
     }
 
@@ -59,6 +61,11 @@ final class InMemoryFrontThemeTest extends TestCase
     protected function expectedComponentNamespace(): string
     {
         return 'Toolkit';
+    }
+
+    protected function hostServesViewsByName(): bool
+    {
+        return true;
     }
 
     public function testAHostWithoutAThemeHasNoFolderAndNoTemplate(): void

@@ -55,6 +55,12 @@ trait FrontThemeContract
     /** The namespace under which the host reads the components of its theme. */
     abstract protected function expectedComponentNamespace(): string;
 
+    /**
+     * Whether the host serves a view of its theme at an address of the view's own name (`/contact` for `contact`):
+     * Thelia does, a Symfony application has no such route.
+     */
+    abstract protected function hostServesViewsByName(): bool;
+
     public function testTheFoldersAreTheThemeThenItsParentsNearestFirst(): void
     {
         $theme = $this->themeShipping([
@@ -170,6 +176,20 @@ trait FrontThemeContract
     public function testAThemeThatShipsNoLookForTheHeadingsSaysNo(): void
     {
         self::assertFalse($this->themeShipping($this->twoFolders())->shipsHeadingLooks());
+    }
+
+    public function testAViewTheThemeShipsIsServedByItsNameWhereTheHostServesViewsSo(): void
+    {
+        $theme = $this->themeShipping($this->twoFolders());
+
+        self::assertSame($this->hostServesViewsByName(), $theme->servesView($this->fixture('child-only')));
+    }
+
+    public function testAViewNoFolderShipsIsNeverServed(): void
+    {
+        $theme = $this->themeShipping($this->twoFolders());
+
+        self::assertFalse($theme->servesView($this->fixture('nowhere')));
     }
 
     /** The name a template of this test is given, as the tests of the themes ship it. */
