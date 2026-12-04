@@ -196,6 +196,9 @@ final class SymfonyServices
     /** The parameter that gives the directory of the font files of the site; `fonts` under the media directory when unset. */
     public const string FONT_DIRECTORY = 'openstudio_cms.font_directory';
 
+    /** The parameter that lists the form themes of the screens (template names, a non-empty list of strings); `bootstrap_5_layout.html.twig` when unset. */
+    public const string ADMIN_FORM_THEMES = 'openstudio_cms.admin_form_themes';
+
     /**
      * @param string            $signInRoute    the route of the sign-in screen of the host, told where to send the administrator back
      * @param SiteConfiguration $site           the values and the languages of the site, and the settings no screen writes

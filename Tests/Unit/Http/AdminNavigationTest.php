@@ -55,6 +55,16 @@ final class AdminNavigationTest extends TestCase
         self::assertSame(['Pages', 'Page templates', 'Tags', 'Header zone', 'Menus', 'Forms', 'Media', 'Components', 'Skills', 'Settings', 'Documentation'], array_map(static fn (NavigationEntry $entry): string => $entry->label, $entries));
         self::assertSame([null, 'bo-nav-cms-page-templates', 'bo-nav-cms-tags', 'bo-nav-cms-header-zone', null, null, null, 'bo-nav-cms-components', 'bo-nav-cms-skills', null, 'bo-nav-cms-documentation'], array_map(static fn (NavigationEntry $entry): ?string => $entry->testId, $entries));
         self::assertSame('/admin/cms/tags', $entries[2]->url);
+        self::assertSame(array_keys(self::ROUTES), array_map(static fn (NavigationEntry $entry): string => $entry->route, $entries), 'The route of each entry, in the order of the entries.');
+    }
+
+    public function testAnEntryThatIsNoLongerActiveKeepsItsRoute(): void
+    {
+        $entries = self::navigation(self::everything(), self::ROUTES, '/admin/cms/settings/page-types')->entries();
+        $settings = array_values(array_filter($entries, static fn (NavigationEntry $entry): bool => 'settings' === $entry->key));
+
+        self::assertFalse($settings[0]->active);
+        self::assertSame('admin.cms.settings.edit', $settings[0]->route);
     }
 
     public function testAnEntryIsOfferedOnlyToAProfileAllowedToOpenIt(): void

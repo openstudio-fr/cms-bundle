@@ -159,7 +159,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator');
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes');
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -186,6 +186,10 @@ final class Kernel extends BaseKernel
         $container->parameters()->set('env(DEMO_SITE_ICON)', '');
         $container->parameters()->set(SymfonyServices::SITE_ICON_FILE, '%env(DEMO_SITE_ICON)%');
         $container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, sys_get_temp_dir().'/openstudio-cms-demo/media');
+        // The form themes of the screens, from the environment so that a test can give them (`FormThemesTest`): the default ones when unset.
+        if ('test' === $this->environment && '' !== self::variable('DEMO_FORM_THEMES')) {
+            $container->parameters()->set(SymfonyServices::ADMIN_FORM_THEMES, explode(',', self::variable('DEMO_FORM_THEMES')));
+        }
         // The theme of the demonstration is the default theme of the bundle (its base layout, the page template of the module), with
         // two templates that probe the order of the loaders.
         $container->parameters()->set(SymfonyServices::THEME_DIRECTORIES, [\dirname(__DIR__).'/templates/theme-probes', \dirname(__DIR__, 2).'/templates/default-theme']);
