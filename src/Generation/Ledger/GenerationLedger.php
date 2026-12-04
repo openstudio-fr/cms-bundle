@@ -99,4 +99,21 @@ interface GenerationLedger
 
     /** What the rows created since the moment given cost, in dollars. */
     public function spentSince(\DateTimeInterface $since): float;
+
+    /**
+     * The rows that still keep a prompt, by id: those that name a line of the usage log of the host, with that line;
+     * those that name none, created before the moment given, with null.
+     *
+     * @return array<int, int|null>
+     */
+    public function keptPrompts(\DateTimeInterface $before): array;
+
+    /**
+     * Empties the prompt of the rows given; everything else of a row stays, its dates too.
+     *
+     * @param list<int> $ids
+     *
+     * @return int the prompts emptied
+     */
+    public function emptyPrompts(array $ids): int;
 }

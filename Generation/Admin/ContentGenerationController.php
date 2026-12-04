@@ -20,12 +20,14 @@ use OpenStudio\CmsBundle\Content\Editing\ContentSteps;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
+use OpenStudio\CmsBundle\Content\ProvenanceMark;
 use OpenStudio\CmsBundle\Generation\Admin\BriefType;
 use OpenStudio\CmsBundle\Generation\Admin\ChangeType;
 use OpenStudio\CmsBundle\Generation\Admin\ContentScreen;
 use OpenStudio\CmsBundle\Generation\Admin\ContentScreenActions;
 use OpenStudio\CmsBundle\Generation\Admin\ContentScreenTarget;
 use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
+use OpenStudio\CmsBundle\Generation\Admin\GenerationRunner;
 use OpenStudio\CmsBundle\Generation\Admin\TranslateType;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Alongside;
@@ -45,7 +47,6 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
 
 /**

@@ -18,10 +18,15 @@ use OpenStudio\CmsBundle\Content\DocumentSchema;
 use OpenStudio\CmsBundle\Content\DocumentValidator;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -31,24 +36,21 @@ use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\AiToolDefinition;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\PromptBuilder;
-use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
 use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FixedWebClient;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
@@ -244,13 +246,13 @@ final class MakeComponentToolTest extends CmsIntegrationTestCase
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),
             $this->getService(GeneratorToolDefinitions::class),
-            new ReadUrlTool(new MockHttpClient(static fn () => throw new \LogicException('No page may be read here.'))),
+            new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn () => throw new \LogicException('No page may be read here.')))),
             $this->getService(MakeComponentTool::class),
             $this->getService(DocumentSchema::class),
             $this->getService(DocumentValidator::class),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class)),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts()),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
             $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),

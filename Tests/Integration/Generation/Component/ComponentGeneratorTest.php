@@ -21,14 +21,17 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
+use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Log\NullLogger;
@@ -40,13 +43,11 @@ use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\PropelItemContentRows;
-use TheliaCMS\Generation\Ai\GatewayFailures;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\PropelPageReportRows;
@@ -469,7 +470,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
             $this->getService(SiteComponentRepository::class),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class)),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts()),
             new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
             $this->getService(SectionCatalog::class),
         );

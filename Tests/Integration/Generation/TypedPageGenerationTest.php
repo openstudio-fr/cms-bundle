@@ -17,26 +17,28 @@ namespace TheliaCMS\Tests\Integration\Generation;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentSchema;
 use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\PromptBuilder;
-use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
+use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
@@ -186,13 +188,13 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),
             $this->getService(GeneratorToolDefinitions::class),
-            new ReadUrlTool(),
+            new ReadUrlTool(new TheliaPublicWebClient()),
             $this->getService(MakeComponentTool::class),
             $this->getService(DocumentSchema::class),
             $this->getService(DocumentValidator::class),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class)),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts()),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
             $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),

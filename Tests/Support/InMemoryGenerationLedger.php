@@ -211,6 +211,68 @@ final class InMemoryGenerationLedger implements GenerationLedger
         return $sum;
     }
 
+    public function keptPrompts(\DateTimeInterface $before): array
+    {
+        $limit = StoredTime::of($before);
+        $rows = [];
+
+        foreach ($this->rows as $id => $row) {
+            if (null !== $row['values']->prompt && (null !== $row['values']->logId || $row['dates'][0] < $limit)) {
+                $rows[$id] = $row['values']->logId;
+            }
+        }
+
+        return $rows;
+    }
+
+    public function emptyPrompts(array $ids): int
+    {
+        $emptied = 0;
+
+        foreach ($ids as $id) {
+            $values = $this->rows[$id]['values'] ?? null;
+
+            if (null === $values || null === $values->prompt) {
+                continue;
+            }
+
+            $this->rows[$id]['values'] = new LedgerValues(
+                $values->targetType,
+                $values->targetId,
+                $values->locale,
+                $values->kind,
+                $values->status,
+                null,
+                $values->brief,
+                $values->model,
+                $values->requestId,
+                $values->logId,
+                $values->stopReason,
+                $values->stopCategory,
+                $values->inputTokens,
+                $values->outputTokens,
+                $values->cacheReadTokens,
+                $values->cacheWriteTokens,
+                $values->turns,
+                $values->costUsd,
+                $values->durationMs,
+                $values->error,
+                $values->document,
+                $values->provenance,
+                $values->webPages,
+                $values->leftOut,
+                $values->effort,
+                $values->corrections,
+                $values->retries,
+                $values->tools,
+                $values->createdBy,
+            );
+            ++$emptied;
+        }
+
+        return $emptied;
+    }
+
     private function store(LedgerValues $values, bool $held): int
     {
         $now = StoredTime::now();

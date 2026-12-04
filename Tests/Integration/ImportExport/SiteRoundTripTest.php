@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\ProvenanceMark;
 use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
@@ -30,7 +31,6 @@ use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPageContentQuery;

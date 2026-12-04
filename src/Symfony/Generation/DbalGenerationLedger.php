@@ -44,6 +44,9 @@ final readonly class DbalGenerationLedger implements GenerationLedger
 
     private const string INTERRUPTED = 'interrupted';
 
+    /** How many ids one statement that empties prompts names. */
+    private const int IDS_PER_STATEMENT = 500;
+
     public function __construct(
         private Connection $connection,
     ) {
@@ -187,6 +190,28 @@ final readonly class DbalGenerationLedger implements GenerationLedger
     public function spentSince(\DateTimeInterface $since): float
     {
         return (float) $this->connection->fetchOne('SELECT SUM(cost_usd) FROM '.self::TABLE.' WHERE created_at >= ?', [StoredTime::of($since)]);
+    }
+
+    public function keptPrompts(\DateTimeInterface $before): array
+    {
+        $rows = [];
+
+        foreach ($this->connection->fetchAllAssociative('SELECT id, log_id FROM '.self::TABLE.' WHERE prompt IS NOT NULL AND (log_id IS NOT NULL OR created_at < ?)', [StoredTime::of($before)]) as $row) {
+            $rows[(int) $row['id']] = null === $row['log_id'] ? null : (int) $row['log_id'];
+        }
+
+        return $rows;
+    }
+
+    public function emptyPrompts(array $ids): int
+    {
+        $emptied = 0;
+
+        foreach (array_chunk(array_map(intval(...), $ids), self::IDS_PER_STATEMENT) as $chunk) {
+            $emptied += (int) $this->connection->executeStatement('UPDATE '.self::TABLE.' SET prompt = NULL WHERE prompt IS NOT NULL AND id IN (?)', [$chunk], [ArrayParameterType::INTEGER]);
+        }
+
+        return $emptied;
     }
 
     /** The table, added to the schema the application generates or migrates. */

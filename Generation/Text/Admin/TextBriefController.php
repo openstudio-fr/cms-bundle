@@ -22,7 +22,9 @@ use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
 use OpenStudio\CmsBundle\Generation\Text\TextOutcomes;
+use OpenStudio\CmsBundle\Generation\Text\TextRequest;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Locale\ShopLanguages;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -32,8 +34,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Generation\Text\TextGenerator;
-use TheliaCMS\Generation\Text\TextRequest;
 
 /**
  * Writes the text of one rich-text field from a brief, for the script beside

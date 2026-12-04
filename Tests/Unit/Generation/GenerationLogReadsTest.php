@@ -14,19 +14,20 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation;
 
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
+use OpenStudio\CmsBundle\Generation\Usage;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\GenerationLog;
-use TheliaCMS\Generation\Usage;
 use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
 use TheliaCMS\Tests\Support\InMemoryAdministratorNames;
+use TheliaCMS\Tests\Support\InMemoryCallCosts;
 use TheliaCMS\Tests\Support\InMemoryGenerationLedger;
 
 /**
@@ -45,7 +46,7 @@ final class GenerationLogReadsTest extends TestCase
     {
         $this->ledger = new InMemoryGenerationLedger();
         $access = new InMemoryAdministratorAccess(3);
-        $this->log = new GenerationLog($access, $this->ledger, new GatewayFailures(new IdentityTranslator()), new InMemoryAdministratorNames(), new GenerationHistory($access, $this->ledger));
+        $this->log = new GenerationLog($access, $this->ledger, new GatewayFailures(new IdentityTranslator(), new InMemoryCallCosts()), new InMemoryAdministratorNames(), new GenerationHistory($access, $this->ledger));
     }
 
     public function testTheConstantsAreTheOnesOfTheHistory(): void

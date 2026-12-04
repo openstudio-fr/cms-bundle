@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation;
 
+use OpenStudio\CmsBundle\Content\ProvenanceMark;
 use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Thelia\Domain\Ai\AiProvenance;
-use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**

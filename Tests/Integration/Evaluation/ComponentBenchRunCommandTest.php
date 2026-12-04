@@ -21,7 +21,10 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 use Psr\Log\NullLogger;
@@ -34,11 +37,9 @@ use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchGenerators;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchRunCommand;
-use TheliaCMS\Generation\Ai\GatewayFailures;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\PropelGenerationLedger;
-use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
@@ -260,7 +261,7 @@ final class ComponentBenchRunCommandTest extends CmsIntegrationTestCase
                 $this->getService(SiteComponentRepository::class),
                 $this->getService(GenerationLog::class),
                 new NullLogger(),
-                new GatewayFailures($this->getService(TranslatorInterface::class)),
+                new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts()),
                 new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
                 $this->getService(SectionCatalog::class),
             ),

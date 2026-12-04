@@ -150,6 +150,11 @@ final class CoreServices
                 __DIR__.'/Generation/PageHeader.php',
                 __DIR__.'/Generation/HeaderOutcome.php',
                 __DIR__.'/Generation/Alongside.php',
+                // What a call to a generator hands back and the request of a text, built by the code that uses them.
+                __DIR__.'/Generation/GenerationResult.php',
+                __DIR__.'/Generation/Usage.php',
+                __DIR__.'/Generation/Text/TextRequest.php',
+                __DIR__.'/Generation/Text/TextResult.php',
                 // Built per request by the resolver of the content screen, around the page it serves.
                 __DIR__.'/Generation/Admin/PageScreenTarget.php',
                 // Built by ComponentCandidates from a row of the ledger.

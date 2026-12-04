@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Generation\EditorValues;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\PageHeader;
+use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
 use OpenStudio\CmsBundle\Page\Field\FieldKind;
 use OpenStudio\CmsBundle\Skill\Skill;

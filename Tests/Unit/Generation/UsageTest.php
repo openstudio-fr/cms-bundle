@@ -16,8 +16,8 @@ namespace TheliaCMS\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
+use OpenStudio\CmsBundle\Generation\Usage;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Usage;
 
 final class UsageTest extends TestCase
 {

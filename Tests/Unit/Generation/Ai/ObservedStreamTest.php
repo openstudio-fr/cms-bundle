@@ -21,11 +21,11 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamProgress;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
+use OpenStudio\CmsBundle\Generation\Ai\ObservedStream;
+use OpenStudio\CmsBundle\Generation\Ai\StreamCutException;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Ai\ObservedStream;
-use TheliaCMS\Generation\Ai\StreamCutException;
 use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**

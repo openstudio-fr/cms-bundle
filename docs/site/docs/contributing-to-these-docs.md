@@ -16,6 +16,7 @@ This site describes `main` for the developers who integrate the bundle. A pull r
 | The media addresses, the accepted files, the variants | [Media library](media-library.md) |
 | The AI gateway of the Symfony adapter, `openstudio_cms.ai`, the usage log, the way an untrusted text is sent | [AI on a Symfony host](ai.md) |
 | A port, its Symfony implementation, its contract, an event, an autoconfigured interface, the AI gateway or its catalogue of usages | [Extending](extending.md) |
+| A part of the generator moved to the core, or what it does on a Symfony host with and without the AI | [AI on a Symfony host](ai.md), [Extending](extending.md), [Status](status.md) |
 | A package required or suggested, a bundle to register, a table | [Getting started](getting-started.md) |
 | Anything an integrator must act on | An entry under "Unreleased" in [Upgrading](upgrading.md) |
 | Anything that works now and did not, or a lot merged | [Status](status.md) |

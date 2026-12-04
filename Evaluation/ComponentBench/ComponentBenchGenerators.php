@@ -18,15 +18,15 @@ use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiGatewayInterface;
-use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\GenerationLog;
 
 /**
  * Builds the generator of components of the bench around the gateway it is

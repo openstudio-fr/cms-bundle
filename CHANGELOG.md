@@ -61,6 +61,22 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The plumbing of a generation is in the core.** The runner of the generation screens
+  (`Generation\Admin\GenerationRunner`), the write side of the ledger (`GenerationLog`, `Usage`, `GenerationResult`,
+  `ShopContext`), the failures of a call (`GatewayFailures`, `ObservedStream`, `SentBackAnswer`, `StreamCutException`),
+  the tools of the generator that reach no shop (`search_pages`, `search_forms`, `search_media`, `read_section`,
+  `read_skill`, `import_image`, `read_url`, with `GeneratorTools` and `GeneratorToolDefinitions`), the generator of the
+  texts (`Generation\Text\TextGenerator`), the purge of the prompts of the ledger (`PromptPurger`) and
+  `Content\ProvenanceMark` moved from `TheliaCMS\` to `OpenStudio\CmsBundle\`. Four ports are new:
+  `Generation\PageGeneration` (the generator of pages the runner calls), `Generation\ShopCurrency` (the currency told to
+  the model), `Generation\Tool\PublicWebClient` (the guarded client `read_url` and `import_image` read the web with) and
+  `Generation\Ai\Gateway\KeptPrompts` (whether the usage log of the host still keeps the prompt of a call, and for how
+  many days); `GenerationLedger` gains `keptPrompts()` and `emptyPrompts()`. `GatewayFailures` takes the cost of a call
+  from `CallCosts`, injected. The usage `theliacms.text` is declared to Thelia by `TextGeneratorUsage`. On Thelia the
+  requests handed to the AI layer are unchanged. On a Symfony host without the AI, `Generation\NoGateway` refuses every
+  call as a usage turned off; the prompts of the ledger follow `cms_ai_usage_log` and are emptied by
+  `openstudio_cms:maintenance:purge`; `read_url` reads through the `http_client` of the application, guarded. The
+  generator of pages and the generation screens stay with Thelia for now.
 - **The skills `catalogue` and `page-structure` of the bundle no longer speak of a shop.** On a Symfony host they carry
   the text of the core: no product, no category, no `search_products`. A host can ship its own skills
   (`SkillFiles`, argument `$hostSkillsDirectories`): they replace those of the core at the same code, keep its rank,

@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolDefinition;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorToolInterface;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\Tool\GeneratorToolInterface;
-use TheliaCMS\Generation\Tool\GeneratorTools;
 
 /**
  * The tools of the site, described to the AI layer of the core.

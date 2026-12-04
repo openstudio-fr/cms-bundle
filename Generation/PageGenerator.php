@@ -27,17 +27,29 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\OutputSchema;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedSource;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedText;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
+use OpenStudio\CmsBundle\Generation\Ai\ObservedStream;
+use OpenStudio\CmsBundle\Generation\Ai\SentBackAnswer;
+use OpenStudio\CmsBundle\Generation\Ai\StreamCutException;
 use OpenStudio\CmsBundle\Generation\DocumentProblem;
 use OpenStudio\CmsBundle\Generation\EditorValues;
 use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationResult;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
+use OpenStudio\CmsBundle\Generation\PageGeneration;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Generation\RunDetails;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\ImportImageTool;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
+use OpenStudio\CmsBundle\Generation\Usage;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
@@ -48,16 +60,8 @@ use Thelia\Domain\Ai\AiTier;
 use Thelia\Domain\Ai\AiTransparency;
 use Thelia\Domain\Ai\AsAiUsage;
 use Thelia\Domain\Ai\Guardrail\GuardrailMode;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
-use TheliaCMS\Generation\Ai\ObservedStream;
-use TheliaCMS\Generation\Ai\SentBackAnswer;
-use TheliaCMS\Generation\Ai\StreamCutException;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\Generation\Tool\GeneratorTools;
-use TheliaCMS\Generation\Tool\ImportImageTool;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
 
 /**
  * Asks the model for a document and hands back one the site can store.
@@ -102,7 +106,7 @@ use TheliaCMS\Generation\Tool\ReadUrlTool;
     capabilities: [AiCapability::StructuredOutput, AiCapability::Tools, AiCapability::Streaming],
     transparency: AiTransparency::Generative,
 )]
-final readonly class PageGenerator
+final readonly class PageGenerator implements PageGeneration
 {
     public const string USAGE = 'theliacms.page_generation';
 
