@@ -68,6 +68,18 @@ final class AddressProposalScreenTest extends AdminScreenTestCase
         self::assertTrue($answer['body']['suffixed']);
     }
 
+    /**
+     * The parent field left empty is the top level, and the script of the
+     * screen posts it as it is: an empty string, not a number.
+     */
+    public function testAParentLeftEmptyIsTheTopLevel(): void
+    {
+        $answer = $this->propose(['page' => '0', 'title' => 'Atelier de reliure', 'parent' => '']);
+
+        self::assertSame(200, $answer['status']);
+        self::assertSame('atelier-de-reliure', $answer['body']['address']);
+    }
+
     public function testAReservedSlugIsRefusedWithAMessage(): void
     {
         $answer = $this->propose(['page' => '0', 'title' => 'Administration', 'slug' => 'admin']);
