@@ -124,8 +124,72 @@ final class SkillFilesTest extends TestCase
         }
     }
 
-    private function skill(string $directory, string $code, string $description): void
+    public function testASkillOfTheHostReplacesTheModulesAtTheSameCodeAndKeepsItsRank(): void
     {
-        (new Filesystem())->dumpFile($directory.'/'.$code.'/SKILL.md', "---\nname: ".$code."\ndescription: ".$description."\n---\nBody of ".$code."\n");
+        $root = sys_get_temp_dir().'/theliacms-skills-'.bin2hex(random_bytes(4));
+
+        try {
+            $this->skill($root.'/module', 'alpha', 'module alpha');
+            $this->skill($root.'/module', 'beta', 'module beta');
+            $this->skill($root.'/module', 'gamma', 'module gamma');
+            $this->skill($root.'/host', 'beta', 'host beta');
+            $this->skill($root.'/host', 'delta', 'host delta');
+            $this->skill($root.'/host', 'gamma', 'host gamma', always: true);
+
+            $skills = (new SkillFiles(new InMemoryFrontTheme(), $root.'/module', [$root.'/host']))->all();
+
+            self::assertSame(['alpha', 'beta', 'gamma', 'delta'], array_column($skills, 'code'));
+            self::assertSame(['module alpha', 'host beta', 'host gamma', 'host delta'], array_column($skills, 'description'));
+            self::assertSame([1, 2, 3, 4], array_column($skills, 'position'), 'A replacement keeps the rank of the skill it replaces, and takes no rank of its own.');
+            self::assertSame(array_fill(0, 4, Skill::ORIGIN_MODULE), array_column($skills, 'origin'));
+            self::assertSame([false, false, true, false], array_column($skills, 'always'), 'A replacement keeps what its own file says, always included.');
+        } finally {
+            (new Filesystem())->remove($root);
+        }
+    }
+
+    public function testTheThemeBeatsTheHostAndTheHostBeatsTheModule(): void
+    {
+        $root = sys_get_temp_dir().'/theliacms-skills-'.bin2hex(random_bytes(4));
+
+        try {
+            $this->skill($root.'/module', 'seo', 'module seo');
+            $this->skill($root.'/module', 'tone', 'module tone');
+            $this->skill($root.'/host', 'seo', 'host seo');
+            $this->skill($root.'/host', 'tone', 'host tone');
+            $this->skill($root.'/theme/skills', 'seo', 'theme seo');
+
+            $skills = (new SkillFiles(new InMemoryFrontTheme([$root.'/theme']), $root.'/module', [$root.'/host']))->all();
+
+            self::assertSame(['seo', 'tone'], array_column($skills, 'code'));
+            self::assertSame(['theme seo', 'host tone'], array_column($skills, 'description'));
+            self::assertSame([Skill::ORIGIN_THEME, Skill::ORIGIN_MODULE], array_column($skills, 'origin'));
+            self::assertSame([3, 2], array_column($skills, 'position'), 'The theme still takes the next rank when it replaces: only the host keeps the rank it replaces.');
+        } finally {
+            (new Filesystem())->remove($root);
+        }
+    }
+
+    public function testWithoutAFolderOfTheHostTheListIsTheModulesAndAFolderThatDoesNotExistAddsNothing(): void
+    {
+        $root = sys_get_temp_dir().'/theliacms-skills-'.bin2hex(random_bytes(4));
+
+        try {
+            $this->skill($root.'/module', 'seo', 'module seo');
+            $theme = new InMemoryFrontTheme();
+
+            $alone = (new SkillFiles($theme, $root.'/module'))->all();
+
+            self::assertSame(['seo'], array_column($alone, 'code'));
+            self::assertEquals($alone, (new SkillFiles($theme, $root.'/module', []))->all());
+            self::assertEquals($alone, (new SkillFiles($theme, $root.'/module', [$root.'/nothing-here']))->all());
+        } finally {
+            (new Filesystem())->remove($root);
+        }
+    }
+
+    private function skill(string $directory, string $code, string $description, bool $always = false): void
+    {
+        (new Filesystem())->dumpFile($directory.'/'.$code.'/SKILL.md', "---\nname: ".$code."\ndescription: ".$description."\n".($always ? "always: true\n" : '')."---\nBody of ".$code."\n");
     }
 }

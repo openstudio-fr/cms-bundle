@@ -17,18 +17,24 @@ namespace OpenStudio\CmsBundle\Skill;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 
 /**
- * The skills shipped as files: `skills/<code>/SKILL.md` in the module, and
- * the same layout in the active theme and its parents.
+ * The skills shipped as files: `skills/<code>/SKILL.md` in the module, the
+ * same layout in the folders the host gives (the adapter of a host that
+ * knows more of its site), then in the active theme and its parents.
  *
  * A file opens with a front matter — `name`, `description`, `always` — and
- * the body follows. The code is the name of the directory. A theme skill
- * with the code of a module skill replaces it: the theme knows its site.
+ * the body follows. The code is the name of the directory. A skill read later
+ * with the code of one read earlier replaces it: the host knows its shop, the
+ * theme knows its site. A host skill that replaces one of the module keeps the
+ * rank of the one it replaces, so the order of the skills in the prompt does
+ * not depend on who wrote the text; a theme skill goes last, as it always has.
  */
 final readonly class SkillFiles
 {
     public function __construct(
         private FrontTheme $theme,
         private ?string $moduleSkillsDirectory = null,
+        /** @var list<string> folders of skills the host ships, read after the module's and before the theme's; the last one wins */
+        private array $hostSkillsDirectories = [],
     ) {
     }
 
@@ -48,6 +54,14 @@ final readonly class SkillFiles
 
         foreach (self::readDirectory($this->moduleSkillsDirectory ?? self::defaultSkillsDirectory(), Skill::ORIGIN_MODULE, $position) as $skill) {
             $skills[$skill->code] = $skill;
+        }
+
+        foreach ($this->hostSkillsDirectories as $directory) {
+            $hostPosition = 0;
+
+            foreach (self::readDirectory($directory, Skill::ORIGIN_MODULE, $hostPosition) as $skill) {
+                $skills[$skill->code] = self::atPosition($skill, isset($skills[$skill->code]) ? $skills[$skill->code]->position : ++$position);
+            }
         }
 
         foreach (array_reverse($this->themeDirectories()) as $directory) {
@@ -120,6 +134,21 @@ final readonly class SkillFiles
         }
 
         return $skills;
+    }
+
+    private static function atPosition(Skill $skill, int $position): Skill
+    {
+        return new Skill(
+            code: $skill->code,
+            name: $skill->name,
+            description: $skill->description,
+            body: $skill->body,
+            origin: $skill->origin,
+            position: $position,
+            enabled: $skill->enabled,
+            always: $skill->always,
+            shippedBody: $skill->shippedBody,
+        );
     }
 
     /**
