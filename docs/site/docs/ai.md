@@ -137,9 +137,20 @@ A stream that the caller abandons before its end writes no line.
 
 A prompt is personal data of the editors and of the visitors whose text it may hold, and it is kept for a while so that a generation can be looked at. `openstudio_cms:maintenance:purge` empties the `prompt` of every line older than `prompt_retention_days` (30 by default; the purge reads the clock of the core). The line stays, with its tokens and its status. `--dry-run` counts what it would empty and changes nothing. Run the command once a day from the scheduler of your application.
 
+The ledger of the generator (`cms_page_generation`) keeps the prompt of a row as long as the line of the usage log it names keeps its own, never for a duration of its own: the same command empties it once that line is emptied or gone, in the same run or at the latest in the next one (its report line is `CMS generator prompts (as the AI log of the core)`). A row that names no line (a call refused before it reached the gateway) loses its prompt after `prompt_retention_days`. The brief, the document and the tokens of the row stay.
+
 ## The file joined to a brief is not judged
 
 On a Thelia host a file joined to a brief is read by a judge (`theliacms.guardrail_reference`) before the paid call. A Symfony host has no guardrail runner: no joined file is judged, and a file reaches the model as an untrusted text, in its envelope, and nothing more. The usage exists in the catalogue (and is available when its range has a model) so that a later lot can add the runner.
+
+## The generator in the core
+
+The plumbing of a generation is in the core and wired on a Symfony host: the generator of the texts (`Generation\Text\TextGenerator`), the ledger writes, the failures of a call and the tools that read the site (`search_pages`, `search_forms`, `search_media`, `read_section`, `read_skill`). No screen calls them yet (planned with lot 7D).
+
+- **Without `openstudio_cms.ai`** the gateway is `Generation\NoGateway`: every call is refused as a usage turned off. The generator of the texts throws the sentence of that refusal and writes a `failed` row in `cms_page_generation`.
+- **The tools of a text** are `read_skill` and `search_pages`: `search_products` and `search_categories` belong to a shop, and the model is told of no currency.
+- **Reading the web** (`read_url`, and the import of a picture from an address) goes through the `http_client` service of your application, or a client of its own when there is none, wrapped in `NoPrivateNetworkHttpClient`: the private, loopback, link-local and reserved ranges are refused when the name is resolved, the client follows no redirect (the tool checks every hop, three at most), and a request gives up after 10 seconds without a byte or 30 seconds in all. It needs `symfony/http-client`, which `symfony/ai-platform` brings. To lend another client, alias `Generation\Tool\PublicWebClient` (see [Extending](extending.md#replacing-a-port)).
+- **The generator of pages** (a page written from a brief, a revision, a translation) is not in the core yet (planned with lot 7B2): the runner of the generation screens, which needs it, is not wired.
 
 ## Try it without a key
 
