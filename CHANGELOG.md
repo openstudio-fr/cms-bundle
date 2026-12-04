@@ -9,6 +9,12 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
+- **The header zone screen is served on a Symfony host.** `admin.cms.zones.header` (`GET` and `POST`, same address,
+  same rights: viewing the pages to look, changing them to make the zone) is served in the core, on Thelia as on
+  Symfony; the "Header zone" entry shows in the navigation of a Symfony host and the link of the settings screen
+  appears. `CompetingHeaderNotice` (`note(): ?string`) is the port for a module of the host that draws where the zone
+  draws: Thelia says it of HeaderHighlights while it is active, as before, a Symfony host (`NoCompetingHeaderNotice`)
+  says nothing.
 - **The component screens are served on a Symfony host, with their signed preview.** Twelve routes
   (`admin.cms.components.{list,availability,show,add_to_page}` and
   `admin.cms.components.site.{new,candidate,keep,show,promote,sample,copy,delete}`) and the public
@@ -58,12 +64,19 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   domain of its language**: sitemap, menus, search results, canonical link,
   lists of pages and the privacy page of a form. They used the domain the shop
   was browsed on.
+- **`HeaderZoneKind` moved to `OpenStudio\CmsBundle\Zone`** (`TheliaCMS\Zone\` before), and `ZoneScreenNotes` and
+  `HeaderZoneController` to `OpenStudio\CmsBundle\Zone\Admin` (`TheliaCMS\Zone\Admin\` before).
+  The kind is declared by the core on both hosts. `ZoneScreenNotes` takes a `CompetingHeaderNotice` as its fourth
+  argument. The entry of the header zone links with `edit_locale`.
 
 ### Fixed
 
 - **"Add to a page" with no page chosen says so** on the component screen. It answered with a 400 error page.
 - **The address proposed for a new page at the top level shows again** as its title is typed. With the parent page
   field left empty, the proposal answered 400 and the screen said the address could not be computed.
+- **The search button of the filter bar of the list of pages is no longer an empty blue pill** on the default layout
+  of a Symfony host: the layout hides the icons (no icon font) and the words of the button, in a visually hidden
+  span, stayed hidden with them. The sheet `cms-admin.css` now shows them.
 
 ### Security
 

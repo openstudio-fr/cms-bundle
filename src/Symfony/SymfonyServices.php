@@ -153,8 +153,11 @@ use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
 use OpenStudio\CmsBundle\Symfony\Storage\DbalTransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Theme\ThemeLoader;
 use OpenStudio\CmsBundle\Symfony\Theme\TwigFrontTheme;
+use OpenStudio\CmsBundle\Symfony\Zone\NoCompetingHeaderNotice;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
+use OpenStudio\CmsBundle\Zone\Admin\CompetingHeaderNotice;
+use OpenStudio\CmsBundle\Zone\Admin\HeaderZoneController;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -284,6 +287,8 @@ final class SymfonyServices
         $services->alias(CatalogueMenuTargets::class, NoCatalogueMenuTargets::class);
         $services->alias(CatalogueItemTitles::class, NoCatalogueItemTitles::class);
         $services->alias(NativeContentBanner::class, NoNativeContentBanner::class);
+        // No module draws under the header of a Symfony host.
+        $services->alias(CompetingHeaderNotice::class, NoCompetingHeaderNotice::class);
         // The media intake is the core's: the page form offers the upload where `admin.cms.media.add` exists, which this host serves.
         $services->alias(ImageUploads::class, CmsMediaWriter::class);
         // The cache of ux-icons is private to it: a host without ux-icons has nothing to empty when an icon is named, renamed or
@@ -320,7 +325,7 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, ComponentPreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsComponentScreenController::class, CmsSiteComponentController::class, ComponentToPageController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, ComponentPreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsComponentScreenController::class, CmsSiteComponentController::class, ComponentToPageController::class, HeaderZoneController::class] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

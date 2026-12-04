@@ -12,15 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Zone;
+namespace OpenStudio\CmsBundle\Zone;
 
 use OpenStudio\CmsBundle\Content\Kind\ContentKind;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Locale\EditedLocale;
-use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\CmsBundle\Zone\Admin\ZoneScreenNotes;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Zone\Admin\ZoneScreenNotes;
 
 /**
  * The header zone as the first kind of content: back to the list of pages, a

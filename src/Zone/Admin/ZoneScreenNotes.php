@@ -12,27 +12,24 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Zone\Admin;
+namespace OpenStudio\CmsBundle\Zone\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
-use Thelia\Model\ModuleQuery;
 
 /**
  * What the content screen says when it writes the header zone: where it is
- * drawn, in which languages it is online, and that HeaderHighlights draws in
- * the same place while it is active.
+ * drawn, in which languages it is online, and what a module of the host that
+ * draws in the same place has to say about it.
  */
 final readonly class ZoneScreenNotes
 {
-    /** The code of the module whose banner the zone replaces. */
-    private const string HEADER_HIGHLIGHTS = 'HeaderHighlights';
-
     public function __construct(
         private Languages $languages,
         private AdminControllerSupport $support,
         private HeaderZone $zones,
+        private CompetingHeaderNotice $competing,
     ) {
     }
 
@@ -50,8 +47,10 @@ final readonly class ZoneScreenNotes
             ? $this->support->translate('The zone is online in no language: nothing is drawn.')
             : $this->support->translate('The zone is online in: %languages%. A language without a published zone draws nothing.', ['%languages%' => implode(', ', $this->languageNames($locales))]);
 
-        if ($this->headerHighlightsIsActive()) {
-            $notes[] = $this->support->translate('The module HeaderHighlights is active and draws in the same place. Once the zone is published, empty its highlights or deactivate the module, or the header shows both.');
+        $competing = $this->competing->note();
+
+        if (null !== $competing) {
+            $notes[] = $competing;
         }
 
         return $notes;
@@ -74,10 +73,5 @@ final readonly class ZoneScreenNotes
         }
 
         return array_map(static fn (string $locale): string => '' !== ($names[$locale] ?? '') ? $names[$locale] : $locale, $locales);
-    }
-
-    private function headerHighlightsIsActive(): bool
-    {
-        return ModuleQuery::create()->filterByCode(self::HEADER_HIGHLIGHTS)->filterByActivate(1)->count() > 0;
     }
 }
