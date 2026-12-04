@@ -187,7 +187,9 @@ final readonly class CmsPageAdminController
         }
 
         $locale = $this->editLang($request)->getLocale();
-        $parent = $request->request->getInt('parent');
+        // The parent field left empty is the top level: the script posts it as
+        // it is, an empty string, which getInt() refuses with a 400.
+        $parent = '' === $request->request->getString('parent') ? 0 : $request->request->getInt('parent');
 
         try {
             $proposal = $this->addresses->propose($pageId, $parent, $locale, $title, '' === $slug ? null : $slug);
