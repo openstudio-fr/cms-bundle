@@ -44,9 +44,13 @@ use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
+use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\PublicWebClient;
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Http\Admin\AdminNavigation;
 use OpenStudio\CmsBundle\Http\PageCacheListener;
@@ -422,6 +426,11 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.CallCosts::class, CallCosts::class)->public();
             $services->alias('test.'.DbalAiUsageLog::class, DbalAiUsageLog::class)->public();
             $services->alias('test.'.MaintenancePurges::class, MaintenancePurges::class)->public();
+            // The plumbing of a generation the core holds since lot 7B1.
+            $services->alias('test.'.KeptPrompts::class, KeptPrompts::class)->public();
+            $services->alias('test.'.PublicWebClient::class, PublicWebClient::class)->public();
+            $services->alias('test.'.TextGenerator::class, TextGenerator::class)->public();
+            $services->alias('test.'.GeneratorTools::class, GeneratorTools::class)->public();
 
             if ('mock' === self::variable('DEMO_AI')) {
                 $services->alias('test.'.Gateway::class, Gateway::class)->public();

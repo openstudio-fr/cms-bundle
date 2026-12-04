@@ -19,9 +19,11 @@ use OpenStudio\CmsBundle\Content\Editing\ContentVersions;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -49,16 +51,15 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Model\ModuleConfigQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
 use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FixedWebClient;
 use TheliaCMS\Tests\Support\MinimalPdf;
 
 /**
@@ -210,9 +211,9 @@ final class ContentScreenTest extends AdminScreenTestCase
                 new AiToolCall('call_2', 'read_url', ['url' => 'https://example.com/prive']),
             ]))
             ->answer(FakeAiGateway::response(self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<p>Lyon, 1987.</p>']]])));
-        static::getContainer()->set(ReadUrlTool::class, new ReadUrlTool(new MockHttpClient(static fn (string $method, string $address): MockResponse => str_ends_with($address, '/prive')
+        static::getContainer()->set(ReadUrlTool::class, new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn (string $method, string $address): MockResponse => str_ends_with($address, '/prive')
             ? new MockResponse('', ['http_code' => 404])
-            : new MockResponse('Fondée en 1987 à Lyon.', ['response_headers' => ['Content-Type' => 'text/plain']]))));
+            : new MockResponse('Fondée en 1987 à Lyon.', ['response_headers' => ['Content-Type' => 'text/plain']])))));
 
         $form = $this->screen($url)->filter('[data-testid="cms-content-brief"] form[data-cms-generate]')->form();
         $form['cms_brief[text]'] = 'Résume https://example.com/a-propos et https://example.com/prive.';

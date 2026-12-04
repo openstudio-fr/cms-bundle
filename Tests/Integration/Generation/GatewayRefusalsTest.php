@@ -21,16 +21,25 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
+use OpenStudio\CmsBundle\Generation\Text\TextPrompt;
+use OpenStudio\CmsBundle\Generation\Text\TextRequest;
 use OpenStudio\CmsBundle\Generation\Text\TextSanitizer;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -51,24 +60,17 @@ use Thelia\Domain\Ai\Guardrail\GuardrailMode;
 use Thelia\Domain\Ai\Guardrail\GuardrailStage;
 use Thelia\Domain\Ai\Guardrail\GuardrailVerdict;
 use TheliaCMS\Catalogue\PropelItemContentRows;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\PromptBuilder;
-use TheliaCMS\Generation\ShopContext;
-use TheliaCMS\Generation\Text\TextGenerator;
-use TheliaCMS\Generation\Text\TextPrompt;
-use TheliaCMS\Generation\Text\TextRequest;
-use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
+use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
@@ -251,7 +253,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
 
     private function failures(): GatewayFailures
     {
-        return new GatewayFailures($this->getService(TranslatorInterface::class));
+        return new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts());
     }
 
     private function pages(): PageGenerator
@@ -262,7 +264,7 @@ final class GatewayRefusalsTest extends CmsIntegrationTestCase
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),
             $this->getService(GeneratorToolDefinitions::class),
-            new ReadUrlTool(),
+            new ReadUrlTool(new TheliaPublicWebClient()),
             $this->getService(MakeComponentTool::class),
             $this->getService(DocumentSchema::class),
             $this->getService(DocumentValidator::class),

@@ -17,13 +17,14 @@ namespace TheliaCMS\Tests\Unit\Generation\Ai;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Generation\Ai\GatewayFailures;
+use TheliaCMS\Tests\Support\InMemoryCallCosts;
 use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
@@ -87,6 +88,16 @@ final class GatewayFailuresTest extends TestCase
         self::assertSame(77, $failures->logIdOf(GatewayRefusal::providerDown(true, 77)));
         self::assertSame(78, $failures->logIdOf(GatewayRefusal::blockedByGuardrail('limits', 'too long', 78)));
         self::assertNull($failures->logIdOf(GatewayRefusal::budget()));
+    }
+
+    public function testTheCostOfAFailedCallIsTheOneThePortOfTheHostGives(): void
+    {
+        $failures = new GatewayFailures(new IdentityTranslator(), (new InMemoryCallCosts())->record(5, '0.00420000')->record(6, null));
+
+        self::assertSame(0.0042, $failures->costOf(5));
+        self::assertSame(0.0, $failures->costOf(6), 'A line whose cost the host does not know costs nothing to the generation.');
+        self::assertSame(0.0, $failures->costOf(7));
+        self::assertSame(0.0, $failures->costOf(null), 'A call that left no line costs nothing.');
     }
 
     public function testARefusalBecomesTheRefusalOfTheModule(): void
@@ -168,7 +179,7 @@ final class GatewayFailuresTest extends TestCase
         $root = \dirname(__DIR__, 4);
         $english = require $root.'/I18n/en_US.php';
         $french = require $root.'/I18n/fr_FR.php';
-        $sources = [$root.'/Generation/Ai/GatewayFailures.php', $root.'/Generation/PageGenerator.php', $root.'/Generation/Text/TextGenerator.php', $root.'/Generation/Component/ComponentGenerator.php'];
+        $sources = [$root.'/src/Generation/Ai/GatewayFailures.php', $root.'/Generation/PageGenerator.php', $root.'/src/Generation/Text/TextGenerator.php', $root.'/Generation/Component/ComponentGenerator.php'];
         $messages = [];
 
         foreach ($sources as $source) {
@@ -187,6 +198,6 @@ final class GatewayFailuresTest extends TestCase
 
     private function failures(): GatewayFailures
     {
-        return new GatewayFailures(new IdentityTranslator());
+        return new GatewayFailures(new IdentityTranslator(), new InMemoryCallCosts());
     }
 }

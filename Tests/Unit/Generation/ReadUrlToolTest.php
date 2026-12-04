@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation;
 
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -21,7 +22,8 @@ use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Thelia\Domain\Webhook\WebhookHttpClientFactory;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
+use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
+use TheliaCMS\Tests\Support\FixedWebClient;
 use TheliaCMS\Tests\Support\MinimalPdf;
 
 /**
@@ -50,7 +52,7 @@ final class ReadUrlToolTest extends TestCase
     #[DataProvider('addressesOfTheInside')]
     public function testAnAddressOfTheInsideIsRefusedByTheGuardOfTheCore(string $url): void
     {
-        $page = (new ReadUrlTool())->read($url);
+        $page = (new ReadUrlTool(new TheliaPublicWebClient()))->read($url);
 
         self::assertFalse($page->wasRead());
         self::assertSame('blocked_address', $page->errorCode, 'The refusal comes from the client of the core, not from a failed connection.');
@@ -60,7 +62,7 @@ final class ReadUrlToolTest extends TestCase
     public function testARedirectToTheInsideIsRefusedToo(): void
     {
         $inner = new MockHttpClient(static fn (string $method, string $url): MockResponse => new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'http://169.254.169.254/latest/meta-data/']]));
-        $tool = new ReadUrlTool((new NoPrivateNetworkHttpClient($inner, [...IpUtils::PRIVATE_SUBNETS]))->withOptions(WebhookHttpClientFactory::OPTIONS));
+        $tool = new ReadUrlTool(new FixedWebClient((new NoPrivateNetworkHttpClient($inner, [...IpUtils::PRIVATE_SUBNETS]))->withOptions(WebhookHttpClientFactory::OPTIONS)));
 
         $page = $tool->read('https://example.com/go');
 
@@ -84,16 +86,16 @@ final class ReadUrlToolTest extends TestCase
     #[DataProvider('addressesNotAllowed')]
     public function testOnlyHttpOnTheUsualPortsWithoutCredentialsIsRead(string $url, string $code): void
     {
-        $tool = new ReadUrlTool(new MockHttpClient(static fn () => throw new \LogicException('Nothing may be requested.')));
+        $tool = new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn () => throw new \LogicException('Nothing may be requested.'))));
 
         self::assertSame($code, $tool->read($url)->errorCode);
     }
 
     public function testTheHostsTheCallerNamesAreTheOnlyOnesReadIncludingAfterARedirect(): void
     {
-        $tool = new ReadUrlTool(new MockHttpClient(static fn (string $method, string $url): MockResponse => str_contains($url, 'example.com')
+        $tool = new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn (string $method, string $url): MockResponse => str_contains($url, 'example.com')
             ? new MockResponse('', ['http_code' => 301, 'response_headers' => ['Location' => 'https://other.example.org/x']])
-            : throw new \LogicException('The other host may not be requested.')));
+            : throw new \LogicException('The other host may not be requested.'))));
 
         self::assertSame('url_not_allowed', $tool->read('https://other.example.org/', ['example.com'])->errorCode);
         self::assertSame('url_not_allowed', $tool->read('https://example.com/', ['example.com'])->errorCode, 'A redirect leaving the hosts is refused before it is followed.');
@@ -102,7 +104,7 @@ final class ReadUrlToolTest extends TestCase
     public function testAPageIsReducedToItsText(): void
     {
         $html = '<html><head><title>T</title><style>p{}</style><script>alert(1)</script></head><body><h1>Titre</h1><!-- hidden --><p>Un  paragraphe &amp; un autre.</p><ul><li>Un</li><li>Deux</li></ul></body></html>';
-        $tool = new ReadUrlTool(new MockHttpClient(new MockResponse($html, ['response_headers' => ['Content-Type' => 'text/html']])));
+        $tool = new ReadUrlTool(new FixedWebClient(new MockHttpClient(new MockResponse($html, ['response_headers' => ['Content-Type' => 'text/html']]))));
 
         $page = $tool->read('https://example.com/');
 
@@ -112,24 +114,24 @@ final class ReadUrlToolTest extends TestCase
 
     public function testAPageIsCutAtTheCeilingAndABodyOfAnotherTypeIsNotRead(): void
     {
-        $long = new ReadUrlTool(new MockHttpClient(new MockResponse(str_repeat('mot ', 30_000), ['response_headers' => ['Content-Type' => 'text/plain; charset=utf-8']])));
+        $long = new ReadUrlTool(new FixedWebClient(new MockHttpClient(new MockResponse(str_repeat('mot ', 30_000), ['response_headers' => ['Content-Type' => 'text/plain; charset=utf-8']]))));
         self::assertSame(ReadUrlTool::MAX_CHARACTERS, mb_strlen((string) $long->read('https://example.com/')->text));
 
-        $image = new ReadUrlTool(new MockHttpClient(new MockResponse("\x89PNG", ['response_headers' => ['Content-Type' => 'image/png']])));
+        $image = new ReadUrlTool(new FixedWebClient(new MockHttpClient(new MockResponse("\x89PNG", ['response_headers' => ['Content-Type' => 'image/png']]))));
         self::assertSame('unsupported_content_type', $image->read('https://example.com/a.png')->errorCode);
 
-        $missing = new ReadUrlTool(new MockHttpClient(new MockResponse('', ['http_code' => 404])));
+        $missing = new ReadUrlTool(new FixedWebClient(new MockHttpClient(new MockResponse('', ['http_code' => 404]))));
         self::assertSame('url_not_accessible', $missing->read('https://example.com/none')->errorCode);
     }
 
     public function testRedirectsAreFollowedThreeTimesAtMost(): void
     {
         $count = 0;
-        $tool = new ReadUrlTool(new MockHttpClient(static function () use (&$count): MockResponse {
+        $tool = new ReadUrlTool(new FixedWebClient(new MockHttpClient(static function () use (&$count): MockResponse {
             ++$count;
 
             return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => '/next'.$count]]);
-        }));
+        })));
 
         self::assertSame('too_many_redirects', $tool->read('https://example.com/')->errorCode);
         self::assertSame(4, $count);
@@ -137,7 +139,7 @@ final class ReadUrlToolTest extends TestCase
 
     public function testTheToolOffersItsDefinitionToTheGateway(): void
     {
-        $definition = (new ReadUrlTool())->definition();
+        $definition = (new ReadUrlTool(new TheliaPublicWebClient()))->definition();
 
         self::assertSame('read_url', $definition->name);
         self::assertSame(['url'], $definition->inputSchema['required']);
@@ -193,6 +195,6 @@ final class ReadUrlToolTest extends TestCase
 
     private function pdfTool(string $body): ReadUrlTool
     {
-        return new ReadUrlTool(new MockHttpClient(new MockResponse($body, ['response_headers' => ['Content-Type' => 'application/pdf']])));
+        return new ReadUrlTool(new FixedWebClient(new MockHttpClient(new MockResponse($body, ['response_headers' => ['Content-Type' => 'application/pdf']]))));
     }
 }

@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
-use TheliaCMS\Generation\Tool\ReadUrlTool;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
@@ -37,6 +37,6 @@ final class ReadUrlToolWiringTest extends CmsIntegrationTestCase
         $generator = $this->getService(\TheliaCMS\Generation\PageGenerator::class);
         $importer = (new \ReflectionProperty($generator, 'imageImporter'))->getValue($generator);
 
-        self::assertInstanceOf(\TheliaCMS\Generation\Tool\ImportImageTool::class, $importer, 'Without it the tool would never be offered.');
+        self::assertInstanceOf(\OpenStudio\CmsBundle\Generation\Tool\ImportImageTool::class, $importer, 'Without it the tool would never be offered.');
     }
 }

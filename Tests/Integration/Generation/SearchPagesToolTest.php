@@ -16,7 +16,7 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
-use TheliaCMS\Generation\Tool\SearchPagesTool;
+use OpenStudio\CmsBundle\Generation\Tool\SearchPagesTool;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

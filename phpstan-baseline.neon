@@ -64,7 +64,7 @@ parameters:
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: Generation/Admin/GenerationRunner.php
+			path: src/Generation/Admin/GenerationRunner.php
 
 		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
@@ -82,7 +82,7 @@ parameters:
 			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
-			path: Generation/GenerationLog.php
+			path: src/Generation/GenerationLog.php
 
 		-
 			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
@@ -100,7 +100,7 @@ parameters:
 			message: '#^Call to an undefined method Propel\\Runtime\\ActiveQuery\\Criteria\|Propel\\Runtime\\Util\\PropelConditionalProxy\:\:filterById\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: Generation/Tool/SearchPagesTool.php
+			path: src/Generation/Tool/SearchPagesTool.php
 
 		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
@@ -493,7 +493,7 @@ parameters:
 			path: Tests/Integration/Content/ComponentScreenTest.php
 
 		-
-			message: '#^Instanceof between TheliaCMS\\Generation\\Tool\\ReadSectionTool and TheliaCMS\\Generation\\Tool\\ReadSectionTool will always evaluate to true\.$#'
+			message: '#^Instanceof between OpenStudio\\CmsBundle\\Generation\\Tool\\ReadSectionTool and OpenStudio\\CmsBundle\\Generation\\Tool\\ReadSectionTool will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: Tests/Integration/Content/ComponentScreenTest.php

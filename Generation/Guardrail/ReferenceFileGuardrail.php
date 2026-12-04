@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsages;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedSource as GatewayUntrustedSource;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedText;
@@ -79,14 +80,14 @@ use Thelia\Domain\Ai\UntrustedSource;
 )]
 final readonly class ReferenceFileGuardrail implements AiGuardrailInterface, AiGuardrailAvailabilityInterface
 {
-    public const string NAME = 'reference_file';
+    public const string NAME = GeneratorUsages::REFERENCE_FILE_GUARDRAIL;
 
     public const string USAGE = 'theliacms.guardrail_reference';
 
     public const string PURPOSE = 'Judges whether a file joined to the brief of a page, to a change asked on it or to the request of a component, reads as a document to write from or as instructions.';
 
     /** The reason of the verdict when the file instructs rather than documents. */
-    public const string REJECTED = 'reference_rejected';
+    public const string REJECTED = GeneratorUsages::REFERENCE_FILE_REJECTED;
 
     /**
      * One word, with room for the short reasoning of a model of the fast tier

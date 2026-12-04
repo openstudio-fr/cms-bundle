@@ -42,9 +42,12 @@ use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Generation\Admin\PageContentController;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
+use OpenStudio\CmsBundle\Generation\ShopCurrency;
+use OpenStudio\CmsBundle\Generation\Tool\PublicWebClient;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
@@ -119,10 +122,14 @@ use OpenStudio\CmsBundle\Symfony\Form\SymfonyMailDelivery;
 use OpenStudio\CmsBundle\Symfony\Front\PageController;
 use OpenStudio\CmsBundle\Symfony\Generation\AiPromptPurge;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
+use OpenStudio\CmsBundle\Symfony\Generation\LoggedPrompts;
+use OpenStudio\CmsBundle\Symfony\Generation\NoGateway;
 use OpenStudio\CmsBundle\Symfony\Generation\NoGeneratorAvailability;
+use OpenStudio\CmsBundle\Symfony\Generation\NoShopCurrency;
 use OpenStudio\CmsBundle\Symfony\Generation\NullCallCosts;
 use OpenStudio\CmsBundle\Symfony\Generation\PlatformGeneratorAvailability;
 use OpenStudio\CmsBundle\Symfony\Generation\StoredProvenanceMarks;
+use OpenStudio\CmsBundle\Symfony\Generation\SymfonyPublicWebClient;
 use OpenStudio\CmsBundle\Symfony\Http\PsrActivityLog;
 use OpenStudio\CmsBundle\Symfony\Http\SymfonyAdminAssets;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
@@ -245,8 +252,9 @@ final class SymfonyServices
                 __DIR__.'/Ai',
                 __DIR__.'/Generation/PlatformGeneratorAvailability.php',
                 __DIR__.'/Settings/PlatformGeneratorSettingsHost.php',
-                // Defined below: it takes the days the prompts are kept.
+                // Defined below: they take the days the prompts are kept.
                 __DIR__.'/Generation/AiPromptPurge.php',
+                __DIR__.'/Generation/LoggedPrompts.php',
                 // A value, not a service.
                 __DIR__.'/Generation/AiUsageEntry.php',
             ])
@@ -369,8 +377,9 @@ final class SymfonyServices
     /**
      * The AI port. The gateway on `symfony/ai-platform`, the availability of the generator and the AI card of the settings
      * are wired when the application gives `openstudio_cms.ai` and the package is installed; otherwise the host has no
-     * generator (`NoGeneratorAvailability`, `NoGeneratorSettingsHost`) and nothing asks for the platform. The cost of a call is
-     * unknown either way, and the prompts of the usage log are emptied after the days the application keeps them.
+     * generator (`NoGeneratorAvailability`, `NoGeneratorSettingsHost`, and `NoGateway`, which refuses every call) and nothing
+     * asks for the platform. The cost of a call is unknown either way, the prompts of the usage log are emptied after the days
+     * the application keeps them, and the ones of the ledger follow them.
      */
     private static function configureAi(ServicesConfigurator $services, ?AiConfiguration $ai): void
     {
@@ -379,10 +388,21 @@ final class SymfonyServices
             ->autowire(true)
             ->autoconfigure(true)
             ->arg('$retentionDays', $ai->promptRetentionDays ?? AiConfiguration::DEFAULT_PROMPT_RETENTION_DAYS);
+        // The ledger of the generator keeps a prompt as long as the usage log keeps its own (PromptPurger of the core).
+        $services->set(LoggedPrompts::class)
+            ->autowire(true)
+            ->arg('$retentionDays', $ai->promptRetentionDays ?? AiConfiguration::DEFAULT_PROMPT_RETENTION_DAYS);
+        $services->alias(KeptPrompts::class, LoggedPrompts::class);
+        // The pages and pictures the generator reads on the web: the client of the application, guarded.
+        $services->alias(PublicWebClient::class, SymfonyPublicWebClient::class);
+        // No shop: the model is told of no currency.
+        $services->alias(ShopCurrency::class, NoShopCurrency::class);
 
         if (null === $ai || !interface_exists(PlatformInterface::class)) {
             $services->alias(GeneratorSettingsHost::class, NoGeneratorSettingsHost::class);
             $services->alias(GeneratorAvailability::class, NoGeneratorAvailability::class);
+            // The services of the core that ask for a gateway exist all the same: every call is refused as a usage turned off.
+            $services->alias(Gateway::class, NoGateway::class);
 
             return;
         }

@@ -17,7 +17,7 @@ namespace TheliaCMS\Generation\Component;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
-use TheliaCMS\Generation\Usage;
+use OpenStudio\CmsBundle\Generation\Usage;
 
 /**
  * What the model answered to a request for a component, with what the call

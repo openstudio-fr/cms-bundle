@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Text\Admin;
 
 use OpenStudio\CmsBundle\Generation\Text\TextField;
+use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -26,7 +27,6 @@ use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
 use Thelia\Core\Template\Parser\ParserResolver;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Generation\Text\TextGenerator;
 use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 

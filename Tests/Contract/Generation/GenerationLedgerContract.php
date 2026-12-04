@@ -374,6 +374,44 @@ trait GenerationLedgerContract
         self::assertSame(0.0, $this->ledger()->spentSince(new \DateTimeImmutable('2030-01-02 00:00:00')));
     }
 
+    public function testTheKeptPromptsAreTheRowsThatNameALineAndTheOldRowsThatNameNone(): void
+    {
+        self::mockTime('2030-02-01 08:00:00');
+        $old = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'brief', 'done', prompt: 'Old, no line.', costUsd: '0.000000'));
+        $oldWithLine = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'brief', 'done', prompt: 'Old, a line.', logId: 41, costUsd: '0.000000'));
+        $emptied = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'brief', 'done', prompt: null, logId: 42, costUsd: '0.000000'));
+        self::mockTime('2030-02-01 10:00:00');
+        $recent = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'brief', 'done', prompt: 'Recent, no line.', costUsd: '0.000000'));
+        $recentWithLine = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'brief', 'done', prompt: 'Recent, a line.', logId: 43, costUsd: '0.000000'));
+
+        $kept = array_intersect_key($this->ledger()->keptPrompts(new \DateTimeImmutable('2030-02-01 09:00:00')), array_flip([$old, $oldWithLine, $emptied, $recent, $recentWithLine]));
+        ksort($kept);
+
+        self::assertSame([$old => null, $oldWithLine => 41, $recentWithLine => 43], $kept, 'A row that names a line is kept whatever its age; one that names none, only once older than the moment; a row without a prompt never.');
+    }
+
+    public function testEmptyingPromptsLeavesTheRestOfTheRowAndCountsWhatItEmptied(): void
+    {
+        self::mockTime('2030-03-01 08:00:00');
+        $values = new LedgerValues('page', $this->aTarget(), 'fr_FR', 'brief', 'done', prompt: 'The prompt.', brief: '{"text":"brief"}', logId: 51, costUsd: '0.250000', document: '{"doc":1}');
+        $first = $this->ledger()->add($values);
+        $second = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'brief', 'done', prompt: 'Another.', costUsd: '0.000000'));
+        $untouched = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'brief', 'done', prompt: 'Stays.', costUsd: '0.000000'));
+        $before = $this->ledger()->find($first);
+        self::mockTime('2030-03-01 09:00:00');
+
+        self::assertSame(2, $this->ledger()->emptyPrompts([$first, $second]));
+        self::assertSame(0, $this->ledger()->emptyPrompts([$first]), 'A prompt already emptied is not counted again.');
+        self::assertSame(0, $this->ledger()->emptyPrompts([]));
+
+        $after = $this->ledger()->find($first);
+        self::assertNull($after?->values->prompt);
+        self::assertSame(['{"text":"brief"}', '{"doc":1}', 51, '0.250000'], [$after?->values->brief, $after?->values->document, $after?->values->logId, $after?->values->costUsd], 'Only the prompt goes.');
+        self::assertEquals([$before?->createdAt, $before?->updatedAt], [$after?->createdAt, $after?->updatedAt], 'The dates stay.');
+        self::assertNull($this->ledger()->find($second)?->values->prompt);
+        self::assertSame('Stays.', $this->ledger()->find($untouched)?->values->prompt);
+    }
+
     private function values(int $targetId, string $type = 'page', string $locale = 'fr_FR', string $kind = 'brief', string $status = 'done', ?string $prompt = null, ?string $costUsd = '0.000000'): LedgerValues
     {
         return new LedgerValues($type, $targetId, $locale, $kind, $status, prompt: $prompt, costUsd: $costUsd);

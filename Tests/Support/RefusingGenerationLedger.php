@@ -98,4 +98,14 @@ final class RefusingGenerationLedger implements GenerationLedger
     {
         return $this->inner->spentSince($since);
     }
+
+    public function keptPrompts(\DateTimeInterface $before): array
+    {
+        return $this->inner->keptPrompts($before);
+    }
+
+    public function emptyPrompts(array $ids): int
+    {
+        return $this->inner->emptyPrompts($ids);
+    }
 }

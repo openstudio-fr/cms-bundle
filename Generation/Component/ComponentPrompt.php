@@ -31,8 +31,8 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\Component\SampleMedia;
 use OpenStudio\CmsBundle\Generation\Component\SampleMediaItem;
 use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
+use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
-use TheliaCMS\Generation\ShopContext;
 
 /**
  * What the model is told to make a component of the site.

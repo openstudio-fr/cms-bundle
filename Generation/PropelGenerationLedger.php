@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Storage\StoredTime;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Exception\PropelException;
 use Propel\Runtime\Map\TableMap;
+use Propel\Runtime\Propel;
 use TheliaCMS\Model\CmsPageGeneration;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 
@@ -34,6 +35,9 @@ final readonly class PropelGenerationLedger implements GenerationLedger
     private const string RUNNING = 'running';
 
     private const string INTERRUPTED = 'interrupted';
+
+    /** How many ids one statement that empties prompts names. */
+    private const int IDS_PER_STATEMENT = 500;
 
     public function add(LedgerValues $values): int
     {
@@ -192,6 +196,32 @@ final readonly class PropelGenerationLedger implements GenerationLedger
             ->findOne();
 
         return (float) ($sum ?? 0);
+    }
+
+    public function keptPrompts(\DateTimeInterface $before): array
+    {
+        $statement = Propel::getConnection('TheliaMain')->prepare('SELECT `id`, `log_id` FROM `cms_page_generation` WHERE `prompt` IS NOT NULL AND (`log_id` IS NOT NULL OR `created_at` < :before)');
+        $statement->execute([':before' => StoredTime::of($before)]);
+        $rows = [];
+
+        foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $rows[(int) $row['id']] = null === $row['log_id'] ? null : (int) $row['log_id'];
+        }
+
+        return $rows;
+    }
+
+    public function emptyPrompts(array $ids): int
+    {
+        $emptied = 0;
+
+        foreach (array_chunk(array_map(intval(...), $ids), self::IDS_PER_STATEMENT) as $chunk) {
+            $statement = Propel::getConnection('TheliaMain')->prepare('UPDATE `cms_page_generation` SET `prompt` = NULL WHERE `prompt` IS NOT NULL AND `id` IN ('.implode(', ', $chunk).')');
+            $statement->execute();
+            $emptied += $statement->rowCount();
+        }
+
+        return $emptied;
     }
 
     /**

@@ -29,15 +29,21 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\OutputSchema;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedSource;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedText;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\ObservedStream;
+use OpenStudio\CmsBundle\Generation\Ai\SentBackAnswer;
+use OpenStudio\CmsBundle\Generation\Ai\StreamCutException;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\RunDetails;
+use OpenStudio\CmsBundle\Generation\Usage;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiAudience;
 use Thelia\Domain\Ai\AiCapability;
@@ -45,13 +51,7 @@ use Thelia\Domain\Ai\AiTier;
 use Thelia\Domain\Ai\AiTransparency;
 use Thelia\Domain\Ai\AsAiUsage;
 use Thelia\Domain\Ai\Guardrail\GuardrailMode;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\ObservedStream;
-use TheliaCMS\Generation\Ai\SentBackAnswer;
-use TheliaCMS\Generation\Ai\StreamCutException;
-use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\Generation\Usage;
 
 /**
  * Asks the model for a component of the site and hands back one the site can

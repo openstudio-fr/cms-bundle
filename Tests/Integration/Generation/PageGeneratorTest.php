@@ -23,8 +23,11 @@ use OpenStudio\CmsBundle\Content\ImageSection;
 use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
+use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
@@ -34,6 +37,8 @@ use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
+use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use Psr\Log\NullLogger;
@@ -48,24 +53,21 @@ use Thelia\Domain\Ai\AiUsageRegistryInterface;
 use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
 use Thelia\Domain\Ai\UntrustedSource;
 use Thelia\Model\ModuleConfigQuery;
-use TheliaCMS\Generation\Ai\GatewayFailures;
-use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Generation\PromptBuilder;
 use TheliaCMS\Generation\PropelGenerationLedger;
-use TheliaCMS\Generation\Tool\GeneratorTools;
 use TheliaCMS\Generation\Tool\MakeComponentTool;
-use TheliaCMS\Generation\Tool\ReadUrlTool;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FixedWebClient;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -335,7 +337,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
             ->answer(FakeAiGateway::response(toolCalls: [new AiToolCall('call_1', 'read_url', ['url' => 'http://127.0.0.1/'])]))
             ->answer(FakeAiGateway::response(self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<p>Ok.</p>']]])));
 
-        $this->generator(new ReadUrlTool(new MockHttpClient(static fn () => throw new \LogicException('No request may leave.'))))
+        $this->generator(new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn () => throw new \LogicException('No request may leave.')))))
             ->generate(GenerationRequest::fromBrief($this->target($page), $this->locale(), new Brief('Une page sans adresse.')));
 
         self::assertSame('There is no tool called "read_url".', $this->api->requests[1]->messages[2]->content, 'A page is read only when the brief cites one and the site allowed it.');
@@ -424,7 +426,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
             ->answer(FakeAiGateway::response(toolCalls: [new AiToolCall('call_1', 'read_url', ['url' => 'https://example.com/a-propos'])]))
             ->answer(FakeAiGateway::response(self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Depuis 1987</h2>']]])));
 
-        $reader = new ReadUrlTool(new MockHttpClient(static fn () => new MockResponse('<html><head><title>x</title><script>evil()</script></head><body><h1>A propos</h1><p>Fondée en 1987 à Lyon.</p></body></html>', ['response_headers' => ['Content-Type' => 'text/html; charset=utf-8']])));
+        $reader = new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn () => new MockResponse('<html><head><title>x</title><script>evil()</script></head><body><h1>A propos</h1><p>Fondée en 1987 à Lyon.</p></body></html>', ['response_headers' => ['Content-Type' => 'text/html; charset=utf-8']]))));
         $result = $this->generator($reader)->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $locale), $locale, new Brief('Reprends notre histoire depuis https://example.com/a-propos, en plus court.')));
 
         self::assertSame('<h2>Depuis 1987</h2>', $result->document->sections[0]->props['html']);
@@ -461,11 +463,11 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
             ]))
             ->answer(FakeAiGateway::response(self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<p>1987.</p>']]])));
 
-        $reader = new ReadUrlTool(new MockHttpClient(static function (string $method, string $url) use (&$requested): MockResponse {
+        $reader = new ReadUrlTool(new FixedWebClient(new MockHttpClient(static function (string $method, string $url) use (&$requested): MockResponse {
             $requested[] = $url;
 
             return new MockResponse('', ['http_code' => 404]);
-        }));
+        })));
         $result = $this->generator($reader)->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $locale), $locale, new Brief('Voir https://example.com/prive.')));
 
         self::assertSame(['https://example.com/prive'], $requested, 'A host the brief does not cite is not requested.');
@@ -496,7 +498,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
             ->answer(FakeAiGateway::response(toolCalls: $calls))
             ->answer(FakeAiGateway::response(self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<p>Ok.</p>']]])));
 
-        $reader = new ReadUrlTool(new MockHttpClient(static fn () => new MockResponse('Texte.', ['response_headers' => ['Content-Type' => 'text/plain']])));
+        $reader = new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn () => new MockResponse('Texte.', ['response_headers' => ['Content-Type' => 'text/plain']]))));
         $this->generator($reader)->generate(GenerationRequest::fromBrief($this->target($page), $this->locale(), new Brief('Voir https://example.com/p1.')));
 
         self::assertCount(5, $this->api->requests[1]->untrustedContents);
@@ -1031,7 +1033,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
             ->answer(FakeAiGateway::response(toolCalls: [new AiToolCall('call_1', 'read_url', ['url' => 'https://example.com/a-propos'])]))
             ->answer(FakeAiGateway::response(self::document([['id' => 'content', 'component' => 'cms:richtext', 'props' => ['html' => '<h2>Depuis 1987</h2>']]])));
 
-        $reader = new ReadUrlTool(new MockHttpClient(static fn () => new MockResponse('<html><body><p>Fondée en 1987 à Lyon.</p></body></html>', ['response_headers' => ['Content-Type' => 'text/html; charset=utf-8']])));
+        $reader = new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn () => new MockResponse('<html><body><p>Fondée en 1987 à Lyon.</p></body></html>', ['response_headers' => ['Content-Type' => 'text/html; charset=utf-8']]))));
         $result = $this->generator($reader)->generate(GenerationRequest::fromBrief(TargetOfPage::of($page, $locale), $locale, new Brief('Une fiche depuis https://example.com/a-propos.', 'direct', null, $file)));
 
         $first = $this->api->requests[0];
@@ -1123,13 +1125,13 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),
             $this->getService(GeneratorToolDefinitions::class),
-            $reader ?? new ReadUrlTool(new MockHttpClient(static fn () => throw new \LogicException('No page may be read here.'))),
+            $reader ?? new ReadUrlTool(new FixedWebClient(new MockHttpClient(static fn () => throw new \LogicException('No page may be read here.')))),
             $this->getService(MakeComponentTool::class),
             $this->getService(DocumentSchema::class),
             $this->getService(DocumentValidator::class),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class)),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts()),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
             $this->getService(\OpenStudio\CmsBundle\Generation\EditorValues::class),

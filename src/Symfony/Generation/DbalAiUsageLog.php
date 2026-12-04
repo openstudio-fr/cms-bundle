@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony\Generation;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
@@ -33,6 +34,9 @@ use OpenStudio\CmsBundle\Symfony\Storage\CmsTables;
 final readonly class DbalAiUsageLog
 {
     public const string TABLE = 'cms_ai_usage_log';
+
+    /** How many ids one statement names. */
+    private const int IDS_PER_STATEMENT = 500;
 
     public function __construct(
         private Connection $connection,
@@ -79,6 +83,26 @@ final readonly class DbalAiUsageLog
     public function emptyPromptsBefore(\DateTimeImmutable $limit): int
     {
         return (int) $this->connection->executeStatement('UPDATE `cms_ai_usage_log` SET `prompt` = NULL WHERE `prompt` IS NOT NULL AND `created_at` < ?', [StoredTime::of($limit)]);
+    }
+
+    /**
+     * Of the lines given, the ones that still keep their prompt.
+     *
+     * @param list<int> $ids
+     *
+     * @return list<int>
+     */
+    public function keepingPrompts(array $ids): array
+    {
+        $kept = [];
+
+        foreach (array_chunk(array_values(array_unique(array_map(intval(...), $ids))), self::IDS_PER_STATEMENT) as $chunk) {
+            foreach ($this->connection->fetchFirstColumn('SELECT `id` FROM `cms_ai_usage_log` WHERE `prompt` IS NOT NULL AND `id` IN (?)', [$chunk], [ArrayParameterType::INTEGER]) as $id) {
+                $kept[] = (int) $id;
+            }
+        }
+
+        return $kept;
     }
 
     /**

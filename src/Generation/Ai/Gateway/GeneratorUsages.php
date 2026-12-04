@@ -29,6 +29,12 @@ final class GeneratorUsages
 
     public const string GUARDRAIL_REFERENCE = 'theliacms.guardrail_reference';
 
+    /** The guardrail that judges a file joined to a brief or to the request of a component, by its name on the usages that run it. */
+    public const string REFERENCE_FILE_GUARDRAIL = 'reference_file';
+
+    /** The reason that guardrail gives when the file reads as instructions rather than as a document. */
+    public const string REFERENCE_FILE_REJECTED = 'reference_rejected';
+
     /**
      * @return list<GeneratorUsage>
      */
@@ -42,7 +48,7 @@ final class GeneratorUsages
                 UsageTier::Advanced,
                 [UsageCapability::StructuredOutput, UsageCapability::Tools, UsageCapability::Streaming],
                 true,
-                ['reference_file' => 'block'],
+                [self::REFERENCE_FILE_GUARDRAIL => 'block'],
             ),
             new GeneratorUsage(
                 self::PAGE_TRANSLATION,
@@ -59,7 +65,7 @@ final class GeneratorUsages
                 UsageTier::Advanced,
                 [UsageCapability::StructuredOutput, UsageCapability::Streaming],
                 true,
-                ['reference_file' => 'block'],
+                [self::REFERENCE_FILE_GUARDRAIL => 'block'],
             ),
             new GeneratorUsage(
                 self::TEXT,
