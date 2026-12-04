@@ -51,7 +51,7 @@ final class TextGeneratorTest extends KernelTestCase
     public function testWithoutTheAiEveryTextIsRefusedAsTurnedOffAndTheRowSaysWhy(): void
     {
         $translator = self::getContainer()->get('translator');
-        $sentence = $translator->trans('The generator is turned off, or no AI connection and model is set up for it. Turn it on and check the connection in the AI settings of Thelia.', [], TranslationDomain::NAME);
+        $sentence = $translator->trans('The generator is turned off, or no AI platform and model is set up for it. Set them under openstudio_cms.ai, in the configuration of the application.', [], TranslationDomain::NAME);
 
         try {
             $this->generator()->generate($this->request('Présente le bol.'));

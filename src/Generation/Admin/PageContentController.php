@@ -23,8 +23,8 @@ use Symfony\Component\Routing\Attribute\Route;
  * played again, a kept draft put back, published. Opening the screen takes nothing beyond the guard of the bundle
  * (the page right to view); every change takes the right to change pages, the publication the right to publish.
  *
- * Asking the generator for it (a brief, a change, a section, a translation) is served by the Thelia adapter until
- * step 7 (`ContentGenerationController`); a host that does not serve those routes gets a screen to write by hand.
+ * Asking the generator for it (a brief, a change, a section, a translation) is `ContentGenerationController`'s, served
+ * where the host has the AI; a host that does not serve those routes gets a screen to write by hand.
  */
 final readonly class PageContentController
 {

@@ -62,7 +62,7 @@ final class PageGeneratorTest extends KernelTestCase
 
     public function testWithoutTheAiAPageIsRefusedAsTurnedOffAndTheRowSaysWhy(): void
     {
-        $sentence = self::getContainer()->get('translator')->trans('The generator is turned off, or no AI connection and model is set up for it. Turn it on and check the connection in the AI settings of Thelia.', [], TranslationDomain::NAME);
+        $sentence = self::getContainer()->get('translator')->trans('The generator is turned off, or no AI platform and model is set up for it. Set them under openstudio_cms.ai, in the configuration of the application.', [], TranslationDomain::NAME);
 
         try {
             $this->generator()->generate($this->fromBrief('Une page sur le bol.'));

@@ -92,7 +92,7 @@ final class GatewayFailuresTest extends TestCase
 
     public function testTheCostOfAFailedCallIsTheOneThePortOfTheHostGives(): void
     {
-        $failures = new GatewayFailures(new IdentityTranslator(), (new InMemoryCallCosts())->record(5, '0.00420000')->record(6, null));
+        $failures = new GatewayFailures(new IdentityTranslator(), (new InMemoryCallCosts())->record(5, '0.00420000')->record(6, null), new \TheliaCMS\Generation\TheliaAiSettingsWording());
 
         self::assertSame(0.0042, $failures->costOf(5));
         self::assertSame(0.0, $failures->costOf(6), 'A line whose cost the host does not know costs nothing to the generation.');
@@ -199,6 +199,6 @@ final class GatewayFailuresTest extends TestCase
 
     private function failures(): GatewayFailures
     {
-        return new GatewayFailures(new IdentityTranslator(), new InMemoryCallCosts());
+        return new GatewayFailures(new IdentityTranslator(), new InMemoryCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording());
     }
 }

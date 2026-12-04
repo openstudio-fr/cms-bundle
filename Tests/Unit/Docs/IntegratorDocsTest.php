@@ -70,7 +70,7 @@ final class IntegratorDocsTest extends TestCase
     {
         $routes = $this->routes();
 
-        foreach (['cms.api.page', 'admin.cms.tags.list', 'openstudio_cms_media_image', 'cms.admin_asset', 'cms.block_styles'] as $known) {
+        foreach (['cms.api.page', 'admin.cms.tags.list', 'openstudio_cms_media_image', 'cms.admin_asset', 'cms.block_styles', 'admin.cms.text.generate', 'admin.cms.pages.content.component.generate'] as $known) {
             self::assertContains($known, $routes, 'The reading of the routes finds '.$known.'.');
         }
 
@@ -130,6 +130,17 @@ final class IntegratorDocsTest extends TestCase
 
         foreach (array_unique($controllers[1]) as $controller) {
             $routes = [...$routes, ...$this->attributeRoutesOf($this->source($this->fileOf($imports[$controller])))];
+        }
+
+        // The screens that call the generator, imported through a loader of their own where the host has the AI.
+        if (str_contains($source, 'GenerationRoutes::TYPE')) {
+            $loader = $this->source('src/Symfony/Routing/GenerationRoutes.php');
+            $loaderImports = $this->importsOf($loader);
+            preg_match_all('/\b(\w+Controller)::class/', $loader, $generation);
+
+            foreach (array_unique($generation[1]) as $controller) {
+                $routes = [...$routes, ...$this->attributeRoutesOf($this->source($this->fileOf($loaderImports[$controller])))];
+            }
         }
 
         return array_values(array_unique($routes));

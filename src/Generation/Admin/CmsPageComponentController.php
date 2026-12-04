@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentSteps;
@@ -24,22 +24,25 @@ use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
-use OpenStudio\CmsBundle\Generation\Admin\ContentScreen;
-use OpenStudio\CmsBundle\Generation\Admin\GenerationRunner;
-use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
+use OpenStudio\CmsBundle\Generation\AiSettingsWording;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudging;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
+use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -53,10 +56,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Model\Lang;
-use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
-use TheliaCMS\Page\Admin\EditLanguage;
 
 /**
  * A component prototyped from the content screen of a page: asked in a
@@ -72,6 +71,10 @@ use TheliaCMS\Page\Admin\EditLanguage;
  *
  * A file may be joined to the request, as to the brief of a page: read by
  * ReferenceFile, judged by the guardrail of the usage, sent as data.
+ *
+ * Served on a Symfony host only where it has the AI (`SymfonyRoutes`). The
+ * screen it sends the editor back to names the language by its locale
+ * (`edit_locale`), as every link of the content screen does.
  */
 #[Route('/admin/cms/pages/{id}/content/component', name: 'admin.cms.pages.content.component.', requirements: ['id' => '\d+'])]
 final readonly class CmsPageComponentController
@@ -84,7 +87,7 @@ final readonly class CmsPageComponentController
         private AdminControllerSupport $support,
         private TranslatorInterface $translator,
         private CmsPageAdminRepository $pages,
-        private EditLanguage $languages,
+        private Languages $languages,
         private ComponentGenerator $generator,
         private ComponentCandidates $candidates,
         private SiteComponentRepository $components,
@@ -94,10 +97,11 @@ final readonly class CmsPageComponentController
         private CmsPageWriter $writer,
         private GenerationLog $log,
         private GenerationTargets $targets,
-        private ContentTargets $contentTargets,
+        private PageContentTargets $contentTargets,
         private ContentSteps $steps,
         private GenerationRunner $runner,
-        private ReferenceFileJudgeSetting $judgeSetting,
+        private ReferenceFileJudging $judging,
+        private AiSettingsWording $wording,
         private DraftNotice $notice,
     ) {
     }
@@ -106,11 +110,11 @@ final readonly class CmsPageComponentController
     public function generate(Request $request, int $id): Response
     {
         $page = $this->livePageOrFail($id);
-        $lang = $this->languages->resolve($request);
+        $language = $this->languages->edited($request);
         $this->denyUnlessMayPrototype();
 
         $text = trim((string) $request->request->get('request', ''));
-        $screen = $this->screenUrl($page, $lang);
+        $screen = $this->screenUrl($page, $language);
 
         if ('' === $text) {
             $this->support->flash($request, 'danger', $this->support->translate('Say what the component is for.'));
@@ -122,10 +126,10 @@ final readonly class CmsPageComponentController
             $reference = $this->referenceOf($request);
         } catch (ReferenceFileRefusedException $refused) {
             // Refused before anything is called: no row of the ledger.
-            return $this->runner->refuse($request, $this->support->translate($refused->refusal->message()), $screen);
+            return $this->runner->refuse($request, $this->support->translate($refused->refusal->told($this->wording)), $screen);
         }
 
-        $generation = $this->requestFor($request, $text, $lang->getLocale(), $reference);
+        $generation = $this->requestFor($request, $text, $language->locale, $reference);
 
         // A call is as long as the model takes; the limit of a request of the
         // back office is not meant for it.
@@ -158,11 +162,11 @@ final readonly class CmsPageComponentController
     public function keep(Request $request, int $id): Response
     {
         $page = $this->livePageOrFail($id);
-        $lang = $this->languages->resolve($request);
+        $language = $this->languages->edited($request);
         $this->denyUnlessMayPrototype();
 
-        $locale = $lang->getLocale();
-        $screen = $this->screenUrl($page, $lang);
+        $locale = $language->locale;
+        $screen = $this->screenUrl($page, $language);
         $candidate = $this->candidates->find((int) $request->request->get('candidate', 0));
 
         // A candidate of this screen is always a new component: a change of
@@ -292,7 +296,7 @@ final readonly class CmsPageComponentController
 
         // Without its judge, a file would reach the model unchecked: it is
         // refused, and the editor told why, before it is even read.
-        if ($this->judgeSetting->leavesTheJudgeOut(ComponentGenerator::USAGE)) {
+        if ($this->judging->leavesTheJudgeOut(ComponentGenerator::USAGE)) {
             throw new ReferenceFileRefusedException(ReferenceFileRefusal::JudgeLeftOutOfComponents);
         }
 
@@ -313,8 +317,8 @@ final readonly class CmsPageComponentController
         return $this->pages->findLive($id) ?? throw new NotFoundHttpException();
     }
 
-    private function screenUrl(StoredPage $page, Lang $lang): string
+    private function screenUrl(StoredPage $page, Language $language): string
     {
-        return $this->urls->generate('admin.cms.pages.content.edit', ['id' => $page->id, EditLanguage::PARAMETER => $lang->getId()]);
+        return $this->urls->generate('admin.cms.pages.content.edit', ['id' => $page->id, EditedLocale::PARAMETER => $language->locale]);
     }
 }

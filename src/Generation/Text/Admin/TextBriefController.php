@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Text\Admin;
+namespace OpenStudio\CmsBundle\Generation\Text\Admin;
 
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
@@ -44,6 +44,9 @@ use Symfony\Component\Routing\Attribute\Route;
  * A call carries an id the screen made: what it answered is kept under it a
  * few minutes, and `outcome` gives it back when the connection was cut before
  * the answer arrived, rather than having the text written and billed twice.
+ *
+ * Served on a Symfony host only where it has the AI (`SymfonyRoutes`), where the button sits beside the summary and
+ * the description of a page (`TextBriefScripts`).
  */
 #[Route('/admin/cms/text', name: 'admin.cms.text.')]
 final readonly class TextBriefController
@@ -121,7 +124,9 @@ final readonly class TextBriefController
             return [Response::HTTP_UNPROCESSABLE_ENTITY, ['error' => $this->support->translate('The brief or the text of the field is too long.')]];
         }
 
-        $target = GenerationTarget::field($type, max(0, $request->request->getInt('id')), (string) $request->request->get('title', ''), $locale);
+        // A form whose object has no id yet posts the field empty, which `getInt()` refuses as a bad request.
+        $id = '' === $request->request->getString('id') ? 0 : $request->request->getInt('id');
+        $target = GenerationTarget::field($type, max(0, $id), (string) $request->request->get('title', ''), $locale);
         $generation = GenerationRequest::text($target, $locale, new Brief(
             $brief,
             self::optional($request->request->get('tone')),

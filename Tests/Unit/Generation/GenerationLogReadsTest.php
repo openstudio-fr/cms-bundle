@@ -46,7 +46,7 @@ final class GenerationLogReadsTest extends TestCase
     {
         $this->ledger = new InMemoryGenerationLedger();
         $access = new InMemoryAdministratorAccess(3);
-        $this->log = new GenerationLog($access, $this->ledger, new GatewayFailures(new IdentityTranslator(), new InMemoryCallCosts()), new InMemoryAdministratorNames(), new GenerationHistory($access, $this->ledger));
+        $this->log = new GenerationLog($access, $this->ledger, new GatewayFailures(new IdentityTranslator(), new InMemoryCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()), new InMemoryAdministratorNames(), new GenerationHistory($access, $this->ledger));
     }
 
     public function testTheConstantsAreTheOnesOfTheHistory(): void

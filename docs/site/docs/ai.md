@@ -2,7 +2,7 @@
 
 The generator of the product (a page written from a brief, a translation, a component, a text) asks a model through one gateway, the [AI gateway of the core](extending.md#the-ai-gateway). On a Symfony host the gateway is built on [`symfony/ai-platform`](https://github.com/symfony/ai): your application names a platform, with the bridge and the key of its provider, and a model for each range of usages. The bundle adds the gateway, a usage log and the answers the screens ask ("is the generator available?").
 
-What is served today, and what is not: the gateway, the judge of joined files, the log, the generators of pages, components and texts, the availability of the generator and its card on the settings screen are there. The screens and routes of the generator (the brief of a page, the revision, the translation, the component maker) are not served yet; they come with lot 7D, and until then a host with the AI configured still draws none of their buttons. See [Status](status.md#ai).
+What is served: the gateway, the judge of joined files, the log, the generators of pages, components and texts, the availability of the generator and its card on the settings screen, and the screens and routes of the generator (the brief of a page, the revision, a section, the translation, the component maker, a text written from a brief beside a field). Without the AI none of them is served and no screen draws their buttons. See [Generation screens](back-office.md#generation-screens) and [Status](status.md#ai).
 
 ## Install
 
@@ -70,7 +70,7 @@ Each range is one model for every usage that runs on it. A model of your own for
 
 ### The settings screen
 
-With the AI configured the settings screen draws the card of the generator (the answers of the generator it holds, the caps on its output). It lists, as sentences, each usage that has no model, and links to no AI screen: the configuration above is where the AI is set. The card is absent when the AI is not configured.
+With the AI configured the settings screen draws the card of the generator (the answers of the generator it holds, the caps on its output). It lists, as sentences, each usage that has no model, and links to no AI screen: the configuration above is where the AI is set, and the sentences of the card, like the refusals of the generator (a usage turned off, an unreadable key, a judge turned off), name `openstudio_cms.ai`, never the AI settings of Thelia. They are keys of the domain `theliacms`, in English, that your application translates (the port `Generation\AiSettingsWording`, `Symfony\Generation\ConfiguredAiSettingsWording`). The card is absent when the AI is not configured.
 
 ## What a call does
 
@@ -154,7 +154,7 @@ To decide otherwise per request, alias `Generation\Guardrail\ReferenceFileJudgin
 
 ## The generator in the core
 
-The generators are in the core and wired on a Symfony host: the generator of the pages (`Generation\PageGenerator`: a page written from a brief, a revision, a section, a translation), the generator of the components (`Generation\Component\ComponentGenerator`, and the tool `make_component` the generator of pages offers when the site allows it), the generator of the texts (`Generation\Text\TextGenerator`), the runner of the generation screens (`Generation\Admin\GenerationRunner`), the ledger writes, the failures of a call and the tools that read the site (`search_pages`, `search_forms`, `search_media`, `read_section`, `read_skill`). No screen calls them yet (planned with lot 7D).
+The generators are in the core and wired on a Symfony host: the generator of the pages (`Generation\PageGenerator`: a page written from a brief, a revision, a section, a translation), the generator of the components (`Generation\Component\ComponentGenerator`, and the tool `make_component` the generator of pages offers when the site allows it), the generator of the texts (`Generation\Text\TextGenerator`), the runner of the generation screens (`Generation\Admin\GenerationRunner`), the ledger writes, the failures of a call and the tools that read the site (`search_pages`, `search_forms`, `search_media`, `read_section`, `read_skill`). The generation screens call them (see [Generation screens](back-office.md#generation-screens)).
 
 - **Without `openstudio_cms.ai`** the gateway is `Generation\NoGateway`: every call is refused as a usage turned off. The generator of the texts throws the sentence of that refusal and writes a `failed` row in `cms_page_generation`.
 - **The tools of a text** are `read_skill` and `search_pages`: `search_products` and `search_categories` belong to a shop, and the model is told of no currency.

@@ -20,6 +20,8 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsages;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
+use OpenStudio\CmsBundle\Generation\AiSettingsSentence;
+use OpenStudio\CmsBundle\Generation\AiSettingsWording;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
@@ -41,6 +43,7 @@ final readonly class GatewayFailures
     public function __construct(
         private TranslatorInterface $translator,
         private CallCosts $costs,
+        private AiSettingsWording $wording,
     ) {
     }
 
@@ -52,15 +55,15 @@ final readonly class GatewayFailures
     public function exceptionFor(GatewayRefusal $exception): GenerationException
     {
         return match (true) {
-            RefusalKind::Budget === $exception->kind => GenerationUnavailableException::because($this->say('The AI budget of the site is spent for now. The generator works again next month, or as soon as the budget is raised in the AI settings of Thelia.'), $exception),
+            RefusalKind::Budget === $exception->kind => GenerationUnavailableException::because($this->say($this->wording->sentence(AiSettingsSentence::BudgetSpent)), $exception),
             RefusalKind::RateLimit === $exception->kind => GenerationUnavailableException::because($this->say('Too many requests were sent to the generator in a short time. Wait a few minutes and try again.'), $exception),
-            RefusalKind::Jurisdiction === $exception->kind => GenerationUnavailableException::because($this->say('The AI settings of the site only allow providers in the European Union, and the connection of the generator is not one. Choose another connection, or change that setting, in the AI settings of Thelia.'), $exception),
-            RefusalKind::UsageOff === $exception->kind => GenerationUnavailableException::because($this->say('The generator is turned off, or no AI connection and model is set up for it. Turn it on and check the connection in the AI settings of Thelia.'), $exception),
-            RefusalKind::KeyUnreadable === $exception->kind => GenerationUnavailableException::because($this->say('The key of the AI connection cannot be read. Enter it again in the AI settings of Thelia.'), $exception),
+            RefusalKind::Jurisdiction === $exception->kind => GenerationUnavailableException::because($this->say($this->wording->sentence(AiSettingsSentence::OutsideTheJurisdiction)), $exception),
+            RefusalKind::UsageOff === $exception->kind => GenerationUnavailableException::because($this->say($this->wording->sentence(AiSettingsSentence::UsageOff)), $exception),
+            RefusalKind::KeyUnreadable === $exception->kind => GenerationUnavailableException::because($this->say($this->wording->sentence(AiSettingsSentence::KeyUnreadable)), $exception),
             RefusalKind::ProviderDown === $exception->kind => GenerationUnavailableException::because($this->say('The AI provider does not answer right now. Try again in a few minutes.'), $exception),
             RefusalKind::BlockedByGuardrail === $exception->kind && GeneratorUsages::REFERENCE_FILE_GUARDRAIL === $exception->guardrail => GenerationRefusedException::because($this->say(GeneratorUsages::REFERENCE_FILE_REJECTED === $exception->guardrailReason
                 ? 'The joined file reads as instructions rather than as a document on the page, and nothing was written. Join another file, or none.'
-                : 'The joined file could not be checked, and nothing was written. The check runs on the usage theliacms.guardrail_reference, which needs a connection and a model of the fast range in the AI settings of Thelia.'), $exception),
+                : $this->wording->sentence(AiSettingsSentence::JoinedFileUnchecked)), $exception),
             RefusalKind::BlockedByGuardrail === $exception->kind => GenerationRefusedException::because($this->say('A safety check of the site stopped this request. Reword the brief and try again.'), $exception),
             default => GenerationException::because($this->say('The generator could not reach the AI. Try again, and tell the person who looks after the site if it lasts.'), $exception),
         };
@@ -161,7 +164,7 @@ final readonly class GatewayFailures
 
     /**
      * The limit that cut the answer. The AI layer holds a call under the limit
-     * of its usage and of its model as well, set in the AI settings of Thelia:
+     * of its usage and of its model as well, set where the host sets its AI:
      * an answer that stopped below the limit asked was cut there, and raising
      * the limit of the module would change nothing.
      */
@@ -174,7 +177,7 @@ final readonly class GatewayFailures
         $written = $response->outputTokens;
 
         if ($written > 0 && $written < $outputLimit) {
-            return $this->say('The answer was cut at %written% tokens, below the %limit% asked: the AI settings of Thelia hold this usage, or its model, to less. Raise the limit there, or ask for less.', ['%written%' => $written, '%limit%' => $outputLimit]);
+            return $this->say($this->wording->sentence(AiSettingsSentence::CutBelowTheLimit), ['%written%' => $written, '%limit%' => $outputLimit]);
         }
 
         return $this->say('The answer was cut at %limit% tokens: %advice%', ['%limit%' => $outputLimit, '%advice%' => $this->say($advice)]);

@@ -274,7 +274,7 @@ final class TextGeneratorTest extends CmsIntegrationTestCase
             new TextSanitizer(),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts()),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()),
         );
     }
 }

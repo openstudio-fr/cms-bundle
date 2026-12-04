@@ -12,28 +12,21 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Admin;
+namespace OpenStudio\CmsBundle\Generation\Admin;
 
-use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentSteps;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Editing\StaleDraftException;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
 use OpenStudio\CmsBundle\Content\ProvenanceMark;
-use OpenStudio\CmsBundle\Generation\Admin\BriefType;
-use OpenStudio\CmsBundle\Generation\Admin\ChangeType;
-use OpenStudio\CmsBundle\Generation\Admin\ContentScreen;
-use OpenStudio\CmsBundle\Generation\Admin\ContentScreenActions;
-use OpenStudio\CmsBundle\Generation\Admin\ContentScreenTarget;
-use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
-use OpenStudio\CmsBundle\Generation\Admin\GenerationRunner;
-use OpenStudio\CmsBundle\Generation\Admin\TranslateType;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
+use OpenStudio\CmsBundle\Generation\AiSettingsWording;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudging;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
@@ -47,23 +40,20 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
 
 /**
- * The content screen asking the generator, on a page or a catalogue item: the draft written from a brief, changed by
- * asking, a section rewritten, a language written from another. Each action answers on two addresses, the page's
- * (`/admin/cms/pages/{id}/content`) and the item's (`/admin/cms/catalogue/{type}/{id}/content`); `$type` is null on
- * the first. It stays in the Thelia adapter until step 7 brings the generator to the core; the changes by hand are
- * `PageContentController`'s (core) and `ItemContentController`'s.
+ * The content screen of a page asking the generator: the draft written from a brief, changed by asking, a section
+ * rewritten, a language written from another. The changes by hand are `PageContentController`'s. The same actions on a
+ * catalogue item are a route of the Thelia adapter each (`ItemContentGenerationController`), which hands them here with
+ * the type of the item; `$type` is null on the routes of a page.
  *
- * Asking the generator takes the right to generate, which costs money.
+ * Served on a Symfony host only where it has the AI (`SymfonyRoutes`). Asking the generator takes the right to
+ * generate, which costs money.
  */
 final readonly class ContentGenerationController
 {
     private const string PAGE = '/admin/cms/pages/{id}/content';
-    private const string ITEM = '/admin/cms/catalogue/{type}/{id}/content';
     private const array PAGE_REQUIREMENTS = ['id' => '\d+'];
-    private const array ITEM_REQUIREMENTS = ['type' => CatalogueItemType::ROUTE_REQUIREMENT, 'id' => '\d+'];
 
     public function __construct(
         private FormFactoryInterface $forms,
@@ -72,14 +62,14 @@ final readonly class ContentGenerationController
         private ContentWriter $writer,
         private GenerationRunner $runner,
         private ContentSteps $steps,
-        private ReferenceFileJudgeSetting $judgeSetting,
+        private ReferenceFileJudging $judging,
+        private AiSettingsWording $wording,
         private DraftNotice $notice,
         private ContentScreenActions $actions,
     ) {
     }
 
     #[Route(self::PAGE.'/generate', name: 'admin.cms.pages.content.generate', methods: ['POST'], requirements: self::PAGE_REQUIREMENTS)]
-    #[Route(self::ITEM.'/generate', name: 'admin.cms.catalogue.content.generate', methods: ['POST'], requirements: self::ITEM_REQUIREMENTS)]
     public function generate(Request $request, int $id, ?string $type = null): Response
     {
         $target = $this->resolver->resolve($request, $id, $type);
@@ -106,7 +96,6 @@ final readonly class ContentGenerationController
     }
 
     #[Route(self::PAGE.'/revise', name: 'admin.cms.pages.content.revise', methods: ['POST'], requirements: self::PAGE_REQUIREMENTS)]
-    #[Route(self::ITEM.'/revise', name: 'admin.cms.catalogue.content.revise', methods: ['POST'], requirements: self::ITEM_REQUIREMENTS)]
     public function revise(Request $request, int $id, ?string $type = null): Response
     {
         $target = $this->resolver->resolve($request, $id, $type);
@@ -137,7 +126,6 @@ final readonly class ContentGenerationController
     }
 
     #[Route(self::PAGE.'/section', name: 'admin.cms.pages.content.section', methods: ['POST'], requirements: self::PAGE_REQUIREMENTS)]
-    #[Route(self::ITEM.'/section', name: 'admin.cms.catalogue.content.section', methods: ['POST'], requirements: self::ITEM_REQUIREMENTS)]
     public function section(Request $request, int $id, ?string $type = null): Response
     {
         $target = $this->resolver->resolve($request, $id, $type);
@@ -182,7 +170,6 @@ final readonly class ContentGenerationController
      * the sections and writes their texts for the new reader.
      */
     #[Route(self::PAGE.'/translate', name: 'admin.cms.pages.content.translate', methods: ['POST'], requirements: self::PAGE_REQUIREMENTS)]
-    #[Route(self::ITEM.'/translate', name: 'admin.cms.catalogue.content.translate', methods: ['POST'], requirements: self::ITEM_REQUIREMENTS)]
     public function writeFromAnotherLanguage(Request $request, int $id, ?string $type = null): Response
     {
         $target = $this->resolver->resolve($request, $id, $type);
@@ -230,7 +217,7 @@ final readonly class ContentGenerationController
 
         // Without its judge, a file would reach the model unchecked: it is
         // refused, and the editor told why, before it is even read.
-        if ($this->judgeSetting->leavesTheJudgeOut()) {
+        if ($this->judging->leavesTheJudgeOut()) {
             throw new ReferenceFileRefusedException(ReferenceFileRefusal::JudgeLeftOut);
         }
 
@@ -242,7 +229,7 @@ final readonly class ContentGenerationController
      */
     private function refuseFile(Request $request, ReferenceFileRefusedException $refused, ContentScreenTarget $target): Response
     {
-        return $this->runner->refuse($request, $this->support->translate($refused->refusal->message()), $target->screenUrl());
+        return $this->runner->refuse($request, $this->support->translate($refused->refusal->told($this->wording)), $target->screenUrl());
     }
 
     private function run(Request $request, ContentScreenTarget $target, GenerationRequest $generation, ?TranslationSource $source = null): Response

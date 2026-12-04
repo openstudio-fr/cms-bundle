@@ -31,7 +31,7 @@
                     button: 'Make the component'|trans({}, 'theliacms'),
                 }) }}
             {% elseif may_ask and cms_route_exists('admin.cms.components.site.generate') %}
-                <p class="mb-0 text-muted" data-testid="cms-site-component-unavailable">{{ 'The generator is not available: the AI of the shop is turned off, or no model is set up for components. Turn it on in the AI settings of Thelia.'|trans({}, 'theliacms') }}</p>
+                <p class="mb-0 text-muted" data-testid="cms-site-component-unavailable">{{ cms_ai_settings_sentence('ComponentsUnavailable')|trans({}, 'theliacms') }}</p>
             {% elseif cms_route_exists('admin.cms.components.site.generate') %}
                 <p class="mb-0 text-muted" data-testid="cms-site-component-not-allowed">{{ 'Asking the generator for a component takes the generator, the settings and the custom code permissions.'|trans({}, 'theliacms') }}</p>
             {% endif %}

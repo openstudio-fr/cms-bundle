@@ -52,6 +52,7 @@ use OpenStudio\CmsBundle\Symfony\Media\MediaController;
 use OpenStudio\CmsBundle\Symfony\ReadApi\FormApiController;
 use OpenStudio\CmsBundle\Symfony\ReadApi\MenuApiController;
 use OpenStudio\CmsBundle\Symfony\ReadApi\PageApiController;
+use OpenStudio\CmsBundle\Symfony\Routing\GenerationRoutes;
 use OpenStudio\CmsBundle\Symfony\Sitemap\SitemapController;
 use OpenStudio\CmsBundle\Zone\Admin\HeaderZoneController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -60,7 +61,8 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  * The routes of the Symfony adapter, which the application adds to its own:
  * the addresses of `MediaAddresses`, served by `MediaController`; the stylesheets, fonts, documents,
  * icon, policy report and embed script of the core, whose attribute routes are imported (one source with Thelia,
- * same names and paths); `/sitemap.xml`, the form post of the core (`cms.form.submit`), and the read API (a page by its path, a menu, a form posted as JSON).
+ * same names and paths); `/sitemap.xml`, the form post of the core (`cms.form.submit`), the read API (a page by its path, a menu, a form posted as JSON),
+ * the screens, and those that call the generator where the host has the AI (`GenerationRoutes`).
  */
 final class SymfonyRoutes
 {
@@ -81,10 +83,14 @@ final class SymfonyRoutes
         }
 
         // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there): the tags, the
-        // forms and their answers, the skills, the documentation, the settings, the sources of the pickers (pages, menus, forms, icons) and the render of a block, the media library with the preparation of its SVG files, the menus, the content editor of a page (by hand: the generator stays the Thelia adapter's until step 7), the components (their list, their page, the components made on the site and a component added to a page; asking the generator for one stays the Thelia adapter's), and the scripts, which the guard keeps closed (404) for everybody.
+        // forms and their answers, the skills, the documentation, the settings, the sources of the pickers (pages, menus, forms, icons) and the render of a block, the media library with the preparation of its SVG files, the menus, the content editor of a page (by hand), the components (their list, their page, the components made on the site and a component added to a page), and the scripts, which the guard keeps closed (404) for everybody.
         foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsSiteComponentController::class, ComponentToPageController::class, CmsComponentScreenController::class, HeaderZoneController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
+
+        // The screens that call the generator (a page written from a brief, changed, a section, a translation, a component asked
+        // on a page or for the site, a text from a brief), where the host has the AI; none otherwise (`GenerationRoutes`).
+        $routes->import('.', GenerationRoutes::TYPE);
 
         // The scripts and stylesheets of the screens, outside `/admin/cms`: the guard asks a right per section, a file is no screen.
         $routes->add(SymfonyAdminAssets::ROUTE, '/cms/admin-assets/{path}')
