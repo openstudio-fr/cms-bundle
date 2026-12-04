@@ -68,7 +68,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Forms, answers | Served | |
 | Page source of the pickers (`admin.cms.partials.sources.pages`) | Served: the page pickers of the settings and forms screens work | |
 | Menu, form and icon sources of the pickers, and the render of a block (`admin.cms.partials.sources.{menus,forms,icons}`, `admin.cms.partials.render`) | Served. The folder, product, category and content sources are a shop's: not on Symfony | |
-| Skills | Served | |
+| Skills | Served: the nine skills of the bundle, `catalogue` and `page-structure` without any word of a shop (the Thelia adapter ships its own text for these two) | |
 | Documentation | Served | |
 | Scripts and consent | Closed: 404 for everybody, on every host | Not planned |
 | Settings | Served: 404 page, maintenance, bin retention, shared cache lifetime, content security policy. No site mode (a shop setting) and no AI block | AI block with step 7 |

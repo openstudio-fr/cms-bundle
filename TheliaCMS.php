@@ -84,6 +84,7 @@ use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Settings\SiteIconSource;
+use OpenStudio\CmsBundle\Skill\SkillFiles;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
@@ -672,6 +673,11 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(ScriptRows::class, PropelScriptRows::class);
         $servicesConfigurator->alias(ComponentRows::class, PropelComponentRows::class);
         $servicesConfigurator->alias(SkillRows::class, PropelSkillRows::class);
+        // The skills of a shop: the adapter ships the text of `catalogue` and `page-structure` that talks of products, replacing the neutral one of the core. Public: the integration test reads it, and a private service read by one other is inlined away.
+        $servicesConfigurator->set(SkillFiles::class)
+            ->autowire(true)
+            ->public()
+            ->arg('$hostSkillsDirectories', [__DIR__.'/Skill/skills']);
         $servicesConfigurator->alias(PageRevisionRows::class, PropelPageRevisionRows::class);
         $servicesConfigurator->alias(ContentStepRows::class, PropelContentStepRows::class);
         $servicesConfigurator->alias(PageTypeRows::class, PropelPageTypeRows::class);

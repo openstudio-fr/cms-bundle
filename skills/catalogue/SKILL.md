@@ -19,7 +19,7 @@ anything else is refused.
   the site's own blocks, drawn as the rest of the site is; free text
   (`cms:richtext`); and live content (`Partial:*`).
 - **A component of the theme comes first.** When one of them is made for the
-  content — reviews, reassurance items, a row of products, a heading band —
+  content — reviews, reassurance items, a heading band —
   use it, and keep free text for what no component is made for.
 - The theme draws the title of the page as its main heading, above the
   sections: never open with a heading band or an `<h1>`. The first section is
@@ -45,12 +45,6 @@ anything else is refused.
 - Live content (`Partial:*`) shows what the site holds today — a form, for
   instance — and takes the id of that item. Use the search tools
   to find the id; never guess one.
-- Several products go in **one** row: the component of the theme made for
-  a row of products, when the catalogue has one; the ids from
-  `search_products`, a heading that says what they have in common. Never
-  one card per product stacked one under the other; a single card is for one
-  product on its own, next to the text that talks about it.
-  The same for categories.
 
 ## Props
 
@@ -74,7 +68,7 @@ anything else is refused.
   never from the words of the brief: `intro` (the lines under the title),
   `story`, `team`, `figures`, `features` (the points, arguments or benefits
   the brief lists), `offer` (prices, formulas, what is included),
-  `products`, `categories`, `reviews`, `faq`, `practical` (address, hours,
+  `reviews`, `faq`, `practical` (address, hours,
   access, parking), `contact` (the text that asks the visitor to get in
   touch), `form`, `legal`, `content` (anything else). When two sections do
   the same thing, number the later ones: `faq`, `faq-2`. A page written from
