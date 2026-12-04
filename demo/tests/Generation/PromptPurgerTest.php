@@ -28,7 +28,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 final class PromptPurgerTest extends KernelTestCase
 {
-    private const string SUBJECT = 'CMS generator prompts (as the AI log of the core)';
+    private const string SUBJECT = 'CMS generator prompts (as the AI usage log of the bundle)';
 
     protected function setUp(): void
     {

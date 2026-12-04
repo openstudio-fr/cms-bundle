@@ -167,6 +167,10 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Fixed
 
+- **The report of the purge says what the host keeps its prompts in.** The line of the generator prompts read « (as the
+  AI log of the core) » on a Symfony host too; there it reads « CMS generator prompts (as the AI usage log of the
+  bundle) ». `KeptPrompts` has a new method `logName()` (a host that implements the port adds it; see
+  `docs/site/docs/upgrading.md`). The line of Thelia is unchanged.
 - **A Symfony host no longer shows a cost of "0.000 USD"** at the end of a generation, in the history of the content
   editor, on the candidate of a component of the site and beside a text written from a brief: its usage log keeps no
   price, so no cost is shown. Thelia shows what it showed.

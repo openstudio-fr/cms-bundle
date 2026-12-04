@@ -59,4 +59,9 @@ final class InMemoryKeptPrompts implements KeptPrompts
     {
         return $this->retentionDays;
     }
+
+    public function logName(): string
+    {
+        return 'the AI log of the core';
+    }
 }

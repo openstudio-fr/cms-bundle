@@ -37,4 +37,9 @@ final readonly class LoggedPrompts implements KeptPrompts
     {
         return $this->retentionDays;
     }
+
+    public function logName(): string
+    {
+        return 'the AI usage log of the bundle';
+    }
 }

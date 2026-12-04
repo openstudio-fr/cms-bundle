@@ -139,7 +139,7 @@ A stream that the caller abandons before its end writes no line.
 
 A prompt is personal data of the editors and of the visitors whose text it may hold, and it is kept for a while so that a generation can be looked at. `openstudio_cms:maintenance:purge` empties the `prompt` of every line older than `prompt_retention_days` (30 by default; the purge reads the clock of the core). The line stays, with its tokens and its status. `--dry-run` counts what it would empty and changes nothing. Run the command once a day from the scheduler of your application.
 
-The ledger of the generator (`cms_page_generation`) keeps the prompt of a row as long as the line of the usage log it names keeps its own, never for a duration of its own: the same command empties it once that line is emptied or gone, in the same run or at the latest in the next one (its report line is `CMS generator prompts (as the AI log of the core)`). A row that names no line (a call refused before it reached the gateway) loses its prompt after `prompt_retention_days`. The brief, the document and the tokens of the row stay.
+The ledger of the generator (`cms_page_generation`) keeps the prompt of a row as long as the line of the usage log it names keeps its own, never for a duration of its own: the same command empties it once that line is emptied or gone, in the same run or at the latest in the next one (its report line is `CMS generator prompts (as the AI usage log of the bundle)`). A row that names no line (a call refused before it reached the gateway) loses its prompt after `prompt_retention_days`. The brief, the document and the tokens of the row stay.
 
 ## The file joined to a brief is judged
 
