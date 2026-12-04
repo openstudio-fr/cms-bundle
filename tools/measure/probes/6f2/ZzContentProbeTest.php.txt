@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TheliaCMS\Tests\Integration\Probe;
+
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use Thelia\Model\Lang;
+use Thelia\Model\Map\LangTableMap;
+use TheliaCMS\Model\Map\CmsPageContentTableMap;
+use TheliaCMS\Model\Map\CmsPageI18nTableMap;
+use TheliaCMS\Model\Map\CmsPageTableMap;
+use TheliaCMS\Tests\Integration\CountsStatements;
+use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+
+/**
+ * Throwaway probe of lot 6F2: the statements a whole request of the content editor of a page sends (Propel's
+ * connection in debug mode counts what it runs: `CountsStatements`), the instance pools of the pages forgotten before
+ * each measured request, a warm-up GET first so the static caches of the host are as in any later request.
+ */
+final class ZzContentProbeTest extends AdminScreenTestCase
+{
+    use CountsStatements;
+
+    private const array MAPS = [CmsPageTableMap::class, CmsPageI18nTableMap::class, CmsPageContentTableMap::class, LangTableMap::class];
+
+    public function testProbe(): void
+    {
+        $page = $this->givenAPage('Probe get');
+        $this->screen($this->url($page));
+        $this->forgetWhatWasRead(self::MAPS);
+        $get = $this->statementsFor(fn () => $this->screen($this->url($page)));
+        $this->report('editor GET', $get);
+
+        $page = $this->givenAPage('Probe update');
+        $screen = $this->screen($this->url($page));
+        $edit = $screen->filter('[data-testid="cms-section-edit-intro"] form[data-cms-section-form]')->form();
+        $edit['cms_section_intro[html]'] = '<h2>Probe intro</h2><p>A text, corrected.</p>';
+        $this->forgetWhatWasRead(self::MAPS);
+        $status = 0;
+        $update = $this->statementsFor(function () use ($edit, &$status): void { $status = $this->send('POST', $edit->getUri(), $edit->getPhpValues()); });
+        self::assertSame(302, $status);
+        $this->report('update POST', $update);
+
+        $page = $this->givenAPage('Probe publish');
+        $screen = $this->screen($this->url($page));
+        $publish = $screen->filter('[data-testid="cms-content-publish"]')->form();
+        $this->forgetWhatWasRead(self::MAPS);
+        $status = 0;
+        $published = $this->statementsFor(function () use ($publish, &$status): void { $status = $this->send('POST', $publish->getUri(), $publish->getPhpValues()); });
+        self::assertSame(302, $status);
+        $this->report('publish POST', $published);
+        $after = (string) $this->client->getResponse()->headers->get('Location');
+        $flashes = $this->screen($after)->filter('[data-testid^="cms-builder-flash-"]');
+        self::assertStringContainsString('The page is online.', implode(' | ', $flashes->each(static fn ($node): string => trim($node->text()))));
+    }
+
+    private function givenAPage(string $title): int
+    {
+        $page = $this->createPage($title, published: false);
+        $this->client->request('GET', '/admin/cms/pages');
+        $this->getService(CmsPageWriter::class)->saveContent((int) $page->getId(), $this->locale(), new Document([
+            new Section('intro', 'cms:richtext', ['html' => '<h2>Probe intro</h2><p>A text.</p>']),
+        ]));
+
+        return (int) $page->getId();
+    }
+
+    private function url(int $id): string
+    {
+        return \sprintf('/admin/cms/pages/%d/content?edit_language_id=%d', $id, Lang::getDefaultLanguage()->getId());
+    }
+
+    private function report(string $what, int $count): void
+    {
+        fwrite(\STDERR, \sprintf("PROBE %s: %d\n", $what, $count));
+    }
+}

@@ -66,8 +66,6 @@ final class ContentScreenTest extends WebTestCase
             self::assertSame(0, $screen->filterXPath(\sprintf('//form[contains(@action, "/content/%s")]', $route))->count(), 'Nothing posts to /content/'.$route.'.');
             self::assertSame(404, $this->sendRequest('POST', \sprintf('%s/%s', $base, $route), ['_token' => 'x']), 'The route /content/'.$route.' is not served.');
         }
-
-        self::assertSame(404, $this->sendRequest('POST', '/admin/cms/components/add-to-page', ['_token' => 'x']), 'Nor the route of the component made for a page.');
     }
 
     /**

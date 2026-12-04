@@ -106,7 +106,7 @@
                         {% include '@TheliaCMSModule/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'component', key: 'Site:' ~ kept_code, count: pages, text: 'See the pages'|trans({}, 'theliacms'), subject: 'Site:' ~ kept_code, testid: 'cms-site-candidate-pages-open' } only %}</p>
                     {% endif %}
 
-                    {% if may_ask and cms_ai_available('theliacms.component') %}
+                    {% if may_ask and cms_ai_available('theliacms.component') and cms_route_exists('admin.cms.components.site.generate') %}
                         <section class="cms-content__section">
                             {{ include('@TheliaCMSModule/backOffice/default-twig/components/site/_request_form.html.twig', {
                                 testid: 'cms-site-component-change',
@@ -172,7 +172,7 @@
         </div>
     {% endif %}
 
-    {% if may_ask and cms_ai_available('theliacms.component') %}
+    {% if may_ask and cms_ai_available('theliacms.component') and cms_route_exists('admin.cms.components.site.generate') %}
         <div class="card">
             <div class="card-body">
                 {{ include('@TheliaCMSModule/backOffice/default-twig/components/site/_request_form.html.twig', {

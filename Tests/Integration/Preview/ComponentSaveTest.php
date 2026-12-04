@@ -193,14 +193,14 @@ final class ComponentSaveTest extends AdminScreenTestCase
         self::assertStringEndsWith($component, (string) $this->client->getResponse()->headers->get('Location'), 'A page that does not exist.');
         self::assertStringContainsString('does not exist', $this->flashes());
 
-        self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>X</p>'], language: 999999)));
+        self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>X</p>'], language: 'xx_XX')));
         self::assertStringEndsWith($component, (string) $this->client->getResponse()->headers->get('Location'), 'A language the shop has not.');
 
         // A language the shop has, turned off: the same refusal, said as such.
         $off = LangQuery::create()->filterById(Lang::getDefaultLanguage()->getId(), Criteria::NOT_EQUAL)->findOne();
         self::assertNotNull($off, 'The shop of the tests has a second language.');
         $off->setActive(0)->save();
-        self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>X</p>'], language: (int) $off->getId())));
+        self::assertSame(302, $this->send('POST', $this->addUrl(RichTextSection::NAME), $this->added($token, $page, ['html' => '<p>X</p>'], language: (string) $off->getLocale())));
         self::assertStringEndsWith($component, (string) $this->client->getResponse()->headers->get('Location'), 'A language turned off.');
         self::assertStringContainsString('not active', $this->flashes());
 
@@ -390,9 +390,10 @@ final class ComponentSaveTest extends AdminScreenTestCase
      *
      * @return array<string, mixed>
      */
-    private function added(string $token, CmsPage $page, array $props, ?int $pageId = null, ?int $language = null, array $raw = []): array
+    private function added(string $token, CmsPage $page, array $props, ?int $pageId = null, ?string $language = null, array $raw = []): array
     {
-        return ['_token' => $token, 'page' => $pageId ?? $page->getId(), 'language' => $language ?? Lang::getDefaultLanguage()->getId()] + ([] !== $raw ? $raw : [self::FORM => $props]);
+        // The language is posted by its locale, as the select of the page of the component names it.
+        return ['_token' => $token, 'page' => $pageId ?? $page->getId(), 'language' => $language ?? Lang::getDefaultLanguage()->getLocale()] + ([] !== $raw ? $raw : [self::FORM => $props]);
     }
 
     private function addUrl(string $name): string

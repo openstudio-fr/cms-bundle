@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-{# The minimal layout of the screens of the bundle on a Symfony host: no framework of CSS, no font, no script of its
-   own. A host that draws its own back office maps the namespace `CmsAdmin` to its folder (twig.paths) and wins. #}
+{# The minimal layout of the screens of the bundle on a Symfony host: no framework of CSS, no font, and one small
+   script of its own (cms-admin.js: the modals the screens open). A host that draws its own back office maps the
+   namespace `CmsAdmin` to its folder (twig.paths) and wins. #}
 <html lang="{{ app.request.locale|default('en')|replace({'_': '-'}) }}" dir="ltr">
     {% block head %}
         <head>
@@ -56,6 +57,7 @@
             </div>
         {% endblock %}
 
+        <script src="{{ cms_asset('assets/cms-admin.js') }}?v={{ cms_asset_version('assets/cms-admin.js') }}" defer></script>
         {% block scripts_extra %}{% endblock %}
     </body>
 </html>

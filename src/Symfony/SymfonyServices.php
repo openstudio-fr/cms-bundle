@@ -20,6 +20,10 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
+use OpenStudio\CmsBundle\Component\Admin\CmsComponentAdminController;
+use OpenStudio\CmsBundle\Component\Admin\CmsComponentScreenController;
+use OpenStudio\CmsBundle\Component\Admin\CmsSiteComponentController;
+use OpenStudio\CmsBundle\Component\Admin\ComponentToPageController;
 use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
@@ -76,6 +80,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Partial\Admin\CmsPartialController;
 use OpenStudio\CmsBundle\Partial\Admin\PageSourceController;
 use OpenStudio\CmsBundle\Preview\CmsPagePreviewController;
+use OpenStudio\CmsBundle\Preview\ComponentPreviewController;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Search\Front\CmsSearchController;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -315,7 +320,7 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class, PageContentController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, ComponentPreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsComponentScreenController::class, CmsSiteComponentController::class, ComponentToPageController::class] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

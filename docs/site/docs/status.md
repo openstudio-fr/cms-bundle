@@ -38,7 +38,9 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | A page holding a form | Answered `private, no-store`: never shared by a cache | Step 8 (host guide) |
 | `absolute_url()` and `ux_icon()` in a theme page template | Not offered by the default theme | Step 6 |
 | Signed preview of the draft of a page | Served (`/cms-preview/…`), public and signed; the content editor of a page builds the link | |
-| Signed previews of a component or an item, the edit button on a page | Not on Symfony | 6F3 |
+| Signed preview of a component (`/cms-component-preview/…`) | Served, public and signed; a POST with typed props needs a signed-in administrator | |
+| Signed preview of an item | Not on Symfony: an item belongs to the catalogue of a shop, and the item editor is Thelia only | |
+| The edit button on a page | Not on Symfony | Step 6 |
 | The configured 404 page and the home page in a list of pages (`Partial:cms-page-list`) | Listed like any other page | To decide |
 
 ## Read API
@@ -76,7 +78,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Media library and icons | Served: list, upload of images, videos and SVG files (with their preparation screen), descriptions per language, icon names, bulk actions, deletion, picker. The video conversion is queued by Messenger when the application has it, else runs after the response; ffmpeg required, see the media page | |
 | Menus | Served: list, creation, a title per language, entries (page, web address, heading) nested three levels deep, moved, hidden, deleted, a language with a menu of its own. A host with no shop offers three kinds of entry (the shop kinds need their picker source) | |
 | Content editor of a page | Served: sections added, changed, moved, duplicated, removed and restored, undo and redo, translation of the draft, publication. The forms that ask a generator are absent (step 7); the pickers of products, categories and folders are offered only where their source route exists, so a Symfony host has none; the editor of a shop item is Thelia only | AI forms with step 7 |
-| Components (the component screens and the add-to-page form) | Not served. The section forms and their updates are core classes; `cms_ai_available()` is a core Twig function (false for every usage on Symfony) | 6F3 |
+| Components (the component screens and the add-to-page form) | Served: list, availability to the generator, one component drawn with the controls of its props, components made on the site (open, keep, promote, sample, copy, delete), add to a page. Asking the generator for a component is absent (step 7) | |
 | Components showcase | Not served | 6G |
 | Phoenix back-office bridge | Not available | 6H |
 | Every screen checked in a browser, with and without the bridge | Not done | 6I |

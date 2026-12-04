@@ -12,9 +12,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Component\Admin;
+namespace OpenStudio\CmsBundle\Component\Admin;
 
-use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\SectionAvailability;
@@ -27,7 +26,10 @@ use OpenStudio\CmsBundle\Content\Site\SitePropRows;
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
 use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
+use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -35,7 +37,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use TheliaCMS\Page\Admin\EditLanguage;
 use Twig\Environment;
 
 /**
@@ -64,9 +65,10 @@ final readonly class CmsComponentScreenController
         private SiteComponentPermission $permission,
         private SectionFormBuilder $forms,
         private AdminControllerSupport $support,
-        private EditLanguage $languages,
+        private Languages $languages,
         private PreviewWidths $previewWidths,
         private ToolkitAddresses $toolkit,
+        private AdminAssets $assets,
     ) {
     }
 
@@ -75,9 +77,9 @@ final readonly class CmsComponentScreenController
     {
         $definition = $this->catalog->find($name) ?? throw new NotFoundHttpException();
         $pages = $this->usage->pageCounts()[$name] ?? 0;
-        $script = __DIR__.'/../../templates/backOffice/default-twig/assets/component-generator.js';
-        $scripts = __DIR__.'/../../templates/backOffice/default-twig/assets/';
-        $locale = $request->getLocale();
+        // The language the frame draws the component in: the one the screens are shown in, when it is a language of
+        // the site (Thelia); a host whose requests carry a bare `en` draws it in the language being edited.
+        $locale = 1 === preg_match('/^[a-z]{2}_[A-Z]{2}$/', $request->getLocale()) ? $request->getLocale() : $this->languages->edited($request)->locale;
 
         // The controls of the preview: the props typed here draw the frame and
         // are kept nowhere. A sample the component itself refuses leaves the
@@ -89,9 +91,10 @@ final readonly class CmsComponentScreenController
         }
 
         $offeredToPages = isset($this->catalog->offered()[$name]);
-        $languages = $this->languages->choices();
-        // The language of the screen when the site has it, else the first.
-        $default = array_values(array_filter($languages, static fn (array $language): bool => $language['locale'] === $locale))[0] ?? $languages[0] ?? null;
+        // The languages a page may be written in, named by their locale; the language of the frame is chosen first
+        // when the site has it, else the first.
+        $languages = array_map(static fn (Language $language): array => ['locale' => $language->locale, 'title' => $language->title], $this->languages->active());
+        $defaultLanguage = \in_array($locale, array_column($languages, 'locale'), true) ? $locale : ($languages[0]['locale'] ?? null);
 
         $parameters = [
             'name' => $name,
@@ -116,8 +119,10 @@ final readonly class CmsComponentScreenController
             // Its section on the page of the toolkit, which draws the components offered to pages only.
             'toolkit_url' => $offeredToPages ? $this->toolkit->component($name) : null,
             'languages' => $languages,
-            'default_language' => $default['id'] ?? null,
-            'assets_version' => substr(hash('xxh3', (string) @filemtime($script).@filemtime($scripts.'component-preview.js').@filemtime($scripts.'section-form.js').@filemtime($scripts.'content-editor.css')), 0, 12),
+            'default_language' => $defaultLanguage,
+            // The language the pickers of the screen name the pages in: the request carries a bare `en` on a Symfony host.
+            'frame_locale' => $locale,
+            'assets_version' => substr(hash('xxh3', implode('', array_map($this->assets->version(...), ['assets/component-generator.js', 'assets/component-preview.js', 'assets/section-form.js', 'assets/content-editor.css']))), 0, 12),
         ];
 
         if ($definition instanceof SiteComponentSection) {
