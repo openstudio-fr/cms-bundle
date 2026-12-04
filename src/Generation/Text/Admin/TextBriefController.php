@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Generation\Text\Admin;
 
+use OpenStudio\CmsBundle\Generation\Admin\CostWording;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
@@ -64,6 +65,7 @@ final readonly class TextBriefController
         private AdminControllerSupport $support,
         private ShopLanguages $languages,
         private TextOutcomes $outcomes,
+        private CostWording $costs,
     ) {
     }
 
@@ -145,7 +147,7 @@ final readonly class TextBriefController
 
         return [Response::HTTP_OK, [
             'html' => $result->html,
-            'cost' => number_format($result->costUsd, 3, '.', ''),
+            'cost' => $this->costs->amount($result->costUsd),
         ]];
     }
 

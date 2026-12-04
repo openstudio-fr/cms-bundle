@@ -611,7 +611,7 @@
                                                 </details>
                                             {% endif %}
                                         </td>
-                                        <td class="text-end text-nowrap">{{ row.cost }} USD</td>
+                                        <td class="text-end text-nowrap">{% if row.cost is not null %}{{ row.cost }} USD{% endif %}</td>
                                     </tr>
                                 {% endfor %}
                             </tbody>

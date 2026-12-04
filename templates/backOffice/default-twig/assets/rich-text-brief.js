@@ -243,8 +243,9 @@
                 say('');
                 written = payload.html;
                 preview.innerHTML = written;
-                cost.textContent = (m.cost || '').replace('%cost%', payload.cost);
-                [preview, previewLabel, cost, replace, insert].forEach(function (node) { show(node, true); });
+                cost.textContent = payload.cost === null || payload.cost === undefined ? '' : (m.cost || '').replace('%cost%', payload.cost);
+                [preview, previewLabel, replace, insert].forEach(function (node) { show(node, true); });
+                show(cost, cost.textContent !== '');
             }
 
             // Asks every two seconds, for as long as a text takes at most.

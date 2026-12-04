@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Contract\Generation;
 
+use OpenStudio\CmsBundle\Generation\AiDocumentationPhrase;
 use OpenStudio\CmsBundle\Generation\AiSettingsSentence;
 use OpenStudio\CmsBundle\Generation\AiSettingsWording;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
@@ -93,6 +94,41 @@ trait AiSettingsWordingContract
                 foreach (['%written%', '%limit%'] as $placeholder) {
                     self::assertSame(str_contains($sentence, $placeholder), str_contains($messages[$sentence], $placeholder), $locale.' keeps '.$placeholder.': '.$case->name);
                 }
+            }
+        }
+    }
+
+    public function testEveryPhraseOfTheHelpPagesIsOfThisHostAndTranslatedInEveryCatalogue(): void
+    {
+        foreach (AiDocumentationPhrase::cases() as $case) {
+            $phrase = $this->wording()->documentation($case);
+
+            self::assertNotSame('', trim($phrase), $case->name);
+            self::assertStringNotContainsString($this->placeOfAnotherHost(), $phrase, $case->name.' names another host.');
+
+            foreach ($this->catalogues() as $locale => $messages) {
+                self::assertArrayHasKey($phrase, $messages, $locale.': '.$case->name);
+
+                if ('en_US' !== $locale) {
+                    self::assertNotSame($phrase, $messages[$phrase], $locale.', translated: '.$case->name);
+                }
+            }
+        }
+    }
+
+    public function testThePlaceOfThisHostIsNamedByThePhraseTheHelpPagesSendTo(): void
+    {
+        self::assertStringContainsString($this->placeOfTheAi(), $this->wording()->documentation(AiDocumentationPhrase::Place).' '.$this->wording()->sentence(AiSettingsSentence::SetItUp));
+    }
+
+    public function testAStepOfTheDiagramIsThreeShortLinesInEveryLanguage(): void
+    {
+        foreach ([AiDocumentationPhrase::LayerDiagramStep, AiDocumentationPhrase::SavingDiagramStep] as $case) {
+            $phrase = $this->wording()->documentation($case);
+            self::assertCount(3, explode('|', $phrase), $case->name);
+
+            foreach ($this->catalogues() as $locale => $messages) {
+                self::assertCount(3, explode('|', $messages[$phrase]), $locale.': '.$case->name);
             }
         }
     }

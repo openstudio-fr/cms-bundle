@@ -38,4 +38,9 @@ final class InMemoryCallCosts implements CallCosts
     {
         return $this->costs[$logId] ?? null;
     }
+
+    public function known(): bool
+    {
+        return true;
+    }
 }

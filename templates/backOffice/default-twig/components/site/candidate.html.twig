@@ -39,11 +39,11 @@
 {% endmacro %}
 
 {# What was asked, what it cost, and what the version starts from. #}
-{% macro outcome(candidate, failed, based_on_code) %}
+{% macro outcome(candidate, failed, based_on_code, figures) %}
     <div class="alert {{ failed ? 'alert-warning' : 'alert-light' }} small" data-testid="cms-site-component-outcome" data-status="{{ candidate.status }}">
         <div><strong>{{ 'Asked:'|trans({}, 'theliacms') }}</strong> {{ candidate.request }}</div>
         <div class="text-muted">
-            {{ '%turns% turn(s), %seconds% s, %cost% USD'|trans({ '%turns%': candidate.turns, '%seconds%': (candidate.durationMs / 1000)|round(1), '%cost%': candidate.costUsd|number_format(3, '.', '') }, 'theliacms') }}
+            {{ figures }}
         </div>
         {% if failed %}
             <div class="mt-2">{{ 'The generator could not make a component the site can keep:'|trans({}, 'theliacms') }} {{ candidate.error }}</div>
@@ -99,7 +99,7 @@
 
             <div class="cms-content__stage">
                 <aside class="cms-content__panel" aria-label="{{ 'The version proposed'|trans({}, 'theliacms') }}">
-                    {{ _self.outcome(candidate, failed, based_on_code) }}
+                    {{ _self.outcome(candidate, failed, based_on_code, figures) }}
                     <p class="text-muted small">{{ component.description }}</p>
                     {% if may_make and kept_code and pages > 0 %}
                         <p class="small">{{ 'Used by %count% page(s): keeping this version draws their drafts again with it; published pages change at their next publication.'|trans({ '%count%': pages }, 'theliacms') }}
@@ -163,7 +163,7 @@
         {% endblock %}
     {% endembed %}
 
-    {{ _self.outcome(candidate, failed, based_on_code) }}
+    {{ _self.outcome(candidate, failed, based_on_code, figures) }}
 
     {% if candidate.existing %}
         <div class="alert alert-info" role="status" data-testid="cms-site-component-existing">

@@ -25,4 +25,10 @@ interface AiSettingsWording
      * `CutBelowTheLimit` keeps the parameters `%written%` and `%limit%`.
      */
     public function sentence(AiSettingsSentence $sentence): string;
+
+    /**
+     * A phrase of the help pages of the back office, in English: a key of the translations of the domain `theliacms`,
+     * translated by whoever shows it.
+     */
+    public function documentation(AiDocumentationPhrase $phrase): string;
 }

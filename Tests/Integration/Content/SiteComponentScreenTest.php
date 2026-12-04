@@ -84,6 +84,7 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         $screen = $this->screen($location);
         self::assertSame('done', $screen->filter('[data-testid="cms-site-component-outcome"]')->attr('data-status'));
         self::assertSame(1, $screen->filter('[data-testid="cms-site-component-keep"]')->count());
+        self::assertMatchesRegularExpression('/\d+ turn\(s\), [\d.]+ s, \d+\.\d{3} USD/', $screen->filter('[data-testid="cms-site-component-outcome"]')->text(), 'Thelia knows what its calls cost: the outcome says it.');
         self::assertSame(3, $screen->filter('[data-testid="cms-site-component-props"] tbody tr')->count(), 'Every prop is listed: title, plans, tone.');
         self::assertNull(CmsComponentQuery::create()->findOneByCode('PriceTable'), 'Nothing is kept before the editor says so.');
 

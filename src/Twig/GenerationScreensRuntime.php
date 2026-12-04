@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Twig;
 
+use OpenStudio\CmsBundle\Generation\AiDocumentationPhrase;
 use OpenStudio\CmsBundle\Generation\AiSettingsSentence;
 use OpenStudio\CmsBundle\Generation\AiSettingsWording;
 use OpenStudio\CmsBundle\Generation\Text\Admin\TextBriefScripts;
@@ -50,5 +51,19 @@ final readonly class GenerationScreensRuntime implements RuntimeExtensionInterfa
         }
 
         throw new \InvalidArgumentException(\sprintf('No sentence of the AI settings is named "%s".', $name));
+    }
+
+    /**
+     * @param string $name the name of a case of `AiDocumentationPhrase`
+     */
+    public function aiDocumentation(string $name): string
+    {
+        foreach (AiDocumentationPhrase::cases() as $phrase) {
+            if ($phrase->name === $name) {
+                return $this->wording->documentation($phrase);
+            }
+        }
+
+        throw new \InvalidArgumentException(\sprintf('No phrase of the documentation of the AI is named "%s".', $name));
     }
 }

@@ -12,7 +12,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | 0 to 4 | Repository, core boundary, ports, media library, storage | Done |
 | 5 | Public output: pages, default theme, head of a page, sitemap, read API, forms | Done |
 | 6 | Back-office screens, lot by lot (6A to 6I) | In progress: 6A, 6B1, 6B2, 6M and the editing layer merged or in review |
-| 7 | AI: writing a page from a brief on a Symfony host | Planned |
+| 7 | AI: writing a page from a brief on a Symfony host | Closing (lot 7F) |
 | 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | Planned |
 | 9 | `openstudio/cms-bundle` 1.0.0 on Packagist, then the Thelia module requires it | Planned |
 
@@ -94,6 +94,9 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | The generators and their plumbing (the generators of pages, components and texts, the ledger writes, the failures of a call, the tools that read the site, the purge of the prompts of the ledger, the runner of the screens) | In the core. On a Symfony host they are wired, refused without the AI, and called by the generation screens with it. The tools of a shop (`search_products`, `search_categories`) stay on Thelia. The prompts of the ledger follow `cms_ai_usage_log` | |
 | The AI gateway on `symfony/ai-platform` | Available when the application installs the package and gives `openstudio_cms.ai`: the platform it names, a model for each range, one line of `cms_ai_usage_log` for each call, the prompts kept 30 days by default then emptied by the purge, no cost (tokens only), untrusted texts sent apart. A file joined to a brief or to a component is judged before the call, by the same judge as on Thelia, and the call refused when the file instructs or the judge gives no verdict; `reference_file_judge: off` turns the judge off. The generation screens call it. See [AI on a Symfony host](ai.md) | |
 | The generator on the availability port and the settings card | With the AI configured, a usage is available when it or its range has a model, and the settings screen draws the card of the generator; without the configuration, as before: no generator, no card | |
+| Cost of a generation | Shown where the host knows it (`CallCosts::known()`: Thelia). A Symfony host keeps tokens and no price: the end message, the history of the editor, the candidate of a component and the text written from a brief say no cost, never "0.000 USD" | |
+| The help pages of the back office | They name the AI of the host (where it is set up, what stands between the module and the provider): on Symfony `openstudio_cms.ai` and the platform of the application, on Thelia the AI settings and the AI layer of Thelia (`cms_ai_documentation()`) | |
+| The demonstration application and the AI | `DEMO_AI=demo` (answers a page from a brief, a section, a text, a component, with no key), `DEMO_AI=anthropic` (the bridge of Anthropic, key in `ANTHROPIC_API_KEY`), `DEMO_AI=mock` (the simulated platform of the tests). A page written from a brief in a browser on the demonstration is the exit criterion of step 7 | |
 
 ## Database
 
