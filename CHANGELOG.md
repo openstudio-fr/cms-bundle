@@ -172,6 +172,10 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Fixed
 
+- **The cards of the sections in the left column of the content editor no longer draw the type of a section over its
+  links** on the minimal layout of a Symfony host. Without an icon font the links (move, copy, remove) say their words,
+  a row too long to sit beside the type: it now goes under it (`cms-admin.css`). Thelia, which keeps its icons and does
+  not load that sheet, is unchanged.
 - **The report of the purge says what the host keeps its prompts in.** The line of the generator prompts read « (as the
   AI log of the core) » on a Symfony host too; there it reads « CMS generator prompts (as the AI usage log of the
   bundle) ». `KeptPrompts` has a new method `logName()` (a host that implements the port adds it; see
