@@ -13,7 +13,7 @@ This site describes `main` for the developers who integrate the bundle. A pull r
 | A template, a place, a Twig function of the theme, the head of a page, a status code or cache header of a page | [Front output](front-output.md) |
 | The submission rule, the mails, `FormSubmitted`, `SubmissionCheckEvent` | [Forms](forms.md) |
 | The media addresses, the accepted files, the variants | [Media library](media-library.md) |
-| A port, its Symfony implementation, its contract, an event, an autoconfigured interface | [Extending](extending.md) |
+| A port, its Symfony implementation, its contract, an event, an autoconfigured interface, the AI gateway or its catalogue of usages | [Extending](extending.md) |
 | A package required or suggested, a bundle to register, a table | [Getting started](getting-started.md) |
 | Anything an integrator must act on | An entry under "Unreleased" in [Upgrading](upgrading.md) |
 | Anything that works now and did not, or a lot merged | [Status](status.md) |

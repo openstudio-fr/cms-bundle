@@ -33,6 +33,8 @@ final class CoreServices
                 __DIR__.'/Symfony',
                 // Implements the interfaces of the component showcase, a suggestion: registered below, only where it is installed.
                 __DIR__.'/Showcase',
+                // The port of the AI: value objects, enums, a catalogue and interfaces, built by hand or given by a host.
+                __DIR__.'/Generation/Ai/Gateway',
                 // Value objects, exceptions and results: built by the code that uses them,
                 // never wired by the container.
                 __DIR__.'/Evaluation/Run.php',
