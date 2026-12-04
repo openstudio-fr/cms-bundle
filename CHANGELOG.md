@@ -16,7 +16,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   `SymfonyServices::configure()` through `AiConfiguration::fromArray()`. Every call writes one line of the new table
   `cms_ai_usage_log` (tokens, how it ended, the prompt, the system actor, no price: `CallCosts::of()` answers null); the prompts are emptied
   after `prompt_retention_days` (30 by default) by `openstudio_cms:maintenance:purge`. Untrusted texts go to the model as
-  messages of their own, in an envelope with a token drawn for each call. The generator is available where a usage or its
+  messages of their own, in an envelope with a token drawn for each call. A stream gives a tool call or a thought as
+  `StreamProgress`, and a stream that stops before its end is a refusal marked `withoutItsEnd`, as on Thelia. The generator is available where a usage or its
   range has a model, and the settings screen draws its card; without the package or the configuration the host has no
   generator, as before. `effort: anthropic` sends the effort of a request as `output_config.effort`. A file joined to a brief is not judged on a Symfony host. See `docs/site/docs/ai.md`.
 - **The AI port of the core, and its catalogue of usages.** `Gateway` (`complete()`, `stream()`) with its request, messages,

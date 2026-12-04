@@ -77,7 +77,7 @@ The gateway implements `Gateway` of the core on `PlatformInterface::invoke()`, a
 - **Messages.** The system text, then the conversation: the user messages, the answers of the model (sent back as the platform gave them, with their tool calls) and the result of each tool call by its id.
 - **Tools, output, cap.** The tools offered go as the tools of the platform; an output schema as the JSON format of the answer; the cap on the output as `max_output_tokens`, which the bridge of Anthropic sends as `max_tokens`.
 - **Effort.** Sent as `output_config.effort` when `effort` is `anthropic`, dropped when it is `none` (the default). With a schema the same request carries `output_config.format` too: the bridge adds the format next to the effort. The system actor of a request is not sent to the provider: it has no use for it. The usage log keeps it.
-- **Streaming.** A call that streams asks the platform for a stream: the texts come in order, then one end that carries the whole answer, the tool calls and the tokens included. A stream cut after a first text raises a refusal "provider down", to ask again, while it is iterated.
+- **Streaming.** A call that streams asks the platform for a stream: the texts come in order, then one end that carries the whole answer, the tool calls and the tokens included. A stream cut after a first text raises a refusal "provider down", to ask again, while it is iterated. A tool call, a thought or a search the stream gives is handed on as a `StreamProgress`, with nothing of the provider in it, so that a stream of tool calls only, cut half way, still counts as one that had started. A stream that stops before its end is a refusal "provider down" whose `withoutItsEnd` is true, with its line of the log.
 - **Cost.** Unknown. The log keeps tokens, the answer has no cost and `CallCosts::of()` answers null for any id. There is no budget, no rate limit and no check of the jurisdiction of the provider on a Symfony host.
 - **Mark.** A usage whose result is generated content (every usage but the judge of a joined file) carries the mark of a generated content in the answer: the usage, the model, the date and the id of the line of the log.
 
@@ -103,7 +103,8 @@ The token on the two marker lines is drawn for each call. A text cannot close it
 |---|---|
 | The key is refused (an authentication error, HTTP 401 or 403) | `RefusalKind::KeyUnreadable` |
 | The provider limits the rate (HTTP 429) | `RefusalKind::RateLimit` |
-| The provider does not answer: a server error, the network, a stream that stopped before its end | `RefusalKind::ProviderDown`, `retryable` |
+| The provider does not answer: a server error, the network | `RefusalKind::ProviderDown`, `retryable` |
+| A stream that stopped before its end | `RefusalKind::ProviderDown`, `retryable`, `withoutItsEnd` |
 | The usage has no model | `RefusalKind::UsageOff` |
 | The usage is not one of the catalogue | `RefusalKind::UnknownUsage` |
 | The model stopped on its filter | No refusal: the answer ends with `FinishReason::ContentFilter` |
