@@ -10,6 +10,7 @@
         "doctrine/orm": "^3.6.8",
         "liip/imagine-bundle": "^2.13",
         "mathiasreker/php-svg-optimizer": "^10.0",
+        "openstudio/ux-showcase-bundle": "^0.5",
         "smalot/pdfparser": "^2.13",
         "symfony/cache": "7.4.*",
         "symfony/clock": "7.4.*",
@@ -25,6 +26,7 @@
         "symfony/string": "7.4.*",
         "symfony/translation": "7.4.*",
         "symfony/twig-bundle": "7.4.*",
+        "symfony/ux-twig-component": "^2.36",
         "symfony/validator": "7.4.*"
     },
     "require-dev": {

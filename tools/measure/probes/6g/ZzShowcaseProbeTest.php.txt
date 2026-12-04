@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TheliaCMS\Tests\Integration\Probe;
+
+use OpenStudio\CmsBundle\Content\RichTextSection;
+use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use Thelia\Model\Map\LangTableMap;
+use TheliaCMS\Model\Map\CmsComponentTableMap;
+use TheliaCMS\Model\Map\CmsPageContentTableMap;
+use TheliaCMS\Model\Map\CmsPageGenerationTableMap;
+use TheliaCMS\Model\Map\CmsPageI18nTableMap;
+use TheliaCMS\Model\Map\CmsPageTableMap;
+use TheliaCMS\Tests\Integration\CountsStatements;
+use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+
+/**
+ * Throwaway probe of lot 6G: statements of a whole request on the list of the components and on the page of one, with the
+ * showcase installed. Copied to Tests/Integration/Probe/ZzShowcaseProbeTest.php to be played, on `main` (before the lot) and on the
+ * branch of the lot, with the same command; the difference is what the showcase adds to the screens of the CMS.
+ *
+ * Each screen is opened once first (warm-up: the first request of a process loads what the next ones share), then
+ * counted on the second.
+ */
+final class ZzShowcaseProbeTest extends AdminScreenTestCase
+{
+    use CountsStatements;
+
+    private const array MAPS = [CmsPageTableMap::class, CmsPageI18nTableMap::class, CmsPageContentTableMap::class, LangTableMap::class, CmsComponentTableMap::class, CmsPageGenerationTableMap::class];
+
+    public function testProbe(): void
+    {
+        $theme = null;
+
+        foreach ($this->getService(SectionCatalog::class)->all() as $name => $definition) {
+            if ($definition instanceof ThemeComponentSection) {
+                $theme = $name;
+                break;
+            }
+        }
+
+        self::assertNotNull($theme, 'The host has a theme with components.');
+
+        $this->measure('list', '/admin/cms/components');
+        $this->measure('show module section', '/admin/cms/components/'.RichTextSection::NAME);
+        $this->measure('show theme component', '/admin/cms/components/'.$theme);
+    }
+
+    private function measure(string $label, string $url): void
+    {
+        $this->send('GET', $url);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), $url);
+
+        $this->forgetWhatWasRead(self::MAPS);
+        $status = 0;
+        $count = $this->statementsFor(function () use ($url, &$status): void {
+            $status = $this->send('GET', $url);
+        });
+
+        fwrite(\STDERR, \sprintf("PROBE %s: %d (status %d)\n", $label, $count, $status));
+    }
+}

@@ -97,6 +97,7 @@ use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Settings\SiteIcon;
 use OpenStudio\CmsBundle\Settings\SiteStyles;
 use OpenStudio\CmsBundle\Settings\SiteStylesPlaceWriter;
+use OpenStudio\CmsBundle\Showcase\CmsComponentLibrary;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
@@ -109,6 +110,7 @@ use OpenStudio\CmsBundle\Theme\FrontTheme;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriters;
 use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\UxShowcaseBundle\OpenStudioUxShowcaseBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -117,6 +119,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\UX\TwigComponent\TwigComponentBundle;
 use TheliaCMS\Tests\Support\RecordingCachePurger;
 
 /**
@@ -148,6 +151,13 @@ final class Kernel extends BaseKernel
         yield new DoctrineMigrationsBundle();
         yield new SecurityBundle();
         yield new LiipImagineBundle();
+
+        // The component showcase, a suggestion of the bundle: `DEMO_NO_SHOWCASE=1` boots the host without it, as an application that
+        // has not installed it (the package stays in `vendor/`, the bundles are not registered).
+        if (self::hasShowcase()) {
+            yield new TwigComponentBundle();
+            yield new OpenStudioUxShowcaseBundle();
+        }
     }
 
     public function getProjectDir(): string
@@ -159,7 +169,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes');
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').(self::hasShowcase() ? '' : '|no-showcase');
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -172,6 +182,11 @@ final class Kernel extends BaseKernel
     private static function variable(string $name): string
     {
         return (string) ($_SERVER[$name] ?? $_ENV[$name] ?? (false === ($value = getenv($name)) ? '' : $value));
+    }
+
+    private static function hasShowcase(): bool
+    {
+        return '' === self::variable('DEMO_NO_SHOWCASE');
     }
 
     public function getLogDir(): string
@@ -251,6 +266,11 @@ final class Kernel extends BaseKernel
                 ],
             ],
         ]);
+
+        if (self::hasShowcase()) {
+            // The screen of the showcase is open to the administrators of the demonstration (outside debug it answers 404 to anyone else).
+            $container->extension('ux_showcase', ['access' => ['role' => 'ROLE_CMS_ADMIN']]);
+        }
 
         $services = $container->services();
         $services->defaults()->autowire()->autoconfigure();
@@ -376,6 +396,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.LanguageAlternates::class, LanguageAlternates::class)->public();
             $services->alias('test.'.CmsSettings::class, CmsSettings::class)->public();
             $services->alias('test.'.ProvenanceMarks::class, ProvenanceMarks::class)->public();
+            $services->alias('test.'.CmsComponentLibrary::class, CmsComponentLibrary::class)->public();
         }
     }
 
@@ -384,5 +405,9 @@ final class Kernel extends BaseKernel
         $routes->add(self::SIGN_IN_ROUTE, '/login')->controller(SignInController::class);
         $routes->add('app_logout', '/logout')->methods(['GET']);
         SymfonyRoutes::configure($routes);
+
+        if (self::hasShowcase()) {
+            $routes->import('@OpenStudioUxShowcaseBundle/config/routes.php')->prefix('/_showcase');
+        }
     }
 }

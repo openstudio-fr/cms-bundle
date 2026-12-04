@@ -45,6 +45,8 @@ final class CoreNamesNoHostClassRule implements Rule
         // The variants of the media library in a Symfony host (decided on 2026-11-21).
         'Liip\ImagineBundle\\',
         'Imagine\\',
+        // The component showcase, a suggestion of the bundle: its library is registered only where it is installed (decided on 2026-12-04).
+        'OpenStudio\UxShowcaseBundle\\',
     ];
 
     public function getNodeType(): string

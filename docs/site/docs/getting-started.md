@@ -48,6 +48,7 @@ The packages the demonstration host requires, which a host needs as well:
 
 - `symfony/validator` is required: the forms of the screens use its constraints.
 - `symfony/mailer` is optional for the bundle (a `suggest` of the root `composer.json`). Without it, the mails of a form are skipped and logged: see [Forms](forms.md).
+- `openstudio/ux-showcase-bundle` is optional too (a `suggest`, `^0.4 || ^0.5`): with it the sections of the catalogue are listed in the component showcase. See [Component showcase](component-showcase.md).
 - `doctrine/doctrine-migrations-bundle` is what generates the tables (below). The demo keeps it in `require-dev`, but registers it in every environment.
 
 ## Getting the code

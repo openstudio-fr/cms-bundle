@@ -2159,4 +2159,8 @@ return [
     'Version proposed on %date%' => 'Version proposée le %date%',
     'Edit the values' => 'Éditer',
     'The page changed while the section was being added, so nothing was added: add it again.' => 'La page a été modifiée pendant l’ajout, rien n’a donc été ajouté : ajoutez la section de nouveau.',
+    'Pages and sections' => 'Pages et sections',
+    'Sections of the module' => 'Sections du module',
+    'Components of the theme' => 'Composants du thème',
+    'Components of the site' => 'Composants du site',
 ];

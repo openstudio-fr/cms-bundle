@@ -35,6 +35,13 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   edit and publish the draft of a page in the core, on Thelia as on Symfony; the route names are unchanged. The
   forms that ask the generator are absent where their route is, and the editor of a shop item stays a Thelia
   screen.
+- **The sections of the catalogue are a library of the component showcase.** With `openstudio/ux-showcase-bundle`
+  (`^0.4 || ^0.5`, a `suggest`: the bundle `conflict`s with other versions) installed, every component of the
+  catalogue is listed in the showcase under the library `cms`, grouped by origin, each with a frame on its signed
+  preview (`cms_component_preview()` gives its address); components put away in CMS > Components and prototypes are
+  hidden. On a Symfony host the component screens link to the showcase where its routes are imported and its access
+  rule lets the request through. Without the showcase nothing is registered. The demonstration host installs it
+  (`ux_showcase.access.role`).
 
 ### Changed
 

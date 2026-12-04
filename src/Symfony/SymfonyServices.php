@@ -103,6 +103,7 @@ use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueRecords;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemContentRows;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Component\NoToolkitAddresses;
+use OpenStudio\CmsBundle\Symfony\Component\ShowcaseToolkitAddresses;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Content\DbalContentStepRows;
 use OpenStudio\CmsBundle\Symfony\Form\ConfiguredCountries;
@@ -158,6 +159,7 @@ use OpenStudio\CmsBundle\Theme\FrontTheme;
 use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
 use OpenStudio\CmsBundle\Zone\Admin\CompetingHeaderNotice;
 use OpenStudio\CmsBundle\Zone\Admin\HeaderZoneController;
+use OpenStudio\UxShowcaseBundle\Library\ComponentLibraryInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -227,6 +229,8 @@ final class SymfonyServices
                 __DIR__.'/Theme/ThemeLoader.php',
                 // Defined below, only where the application has Messenger.
                 __DIR__.'/Media/RunVideoConversionHandler.php',
+                // Defined below, only where the component showcase is installed.
+                __DIR__.'/Component/ShowcaseToolkitAddresses.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
@@ -259,6 +263,13 @@ final class SymfonyServices
         $services->alias(GeneratorAvailability::class, NoGeneratorAvailability::class);
         // No theme toolkit on a Symfony host: the screens of the components draw no link to one.
         $services->alias(ToolkitAddresses::class, NoToolkitAddresses::class);
+
+        // The component showcase, when it is installed, is the toolkit: the screens link to it where its routes are imported.
+        if (interface_exists(ComponentLibraryInterface::class)) {
+            $services->set(ShowcaseToolkitAddresses::class)->autowire(true);
+            $services->alias(ToolkitAddresses::class, ShowcaseToolkitAddresses::class);
+        }
+
         $services->alias(Languages::class, ConfiguredLanguages::class);
         $services->alias(LanguageAlternates::class, ServedPageAlternates::class);
         $services->alias(ProvenanceMarks::class, StoredProvenanceMarks::class);
