@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamProgress;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Domain\Ai\Exception\AiExceptionInterface;
@@ -61,7 +62,7 @@ final readonly class TheliaGateway implements Gateway
     /**
      * @param iterable<object> $events
      *
-     * @return \Generator<int, StreamText|StreamEnd>
+     * @return \Generator<int, StreamText|StreamEnd|StreamProgress>
      */
     private function read(iterable $events): \Generator
     {
@@ -73,6 +74,8 @@ final readonly class TheliaGateway implements Gateway
                     yield new StreamEnd($this->translation->response($event->response));
 
                     return;
+                } else {
+                    yield new StreamProgress();
                 }
             }
         } catch (AiExceptionInterface $exception) {
@@ -80,6 +83,6 @@ final readonly class TheliaGateway implements Gateway
         }
 
         // Reached only when the stream stopped with no end: a cut one, which the module asks again once.
-        throw GatewayRefusal::providerDown(true);
+        throw GatewayRefusal::endedWithoutItsEnd();
     }
 }

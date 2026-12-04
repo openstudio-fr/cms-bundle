@@ -28,6 +28,7 @@ final class GatewayRefusal extends \RuntimeException
         public readonly ?string $guardrail = null,
         public readonly ?string $guardrailReason = null,
         ?\Throwable $previous = null,
+        public readonly bool $withoutItsEnd = false,
     ) {
         parent::__construct($message, 0, $previous);
     }
@@ -60,6 +61,15 @@ final class GatewayRefusal extends \RuntimeException
     public static function providerDown(bool $retryable, ?int $logId = null, ?\Throwable $previous = null): self
     {
         return new self('The AI provider does not answer.', RefusalKind::ProviderDown, $logId, $retryable, previous: $previous);
+    }
+
+    /**
+     * A stream that closed without its end: a provider down that may be tried again, with nothing of a provider in it.
+     * `$withoutItsEnd` tells it from a failure the provider reported.
+     */
+    public static function endedWithoutItsEnd(?\Throwable $previous = null): self
+    {
+        return new self('The AI provider does not answer.', RefusalKind::ProviderDown, null, true, previous: $previous, withoutItsEnd: true);
     }
 
     public static function unknownUsage(?int $logId = null, ?\Throwable $previous = null): self

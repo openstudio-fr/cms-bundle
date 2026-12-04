@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolDefinition;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use PHPUnit\Framework\TestCase;
-use Thelia\Domain\Ai\AiToolDefinition;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\Tool\GeneratorToolInterface;
 use TheliaCMS\Generation\Tool\GeneratorTools;
@@ -30,7 +30,7 @@ final class GeneratorToolDefinitionsTest extends TestCase
     {
         $definitions = $this->definitions()->all();
 
-        self::assertContainsOnlyInstancesOf(AiToolDefinition::class, $definitions);
+        self::assertContainsOnlyInstancesOf(ToolDefinition::class, $definitions);
         self::assertCount(2, $definitions);
         self::assertSame('search_pages', $definitions[0]->name);
         self::assertSame('Finds pages.', $definitions[0]->description);
@@ -39,7 +39,7 @@ final class GeneratorToolDefinitionsTest extends TestCase
 
     public function testTheDefinitionsKeepTheStableOrderOfTheTools(): void
     {
-        $names = array_map(static fn (AiToolDefinition $definition): string => $definition->name, $this->definitions()->all());
+        $names = array_map(static fn (ToolDefinition $definition): string => $definition->name, $this->definitions()->all());
 
         self::assertSame(['search_pages', 'search_products'], $names);
     }

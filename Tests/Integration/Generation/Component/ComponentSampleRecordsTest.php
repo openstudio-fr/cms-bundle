@@ -32,6 +32,8 @@ use Thelia\Model\Product;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Generation\Ai\GatewayFailures;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\Component\SampleRecords;
@@ -200,7 +202,7 @@ final class ComponentSampleRecordsTest extends CmsIntegrationTestCase
     private function generator(FakeAiGateway $api): ComponentGenerator
     {
         return new ComponentGenerator(
-            $api,
+            new TheliaGateway($api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             $this->prompt(),
             new SiteComponentValidator(),

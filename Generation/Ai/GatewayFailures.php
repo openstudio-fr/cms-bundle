@@ -14,22 +14,16 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Domain\Ai\AiFinishReason;
-use Thelia\Domain\Ai\AiResponse;
-use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
-use Thelia\Domain\Ai\Exception\AiExceptionInterface;
-use Thelia\Domain\Ai\Exception\AiGuardrailBlockedException;
-use Thelia\Domain\Ai\Exception\AiJurisdictionRefusedException;
-use Thelia\Domain\Ai\Exception\AiKeyDecryptionException;
-use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
-use Thelia\Domain\Ai\Exception\AiRateLimitExceededException;
-use Thelia\Domain\Ai\Exception\InactiveAiUsageException;
-use Thelia\Model\AiUsageLogQuery;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
 
 /**
@@ -44,28 +38,30 @@ use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
  */
 final readonly class GatewayFailures
 {
-    public function __construct(private TranslatorInterface $translator)
-    {
+    public function __construct(
+        private TranslatorInterface $translator,
+        private CallCosts $costs = new TheliaCallCosts(),
+    ) {
     }
 
     /**
-     * The exception of the module for one of the core: unavailable when the
-     * site cannot call the AI now, refused when a check of the site stopped
-     * the request, a failure otherwise.
+     * The exception of the module for a refusal of the gateway: unavailable
+     * when the site cannot call the AI now, refused when a check of the site
+     * stopped the request, a failure otherwise.
      */
-    public function exceptionFor(AiExceptionInterface $exception): GenerationException
+    public function exceptionFor(GatewayRefusal $exception): GenerationException
     {
         return match (true) {
-            $exception instanceof AiBudgetExceededException => GenerationUnavailableException::because($this->say('The AI budget of the site is spent for now. The generator works again next month, or as soon as the budget is raised in the AI settings of Thelia.'), $exception),
-            $exception instanceof AiRateLimitExceededException => GenerationUnavailableException::because($this->say('Too many requests were sent to the generator in a short time. Wait a few minutes and try again.'), $exception),
-            $exception instanceof AiJurisdictionRefusedException => GenerationUnavailableException::because($this->say('The AI settings of the site only allow providers in the European Union, and the connection of the generator is not one. Choose another connection, or change that setting, in the AI settings of Thelia.'), $exception),
-            $exception instanceof InactiveAiUsageException => GenerationUnavailableException::because($this->say('The generator is turned off, or no AI connection and model is set up for it. Turn it on and check the connection in the AI settings of Thelia.'), $exception),
-            $exception instanceof AiKeyDecryptionException => GenerationUnavailableException::because($this->say('The key of the AI connection cannot be read. Enter it again in the AI settings of Thelia.'), $exception),
-            $exception instanceof AiProviderUnavailableException => GenerationUnavailableException::because($this->say('The AI provider does not answer right now. Try again in a few minutes.'), $exception),
-            $exception instanceof AiGuardrailBlockedException && ReferenceFileGuardrail::NAME === $exception->verdict->guardrail => GenerationRefusedException::because($this->say(ReferenceFileGuardrail::REJECTED === $exception->verdict->reason
+            RefusalKind::Budget === $exception->kind => GenerationUnavailableException::because($this->say('The AI budget of the site is spent for now. The generator works again next month, or as soon as the budget is raised in the AI settings of Thelia.'), $exception),
+            RefusalKind::RateLimit === $exception->kind => GenerationUnavailableException::because($this->say('Too many requests were sent to the generator in a short time. Wait a few minutes and try again.'), $exception),
+            RefusalKind::Jurisdiction === $exception->kind => GenerationUnavailableException::because($this->say('The AI settings of the site only allow providers in the European Union, and the connection of the generator is not one. Choose another connection, or change that setting, in the AI settings of Thelia.'), $exception),
+            RefusalKind::UsageOff === $exception->kind => GenerationUnavailableException::because($this->say('The generator is turned off, or no AI connection and model is set up for it. Turn it on and check the connection in the AI settings of Thelia.'), $exception),
+            RefusalKind::KeyUnreadable === $exception->kind => GenerationUnavailableException::because($this->say('The key of the AI connection cannot be read. Enter it again in the AI settings of Thelia.'), $exception),
+            RefusalKind::ProviderDown === $exception->kind => GenerationUnavailableException::because($this->say('The AI provider does not answer right now. Try again in a few minutes.'), $exception),
+            RefusalKind::BlockedByGuardrail === $exception->kind && ReferenceFileGuardrail::NAME === $exception->guardrail => GenerationRefusedException::because($this->say(ReferenceFileGuardrail::REJECTED === $exception->guardrailReason
                 ? 'The joined file reads as instructions rather than as a document on the page, and nothing was written. Join another file, or none.'
                 : 'The joined file could not be checked, and nothing was written. The check runs on the usage theliacms.guardrail_reference, which needs a connection and a model of the fast range in the AI settings of Thelia.'), $exception),
-            $exception instanceof AiGuardrailBlockedException => GenerationRefusedException::because($this->say('A safety check of the site stopped this request. Reword the brief and try again.'), $exception),
+            RefusalKind::BlockedByGuardrail === $exception->kind => GenerationRefusedException::because($this->say('A safety check of the site stopped this request. Reword the brief and try again.'), $exception),
             default => GenerationException::because($this->say('The generator could not reach the AI. Try again, and tell the person who looks after the site if it lasts.'), $exception),
         };
     }
@@ -105,13 +101,13 @@ final readonly class GatewayFailures
     }
 
     /**
-     * What the row of the usage log of the core says the request cost, for
-     * a request that failed or was cut: the core prices it from the tokens
-     * received. Zero when no row is named, or the row holds no cost.
+     * What the usage log of the host says the request cost, for a request
+     * that failed or was cut: the host prices it from the tokens received.
+     * Zero when no row is named, or the row holds no cost.
      */
     public function costOf(?int $coreLogId): float
     {
-        return null === $coreLogId ? 0.0 : (float) AiUsageLogQuery::create()->findPk($coreLogId)?->getCost();
+        return null === $coreLogId ? 0.0 : (float) $this->costs->of($coreLogId);
     }
 
     /**
@@ -126,12 +122,12 @@ final readonly class GatewayFailures
     }
 
     /**
-     * The row of the usage log of the core the exception speaks of, when it
+     * The row of the usage log of the host the refusal speaks of, when it
      * names one: a refused or failed request is logged there too.
      */
-    public function logIdOf(AiExceptionInterface $exception): ?int
+    public function logIdOf(GatewayRefusal $exception): ?int
     {
-        return $exception instanceof AiProviderUnavailableException || $exception instanceof AiGuardrailBlockedException ? $exception->logId : null;
+        return $exception->logId;
     }
 
     /**
@@ -141,14 +137,14 @@ final readonly class GatewayFailures
      * @throws GenerationRefusedException when the provider refused to answer
      * @throws GenerationException        when the output limit cut the answer, or the provider stopped without anything to use
      */
-    public function assertUsable(AiResponse $response, ?int $outputLimit, string $advice): void
+    public function assertUsable(GatewayResponse $response, ?int $outputLimit, string $advice): void
     {
-        switch ($response->finishReason) {
-            case AiFinishReason::ContentFilter:
+        switch ($response->finish) {
+            case FinishReason::ContentFilter:
                 throw GenerationRefusedException::because($this->say('The model declined to write this. Reword the brief.'));
-            case AiFinishReason::MaxTokens:
+            case FinishReason::MaxTokens:
                 throw GenerationException::because($this->cut($response, $outputLimit, $advice));
-            case AiFinishReason::Other:
+            case FinishReason::Other:
                 // A reason the layer does not know is no failure by itself:
                 // an answer that holds something goes on to be checked. One
                 // that holds nothing has nothing to check.
@@ -157,8 +153,8 @@ final readonly class GatewayFailures
                 }
 
                 return;
-            case AiFinishReason::Completed:
-            case AiFinishReason::ToolCalls:
+            case FinishReason::Completed:
+            case FinishReason::ToolCalls:
                 return;
         }
     }
@@ -169,13 +165,13 @@ final readonly class GatewayFailures
      * an answer that stopped below the limit asked was cut there, and raising
      * the limit of the module would change nothing.
      */
-    private function cut(AiResponse $response, ?int $outputLimit, string $advice): string
+    private function cut(GatewayResponse $response, ?int $outputLimit, string $advice): string
     {
         if (null === $outputLimit) {
             return $this->say('The answer was cut at the output limit: %advice%', ['%advice%' => $this->say($advice)]);
         }
 
-        $written = $response->tokenUsage->outputTokens;
+        $written = $response->outputTokens;
 
         if ($written > 0 && $written < $outputLimit) {
             return $this->say('The answer was cut at %written% tokens, below the %limit% asked: the AI settings of Thelia hold this usage, or its model, to less. Raise the limit there, or ask for less.', ['%written%' => $written, '%limit%' => $outputLimit]);

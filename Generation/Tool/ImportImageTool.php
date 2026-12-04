@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Tool;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolDefinition;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
@@ -22,7 +23,6 @@ use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Thelia\Domain\Ai\AiToolDefinition;
 
 /**
  * Copies a picture of the web, the address of which the brief cites, into the
@@ -62,9 +62,9 @@ final readonly class ImportImageTool
     ) {
     }
 
-    public function definition(): AiToolDefinition
+    public function definition(): ToolDefinition
     {
-        return new AiToolDefinition(
+        return new ToolDefinition(
             self::NAME,
             'Copies a picture of the web the brief cites, by its address, into the media library of the site and gives its library id, which is what an image prop takes. A picture from the web is imported, never linked by its external address: no image prop holds an address.',
             [

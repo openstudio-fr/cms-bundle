@@ -41,6 +41,8 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Generation\Ai\GatewayFailures;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\GenerationLog;
@@ -149,7 +151,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
 
         $result = $this->generator()->generate(new ComponentRequest('Un tableau de prix.', $this->locale()));
 
-        self::assertSame('theliacms.component', $result->provenance?->usageId);
+        self::assertSame('theliacms.component', $result->provenance?->toArray()['usage']);
         self::assertStringContainsString('"usage":"theliacms.component"', (string) CmsPageGenerationQuery::create()->findPk($result->logId)?->getProvenance(), 'The row of the ledger keeps the mark of its call.');
 
         $candidate = $this->getService(ComponentCandidates::class)->find($result->logId);
@@ -460,7 +462,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
     private function generator(): ComponentGenerator
     {
         return new ComponentGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             new ComponentPrompt($this->getService(SkillRepository::class), $this->getService(SectionCatalog::class), $this->getService(ShopContext::class), new BlockStyles()),
             new SiteComponentValidator(),

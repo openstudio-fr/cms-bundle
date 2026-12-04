@@ -50,6 +50,8 @@ use Thelia\Domain\Ai\UntrustedSource;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\DocumentChecker;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\PageGenerator;
@@ -1116,7 +1118,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
     private function generator(?ReadUrlTool $reader = null): PageGenerator
     {
         return new PageGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),

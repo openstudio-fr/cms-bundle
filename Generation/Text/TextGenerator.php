@@ -15,6 +15,12 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Text;
 
 use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\OutputSchema;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
@@ -24,15 +30,9 @@ use OpenStudio\CmsBundle\Generation\Text\TextSanitizer;
 use Psr\Log\LoggerInterface;
 use Thelia\Domain\Ai\AiAudience;
 use Thelia\Domain\Ai\AiCapability;
-use Thelia\Domain\Ai\AiGatewayInterface;
-use Thelia\Domain\Ai\AiMessage;
-use Thelia\Domain\Ai\AiOutputSchema;
-use Thelia\Domain\Ai\AiRequest;
 use Thelia\Domain\Ai\AiTier;
-use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\AiTransparency;
 use Thelia\Domain\Ai\AsAiUsage;
-use Thelia\Domain\Ai\Exception\AiExceptionInterface;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
 use TheliaCMS\Generation\Ai\SentBackAnswer;
@@ -73,7 +73,7 @@ final readonly class TextGenerator
     private const int CORRECTIONS = 1;
 
     public function __construct(
-        private AiGatewayInterface $gateway,
+        private Gateway $gateway,
         private GeneratorSettings $settings,
         private TextPrompt $prompts,
         private GeneratorTools $tools,
@@ -94,11 +94,11 @@ final readonly class TextGenerator
         $started = hrtime(true);
         $model = '';
         $prompt = $this->prompts->userMessage($text);
-        $conversation = new AiRequest(
+        $conversation = new GatewayRequest(
             self::USAGE,
-            [AiMessage::user($prompt)],
+            [GatewayMessage::user($prompt)],
             implode("\n\n", array_column($this->prompts->system(), 'text')),
-            outputSchema: new AiOutputSchema('text', TextPrompt::schema()),
+            schema: new OutputSchema('text', TextPrompt::schema()),
             tools: $this->definitions->of(self::TOOLS),
             maxOutputTokens: $this->settings->textMaxTokens(),
             correlationId: CorrelationId::new('theliacms', 'text', $request->target->type, $request->target->id),
@@ -142,7 +142,7 @@ final readonly class TextGenerator
 
                 try {
                     $response = $this->gateway->complete($conversation);
-                } catch (AiExceptionInterface $exception) {
+                } catch (GatewayRefusal $exception) {
                     $failedLogId = $this->failures->logIdOf($exception);
                     $coreLogId = $failedLogId ?? $coreLogId;
                     $costUsd += $this->failures->costOf($failedLogId);
@@ -151,16 +151,16 @@ final readonly class TextGenerator
                 }
 
                 $model = $response->model;
-                $finishReason = $response->finishReason->value;
-                $usage = $usage->plusTokens($response->tokenUsage);
+                $finishReason = $response->finish->value;
+                $usage = $usage->plusTokens($response);
                 $costUsd += (float) $response->cost;
                 $coreLogId = $response->logId;
                 $this->failures->assertUsable($response, $this->settings->textMaxTokens(), 'raise the limit of the texts in the settings or ask for a shorter text.');
                 $this->log->touch($rowId, $model, $usage, $turns, (int) ((hrtime(true) - $started) / 1_000_000), $costUsd, $coreLogId);
 
                 if ($response->hasToolCalls()) {
-                    $toolCounts = RunDetails::counted($toolCounts, array_map(static fn (AiToolCall $call): string => $call->name, $response->toolCalls));
-                    $conversation = $conversation->withMessages(AiMessage::fromResponse($response), ...$this->toolResults($response->toolCalls, $text));
+                    $toolCounts = RunDetails::counted($toolCounts, array_map(static fn (ToolCall $call): string => $call->name, $response->toolCalls));
+                    $conversation = $conversation->withMessages(GatewayMessage::answer($response), ...$this->toolResults($response->toolCalls, $text));
 
                     continue;
                 }
@@ -174,7 +174,7 @@ final readonly class TextGenerator
                     }
 
                     $this->logger->info('TheliaCMS: the generated text was refused and sent back: {problems}', ['problems' => implode(' ', $problems)]);
-                    $conversation = $conversation->withMessages(SentBackAnswer::of($response), AiMessage::user(TextPrompt::correction($problems)));
+                    $conversation = $conversation->withMessages(SentBackAnswer::of($response), GatewayMessage::user(TextPrompt::correction($problems)));
 
                     continue;
                 }
@@ -196,7 +196,7 @@ final readonly class TextGenerator
             $exception->logId = $record(GenerationLog::STATUS_FAILED, $exception->getMessage());
 
             throw $exception;
-        } catch (AiExceptionInterface $exception) {
+        } catch (GatewayRefusal $exception) {
             // What the core refuses outside the call itself, a message it
             // cannot take among them: the same ledger row, the same words.
             $failure = $this->failures->exceptionFor($exception);
@@ -249,15 +249,15 @@ final readonly class TextGenerator
     }
 
     /**
-     * @param list<AiToolCall> $calls
+     * @param list<ToolCall> $calls
      *
-     * @return list<AiMessage>
+     * @return list<GatewayMessage>
      */
     private function toolResults(array $calls, TextRequest $text): array
     {
         return array_map(
             // Only the tools offered run, whatever name the call gives.
-            fn (AiToolCall $call): AiMessage => AiMessage::toolResult(
+            fn (ToolCall $call): GatewayMessage => GatewayMessage::toolResult(
                 $call->id,
                 \in_array($call->name, self::TOOLS, true)
                     ? $this->tools->run($call->name, $call->arguments, $text->request)

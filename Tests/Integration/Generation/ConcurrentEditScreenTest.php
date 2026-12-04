@@ -194,7 +194,7 @@ final class ConcurrentEditScreenTest extends AdminScreenTestCase
         self::assertStringContainsString('Version de Marie', (string) $this->content($page)->getDraftHtml(), 'The answer replaced a draft nobody asked it to.');
         self::assertSame($kept + 1, $this->keptDrafts($page), 'The answer of the model is lost.');
         self::assertSame(
-            ProvenanceMark::encode(FakeAiGateway::provenance()),
+            ProvenanceMark::encode(FakeAiGateway::provenance()->toArray()),
             $this->getPropelConnection()->query(\sprintf("SELECT provenance FROM cms_page_revision WHERE page_id = %d AND label = 'draft' ORDER BY id DESC LIMIT 1", $page->getId()))->fetchColumn(),
             'The answer kept aside keeps its mark.',
         );

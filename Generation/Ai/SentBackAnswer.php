@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Ai;
 
-use Thelia\Domain\Ai\AiMessage;
-use Thelia\Domain\Ai\AiResponse;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
 
 /**
  * An answer the generator sends back to the model with its problems. An empty
@@ -26,8 +26,8 @@ use Thelia\Domain\Ai\AiResponse;
  */
 final readonly class SentBackAnswer
 {
-    public static function of(AiResponse $response): AiMessage
+    public static function of(GatewayResponse $response): GatewayMessage
     {
-        return '' === trim($response->text) && !$response->hasToolCalls() ? AiMessage::assistant('(no text)') : AiMessage::fromResponse($response);
+        return '' === trim($response->text) && !$response->hasToolCalls() ? GatewayMessage::assistant('(no text)') : GatewayMessage::answer($response);
     }
 }

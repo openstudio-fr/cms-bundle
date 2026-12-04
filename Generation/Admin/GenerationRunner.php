@@ -17,6 +17,7 @@ namespace TheliaCMS\Generation\Admin;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Generation\Admin\ContentScreen;
 use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
@@ -28,7 +29,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Generation\PageGenerator;
 
 /**
@@ -67,7 +67,7 @@ final readonly class GenerationRunner
     }
 
     /**
-     * @param \Closure(Document, AiProvenance|null, Alongside): (HeaderOutcome|null) $save stores the document the generator hands back, the mark of provenance of the call and what comes with the document (fields, search engine title and description, header); says what it did with the header of a page, when it did something
+     * @param \Closure(Document, Provenance|null, Alongside): (HeaderOutcome|null) $save stores the document the generator hands back, the mark of provenance of the call and what comes with the document (fields, search engine title and description, header); says what it did with the header of a page, when it did something
      */
     public function respond(Request $request, GenerationRequest $generation, \Closure $save, string $screenUrl): Response
     {
@@ -122,7 +122,7 @@ final readonly class GenerationRunner
     }
 
     /**
-     * @param \Closure(Document, AiProvenance|null, Alongside): (HeaderOutcome|null) $save
+     * @param \Closure(Document, Provenance|null, Alongside): (HeaderOutcome|null) $save
      */
     private function stream(GenerationRequest $generation, \Closure $save, string $screenUrl): StreamedResponse
     {

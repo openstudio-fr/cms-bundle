@@ -14,13 +14,11 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Content;
 
-use Thelia\Domain\Ai\AiProvenance;
-
 /**
  * The mark of a generated content (AI Act, article 50(2)) as the module
- * stores it: the JSON of `AiProvenance::toArray()`, NULL for a content a
- * person wrote. The core writes and reads the shape; the module only keeps
- * it next to the content and copies it with the content.
+ * stores it: the JSON of `Provenance::toArray()` (the mark of the AI port),
+ * NULL for a content a person wrote. The core writes and reads the shape; the
+ * module only keeps it next to the content and copies it with the content.
  *
  * It is a column and not an attribute of the HTML: the sanitizer of the
  * published HTML removes every `data-*` it does not know, and the template
@@ -30,8 +28,11 @@ use Thelia\Domain\Ai\AiProvenance;
  */
 final class ProvenanceMark
 {
-    public static function encode(?AiProvenance $provenance): ?string
+    /**
+     * @param array<string, mixed>|null $stored what `Provenance::toArray()` gives, written as it is
+     */
+    public static function encode(?array $stored): ?string
     {
-        return null === $provenance ? null : json_encode($provenance->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
+        return null === $stored ? null : json_encode($stored, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
     }
 }

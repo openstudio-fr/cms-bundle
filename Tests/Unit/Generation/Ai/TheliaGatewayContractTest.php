@@ -42,8 +42,10 @@ use Thelia\Domain\Ai\Exception\UnknownAiUsageException;
 use Thelia\Domain\Ai\Guardrail\GuardrailMode;
 use Thelia\Domain\Ai\Guardrail\GuardrailStage;
 use Thelia\Domain\Ai\Guardrail\GuardrailVerdict;
+use Thelia\Domain\Ai\Stream\StreamCompleted;
 use Thelia\Domain\Ai\Stream\StreamEvent;
 use Thelia\Domain\Ai\Stream\TextDelta;
+use Thelia\Domain\Ai\Stream\ToolCallReceived;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Tests\Contract\Generation\GatewayContract;
@@ -95,6 +97,15 @@ final class TheliaGatewayContractTest extends TestCase
     protected function hostEndsWithoutAnEnd(array $deltas): void
     {
         $this->host->streamOf(array_map(static fn (string $text): StreamEvent => new TextDelta($text), $deltas));
+    }
+
+    protected function hostStreamsAnEventThatIsNeitherTextNorEnd(string $text, HostAnswer $end): void
+    {
+        $this->host->streamOf([
+            new TextDelta($text),
+            new ToolCallReceived(new AiToolCall('toolu_1', 'search_pages', [])),
+            new StreamCompleted($this->aiResponse($end)),
+        ]);
     }
 
     protected function received(): array

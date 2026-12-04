@@ -901,7 +901,7 @@ parameters:
 			path: Tests/Unit/Content/DocumentTest.php
 
 		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertContainsOnlyInstancesOf\(\) with ''Thelia\\\\Domain\\\\Ai\\\\AiToolDefinition'' and list\<Thelia\\Domain\\Ai\\AiToolDefinition\> will always evaluate to true\.$#'
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertContainsOnlyInstancesOf\(\) with ''OpenStudio\\\\CmsBundle\\\\Generation\\\\Ai\\\\Gateway\\\\ToolDefinition'' and list\<OpenStudio\\CmsBundle\\Generation\\Ai\\Gateway\\ToolDefinition\> will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
 			path: Tests/Unit/Generation/Ai/GeneratorToolDefinitionsTest.php
