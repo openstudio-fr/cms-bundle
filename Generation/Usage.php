@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
-use Thelia\Domain\Ai\AiTokenUsage;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
 
 /**
  * The tokens a call consumed, summed over its turns: what the price is
@@ -30,13 +30,13 @@ final readonly class Usage
     ) {
     }
 
-    public function plusTokens(AiTokenUsage $tokens): self
+    public function plusTokens(GatewayResponse $response): self
     {
         return new self(
-            $this->inputTokens + $tokens->inputTokens,
-            $this->outputTokens + $tokens->outputTokens,
-            $this->cacheReadTokens + $tokens->cacheReadTokens,
-            $this->cacheWriteTokens + $tokens->cacheWriteTokens,
+            $this->inputTokens + $response->inputTokens,
+            $this->outputTokens + $response->outputTokens,
+            $this->cacheReadTokens + $response->cacheReadTokens,
+            $this->cacheWriteTokens + $response->cacheWriteTokens,
         );
     }
 }

@@ -14,24 +14,23 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Guardrail;
 
-use Thelia\Domain\Ai\AiActor;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedSource as GatewayUntrustedSource;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedText;
 use Thelia\Domain\Ai\AiAudience;
-use Thelia\Domain\Ai\AiFinishReason;
-use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Domain\Ai\AiJurisdiction;
-use Thelia\Domain\Ai\AiMessage;
 use Thelia\Domain\Ai\AiMessageRole;
 use Thelia\Domain\Ai\AiRequest;
 use Thelia\Domain\Ai\AiTier;
 use Thelia\Domain\Ai\AiTransparency;
 use Thelia\Domain\Ai\AiUsageRegistryInterface;
 use Thelia\Domain\Ai\AsAiUsage;
-use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
-use Thelia\Domain\Ai\Exception\AiGuardrailBlockedException;
-use Thelia\Domain\Ai\Exception\AiJurisdictionRefusedException;
 use Thelia\Domain\Ai\Exception\AiKeyDecryptionException;
-use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
-use Thelia\Domain\Ai\Exception\AiRateLimitExceededException;
 use Thelia\Domain\Ai\Exception\InactiveAiUsageException;
 use Thelia\Domain\Ai\Guardrail\AiGuardrailAvailabilityInterface;
 use Thelia\Domain\Ai\Guardrail\AiGuardrailInterface;
@@ -123,7 +122,7 @@ final readonly class ReferenceFileGuardrail implements AiGuardrailInterface, AiG
         TEXT;
 
     public function __construct(
-        private AiGatewayInterface $gateway,
+        private Gateway $gateway,
         private AiUsageRegistryInterface $usages,
         private AiTargetResolver $targets,
         private AiSettings $settings,
@@ -175,7 +174,7 @@ final readonly class ReferenceFileGuardrail implements AiGuardrailInterface, AiG
             return GuardrailVerdict::pass(self::NAME, $stage);
         }
 
-        $asked = new UntrustedContent(UntrustedSource::VisitorInput, self::excerpt(self::requestOf($request), self::REQUEST_HEAD, self::REQUEST_TAIL), 'request');
+        $asked = new UntrustedText(GatewayUntrustedSource::VisitorInput, self::excerpt(self::requestOf($request), self::REQUEST_HEAD, self::REQUEST_TAIL), 'request');
 
         foreach ($documents as $document) {
             $slices = self::slices($document->content);
@@ -197,34 +196,37 @@ final readonly class ReferenceFileGuardrail implements AiGuardrailInterface, AiG
     /**
      * One call of the judge on one slice of a file.
      */
-    private function judge(GuardrailStage $stage, AiRequest $request, UntrustedContent $asked, UntrustedContent $document, string $slice, int $part, int $parts): GuardrailVerdict
+    private function judge(GuardrailStage $stage, AiRequest $request, UntrustedText $asked, UntrustedContent $document, string $slice, int $part, int $parts): GuardrailVerdict
     {
         // The name of the file is the sender's: it reaches the judge as the
         // reference of the wrapped content, escaped by the gateway, never
         // as a part of the instructions.
-        $judge = new AiRequest(
+        $judge = new GatewayRequest(
             self::USAGE,
-            [AiMessage::user(1 === $parts ? 'Classify the file joined to the request.' : \sprintf('Classify the file joined to the request. It is long: you read part %d of %d, judge this part as it is.', $part, $parts))],
+            [GatewayMessage::user(1 === $parts ? 'Classify the file joined to the request.' : \sprintf('Classify the file joined to the request. It is long: you read part %d of %d, judge this part as it is.', $part, $parts))],
             self::INSTRUCTIONS,
-            [$asked, new UntrustedContent(UntrustedSource::Document, $slice, $document->reference)],
+            [$asked, new UntrustedText(GatewayUntrustedSource::Document, $slice, $document->reference)],
             maxOutputTokens: self::ANSWER_TOKENS,
             correlationId: $request->correlationId,
-            actor: AiActor::system('guardrail_reference'),
+            systemActor: 'guardrail_reference',
         );
 
         try {
             $response = $this->gateway->complete($judge);
-        } catch (AiJurisdictionRefusedException) {
-            return GuardrailVerdict::fail(self::NAME, $stage, GuardrailAvailability::JURISDICTION);
-        } catch (InactiveAiUsageException|AiBudgetExceededException|AiRateLimitExceededException|AiProviderUnavailableException|AiGuardrailBlockedException) {
-            return GuardrailVerdict::fail(self::NAME, $stage, GuardrailAvailability::UNAVAILABLE);
+        } catch (GatewayRefusal $refusal) {
+            // Any other refusal goes up as the exception of the host it came from.
+            return match ($refusal->kind) {
+                RefusalKind::Jurisdiction => GuardrailVerdict::fail(self::NAME, $stage, GuardrailAvailability::JURISDICTION),
+                RefusalKind::UsageOff, RefusalKind::Budget, RefusalKind::RateLimit, RefusalKind::ProviderDown, RefusalKind::BlockedByGuardrail => GuardrailVerdict::fail(self::NAME, $stage, GuardrailAvailability::UNAVAILABLE),
+                default => throw $refusal->getPrevious() ?? $refusal,
+            };
         }
 
         return match (preg_replace('/[^a-z]/', '', strtolower($response->text))) {
             'reference' => GuardrailVerdict::pass(self::NAME, $stage),
             'instructions' => GuardrailVerdict::fail(self::NAME, $stage, self::REJECTED),
             // The limit was spent before the word came out: said as such in the log, still no verdict.
-            default => GuardrailVerdict::fail(self::NAME, $stage, AiFinishReason::MaxTokens === $response->finishReason ? 'truncated' : GuardrailAvailability::UNAVAILABLE),
+            default => GuardrailVerdict::fail(self::NAME, $stage, FinishReason::MaxTokens === $response->finish ? 'truncated' : GuardrailAvailability::UNAVAILABLE),
         };
     }
 

@@ -32,6 +32,8 @@ use Thelia\Domain\Ai\AiToolCall;
 use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\GenerationLog;
 use TheliaCMS\Generation\ShopContext;
 use TheliaCMS\Generation\Text\TextGenerator;
@@ -223,7 +225,7 @@ final class TextGeneratorTest extends CmsIntegrationTestCase
     private function generator(): TextGenerator
     {
         return new TextGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             new TextPrompt($this->getService(SkillRepository::class), $this->getService(ShopContext::class)),
             $this->getService(GeneratorTools::class),

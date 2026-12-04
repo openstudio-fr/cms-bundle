@@ -201,7 +201,7 @@ final class GenerateCommand extends Command
                 $contentTarget = $this->contentTargets->forItem($item);
                 // The draft the answer replaces is kept first: it can be put back.
                 $this->contentWriter->keepDraft($contentTarget);
-                $this->contentWriter->saveContent($contentTarget, $result->document, ProvenanceMark::encode($result->provenance));
+                $this->contentWriter->saveContent($contentTarget, $result->document, ProvenanceMark::encode($result->provenance?->toArray()));
 
                 if (null !== $source) {
                     $this->freshness->record($contentTarget, $sourceLocale, $source);
@@ -221,7 +221,7 @@ final class GenerateCommand extends Command
             $contentTarget = $this->contentTargets->forPage($pageId, $locale);
             // The draft the answer replaces is kept first: it can be put back.
             $this->contentWriter->keepDraft($contentTarget);
-            $this->writer->saveContent($pageId, $locale, $result->document, ProvenanceMark::encode($result->provenance));
+            $this->writer->saveContent($pageId, $locale, $result->document, ProvenanceMark::encode($result->provenance?->toArray()));
 
             if (null !== $source) {
                 $this->freshness->record($contentTarget, $sourceLocale, $source);

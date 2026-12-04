@@ -22,6 +22,8 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamProgress;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Tests\Contract\Generation\GatewayContract;
@@ -69,6 +71,11 @@ final class ScriptedGatewayContractTest extends TestCase
     protected function hostEndsWithoutAnEnd(array $deltas): void
     {
         $this->host->streamOf(array_map(static fn (string $text): StreamText => new StreamText($text), $deltas));
+    }
+
+    protected function hostStreamsAnEventThatIsNeitherTextNorEnd(string $text, HostAnswer $end): void
+    {
+        $this->host->streamOf([new StreamText($text), new StreamProgress(), new StreamEnd($this->response($end))]);
     }
 
     protected function received(): array

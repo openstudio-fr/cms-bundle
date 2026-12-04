@@ -16,6 +16,7 @@ namespace TheliaCMS\Generation\Tool;
 
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolDefinition;
 use OpenStudio\CmsBundle\Generation\CatalogSheet;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
@@ -24,7 +25,6 @@ use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
-use Thelia\Domain\Ai\AiToolDefinition;
 use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Component\ComponentResult;
 
@@ -67,9 +67,9 @@ final class MakeComponentTool implements ResetInterface
     ) {
     }
 
-    public function definition(): AiToolDefinition
+    public function definition(): ToolDefinition
     {
-        return new AiToolDefinition(
+        return new ToolDefinition(
             self::NAME,
             \sprintf('Makes a new component of the site when no component of the catalogue can show a part of the brief. Say in one or two sentences what it shows and what varies from one use to the next (its props); the site writes and checks it, and the answer is its sheet, to use like any component of the catalogue. It is a call of its own, up to a minute: prefer a component of the catalogue whenever one is close (read_section shows them in full), and make at most %d for one page.', self::USES),
             [

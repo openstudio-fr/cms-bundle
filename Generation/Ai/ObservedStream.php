@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
-use Thelia\Domain\Ai\AiResponse;
-use Thelia\Domain\Ai\Exception\AiProviderUnavailableException;
-use Thelia\Domain\Ai\Stream\StreamCompleted;
-use Thelia\Domain\Ai\Stream\StreamEvent;
-use Thelia\Domain\Ai\Stream\TextDelta;
 
 /**
  * Reads a stream of the gateway to its end: tells the observer how many
@@ -33,12 +33,12 @@ use Thelia\Domain\Ai\Stream\TextDelta;
 final readonly class ObservedStream
 {
     /**
-     * @param iterable<StreamEvent> $events
+     * @param iterable<object> $events StreamText and StreamEnd are read, any other event is let go
      *
-     * @throws StreamCutException             when the stream was cut after its first event, or ended without its last event
-     * @throws AiProviderUnavailableException when the provider failed before any event, or for good
+     * @throws StreamCutException when the stream was cut after its first event, or ended without its last event
+     * @throws GatewayRefusal     when the provider failed before any event, or for good
      */
-    public function read(iterable $events, ?GenerationObserverInterface $observer = null): AiResponse
+    public function read(iterable $events, ?GenerationObserverInterface $observer = null): GatewayResponse
     {
         $characters = 0;
         $received = false;
@@ -47,16 +47,26 @@ final readonly class ObservedStream
             foreach ($events as $event) {
                 $received = true;
 
-                if ($event instanceof TextDelta) {
+                if ($event instanceof StreamText) {
                     $characters += mb_strlen($event->text);
                     $observer?->onText($characters);
-                } elseif ($event instanceof StreamCompleted) {
+                } elseif ($event instanceof StreamEnd) {
                     return $event->response;
                 }
-                // Any other event, known or not, is nothing the observer is told of.
+                // A StreamProgress, or any other event, counts as received and the observer is not told of it.
             }
-        } catch (AiProviderUnavailableException $unavailable) {
-            throw $received && $unavailable->retryable ? StreamCutException::after($unavailable) : $unavailable;
+        } catch (GatewayRefusal $refusal) {
+            if (RefusalKind::ProviderDown === $refusal->kind && $refusal->retryable) {
+                if ($refusal->withoutItsEnd) {
+                    throw StreamCutException::endedEarly();
+                }
+
+                if ($received) {
+                    throw StreamCutException::after($refusal);
+                }
+            }
+
+            throw $refusal;
         }
 
         throw StreamCutException::endedEarly();

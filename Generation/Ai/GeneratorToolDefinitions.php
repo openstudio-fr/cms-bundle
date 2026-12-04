@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation\Ai;
 
-use Thelia\Domain\Ai\AiToolDefinition;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolDefinition;
 use TheliaCMS\Generation\Tool\GeneratorTools;
 
 /**
@@ -29,7 +29,7 @@ final readonly class GeneratorToolDefinitions
     }
 
     /**
-     * @return list<AiToolDefinition>
+     * @return list<ToolDefinition>
      */
     public function all(): array
     {
@@ -41,7 +41,7 @@ final readonly class GeneratorToolDefinitions
      *
      * @param list<string> $names
      *
-     * @return list<AiToolDefinition>
+     * @return list<ToolDefinition>
      */
     public function of(array $names): array
     {
@@ -51,12 +51,12 @@ final readonly class GeneratorToolDefinitions
     /**
      * @param list<array{name: string, description: string, inputSchema: array<string, mixed>}> $definitions
      *
-     * @return list<AiToolDefinition>
+     * @return list<ToolDefinition>
      */
     private function convert(array $definitions): array
     {
         return array_map(
-            static fn (array $definition): AiToolDefinition => new AiToolDefinition($definition['name'], $definition['description'], $definition['inputSchema']),
+            static fn (array $definition): ToolDefinition => new ToolDefinition($definition['name'], $definition['description'], $definition['inputSchema']),
             $definitions,
         );
     }

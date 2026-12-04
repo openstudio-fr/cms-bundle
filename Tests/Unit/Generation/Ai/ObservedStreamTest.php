@@ -14,17 +14,19 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamProgress;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use PHPUnit\Framework\TestCase;
-use Thelia\Domain\Ai\AiMessage;
-use Thelia\Domain\Ai\AiRequest;
-use Thelia\Domain\Ai\AiToolCall;
-use Thelia\Domain\Ai\Stream\StreamCompleted;
-use Thelia\Domain\Ai\Stream\StreamEvent;
-use Thelia\Domain\Ai\Stream\TextDelta;
 use TheliaCMS\Generation\Ai\ObservedStream;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Generation\Ai\StreamCutException;
+use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
  * The text of a stream, told to the observer of the screen as a count of characters.
@@ -34,8 +36,8 @@ final class ObservedStreamTest extends TestCase
     public function testTheObserverIsToldTheCharactersWrittenSoFar(): void
     {
         $observer = new RecordingObserver();
-        $response = FakeAiGateway::response('Bonjour le monde');
-        $gateway = (new FakeAiGateway())->streamed(['Bonjour', ' le', ' monde'], $response);
+        $response = ScriptedGateway::response('Bonjour le monde');
+        $gateway = (new ScriptedGateway())->streamed(['Bonjour', ' le', ' monde'], $response);
 
         $read = (new ObservedStream())->read($gateway->stream(self::anyRequest()), $observer);
 
@@ -46,7 +48,7 @@ final class ObservedStreamTest extends TestCase
     public function testCharactersAreCountedNotBytes(): void
     {
         $observer = new RecordingObserver();
-        $gateway = (new FakeAiGateway())->streamed(['é', 'à€'], FakeAiGateway::response('éà€'));
+        $gateway = (new ScriptedGateway())->streamed(['é', 'à€'], ScriptedGateway::response('éà€'));
 
         (new ObservedStream())->read($gateway->stream(self::anyRequest()), $observer);
 
@@ -55,8 +57,8 @@ final class ObservedStreamTest extends TestCase
 
     public function testAStreamIsReadWithoutObserver(): void
     {
-        $response = FakeAiGateway::response('Texte');
-        $gateway = (new FakeAiGateway())->streamed(['Texte'], $response);
+        $response = ScriptedGateway::response('Texte');
+        $gateway = (new ScriptedGateway())->streamed(['Texte'], $response);
 
         self::assertSame($response, (new ObservedStream())->read($gateway->stream(self::anyRequest())));
     }
@@ -64,8 +66,8 @@ final class ObservedStreamTest extends TestCase
     public function testToolCallsAreInTheResponseAndTellTheObserverNothing(): void
     {
         $observer = new RecordingObserver();
-        $response = FakeAiGateway::response('', null, [new AiToolCall('call_1', 'search_pages', ['query' => 'tarte'])]);
-        $gateway = (new FakeAiGateway())->streamed([], $response);
+        $response = ScriptedGateway::response('', null, [new ToolCall('call_1', 'search_pages', ['query' => 'tarte'])]);
+        $gateway = (new ScriptedGateway())->streamed([], $response);
 
         $read = (new ObservedStream())->read($gateway->stream(self::anyRequest()), $observer);
 
@@ -76,15 +78,15 @@ final class ObservedStreamTest extends TestCase
     public function testAnEventOfAKindToComeIsIgnored(): void
     {
         $observer = new RecordingObserver();
-        $response = FakeAiGateway::response('ab');
-        $gateway = (new FakeAiGateway())->streamOf([
-            new class implements StreamEvent {
+        $response = ScriptedGateway::response('ab');
+        $events = [
+            new class {
             },
-            new TextDelta('ab'),
-            new StreamCompleted($response),
-        ]);
+            new StreamText('ab'),
+            new StreamEnd($response),
+        ];
 
-        $read = (new ObservedStream())->read($gateway->stream(self::anyRequest()), $observer);
+        $read = (new ObservedStream())->read($events, $observer);
 
         self::assertSame([2], $observer->characters);
         self::assertSame($response, $read);
@@ -92,17 +94,54 @@ final class ObservedStreamTest extends TestCase
 
     public function testAStreamCutBeforeItsLastEventIsAnError(): void
     {
-        $gateway = (new FakeAiGateway())->streamOf([new TextDelta('abc')]);
-
         $this->expectException(GenerationException::class);
         $this->expectExceptionMessage('The AI gateway closed the stream before answering.');
+
+        (new ObservedStream())->read([new StreamText('abc')]);
+    }
+
+    public function testAFailureAfterNothingButProgressIsACutThatMayBeAskedAgain(): void
+    {
+        $observer = new RecordingObserver();
+        $gateway = (new ScriptedGateway())->streamOf([new StreamProgress()]);
+
+        try {
+            (new ObservedStream())->read($gateway->stream(self::anyRequest()), $observer);
+            self::fail('A stream with no end must raise.');
+        } catch (StreamCutException $cut) {
+            self::assertSame('The AI gateway closed the stream before answering.', $cut->getMessage());
+            self::assertSame([], $observer->characters, 'A progress is no character.');
+        }
+
+        $failing = (new ScriptedGateway())->cutAfter([], GatewayRefusal::providerDown(true, 5, new \RuntimeException('x')));
+        $this->expectException(StreamCutException::class);
+        (new ObservedStream())->read($this->withProgress($failing->stream(self::anyRequest())));
+    }
+
+    public function testAFailureBeforeAnyEventIsNotACut(): void
+    {
+        $gateway = (new ScriptedGateway())->cutAfter([], GatewayRefusal::providerDown(true, 5, new \RuntimeException('x')));
+
+        $this->expectException(GatewayRefusal::class);
 
         (new ObservedStream())->read($gateway->stream(self::anyRequest()));
     }
 
-    private static function anyRequest(): AiRequest
+    /**
+     * @param iterable<object> $events
+     *
+     * @return \Generator<object>
+     */
+    private function withProgress(iterable $events): \Generator
     {
-        return new AiRequest('theliacms.test', [AiMessage::user('Hello')]);
+        yield new StreamProgress();
+
+        yield from $events;
+    }
+
+    private static function anyRequest(): GatewayRequest
+    {
+        return new GatewayRequest('theliacms.test', [GatewayMessage::user('Hello')]);
     }
 }
 
