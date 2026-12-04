@@ -60,6 +60,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The skills `catalogue` and `page-structure` of the bundle no longer speak of a shop.** On a Symfony host they carry
+  the text of the core: no product, no category, no `search_products`. A host can ship its own skills
+  (`SkillFiles`, argument `$hostSkillsDirectories`): they replace those of the core at the same code, keep its rank,
+  and the theme still replaces both. The Thelia adapter ships today's text of the two skills (`Skill/skills/`): nothing
+  changes on Thelia, to the byte and to the rank.
 - **The form that adds a component to a page posts the language as a locale.** The `language` field holds `fr_FR`
   where it held a language identifier; a post with an identifier is refused as an unknown language.
 - **The content editor of a page links with `edit_locale`.** The links, the redirects and the forms of the editor

@@ -12,6 +12,7 @@ This site describes `main` for the developers who integrate the bundle. A pull r
 | A payload, status code or header of the read API | [Read API](read-api.md) |
 | A template, a place, a Twig function of the theme, the head of a page, a status code or cache header of a page | [Front output](front-output.md) |
 | The submission rule, the mails, `FormSubmitted`, `SubmissionCheckEvent` | [Forms](forms.md) |
+| A skill of `skills/`, a skill folder an adapter ships (`SkillFiles`) | [Back-office screens](back-office.md), [Status](status.md) |
 | The media addresses, the accepted files, the variants | [Media library](media-library.md) |
 | The AI gateway of the Symfony adapter, `openstudio_cms.ai`, the usage log, the way an untrusted text is sent | [AI on a Symfony host](ai.md) |
 | A port, its Symfony implementation, its contract, an event, an autoconfigured interface, the AI gateway or its catalogue of usages | [Extending](extending.md) |

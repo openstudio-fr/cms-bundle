@@ -27,13 +27,6 @@ written only when the brief asks for it in so many words.
 thing that matters most → proof, reviews or reassurance → questions and
 answers that remove the last doubts → what to do next *(asked)*.
 
-**Selection or collection page** (a theme, a season, the products of a
-story): under the title, what ties them together in a short text →
-the products in one row (the row component of the theme, when the catalogue
-has one), two to twelve of them, found with `search_products` → a link to the
-category or the shop. Several rows when the brief groups the products, one
-heading each, never one card per product.
-
 **About page**: under the title, the sentence that says who you are →
 the story or the team → figures → partners or clients when the brief names
 them → how to get in touch *(asked)*.
@@ -61,12 +54,12 @@ to a page the site does not have, the form of the site may take its place.
 ## When the brief gives little
 
 A brief of one line, or a brief that asks for things the site does not have
-(products the search does not find, images the library does not hold), gives
+(pages the search does not find, images the library does not hold), gives
 a short page: say only what the brief said, in as few sections as it takes,
 and leave out what you would have to make up. A section that says nothing —
 "ask us your question", "discover our world" — is worse than no section.
 Say what you left out in `left_out`, one sentence each: the editor reads it
-and can add the image or the product, then ask again.
+and can add the image or the page, then ask again.
 
 ## Length
 
