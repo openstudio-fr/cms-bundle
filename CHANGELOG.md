@@ -7,6 +7,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [2.43.1] - 2026-12-04
+
 ### Fixed
 
 - **The address proposed for a new page at the top level shows again** as its
