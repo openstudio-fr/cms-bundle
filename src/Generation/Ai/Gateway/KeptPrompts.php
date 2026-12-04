@@ -34,4 +34,10 @@ interface KeptPrompts
      * the log (a call refused before it reached the host).
      */
     public function retentionDays(): int;
+
+    /**
+     * What the host calls the usage log that holds the prompts, in English, as a noun phrase: the line the maintenance
+     * prints for the prompts of the ledger reads "CMS generator prompts (as <this>)".
+     */
+    public function logName(): string;
 }

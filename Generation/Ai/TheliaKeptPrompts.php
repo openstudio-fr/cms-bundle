@@ -47,4 +47,9 @@ final readonly class TheliaKeptPrompts implements KeptPrompts
     {
         return AiGateway::DEFAULT_PROMPT_RETENTION_DAYS;
     }
+
+    public function logName(): string
+    {
+        return 'the AI log of the core';
+    }
 }

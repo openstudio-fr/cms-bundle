@@ -118,6 +118,19 @@ final class ObservedStreamTest extends TestCase
         (new ObservedStream())->read($this->withProgress($failing->stream(self::anyRequest())));
     }
 
+    public function testAStreamOfToolCallsAloneCutHalfWayCountsAsReceived(): void
+    {
+        $observer = new RecordingObserver();
+        $gateway = (new ScriptedGateway())->cutAfter([], GatewayRefusal::providerDown(true, 5, new \RuntimeException('x')), [new ToolCall('toolu_1', 'search_pages', ['query' => 'tarif'])]);
+
+        try {
+            (new ObservedStream())->read($gateway->stream(self::anyRequest()), $observer);
+            self::fail('A stream cut after a call received must raise.');
+        } catch (StreamCutException $cut) {
+            self::assertSame([], $observer->characters, 'A call received is no character.');
+        }
+    }
+
     public function testAFailureBeforeAnyEventIsNotACut(): void
     {
         $gateway = (new ScriptedGateway())->cutAfter([], GatewayRefusal::providerDown(true, 5, new \RuntimeException('x')));

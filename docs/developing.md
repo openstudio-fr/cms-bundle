@@ -309,6 +309,26 @@ console is clean. The back office scrolls smoothly: the script waits for the
 scroll to settle before it measures. A click on Save and publish is checked
 by hand, on a page made for it.
 
+`Tests/Browser/content-section-cards.mjs` checks the cards of the sections in
+the left column of the content editor on the demonstration host (Symfony
+layout): in each card, nothing is drawn over a link or a button (the type and
+the number of the section against the move, copy and remove links, and the
+links against each other, by `getBoundingClientRect()`), and a card stays
+within its column. Serve the demonstration (`php -S 0.0.0.0:8099 -t demo/public
+demo/public/index.php` with `DATABASE_URL`, `APP_ENV=dev` and `DEMO_SITE_URL`;
+`DEMO_AI` is not needed), then give `CMS_BASE_URL`, `CMS_ADMIN_USER`,
+`CMS_ADMIN_PASSWORD` and `CMS_PAGE_ID` (a page whose draft holds at least two
+sections; `CMS_LOCALE` is `en_US` by default). It reads only.
+
+`Tests/Browser/text-brief-cost.mjs` checks that a text written from a brief
+(`rich-text-brief.js`, the dialog beside the summary of a page) shows no cost
+when the host does not know it. Serve the demonstration with `DEMO_AI=demo`
+(never `anthropic`), then give `CMS_BASE_URL`, `CMS_ADMIN_USER`,
+`CMS_ADMIN_PASSWORD` and `CMS_PAGE_ID`. It asks the simulated platform for one
+text (a line of the usage log of the disposable database), replaces, inserts
+and saves nothing. The sheet of the Symfony layout has no `.d-none`, so the
+script reads the cost line by its text, not by its visibility.
+
 ### A sample site to check the page list on
 
 The page list needs a site that is more than a handful of pages: a tree folded

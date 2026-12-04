@@ -64,6 +64,6 @@ final readonly class PromptPurger implements MaintenancePurge
 
     public function purgeDue(bool $dryRun): PurgeReport
     {
-        return new PurgeReport('CMS generator prompts (as the AI log of the core)', $this->purge($dryRun), $dryRun, 'emptied', 'to empty');
+        return new PurgeReport(\sprintf('CMS generator prompts (as %s)', $this->prompts->logName()), $this->purge($dryRun), $dryRun, 'emptied', 'to empty');
     }
 }
