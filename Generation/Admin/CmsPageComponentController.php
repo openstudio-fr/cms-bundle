@@ -28,6 +28,7 @@ use OpenStudio\CmsBundle\Generation\Admin\ContentScreen;
 use OpenStudio\CmsBundle\Generation\Admin\GenerationRunner;
 use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationLog;
@@ -54,7 +55,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
-use TheliaCMS\Generation\Component\ComponentGenerator;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
 use TheliaCMS\Page\Admin\EditLanguage;
 

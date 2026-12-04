@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
@@ -29,7 +30,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Generation\Component\ComponentGenerator;
 
 /**
  * The generator asked for a component of the site, or for a change of one: the call of the components screens that

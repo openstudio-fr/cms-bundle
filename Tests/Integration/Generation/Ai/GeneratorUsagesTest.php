@@ -19,9 +19,9 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsages;
 use Thelia\Domain\Ai\AiUsageRegistryInterface;
 use Thelia\Domain\Ai\AsAiUsage;
 use Thelia\Domain\Ai\Exception\UnknownAiUsageException;
-use TheliaCMS\Generation\Component\ComponentGenerator;
+use TheliaCMS\Generation\Component\ComponentGeneratorUsage;
 use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\Generation\PageGenerator;
+use TheliaCMS\Generation\PageGeneratorUsage;
 use TheliaCMS\Generation\Text\TextGeneratorUsage;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
@@ -71,7 +71,7 @@ final class GeneratorUsagesTest extends CmsIntegrationTestCase
     {
         $declared = [];
 
-        foreach ([PageGenerator::class, ComponentGenerator::class, TextGeneratorUsage::class, ReferenceFileGuardrail::class] as $class) {
+        foreach ([PageGeneratorUsage::class, ComponentGeneratorUsage::class, TextGeneratorUsage::class, ReferenceFileGuardrail::class] as $class) {
             foreach ((new \ReflectionClass($class))->getAttributes(AsAiUsage::class) as $attribute) {
                 $usage = $attribute->newInstance();
                 $declared[$usage->id] = $usage;

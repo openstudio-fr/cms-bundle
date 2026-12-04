@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation;
 
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
 use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
 use Thelia\Domain\Ai\AiJurisdiction;
 use Thelia\Domain\Ai\AiUsageRegistryInterface;
@@ -25,8 +27,6 @@ use Thelia\Model\AiUsageSetting;
 use Thelia\Model\AiUsageSettingQuery;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\PageGenerator;
 use TheliaCMS\Tests\Contract\Generation\GeneratorAvailabilityContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\ScriptedAiAvailability;

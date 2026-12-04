@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
+use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Tool\MakeComponentTool;
 
 /**
  * The stream of a generation names the tool that makes a component by its string, the core not naming the class of the

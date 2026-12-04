@@ -16,8 +16,8 @@ namespace TheliaCMS\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\ImageSlot;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Component\ComponentPrompt;
 
 /**
  * What the model is told about the width of its pictures holds against what

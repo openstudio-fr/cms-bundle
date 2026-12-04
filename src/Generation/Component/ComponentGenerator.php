@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Component;
+namespace OpenStudio\CmsBundle\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
@@ -33,9 +33,6 @@ use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
 use OpenStudio\CmsBundle\Generation\Ai\ObservedStream;
 use OpenStudio\CmsBundle\Generation\Ai\SentBackAnswer;
 use OpenStudio\CmsBundle\Generation\Ai\StreamCutException;
-use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
-use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
-use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
@@ -45,13 +42,6 @@ use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\RunDetails;
 use OpenStudio\CmsBundle\Generation\Usage;
 use Psr\Log\LoggerInterface;
-use Thelia\Domain\Ai\AiAudience;
-use Thelia\Domain\Ai\AiCapability;
-use Thelia\Domain\Ai\AiTier;
-use Thelia\Domain\Ai\AiTransparency;
-use Thelia\Domain\Ai\AsAiUsage;
-use Thelia\Domain\Ai\Guardrail\GuardrailMode;
-use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
 
 /**
  * Asks the model for a component of the site and hands back one the site can
@@ -72,17 +62,6 @@ use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
  * outcome completes it before the result is returned or thrown. An answer cut
  * half way is asked again, once, and counts as neither a turn nor a correction.
  */
-#[AsAiUsage(
-    id: 'theliacms.component',
-    purpose: 'Write a component of the site (its template, its styles and its props) from a request typed in the back office.',
-    audience: AiAudience::Admin,
-    tier: AiTier::Advanced,
-    capabilities: [AiCapability::StructuredOutput, AiCapability::Streaming],
-    transparency: AiTransparency::Generative,
-    // A file joined to the request that instructs rather than documents is
-    // refused before the call, as on the brief of a page.
-    guardrails: [ReferenceFileGuardrail::NAME => GuardrailMode::Block],
-)]
 final readonly class ComponentGenerator
 {
     public const string USAGE = 'theliacms.component';

@@ -2,7 +2,7 @@
 
 The generator of the product (a page written from a brief, a translation, a component, a text) asks a model through one gateway, the [AI gateway of the core](extending.md#the-ai-gateway). On a Symfony host the gateway is built on [`symfony/ai-platform`](https://github.com/symfony/ai): your application names a platform, with the bridge and the key of its provider, and a model for each range of usages. The bundle adds the gateway, a usage log and the answers the screens ask ("is the generator available?").
 
-What is served today, and what is not: the gateway, the log, the availability of the generator and its card on the settings screen are there. The screens and routes of the generator (the brief of a page, the revision, the translation, the component maker) are not served yet; they come with lot 7D, and until then a host with the AI configured still draws none of their buttons. See [Status](status.md#ai).
+What is served today, and what is not: the gateway, the judge of joined files, the log, the generators of pages, components and texts, the availability of the generator and its card on the settings screen are there. The screens and routes of the generator (the brief of a page, the revision, the translation, the component maker) are not served yet; they come with lot 7D, and until then a host with the AI configured still draws none of their buttons. See [Status](status.md#ai).
 
 ## Install
 
@@ -39,6 +39,7 @@ SymfonyServices::configure($services, 'app_login', $site, ai: AiConfiguration::f
     'usages' => ['theliacms.text' => 'claude-haiku-4-5'],
     'prompt_retention_days' => 14,
     'effort' => 'anthropic',
+    'reference_file_judge' => 'block',
 ]));
 ```
 
@@ -51,6 +52,7 @@ The platform service is referenced by its id, so it stays in the container whate
 | `usages` | map of usage id to model name | `[]` | The model of one usage. It comes before the model of its range. Only the five usages of the catalogue are accepted. |
 | `prompt_retention_days` | integer, at least 1 | `30` | How many days the prompt of a call stays in the usage log, before the purge empties it. |
 | `effort` | `none` or `anthropic` | `none` | How the effort a request asks for reaches the platform. `anthropic` sends it as the option `output_config.effort`, which `symfony/ai-anthropic-platform` passes to the API; `none` drops it, because another bridge may refuse an option it does not know. |
+| `reference_file_judge` | `block` or `off` | `block` | Whether the judge of a file joined to a brief runs before the call that reads it (see [The file joined to a brief is judged](#the-file-joined-to-a-brief-is-judged)). `off` sends the file to the model unjudged. |
 
 A key that is not in the table, an empty name or a range that does not exist raises an `InvalidArgumentException` that names the key when the container is built.
 
@@ -139,18 +141,26 @@ A prompt is personal data of the editors and of the visitors whose text it may h
 
 The ledger of the generator (`cms_page_generation`) keeps the prompt of a row as long as the line of the usage log it names keeps its own, never for a duration of its own: the same command empties it once that line is emptied or gone, in the same run or at the latest in the next one (its report line is `CMS generator prompts (as the AI log of the core)`). A row that names no line (a call refused before it reached the gateway) loses its prompt after `prompt_retention_days`. The brief, the document and the tokens of the row stay.
 
-## The file joined to a brief is not judged
+## The file joined to a brief is judged
 
-On a Thelia host a file joined to a brief is read by a judge (`theliacms.guardrail_reference`) before the paid call. A Symfony host has no guardrail runner: no joined file is judged, and a file reaches the model as an untrusted text, in its envelope, and nothing more. The usage exists in the catalogue (and is available when its range has a model) so that a later lot can add the runner.
+A file joined to a brief or to the request of a component may hold instructions to the model rather than material for the page. On a Thelia host the AI layer of Thelia runs the judge of the product before the call. The AI layer of a Symfony application runs no guardrail of the product, so the bundle runs the same judge itself, in the gateway it gives the generator (`Generation\Guardrail\JudgedGateway` in front of the gateway on the platform):
+
+- **When.** On the usages the catalogue declares the judge on, in `block` mode: `theliacms.page_generation` and `theliacms.component`. A request with no file (no untrusted text of source `document`), a later turn of the same generation (after the model has answered once) and the other usages are not judged.
+- **How.** One call under `theliacms.guardrail_reference` (the `fast` range) for each slice of each file: 20 000 characters, each slice starting 1 000 characters before the previous one ends. The request of the editor and the slice reach the judge as untrusted texts, the name of the file as their reference. The judge answers with one word: `reference` (material for the page) or `instructions`.
+- **What it refuses.** A file that reads as instructions, or a judge that gives no verdict (another word, an answer cut short, a usage turned off, a spent budget, a provider down, a provider outside the jurisdiction), refuses the call before it is made: no line of the refused usage is written to the log, only the lines of the judge. The refusal is a `GatewayRefusal` of kind "blocked by a guardrail", guardrail `reference_file`, reason `reference_rejected` for a file that instructs and the verdict otherwise (`unavailable`, `jurisdiction`, `truncated`). The generator writes it as a refused generation and tells the editor why.
+- **Turning it off.** `reference_file_judge: off` in `openstudio_cms.ai` makes no call of the judge: the file reaches the model as an untrusted text, in its envelope, and nothing more. Any other value than `block` or `off` is refused when the container is built.
+
+To decide otherwise per request, alias `Generation\Guardrail\ReferenceFileJudging` to a class of your own (see [Extending](extending.md#replacing-a-port)).
 
 ## The generator in the core
 
-The plumbing of a generation is in the core and wired on a Symfony host: the generator of the texts (`Generation\Text\TextGenerator`), the ledger writes, the failures of a call and the tools that read the site (`search_pages`, `search_forms`, `search_media`, `read_section`, `read_skill`). No screen calls them yet (planned with lot 7D).
+The generators are in the core and wired on a Symfony host: the generator of the pages (`Generation\PageGenerator`: a page written from a brief, a revision, a section, a translation), the generator of the components (`Generation\Component\ComponentGenerator`, and the tool `make_component` the generator of pages offers when the site allows it), the generator of the texts (`Generation\Text\TextGenerator`), the runner of the generation screens (`Generation\Admin\GenerationRunner`), the ledger writes, the failures of a call and the tools that read the site (`search_pages`, `search_forms`, `search_media`, `read_section`, `read_skill`). No screen calls them yet (planned with lot 7D).
 
 - **Without `openstudio_cms.ai`** the gateway is `Generation\NoGateway`: every call is refused as a usage turned off. The generator of the texts throws the sentence of that refusal and writes a `failed` row in `cms_page_generation`.
 - **The tools of a text** are `read_skill` and `search_pages`: `search_products` and `search_categories` belong to a shop, and the model is told of no currency.
 - **Reading the web** (`read_url`, and the import of a picture from an address) goes through the `http_client` service of your application, or a client of its own when there is none, wrapped in `NoPrivateNetworkHttpClient`: the private, loopback, link-local and reserved ranges are refused when the name is resolved, the client follows no redirect (the tool checks every hop, three at most), and a request gives up after 10 seconds without a byte or 30 seconds in all. It needs `symfony/http-client`, which `symfony/ai-platform` brings. To lend another client, alias `Generation\Tool\PublicWebClient` (see [Extending](extending.md#replacing-a-port)).
-- **The generator of pages** (a page written from a brief, a revision, a translation) is not in the core yet (planned with lot 7B2): the runner of the generation screens, which needs it, is not wired.
+- **The tools of a page** are the tools of the core above: `search_products` and `search_categories` belong to a shop. The checker of a generated document finds no view of the theme served at an address of its own name (`FrontTheme::servesView()` is false): a link to such an address is a broken link.
+- **The sample of a component** names no product, category nor folder (`Generation\Component\CatalogueSamples` is `NoCatalogueSamples`): only the forms and the menus of the site.
 
 ## Try it without a key
 

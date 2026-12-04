@@ -21,8 +21,14 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\MessageRole;
 use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationLog;
@@ -36,25 +42,19 @@ use OpenStudio\CmsBundle\Skill\SkillRepository;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Domain\Ai\AiFinishReason;
-use Thelia\Domain\Ai\AiMessageRole;
 use Thelia\Domain\Ai\AsAiUsage;
-use Thelia\Domain\Ai\Exception\AiBudgetExceededException;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
-use TheliaCMS\Generation\Ai\TheliaGateway;
-use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\Component\ComponentPrompt;
+use TheliaCMS\Generation\Component\ComponentGeneratorUsage;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\ScriptedGateway;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
@@ -63,13 +63,13 @@ use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
  */
 final class ComponentGeneratorTest extends CmsIntegrationTestCase
 {
-    private FakeAiGateway $api;
+    private ScriptedGateway $api;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->api = new FakeAiGateway();
+        $this->api = new ScriptedGateway();
     }
 
     public function testARequestBecomesAComponentTheSiteCanKeep(): void
@@ -83,8 +83,8 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         self::assertSame(1, $result->turns);
 
         $request = $this->api->requests[0];
-        self::assertSame('theliacms.component', $request->usageId, 'The call is the usage the module declares.');
-        self::assertSame(ComponentPrompt::schema(), $request->outputSchema?->schema, 'The answer is constrained to a component.');
+        self::assertSame('theliacms.component', $request->usage, 'The call is the usage the module declares.');
+        self::assertSame(ComponentPrompt::schema(), $request->schema?->jsonSchema, 'The answer is constrained to a component.');
         self::assertSame([], $request->tools, 'Making a component needs no tool of the site.');
         self::assertStringContainsString('var(--cms-color-accent)', (string) $request->system, 'The tokens of the stylesheet are named.');
         self::assertStringContainsString('`data-cms-sizes`', (string) $request->system, 'The width of the pictures can be declared.');
@@ -100,7 +100,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         self::assertStringContainsString(ComponentPrompt::OFFERED_PARTS_RULE, (string) $request->system, 'A part a drawn component offers is handed to it.');
         self::assertStringContainsString('`cms:richtext`', $request->messages[0]->content, 'The model is told what the site already has.');
         self::assertStringContainsString('Un tableau de prix', $request->messages[0]->content);
-        self::assertSame(AiMessageRole::User, $request->messages[0]->role);
+        self::assertSame(MessageRole::User, $request->messages[0]->role);
         self::assertSame('fake-model', $result->model);
         self::assertSame(10, $result->usage->inputTokens);
         self::assertSame(0.001, $result->costUsd, 'The cost is the one the gateway measured.');
@@ -148,7 +148,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
 
     public function testTheMarkOfTheCoreFollowsTheComponentFromTheCallToTheComponentKept(): void
     {
-        $this->api->answer(FakeAiGateway::response(ComponentPrompt::json(PriceTable::component()), provenance: FakeAiGateway::provenance('theliacms.component')));
+        $this->api->answer(ScriptedGateway::response(ComponentPrompt::json(PriceTable::component()), provenance: ScriptedGateway::provenance('theliacms.component')));
 
         $result = $this->generator()->generate(new ComponentRequest('Un tableau de prix.', $this->locale()));
 
@@ -181,7 +181,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         $correction = $this->api->requests[1]->messages[2]->content;
         self::assertStringContainsString('cannot be kept', $correction);
         self::assertStringContainsString('"raw"', $correction);
-        self::assertSame(AiMessageRole::Assistant, $this->api->requests[1]->messages[1]->role, 'The answer refused goes back with the problems.');
+        self::assertSame(MessageRole::Assistant, $this->api->requests[1]->messages[1]->role, 'The answer refused goes back with the problems.');
     }
 
     public function testANewComponentTakesAFreeCodeAndAChangeKeepsItsOwn(): void
@@ -244,7 +244,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
 
     public function testARefusalOfTheModelIsRecorded(): void
     {
-        $this->api->answer(FakeAiGateway::response(finishReason: AiFinishReason::ContentFilter));
+        $this->api->answer(ScriptedGateway::response(finishReason: FinishReason::ContentFilter));
 
         try {
             $this->generator()->generate(new ComponentRequest('Something the model declines.', $this->locale()));
@@ -258,7 +258,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
 
     public function testAnAnswerCutByTheOutputLimitIsAnErrorInTheLedgerAndIsNotCorrected(): void
     {
-        $this->api->answer(FakeAiGateway::response('{"code": "PriceTa', finishReason: AiFinishReason::MaxTokens, outputTokens: $this->getService(GeneratorSettings::class)->maxTokens()));
+        $this->api->answer(ScriptedGateway::response('{"code": "PriceTa', finishReason: FinishReason::MaxTokens, outputTokens: $this->getService(GeneratorSettings::class)->maxTokens()));
 
         try {
             $this->generator()->generate(new ComponentRequest('Un tableau de prix.', $this->locale()));
@@ -273,7 +273,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
     public function testTheTextOfTheStreamIsToldToTheObserverAsItArrives(): void
     {
         $json = ComponentPrompt::json(PriceTable::component());
-        $this->api->streamed([substr($json, 0, 10), substr($json, 10)], FakeAiGateway::response($json));
+        $this->api->streamed([substr($json, 0, 10), substr($json, 10)], ScriptedGateway::response($json));
         $observer = new class implements GenerationObserverInterface {
             /** @var list<int> */
             public array $characters = [];
@@ -303,7 +303,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
 
     public function testTheGatewayRefusingTheCallIsAnErrorInTheLedger(): void
     {
-        $this->api->answer(new AiBudgetExceededException('theliacms.component'));
+        $this->api->answer(GatewayRefusal::budget());
 
         try {
             $this->generator()->generate(new ComponentRequest('Un tableau de prix.', $this->locale()));
@@ -316,7 +316,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
 
     public function testTheUsageIsDeclaredOnTheGenerator(): void
     {
-        $attributes = (new \ReflectionClass(ComponentGenerator::class))->getAttributes(AsAiUsage::class);
+        $attributes = (new \ReflectionClass(ComponentGeneratorUsage::class))->getAttributes(AsAiUsage::class);
 
         self::assertCount(1, $attributes);
         $usage = $attributes[0]->newInstance();
@@ -346,7 +346,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
     public function testAnAnswerThatTheSiteAlreadyHasTheComponentEndsWithoutAComponentAndIsNoCandidate(): void
     {
         $this->keepPriceTable();
-        $this->api->answer(ComponentOutcome::existing('Site:PriceTable', 'Site:PriceTable already shows plans with their prices.'));
+        $this->api->answer(ComponentOutcome::scriptedExisting('Site:PriceTable', 'Site:PriceTable already shows plans with their prices.'));
 
         $result = $this->generator()->generate(new ComponentRequest('Un tableau de tarifs.', $this->locale()));
 
@@ -366,7 +366,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
     public function testAnExistingNameTheCatalogueDoesNotHoldIsSentBackLikeAnyRefusal(): void
     {
         $this->api
-            ->answer(ComponentOutcome::existing('Site:Nowhere', 'It exists.'))
+            ->answer(ComponentOutcome::scriptedExisting('Site:Nowhere', 'It exists.'))
             ->answer(self::answer(PriceTable::component()));
 
         $result = $this->generator()->generate(new ComponentRequest('Un tableau de prix.', $this->locale()));
@@ -382,7 +382,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         $variant = PriceTable::component();
         $variant = new SiteComponent('PriceGrid', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template);
         $this->api
-            ->answer(ComponentOutcome::copy('Site:PriceTable', 'A darker look of Site:PriceTable.'))
+            ->answer(ComponentOutcome::scriptedCopy('Site:PriceTable', 'A darker look of Site:PriceTable.'))
             ->answer(self::answer($variant));
 
         $result = $this->generator()->generate(new ComponentRequest('Le tableau de prix, en sombre.', $this->locale()));
@@ -391,7 +391,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         self::assertSame(['component', 'PriceGrid', 'Site:PriceTable', 'A darker look of Site:PriceTable.'], [$result->outcome, $result->component?->code, $result->basedOn, $result->reason]);
         $messages = $this->api->requests[1]->messages;
         self::assertCount(3, $messages, 'The request, the answer, the source: one conversation.');
-        self::assertSame(AiMessageRole::Assistant, $messages[1]->role);
+        self::assertSame(MessageRole::Assistant, $messages[1]->role);
         self::assertStringContainsString('`Site:PriceTable`', $messages[2]->content);
         self::assertStringContainsString('"code": "PriceTable"', $messages[2]->content, 'The source of the component is sent.');
         self::assertStringContainsString('under a new code', $messages[2]->content);
@@ -405,7 +405,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
     public function testACopyOfAComponentThatIsNotOfTheSiteIsSentBack(): void
     {
         $this->api
-            ->answer(ComponentOutcome::copy('cms:richtext', 'A variant of the text.'))
+            ->answer(ComponentOutcome::scriptedCopy('cms:richtext', 'A variant of the text.'))
             ->answer(self::answer(PriceTable::component()));
 
         $result = $this->generator()->generate(new ComponentRequest('Un texte sur fond sombre.', $this->locale()));
@@ -421,8 +421,8 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         $variant = PriceTable::component();
         $variant = new SiteComponent('PriceGrid', $variant->label, $variant->description, $variant->props, $variant->sample, $variant->template);
         $this->api
-            ->answer(ComponentOutcome::copy('Site:PriceTable', 'A darker look.'))
-            ->answer(ComponentOutcome::existing('Site:PriceTable', 'Already there.'))
+            ->answer(ComponentOutcome::scriptedCopy('Site:PriceTable', 'A darker look.'))
+            ->answer(ComponentOutcome::scriptedExisting('Site:PriceTable', 'Already there.'))
             ->answer(self::answer($variant));
 
         $result = $this->generator()->generate(new ComponentRequest('Le tableau de prix, en sombre.', $this->locale()));
@@ -439,7 +439,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         self::assertNotNull($current);
         $id = (int) CmsComponentQuery::create()->findOneByCode('PriceTable')?->getId();
         $this->api
-            ->answer(ComponentOutcome::existing('Site:PriceTable', 'It already does.'))
+            ->answer(ComponentOutcome::scriptedExisting('Site:PriceTable', 'It already does.'))
             ->answer(self::answer(PriceTable::component(css: '.plan { padding: 1rem; }')));
 
         $result = $this->generator()->generate(new ComponentRequest('Mets la formule en valeur.', $this->locale(), $current, $id));
@@ -455,15 +455,15 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
         $this->getService(SectionCatalog::class)->reset();
     }
 
-    private static function answer(SiteComponent $component): \Thelia\Domain\Ai\AiResponse
+    private static function answer(SiteComponent $component): GatewayResponse
     {
-        return FakeAiGateway::response(ComponentPrompt::json($component));
+        return ScriptedGateway::response(ComponentPrompt::json($component));
     }
 
     private function generator(): ComponentGenerator
     {
         return new ComponentGenerator(
-            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
+            $this->api,
             $this->getService(GeneratorSettings::class),
             new ComponentPrompt($this->getService(SkillRepository::class), $this->getService(SectionCatalog::class), $this->getService(ShopContext::class), new BlockStyles()),
             new SiteComponentValidator(),

@@ -179,10 +179,11 @@ final class GatewayFailuresTest extends TestCase
         $root = \dirname(__DIR__, 4);
         $english = require $root.'/I18n/en_US.php';
         $french = require $root.'/I18n/fr_FR.php';
-        $sources = [$root.'/src/Generation/Ai/GatewayFailures.php', $root.'/Generation/PageGenerator.php', $root.'/src/Generation/Text/TextGenerator.php', $root.'/Generation/Component/ComponentGenerator.php'];
+        $sources = [$root.'/src/Generation/Ai/GatewayFailures.php', $root.'/src/Generation/PageGenerator.php', $root.'/src/Generation/Text/TextGenerator.php', $root.'/src/Generation/Component/ComponentGenerator.php'];
         $messages = [];
 
         foreach ($sources as $source) {
+            self::assertFileExists($source, 'A source that moved is read where it is now.');
             preg_match_all("/(?:say\\(|assertUsable\\([^;]*?, )'((?:[^'\\\\]|\\\\.)*)'/", (string) file_get_contents($source), $found);
             array_push($messages, ...array_map(static fn (string $message): string => stripslashes($message), $found[1]));
         }

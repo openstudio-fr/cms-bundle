@@ -27,6 +27,7 @@ final readonly class InMemoryFrontTheme implements FrontTheme
      * @param list<string>                         $directories the theme first, then its parents
      * @param array<string, array<string, string>> $files       the templates of each folder, by folder then by file name with its extension
      * @param array<string, string>                $namespaced  the templates a host names by a namespaced path
+     * @param list<string>                         $servedViews the views the host serves at an address of their name
      */
     public function __construct(
         private array $directories = [],
@@ -34,6 +35,7 @@ final readonly class InMemoryFrontTheme implements FrontTheme
         private array $namespaced = [],
         private string $componentNamespace = 'Flexy',
         private bool $headingLooks = false,
+        private array $servedViews = [],
     ) {
     }
 
@@ -84,5 +86,10 @@ final readonly class InMemoryFrontTheme implements FrontTheme
     public function shipsHeadingLooks(): bool
     {
         return $this->headingLooks;
+    }
+
+    public function servesView(string $view): bool
+    {
+        return \in_array($view, $this->servedViews, true);
     }
 }

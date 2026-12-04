@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\ShopContext;
@@ -38,7 +39,8 @@ use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchGenerators;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchRunCommand;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
-use TheliaCMS\Generation\Component\ComponentPrompt;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\PropelPageReportRows;
@@ -253,7 +255,7 @@ final class ComponentBenchRunCommandTest extends CmsIntegrationTestCase
         $router = static::getContainer()->get('router');
         $link = new ComponentPreviewLink($router, (string) static::getContainer()->getParameter('kernel.secret'));
         $command = new ComponentBenchRunCommand(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             new ComponentBenchGenerators(
                 $this->getService(GeneratorSettings::class),
                 new ComponentPrompt($this->getService(SkillRepository::class), $this->getService(SectionCatalog::class), $this->getService(ShopContext::class), new BlockStyles()),

@@ -18,8 +18,8 @@ use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SiteCssScoper;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Component\ComponentPrompt;
 
 /**
  * What the model is told about movement holds against what the site does:
