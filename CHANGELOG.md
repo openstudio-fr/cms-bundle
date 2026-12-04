@@ -165,6 +165,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   (an event of the host that is neither text nor the end, with nothing in it), and a stream that closes without its end
   raises `GatewayRefusal::endedWithoutItsEnd()` (provider down, retryable, `withoutItsEnd` true).
 
+### Removed
+
+- **`Twig/AiAvailabilityExtension.php` and `Twig/AiAvailabilityRuntime.php` of the Thelia adapter.** Dead since the
+  function `cms_ai_available()` became the core's (lot 6F1): they were left out of the loading and nothing read them.
+
 ### Fixed
 
 - **The report of the purge says what the host keeps its prompts in.** The line of the generator prompts read « (as the

@@ -554,9 +554,6 @@ class TheliaCMS extends BaseModule
                 // Built by their providers, one per partial or per component
                 // of the theme, never wired by the container.
                 __DIR__.'/Generation/Admin/GenerationOutcome.php',
-                // The function `cms_ai_available()` is the core's since lot 6F1 (src/Twig): these two stay in place, unregistered.
-                __DIR__.'/Twig/AiAvailabilityExtension.php',
-                __DIR__.'/Twig/AiAvailabilityRuntime.php',
                 // Registered below, guarded: it implements an interface of the
                 // Flexy theme.
                 __DIR__.'/Content/Section/SectionStories.php',
