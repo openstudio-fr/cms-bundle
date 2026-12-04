@@ -39,10 +39,13 @@ use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
+use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
 use OpenStudio\CmsBundle\Generation\Admin\PageContentController;
+use OpenStudio\CmsBundle\Generation\Admin\PageTargetResolver;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
+use OpenStudio\CmsBundle\Generation\AiSettingsWording;
 use OpenStudio\CmsBundle\Generation\Component\CatalogueSamples;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Guardrail\JudgedGateway;
@@ -125,6 +128,7 @@ use OpenStudio\CmsBundle\Symfony\Form\EventSubmissionAnnouncer;
 use OpenStudio\CmsBundle\Symfony\Form\SymfonyMailDelivery;
 use OpenStudio\CmsBundle\Symfony\Front\PageController;
 use OpenStudio\CmsBundle\Symfony\Generation\AiPromptPurge;
+use OpenStudio\CmsBundle\Symfony\Generation\ConfiguredAiSettingsWording;
 use OpenStudio\CmsBundle\Symfony\Generation\ConfiguredReferenceFileJudging;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Generation\LoggedPrompts;
@@ -160,6 +164,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageSearchRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Page\EventPageAnnouncer;
+use OpenStudio\CmsBundle\Symfony\Routing\GenerationRoutes;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Security\TableAdministratorNames;
@@ -242,6 +247,8 @@ final class SymfonyServices
                 __DIR__.'/Storage/CmsTables.php',
                 // The routes, not a service.
                 __DIR__.'/SymfonyRoutes.php',
+                // Defined below: told whether the host has the AI.
+                __DIR__.'/Routing/GenerationRoutes.php',
                 // Set below, from the values the application gives.
                 __DIR__.'/Settings/SiteConfiguration.php',
                 // Values, not services.
@@ -370,9 +377,14 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, ComponentPreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsComponentScreenController::class, CmsSiteComponentController::class, ComponentToPageController::class, HeaderZoneController::class] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, ComponentPreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsComponentScreenController::class, CmsSiteComponentController::class, ComponentToPageController::class, HeaderZoneController::class, ...GenerationRoutes::CONTROLLERS] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
+
+        // The routes of the screens that call the generator: served only where the host has the AI (`SymfonyRoutes` imports them).
+        $services->set(GenerationRoutes::class)
+            ->args(['$served' => self::hasAi($ai)])
+            ->tag('routing.loader');
 
         $services->set(PageAddressListener::class)
             ->autowire(true)
@@ -410,7 +422,12 @@ final class SymfonyServices
             ->arg('$mode', $ai->referenceFileJudge ?? AiConfiguration::REFERENCE_FILE_JUDGE_BLOCK);
         $services->alias(ReferenceFileJudging::class, ConfiguredReferenceFileJudging::class);
 
-        if (null === $ai || !interface_exists(PlatformInterface::class)) {
+        // Where an editor is sent to set the AI up: the configuration of the application.
+        $services->alias(AiSettingsWording::class, ConfiguredAiSettingsWording::class);
+        // The content screen of a host without a catalogue is about a page alone.
+        $services->alias(ContentTargetResolver::class, PageTargetResolver::class);
+
+        if (!self::hasAi($ai)) {
             $services->alias(GeneratorSettingsHost::class, NoGeneratorSettingsHost::class);
             $services->alias(GeneratorAvailability::class, NoGeneratorAvailability::class);
             // The services of the core that ask for a gateway exist all the same: every call is refused as a usage turned off.
@@ -444,5 +461,15 @@ final class SymfonyServices
         $services->alias(GeneratorAvailability::class, PlatformGeneratorAvailability::class);
         $services->set(PlatformGeneratorSettingsHost::class)->autowire(true);
         $services->alias(GeneratorSettingsHost::class, PlatformGeneratorSettingsHost::class);
+    }
+
+    /**
+     * Whether the host has the AI: the application gives `openstudio_cms.ai` and `symfony/ai-platform` is installed.
+     *
+     * @phpstan-assert-if-true !null $ai
+     */
+    private static function hasAi(?AiConfiguration $ai): bool
+    {
+        return null !== $ai && interface_exists(PlatformInterface::class);
     }
 }

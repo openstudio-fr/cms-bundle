@@ -58,8 +58,9 @@ final readonly class PageScreenTarget implements ContentScreenTarget
 {
     /**
      * The routes of the screen, by the name the templates ask for. Those of the generator (`generate`, `revise`,
-     * `section`, `translate`, and the last two, served by `CmsPageComponentController`) are the adapter's until step 7:
-     * a host that does not serve them gets no address for them, and the screen offers none of their forms.
+     * `section`, `translate` of `ContentGenerationController`, and the last two, of `CmsPageComponentController`) are
+     * served where the host has the AI: a host that does not serve them gets no address for them, and the screen offers
+     * none of their forms.
      */
     private const array ROUTES = [
         'generate' => 'admin.cms.pages.content.generate',

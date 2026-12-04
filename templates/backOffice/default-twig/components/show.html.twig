@@ -269,7 +269,7 @@
                         button: 'Change it'|trans({}, 'theliacms'),
                     }) }}
                 {% elseif may_ask and cms_route_exists('admin.cms.components.site.generate') %}
-                    <p class="text-muted small">{{ 'The generator is not available: the AI of the shop is turned off, or no model is set up for components. Turn it on in the AI settings of Thelia.'|trans({}, 'theliacms') }}</p>
+                    <p class="text-muted small">{{ cms_ai_settings_sentence('ComponentsUnavailable')|trans({}, 'theliacms') }}</p>
                 {% endif %}
                 {# Each request opens the version it gave. #}
                 <details class="mt-3">

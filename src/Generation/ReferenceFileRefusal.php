@@ -32,7 +32,20 @@ enum ReferenceFileRefusal: string
     case JudgeLeftOutOfComponents = 'judge-left-out-of-components';
     case HeavyPdf = 'heavy-pdf';
 
-    /** What the editor is told, a key of the translations of the module. */
+    /**
+     * What the editor is told, a key of the translations of the module: the words of the host for a judge left out,
+     * which send to the place where its AI is set up.
+     */
+    public function told(AiSettingsWording $wording): string
+    {
+        return match ($this) {
+            self::JudgeLeftOut => $wording->sentence(AiSettingsSentence::JudgeLeftOutOfPages),
+            self::JudgeLeftOutOfComponents => $wording->sentence(AiSettingsSentence::JudgeLeftOutOfComponents),
+            default => $this->message(),
+        };
+    }
+
+    /** What the refusal says without its host, a key of the translations of the module. */
     public function message(): string
     {
         return match ($this) {
@@ -46,8 +59,8 @@ enum ReferenceFileRefusal: string
             self::UnreadablePdf => 'The PDF cannot be read: it is damaged or protected by a password.',
             self::NoText => 'The PDF holds no text: a scanned document is not read. Join its text as a .txt file.',
             self::HeavyPdf => 'The PDF is too heavy to read: once decompressed, its pages hold far more than the generator reads. Join its text as a .txt file.',
-            self::JudgeLeftOut => 'A joined file is checked by the guardrail reference_file, which the AI settings of the usage theliacms.page_generation leave out. Add it there, or join no file.',
-            self::JudgeLeftOutOfComponents => 'A joined file is checked by the guardrail reference_file, which the AI settings of the usage theliacms.component leave out. Add it there, or join no file.',
+            // The host says where its judge is turned back on: `told()`.
+            self::JudgeLeftOut, self::JudgeLeftOutOfComponents => 'A joined file is checked by a judge that the AI of the site leaves out. Join no file.',
         };
     }
 }

@@ -231,7 +231,7 @@ final class ImportImageToolTest extends CmsIntegrationTestCase
             $this->getService(DocumentValidator::class),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts()),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()),
             $this->getService(TranslationGraft::class),
             $this->getService(DocumentChecker::class),
             $this->getService(EditorValues::class),

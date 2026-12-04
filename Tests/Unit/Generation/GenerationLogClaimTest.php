@@ -121,7 +121,7 @@ final class GenerationLogClaimTest extends TestCase
     {
         $access = new InMemoryAdministratorAccess();
 
-        return new GenerationLog($access, $ledger, new GatewayFailures(new IdentityTranslator(), new InMemoryCallCosts()), new InMemoryAdministratorNames(), new GenerationHistory($access, $ledger));
+        return new GenerationLog($access, $ledger, new GatewayFailures(new IdentityTranslator(), new InMemoryCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()), new InMemoryAdministratorNames(), new GenerationHistory($access, $ledger));
     }
 
     private function request(int $page, string $locale): GenerationRequest

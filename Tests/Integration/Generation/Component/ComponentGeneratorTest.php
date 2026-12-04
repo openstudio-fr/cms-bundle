@@ -470,7 +470,7 @@ final class ComponentGeneratorTest extends CmsIntegrationTestCase
             $this->getService(SiteComponentRepository::class),
             $this->getService(GenerationLog::class),
             new NullLogger(),
-            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts()),
+            new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording()),
             new SiteComponentUsage(new PropelItemContentRows(), new PropelPageReportRows(), new PropelPageRows()),
             $this->getService(SectionCatalog::class),
         );

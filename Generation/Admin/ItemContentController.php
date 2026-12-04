@@ -24,7 +24,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * The content of a catalogue item of the shop, on the content screen of the core
  * (`/admin/cms/catalogue/{type}/{id}/content`): the same changes by hand as a page, and the withdrawal, which a page
- * makes from its settings. Asking the generator is `ContentGenerationController`'s. No right of the shop on the item
+ * makes from its settings. Asking the generator is `ItemContentGenerationController`'s. No right of the shop on the item
  * itself is checked: the rights are those of the pages.
  */
 final readonly class ItemContentController

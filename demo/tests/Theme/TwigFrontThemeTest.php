@@ -79,6 +79,11 @@ final class TwigFrontThemeTest extends TestCase
         ]);
     }
 
+    protected function hostServesViewsByName(): bool
+    {
+        return false;
+    }
+
     protected function pathOf(string $folder): string
     {
         return $this->paths[$folder];

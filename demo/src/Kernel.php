@@ -46,6 +46,8 @@ use OpenStudio\CmsBundle\Generation\Admin\GenerationRunner;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
+use OpenStudio\CmsBundle\Generation\AiSettingsWording;
+use OpenStudio\CmsBundle\Generation\Component\CatalogueSamples;
 use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
@@ -101,6 +103,7 @@ use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\AdministratorNames;
+use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
@@ -117,6 +120,7 @@ use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
 use OpenStudio\CmsBundle\Symfony\Ai\PlatformGateway;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
 use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
+use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
@@ -215,6 +219,14 @@ final class Kernel extends BaseKernel
             : null;
     }
 
+    /**
+     * @return list<string>
+     */
+    private static function everyRoleBut(string $right): array
+    {
+        return array_map(CmsAttributes::role(...), array_keys(array_filter(CmsAttributes::rights(), static fn (string $of): bool => $of !== $right)));
+    }
+
     private static function hasShowcase(): bool
     {
         return '' === self::variable('DEMO_NO_SHOWCASE');
@@ -284,6 +296,11 @@ final class Kernel extends BaseKernel
                     // The screens of the components: the settings alone, the settings changed (no custom code), the settings and the pages looked at.
                     'editor-settings' => ['password' => 'editor', 'roles' => ['ROLE_CMS_SETTINGS_VIEW', 'ROLE_CMS_SETTINGS_UPDATE']],
                     'viewer-settings-pages' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_SETTINGS_VIEW', 'ROLE_CMS_PAGE_VIEW']],
+                    // Every right but one, at every level (lot 7D): a component asked of the generator takes the generator, the
+                    // settings and the custom code, and the brief of a text takes the generator.
+                    'editor-but-generate' => ['password' => 'editor', 'roles' => self::everyRoleBut(CmsResources::GENERATE)],
+                    'editor-but-settings' => ['password' => 'editor', 'roles' => self::everyRoleBut(CmsResources::SETTINGS)],
+                    'editor-but-custom-code' => ['password' => 'editor', 'roles' => self::everyRoleBut(CmsResources::CUSTOM_CODE)],
                     // Signed in to the application and nothing more: no right on the CMS, as a customer account of a host.
                     'customer' => ['password' => 'customer', 'roles' => ['ROLE_USER']],
                 ]]],
@@ -445,6 +462,9 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PageGeneration::class, PageGeneration::class)->public();
             $services->alias('test.'.GenerationRunner::class, GenerationRunner::class)->public();
             $services->alias('test.'.ComponentGenerator::class, ComponentGenerator::class)->public();
+            // The words of the host for where its AI is set up, and the records of its shop a sample may name (lot 7D).
+            $services->alias('test.'.AiSettingsWording::class, AiSettingsWording::class)->public();
+            $services->alias('test.'.CatalogueSamples::class, CatalogueSamples::class)->public();
 
             if ('mock' === self::variable('DEMO_AI')) {
                 $services->alias('test.'.Gateway::class, Gateway::class)->public();

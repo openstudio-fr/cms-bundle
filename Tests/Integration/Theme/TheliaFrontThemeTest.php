@@ -68,6 +68,11 @@ final class TheliaFrontThemeTest extends IntegrationTestCase
         return $this->adapter();
     }
 
+    protected function hostServesViewsByName(): bool
+    {
+        return true;
+    }
+
     protected function pathOf(string $folder): string
     {
         return THELIA_TEMPLATE_DIR.'frontOffice/'.$this->directoryNames[$folder];

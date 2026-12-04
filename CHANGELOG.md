@@ -9,6 +9,19 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
+- **The generation screens on a Symfony host that runs the AI.** The four routes of the generator of the content editor
+  of a page (`admin.cms.pages.content.{generate,revise,section,translate}`), the prototype of a component on a page
+  (`admin.cms.pages.content.component.{generate,keep}`), the component of the site asked to the generator
+  (`admin.cms.components.site.generate`) and the text written from a brief beside a field
+  (`admin.cms.text.{generate,outcome}`) are in the core. `SymfonyRoutes::configure()` imports them through the route
+  loader `openstudio_cms_generation`, which serves them only where `openstudio_cms.ai` is given: without the AI none of
+  the nine exists and no screen draws them. The button that writes a text from a brief is drawn beside the summary and
+  description of the settings of a page by `@CmsAdmin/_editor_scripts.html.twig` (`cms_text_brief()`). The sentences
+  that say where the AI is set up (the settings card, the refusals of the generator) go through the port
+  `AiSettingsWording`: unchanged on Thelia, they name `openstudio_cms.ai` on Symfony (`cms_ai_settings_sentence()`).
+  The four routes of the editor of an item of the shop stay on the Thelia adapter (`ItemContentGenerationController`).
+  Contracts `GenerationScreensContract`, `AiSettingsWordingContract`, `CatalogueSamplesContract`, and
+  `FrontThemeContract` now plays `servesView()`; `JudgedGateway` plays `GatewayContract` on the demonstration host.
 - **The AI port on a Symfony host, on `symfony/ai-platform`.** `Symfony\Ai\PlatformGateway` implements the port over the
   `PlatformInterface` service the application names (a suggestion of the bundle, not a requirement), with a model for each
   range of usages (`fast`, `standard`, `advanced`) and optionally one for a usage: `openstudio_cms.ai`
@@ -144,6 +157,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Fixed
 
+- **Writing a text from a brief for an object that has no id yet.** A form that posts the id field empty (a page or an
+  item being created) was answered with a 400 by `admin.cms.text.generate`; the text is now written.
 - **A profile that may only look no longer sees buttons that write.** The pages, media, menus and forms screens, the page copy button and the settings save button are drawn only for the right the server asks of the route they post (create, change or delete), on Thelia and Symfony alike: new page, page from a template, drag handle, arrows, bin, selection of pages or files, upload, description of a file, replacement and deletion of a file, new menu, menu entries, form fields and their panel, saves. The delete button of a form follows the delete right, not the change right. No route, check or right changed.
 
 - **The settings of a page on the minimal layout of a Symfony host show one tab at a time.** The layout has no

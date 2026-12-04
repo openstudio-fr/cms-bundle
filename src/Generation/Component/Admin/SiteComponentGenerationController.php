@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Component\Admin;
+namespace OpenStudio\CmsBundle\Generation\Component\Admin;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
@@ -33,9 +33,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * The generator asked for a component of the site, or for a change of one: the call of the components screens that
- * needs the AI of Thelia. It stays in the Thelia adapter until step 7 brings the generator to the core; every other
- * gesture on a component of the site is `CmsSiteComponentController`'s (core). A host without this route draws no
- * form that posts to it (`cms_route_exists()` in the templates).
+ * needs the AI of the host. Every other gesture on a component of the site is `CmsSiteComponentController`'s. Served on
+ * a Symfony host only where it has the AI (`SymfonyRoutes`); a host without this route draws no form that posts to it
+ * (`cms_route_exists()` in the templates).
  */
 #[Route('/admin/cms/components/site', name: 'admin.cms.components.site.')]
 final readonly class SiteComponentGenerationController

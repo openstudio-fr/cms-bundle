@@ -498,7 +498,7 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
 
     private function failures(): GatewayFailures
     {
-        return new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts());
+        return new GatewayFailures($this->getService(TranslatorInterface::class), new TheliaCallCosts(), new \TheliaCMS\Generation\TheliaAiSettingsWording());
     }
 
     private function pages(): PageGenerator

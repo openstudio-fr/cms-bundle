@@ -139,7 +139,7 @@
                             <p class="text-muted small" data-testid="cms-settings-ai-unavailable">
                                 <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ 'The AI is not available: its buttons are hidden on the screens of the CMS.'|trans({}, 'theliacms') }}
                                 {{ ai_unavailable|join(' ') }}
-                                {{ 'Set it up in the AI settings of Thelia.'|trans({}, 'theliacms') }}
+                                {{ cms_ai_settings_sentence('SetItUp')|trans({}, 'theliacms') }}
                             </p>
                         {% endif %}
                         <div class="row g-3">
@@ -170,13 +170,13 @@
                         </div>
 
                         <p class="text-muted small" data-testid="cms-settings-effort-help">
-                            {{ 'The reasoning effort is set per usage, or per range of model, in the AI settings of Thelia.'|trans({}, 'theliacms') }}
-                            {% if ai_settings_url %}<a href="{{ ai_settings_url }}">{{ 'Open the AI settings of Thelia'|trans({}, 'theliacms') }}</a>{% endif %}
+                            {{ cms_ai_settings_sentence('WhereTheEffortIsSet')|trans({}, 'theliacms') }}
+                            {% if ai_settings_url %}<a href="{{ ai_settings_url }}">{{ cms_ai_settings_sentence('OpenTheSettings')|trans({}, 'theliacms') }}</a>{% endif %}
 
                         </p>
 
                         <p class="text-muted small mb-0">
-                            {{ 'The AI provider, its key, the model, the budget and the limits of the generator are set in the AI settings of Thelia, not here. This card only holds how the generator asks.'|trans({}, 'theliacms') }}
+                            {{ cms_ai_settings_sentence('WhatTheCardHolds')|trans({}, 'theliacms') }}
                         </p>
                     </div>
                 </div>

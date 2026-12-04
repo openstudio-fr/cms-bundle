@@ -17,6 +17,7 @@ This site describes `main` for the developers who integrate the bundle. A pull r
 | The AI gateway of the Symfony adapter, `openstudio_cms.ai`, the usage log, the way an untrusted text is sent | [AI on a Symfony host](ai.md) |
 | A port, its Symfony implementation, its contract, an event, an autoconfigured interface, the AI gateway or its catalogue of usages | [Extending](extending.md) |
 | A part of the generator moved to the core, or what it does on a Symfony host with and without the AI | [AI on a Symfony host](ai.md), [Extending](extending.md), [Status](status.md) |
+| The generation screens, their routes, or the sentences that say where the AI of the host is set up (`AiSettingsWording`) | [Back-office screens](back-office.md), [AI on a Symfony host](ai.md), [Status](status.md) |
 | A guardrail of the product the core runs on a Symfony host (the judge of joined files) or its setting | [AI on a Symfony host](ai.md), [Configuration reference](configuration.md), [Status](status.md) |
 | A package required or suggested, a bundle to register, a table | [Getting started](getting-started.md) |
 | Anything an integrator must act on | An entry under "Unreleased" in [Upgrading](upgrading.md) |

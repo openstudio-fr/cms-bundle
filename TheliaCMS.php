@@ -36,6 +36,7 @@ use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
+use OpenStudio\CmsBundle\Generation\AiSettingsWording;
 use OpenStudio\CmsBundle\Generation\Component\CatalogueSamples;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudging;
@@ -135,6 +136,7 @@ use TheliaCMS\Generation\Ai\TheliaKeptPrompts;
 use TheliaCMS\Generation\Component\TheliaCatalogueSamples;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
 use TheliaCMS\Generation\PropelGenerationLedger;
+use TheliaCMS\Generation\TheliaAiSettingsWording;
 use TheliaCMS\Generation\TheliaProvenanceMarks;
 use TheliaCMS\Generation\TheliaShopCurrency;
 use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
@@ -590,6 +592,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(CatalogueSamples::class, TheliaCatalogueSamples::class);
         // Whether the merchant's settings leave the judge of joined files out of a usage (the AI layer runs the judge).
         $servicesConfigurator->alias(ReferenceFileJudging::class, ReferenceFileJudgeSetting::class);
+        // Where an editor is sent to set the AI up: the AI settings of Thelia.
+        $servicesConfigurator->alias(AiSettingsWording::class, TheliaAiSettingsWording::class);
         // The client the generator reads the public web with: the one of the webhooks of the core of Thelia.
         $servicesConfigurator->alias(PublicWebClient::class, TheliaPublicWebClient::class);
         // The currency the model is told of: the default one of the shop.
