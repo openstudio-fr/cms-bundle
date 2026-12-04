@@ -29,6 +29,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use TheliaCMS\Tests\Contract\Admin\LinkedPagesScreenContract;
 use TheliaCMS\Tests\Contract\Admin\PageDocumentScreenContract;
@@ -155,6 +156,27 @@ final class PageScreenTest extends WebTestCase
         self::assertStringContainsString('active', (string) $links->eq($position)->attr('class'));
     }
 
+    /**
+     * Lot 6I, seen in a browser: the settings of a page offered their tabs as a bulleted list of bare buttons and showed
+     * every panel stacked, the layout having no script for `data-bs-toggle="tab"` (Bootstrap does it on Thelia). The
+     * sheet hides the panels that are not active and the script of the layout marks the one a tab names.
+     */
+    public function testTheTabsOfThePageSettingsAreDrawnAndSwitchedByTheLayout(): void
+    {
+        $screen = $this->openScreen('/admin/cms/pages/new');
+
+        self::assertGreaterThanOrEqual(3, $screen->filterXPath('//button[@data-bs-toggle="tab"][@data-bs-target]')->count());
+        self::assertSame(1, $screen->filterXPath('//div[contains(@class, "tab-content")]/div[contains(@class, "tab-pane")][contains(@class, "active")]')->count(), 'One panel starts shown.');
+
+        $sheet = $this->assetBody((string) $screen->filterXPath('//link[contains(@href, "cms-admin.css")]')->attr('href'));
+        self::assertStringContainsString('.tab-content > .tab-pane { display: none; }', $sheet);
+        self::assertStringContainsString('.tab-content > .tab-pane.active { display: block; }', $sheet);
+        self::assertStringContainsString('.nav-tabs { display: flex;', $sheet);
+
+        $script = $this->assetBody((string) $screen->filterXPath('//script[contains(@src, "cms-admin.js")]')->attr('src'));
+        self::assertStringContainsString('[data-bs-toggle="tab"][data-bs-target]', $script);
+    }
+
     public function testTheWarningsOnPagesOnlineLinkThePagesToTheContentEditor(): void
     {
         $sample = $this->pageWriter()->saveDraft(null, 'fr_FR', new \OpenStudio\CmsBundle\Page\Admin\PageDraft(title: 'Texte d\'exemple'));
@@ -250,5 +272,13 @@ final class PageScreenTest extends WebTestCase
         foreach (['cms_setting', 'cms_page_document_i18n', 'cms_page_document', DbalPageRows::TEXTS, DbalPageRows::TABLE, DbalPageTagRows::TABLE, 'cms_address'] as $table) {
             $this->connection()->executeStatement('DELETE FROM '.$table);
         }
+    }
+
+    private function assetBody(string $url): string
+    {
+        $this->client->request('GET', $url);
+        $response = $this->client->getResponse();
+
+        return $response instanceof BinaryFileResponse ? (string) file_get_contents($response->getFile()->getPathname()) : $this->lastBody();
     }
 }

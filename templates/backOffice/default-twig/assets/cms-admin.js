@@ -35,7 +35,38 @@
         opener = null;
     }
 
+    // A tab bar (`data-bs-toggle="tab"`): one panel of the `.tab-content` shows, the tab that names it is marked active.
+    function showTab(tab) {
+        var panel = document.querySelector(tab.getAttribute('data-bs-target'));
+
+        if (!panel || !panel.parentElement) {
+            return;
+        }
+
+        var bar = tab.closest('.nav');
+
+        (bar || document).querySelectorAll('[data-bs-toggle="tab"]').forEach(function (other) {
+            other.classList.toggle('active', other === tab);
+            other.setAttribute('aria-selected', other === tab ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(panel.parentElement.children, function (sibling) {
+            if (sibling.classList.contains('tab-pane')) {
+                sibling.classList.toggle('active', sibling === panel);
+                sibling.classList.toggle('show', sibling === panel);
+            }
+        });
+    }
+
     document.addEventListener('click', function (event) {
+        var tab = event.target.closest('[data-bs-toggle="tab"][data-bs-target]');
+
+        if (tab) {
+            event.preventDefault();
+            showTab(tab);
+
+            return;
+        }
+
         var trigger = event.target.closest('[data-bs-toggle="modal"][data-bs-target]');
 
         if (trigger) {
