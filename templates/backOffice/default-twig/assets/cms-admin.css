@@ -178,6 +178,8 @@ a { color: var(--cms-admin-accent); }
 /* No icon font here: an icon-only button says what it does in words, from its accessible label. */
 .bi { display: none; }
 .btn[aria-label]:has(> i.bi:only-child)::after { content: attr(aria-label); }
+/* The same for a button whose words sit in a visually hidden span after the icon (the search button of the filter bar): it was an empty pill. */
+.btn > i.bi:first-child + .visually-hidden:last-child { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
 fieldset { border: 0; margin: 0 0 1rem; padding: 0; }
 
 /* The language switcher of a screen: the languages the site offers, the one being edited marked. */

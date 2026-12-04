@@ -53,6 +53,7 @@ use OpenStudio\CmsBundle\Symfony\ReadApi\FormApiController;
 use OpenStudio\CmsBundle\Symfony\ReadApi\MenuApiController;
 use OpenStudio\CmsBundle\Symfony\ReadApi\PageApiController;
 use OpenStudio\CmsBundle\Symfony\Sitemap\SitemapController;
+use OpenStudio\CmsBundle\Zone\Admin\HeaderZoneController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 /**
@@ -81,7 +82,7 @@ final class SymfonyRoutes
 
         // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there): the tags, the
         // forms and their answers, the skills, the documentation, the settings, the sources of the pickers (pages, menus, forms, icons) and the render of a block, the media library with the preparation of its SVG files, the menus, the content editor of a page (by hand: the generator stays the Thelia adapter's until step 7), the components (their list, their page, the components made on the site and a component added to a page; asking the generator for one stays the Thelia adapter's), and the scripts, which the guard keeps closed (404) for everybody.
-        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsSiteComponentController::class, ComponentToPageController::class, CmsComponentScreenController::class] as $controller) {
+        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsSiteComponentController::class, ComponentToPageController::class, CmsComponentScreenController::class, HeaderZoneController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 

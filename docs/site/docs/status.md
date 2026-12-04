@@ -79,6 +79,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Menus | Served: list, creation, a title per language, entries (page, web address, heading) nested three levels deep, moved, hidden, deleted, a language with a menu of its own. A host with no shop offers three kinds of entry (the shop kinds need their picker source) | |
 | Content editor of a page | Served: sections added, changed, moved, duplicated, removed and restored, undo and redo, translation of the draft, publication. The forms that ask a generator are absent (step 7); the pickers of products, categories and folders are offered only where their source route exists, so a Symfony host has none; the editor of a shop item is Thelia only | AI forms with step 7 |
 | Components (the component screens and the add-to-page form) | Served: list, availability to the generator, one component drawn with the controls of its props, components made on the site (open, keep, promote, sample, copy, delete), add to a page. Asking the generator for a component is absent (step 7) | |
+| Header zone (its entry and its content screen) | Served: the entry makes the zone on a POST (never on a GET) and opens its content screen, which says where it is drawn and in which languages it is online; the zone is a hidden page, outside the list of the pages | |
 | Components showcase | Not served | 6G |
 | Phoenix back-office bridge | Not available | 6H |
 | Every screen checked in a browser, with and without the bridge | Not done | 6I |

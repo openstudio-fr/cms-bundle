@@ -85,6 +85,7 @@ use OpenStudio\CmsBundle\Settings\SiteIconSource;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
+use OpenStudio\CmsBundle\Zone\Admin\CompetingHeaderNotice;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use SEOne\Service\SeoDefaultModels\SeoElementInterface;
@@ -173,6 +174,7 @@ use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 use TheliaCMS\Webhook\PageWebhooks;
 use TheliaCMS\Webhook\SubmissionWebhook;
 use TheliaCMS\Webhook\WebhookEventsCompiler;
+use TheliaCMS\Zone\Admin\HeaderHighlightsNotice;
 // The class CmsPageIndex extends. Importing it costs nothing when TntSearch is
 // absent, and without the import the guard below would name TheliaCMS\BaseIndex.
 use TntSearch\Index\BaseIndex;
@@ -651,6 +653,8 @@ class TheliaCMS extends BaseModule
         // What the page screens ask of a shop: its own contents to announce, the intake of the images of the page form.
         $servicesConfigurator->alias(NativeContentBanner::class, NativeContentNotice::class);
         $servicesConfigurator->alias(ImageUploads::class, CmsMediaWriter::class);
+        // The module of the shop that draws where the header zone draws.
+        $servicesConfigurator->alias(CompetingHeaderNotice::class, HeaderHighlightsNotice::class);
         $servicesConfigurator->alias(FormRows::class, PropelFormRows::class);
         $servicesConfigurator->alias(SubmissionRows::class, PropelSubmissionRows::class);
         $servicesConfigurator->alias(ThrottleCounter::class, PropelThrottleCounter::class);

@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TheliaCMS\Tests\Integration\Probe;
+
+use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use Thelia\Model\Map\LangTableMap;
+use TheliaCMS\Model\Map\CmsPageContentTableMap;
+use TheliaCMS\Model\Map\CmsPageI18nTableMap;
+use TheliaCMS\Model\Map\CmsPageTableMap;
+use TheliaCMS\Tests\Integration\CountsStatements;
+use TheliaCMS\Tests\Integration\ReadsTheHeaderZone;
+use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+
+/**
+ * Throwaway probe of lot 6F4: statements of a whole request on the header zone screens.
+ */
+final class ZzZoneProbeTest extends AdminScreenTestCase
+{
+    use CountsStatements;
+    use ReadsTheHeaderZone;
+
+    private const array MAPS = [CmsPageTableMap::class, CmsPageI18nTableMap::class, CmsPageContentTableMap::class, LangTableMap::class];
+    private const string ENTRY = '/admin/cms/zones/header';
+
+    public function testProbe(): void
+    {
+        $this->screen('/admin/cms/pages');
+        $this->get('entry GET (no zone)', self::ENTRY, 200);
+        $token = $this->tokenOfTheForm($this->screen(self::ENTRY), self::ENTRY);
+        $this->post('entry POST (creates)', self::ENTRY, ['_token' => $token]);
+        $this->get('entry GET (redirects)', self::ENTRY, 302);
+        $zone = $this->ensuredZone();
+        $this->get('content screen GET (empty zone)', \sprintf('/admin/cms/pages/%d/content', $zone->getId()), 200);
+        $this->getService(CmsPageWriter::class)->saveContent((int) $zone->getId(), $this->locale(), Document::richText('<p>Bandeau</p>'));
+        $this->getService(CmsPageWriter::class)->publish((int) $zone->getId(), $this->locale());
+        $this->get('content screen GET (published)', \sprintf('/admin/cms/pages/%d/content', $zone->getId()), 200);
+    }
+
+    private function get(string $label, string $url, int $expected): void
+    {
+        $this->forgetWhatWasRead(self::MAPS);
+        $status = 0;
+        $count = $this->statementsFor(function () use ($url, &$status): void { $status = $this->send('GET', $url); });
+        fwrite(\STDERR, \sprintf("PROBE %s: %d (status %d)\n", $label, $count, $status));
+        self::assertSame($expected, $status, $label);
+    }
+
+    private function post(string $label, string $url, array $parameters): void
+    {
+        $this->forgetWhatWasRead(self::MAPS);
+        $status = 0;
+        $count = $this->statementsFor(function () use ($url, $parameters, &$status): void { $status = $this->send('POST', $url, $parameters); });
+        fwrite(\STDERR, \sprintf("PROBE %s: %d (status %d)\n", $label, $count, $status));
+        self::assertSame(302, $status, $label);
+    }
+}

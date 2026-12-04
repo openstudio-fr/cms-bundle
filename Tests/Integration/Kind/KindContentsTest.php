@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Page\Kind\KindContents;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
+use OpenStudio\CmsBundle\Zone\HeaderZoneKind;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
@@ -34,7 +35,6 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaCMS\Tests\Support\GuideKind;
 use TheliaCMS\Tests\Support\RecordingCachePurger;
-use TheliaCMS\Zone\HeaderZoneKind;
 
 /**
  * What a module does with its contents of a kind: make, find, read what is
