@@ -134,10 +134,10 @@ final class DraftVersionTest extends CmsIntegrationTestCase
     public function testTheMarkOfTheAiStaysOnADraftThatMovedSinceTheEditorReadIt(): void
     {
         $page = $this->createPage('Marque', published: false);
-        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Écrit par le modèle.</p>'), ProvenanceMark::encode(new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:00:00+00:00'), 1)));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Écrit par le modèle.</p>'), ProvenanceMark::encode((new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:00:00+00:00'), 1))->toArray()));
         $read = $this->version($page);
 
-        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Régénéré ailleurs.</p>'), ProvenanceMark::encode(new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:05:00+00:00'), 2)));
+        $this->writer()->saveContent((int) $page->getId(), $this->locale(), Document::richText('<p>Régénéré ailleurs.</p>'), ProvenanceMark::encode((new AiProvenance('theliacms.page_generation', 'fake-model', new \DateTimeImmutable('2026-11-19T10:05:00+00:00'), 2))->toArray()));
 
         try {
             $this->writer()->removeProvenance((int) $page->getId(), $this->locale(), $read);

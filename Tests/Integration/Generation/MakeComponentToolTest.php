@@ -33,6 +33,8 @@ use Thelia\Domain\Ai\AiToolDefinition;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 use TheliaCMS\Generation\Ai\GeneratorToolDefinitions;
+use TheliaCMS\Generation\Ai\TheliaGateway;
+use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\Component\ComponentPrompt;
 use TheliaCMS\Generation\DocumentChecker;
 use TheliaCMS\Generation\GenerationLog;
@@ -237,7 +239,7 @@ final class MakeComponentToolTest extends CmsIntegrationTestCase
     private function generator(): PageGenerator
     {
         return new PageGenerator(
-            $this->api,
+            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
             $this->getService(GeneratorSettings::class),
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),

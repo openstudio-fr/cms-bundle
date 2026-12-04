@@ -74,7 +74,7 @@ final class ItemDraftSaveCostTest extends CmsIntegrationTestCase
 
     private function mark(AiProvenance $provenance): ?string
     {
-        return ProvenanceMark::encode($provenance);
+        return ProvenanceMark::encode($provenance->toArray());
     }
 
     private function itemId(string $ref): int

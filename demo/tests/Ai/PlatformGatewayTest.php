@@ -407,6 +407,19 @@ final class PlatformGatewayTest extends KernelTestCase
         self::assertSame(['cms-guardrail', null], array_column($this->lines(), 'actor'));
     }
 
+    public function testTheSystemActorIsInTheLineOfACallThatFailed(): void
+    {
+        $this->platform()->script(new ServerException(503, 'secret-provider-text'));
+
+        try {
+            $this->wiredGateway()->complete(new GatewayRequest(GeneratorUsages::GUARDRAIL_REFERENCE, [GatewayMessage::user('Judge.')], systemActor: 'cms-guardrail'));
+            self::fail('The call must be refused.');
+        } catch (GatewayRefusal) {
+        }
+
+        self::assertSame([['failed', 'cms-guardrail']], array_map(static fn (array $line): array => [$line['status'], $line['actor']], $this->lines()));
+    }
+
     public function testTheEffortOfARequestReachesThePlatformAsOutputConfigEffort(): void
     {
         $this->platform()->script('Ok.');

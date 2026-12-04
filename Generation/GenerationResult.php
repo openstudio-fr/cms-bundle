@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\PageHeader;
-use Thelia\Domain\Ai\AiProvenance;
 
 /**
  * What a call to the generator produced: a document the validator accepted,
@@ -31,7 +31,7 @@ final readonly class GenerationResult
      * @param list<string>                                   $leftOut    what the brief asked and the page does not hold, one sentence each
      * @param array<string, string>                          $seo        the `meta_title` and `meta_description` the answer proposed and the page may take (within their length), by column; empty when none was asked or fit
      * @param PageHeader|null                                $header     the header the answer proposed for a translated page, read as asked; null when none was asked for or fit
-     * @param AiProvenance|null                              $provenance the mark of the core on the last answer; null when the shop turned the mark off for the usage
+     * @param Provenance|null                                $provenance the mark of the core on the last answer; null when the shop turned the mark off for the usage
      */
     public function __construct(
         public Document $document,
@@ -44,7 +44,7 @@ final readonly class GenerationResult
         public ?int $logId = null,
         public ?array $fields = null,
         public array $leftOut = [],
-        public ?AiProvenance $provenance = null,
+        public ?Provenance $provenance = null,
         public array $seo = [],
         public ?PageHeader $header = null,
     ) {

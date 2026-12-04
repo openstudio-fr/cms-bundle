@@ -157,7 +157,11 @@ final class PlatformMappingTest extends TestCase
         );
         $options = PlatformRequest::of($request, false, AiConfiguration::EFFORT_ANTHROPIC)->options;
         self::assertSame(['effort' => 'high'], $options['output_config'], 'What the adapter hands over.');
-        self::assertArrayHasKey('response_format', $options);
+        self::assertSame(
+            ['type' => 'json_schema', 'json_schema' => ['name' => 'text', 'schema' => ['type' => 'object', 'properties' => ['text' => ['type' => 'string']]]]],
+            $options['response_format'],
+            'The schema of the answer is handed over whole.',
+        );
 
         $body = null;
         $client = new ModelClient(new MockHttpClient(static function (string $method, string $url, array $sent) use (&$body): MockResponse {

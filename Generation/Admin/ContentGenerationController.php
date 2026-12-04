@@ -27,6 +27,7 @@ use OpenStudio\CmsBundle\Generation\Admin\ContentScreenActions;
 use OpenStudio\CmsBundle\Generation\Admin\ContentScreenTarget;
 use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
 use OpenStudio\CmsBundle\Generation\Admin\TranslateType;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
@@ -44,7 +45,6 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
 
@@ -260,7 +260,7 @@ final readonly class ContentGenerationController
         return $this->runner->respond(
             $request,
             $target->prepare($generation),
-            function (Document $document, ?AiProvenance $provenance, Alongside $alongside) use ($target, $generation, $source, $read): ?HeaderOutcome {
+            function (Document $document, ?Provenance $provenance, Alongside $alongside) use ($target, $generation, $source, $read): ?HeaderOutcome {
                 $content = $target->contentTarget();
 
                 try {
@@ -268,10 +268,10 @@ final readonly class ContentGenerationController
                     $content->row()->claimDraft($read);
                     // The draft the answer replaces is kept first: it can be put back.
                     $this->writer->keepDraft($content);
-                    $this->steps->record($content, $generation->kind, $generation->sectionId, fn () => $this->writer->saveContent($content, $document, ProvenanceMark::encode($provenance), $read));
+                    $this->steps->record($content, $generation->kind, $generation->sectionId, fn () => $this->writer->saveContent($content, $document, ProvenanceMark::encode($provenance?->toArray()), $read));
                 } catch (StaleDraftException $stale) {
                     // A paid answer is not lost: kept among the previous drafts.
-                    $this->writer->keepAside($content, $document, ProvenanceMark::encode($provenance));
+                    $this->writer->keepAside($content, $document, ProvenanceMark::encode($provenance?->toArray()));
 
                     throw GenerationException::because($this->notice->refused($stale).' '.$this->support->translate('The answer of the generator is kept among the previous drafts: put it back from there.'), $stale);
                 }

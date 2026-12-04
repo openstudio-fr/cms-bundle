@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Generation;
 
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
@@ -28,7 +29,6 @@ use OpenStudio\CmsBundle\Generation\RunDetails;
 use OpenStudio\CmsBundle\Generation\WebPageRead;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\AdministratorNames;
-use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Content\ProvenanceMark;
 use TheliaCMS\Generation\Ai\GatewayFailures;
 
@@ -84,7 +84,7 @@ final readonly class GenerationLog
         ?string $document = null,
         array $webPages = [],
         array $leftOut = [],
-        ?AiProvenance $provenance = null,
+        ?Provenance $provenance = null,
         ?int $rowId = null,
         RunDetails $details = new RunDetails(),
     ): int {
@@ -110,7 +110,7 @@ final readonly class GenerationLog
             durationMs: $durationMs,
             error: null !== $error ? mb_substr($error, 0, 60000) : null,
             document: $document,
-            provenance: ProvenanceMark::encode($provenance),
+            provenance: ProvenanceMark::encode($provenance?->toArray()),
             webPages: [] === $webPages ? null : json_encode(array_map(static fn (WebPageRead $page): array => $page->toArray(), $webPages), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
             leftOut: [] === $leftOut ? null : json_encode($leftOut, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
             effort: $details->effort,
@@ -143,7 +143,7 @@ final readonly class GenerationLog
         ?string $stopCategory = null,
         ?string $error = null,
         ?string $component = null,
-        ?AiProvenance $provenance = null,
+        ?Provenance $provenance = null,
         ?int $rowId = null,
         RunDetails $details = new RunDetails(),
         ?ReferenceFile $reference = null,
@@ -170,7 +170,7 @@ final readonly class GenerationLog
             durationMs: $durationMs,
             error: null !== $error ? mb_substr($error, 0, 60000) : null,
             document: $component,
-            provenance: ProvenanceMark::encode($provenance),
+            provenance: ProvenanceMark::encode($provenance?->toArray()),
             effort: $details->effort,
             corrections: $details->corrections,
             retries: $details->retries,

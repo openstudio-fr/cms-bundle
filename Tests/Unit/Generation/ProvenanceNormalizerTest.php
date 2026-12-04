@@ -29,7 +29,7 @@ final class ProvenanceNormalizerTest extends TestCase
 {
     public function testWhatIsReadBackIsAValidMarkOrNothing(): void
     {
-        $json = (string) ProvenanceMark::encode(FakeAiGateway::provenance());
+        $json = (string) ProvenanceMark::encode(FakeAiGateway::provenance()->toArray());
 
         self::assertSame($json, ProvenanceNormalizer::normalize($json));
         self::assertSame($json, ProvenanceNormalizer::normalize(json_decode($json, true)), 'An array read from a file.');
@@ -83,6 +83,6 @@ final class ProvenanceNormalizerTest extends TestCase
     {
         $provenance = \is_string($stored) || \is_array($stored) ? AiProvenance::fromStored($stored) : null;
 
-        self::assertSame(ProvenanceMark::encode($provenance), ProvenanceNormalizer::normalize($stored));
+        self::assertSame(ProvenanceMark::encode($provenance?->toArray()), ProvenanceNormalizer::normalize($stored));
     }
 }

@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
-use Thelia\Domain\Ai\AiProvenance;
 use TheliaCMS\Generation\Usage;
 
 /**
@@ -51,7 +51,7 @@ final readonly class ComponentResult
         public int $durationMs,
         public int $turns,
         public int $logId,
-        public ?AiProvenance $provenance = null,
+        public ?Provenance $provenance = null,
         public string $outcome = self::COMPONENT,
         public ?string $existing = null,
         public ?string $basedOn = null,

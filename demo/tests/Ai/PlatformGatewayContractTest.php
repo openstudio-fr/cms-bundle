@@ -41,6 +41,7 @@ use Symfony\AI\Platform\Result\MultiPartResult;
 use Symfony\AI\Platform\Result\ResultInterface;
 use Symfony\AI\Platform\Result\Stream\Delta\MetadataDelta;
 use Symfony\AI\Platform\Result\Stream\Delta\TextDelta;
+use Symfony\AI\Platform\Result\Stream\Delta\ThinkingDelta;
 use Symfony\AI\Platform\Result\Stream\Delta\ToolCallComplete;
 use Symfony\AI\Platform\Result\StreamResult;
 use Symfony\AI\Platform\Result\TextResult;
@@ -141,6 +142,16 @@ final class PlatformGatewayContractTest extends KernelTestCase
             }
 
             throw new IncompleteStreamException('The stream stopped before its end.');
+        })()));
+    }
+
+    protected function hostStreamsAnEventThatIsNeitherTextNorEnd(string $text, HostAnswer $end): void
+    {
+        $this->platform()->script(new StreamResult((function () use ($text, $end): \Generator {
+            yield new TextDelta($text);
+            yield new ThinkingDelta('The model thinks.');
+
+            yield from $this->streamOf([], $end);
         })()));
     }
 

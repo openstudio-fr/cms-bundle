@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamProgress;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
 
 /**
@@ -101,7 +102,7 @@ final class ScriptedGateway implements Gateway
     /**
      * Queues a stream of the events given, whatever they are: a stream that ends without its last event.
      *
-     * @param list<StreamText|StreamEnd> $events
+     * @param list<StreamText|StreamEnd|StreamProgress> $events
      */
     public function streamOf(array $events): self
     {
@@ -176,7 +177,7 @@ final class ScriptedGateway implements Gateway
         }
 
         if (!$ended) {
-            throw GatewayRefusal::providerDown(true);
+            throw GatewayRefusal::endedWithoutItsEnd();
         }
     }
 

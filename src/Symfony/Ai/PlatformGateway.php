@@ -22,12 +22,15 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsage;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsages;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamProgress;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
 use OpenStudio\CmsBundle\Symfony\Generation\AiUsageEntry;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
 use Symfony\AI\Platform\PlatformInterface;
+use Symfony\AI\Platform\Result\Stream\Delta\MetadataDelta;
 use Symfony\AI\Platform\Result\Stream\Delta\TextDelta;
 use Symfony\AI\Platform\Result\StreamResult;
+use Symfony\AI\Platform\TokenUsage\TokenUsageInterface;
 use Symfony\Component\Clock\Clock;
 
 /**
@@ -82,10 +85,15 @@ final readonly class PlatformGateway implements Gateway
 
             if ($result instanceof StreamResult) {
                 foreach ($deferred->asStream() as $delta) {
-                    if ($delta instanceof TextDelta && '' !== $delta->getText()) {
-                        $text .= $delta->getText();
+                    if ($delta instanceof TextDelta) {
+                        if ('' !== $delta->getText()) {
+                            $text .= $delta->getText();
 
-                        yield new StreamText($delta->getText());
+                            yield new StreamText($delta->getText());
+                        }
+                    } elseif (!$delta instanceof TokenUsageInterface && !$delta instanceof MetadataDelta) {
+                        // A tool call, a thought, a search: something came that is not text, the stream is alive.
+                        yield new StreamProgress();
                     }
                 }
 

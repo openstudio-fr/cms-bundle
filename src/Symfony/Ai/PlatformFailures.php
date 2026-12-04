@@ -33,7 +33,8 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
  *
  *  - the key is refused (authentication, HTTP 401 and 403): `KeyUnreadable`;
  *  - the provider limits the rate (HTTP 429): `RateLimit`;
- *  - the provider is down, or the network (server error, transport, a stream that stopped before its end): `ProviderDown`, to ask again;
+ *  - the provider is down, or the network (server error, transport): `ProviderDown`, to ask again;
+ *  - a stream that stopped before its end: `ProviderDown` to ask again, marked `withoutItsEnd`;
  *  - the model stopped on its filter or on its cap: the end `ContentFilter` or `MaxTokens`, not a refusal;
  *  - any other error of the package: `Failure`; after a first text of a stream, `ProviderDown` (the stream was cut).
  *
@@ -55,7 +56,11 @@ final class PlatformFailures
             return GatewayRefusal::rateLimit($logId, $error);
         }
 
-        if ($error instanceof ServerException || $error instanceof IncompleteStreamException || $error instanceof TransportExceptionInterface) {
+        if ($error instanceof IncompleteStreamException) {
+            return GatewayRefusal::endedWithoutItsEnd($error, $logId);
+        }
+
+        if ($error instanceof ServerException || $error instanceof TransportExceptionInterface) {
             return GatewayRefusal::providerDown(true, $logId, $error);
         }
 
