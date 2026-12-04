@@ -83,6 +83,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Fixed
 
+- **A profile that may only look no longer sees buttons that write.** The pages, media, menus and forms screens, the page copy button and the settings save button are drawn only for the right the server asks of the route they post (create, change or delete), on Thelia and Symfony alike: new page, page from a template, drag handle, arrows, bin, selection of pages or files, upload, description of a file, replacement and deletion of a file, new menu, menu entries, form fields and their panel, saves. The delete button of a form follows the delete right, not the change right. No route, check or right changed.
+
 - **The settings of a page on the minimal layout of a Symfony host show one tab at a time.** The layout has no
   Bootstrap, so the four tabs (general, search engines and sharing, image, documents) were a bulleted list of bare
   buttons and every panel showed at once. `cms-admin.js` now switches `data-bs-toggle="tab"` tabs and `cms-admin.css`

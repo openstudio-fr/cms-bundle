@@ -428,6 +428,47 @@ trait PageScreenContract
         self::assertNotNull($this->adminPages()->findLive($id), 'Nothing was binned.');
     }
 
+    public function testWhoMayOnlyLookAtThePagesSeesNoButtonToWrite(): void
+    {
+        $parent = $this->givenPage('Seen parent');
+        $this->givenPage('Seen child', $parent);
+        $this->givenPage('Seen in the bin', deleted: true);
+        $write = [
+            'the list has a button for a new page' => ['list', '//*[@data-testid="cms-pages-new"]'],
+            'the flat list has a selection' => ['filtered', '//*[@data-testid="cms-pages-bulk"]'],
+            'a row has a handle to drag' => ['list', '//*[@data-testid="cms-page-drag-'.$parent.'"]'],
+            'a row has arrows to move' => ['list', '//form[contains(@action, "/admin/cms/pages/'.$parent.'/move/")]'],
+            'a row has a button for the bin' => ['list', '//form[contains(@action, "/admin/cms/pages/'.$parent.'/delete")]'],
+            'a page has a button for its pages' => ['section', '//*[@data-testid="cms-pages-section-create"]'],
+            'a page has a button for a copy' => ['edit', '//form[contains(@action, "/admin/cms/pages/'.$parent.'/duplicate")]'],
+        ];
+        $screens = fn (): array => [
+            'list' => $this->openScreen(self::PAGES),
+            'filtered' => $this->openScreen(self::PAGES.'?q=Seen'),
+            'section' => $this->openScreen(\sprintf('%s?inside=%d', self::PAGES, $parent)),
+            'edit' => $this->openScreen($this->editUrl($parent)),
+        ];
+
+        $asEditor = $screens();
+
+        foreach ($write as $what => [$name, $xpath]) {
+            self::assertGreaterThan(0, $asEditor[$name]->filterXPath($xpath)->count(), 'An editor sees it: '.$what.'.');
+        }
+
+        $this->signInAsViewerOfPages();
+        $asViewer = $screens();
+
+        foreach ($write as $what => [$name, $xpath]) {
+            self::assertSame(0, $asViewer[$name]->filterXPath($xpath)->count(), 'No such thing for a viewer: '.$what.'.');
+        }
+
+        foreach (['list', 'filtered', 'section'] as $name) {
+            self::assertSame(0, $asViewer[$name]->filterXPath('//form[@method="post"]')->count(), 'No form that writes on the '.$name.' of the pages.');
+        }
+
+        self::assertSame(0, $this->openScreen(self::PAGES.'/trash')->filterXPath('//form[@method="post"]')->count(), 'No button to restore for who may not publish.');
+    }
+
     public function testAWriteWithoutTheTokenOfTheScreensIsRefused(): void
     {
         $id = $this->givenPage('Sans jeton');

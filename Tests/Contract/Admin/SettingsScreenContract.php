@@ -239,10 +239,12 @@ trait SettingsScreenContract
 
     public function testSeeingTheSettingsIsNotTheRightToChangeThem(): void
     {
+        self::assertSame(1, $this->openScreen(self::SETTINGS)->filterXPath('//*[@data-testid="cms-settings-submit"]')->count(), 'An administrator saves.');
         $this->signInWithAccess('admin.cms.settings', AccessLevel::View);
 
         $screen = $this->openScreen(self::SETTINGS);
         self::assertSame(1, $screen->filterXPath('//form[@name="cms_settings"]')->count(), 'The settings are readable.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-settings-submit"]')->count(), 'No button to save for who may not.');
         $form = $screen->filterXPath('//form[@name="cms_settings"]')->form();
         $values = $form->getPhpValues();
         $values['cms_settings']['maintenanceActive'] = '1';

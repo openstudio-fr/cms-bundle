@@ -196,7 +196,7 @@ final class PageBulkTest extends AdminScreenTestCase
 
         $menu = $this->screen(self::LIST.'?q='.self::SEARCH)->filter('#cms-pages-bulk-action option')->each(static fn (Crawler $option): string => (string) $option->attr('value'));
         self::assertSame([], array_values(array_intersect(['show', 'hide', 'publish', 'unpublish'], $menu)), 'What the profile may not do is not offered.');
-        self::assertContains('trash', $menu, 'The menu itself is still there.');
+        self::assertNotContains('trash', $menu, 'The bin takes the right to delete, which this profile has not.');
 
         foreach (['show', 'hide', 'publish', 'unpublish'] as $action) {
             self::assertSame(403, $this->bulk($action, [$page], ['confirmed' => '1']), $action);

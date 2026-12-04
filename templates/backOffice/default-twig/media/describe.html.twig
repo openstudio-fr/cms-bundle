@@ -62,7 +62,7 @@
                 <p class="form-text mt-n2">{{ 'Enter saves and shows the next image.'|trans({}, 'theliacms') }}</p>
 
                 <div class="d-flex flex-wrap gap-2">
-                    {# The first button is the one Enter presses. #}
+                    {% if may_update %}{# The first button is the one Enter presses. #}
                     <button type="submit" class="btn btn-primary" data-testid="cms-media-describe-save">
                         {{ 'Save and next'|trans({}, 'theliacms') }}
                     </button>
@@ -72,7 +72,8 @@
                             accesskey="d" data-testid="cms-media-describe-decorative"
                             title="{{ 'Decorative images are published with an empty alternative text so screen readers skip them.'|trans({}, 'theliacms') }}">
                         {{ 'It is decorative'|trans({}, 'theliacms') }}
-                    </button>
+                    </button>{% endif %}
+
                     {% if position + 1 < total %}
                         <a class="btn btn-link" data-testid="cms-media-describe-skip"
                            href="{{ path('admin.cms.media.describe', queue|merge({ at: position + 1 })) }}">{{ 'Skip'|trans({}, 'theliacms') }}</a>

@@ -103,12 +103,20 @@ final readonly class CmsPageAdminController
     public function list(Request $request): Response
     {
         $lang = $this->editLang($request);
+        $listing = $this->listing->present(PageFilters::fromRequest($request), $lang);
+        $mayUpdate = $this->mayChange();
+        $mayDelete = $this->support->isGranted(CmsResources::PAGE, AccessLevel::Delete);
 
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
-            ...$this->listing->present(PageFilters::fromRequest($request), $lang),
+            ...$listing,
+            // A selection is offered only to a profile that may do something to it.
+            'bulk' => $this->mayPublish() || $mayUpdate || $mayDelete ? $listing['bulk'] : null,
             'edit_locale' => $lang->locale,
             'native_content_count' => $this->nativeContents->bannerCount(),
             'may_publish' => $this->mayPublish(),
+            'may_create' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Create),
+            'may_update' => $mayUpdate,
+            'may_delete' => $mayDelete,
         ]));
     }
 
@@ -497,6 +505,7 @@ final readonly class CmsPageAdminController
             'document_max_files' => max(1, (int) \ini_get('max_file_uploads')),
             'may_change' => $this->mayChange(),
             'may_publish' => $this->mayPublish(),
+            'may_create' => $this->support->isGranted(CmsResources::PAGE, AccessLevel::Create),
             // Posted by the forms that publish or answer for the draft.
             'draft_version' => $lastChange['version'],
             'draft_notice' => $this->notice->banner($lastChange['author'], $lastChange['at']),

@@ -101,6 +101,7 @@ final readonly class CmsSettingsController
         return new Response($this->twig->render(self::TEMPLATE, [
             'form' => $form->createView(),
             'edit_locale' => $lang->locale,
+            'may_update' => $this->support->isGranted(CmsResources::SETTINGS, AccessLevel::Update),
             'offers_site_mode' => $offersSiteMode,
             'is_showcase' => $this->settings->isShowcase(),
             'editor_profile_exists' => $offersSiteMode && $this->siteMode->editorProfileExists(),
