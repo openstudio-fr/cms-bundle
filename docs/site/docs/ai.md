@@ -164,4 +164,16 @@ The generators are in the core and wired on a Symfony host: the generator of the
 
 ## Try it without a key
 
-The demonstration application runs the AI on the simulated platform of the package (`Symfony\AI\Platform\Test\MockPlatformFactory`) when it is started with `DEMO_AI=mock`: a made-up model for each range, no key, no network. Without the variable the demonstration has no generator. The tests of the gateway run on it, so does the contract of the gateway ([`demo/tests/Ai/PlatformGatewayContractTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Ai/PlatformGatewayContractTest.php)).
+The demonstration application takes its AI from the variable `DEMO_AI`. Without it the demonstration has no generator.
+
+| `DEMO_AI` | Platform | For |
+|---|---|---|
+| `demo` | `App\Ai\DemonstrationPlatform`: answers what the request asks (a page written from a brief, a change of the page, a section written again, a text, a component), no key, no network | Writing a page from a brief in a browser |
+| `anthropic` | The bridge of `symfony/ai-anthropic-platform` (`Symfony\AI\Platform\Bridge\Anthropic\Factory`), with the key of the environment variable `ANTHROPIC_API_KEY`; models `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5` for the three ranges, `effort: anthropic` | A real provider |
+| `mock` | The simulated platform of the package (`Symfony\AI\Platform\Test\MockPlatformFactory`): a made-up model for each range, a scripted answer | The tests of the gateway and its contract ([`demo/tests/Ai/PlatformGatewayContractTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Ai/PlatformGatewayContractTest.php)) |
+
+The platform of `demo` reads the name of the output schema of the request (`cms_page`, `cms_section`, `text`, `site_component`) and the prompt. A page it writes takes up the brief (a heading, a paragraph, the sentences of the brief as a list), the answer is streamed when the screen asks for a stream, and the judge of a joined file answers `reference`. It calls no tool (no picture, no product, no component of its own in a page), and a translation comes back as its source.
+
+`anthropic` reads the key when the platform is made, from `$_SERVER`, `$_ENV` and `getenv()`: it is written in no file of the cache and no log. Without the variable the demonstration starts without the generator, as without `DEMO_AI`, and the log says so (the name of the variable, never a value). A call at the provider costs money: the usage log keeps tokens, no price.
+
+A demonstration database made before the usage log (`cms_ai_usage_log`) fails every generation with « Base table or view not found »: run the migrations of the demonstration again (`doctrine:migrations:diff`, then `doctrine:migrations:migrate`).

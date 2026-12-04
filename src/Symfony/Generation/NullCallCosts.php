@@ -26,4 +26,9 @@ final readonly class NullCallCosts implements CallCosts
     {
         return null;
     }
+
+    public function known(): bool
+    {
+        return false;
+    }
 }

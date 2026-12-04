@@ -23,4 +23,10 @@ interface CallCosts
      * The cost as a decimal string, null when the host does not know it or has no line for this id.
      */
     public function of(int $logId): ?string;
+
+    /**
+     * Whether the host keeps a cost for its calls at all: a screen that shows one says nothing of it when it does not,
+     * rather than a cost of zero.
+     */
+    public function known(): bool;
 }

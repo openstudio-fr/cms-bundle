@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Ai\AnthropicPlatformFactory;
+use App\Ai\DemonstrationPlatform;
 use App\Ai\SimulatedPlatform;
 use App\Controller\SignInController;
 use App\Place\ProbePlaceWriter;
@@ -187,7 +189,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI')).('' === self::variable('DEMO_REFERENCE_FILE_JUDGE') ? '' : '|judge-'.self::variable('DEMO_REFERENCE_FILE_JUDGE')).(self::hasShowcase() ? '' : '|no-showcase');
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI').('anthropic' === self::variable('DEMO_AI') && AnthropicPlatformFactory::hasKey() ? '|key' : '')).('' === self::variable('DEMO_REFERENCE_FILE_JUDGE') ? '' : '|judge-'.self::variable('DEMO_REFERENCE_FILE_JUDGE')).(self::hasShowcase() ? '' : '|no-showcase');
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -209,14 +211,32 @@ final class Kernel extends BaseKernel
      */
     private function ai(): ?AiConfiguration
     {
-        return 'mock' === self::variable('DEMO_AI')
-            ? new AiConfiguration(
+        $judge = self::variable('DEMO_REFERENCE_FILE_JUDGE') ?: AiConfiguration::REFERENCE_FILE_JUDGE_BLOCK;
+
+        return match (self::variable('DEMO_AI')) {
+            'mock' => new AiConfiguration(
                 SimulatedPlatform::class,
                 ['fast' => 'mock-fast', 'standard' => 'mock-standard', 'advanced' => 'mock-advanced'],
                 effort: AiConfiguration::EFFORT_ANTHROPIC,
-                referenceFileJudge: self::variable('DEMO_REFERENCE_FILE_JUDGE') ?: AiConfiguration::REFERENCE_FILE_JUDGE_BLOCK,
-            )
-            : null;
+                referenceFileJudge: $judge,
+            ),
+            'demo' => new AiConfiguration(
+                DemonstrationPlatform::class,
+                ['fast' => 'demo-fast', 'standard' => 'demo-standard', 'advanced' => 'demo-advanced'],
+                effort: AiConfiguration::EFFORT_ANTHROPIC,
+                referenceFileJudge: $judge,
+            ),
+            // Without the key the host starts without generator, as without `DEMO_AI` (a warning of the log says why, `boot()`).
+            'anthropic' => AnthropicPlatformFactory::hasKey()
+                ? new AiConfiguration(
+                    AnthropicPlatformFactory::class,
+                    ['fast' => 'claude-haiku-5-5', 'standard' => 'claude-sonnet-5-5', 'advanced' => 'claude-opus-5-5'],
+                    effort: AiConfiguration::EFFORT_ANTHROPIC,
+                    referenceFileJudge: $judge,
+                )
+                : null,
+            default => null,
+        };
     }
 
     /**
@@ -230,6 +250,17 @@ final class Kernel extends BaseKernel
     private static function hasShowcase(): bool
     {
         return '' === self::variable('DEMO_NO_SHOWCASE');
+    }
+
+    public function boot(): void
+    {
+        $booted = $this->booted;
+        parent::boot();
+
+        // `DEMO_AI=anthropic` without its key: no generator, and the log says why (the name of the variable, never a value).
+        if (!$booted && 'anthropic' === self::variable('DEMO_AI') && !AnthropicPlatformFactory::hasKey()) {
+            $this->getContainer()->get('demo.logger')->warning(\sprintf('DEMO_AI=anthropic but %s is not set: the demonstration host starts without the generator.', AnthropicPlatformFactory::KEY_VARIABLE));
+        }
     }
 
     public function getLogDir(): string
@@ -346,6 +377,21 @@ final class Kernel extends BaseKernel
         if ('mock' === self::variable('DEMO_AI')) {
             // The platform of `openstudio_cms.ai`: the simulated one of the package, which the tests of the gateway script and read.
             $services->set(SimulatedPlatform::class)->public();
+        }
+
+        if ('demo' === self::variable('DEMO_AI')) {
+            // The platform that answers what it is asked, with no key (`DEMO_AI=demo`).
+            $services->set(DemonstrationPlatform::class)->public();
+        }
+
+        if ('anthropic' === self::variable('DEMO_AI') && !AnthropicPlatformFactory::hasKey()) {
+            // The logger of the application, public for the warning `boot()` writes.
+            $services->alias('demo.logger', 'logger')->public();
+        }
+
+        if ('anthropic' === self::variable('DEMO_AI') && AnthropicPlatformFactory::hasKey()) {
+            // The bridge of Anthropic: the key is read by the factory when the platform is made, never written in the container.
+            $services->set(AnthropicPlatformFactory::class)->factory([AnthropicPlatformFactory::class, 'create'])->public();
         }
         // A writer of a place of the application: the tag is autoconfigured.
         $services->set(ProbePlaceWriter::class);
@@ -466,7 +512,9 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.AiSettingsWording::class, AiSettingsWording::class)->public();
             $services->alias('test.'.CatalogueSamples::class, CatalogueSamples::class)->public();
 
-            if ('mock' === self::variable('DEMO_AI')) {
+            if (null !== $this->ai()) {
+                // The models of each range, as the host gave them (the variants `demo` and `anthropic` are read from the configuration).
+                $services->alias('test.'.AiConfiguration::class, AiConfiguration::class)->public();
                 $services->alias('test.'.Gateway::class, Gateway::class)->public();
                 // The gateway on the platform, without the judge of joined files the core is given in front of it.
                 $services->alias('test.'.PlatformGateway::class, PlatformGateway::class)->public();

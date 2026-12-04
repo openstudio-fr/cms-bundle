@@ -27,6 +27,7 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Content\Site\SitePropRows;
+use OpenStudio\CmsBundle\Generation\Admin\CostWording;
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
 use OpenStudio\CmsBundle\Generation\Admin\TypedComponentProps;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
@@ -91,6 +92,7 @@ final readonly class CmsSiteComponentController
         private PreviewWidths $previewWidths,
         private AdminAssets $assets,
         private Languages $languages,
+        private CostWording $costs,
     ) {
     }
 
@@ -126,6 +128,7 @@ final readonly class CmsSiteComponentController
             'may_make' => $this->mayMake(),
             'may_ask' => $this->permission->mayAsk(),
             'failed' => GenerationHistory::STATUS_DONE !== $candidate->status,
+            'figures' => $this->costs->figures($candidate->turns, (string) round($candidate->durationMs / 1000, 1), $candidate->costUsd),
         ]);
     }
 

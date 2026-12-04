@@ -68,4 +68,16 @@ final class DocumentationScreenTest extends WebTestCase
         self::assertSame(1, $entry->count());
         self::assertStringContainsString('active', (string) $entry->attr('class'));
     }
+
+    public function testThePageNamesTheAiOfTheApplicationAndNeverTheAiOfThelia(): void
+    {
+        $this->openScreen('/admin/cms/documentation');
+        $body = $this->lastBody();
+
+        self::assertStringNotContainsString('of Thelia', $body);
+        self::assertStringNotContainsString('Thelia AI layer', $body);
+        self::assertStringContainsString('openstudio_cms.ai', $body);
+        self::assertStringContainsString('The AI platform of the application', $body, 'The step of the request that the platform serves.');
+        self::assertStringContainsString('the history notes the duration and the turns.', $body, 'No cost: a Symfony application does not know it.');
+    }
 }

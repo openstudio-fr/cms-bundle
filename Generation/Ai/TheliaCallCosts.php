@@ -28,4 +28,9 @@ final readonly class TheliaCallCosts implements CallCosts
 
         return null === $cost ? null : (string) $cost;
     }
+
+    public function known(): bool
+    {
+        return true;
+    }
 }

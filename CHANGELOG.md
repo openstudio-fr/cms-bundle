@@ -9,6 +9,16 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
+- **Two variants of the AI of the demonstration application.** `DEMO_AI=demo` runs a platform that answers what the
+  request asks, with no key and no network (a page written from a brief, a change, a section, a text, a component; the
+  judge of a joined file answers `reference`), so that a page can be written from a brief in a browser. `DEMO_AI=anthropic`
+  runs the bridge of Anthropic on the key of the environment variable `ANTHROPIC_API_KEY` (read when the platform is
+  made, written in no file); without it the demonstration starts without the generator and the log says so. `DEMO_AI=mock`
+  is unchanged. See `docs/site/docs/ai.md`.
+- **`CallCosts::known()` and `AiSettingsWording::documentation()`.** A host that keeps no price for its calls says so, and
+  the help pages of the back office name the AI of the host (`cms_ai_documentation()`, `Generation\AiDocumentationPhrase`).
+  A host that implements either port itself adds the method (see `docs/site/docs/upgrading.md`).
+
 - **The generation screens on a Symfony host that runs the AI.** The four routes of the generator of the content editor
   of a page (`admin.cms.pages.content.{generate,revise,section,translate}`), the prototype of a component on a page
   (`admin.cms.pages.content.component.{generate,keep}`), the component of the site asked to the generator
@@ -157,6 +167,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Fixed
 
+- **A Symfony host no longer shows a cost of "0.000 USD"** at the end of a generation, in the history of the content
+  editor, on the candidate of a component of the site and beside a text written from a brief: its usage log keeps no
+  price, so no cost is shown. Thelia shows what it showed.
+- **The help pages of the back office no longer send a Symfony host to « the AI settings of Thelia »**: they name
+  `openstudio_cms.ai` and the platform of the application. On Thelia the pages are unchanged.
 - **Writing a text from a brief for an object that has no id yet.** A form that posts the id field empty (a page or an
   item being created) was answered with a 400 by `admin.cms.text.generate`; the text is now written.
 - **A profile that may only look no longer sees buttons that write.** The pages, media, menus and forms screens, the page copy button and the settings save button are drawn only for the right the server asks of the route they post (create, change or delete), on Thelia and Symfony alike: new page, page from a template, drag handle, arrows, bin, selection of pages or files, upload, description of a file, replacement and deletion of a file, new menu, menu entries, form fields and their panel, saves. The delete button of a form follows the delete right, not the change right. No route, check or right changed.

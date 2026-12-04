@@ -62,7 +62,7 @@
 
     <h3 id="brief-field">Writing a summary or a description from a brief</h3>
     <p>Next to the <em>Summary</em> and the <em>Detailed description</em> of a page, and next to the summary, description and conclusion of a product, a category, a brand, a folder and a content, <em>Write from a brief</em> asks the generator for the text of that field. Say what it should say, and if you wish its tone and its audience: the generator also reads the title and what the field already holds (to rewrite or complete it), and may search the products, categories and pages of the site to cite them or link to them.</p>
-    <p>The text comes back formatted (paragraphs, bold, italic, lists, links, headings) and is shown first, with its cost. <em>Replace the text</em> puts it in place of the content of the field, <em>Insert at the cursor</em> adds it where the cursor was, <em>Cancel</em> leaves the field as it was. Nothing is saved before the form is saved, as if you had typed the text. The button takes the right to use the generator; its length is set in <strong>CMS &gt; Settings</strong>, its model and its thinking effort in the AI settings of Thelia.</p>
+    <p>The text comes back formatted (paragraphs, bold, italic, lists, links, headings) and is shown first, with its cost. <em>Replace the text</em> puts it in place of the content of the field, <em>Insert at the cursor</em> adds it where the cursor was, <em>Cancel</em> leaves the field as it was. Nothing is saved before the form is saved, as if you had typed the text. The button takes the right to use the generator; its length is set in <strong>CMS &gt; Settings</strong>, its model and its thinking effort in {{ cms_ai_documentation('Place')|trans({}, 'theliacms') }}.</p>
 
     <h3 id="page-actions">Home page, duplicating, unpublishing</h3>
     <p>These three actions sit at the bottom of the settings screen of a page.</p>
@@ -109,16 +109,16 @@
     {{ include('@TheliaCMSModule/backOffice/default-twig/documentation/_brief_flow.html.twig', {
         lang: 'en_US',
         title: 'The way of a brief, from the click to the draft',
-        summary: 'You write the brief; TheliaCMS prepares the request; the AI layer of Thelia checks it and sends it to the provider; the model writes the page and may ask TheliaCMS for tools; TheliaCMS checks the document, sends it back to be fixed when needed, then saves the draft; you read it and publish.',
-        lanes: ['You', 'TheliaCMS', 'Thelia AI layer', 'AI provider'],
+        summary: 'You write the brief; TheliaCMS prepares the request; ' ~ cms_ai_documentation('Layer')|trans({}, 'theliacms') ~ ' checks it and sends it to the provider; the model writes the page and may ask TheliaCMS for tools; TheliaCMS checks the document, sends it back to be fixed when needed, then saves the draft; you read it and publish.',
+        lanes: ['You', 'TheliaCMS', cms_ai_documentation('LayerLane')|trans({}, 'theliacms'), 'AI provider'],
         steps: [
             ['You write the brief,', 'then click', 'Write the draft'],
             ['Prepares the request:', 'skills, offered sections,', 'site, page and brief'],
-            ['Checks the usage, picks', 'the model, reserves', 'the budget'],
+            (cms_ai_documentation('LayerDiagramStep')|trans({}, 'theliacms'))|split('|'),
             ['The model writes', 'the page as sections'],
             ['Tools: products, pages,', 'images, forms,', 'addresses of the brief'],
             ['Checks the document:', 'catalogue sections,', 'template fields'],
-            ['Saves the draft, keeps', 'the former one, logs', 'the cost in the history'],
+            (cms_ai_documentation('SavingDiagramStep')|trans({}, 'theliacms'))|split('|'),
             ['You read the preview,', 'change it, then publish'],
         ],
         notes: ['a tool is asked for', 'the result goes back to the model (12 turns at most)', 'refused: sent back to be fixed (twice at most)'],
@@ -127,11 +127,11 @@
     <ol>
         <li><strong>You</strong> write the brief, and its tone and audience if needed. On a page already written, the button reads <em>Replace the draft</em> and asks for a confirmation.</li>
         <li><strong>TheliaCMS prepares the request.</strong> It puts in the skills of the site, the list of the sections the generator may use, the name, language and currency of the site, the title, template and summary of the page, the instructions and fields of the template, then your brief. The web addresses a brief cites are read only when the setting <em>Read the web pages a brief cites</em> is on.</li>
-        <li><strong>The AI layer of Thelia</strong> checks that the usage is active, picks the connection and model set in its settings, checks the number of requests and reserves the budget. A spent budget stops the request here, with a message.</li>
+        <li><strong>{{ cms_ai_documentation('LayerHeading')|trans({}, 'theliacms') }}</strong> {{ cms_ai_documentation('LayerDuty')|trans({}, 'theliacms') }}</li>
         <li><strong>The AI provider</strong> has the model write the page, section by section.</li>
         <li><strong>The tools.</strong> To write accurately, the model may ask TheliaCMS to search products, categories, pages, images of the library or forms, to read the sheet of a component or a skill, to read an address of the brief, or to make a component of the site when the setting <em>Let a brief make a component of the site</em> is on and your profile allows it. The result goes back to the model, 12 turns at most.</li>
         <li><strong>TheliaCMS checks the document.</strong> Each section has to come from the catalogue, each field of the template has to be filled as it should. A refused document goes back to the model with the list of its problems, twice at most; then the request fails and nothing is changed.</li>
-        <li><strong>TheliaCMS saves the draft.</strong> The HTML is cleaned, the draft keeps the AI provenance mark when the AI settings of Thelia set it, the former draft goes to <em>Previous drafts</em>, and the history notes the duration, the turns and the cost.</li>
+        <li><strong>TheliaCMS saves the draft.</strong> The HTML is cleaned, the draft keeps the AI provenance mark {{ cms_ai_documentation('MarkKept')|trans({}, 'theliacms') }}, the former draft goes to <em>Previous drafts</em>, and the history notes {{ cms_ai_documentation('HistoryNote')|trans({}, 'theliacms') }}.</li>
         <li><strong>You</strong> see the preview reloaded and a message that sums up the request, with what the brief asked for and the page could not cover. Nothing is online until you click <em>Publish</em>.</li>
     </ol>
 
@@ -408,7 +408,7 @@
         <li><strong>Days spent in the bin before deletion</strong>: 30 by default, 0 to never empty the bin automatically.</li>
         <li><strong>Seconds a page is kept by a shared cache</strong>: 0, the default, switches this cache off. To set with whoever looks after the hosting.</li>
         <li><strong>Close the site for maintenance</strong>, with the <strong>page shown during maintenance</strong> and the <strong>addresses that keep seeing the site</strong> (IP addresses). The site then answers that it is coming back soon, which protects its search ranking. The back office and signed-in administrators are still served.</li>
-        <li><strong>Generator</strong>: the <em>maximum length of the answer</em>, the permission to <em>read the web pages cited in the brief</em> (off until you switch it on: the shop server fetches the page and sends its text to the AI provider) and <em>Let a brief make a component of the site</em> (off too: the generator may then make a component, at most two per page, when none of the catalogue fits, and it stays a prototype). The texts written from a brief next to a field have their own length. The connection, the model, the budget and the <em>thinking effort</em> are set in the AI settings of Thelia, not here: a higher effort gives better pages, slower and costlier, and only Anthropic models read it.</li>
+        <li><strong>Generator</strong>: the <em>maximum length of the answer</em>, the permission to <em>read the web pages cited in the brief</em> (off until you switch it on: the shop server fetches the page and sends its text to the AI provider) and <em>Let a brief make a component of the site</em> (off too: the generator may then make a component, at most two per page, when none of the catalogue fits, and it stays a prototype). The texts written from a brief next to a field have their own length. The connection, the model, the budget and the <em>thinking effort</em> are set in {{ cms_ai_documentation('Place')|trans({}, 'theliacms') }}, not here: a higher effort gives better pages, slower and costlier, and only Anthropic models read it.</li>
     </ul>
     <p>Page templates, components and skills are set from their own screens, with the same right.</p>
 </section>
@@ -452,8 +452,8 @@
     <h3 id="generator-unavailable">The generator does not answer</h3>
     <p>The screen gives the reason. Editing by hand and publishing still work. The cases, with what to do:</p>
     <ul>
-        <li>The AI budget of the site is spent: the generator works again next month, or as soon as the budget is raised in the AI settings of Thelia.</li>
-        <li>The generator is turned off, or no AI connection and model is set up for it, or the key of the connection cannot be read: to fix in the AI settings of Thelia.</li>
+        <li>The AI budget of the site is spent: the generator works again next month, or as soon as the budget is raised in {{ cms_ai_documentation('Place')|trans({}, 'theliacms') }}.</li>
+        <li>The generator is turned off, or no AI connection and model is set up for it, or the key of the connection cannot be read: to fix in {{ cms_ai_documentation('Place')|trans({}, 'theliacms') }}.</li>
         <li>The AI provider does not answer, or too many requests were sent: wait a few minutes and try again.</li>
         <li>The answer was cut at the length limit: ask for a shorter page, or raise the limit in <strong>CMS &gt; Settings</strong>.</li>
         <li>The model declined to write: reword the brief.</li>

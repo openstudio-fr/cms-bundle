@@ -84,6 +84,7 @@ final readonly class ContentScreen
         private DocumentationLink $documentation,
         private ContentSteps $steps,
         private DraftNotice $notice,
+        private CostWording $costs,
     ) {
     }
 
@@ -224,11 +225,7 @@ final readonly class ContentScreen
             'preview_url' => $previewUrl,
             'preview_content_url' => null === $previewUrl ? null : $previewUrl.'?'.PreviewLink::CONTENT_ONLY.'=1',
             'failed' => GenerationHistory::STATUS_DONE !== $candidate->status,
-            'figures' => $this->translator->trans('%turns% turn(s), %duration% s, %cost% USD', [
-                '%turns%' => $candidate->turns,
-                '%duration%' => number_format($candidate->durationMs / 1000, 1, '.', ''),
-                '%cost%' => number_format($candidate->costUsd, 3, '.', ''),
-            ], TranslationDomain::NAME),
+            'figures' => $this->costs->figures($candidate->turns, number_format($candidate->durationMs / 1000, 1, '.', ''), $candidate->costUsd),
         ];
     }
 
@@ -434,7 +431,7 @@ final readonly class ContentScreen
                 GenerationHistory::STATUS_INTERRUPTED => 'text-bg-secondary',
                 default => 'text-bg-danger',
             },
-            'cost' => number_format((float) $row->values->costUsd, 3, '.', ''),
+            'cost' => $this->costs->amount((float) $row->values->costUsd),
             'duration' => number_format(((int) $row->values->durationMs) / 1000, 1, '.', ''),
             'turns' => (int) $row->values->turns,
             'details' => $this->detailsLabel($row),
@@ -470,11 +467,7 @@ final readonly class ContentScreen
             return null;
         }
 
-        $figures = $this->translator->trans('%turns% turn(s), %duration% s, %cost% USD', [
-            '%turns%' => (int) $row->values->turns,
-            '%duration%' => number_format(((int) $row->values->durationMs) / 1000, 1, '.', ''),
-            '%cost%' => number_format((float) $row->values->costUsd, 3, '.', ''),
-        ], TranslationDomain::NAME);
+        $figures = $this->costs->figures((int) $row->values->turns, number_format(((int) $row->values->durationMs) / 1000, 1, '.', ''), (float) $row->values->costUsd);
 
         $leftOut = GenerationHistory::leftOutOf($row);
 
