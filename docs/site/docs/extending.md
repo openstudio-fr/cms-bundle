@@ -50,6 +50,23 @@ Your implementation is done when it passes the contract of the port (below).
 
 The storage ports share the tables and the transaction of the Symfony adapter. They are listed for completeness, not as a place to start.
 
+## The AI gateway
+
+The core owns the way it talks to a model, in `OpenStudio\CmsBundle\Generation\Ai\Gateway\`. Nothing calls it yet on a Symfony host: no generator of the core uses it, and the bundle ships no implementation, so `Gateway` and `CallCosts` have no service until the adapter of a later lot.
+
+What a host provides:
+
+| Interface | What it is for |
+|---|---|
+| `Gateway` | `complete(GatewayRequest): GatewayResponse` and `stream(GatewayRequest): iterable`. A stream gives any number of `StreamText`, then exactly one `StreamEnd`, the last, which carries the whole response; a stream cut half way raises while it is iterated. A refusal or a failure of the AI layer is a `GatewayRefusal` with a `RefusalKind` (budget, rate limit, jurisdiction, usage off, key unreadable, provider down, unknown usage, blocked by a guardrail, failure); its message never holds the text of the provider, and the exception of the host is its `previous`. Any other exception passes. |
+| `CallCosts` | `of(int $logId): ?string`: what a call cost as a decimal string, by the id of its line in the usage log of the host; null when the host does not know it or has no such line. |
+
+A request carries the usage id, the messages (at least one), a system text, the untrusted texts (a joined file, a page read on the web, what a visitor typed: they go to the model apart from the messages), an output schema, the tools offered, a cap on the output, an effort (a value of the core: the adapter maps it to the options of its provider), a correlation id and the name of a system actor (null lets the host find the administrator). A response carries the text, the model, why it stopped, four token counts (input, output, cache read, cache write), the cost (null when unknown), the id of its line of log, the provenance mark of a generated content, the tool calls, and an opaque `hostState` the adapter reads back when the response is sent again in a conversation.
+
+`GeneratorUsages::all()` is the catalogue of the five usages (`theliacms.page_generation`, `theliacms.page_translation`, `theliacms.component`, `theliacms.text`, `theliacms.guardrail_reference`): purpose, audience, tier, capabilities, whether the result carries the mark of a generated content, and the guardrails with their mode. A host declares them to its own AI layer from this list.
+
+The contract is `Generation/GatewayContract` (and `Generation/CallCostsContract` for the costs), played by the Thelia adapter and by the in-memory double `ScriptedGateway`.
+
 ## Contract tests: the definition of done
 
 A port's behaviour is written once, as a PHP trait under [`Tests/Contract/`](https://github.com/openstudio-fr/cms-bundle/tree/main/Tests/Contract). Each adapter has a test class that uses the trait and answers its abstract methods; the Thelia adapter, the Symfony adapter and an in-memory double all pass the same cases.

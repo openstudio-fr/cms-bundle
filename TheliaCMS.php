@@ -33,6 +33,8 @@ use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
@@ -121,6 +123,8 @@ use TheliaCMS\Form\TheliaMailDelivery;
 use TheliaCMS\Generation\Admin\TheliaContentTargetResolver;
 use TheliaCMS\Generation\Admin\ToolkitLink;
 use TheliaCMS\Generation\Ai\AiAvailability;
+use TheliaCMS\Generation\Ai\TheliaCallCosts;
+use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Generation\TheliaProvenanceMarks;
 use TheliaCMS\Http\Admin\CmsAdminTemplatesCompiler;
@@ -568,6 +572,10 @@ class TheliaCMS extends BaseModule
             ->public();
         // What the screens of the core ask before they offer a button that calls the generator, per usage.
         $servicesConfigurator->alias(GeneratorAvailability::class, AiAvailability::class);
+        // The port of the core to the model, and what a call cost: the AI layer of Thelia and its usage log. Public because nothing
+        // asks for them before the callers move to the port, and a private alias nobody references is dropped (the test of the wiring reads them).
+        $servicesConfigurator->alias(Gateway::class, TheliaGateway::class)->public();
+        $servicesConfigurator->alias(CallCosts::class, TheliaCallCosts::class)->public();
         // Where the screens of the components link to the toolkit of the Flexy theme, where there is one.
         $servicesConfigurator->alias(ToolkitAddresses::class, ToolkitLink::class);
         // What the content screen is about: a page (the core's resolver) or a catalogue item of the shop.

@@ -90,6 +90,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Behaviour | Today on `main` | Comes with |
 |---|---|---|
 | Writing a page from a brief, translating, generation screens | Absent on a Symfony host. The page payload and the default template still carry the provenance mark and label of a page generated elsewhere | Step 7 (gateway on `symfony/ai-platform`) |
+| The AI gateway of the core (`Gateway`, `CallCosts`, the catalogue of the five usages) | Present in the core and answered by the Thelia adapter; no generator calls it yet and a Symfony host has no implementation, so nothing is wired there | Lots 7A2 to 7C |
 
 ## Database
 

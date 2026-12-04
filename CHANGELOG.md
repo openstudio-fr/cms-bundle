@@ -9,6 +9,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
+- **The AI port of the core, and its catalogue of usages.** `Gateway` (`complete()`, `stream()`) with its request, messages,
+  tool calls, output schema, untrusted texts, response (text, finish reason, four token counts, cost or unknown, model, log
+  id, provenance), stream events and `GatewayRefusal`, the cost of a call by the id of its log line (`CallCosts`), and the
+  catalogue of the five usages (`GeneratorUsages`), all in `OpenStudio\CmsBundle\Generation\Ai\Gateway\`. The Thelia
+  adapter (`TheliaGateway`, `TheliaCallCosts`) answers them from the AI layer of the core; nothing calls the port yet.
 - **Two extension points of the screens on a Symfony host.** The parameter `openstudio_cms.admin_form_themes`
   (`SymfonyServices::ADMIN_FORM_THEMES`, a non-empty list of template names) sets `cms_admin_form_themes`, the form
   themes the screens apply; unset, it stays `['bootstrap_5_layout.html.twig']`, and an invalid value raises an exception
