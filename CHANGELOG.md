@@ -59,6 +59,12 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   lists of pages and the privacy page of a form. They used the domain the shop
   was browsed on.
 
+### Fixed
+
+- **"Add to a page" with no page chosen says so** on the component screen. It answered with a 400 error page.
+- **The address proposed for a new page at the top level shows again** as its title is typed. With the parent page
+  field left empty, the proposal answered 400 and the screen said the address could not be computed.
+
 ### Security
 
 - **A style of an SVG that reaches outside the drawing is taken out whole.** A
