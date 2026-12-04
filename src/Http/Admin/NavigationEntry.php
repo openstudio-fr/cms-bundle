@@ -24,6 +24,8 @@ final readonly class NavigationEntry
         public string $key,
         public string $label,
         public string $url,
+        /** The name of the Symfony route of the entry. */
+        public string $route,
         /** The `data-testid` of the link, null when it has none. */
         public ?string $testId,
         /** Whether the screen on display is this entry or one under it. */

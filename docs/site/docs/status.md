@@ -83,6 +83,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Components showcase | Not served | 6G |
 | Phoenix back-office bridge | Not available | 6H |
 | Every screen checked in a browser, with and without the bridge | Not done | 6I |
+| Hooks for a host's own layout | Served: the form themes of the screens are the parameter `openstudio_cms.admin_form_themes`, and each entry of `cms_admin_navigation()` carries its `route` | |
 
 ## AI
 

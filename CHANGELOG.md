@@ -9,6 +9,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
+- **Two extension points of the screens on a Symfony host.** The parameter `openstudio_cms.admin_form_themes`
+  (`SymfonyServices::ADMIN_FORM_THEMES`, a non-empty list of template names) sets `cms_admin_form_themes`, the form
+  themes the screens apply; unset, it stays `['bootstrap_5_layout.html.twig']`, and an invalid value raises an exception
+  naming the parameter at the first render. Each entry of `cms_admin_navigation()` now carries `route`, the name of its
+  Symfony route (`NavigationEntry::$route`).
 - **The header zone screen is served on a Symfony host.** `admin.cms.zones.header` (`GET` and `POST`, same address,
   same rights: viewing the pages to look, changing them to make the zone) is served in the core, on Thelia as on
   Symfony; the "Header zone" entry shows in the navigation of a Symfony host and the link of the settings screen

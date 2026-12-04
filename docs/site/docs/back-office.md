@@ -120,18 +120,27 @@ Your `templates/cms-admin/base.html.twig` then draws the screens inside your bac
 
 | Twig name | Kind | Gives |
 |---|---|---|
-| `cms_admin_form_themes` | global | The form themes of the screens: `['bootstrap_5_layout.html.twig']` on Symfony ([`AdminFormThemesExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Twig/AdminFormThemesExtension.php)) |
+| `cms_admin_form_themes` | global | The form themes of the screens: the parameter `openstudio_cms.admin_form_themes`, `['bootstrap_5_layout.html.twig']` when unset, on Symfony ([`AdminFormThemesExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Twig/AdminFormThemesExtension.php)) |
 | `cms_asset(path)`, `cms_asset_version(path)` | function | The address and the version of a script or stylesheet of the screens |
 | `cms_admin_token()` | function | The token of a write |
-| `cms_admin_navigation()` | function | The entries of the CMS menu the user may open and the host serves: on Symfony, pages, page templates, tags, header zone, forms, media, components, skills, settings, documentation |
+| `cms_admin_navigation()` | function | The entries of the CMS menu the user may open and the host serves, each with `key`, `label`, `url`, `route` (the Symfony route name of the entry), `testId` and `active`: on Symfony, pages, page templates, tags, header zone, forms, media, components, skills, settings, documentation |
 | `cms_admin_languages(editedLocale)` | function | The entries of the language switcher |
 | `cms_route_exists(name)` | function | Whether a route exists on this host |
 | `cms_ai_available(usage)` | function | Whether the host can serve a generation for the usage (`theliacms.page_generation`, `theliacms.page_translation`, `theliacms.component`, `theliacms.text`): false for every usage on Symfony until the generator is served, so a screen draws no button that calls one. Registered by [`GeneratorAvailabilityExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Twig/GeneratorAvailabilityExtension.php) |
 
 These functions are registered by [`AdminTwigExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Http/Admin/AdminTwigExtension.php).
 
-!!! note "To be written"
-    How to replace `cms_admin_form_themes` with the form themes of your back-office: the global is a constant today, and no configuration key changes it. The Phoenix bridge (lot 6H) is planned to map it.
+### Form themes of your back office
+
+The screens draw their forms with the themes of `cms_admin_form_themes`. On Symfony the global is the parameter `openstudio_cms.admin_form_themes`, a non-empty list of template names. Unset, it is `['bootstrap_5_layout.html.twig']`. Set it to the themes of your back office, which then draw the fields of every screen:
+
+```php
+use OpenStudio\CmsBundle\Symfony\SymfonyServices;
+
+$container->parameters()->set(SymfonyServices::ADMIN_FORM_THEMES, ['form/back_office_theme.html.twig']);
+```
+
+A value that is not a list, an empty list, or a list with an element that is not a non-empty string raises an exception naming the parameter the first time a screen is rendered. On Thelia the themes are those of the back office and the parameter does not exist ([`FormThemesTest`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Admin/FormThemesTest.php) proves a host's theme is applied).
 
 ## Site under a sub-folder
 

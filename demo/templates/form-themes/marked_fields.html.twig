@@ -1,0 +1,4 @@
+{# A form theme of the demonstration host: the Bootstrap 5 one, with a mark before every simple field (`FormThemesTest`). #}
+{% extends 'bootstrap_5_layout.html.twig' %}
+
+{% block form_widget_simple %}<i data-testid="themed-field"></i>{{ parent() }}{% endblock %}

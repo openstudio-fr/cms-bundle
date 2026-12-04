@@ -16,6 +16,7 @@ Each name is also a constant of [`SymfonyServices`](https://github.com/openstudi
 | `openstudio_cms.page_document_directory` | `PAGE_DOCUMENT_DIRECTORY` | string (path) | `{media_directory}/page-documents/` | The directory of the files attached to pages ([`SiteFiles`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/SiteFiles.php)) |
 | `openstudio_cms.font_directory` | `FONT_DIRECTORY` | string (path) | `{media_directory}/fonts` | The directory of the font files of the site, served on `/cms/fonts/{file}` |
 | `openstudio_cms.site_icon_file` | `SITE_ICON_FILE` | string (absolute path) | No icon | The icon of the site, served on `/site-icon` ([`ConfiguredSiteIconSource`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/ConfiguredSiteIconSource.php)) |
+| `openstudio_cms.admin_form_themes` | `ADMIN_FORM_THEMES` | non-empty list of template names | `['bootstrap_5_layout.html.twig']` | The form themes the screens apply, given to the templates as `cms_admin_form_themes`. Anything else (not a list, an empty list, an element that is not a non-empty string) raises an exception naming the parameter at the first render ([`AdminFormThemesExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Twig/AdminFormThemesExtension.php)). See [Back office](back-office.md) |
 
 ```php
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;

@@ -83,7 +83,7 @@ final readonly class AdminNavigation
                 continue;
             }
 
-            $entries[] = new NavigationEntry($key, $this->translator->trans($label, [], TranslationDomain::NAME), $url, $testId, self::isUnder($path, (string) parse_url($url, \PHP_URL_PATH)));
+            $entries[] = new NavigationEntry($key, $this->translator->trans($label, [], TranslationDomain::NAME), $url, $route, $testId, self::isUnder($path, (string) parse_url($url, \PHP_URL_PATH)));
             $bases[$key] = (string) parse_url($url, \PHP_URL_PATH);
         }
 
@@ -98,7 +98,7 @@ final readonly class AdminNavigation
 
         return array_map(
             static fn (NavigationEntry $entry): NavigationEntry => $entry->active && $bases[$entry->key] !== $deepest
-                ? new NavigationEntry($entry->key, $entry->label, $entry->url, $entry->testId, false)
+                ? new NavigationEntry($entry->key, $entry->label, $entry->url, $entry->route, $entry->testId, false)
                 : $entry,
             $entries,
         );
