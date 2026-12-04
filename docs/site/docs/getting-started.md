@@ -178,11 +178,11 @@ php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
 
-On an empty database the diff creates 35 tables; a second diff finds no change ([`demo/tests/Storage/MigrationsFromNothingTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Storage/MigrationsFromNothingTest.php)). The listeners:
+On an empty database the diff creates 36 tables; a second diff finds no change ([`demo/tests/Storage/MigrationsFromNothingTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Storage/MigrationsFromNothingTest.php)). The listeners:
 
 | Listener | Tables |
 |---|---|
-| [`StorageTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Storage/StorageTableListener.php) | 27 tables shared with the Thelia module: `cms_page` and its translations, contents, revisions, documents, types, tags, search; menus; forms, fields, answers and throttle; scripts, components, skills; icons, video conversions, the generation ledger |
+| [`StorageTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Storage/StorageTableListener.php) | 27 tables shared with the Thelia module: `cms_page` and its translations, contents, revisions, documents, types, tags, search; menus; forms, fields, answers and throttle; scripts, components, skills; icons, video conversions, the generation ledger. It also adds `cms_ai_usage_log`, the usage log of the AI, which a Thelia shop does not have: its AI layer keeps its own (see [AI on a Symfony host](ai.md#the-usage-log)) |
 | [`MediaTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Media/MediaTableListener.php) | `cms_media`, `cms_media_text`, `cms_media_tag`, `cms_media_tag_title`, `cms_media_tag_link` |
 | [`SettingTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/SettingTableListener.php) | `cms_setting` |
 | [`AddressTableListener`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Address/AddressTableListener.php) | `cms_address` |

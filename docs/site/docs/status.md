@@ -71,7 +71,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Skills | Served | |
 | Documentation | Served | |
 | Scripts and consent | Closed: 404 for everybody, on every host | Not planned |
-| Settings | Served: 404 page, maintenance, bin retention, shared cache lifetime, content security policy. No site mode (a shop setting) and no AI block | AI block with step 7 |
+| Settings | Served: 404 page, maintenance, bin retention, shared cache lifetime, content security policy. No site mode (a shop setting). The AI block is drawn when the AI is configured (`openstudio_cms.ai`) | |
 | Pages: list and filters, tree, settings, publish, duplicate, move, home page, bin, bulk actions, documents, pages behind a number | Served. The page list and the settings link to the content editor; the image picker and the upload of the page form are offered; the native contents banner and the items of the shop are Thelia only | |
 | Page types (page templates) | Served. The model page opens on the content editor | |
 | Writing a draft or publishing a page from code | The editing layer is in the core: `ContentWriter`, `ContentSteps`, `KindContents` and `PageContentTargets` work on a Symfony host, and a page published or taken offline is announced by the events `PagePublished` and `PageTakenOffline`. There is no catalogue item on Symfony: `ItemContentRows` is answered empty. The reads of the page screens (the list and its filters, the lists of pages behind a number, the reports on pages online) are services of the core too. The page writer (`CmsPageWriter`) is a service of a Symfony host too, internal until 1.0 (it creates, saves, publishes, takes offline, bins and restores a page on the DBAL ports); the page screens call it | |
@@ -89,8 +89,10 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 
 | Behaviour | Today on `main` | Comes with |
 |---|---|---|
-| Writing a page from a brief, translating, generation screens | Absent on a Symfony host. The page payload and the default template still carry the provenance mark and label of a page generated elsewhere | Step 7 (gateway on `symfony/ai-platform`) |
-| The AI gateway of the core (`Gateway`, `CallCosts`, the catalogue of the five usages) | Present in the core and answered by the Thelia adapter; no generator calls it yet and a Symfony host has no implementation, so nothing is wired there | Lots 7A2 to 7C |
+| Writing a page from a brief, translating, generation screens | Absent on a Symfony host. The page payload and the default template still carry the provenance mark and label of a page generated elsewhere | Step 7 (lot 7D for the screens) |
+| The AI gateway of the core (`Gateway`, `CallCosts`, the catalogue of the five usages) | Present in the core and answered by the Thelia adapter. No generator calls it yet | Lots 7A2 to 7B2 |
+| The AI gateway on `symfony/ai-platform` | Available when the application installs the package and gives `openstudio_cms.ai`: the platform it names, a model for each range, one line of `cms_ai_usage_log` for each call, the prompts kept 30 days by default then emptied by the purge, no cost (tokens only), untrusted texts sent apart. A file joined to a brief is not judged (no guardrail runner). Nothing calls it from a screen yet. See [AI on a Symfony host](ai.md) | Lot 7D (screens) |
+| The generator on the availability port and the settings card | With the AI configured, a usage is available when it or its range has a model, and the settings screen draws the card of the generator; without the configuration, as before: no generator, no card | |
 
 ## Database
 

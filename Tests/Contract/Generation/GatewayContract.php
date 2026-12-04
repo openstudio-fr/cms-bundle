@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsages;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\OutputSchema;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
@@ -80,6 +81,62 @@ trait GatewayContract
      */
     abstract protected function received(): array;
 
+    /**
+     * Whether the host can raise this refusal at all. A host whose AI layer has no budget, no jurisdiction and no
+     * guardrail (the Symfony adapter) cannot, and the cases that need it are played on the hosts that can (Thelia).
+     */
+    protected function hostCanRefuseAs(RefusalKind $kind): bool
+    {
+        return true;
+    }
+
+    /** Whether the effort of a request reaches the host. A provider bridge with no such option drops it, and says so. */
+    protected function hostTakesTheEffort(): bool
+    {
+        return true;
+    }
+
+    /** Whether the system actor of a request reaches the host. A host that has no actor to act as drops it. */
+    protected function hostTakesTheSystemActor(): bool
+    {
+        return true;
+    }
+
+    /** The cost of a call, as the host gave it (`$scripted`); a host that knows no price answers null whatever was scripted. */
+    protected function assertCost(?string $actual, ?string $scripted): void
+    {
+        self::assertSame($scripted, $actual);
+    }
+
+    /** The log id of a call or of a refusal, as the host scripted it; a host that writes the line itself checks the line. */
+    protected function assertLogId(?int $actual, ?int $scripted): void
+    {
+        self::assertSame($scripted, $actual);
+    }
+
+    /**
+     * The mark of a generative usage, as the host scripted it; a host that writes the mark itself checks what it wrote.
+     *
+     * @param array<string, mixed> $scripted
+     */
+    protected function assertMark(?Provenance $actual, array $scripted): void
+    {
+        self::assertNotNull($actual);
+        self::assertSame($scripted, $actual->toArray());
+    }
+
+    /** A request of a usage whose answer carries no mark: what a host that writes the mark itself needs to answer none. */
+    protected function unmarkedRequest(): GatewayRequest
+    {
+        return $this->request();
+    }
+
+    /** A plain request. */
+    protected function request(): GatewayRequest
+    {
+        return new GatewayRequest(GeneratorUsages::TEXT, [GatewayMessage::user('x')]);
+    }
+
     public function testACompleteCallGivesTheAnswerOfTheHostAsItIs(): void
     {
         $this->hostAnswers(new HostAnswer('{"ok":true}', FinishReason::Completed, 11, 7, 3, 2, '0.00420000', 42, [], null, 'model-x'));
@@ -90,8 +147,8 @@ trait GatewayContract
         self::assertSame('model-x', $response->model);
         self::assertSame(FinishReason::Completed, $response->finish);
         self::assertSame([11, 7, 3, 2], [$response->inputTokens, $response->outputTokens, $response->cacheReadTokens, $response->cacheWriteTokens]);
-        self::assertSame('0.00420000', $response->cost);
-        self::assertSame(42, $response->logId);
+        $this->assertCost($response->cost, '0.00420000');
+        $this->assertLogId($response->logId, 42);
         self::assertFalse($response->hasToolCalls());
     }
 
@@ -192,7 +249,7 @@ trait GatewayContract
 
         $calls = $this->received();
 
-        self::assertSame('high', $calls[0]->effort);
+        self::assertSame($this->hostTakesTheEffort() ? 'high' : null, $calls[0]->effort);
         self::assertNull($calls[1]->effort);
     }
 
@@ -205,7 +262,7 @@ trait GatewayContract
 
         $calls = $this->received();
 
-        self::assertSame(self::SYSTEM_ACTOR, $calls[0]->systemActor);
+        self::assertSame($this->hostTakesTheSystemActor() ? self::SYSTEM_ACTOR : null, $calls[0]->systemActor);
         self::assertNull($calls[1]->systemActor);
     }
 
@@ -275,7 +332,7 @@ trait GatewayContract
         self::assertSame(['{"ver', 'sion":1}'], [$events[0]->text, $events[1]->text]);
         self::assertInstanceOf(StreamEnd::class, $events[2], 'The end is the last event.');
         self::assertSame('{"version":1}', $events[2]->response->text);
-        self::assertSame(7, $events[2]->response->logId);
+        $this->assertLogId($events[2]->response->logId, 7);
         self::assertSame('toolu_1', $events[2]->response->toolCalls[0]->id);
         self::assertSame(1, \count(array_filter($events, static fn (object $event): bool => $event instanceof StreamEnd)));
         self::assertSame('x', $this->received()[0]->messages[0]['content']);
@@ -298,7 +355,7 @@ trait GatewayContract
             self::assertSame(['{"ver'], $seen, 'The text received before the cut was given first.');
             self::assertSame(RefusalKind::ProviderDown, $refusal->kind);
             self::assertTrue($refusal->retryable);
-            self::assertSame(9001, $refusal->logId);
+            $this->assertLogId($refusal->logId, 9001);
             self::assertStringNotContainsString(HostFailure::PROVIDER_TEXT, $refusal->getMessage());
         }
     }
@@ -344,6 +401,10 @@ trait GatewayContract
     #[DataProvider('refusals')]
     public function testEveryRefusalOfTheHostIsItsKindWithNoTextOfTheProvider(RefusalKind $kind): void
     {
+        if (!$this->hostCanRefuseAs($kind)) {
+            self::markTestSkipped(\sprintf('This host has no way to refuse as %s: the case is played where it has.', $kind->name));
+        }
+
         $this->hostAnswers(new HostFailure($kind, 5, RefusalKind::ProviderDown === $kind), new HostFailure($kind, 5, RefusalKind::ProviderDown === $kind));
 
         foreach ([fn () => $this->gateway()->complete($this->request()), fn () => iterator_to_array($this->gateway()->stream($this->request()), false)] as $call) {
@@ -364,6 +425,10 @@ trait GatewayContract
 
     public function testAGuardrailThatBlocksIsRefusedWithItsNameAndReason(): void
     {
+        if (!$this->hostCanRefuseAs(RefusalKind::BlockedByGuardrail)) {
+            self::markTestSkipped('This host runs no guardrail: the case is played where it does.');
+        }
+
         $this->hostAnswers(new HostFailure(RefusalKind::BlockedByGuardrail, 9003, false, 'reference_file', 'reference_rejected'));
 
         try {
@@ -374,7 +439,7 @@ trait GatewayContract
             self::assertSame(RefusalKind::BlockedByGuardrail, $refusal->kind);
             self::assertSame('reference_file', $refusal->guardrail);
             self::assertSame('reference_rejected', $refusal->guardrailReason);
-            self::assertSame(9003, $refusal->logId);
+            $this->assertLogId($refusal->logId, 9003);
             self::assertFalse($refusal->retryable);
             self::assertStringNotContainsString('reference_rejected', $refusal->getMessage());
         }
@@ -401,10 +466,9 @@ trait GatewayContract
         $this->hostAnswers(new HostAnswer('x', logId: 42, provenance: $mark, model: 'model-x'), new HostAnswer('y'));
 
         $marked = $this->gateway()->complete($this->request());
-        $unmarked = $this->gateway()->complete($this->request());
+        $unmarked = $this->gateway()->complete($this->unmarkedRequest());
 
-        self::assertNotNull($marked->provenance);
-        self::assertSame($mark, $marked->provenance->toArray());
+        $this->assertMark($marked->provenance, $mark);
         self::assertNull($unmarked->provenance);
     }
 
@@ -458,10 +522,5 @@ trait GatewayContract
         $this->expectException(\InvalidArgumentException::class);
 
         GeneratorUsages::get('theliacms.nothing');
-    }
-
-    private function request(): GatewayRequest
-    {
-        return new GatewayRequest(GeneratorUsages::TEXT, [GatewayMessage::user('x')]);
     }
 }

@@ -74,6 +74,7 @@ nav:
       - Forms: forms.md
       - Back-office screens: back-office.md
       - Media library: media-library.md
+      - AI: ai.md
       - Extending: extending.md
       - Component showcase: component-showcase.md
   - Other hosts:

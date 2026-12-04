@@ -2163,4 +2163,5 @@ return [
     'Sections of the module' => 'Sections du module',
     'Components of the theme' => 'Composants du thème',
     'Components of the site' => 'Composants du site',
+    'No model is set for the usage %usage%, nor for its %range% range: set one under "models" or "usages" of openstudio_cms.ai.' => 'Aucun modèle n’est défini pour l’usage %usage%, ni pour sa gamme %range% : indiquez-en un sous « models » ou « usages » de openstudio_cms.ai.',
 ];

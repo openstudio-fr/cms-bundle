@@ -40,6 +40,8 @@ use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Generation\Admin\PageContentController;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
@@ -98,6 +100,8 @@ use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
+use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
+use OpenStudio\CmsBundle\Symfony\Ai\PlatformGateway;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueItemTitles;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueRecords;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemContentRows;
@@ -113,8 +117,11 @@ use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
 use OpenStudio\CmsBundle\Symfony\Form\EventSubmissionAnnouncer;
 use OpenStudio\CmsBundle\Symfony\Form\SymfonyMailDelivery;
 use OpenStudio\CmsBundle\Symfony\Front\PageController;
+use OpenStudio\CmsBundle\Symfony\Generation\AiPromptPurge;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Generation\NoGeneratorAvailability;
+use OpenStudio\CmsBundle\Symfony\Generation\NullCallCosts;
+use OpenStudio\CmsBundle\Symfony\Generation\PlatformGeneratorAvailability;
 use OpenStudio\CmsBundle\Symfony\Generation\StoredProvenanceMarks;
 use OpenStudio\CmsBundle\Symfony\Http\PsrActivityLog;
 use OpenStudio\CmsBundle\Symfony\Http\SymfonyAdminAssets;
@@ -148,6 +155,7 @@ use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredSiteIconSource;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
 use OpenStudio\CmsBundle\Symfony\Settings\NoGeneratorSettingsHost;
 use OpenStudio\CmsBundle\Symfony\Settings\NoSiteModeHost;
+use OpenStudio\CmsBundle\Symfony\Settings\PlatformGeneratorSettingsHost;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteFiles;
 use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
@@ -160,6 +168,7 @@ use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
 use OpenStudio\CmsBundle\Zone\Admin\CompetingHeaderNotice;
 use OpenStudio\CmsBundle\Zone\Admin\HeaderZoneController;
 use OpenStudio\UxShowcaseBundle\Library\ComponentLibraryInterface;
+use Symfony\AI\Platform\PlatformInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -202,11 +211,12 @@ final class SymfonyServices
     public const string ADMIN_FORM_THEMES = 'openstudio_cms.admin_form_themes';
 
     /**
-     * @param string            $signInRoute    the route of the sign-in screen of the host, told where to send the administrator back
-     * @param SiteConfiguration $site           the values and the languages of the site, and the settings no screen writes
-     * @param string|null       $pageController the controller a page is served by, on the address the page answers on; the one of the bundle when unset, null leaves it to the application
+     * @param string               $signInRoute    the route of the sign-in screen of the host, told where to send the administrator back
+     * @param SiteConfiguration    $site           the values and the languages of the site, and the settings no screen writes
+     * @param string|null          $pageController the controller a page is served by, on the address the page answers on; the one of the bundle when unset, null leaves it to the application
+     * @param AiConfiguration|null $ai             `openstudio_cms.ai`: the platform and the models of the generator; with it, and `symfony/ai-platform` installed, the host has the AI port, else it has no generator
      */
-    public static function configure(ServicesConfigurator $services, string $signInRoute, SiteConfiguration $site = new SiteConfiguration(), ?string $pageController = PageController::class): void
+    public static function configure(ServicesConfigurator $services, string $signInRoute, SiteConfiguration $site = new SiteConfiguration(), ?string $pageController = PageController::class, ?AiConfiguration $ai = null): void
     {
         $services->load(__NAMESPACE__.'\\', __DIR__)
             ->exclude([
@@ -231,6 +241,14 @@ final class SymfonyServices
                 __DIR__.'/Media/RunVideoConversionHandler.php',
                 // Defined below, only where the component showcase is installed.
                 __DIR__.'/Component/ShowcaseToolkitAddresses.php',
+                // Defined below, only where `openstudio_cms.ai` is given and `symfony/ai-platform` is installed (a value and the adapter of the AI port).
+                __DIR__.'/Ai',
+                __DIR__.'/Generation/PlatformGeneratorAvailability.php',
+                __DIR__.'/Settings/PlatformGeneratorSettingsHost.php',
+                // Defined below: it takes the days the prompts are kept.
+                __DIR__.'/Generation/AiPromptPurge.php',
+                // A value, not a service.
+                __DIR__.'/Generation/AiUsageEntry.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
@@ -257,10 +275,9 @@ final class SymfonyServices
         $services->set(SiteConfiguration::class)->args($values);
         $services->alias(SettingStore::class, DbalSettingStore::class);
         $services->alias(HostValues::class, ConfiguredHostValues::class);
-        // No shop and no generator yet: the settings screen offers no site mode and no AI card (step 7 replaces the second).
+        // No shop: the settings screen offers no site mode.
         $services->alias(SiteModeHost::class, NoSiteModeHost::class);
-        $services->alias(GeneratorSettingsHost::class, NoGeneratorSettingsHost::class);
-        $services->alias(GeneratorAvailability::class, NoGeneratorAvailability::class);
+        self::configureAi($services, $ai);
         // No theme toolkit on a Symfony host: the screens of the components draw no link to one.
         $services->alias(ToolkitAddresses::class, NoToolkitAddresses::class);
 
@@ -347,5 +364,43 @@ final class SymfonyServices
             ->autowire(true)
             ->autoconfigure(true)
             ->arg('$pageController', $pageController);
+    }
+
+    /**
+     * The AI port. The gateway on `symfony/ai-platform`, the availability of the generator and the AI card of the settings
+     * are wired when the application gives `openstudio_cms.ai` and the package is installed; otherwise the host has no
+     * generator (`NoGeneratorAvailability`, `NoGeneratorSettingsHost`) and nothing asks for the platform. The cost of a call is
+     * unknown either way, and the prompts of the usage log are emptied after the days the application keeps them.
+     */
+    private static function configureAi(ServicesConfigurator $services, ?AiConfiguration $ai): void
+    {
+        $services->alias(CallCosts::class, NullCallCosts::class);
+        $services->set(AiPromptPurge::class)
+            ->autowire(true)
+            ->autoconfigure(true)
+            ->arg('$retentionDays', $ai->promptRetentionDays ?? AiConfiguration::DEFAULT_PROMPT_RETENTION_DAYS);
+
+        if (null === $ai || !interface_exists(PlatformInterface::class)) {
+            $services->alias(GeneratorSettingsHost::class, NoGeneratorSettingsHost::class);
+            $services->alias(GeneratorAvailability::class, NoGeneratorAvailability::class);
+
+            return;
+        }
+
+        $services->set(AiConfiguration::class)->args([
+            '$platform' => $ai->platform,
+            '$models' => $ai->models,
+            '$usages' => $ai->usages,
+            '$promptRetentionDays' => $ai->promptRetentionDays,
+            '$effort' => $ai->effort,
+        ]);
+        $services->set(PlatformGateway::class)
+            ->autowire(true)
+            ->arg('$platform', new Reference($ai->platform));
+        $services->alias(Gateway::class, PlatformGateway::class);
+        $services->set(PlatformGeneratorAvailability::class)->autowire(true);
+        $services->alias(GeneratorAvailability::class, PlatformGeneratorAvailability::class);
+        $services->set(PlatformGeneratorSettingsHost::class)->autowire(true);
+        $services->alias(GeneratorSettingsHost::class, PlatformGeneratorSettingsHost::class);
     }
 }

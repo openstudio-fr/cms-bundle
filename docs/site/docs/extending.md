@@ -35,6 +35,7 @@ Your implementation is done when it passes the contract of the port (below).
 | `Security\AdministratorNames`: what an administrator is called on a screen (the steps of a content, the banner of a draft) | `Security\TableAdministratorNames` (the identifier kept in `cms_administrator`; no display name on a Symfony host) | `Security/AdministratorNamesContract` |
 | `Page\PageAnnouncer`: how the host learns that a page went online or offline | `Page\EventPageAnnouncer` (the two events below) | `demo/tests/Page/PageAnnouncementTest` (no contract trait: Thelia tells by webhooks) |
 | `Generation\ProvenanceMarks`: the mark of a page written by an AI | `Generation\StoredProvenanceMarks` | `Generation/ProvenanceMarksContract` |
+| `Generation\Ai\Gateway\Gateway`: the model, behind one gateway (see below); `CallCosts`: what a call cost | `Ai\PlatformGateway` (only with `symfony/ai-platform` and `openstudio_cms.ai`); `Generation\NullCallCosts` | `Generation/GatewayContract` (`demo/tests/Ai/PlatformGatewayContractTest`) |
 | `Catalogue\Storage\ItemContentRows`: the documents of the catalogue items | `Catalogue\NoItemContentRows` (no shop: every read answers empty, every write is a `LogicException`) | `Catalogue/ItemContentRowsContract` (Thelia and the double) |
 | `Generation\GeneratorAvailability`: whether the host can serve a generation, per usage (`theliacms.page_generation`, `theliacms.page_translation`, `theliacms.component`, `theliacms.text`); the Twig function `cms_ai_available(usage)` draws its answer | `Generation\NoGeneratorAvailability` (no generator yet: false for every usage, so no button that calls one is drawn) | `Generation/GeneratorAvailabilityContract` |
 | `Component\Admin\ToolkitAddresses`: the page where the host shows every component of the theme drawn, and the anchor of one component on it | `Component\NoToolkitAddresses` (no toolkit: both answers are null, the link is not drawn) | `Component/ToolkitAddressesContract` |
@@ -52,7 +53,7 @@ The storage ports share the tables and the transaction of the Symfony adapter. T
 
 ## The AI gateway
 
-The core owns the way it talks to a model, in `OpenStudio\CmsBundle\Generation\Ai\Gateway\`. Nothing calls it yet on a Symfony host: no generator of the core uses it, and the bundle ships no implementation, so `Gateway` and `CallCosts` have no service until the adapter of a later lot.
+The core owns the way it talks to a model, in `OpenStudio\CmsBundle\Generation\Ai\Gateway\`. On a Symfony host the bundle implements it on `symfony/ai-platform` (`Ai\PlatformGateway` of the Symfony adapter, wired when the application installs the package and gives `openstudio_cms.ai`: see [AI on a Symfony host](ai.md)), and `CallCosts` answers null (`Generation\NullCallCosts`: the log keeps tokens, no price). No generator of the core calls the gateway yet.
 
 What a host provides:
 
@@ -65,7 +66,7 @@ A request carries the usage id, the messages (at least one), a system text, the 
 
 `GeneratorUsages::all()` is the catalogue of the five usages (`theliacms.page_generation`, `theliacms.page_translation`, `theliacms.component`, `theliacms.text`, `theliacms.guardrail_reference`): purpose, audience, tier, capabilities, whether the result carries the mark of a generated content, and the guardrails with their mode. A host declares them to its own AI layer from this list.
 
-The contract is `Generation/GatewayContract` (and `Generation/CallCostsContract` for the costs), played by the Thelia adapter and by the in-memory double `ScriptedGateway`.
+The contract is `Generation/GatewayContract` (and `Generation/CallCostsContract` for the costs), played by the Thelia adapter, by the in-memory double `ScriptedGateway` and, on the simulated platform of the package, by `demo/tests/Ai/PlatformGatewayContractTest`. A host whose AI layer cannot produce a case says so by overriding a hook of the trait (`hostCanRefuseAs()`, `hostTakesTheEffort()`, `hostTakesTheSystemActor()`, and the assertions on the cost, the log id and the mark): the Symfony adapter has no budget, no jurisdiction and no guardrail, no price, and, with `effort: none`, drops the effort (it sends the actor to its log, not to the provider).
 
 ## Contract tests: the definition of done
 
