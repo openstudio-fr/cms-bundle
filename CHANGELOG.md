@@ -9,6 +9,9 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Fixed
 
+- **The address proposed for a new page at the top level shows again** as its
+  title is typed. With the parent page field left empty, the proposal answered
+  400 and the screen said the address could not be computed.
 - **The content screen no longer tells a profile it may publish when it may
   not.** A profile without the right on the generator reads a notice above the
   draft; it said "Your profile may read this screen and publish" even to a
