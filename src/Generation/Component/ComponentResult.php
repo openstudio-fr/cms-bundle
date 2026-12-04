@@ -12,11 +12,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Component;
+namespace OpenStudio\CmsBundle\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance;
-use OpenStudio\CmsBundle\Generation\Component\ComponentCandidate;
 use OpenStudio\CmsBundle\Generation\Usage;
 
 /**

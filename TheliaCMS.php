@@ -36,9 +36,10 @@ use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
+use OpenStudio\CmsBundle\Generation\Component\CatalogueSamples;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
+use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudging;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
-use OpenStudio\CmsBundle\Generation\PageGeneration;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
 use OpenStudio\CmsBundle\Generation\ShopCurrency;
 use OpenStudio\CmsBundle\Generation\Tool\PublicWebClient;
@@ -131,7 +132,8 @@ use TheliaCMS\Generation\Ai\AiAvailability;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaKeptPrompts;
-use TheliaCMS\Generation\PageGenerator;
+use TheliaCMS\Generation\Component\TheliaCatalogueSamples;
+use TheliaCMS\Generation\Guardrail\ReferenceFileJudgeSetting;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Generation\TheliaProvenanceMarks;
 use TheliaCMS\Generation\TheliaShopCurrency;
@@ -549,7 +551,6 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/Catalogue/Admin/ItemContentRow.php',
                 // Built by their providers, one per partial or per component
                 // of the theme, never wired by the container.
-                __DIR__.'/Generation/Component/ComponentResult.php',
                 __DIR__.'/Generation/Admin/GenerationOutcome.php',
                 // The function `cms_ai_available()` is the core's since lot 6F1 (src/Twig): these two stay in place, unregistered.
                 __DIR__.'/Twig/AiAvailabilityExtension.php',
@@ -585,8 +586,10 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(CallCosts::class, TheliaCallCosts::class)->public();
         // Whether the usage log of Thelia still keeps the prompt of a call: the ledger keeps its own as long (PromptPurger).
         $servicesConfigurator->alias(KeptPrompts::class, TheliaKeptPrompts::class);
-        // The generator of the pages GenerationRunner of the core runs: the one of the adapter until it moves to the core (lot 7B2).
-        $servicesConfigurator->alias(PageGeneration::class, PageGenerator::class);
+        // The products, categories and folders the sample of a component may name: the catalogue of the shop.
+        $servicesConfigurator->alias(CatalogueSamples::class, TheliaCatalogueSamples::class);
+        // Whether the merchant's settings leave the judge of joined files out of a usage (the AI layer runs the judge).
+        $servicesConfigurator->alias(ReferenceFileJudging::class, ReferenceFileJudgeSetting::class);
         // The client the generator reads the public web with: the one of the webhooks of the core of Thelia.
         $servicesConfigurator->alias(PublicWebClient::class, TheliaPublicWebClient::class);
         // The currency the model is told of: the default one of the shop.

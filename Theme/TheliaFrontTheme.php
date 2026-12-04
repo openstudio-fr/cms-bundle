@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Theme;
 
 use OpenStudio\CmsBundle\Theme\FrontTheme;
+use Thelia\Core\Template\Exception\ResourceNotFoundException;
 use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Core\Template\ParserInterface;
 use Thelia\Core\Template\TemplateDefinition;
@@ -102,6 +103,29 @@ final class TheliaFrontTheme implements FrontTheme
         }
 
         return false;
+    }
+
+    /**
+     * The route `flexy_view` of the theme serves a view by its name: the
+     * template exists, and the theme does not declare it internal, which the
+     * core answers with a 404. Asked the way the checker of a generated
+     * document asked it before the port (ParserResolver::getParser()).
+     */
+    public function servesView(string $view): bool
+    {
+        try {
+            $theme = $this->templateHelper->getActiveFrontTemplate();
+
+            if (\in_array($view, $theme->getInternalViews(), true)) {
+                return false;
+            }
+
+            $this->parserResolver->getParser($theme->getAbsolutePath(), $view);
+
+            return true;
+        } catch (ResourceNotFoundException) {
+            return false;
+        }
     }
 
     private function parser(): ParserInterface

@@ -15,7 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\AiUnavailability;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
 use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
 use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Domain\Ai\AiJurisdiction;
@@ -25,8 +27,6 @@ use Thelia\Domain\Ai\Exception\InactiveAiUsageException;
 use Thelia\Domain\Ai\Exception\UnknownAiUsageException;
 use Thelia\Domain\Ai\Provider\AiTargetResolver;
 use Thelia\Domain\Ai\Service\AiSettings;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\PageGenerator;
 
 /**
  * Whether the AI of the shop can serve a usage of the module now: what the

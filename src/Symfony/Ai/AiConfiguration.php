@@ -21,7 +21,8 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\UsageTier;
 /**
  * The AI of a Symfony application, as the host writes it under `openstudio_cms.ai`: the id of the service that is its
  * `Symfony\AI\Platform\PlatformInterface`, a model for each range (`fast`, `standard`, `advanced`) and, if it wants, a
- * model for one usage that comes before the model of its range, and how long the prompts are kept.
+ * model for one usage that comes before the model of its range, how long the prompts are kept, and whether the judge of
+ * the files joined to a brief or to the request of a component runs before the call.
  *
  * A value, with no dependency on `symfony/ai-platform`: the host that does not install the package gives none.
  */
@@ -38,8 +39,17 @@ final readonly class AiConfiguration
     /** The ways the effort of a request is handed to the platform. */
     public const array EFFORTS = [self::EFFORT_NONE, self::EFFORT_ANTHROPIC];
 
+    /** A file joined to a brief or to the request of a component is judged before the call, which is refused when the file instructs or the judge cannot say. */
+    public const string REFERENCE_FILE_JUDGE_BLOCK = 'block';
+
+    /** No file is judged: a joined file reaches the model unjudged, still wrapped as untrusted data. */
+    public const string REFERENCE_FILE_JUDGE_OFF = 'off';
+
+    /** The modes of the judge of joined files. */
+    public const array REFERENCE_FILE_JUDGES = [self::REFERENCE_FILE_JUDGE_BLOCK, self::REFERENCE_FILE_JUDGE_OFF];
+
     /** The keys of `openstudio_cms.ai`. */
-    public const array KEYS = ['platform', 'models', 'usages', 'prompt_retention_days', 'effort'];
+    public const array KEYS = ['platform', 'models', 'usages', 'prompt_retention_days', 'effort', 'reference_file_judge'];
 
     /**
      * @param string                $platform            the id of the service that is the platform of the application
@@ -47,6 +57,7 @@ final readonly class AiConfiguration
      * @param array<string, string> $usages              the model of one usage, by the id of the usage; it comes before the model of the range
      * @param int                   $promptRetentionDays how many days the prompt of a call is kept, at least one
      * @param string                $effort              how the effort of a request reaches the platform: `none` drops it, `anthropic` sends it as `output_config.effort`
+     * @param string                $referenceFileJudge  `block` judges a joined file before the call and refuses it when the file instructs or the judge cannot say, `off` judges none
      */
     public function __construct(
         public string $platform,
@@ -54,6 +65,7 @@ final readonly class AiConfiguration
         public array $usages = [],
         public int $promptRetentionDays = self::DEFAULT_PROMPT_RETENTION_DAYS,
         public string $effort = self::EFFORT_NONE,
+        public string $referenceFileJudge = self::REFERENCE_FILE_JUDGE_BLOCK,
     ) {
         if ('' === trim($platform)) {
             throw new \InvalidArgumentException('openstudio_cms.ai: "platform" must be the id of a service.');
@@ -83,6 +95,10 @@ final readonly class AiConfiguration
             throw new \InvalidArgumentException(\sprintf('openstudio_cms.ai: "effort" is "%s", expected one of: %s.', $effort, implode(', ', self::EFFORTS)));
         }
 
+        if (!\in_array($referenceFileJudge, self::REFERENCE_FILE_JUDGES, true)) {
+            throw new \InvalidArgumentException(\sprintf('openstudio_cms.ai: "reference_file_judge" is "%s", expected one of: %s.', $referenceFileJudge, implode(', ', self::REFERENCE_FILE_JUDGES)));
+        }
+
         if ($promptRetentionDays < 1) {
             throw new \InvalidArgumentException('openstudio_cms.ai: "prompt_retention_days" must be at least 1.');
         }
@@ -104,18 +120,19 @@ final readonly class AiConfiguration
         $usages = $values['usages'] ?? [];
         $days = $values['prompt_retention_days'] ?? self::DEFAULT_PROMPT_RETENTION_DAYS;
         $effort = $values['effort'] ?? self::EFFORT_NONE;
+        $judge = $values['reference_file_judge'] ?? self::REFERENCE_FILE_JUDGE_BLOCK;
 
         if (!\is_string($platform)) {
             throw new \InvalidArgumentException('openstudio_cms.ai: "platform" must be the id of a service.');
         }
 
-        if (!\is_array($models) || !\is_array($usages) || !\is_int($days) || !\is_string($effort)) {
-            throw new \InvalidArgumentException('openstudio_cms.ai: "models" and "usages" are maps, "prompt_retention_days" an integer, "effort" a string.');
+        if (!\is_array($models) || !\is_array($usages) || !\is_int($days) || !\is_string($effort) || !\is_string($judge)) {
+            throw new \InvalidArgumentException('openstudio_cms.ai: "models" and "usages" are maps, "prompt_retention_days" an integer, "effort" and "reference_file_judge" strings.');
         }
 
         /* @var array<string, string> $models */
         /* @var array<string, string> $usages */
-        return new self($platform, $models, $usages, $days, $effort);
+        return new self($platform, $models, $usages, $days, $effort, $judge);
     }
 
     /**

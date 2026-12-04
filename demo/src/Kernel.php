@@ -42,11 +42,14 @@ use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
+use OpenStudio\CmsBundle\Generation\Admin\GenerationRunner;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\PageGeneration;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
 use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
 use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
@@ -111,6 +114,7 @@ use OpenStudio\CmsBundle\Skill\SkillRepository;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
+use OpenStudio\CmsBundle\Symfony\Ai\PlatformGateway;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
 use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
@@ -179,7 +183,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI')).(self::hasShowcase() ? '' : '|no-showcase');
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI')).('' === self::variable('DEMO_REFERENCE_FILE_JUDGE') ? '' : '|judge-'.self::variable('DEMO_REFERENCE_FILE_JUDGE')).(self::hasShowcase() ? '' : '|no-showcase');
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -197,11 +201,17 @@ final class Kernel extends BaseKernel
     /**
      * `openstudio_cms.ai` of the demonstration host: none by default (no generator, as before the AI port), and with
      * `DEMO_AI=mock` the simulated platform of `symfony/ai-platform` with a made-up model for each range, so that no key is needed.
+     * `DEMO_REFERENCE_FILE_JUDGE` gives `reference_file_judge` (`off`: a host that turns the judge of joined files off).
      */
     private function ai(): ?AiConfiguration
     {
         return 'mock' === self::variable('DEMO_AI')
-            ? new AiConfiguration(SimulatedPlatform::class, ['fast' => 'mock-fast', 'standard' => 'mock-standard', 'advanced' => 'mock-advanced'], effort: AiConfiguration::EFFORT_ANTHROPIC)
+            ? new AiConfiguration(
+                SimulatedPlatform::class,
+                ['fast' => 'mock-fast', 'standard' => 'mock-standard', 'advanced' => 'mock-advanced'],
+                effort: AiConfiguration::EFFORT_ANTHROPIC,
+                referenceFileJudge: self::variable('DEMO_REFERENCE_FILE_JUDGE') ?: AiConfiguration::REFERENCE_FILE_JUDGE_BLOCK,
+            )
             : null;
     }
 
@@ -431,9 +441,15 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PublicWebClient::class, PublicWebClient::class)->public();
             $services->alias('test.'.TextGenerator::class, TextGenerator::class)->public();
             $services->alias('test.'.GeneratorTools::class, GeneratorTools::class)->public();
+            // The generators of pages and components the core holds since lot 7B2.
+            $services->alias('test.'.PageGeneration::class, PageGeneration::class)->public();
+            $services->alias('test.'.GenerationRunner::class, GenerationRunner::class)->public();
+            $services->alias('test.'.ComponentGenerator::class, ComponentGenerator::class)->public();
 
             if ('mock' === self::variable('DEMO_AI')) {
                 $services->alias('test.'.Gateway::class, Gateway::class)->public();
+                // The gateway on the platform, without the judge of joined files the core is given in front of it.
+                $services->alias('test.'.PlatformGateway::class, PlatformGateway::class)->public();
             }
         }
     }

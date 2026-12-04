@@ -43,7 +43,11 @@ use OpenStudio\CmsBundle\Generation\Admin\PageContentController;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
+use OpenStudio\CmsBundle\Generation\Component\CatalogueSamples;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
+use OpenStudio\CmsBundle\Generation\Guardrail\JudgedGateway;
+use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudge;
+use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudging;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
 use OpenStudio\CmsBundle\Generation\ShopCurrency;
@@ -121,8 +125,10 @@ use OpenStudio\CmsBundle\Symfony\Form\EventSubmissionAnnouncer;
 use OpenStudio\CmsBundle\Symfony\Form\SymfonyMailDelivery;
 use OpenStudio\CmsBundle\Symfony\Front\PageController;
 use OpenStudio\CmsBundle\Symfony\Generation\AiPromptPurge;
+use OpenStudio\CmsBundle\Symfony\Generation\ConfiguredReferenceFileJudging;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Generation\LoggedPrompts;
+use OpenStudio\CmsBundle\Symfony\Generation\NoCatalogueSamples;
 use OpenStudio\CmsBundle\Symfony\Generation\NoGateway;
 use OpenStudio\CmsBundle\Symfony\Generation\NoGeneratorAvailability;
 use OpenStudio\CmsBundle\Symfony\Generation\NoShopCurrency;
@@ -397,6 +403,12 @@ final class SymfonyServices
         $services->alias(PublicWebClient::class, SymfonyPublicWebClient::class);
         // No shop: the model is told of no currency.
         $services->alias(ShopCurrency::class, NoShopCurrency::class);
+        // No shop: the sample of a component names no product, category nor folder.
+        $services->alias(CatalogueSamples::class, NoCatalogueSamples::class);
+        // Whether the judge of joined files runs (`reference_file_judge`, `block` by default): read by JudgedGateway below.
+        $services->set(ConfiguredReferenceFileJudging::class)
+            ->arg('$mode', $ai->referenceFileJudge ?? AiConfiguration::REFERENCE_FILE_JUDGE_BLOCK);
+        $services->alias(ReferenceFileJudging::class, ConfiguredReferenceFileJudging::class);
 
         if (null === $ai || !interface_exists(PlatformInterface::class)) {
             $services->alias(GeneratorSettingsHost::class, NoGeneratorSettingsHost::class);
@@ -417,7 +429,17 @@ final class SymfonyServices
         $services->set(PlatformGateway::class)
             ->autowire(true)
             ->arg('$platform', new Reference($ai->platform));
-        $services->alias(Gateway::class, PlatformGateway::class);
+        // The AI layer of a Symfony application runs no guardrail of the product: the judge of joined files runs in the
+        // gateway the core is given, before the call it judges, and calls the platform itself.
+        $services->set(ReferenceFileJudge::class)
+            ->arg('$gateway', new Reference(PlatformGateway::class));
+        $services->set(JudgedGateway::class)
+            ->args([
+                '$inner' => new Reference(PlatformGateway::class),
+                '$judge' => new Reference(ReferenceFileJudge::class),
+                '$settings' => new Reference(ReferenceFileJudging::class),
+            ]);
+        $services->alias(Gateway::class, JudgedGateway::class);
         $services->set(PlatformGeneratorAvailability::class)->autowire(true);
         $services->alias(GeneratorAvailability::class, PlatformGeneratorAvailability::class);
         $services->set(PlatformGeneratorSettingsHost::class)->autowire(true);

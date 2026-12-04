@@ -17,6 +17,7 @@ namespace App\Tests\Ai;
 use App\Ai\SimulatedPlatform;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
+use OpenStudio\CmsBundle\Symfony\Ai\PlatformGateway;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
 
 /**
@@ -25,9 +26,10 @@ use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
  */
 trait RunsOnTheSimulatedPlatform
 {
-    protected function startTheSimulatedPlatform(): void
+    protected function startTheSimulatedPlatform(string $referenceFileJudge = ''): void
     {
         self::ensureKernelShutdown();
+        $this->setTheReferenceFileJudge($referenceFileJudge);
         $_SERVER['DEMO_AI'] = $_ENV['DEMO_AI'] = 'mock';
         putenv('DEMO_AI=mock');
         self::bootKernel();
@@ -40,6 +42,24 @@ trait RunsOnTheSimulatedPlatform
         $this->connection()->executeStatement('DELETE FROM `cms_ai_usage_log`');
         unset($_SERVER['DEMO_AI'], $_ENV['DEMO_AI']);
         putenv('DEMO_AI');
+        $this->setTheReferenceFileJudge('');
+    }
+
+    /**
+     * `reference_file_judge` of the application, through `DEMO_REFERENCE_FILE_JUDGE` (a variant of the container of
+     * its own); empty for the default.
+     */
+    private function setTheReferenceFileJudge(string $mode): void
+    {
+        if ('' === $mode) {
+            unset($_SERVER['DEMO_REFERENCE_FILE_JUDGE'], $_ENV['DEMO_REFERENCE_FILE_JUDGE']);
+            putenv('DEMO_REFERENCE_FILE_JUDGE');
+
+            return;
+        }
+
+        $_SERVER['DEMO_REFERENCE_FILE_JUDGE'] = $_ENV['DEMO_REFERENCE_FILE_JUDGE'] = $mode;
+        putenv('DEMO_REFERENCE_FILE_JUDGE='.$mode);
     }
 
     protected function platform(): SimulatedPlatform
@@ -50,7 +70,22 @@ trait RunsOnTheSimulatedPlatform
         return $platform;
     }
 
+    /**
+     * The gateway on the platform as the container wires it, without the judge of joined files the core is given in
+     * front of it (lot 7B2): what the tests of the gateway and its contract play.
+     */
     protected function wiredGateway(): Gateway
+    {
+        $gateway = self::getContainer()->get('test.'.PlatformGateway::class);
+        self::assertInstanceOf(PlatformGateway::class, $gateway);
+
+        return $gateway;
+    }
+
+    /**
+     * The gateway the core is given: the judge of joined files in front of the platform.
+     */
+    protected function coreGateway(): Gateway
     {
         $gateway = self::getContainer()->get('test.'.Gateway::class);
         self::assertInstanceOf(Gateway::class, $gateway);

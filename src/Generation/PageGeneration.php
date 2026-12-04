@@ -16,8 +16,8 @@ namespace OpenStudio\CmsBundle\Generation;
 
 /**
  * The generator of the documents of a page, as GenerationRunner calls it: a brief, a translation, a revision or a
- * section in, a document the validator accepted out, each call written to the ledger. The Thelia adapter gives
- * `PageGenerator`; a Symfony host has none before the generator of pages comes to the core (lot 7B2).
+ * section in, a document the validator accepted out, each call written to the ledger: `PageGenerator` of the core,
+ * on both hosts.
  */
 interface PageGeneration
 {

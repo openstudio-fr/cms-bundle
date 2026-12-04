@@ -1,8 +1,8 @@
 ---
 paths:
-  - "Generation/Component/ComponentPrompt.php"
+  - "src/Generation/Component/ComponentPrompt.php"
   - "docs/evaluation/components/**"
-  - "Content/HeadingSection.php"
+  - "src/Content/HeadingSection.php"
 ---
 
 # Prompt du générateur de composants

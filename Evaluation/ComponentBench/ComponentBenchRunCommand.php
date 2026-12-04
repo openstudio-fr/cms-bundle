@@ -17,6 +17,7 @@ namespace TheliaCMS\Evaluation\ComponentBench;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -24,7 +25,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Thelia\Domain\Ai\AiGatewayInterface;
 
 /**
  * Plays the cases of the bench against the real generator: N trials per case,
@@ -43,7 +43,7 @@ final class ComponentBenchRunCommand extends Command
     public const float DEFAULT_BUDGET_USD = 8.0;
 
     public function __construct(
-        private readonly AiGatewayInterface $gateway,
+        private readonly Gateway $gateway,
         private readonly ComponentBenchGenerators $generators,
         private readonly BenchPreviews $previews,
         private readonly BenchShopRequest $shop,

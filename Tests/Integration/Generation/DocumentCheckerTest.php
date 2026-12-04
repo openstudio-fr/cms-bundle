@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\DocumentChecker;
 use OpenStudio\CmsBundle\Generation\DocumentProblem;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
@@ -39,7 +40,6 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Catalogue\TheliaCatalogueRecords;
 use TheliaCMS\Form\PropelFormRows;
-use TheliaCMS\Generation\DocumentChecker;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Model\CmsForm;
@@ -49,6 +49,7 @@ use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
 use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Theme\TheliaFrontTheme;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Service\LibraryImageService;
 
@@ -454,8 +455,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
             $this->getService(TranslatorInterface::class),
             new NullLogger(),
             $this->getService(RouterInterface::class),
-            $this->getService(ParserResolver::class),
-            $this->getService(TemplateHelperInterface::class),
+            new TheliaFrontTheme($this->getService(ParserResolver::class), $this->getService(TemplateHelperInterface::class)),
             new KnownIcons(self::libraryIcons(), $this->getService(ThemeIcons::class)),
             new TheliaPageAddresses(),
             new TheliaMediaLibrary($this->getService(LibraryImageService::class)),

@@ -20,7 +20,8 @@ use TheliaCMS\Tests\Contract\Generation\GenerationRunnerContract;
 
 /**
  * What the screens of a Symfony application answer once the generator of pages has run, on the translator of the
- * application. The application has no generator of pages before lot 7B2: the runner is built here on a scripted one.
+ * application. The contract builds the runner on a scripted generator; the runner the container wires on the
+ * generator of the core is played by `PageGeneratorTest`.
  */
 final class GenerationRunnerTest extends KernelTestCase
 {

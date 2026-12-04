@@ -54,6 +54,13 @@ final class AiConfigurationTest extends TestCase
         self::assertCount(5, $configuration->usagesWithoutModel(), 'No model, no usage.');
     }
 
+    public function testTheJudgeOfJoinedFilesBlocksUnlessTheHostTurnsItOff(): void
+    {
+        self::assertSame(AiConfiguration::REFERENCE_FILE_JUDGE_BLOCK, AiConfiguration::fromArray(['platform' => 'p'])->referenceFileJudge);
+        self::assertSame('block', AiConfiguration::fromArray(['platform' => 'p', 'reference_file_judge' => 'block'])->referenceFileJudge);
+        self::assertSame('off', AiConfiguration::fromArray(['platform' => 'p', 'reference_file_judge' => 'off'])->referenceFileJudge);
+    }
+
     public function testTheUsagesWithoutModelAreThoseWhoseRangeAndWhoseOwnHaveNone(): void
     {
         $configuration = new AiConfiguration('p', ['fast' => 'small'], [GeneratorUsages::TEXT => 'custom']);
@@ -82,6 +89,8 @@ final class AiConfigurationTest extends TestCase
         yield 'days that are not an integer' => [['platform' => 'p', 'prompt_retention_days' => '30'], '"prompt_retention_days"'];
         yield 'effort that is not a way' => [['platform' => 'p', 'effort' => 'high'], '"effort" is "high"'];
         yield 'effort that is not a string' => [['platform' => 'p', 'effort' => 3], '"effort"'];
+        yield 'judge of joined files that is not a mode' => [['platform' => 'p', 'reference_file_judge' => 'warn'], '"reference_file_judge" is "warn", expected one of: block, off'];
+        yield 'judge of joined files that is not a string' => [['platform' => 'p', 'reference_file_judge' => false], '"reference_file_judge"'];
         yield 'models that are not a map' => [['platform' => 'p', 'models' => 'small'], '"models" and "usages"'];
     }
 

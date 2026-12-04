@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\HeadingSection;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Component\ComponentPrompt;
 
 /**
  * What the bench saw (round 10): told it may draw a heading of the site, the

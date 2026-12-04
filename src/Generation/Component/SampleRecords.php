@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Component;
+namespace OpenStudio\CmsBundle\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Content\Prop;
@@ -20,24 +20,17 @@ use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
-use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Menu\Admin\CmsMenuRepository;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
-use Propel\Runtime\ActiveQuery\Criteria;
-use Thelia\Model\Category;
-use Thelia\Model\CategoryQuery;
-use Thelia\Model\Folder;
-use Thelia\Model\FolderQuery;
-use Thelia\Model\Product;
-use Thelia\Model\ProductQuery;
 
 /**
  * The records of the shop a `reference` of the sample of a component may
  * name: a few of each kind an editor picks from, so the example shows real
  * products rather than an empty band, and the message stays short. The
  * products, categories and folders shown on the site, the most recent first;
- * the forms not deleted and the shared menus, by code.
+ * the forms not deleted and the shared menus, by code. The records of the
+ * catalogue are the host's (CatalogueSamples): none where it sells nothing.
  */
 final readonly class SampleRecords
 {
@@ -53,6 +46,7 @@ final readonly class SampleRecords
         private Languages $languages,
         private CmsFormRepository $forms,
         private CmsMenuRepository $menus,
+        private CatalogueSamples $catalogue,
     ) {
     }
 
@@ -67,18 +61,20 @@ final readonly class SampleRecords
         $records = [];
 
         foreach (PickedRecord::cases() as $record) {
+            if (PickedRecord::Form !== $record && PickedRecord::Menu !== $record) {
+                array_push($records, ...$this->catalogue->offered($record, self::LIMITS[$record->value], $languages));
+
+                continue;
+            }
+
             foreach ($this->find($record) as $model) {
                 $name = $this->nameOf($model, $languages);
 
-                if ($model instanceof Product) {
-                    $name = '' === $name ? (string) $model->getRef() : \sprintf('%s (%s)', $name, $model->getRef());
-                } elseif ('' === $name && $model instanceof StoredMenu) {
-                    $name = $model->code;
-                } elseif ('' === $name && $model instanceof StoredForm) {
+                if ('' === $name) {
                     $name = $model->code;
                 }
 
-                $records[] = new SampleRecord($record, $model instanceof StoredMenu || $model instanceof StoredForm ? $model->id : (int) $model->getId(), $name);
+                $records[] = new SampleRecord($record, $model->id, $name);
             }
         }
 
@@ -135,17 +131,13 @@ final readonly class SampleRecords
     }
 
     /**
-     * @return iterable<Product|Category|Folder|StoredForm|StoredMenu>
+     * @return list<StoredForm>|list<StoredMenu>
      */
-    private function find(PickedRecord $record): iterable
+    private function find(PickedRecord $record): array
     {
         $limit = self::LIMITS[$record->value];
 
-        return match ($record) {
-            PickedRecord::Product, PickedRecord::Category, PickedRecord::Folder => $this->visible($record)->orderByCreatedAt(Criteria::DESC)->orderById(Criteria::DESC)->limit($limit)->find(),
-            PickedRecord::Form => \array_slice($this->forms->liveForms(), 0, $limit),
-            PickedRecord::Menu => \array_slice($this->menus->sharedMenus(), 0, $limit),
-        };
+        return PickedRecord::Form === $record ? \array_slice($this->forms->liveForms(), 0, $limit) : \array_slice($this->menus->sharedMenus(), 0, $limit);
     }
 
     /**
@@ -157,21 +149,10 @@ final readonly class SampleRecords
      */
     private function shown(PickedRecord $record, array $ids): array
     {
-        $found = match ($record) {
-            PickedRecord::Product, PickedRecord::Category, PickedRecord::Folder => $this->visible($record)->filterById($ids, Criteria::IN)->select('Id')->find()->toArray(),
+        return match ($record) {
             PickedRecord::Form => array_map(static fn (StoredForm $form): int => $form->id, $this->forms->liveForms()),
             PickedRecord::Menu => array_map(static fn (StoredMenu $menu): int => $menu->id, $this->menus->sharedMenus()),
-        };
-
-        return array_map(intval(...), $found);
-    }
-
-    private function visible(PickedRecord $record): ProductQuery|CategoryQuery|FolderQuery
-    {
-        return match ($record) {
-            PickedRecord::Product => ProductQuery::create()->filterByVisible(1),
-            PickedRecord::Category => CategoryQuery::create()->filterByVisible(1),
-            default => FolderQuery::create()->filterByVisible(1),
+            default => $this->catalogue->shown($record, $ids),
         };
     }
 
@@ -181,17 +162,10 @@ final readonly class SampleRecords
      *
      * @param list<string> $languages
      */
-    private function nameOf(Product|Category|Folder|StoredForm|StoredMenu $model, array $languages): string
+    private function nameOf(StoredForm|StoredMenu $model, array $languages): string
     {
         foreach ($languages as $language) {
-            if ($model instanceof StoredMenu) {
-                $title = trim((string) $model->titleIn($language));
-            } elseif ($model instanceof StoredForm) {
-                $title = trim((string) $model->textIn($language)->title);
-            } else {
-                $model->setLocale($language);
-                $title = trim((string) $model->getTitle());
-            }
+            $title = $model instanceof StoredMenu ? trim((string) $model->titleIn($language)) : trim((string) $model->textIn($language)->title);
 
             if ('' !== $title) {
                 return $title;

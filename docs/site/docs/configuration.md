@@ -62,6 +62,7 @@ Built with `AiConfiguration::fromArray()` and given as the `$ai` argument. The p
 | `usages` | map of usage id to a model name | `[]` | The model of one usage, before the model of its range |
 | `prompt_retention_days` | integer, at least 1 | `30` | The days the prompt of a call stays in the usage log, before `openstudio_cms:maintenance:purge` empties it |
 | `effort` | `none` or `anthropic` | `none` | How the effort of a request reaches the platform: `anthropic` sends `output_config.effort`, `none` drops it |
+| `reference_file_judge` | `block` or `off` | `block` | Whether a file joined to a brief or to the request of a component is judged before the call: `block` refuses the call when the file reads as instructions or the judge cannot say, `off` judges no file |
 
 ## `SiteConfiguration`
 

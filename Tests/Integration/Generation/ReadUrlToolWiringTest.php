@@ -34,7 +34,7 @@ final class ReadUrlToolWiringTest extends CmsIntegrationTestCase
 
     public function testTheGeneratorOfTheContainerHoldsTheImageImporter(): void
     {
-        $generator = $this->getService(\TheliaCMS\Generation\PageGenerator::class);
+        $generator = $this->getService(\OpenStudio\CmsBundle\Generation\PageGenerator::class);
         $importer = (new \ReflectionProperty($generator, 'imageImporter'))->getValue($generator);
 
         self::assertInstanceOf(\OpenStudio\CmsBundle\Generation\Tool\ImportImageTool::class, $importer, 'Without it the tool would never be offered.');

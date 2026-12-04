@@ -17,14 +17,19 @@ namespace TheliaCMS\Tests\Integration\Generation;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentSchema;
 use OpenStudio\CmsBundle\Content\DocumentValidator;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
 use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
 use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
 use OpenStudio\CmsBundle\Generation\Brief;
+use OpenStudio\CmsBundle\Generation\DocumentChecker;
 use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
+use OpenStudio\CmsBundle\Generation\PromptBuilder;
 use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
+use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
 use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
@@ -32,17 +37,11 @@ use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
-use TheliaCMS\Generation\Ai\TheliaGateway;
-use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
-use TheliaCMS\Generation\DocumentChecker;
-use TheliaCMS\Generation\PageGenerator;
-use TheliaCMS\Generation\PromptBuilder;
-use TheliaCMS\Generation\Tool\MakeComponentTool;
 use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
  * The generator for a page whose type is a template: it reads the brief of
@@ -51,13 +50,13 @@ use TheliaCMS\Tests\Support\FakeAiGateway;
  */
 final class TypedPageGenerationTest extends CmsIntegrationTestCase
 {
-    private FakeAiGateway $api;
+    private ScriptedGateway $api;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->api = new FakeAiGateway();
+        $this->api = new ScriptedGateway();
 
         $writer = $this->getService(PageTypeWriter::class);
         $writer->add('recipe-generated');
@@ -144,12 +143,12 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
         $page = $this->givenARecipe('Tarte aux pommes');
         $current = Document::richText('<h1>Tarte</h1>');
 
-        $this->api->answer(FakeAiGateway::response(json_encode(['id' => $current->sections[0]->id, 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Tarte</h2><p>Encore.</p>'], \JSON_THROW_ON_ERROR)], \JSON_THROW_ON_ERROR)));
+        $this->api->answer(ScriptedGateway::response(json_encode(['id' => $current->sections[0]->id, 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Tarte</h2><p>Encore.</p>'], \JSON_THROW_ON_ERROR)], \JSON_THROW_ON_ERROR)));
 
         $result = $this->generator()->generate(GenerationRequest::section($this->targets()->forPage((int) $page->getId(), $this->locale()), $this->locale(), $current, $current->sections[0]->id, new Brief('Plus long.')));
 
         self::assertNull($result->fields);
-        self::assertSame(['id', 'component', 'props'], $this->api->requests[0]->outputSchema?->schema['required'], 'A section alone is asked for: no envelope, so no `fields` either.');
+        self::assertSame(['id', 'component', 'props'], $this->api->requests[0]->schema?->jsonSchema['required'], 'A section alone is asked for: no envelope, so no `fields` either.');
     }
 
     private function givenARecipe(string $title): CmsPage
@@ -166,9 +165,9 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
      *
      * @return array<string, mixed>
      */
-    private static function answer(array $fields): \Thelia\Domain\Ai\AiResponse
+    private static function answer(array $fields): GatewayResponse
     {
-        return FakeAiGateway::response(json_encode([
+        return ScriptedGateway::response(json_encode([
             'version' => 1,
             'sections' => [['id' => 'recipe', 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Tarte aux pommes</h2><p>Une tarte.</p>'], \JSON_THROW_ON_ERROR)]],
             'fields' => json_encode($fields, \JSON_THROW_ON_ERROR),
@@ -183,7 +182,7 @@ final class TypedPageGenerationTest extends CmsIntegrationTestCase
     private function generator(): PageGenerator
     {
         return new PageGenerator(
-            new TheliaGateway($this->api, new TheliaGatewayTranslation()),
+            $this->api,
             $this->getService(GeneratorSettings::class),
             $this->getService(PromptBuilder::class),
             $this->getService(GeneratorTools::class),

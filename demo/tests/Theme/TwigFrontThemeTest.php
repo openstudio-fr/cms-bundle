@@ -105,6 +105,15 @@ final class TwigFrontThemeTest extends TestCase
         self::assertDirectoryExists(TwigFrontTheme::defaultDirectory());
     }
 
+    public function testNoViewOfTheThemeIsServedAtAnAddressOfItsName(): void
+    {
+        $theme = $this->theme([]);
+
+        self::assertSame('base.html.twig', $theme->templateFile('base'));
+        self::assertFalse($theme->servesView('base'), 'The application has no route that serves a view by its name, even one the theme ships.');
+        self::assertFalse($theme->servesView('contact'));
+    }
+
     public function testAHostThatListsNoFolderHasNoTheme(): void
     {
         $theme = $this->theme([SymfonyServices::THEME_DIRECTORIES => []]);

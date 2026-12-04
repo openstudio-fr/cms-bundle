@@ -65,4 +65,14 @@ interface FrontTheme
      * overrides this answer.
      */
     public function shipsHeadingLooks(): bool;
+
+    /**
+     * Whether the host serves this view of the theme at an address of its
+     * own name (`/contact` for the view `contact`): the theme ships the
+     * template and does not declare it internal (a layout, a step of the
+     * checkout). The checker of a generated document reads it to tell a link
+     * to such an address from a broken one. A host with no route that serves
+     * a view by its name answers false.
+     */
+    public function servesView(string $view): bool;
 }

@@ -22,7 +22,10 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Front\BlockStyles;
 use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
+use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
+use OpenStudio\CmsBundle\Generation\Component\SampleRecords;
 use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\ShopContext;
@@ -35,16 +38,11 @@ use Thelia\Model\Product;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
-use TheliaCMS\Generation\Ai\TheliaGateway;
-use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
-use TheliaCMS\Generation\Component\ComponentGenerator;
-use TheliaCMS\Generation\Component\ComponentPrompt;
-use TheliaCMS\Generation\Component\SampleRecords;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
  * What the generator of components is told of the records of the shop: the
@@ -138,9 +136,9 @@ final class ComponentSampleRecordsTest extends CmsIntegrationTestCase
     {
         $category = $this->category('Rayon');
         $product = $this->product($category, 'Montrée', 'SHOWN-02');
-        $api = (new FakeAiGateway())
-            ->answer(FakeAiGateway::response(ComponentPrompt::json(self::shelf([['id' => 999999]], null))))
-            ->answer(FakeAiGateway::response(ComponentPrompt::json(self::shelf([['id' => $product->getId()]], null))));
+        $api = (new ScriptedGateway())
+            ->answer(ScriptedGateway::response(ComponentPrompt::json(self::shelf([['id' => 999999]], null))))
+            ->answer(ScriptedGateway::response(ComponentPrompt::json(self::shelf([['id' => $product->getId()]], null))));
 
         $result = $this->generator($api)->generate(new ComponentRequest('Une étagère de produits.', $this->locale()));
 
@@ -200,10 +198,10 @@ final class ComponentSampleRecordsTest extends CmsIntegrationTestCase
         );
     }
 
-    private function generator(FakeAiGateway $api): ComponentGenerator
+    private function generator(ScriptedGateway $api): ComponentGenerator
     {
         return new ComponentGenerator(
-            new TheliaGateway($api, new TheliaGatewayTranslation()),
+            $api,
             $this->getService(GeneratorSettings::class),
             $this->prompt(),
             new SiteComponentValidator(),

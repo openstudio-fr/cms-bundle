@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Component\ComponentPrompt;
 
 /**
  * What the bench saw: a comparison table that made the page scroll sideways on

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle;
 
+use OpenStudio\CmsBundle\Generation\PageGeneration;
+use OpenStudio\CmsBundle\Generation\PageGenerator;
 use OpenStudio\CmsBundle\Showcase\ShowcaseServices;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 
@@ -159,12 +161,22 @@ final class CoreServices
                 __DIR__.'/Generation/Admin/PageScreenTarget.php',
                 // Built by ComponentCandidates from a row of the ledger.
                 __DIR__.'/Generation/Component/ComponentCandidate.php',
+                // What the generator of components hands back, built by it.
+                __DIR__.'/Generation/Component/ComponentResult.php',
+                // The verdict of the judge of joined files, an enum.
+                __DIR__.'/Generation/Guardrail/ReferenceFileVerdict.php',
+                // The gateway that runs the judge of joined files before the call: a host whose AI layer runs no
+                // guardrail of the product wires it around its own (SymfonyServices); Thelia's layer runs the judge.
+                __DIR__.'/Generation/Guardrail/JudgedGateway.php',
                 // Wired by hand in TheliaCMS::configureServices(), only when ux-icons is installed: it
                 // implements one of its interfaces and joins its chain of registries by a tag.
                 __DIR__.'/Media/Icon/CmsIconRegistry.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
+
+        // The generator of the pages the runner of a generation calls.
+        $services->alias(PageGeneration::class, PageGenerator::class);
 
         ShowcaseServices::configure($services);
     }

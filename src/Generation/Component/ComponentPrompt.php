@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation\Component;
+namespace OpenStudio\CmsBundle\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\HeadingSection;
 use OpenStudio\CmsBundle\Content\ImageFraming;
@@ -26,11 +26,6 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Front\BlockStyles;
-use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
-use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
-use OpenStudio\CmsBundle\Generation\Component\SampleMedia;
-use OpenStudio\CmsBundle\Generation\Component\SampleMediaItem;
-use OpenStudio\CmsBundle\Generation\Component\SampleRecord;
 use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 

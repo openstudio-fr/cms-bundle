@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Front\BlockStyles;
+use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\Component\ComponentPrompt;
 
 /**
  * The generator is told what each colour of the site is for, not only its

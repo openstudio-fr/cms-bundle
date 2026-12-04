@@ -19,7 +19,7 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   messages of their own, in an envelope with a token drawn for each call. A stream gives a tool call or a thought as
   `StreamProgress`, and a stream that stops before its end is a refusal marked `withoutItsEnd`, as on Thelia. The generator is available where a usage or its
   range has a model, and the settings screen draws its card; without the package or the configuration the host has no
-  generator, as before. `effort: anthropic` sends the effort of a request as `output_config.effort`. A file joined to a brief is not judged on a Symfony host. See `docs/site/docs/ai.md`.
+  generator, as before. `effort: anthropic` sends the effort of a request as `output_config.effort`. See `docs/site/docs/ai.md`.
 - **The AI port of the core, and its catalogue of usages.** `Gateway` (`complete()`, `stream()`) with its request, messages,
   tool calls, output schema, untrusted texts, response (text, finish reason, four token counts, cost or unknown, model, log
   id, provenance), stream events and `GatewayRefusal`, the cost of a call by the id of its log line (`CallCosts`), and the
@@ -61,6 +61,21 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The generators of pages and components are in the core, and a Symfony host judges joined files.** `PageGenerator`,
+  `PromptBuilder`, `DocumentChecker`, `ComponentGenerator`, `ComponentPrompt`, `ComponentResult`, `SampleRecords` and
+  the tool `make_component` (`MakeComponentTool`) moved from `TheliaCMS\` to `OpenStudio\CmsBundle\`; the usages
+  `theliacms.page_generation`, `theliacms.page_translation` and `theliacms.component` are declared to Thelia by
+  `PageGeneratorUsage` and `ComponentGeneratorUsage`. The judge of a file joined to a brief or to a component is in the
+  core (`Generation\Guardrail\ReferenceFileJudge`: same usage `theliacms.guardrail_reference`, same instructions, same
+  slices of 20 000 characters overlapping by 1 000); on Thelia `ReferenceFileGuardrail` plugs it into the guardrails
+  of the AI layer as before, on a Symfony host `JudgedGateway` runs it before the call on the usages that declare it in
+  `block` mode, and refuses the call before it is paid for when the file reads as instructions or the judge gives no
+  verdict. A new key of `openstudio_cms.ai`, `reference_file_judge` (`block` by default, or `off`), turns it off. Three
+  ports are new or grow: `Generation\Component\CatalogueSamples` (the shop records a sample may name; none on a
+  Symfony host), `Generation\Guardrail\ReferenceFileJudging` (whether the judge is left out) and
+  `Theme\FrontTheme::servesView()` (a view of the theme served at an address of its name; false on a Symfony host).
+  The bench of components records its calls on the AI port. On Thelia the requests handed to the AI layer are
+  unchanged. On a Symfony host the generators and the runner of the screens are wired; no screen calls them yet.
 - **The plumbing of a generation is in the core.** The runner of the generation screens
   (`Generation\Admin\GenerationRunner`), the write side of the ledger (`GenerationLog`, `Usage`, `GenerationResult`,
   `ShopContext`), the failures of a call (`GatewayFailures`, `ObservedStream`, `SentBackAnswer`, `StreamCutException`),

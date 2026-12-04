@@ -116,4 +116,14 @@ final readonly class TwigFrontTheme implements FrontTheme
     {
         return $this->headingLooks;
     }
+
+    /**
+     * No route of the bundle serves a view of the theme by its name on a
+     * Symfony host: an address that matches a route of the application is
+     * answered by that route, which the checker reads first.
+     */
+    public function servesView(string $view): bool
+    {
+        return false;
+    }
 }

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation;
+namespace OpenStudio\CmsBundle\Generation;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentSchema;
@@ -32,36 +32,13 @@ use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
 use OpenStudio\CmsBundle\Generation\Ai\ObservedStream;
 use OpenStudio\CmsBundle\Generation\Ai\SentBackAnswer;
 use OpenStudio\CmsBundle\Generation\Ai\StreamCutException;
-use OpenStudio\CmsBundle\Generation\DocumentProblem;
-use OpenStudio\CmsBundle\Generation\EditorValues;
-use OpenStudio\CmsBundle\Generation\GenerationException;
-use OpenStudio\CmsBundle\Generation\GenerationLog;
-use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
-use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
-use OpenStudio\CmsBundle\Generation\GenerationRequest;
-use OpenStudio\CmsBundle\Generation\GenerationResult;
-use OpenStudio\CmsBundle\Generation\GeneratorSettings;
-use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
-use OpenStudio\CmsBundle\Generation\PageGeneration;
-use OpenStudio\CmsBundle\Generation\PageHeader;
-use OpenStudio\CmsBundle\Generation\RunDetails;
 use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
 use OpenStudio\CmsBundle\Generation\Tool\ImportImageTool;
+use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
 use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
-use OpenStudio\CmsBundle\Generation\TranslationGraft;
-use OpenStudio\CmsBundle\Generation\Usage;
-use OpenStudio\CmsBundle\Generation\WebPageRead;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use Psr\Log\LoggerInterface;
-use Thelia\Domain\Ai\AiAudience;
-use Thelia\Domain\Ai\AiCapability;
-use Thelia\Domain\Ai\AiTier;
-use Thelia\Domain\Ai\AiTransparency;
-use Thelia\Domain\Ai\AsAiUsage;
-use Thelia\Domain\Ai\Guardrail\GuardrailMode;
-use TheliaCMS\Generation\Guardrail\ReferenceFileGuardrail;
-use TheliaCMS\Generation\Tool\MakeComponentTool;
 
 /**
  * Asks the model for a document and hands back one the site can store.
@@ -84,28 +61,6 @@ use TheliaCMS\Generation\Tool\MakeComponentTool;
  * content of a web page. A file joined to the brief goes the same way from
  * the first turn, as untrusted content of a document named after the file.
  */
-#[AsAiUsage(
-    id: 'theliacms.page_generation',
-    purpose: 'Write a page of the site, or change or rewrite a section of it, from a brief typed by the editor.',
-    audience: AiAudience::Admin,
-    tier: AiTier::Advanced,
-    capabilities: [AiCapability::StructuredOutput, AiCapability::Tools, AiCapability::Streaming],
-    transparency: AiTransparency::Generative,
-    // A file joined to the brief that instructs rather than documents is
-    // refused before the call; the merchant may set the mode per usage.
-    guardrails: [ReferenceFileGuardrail::NAME => GuardrailMode::Block],
-)]
-// A translation keeps the sections, the components and the images of its
-// source and only writes its texts again: a usage of its own, at a lighter
-// tier, which the merchant may raise or budget apart in the AI settings.
-#[AsAiUsage(
-    id: 'theliacms.page_translation',
-    purpose: 'Translate a page of the site, or the content of a catalogue item, from another language of the site.',
-    audience: AiAudience::Admin,
-    tier: AiTier::Standard,
-    capabilities: [AiCapability::StructuredOutput, AiCapability::Tools, AiCapability::Streaming],
-    transparency: AiTransparency::Generative,
-)]
 final readonly class PageGenerator implements PageGeneration
 {
     public const string USAGE = 'theliacms.page_generation';

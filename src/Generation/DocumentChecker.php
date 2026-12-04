@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Generation;
+namespace OpenStudio\CmsBundle\Generation;
 
 use OpenStudio\CmsBundle\Address\Holding;
 use OpenStudio\CmsBundle\Address\PageAddresses;
@@ -26,8 +26,6 @@ use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
-use OpenStudio\CmsBundle\Generation\DocumentProblem;
-use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -35,14 +33,12 @@ use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException as RoutingResourceNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Core\Template\Exception\ResourceNotFoundException;
-use Thelia\Core\Template\Parser\ParserResolver;
-use Thelia\Core\Template\TemplateHelperInterface;
 
 /**
  * What a generated document says against what the site holds, once its shape
@@ -92,8 +88,7 @@ final readonly class DocumentChecker
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private RouterInterface $router,
-        private ParserResolver $parserResolver,
-        private TemplateHelperInterface $templateHelper,
+        private FrontTheme $theme,
         private KnownIcons $icons,
         private PageAddresses $addresses,
         private MediaLibrary $media,
@@ -625,28 +620,12 @@ final readonly class DocumentChecker
     }
 
     /**
-     * Whether the active front theme serves this view by its name: the
-     * template exists, and the theme does not declare it internal (a layout,
-     * a step of the checkout), which the core answers with a 404.
+     * Whether the active front theme serves this view by its name (the theme
+     * port answers: the template exists, and the theme does not declare it
+     * internal, which the host answers with a 404).
      */
     private function isViewOfTheTheme(string $view): bool
     {
-        if ('' === $view) {
-            return false;
-        }
-
-        try {
-            $theme = $this->templateHelper->getActiveFrontTemplate();
-
-            if (\in_array($view, $theme->getInternalViews(), true)) {
-                return false;
-            }
-
-            $this->parserResolver->getParser($theme->getAbsolutePath(), $view);
-
-            return true;
-        } catch (ResourceNotFoundException) {
-            return false;
-        }
+        return '' !== $view && $this->theme->servesView($view);
     }
 }
