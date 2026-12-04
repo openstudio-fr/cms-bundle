@@ -113,6 +113,40 @@ final class ComponentScreenContractTest extends AdminScreenTestCase
         self::assertSame(0, $screen->filterXPath('//script[contains(@src, "cms-admin.js")]')->count(), 'The layout of Thelia has its own script for modals: the one of the bundle is loaded by the layout of a Symfony host only.');
     }
 
+    public function testTheFrameIsDrawnInTheLanguageTheScreensAreShownInNotInTheOneBeingEdited(): void
+    {
+        [$shown, $edited] = $this->twoLocales();
+        $this->openScreen('/admin/cms/pages?edit_locale='.$edited);
+
+        $screen = $this->openScreen(self::COMPONENTS.'/cms:richtext');
+
+        self::assertSame($shown, $this->frameLocale($screen), 'The language of the screens: the language edited is the one of the page a section is added to.');
+        self::assertSame($shown, (string) $screen->filterXPath('//*[@data-testid="cms-component-language"]/option[@selected]')->attr('value'));
+    }
+
+    public function testTheLanguageOfTheScreensTheSiteDoesNotHaveLeavesTheFirstLanguageChosenByDefault(): void
+    {
+        [$shown] = $this->twoLocales();
+        $lang = LangQuery::create()->filterByLocale($shown)->findOne();
+        self::assertNotNull($lang);
+        $lang->setActive(0)->save();
+        Lang::resetActiveLangsCache();
+        Lang::resetDefaultLanguageCache();
+
+        try {
+            $screen = $this->openScreen(self::COMPONENTS.'/cms:richtext');
+            $locales = $screen->filterXPath('//*[@data-testid="cms-component-language"]/option')->each(static fn (Crawler $option): string => (string) $option->attr('value'));
+
+            self::assertSame($shown, $this->frameLocale($screen), 'The frame is drawn in the language of the screens all the same.');
+            self::assertNotContains($shown, $locales, 'The site no longer has it.');
+            self::assertNotSame([], $locales);
+            self::assertSame($locales[0], (string) $screen->filterXPath('//*[@data-testid="cms-component-language"]/option[@selected]')->attr('value'), 'The first language of the site is the one chosen, not a language no page can be written in.');
+        } finally {
+            Lang::resetActiveLangsCache();
+            Lang::resetDefaultLanguageCache();
+        }
+    }
+
     protected function openScreen(string $url): Crawler
     {
         return $this->screen($url);
@@ -206,6 +240,8 @@ final class ComponentScreenContractTest extends AdminScreenTestCase
         parent::tearDown();
 
         LangTableMap::clearInstancePool();
+        Lang::resetActiveLangsCache();
+        Lang::resetDefaultLanguageCache();
     }
 
     protected function aLocaleSwitchedOff(): string
@@ -220,6 +256,13 @@ final class ComponentScreenContractTest extends AdminScreenTestCase
     protected function bumpDraftVersion(int $pageId, string $locale): void
     {
         $this->getPropelConnection()->exec(\sprintf("UPDATE cms_page_content SET draft_version = draft_version + 1 WHERE page_id = %d AND locale = '%s'", $pageId, $locale));
+    }
+
+    protected function giveTheCandidateTheId(int $candidate, int $id): void
+    {
+        $connection = $this->getPropelConnection();
+        $connection->exec(\sprintf('DELETE FROM cms_page_generation WHERE id = %d AND id <> %d', $id, $candidate));
+        $connection->exec(\sprintf('UPDATE cms_page_generation SET id = %d WHERE id = %d', $id, $candidate));
     }
 
     protected function publishedHtml(int $pageId, string $locale): ?string

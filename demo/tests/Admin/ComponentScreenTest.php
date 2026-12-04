@@ -231,6 +231,12 @@ final class ComponentScreenTest extends WebTestCase
         $this->connection()->executeStatement('UPDATE '.DbalPageContentRows::TABLE.' SET draft_version = draft_version + 1 WHERE page_id = ? AND locale = ?', [$pageId, $locale]);
     }
 
+    protected function giveTheCandidateTheId(int $candidate, int $id): void
+    {
+        $this->connection()->executeStatement('DELETE FROM cms_page_generation WHERE id = ? AND id <> ?', [$id, $candidate]);
+        $this->connection()->executeStatement('UPDATE cms_page_generation SET id = ? WHERE id = ?', [$id, $candidate]);
+    }
+
     protected function publishedHtml(int $pageId, string $locale): ?string
     {
         $html = $this->connection()->fetchOne('SELECT published_html FROM '.DbalPageContentRows::TABLE.' WHERE page_id = ? AND locale = ?', [$pageId, $locale]);
@@ -248,8 +254,10 @@ final class ComponentScreenTest extends WebTestCase
         $this->siteComponents()->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
         $this->sectionCatalog()->reset();
         $candidate = $this->givenACandidate(PriceTable::component());
+        // A call that wrote no component offers to ask again where a component is made.
+        $nothingMade = $this->givenACandidateThatIsAlreadyThere('PriceTable');
 
-        foreach ([self::COMPONENTS, self::COMPONENTS.'/cms:richtext', self::COMPONENTS.'/Site:PriceTable', self::SITE.'/new', self::SITE.'/candidates/'.$candidate] as $url) {
+        foreach ([self::COMPONENTS, self::COMPONENTS.'/cms:richtext', self::COMPONENTS.'/Site:PriceTable', self::SITE.'/new', self::SITE.'/candidates/'.$candidate, self::SITE.'/candidates/'.$nothingMade] as $url) {
             $screen = $this->openScreen($url);
 
             self::assertSame(0, $screen->filterXPath(self::GENERATOR)->count(), $url.' draws something of the generator.');

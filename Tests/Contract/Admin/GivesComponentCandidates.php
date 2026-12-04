@@ -48,4 +48,24 @@ trait GivesComponentCandidates
             document: ComponentCandidates::documentOf($component, null, $basedOn, null === $basedOn ? '' : 'A variant.'),
         ));
     }
+
+    /**
+     * A call that wrote no component because the site already has what was asked: the row names the component.
+     *
+     * @return int the row of the ledger, the id of the candidate
+     */
+    protected function givenACandidateThatIsAlreadyThere(string $existing, string $reason = 'It already shows plans.'): int
+    {
+        return $this->generationLedger()->add(new LedgerValues(
+            targetType: GenerationTarget::TYPE_COMPONENT,
+            targetId: 0,
+            locale: 'fr_FR',
+            kind: 'generate',
+            status: GenerationHistory::STATUS_DONE,
+            prompt: 'A table of prices.',
+            turns: 1,
+            costUsd: '0.0100',
+            document: ComponentCandidates::documentOf(null, $existing, null, $reason),
+        ));
+    }
 }

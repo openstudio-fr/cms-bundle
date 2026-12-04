@@ -130,6 +130,27 @@ trait ComponentPreviewContract
         self::assertStringContainsString('.cms-site--price-table .plan--featured', $answer['body'], 'Its stylesheet is printed scoped.');
     }
 
+    public function testThePageOfTheFrameIsMarkedNotToBeIndexedInItsOwnRobotsMeta(): void
+    {
+        $robots = (new Crawler($this->fetchPreview('GET', $this->link(RichTextSection::NAME))['body']))->filterXPath('//meta[@name="robots"]');
+
+        self::assertSame(1, $robots->count(), 'Not only the header says it.');
+        self::assertStringContainsString('noindex', (string) $robots->attr('content'));
+        self::assertStringContainsString('nofollow', (string) $robots->attr('content'));
+    }
+
+    public function testAStylesheetThatClosesItsOwnTagCannotLeaveTheStyleElementOfTheFrame(): void
+    {
+        $this->siteComponents()->save(PriceTable::component(css: '.plan::after { content: "</style><script>alert(1)</script>"; }'), SiteComponentRepository::STATUS_READY);
+        $this->sectionCatalog()->reset();
+
+        $answer = $this->fetchPreview('GET', $this->link('Site:PriceTable'));
+
+        self::assertSame(200, $answer['status']);
+        self::assertStringNotContainsString('<script>alert(1)', $answer['body']);
+        self::assertStringContainsString('\\3c /style>', $answer['body'], 'The "<" is written as a CSS escape.');
+    }
+
     public function testACandidateIsDrawnWithItsSampleBeforeAnythingIsKept(): void
     {
         $candidate = $this->givenACandidate(PriceTable::component(css: '.plan--featured { border: 1px solid; }'));

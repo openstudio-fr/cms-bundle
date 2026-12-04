@@ -106,6 +106,12 @@ trait ComponentScreenContract
     /** The first of `twoLocales()`. */
     abstract protected function locale(): string;
 
+    /**
+     * The row of the ledger a candidate is stored in takes this id, the row that had it (if any) is dropped: the unknown
+     * ids the screens answer 404 to are only told from a fallback on the first row when that row is a candidate.
+     */
+    abstract protected function giveTheCandidateTheId(int $candidate, int $id): void;
+
     public function testTheListShowsEachComponentWithItsOriginItsUsageAndItsAvailability(): void
     {
         $before = (int) $this->cell($this->openScreen(self::COMPONENTS), 'pages', RichTextSection::NAME)->attr('data-pages');
@@ -478,6 +484,70 @@ trait ComponentScreenContract
         self::assertCount(1, $this->draftSections($id));
     }
 
+    public function testTheSwitchSaysWhatItDidAndTheAddressOfTheSwitchIsNotReachedByAGet(): void
+    {
+        $this->toggle(ImageSection::NAME, false);
+        $said = $this->sayings(null);
+        self::assertStringContainsString('no longer offered to the generator', $said);
+
+        $this->toggle(ImageSection::NAME, true);
+        $said = $this->sayings(null);
+        self::assertStringContainsString('is offered to the generator again', $said);
+        self::assertStringNotContainsString('no longer', $said);
+
+        // A route that takes a GET would answer 403 to who may only read (the page of a component named so says 404).
+        $this->signInWithRights([CmsResources::SETTINGS => [AccessLevel::View]]);
+        self::assertSame(404, $this->sendRequest('GET', self::COMPONENTS.'/availability'));
+    }
+
+    public function testAComponentIsAddedToAPageByAPostOnly(): void
+    {
+        $id = $this->givenAPage('Not by a get', [$this->intro('Un')]);
+
+        self::assertSame(405, $this->sendRequest('GET', $this->addUrl(RichTextSection::NAME).'?page='.$id.'&language='.$this->locale()));
+        self::assertCount(1, $this->draftSections($id));
+    }
+
+    public function testNoLanguagePostedIsTheLanguageBeingEdited(): void
+    {
+        $id = $this->givenAPage('No language posted', [$this->intro('Un')]);
+        $values = $this->controlValues(RichTextSection::NAME);
+        // The select of the language belongs to the form of the controls: it is posted with them, and a script need not.
+        unset($values['language']);
+
+        self::assertSame(302, $this->sendRequest('POST', $this->addUrl(RichTextSection::NAME), ['page' => $id] + $values));
+
+        self::assertStringStartsWith(\sprintf('/admin/cms/pages/%d/content', $id), (string) parse_url($this->lastLocation(), \PHP_URL_PATH), 'The editor lands on the content of the page, not back on the component.');
+        self::assertCount(2, $this->draftSections($id), 'The section is added in the language being edited.');
+    }
+
+    /**
+     * The sample of a component of the site is not checked when it is saved: a choice outside its list is a sample the
+     * component refuses when its controls are drawn.
+     */
+    public function testAComponentWhoseSampleItRefusesHasItsPageWithoutControlsAndWithoutTheFormThatAddsItToAPage(): void
+    {
+        $this->siteComponents()->save(PriceTable::component(sample: ['plans' => [['name' => 'Basic']], 'tone' => 'purple']), SiteComponentRepository::STATUS_READY);
+        $this->sectionCatalog()->reset();
+
+        $screen = $this->openScreen(self::COMPONENTS.'/Site:PriceTable');
+
+        self::assertSame(0, $screen->filterXPath('//form[@id="cms-component-controls"]')->count(), 'Nothing to type in.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-component-add-to-page"]')->count(), 'Without the values, nothing to add to a page.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-site-component-frame"]')->count(), 'The frame stays, and says why.');
+    }
+
+    public function testAComponentOfTheSiteThatIsPutAwayIsToldNotOffered(): void
+    {
+        $this->givenThePriceTable(SiteComponentRepository::STATUS_READY);
+        self::assertStringNotContainsString('Not offered to the generator', $this->openScreenBody(self::COMPONENTS.'/Site:PriceTable'));
+
+        $this->sectionAvailability()->setOffered('Site:PriceTable', false);
+        $this->sectionCatalog()->reset();
+
+        self::assertStringContainsString('Not offered to the generator', $this->openScreenBody(self::COMPONENTS.'/Site:PriceTable'));
+    }
+
     public function testEveryWriteOfTheScreensWithoutTheTokenIsRefused(): void
     {
         $this->givenThePriceTable(SiteComponentRepository::STATUS_DRAFT);
@@ -692,6 +762,134 @@ trait ComponentScreenContract
         self::assertSame(404, $this->sendRequest('POST', self::SITE.'/candidates/'.$candidate.'/keep', ['_token' => $this->scriptToken($screen)]), 'Nor can it be posted to.');
     }
 
+    public function testAnUnknownCandidateHasNoScreenAndIsNotKeptAsAnotherOne(): void
+    {
+        $candidate = $this->givenACandidate(PriceTable::component());
+        $this->giveTheCandidateTheId($candidate, 1);
+        $token = $this->scriptToken($this->openScreen(self::SITE.'/candidates/1'));
+
+        self::assertSame(404, $this->sendRequest('GET', self::SITE.'/candidates/2147483000'), 'Not the first candidate under another number.');
+        self::assertSame(404, $this->sendRequest('POST', self::SITE.'/candidates/2147483000/keep', ['_token' => $token]));
+        self::assertNull($this->siteComponents()->find('PriceTable'), 'Nothing is kept as the first candidate.');
+    }
+
+    public function testTheScreenOfACandidateLeadsBackToTheComponentItWasKeptAsAndCountsItsPages(): void
+    {
+        $this->givenThePriceTable(SiteComponentRepository::STATUS_READY);
+        $this->givenAPage('Holds it', [new Section('plans', 'Site:PriceTable', PriceTable::component()->sample)]);
+        $candidate = $this->givenACandidate(PriceTable::component(css: '.plan { padding: 1rem; }'), $this->siteComponents()->idOf('PriceTable'));
+
+        $screen = $this->openScreen(self::SITE.'/candidates/'.$candidate);
+
+        self::assertSame(1, $screen->filterXPath('//header//a[@href="'.self::COMPONENTS.'/Site:PriceTable"]')->count(), 'The way back is the component.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-site-candidate-pages-open"]')->count(), 'The pages that hold the component are offered.');
+
+        $other = $this->givenACandidate(new SiteComponent('Other', 'Other', 'Another one.', [], [], '<p>Other</p>', ''));
+        $alone = $this->openScreen(self::SITE.'/candidates/'.$other);
+
+        self::assertSame(0, $alone->filterXPath('//header//a[@href="'.self::COMPONENTS.'/Site:PriceTable"]')->count());
+        self::assertSame(0, $alone->filterXPath('//*[@data-testid="cms-site-candidate-pages-open"]')->count(), 'A component not kept has no page.');
+    }
+
+    public function testACallThatFoundTheComponentTheSiteHasLinksItOnlyWhileItIsThere(): void
+    {
+        $this->givenThePriceTable(SiteComponentRepository::STATUS_READY);
+        $there = $this->givenACandidateThatIsAlreadyThere('Site:PriceTable');
+        $gone = $this->givenACandidateThatIsAlreadyThere('Site:Gone');
+
+        $link = $this->openScreen(self::SITE.'/candidates/'.$there)->filterXPath('//*[@data-testid="cms-site-component-existing"]');
+        self::assertSame(1, $link->count());
+        self::assertSame(1, $link->filterXPath('.//a[@href="'.self::COMPONENTS.'/Site:PriceTable"]')->count(), 'A component the site holds has its screen.');
+
+        $unlinked = $this->openScreen(self::SITE.'/candidates/'.$gone)->filterXPath('//*[@data-testid="cms-site-component-existing"]');
+        self::assertSame(1, $unlinked->count());
+        self::assertStringContainsString('Site:Gone', $unlinked->text(''), 'The name is said.');
+        self::assertSame(0, $unlinked->filterXPath('.//a')->count(), 'A component the site no longer holds has no link.');
+    }
+
+    public function testAVersionThatBreaksAComponentThatDrawsItIsNotKept(): void
+    {
+        $this->givenThePriceTable(SiteComponentRepository::STATUS_READY);
+        $this->siteComponents()->save(new SiteComponent('PriceCaller', 'Price caller', 'Draws the table.', [], [], '<div class="caller">{{ cms_component("PriceTable", {title: "Our plans"}) }}</div>', ''), SiteComponentRepository::STATUS_READY);
+        $this->sectionCatalog()->reset();
+        $withoutTitle = PriceTable::component();
+        $version = new SiteComponent($withoutTitle->code, $withoutTitle->label, $withoutTitle->description, \array_slice($withoutTitle->props, 1), ['plans' => $withoutTitle->sample['plans']], '<section>{% for plan in props.plans %}<h3>{{ plan.name }}</h3>{% endfor %}</section>', '');
+        $candidate = $this->givenACandidate($version, $this->siteComponents()->idOf('PriceTable'));
+        $form = $this->openScreen(self::SITE.'/candidates/'.$candidate)->filterXPath('//form[@data-testid="cms-site-component-keep"]')->form();
+
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        self::assertSame(self::SITE.'/candidates/'.$candidate, parse_url($this->lastLocation(), \PHP_URL_PATH), 'Back to the candidate.');
+        $said = $this->sayings(null);
+        self::assertStringContainsString('PriceCaller', $said, 'The component that draws it is named.');
+        self::assertSame(PriceTable::TEMPLATE, $this->siteComponents()->find('PriceTable')?->template, 'The component is as it was.');
+    }
+
+    public function testKeepingAVersionDrawsTheDraftsAgainAndTheCatalogueReadsTheNewVersionAfterwards(): void
+    {
+        $this->givenThePriceTable(SiteComponentRepository::STATUS_READY);
+        $id = $this->givenAPage('Holds it', [new Section('plans', 'Site:PriceTable', PriceTable::component()->sample)]);
+        self::assertSame('Our plans', $this->sectionCatalog()->find('Site:PriceTable')?->sample()['title'], 'The catalogue is built before the version is kept.');
+        // The version draws a component of the catalogue: checking its calls builds the catalogue before it is kept.
+        $version = PriceTable::component('<section class="price-table-v2">{{ cms_component("cms:heading", {text: "Plans", level: "h3"}) }}{% for plan in props.plans %}<h3>{{ plan.name }}</h3>{% endfor %}</section>', sample: ['title' => 'Version two', 'plans' => [['name' => 'Basic']]]);
+        $candidate = $this->givenACandidate($version, $this->siteComponents()->idOf('PriceTable'));
+        $form = $this->openScreen(self::SITE.'/candidates/'.$candidate)->filterXPath('//form[@data-testid="cms-site-component-keep"]')->form();
+
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        self::assertStringContainsString('price-table-v2', (string) $this->adminPages()->draftHtml($this->livePage($id), $this->locale()), 'The draft is drawn with the version kept.');
+        self::assertSame('Version two', $this->sectionCatalog()->find('Site:PriceTable')?->sample()['title'], 'The catalogue of the application holds the version kept.');
+        self::assertSame('Version two', $this->controlValues('Site:PriceTable')[SectionFormBuilder::COMPONENT_FORM]['title'], 'The catalogue is read again.');
+    }
+
+    public function testADraftThatCannotBeDrawnAgainWithTheVersionKeptIsLeftAndNamed(): void
+    {
+        // A draft that holds a component the site has since lost: it cannot be drawn again, whatever version is kept.
+        $this->givenThePriceTable(SiteComponentRepository::STATUS_READY);
+        $this->siteComponents()->save(new SiteComponent('Other', 'Other', 'Another one.', [['name' => 'text', 'type' => 'text', 'label' => 'Text']], ['text' => 'Other'], '<p>{{ props.text }}</p>', ''), SiteComponentRepository::STATUS_READY);
+        $this->sectionCatalog()->reset();
+        $id = $this->givenAPage('Holds it', [new Section('plans', 'Site:PriceTable', PriceTable::component()->sample), new Section('other', 'Site:Other', ['text' => 'Other'])]);
+        $before = $this->adminPages()->draftHtml($this->livePage($id), $this->locale());
+        $this->siteComponents()->delete('Other');
+        $this->sectionCatalog()->reset();
+        $version = PriceTable::component('<section class="price-table-v3">{% for plan in props.plans %}<h3>{{ plan.name }}</h3>{% endfor %}</section>');
+        $candidate = $this->givenACandidate($version, $this->siteComponents()->idOf('PriceTable'));
+        $form = $this->openScreen(self::SITE.'/candidates/'.$candidate)->filterXPath('//form[@data-testid="cms-site-component-keep"]')->form();
+
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        $screen = $this->followTheRedirect();
+        self::assertGreaterThan(0, $screen->filterXPath('//*[contains(@class, "cms-toast--warning") or contains(@class, "alert-warning")]')->count(), 'The draft left as it was is named.');
+        self::assertStringContainsString(\sprintf('#%d (%s)', $id, $this->locale()), $this->sayings($screen));
+        self::assertSame($before, $this->adminPages()->draftHtml($this->livePage($id), $this->locale()));
+    }
+
+    public function testAKeptComponentIsNotPromotedAgain(): void
+    {
+        $this->givenThePriceTable(SiteComponentRepository::STATUS_READY);
+        $token = $this->scriptToken($this->openScreen(self::COMPONENTS.'/Site:PriceTable'));
+
+        self::assertSame(302, $this->sendRequest('POST', self::SITE.'/PriceTable/promote', ['_token' => $token]));
+
+        self::assertSame(self::COMPONENTS.'/Site:PriceTable', parse_url($this->lastLocation(), \PHP_URL_PATH));
+        self::assertSame(0, $this->followTheRedirect()->filterXPath('//*[contains(@class, "cms-toast--success") or contains(@class, "alert-success")]')->count(), 'Nothing was promoted: nothing is said.');
+        self::assertSame(SiteComponentRepository::STATUS_READY, $this->siteComponents()->status('PriceTable'));
+    }
+
+    public function testTheCatalogueReadsTheExampleAfterItIsRewritten(): void
+    {
+        $this->givenThePriceTable(SiteComponentRepository::STATUS_READY);
+        $values = $this->controlValues('Site:PriceTable');
+        $values[SectionFormBuilder::COMPONENT_FORM] = $this->typedPlans('Typed again');
+        self::assertSame('Our plans', $this->sectionCatalog()->find('Site:PriceTable')?->sample()['title'], 'The catalogue is built before the gesture.');
+
+        self::assertSame(302, $this->sendRequest('POST', self::SITE.'/PriceTable/sample', $values));
+
+        self::assertSame('Typed again', $this->sectionCatalog()->find('Site:PriceTable')?->sample()['title'], 'The catalogue of the application holds the new example.');
+
+        self::assertSame('Typed again', $this->controlValues('Site:PriceTable')[SectionFormBuilder::COMPONENT_FORM]['title'], 'The controls of the page start from the new example.');
+    }
+
     public function testWhatTheSiteDoesNotHoldCannotBeChanged(): void
     {
         $token = $this->scriptToken($this->openScreen(self::COMPONENTS));
@@ -771,6 +969,13 @@ trait ComponentScreenContract
     private function intro(string $text): Section
     {
         return new Section('intro', RichTextSection::NAME, ['html' => \sprintf('<h2>Intro</h2><p>%s</p>', $text)]);
+    }
+
+    private function openScreenBody(string $url): string
+    {
+        $this->openScreen($url);
+
+        return $this->lastBody();
     }
 
     private function addUrl(string $name): string

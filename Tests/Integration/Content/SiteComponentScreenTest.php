@@ -415,6 +415,29 @@ final class SiteComponentScreenTest extends AdminScreenTestCase
         self::assertSame(1, $screen->filter('[data-testid="cms-site-component-request"]')->count(), 'The editor may ask again.');
     }
 
+    public function testAnEmptyRequestIsSaidAndNeverSentToTheGenerator(): void
+    {
+        $this->getService(SiteComponentRepository::class)->save(PriceTable::component(), SiteComponentRepository::STATUS_READY);
+        $this->getService(SectionCatalog::class)->reset();
+        $token = $this->tokenOfTheForm($this->screen(self::NEW), self::GENERATE);
+
+        self::assertSame(302, $this->send('POST', self::GENERATE, ['_token' => $token, 'request' => "  \n "]));
+
+        self::assertSame(self::NEW, parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_PATH));
+        self::assertSame(1, $this->screen(self::NEW)->filter('.alert-danger, .cms-toast--danger')->count(), 'The editor is told to say what the component is for.');
+        self::assertSame([], $this->api->requests, 'The API is not called.');
+
+        self::assertSame(302, $this->send('POST', self::GENERATE, ['_token' => $token, 'request' => '', 'component' => 'PriceTable']));
+        self::assertSame('/admin/cms/components/Site:PriceTable', parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_PATH), 'Back to the component it was asked for.');
+        self::assertSame([], $this->api->requests);
+    }
+
+    public function testTheGeneratorIsReachedByAPostOnly(): void
+    {
+        self::assertSame(405, $this->send('GET', self::GENERATE));
+        self::assertSame([], $this->api->requests);
+    }
+
     public function testSeeingTheComponentsIsNotTheRightToMakeOne(): void
     {
         $token = $this->tokenOfTheForm($this->screen(self::NEW), self::GENERATE);
