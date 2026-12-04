@@ -33,7 +33,7 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
  */
 final class ScriptedGateway implements Gateway
 {
-    /** @var list<GatewayResponse|list<StreamText|StreamEnd>|\Throwable|array{cut: list<StreamText>, failure: \Throwable}> */
+    /** @var list<GatewayResponse|list<StreamText|StreamEnd>|\Throwable|array{cut: list<StreamText|StreamProgress>, failure: \Throwable}> */
     private array $queue = [];
 
     /** @var list<GatewayRequest> every request received, in order */
@@ -112,13 +112,16 @@ final class ScriptedGateway implements Gateway
     }
 
     /**
-     * Queues a stream that gives a text for every piece and then fails, as a provider dropping half way does.
+     * Queues a stream that gives a text for every piece and then fails, as a provider dropping half way does. A stream
+     * of tool calls alone is cut with no text and the calls given: each one reaches the reader as a StreamProgress (the
+     * host's event for a call received), after the texts.
      *
-     * @param list<string> $deltas
+     * @param list<string>                                               $deltas
+     * @param list<\OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall> $toolCalls
      */
-    public function cutAfter(array $deltas, GatewayRefusal $failure): self
+    public function cutAfter(array $deltas, GatewayRefusal $failure, array $toolCalls = []): self
     {
-        $this->queue[] = ['cut' => array_map(static fn (string $text): StreamText => new StreamText($text), $deltas), 'failure' => $failure];
+        $this->queue[] = ['cut' => [...array_map(static fn (string $text): StreamText => new StreamText($text), $deltas), ...array_map(static fn (): StreamProgress => new StreamProgress(), $toolCalls)], 'failure' => $failure];
 
         return $this;
     }

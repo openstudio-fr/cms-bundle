@@ -246,6 +246,25 @@ final class GenerationRunTrackingTest extends CmsIntegrationTestCase
         self::assertSame(0.005, $this->getService(GenerationLog::class)->spentSince(new \DateTimeImmutable('-1 hour')), 'The spend of the site counts it.');
     }
 
+    public function testAStreamOfToolCallsAloneCutHalfWayCountsAsReceivedAndIsAskedAgainOnce(): void
+    {
+        $page = $this->createPage('Nos services', published: false);
+        $cutLog = $this->coreLog('0.004000');
+        $this->api
+            ->cutAfter([], new AiProviderUnavailableException('anthropic-main', true, 'overloaded_error', null, $cutLog), [new AiToolCall('toolu_1', 'search_pages', ['query' => 'tarif'])])
+            ->streamed([], FakeAiGateway::response(self::document(), logId: 778));
+        $observer = new ObservingProbe();
+
+        $result = $this->pages()->generate($this->request($page), $observer);
+
+        self::assertCount(2, $this->api->requests, 'A call received is something received: the cut is asked again, not failed.');
+        self::assertSame(1, $observer->cuts, 'The screen is told.');
+        self::assertSame(1, $result->turns, 'A cut is not a turn.');
+        $row = CmsPageGenerationQuery::create()->findPk($result->logId);
+        self::assertSame([1, 0, 778], [(int) $row?->getRetries(), (int) $row->getCorrections(), (int) $row->getLogId()]);
+        self::assertSame('0.005000', $row->getCostUsd(), 'The cost of the cut request is added.');
+    }
+
     public function testAStreamThatEndsWithoutItsLastEventIsAskedAgainOnce(): void
     {
         $page = $this->createPage('Nos services', published: false);
