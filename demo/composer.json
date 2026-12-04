@@ -12,6 +12,8 @@
         "mathiasreker/php-svg-optimizer": "^10.0",
         "openstudio/ux-showcase-bundle": "^0.5",
         "smalot/pdfparser": "^2.13",
+        "symfony/ai-anthropic-platform": "^0.15",
+        "symfony/ai-platform": "^0.15",
         "symfony/cache": "7.4.*",
         "symfony/clock": "7.4.*",
         "symfony/console": "7.4.*",

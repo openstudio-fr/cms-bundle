@@ -42,6 +42,8 @@ final class SettingsScreenTest extends WebTestCase
     protected function tearDown(): void
     {
         $this->clean();
+        unset($_SERVER['DEMO_AI'], $_ENV['DEMO_AI']);
+        putenv('DEMO_AI');
 
         parent::tearDown();
     }
@@ -55,6 +57,27 @@ final class SettingsScreenTest extends WebTestCase
         self::assertSame(0, $screen->filterXPath('//*[contains(@name, "generator") or contains(@name, "aiLabel") or contains(@name, "textMaxTokens")]')->count());
         self::assertSame(0, $screen->filterXPath('//a[contains(@href, "/ai/")]')->count());
         self::assertSame(1, $screen->filterXPath('//form[@name="cms_settings"]')->count(), 'The rest of the screen is there.');
+    }
+
+    /**
+     * The AI card of a host that runs the AI (`DEMO_AI=mock`, the simulated platform): the card is drawn with the fields it
+     * holds, no usage lacks a model so no reason is given, and the host has no AI screen of its own, so no link to one.
+     */
+    public function testTheCardOfTheGeneratorIsDrawnWhereTheAiIsConfigured(): void
+    {
+        self::ensureKernelShutdown();
+        $_SERVER['DEMO_AI'] = $_ENV['DEMO_AI'] = 'mock';
+        putenv('DEMO_AI=mock');
+        $this->startScreenHost();
+        $this->clean();
+
+        $screen = $this->openScreen(self::SETTINGS);
+
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-settings-generator"]')->count());
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-settings-generator"]//*[contains(@name, "generatorMaxTokens")]')->count(), 'The fields of the card are in the form.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-settings-ai-unavailable"]')->count(), 'Every usage has a model: no reason to give.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-settings-effort-help"]//a')->count(), 'No AI screen to link to: the configuration is where it is set.');
+        self::assertSame(1, $screen->filterXPath('//form[@name="cms_settings"]')->count());
     }
 
     public function testAModeAndGeneratorValuesPostedAnywayAreRefusedAndNeitherReadNorSaved(): void

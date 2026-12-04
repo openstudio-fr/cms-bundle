@@ -67,9 +67,9 @@ final class GatewayRefusal extends \RuntimeException
      * A stream that closed without its end: a provider down that may be tried again, with nothing of a provider in it.
      * `$withoutItsEnd` tells it from a failure the provider reported.
      */
-    public static function endedWithoutItsEnd(?\Throwable $previous = null): self
+    public static function endedWithoutItsEnd(?\Throwable $previous = null, ?int $logId = null): self
     {
-        return new self('The AI provider does not answer.', RefusalKind::ProviderDown, null, true, previous: $previous, withoutItsEnd: true);
+        return new self('The AI provider does not answer.', RefusalKind::ProviderDown, $logId, true, previous: $previous, withoutItsEnd: true);
     }
 
     public static function unknownUsage(?int $logId = null, ?\Throwable $previous = null): self

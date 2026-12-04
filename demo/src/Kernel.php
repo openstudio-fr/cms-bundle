@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Ai\SimulatedPlatform;
 use App\Controller\SignInController;
 use App\Place\ProbePlaceWriter;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
@@ -41,6 +42,8 @@ use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
+use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
@@ -49,6 +52,7 @@ use OpenStudio\CmsBundle\Http\Admin\AdminNavigation;
 use OpenStudio\CmsBundle\Http\PageCacheListener;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Maintenance\MaintenancePurges;
 use OpenStudio\CmsBundle\Media\Admin\MediaCatalog;
 use OpenStudio\CmsBundle\Media\Icon\IconCitations;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
@@ -102,6 +106,8 @@ use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Storage\Transactions;
+use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
+use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
 use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
@@ -169,7 +175,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').(self::hasShowcase() ? '' : '|no-showcase');
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI')).(self::hasShowcase() ? '' : '|no-showcase');
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -182,6 +188,17 @@ final class Kernel extends BaseKernel
     private static function variable(string $name): string
     {
         return (string) ($_SERVER[$name] ?? $_ENV[$name] ?? (false === ($value = getenv($name)) ? '' : $value));
+    }
+
+    /**
+     * `openstudio_cms.ai` of the demonstration host: none by default (no generator, as before the AI port), and with
+     * `DEMO_AI=mock` the simulated platform of `symfony/ai-platform` with a made-up model for each range, so that no key is needed.
+     */
+    private function ai(): ?AiConfiguration
+    {
+        return 'mock' === self::variable('DEMO_AI')
+            ? new AiConfiguration(SimulatedPlatform::class, ['fast' => 'mock-fast', 'standard' => 'mock-standard', 'advanced' => 'mock-advanced'], effort: AiConfiguration::EFFORT_ANTHROPIC)
+            : null;
     }
 
     private static function hasShowcase(): bool
@@ -292,8 +309,13 @@ final class Kernel extends BaseKernel
                 ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
                 ['locale' => 'de_DE', 'code' => 'de', 'title' => 'Deutsch', 'active' => false],
             ],
-        ));
+        ), ai: $this->ai());
         $services->set(SignInController::class)->tag('controller.service_arguments');
+
+        if ('mock' === self::variable('DEMO_AI')) {
+            // The platform of `openstudio_cms.ai`: the simulated one of the package, which the tests of the gateway script and read.
+            $services->set(SimulatedPlatform::class)->public();
+        }
         // A writer of a place of the application: the tag is autoconfigured.
         $services->set(ProbePlaceWriter::class);
 
@@ -397,6 +419,13 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.CmsSettings::class, CmsSettings::class)->public();
             $services->alias('test.'.ProvenanceMarks::class, ProvenanceMarks::class)->public();
             $services->alias('test.'.CmsComponentLibrary::class, CmsComponentLibrary::class)->public();
+            $services->alias('test.'.CallCosts::class, CallCosts::class)->public();
+            $services->alias('test.'.DbalAiUsageLog::class, DbalAiUsageLog::class)->public();
+            $services->alias('test.'.MaintenancePurges::class, MaintenancePurges::class)->public();
+
+            if ('mock' === self::variable('DEMO_AI')) {
+                $services->alias('test.'.Gateway::class, Gateway::class)->public();
+            }
         }
     }
 

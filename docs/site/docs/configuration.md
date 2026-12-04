@@ -49,6 +49,19 @@ The route `cms.component.preview` (`/cms-component-preview/{subject}/{locale}/{e
 | `$signInRoute` | string | Required | The route an anonymous visitor of a screen is sent to, with `_target_path` |
 | `$site` | `SiteConfiguration` | `new SiteConfiguration()` | The values below |
 | `$pageController` | `?string` | `PageController::class` | The controller set on a request whose path is a page address; `null` leaves `_controller` unset for your application to serve the page |
+| `$ai` | `?AiConfiguration` | `null` | `openstudio_cms.ai`, the AI of the generator: see below. With it and `symfony/ai-platform` installed the host has the AI gateway; without, no generator |
+
+## `openstudio_cms.ai`
+
+Built with `AiConfiguration::fromArray()` and given as the `$ai` argument. The page [AI on a Symfony host](ai.md) explains each key and gives an example with Anthropic.
+
+| Key | Type | Default | Effect |
+|---|---|---|---|
+| `platform` | string | None: required | The id of the service that is the `PlatformInterface` of the application |
+| `models` | map of `fast`, `standard`, `advanced` to a model name | `[]` | The model of each range of usages; a usage with no model is unavailable |
+| `usages` | map of usage id to a model name | `[]` | The model of one usage, before the model of its range |
+| `prompt_retention_days` | integer, at least 1 | `30` | The days the prompt of a call stays in the usage log, before `openstudio_cms:maintenance:purge` empties it |
+| `effort` | `none` or `anthropic` | `none` | How the effort of a request reaches the platform: `anthropic` sends `output_config.effort`, `none` drops it |
 
 ## `SiteConfiguration`
 

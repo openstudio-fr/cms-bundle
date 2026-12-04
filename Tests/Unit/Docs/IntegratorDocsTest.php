@@ -52,6 +52,20 @@ final class IntegratorDocsTest extends TestCase
         self::assertSame([], $this->missingFrom(self::CONFIGURATION_PAGE, $values), 'Values of SiteConfiguration missing from docs/site/docs/'.self::CONFIGURATION_PAGE.'.');
     }
 
+    public function testEveryKeyOfTheAiConfigurationAndItsArgumentAreInTheConfigurationReference(): void
+    {
+        preg_match('/public const array KEYS = \\[([^\\]]+)\\]/', $this->source('src/Symfony/Ai/AiConfiguration.php'), $declared);
+        preg_match_all("/'([a-z_]+)'/", $declared[1] ?? '', $matches);
+        $keys = $matches[1];
+
+        self::assertContains('prompt_retention_days', $keys, 'The reading of the keys finds the last one.');
+        self::assertSame([], $this->missingFrom(self::CONFIGURATION_PAGE, [...$keys, '$ai', 'openstudio_cms.ai']), 'Keys of openstudio_cms.ai missing from docs/site/docs/'.self::CONFIGURATION_PAGE.'.');
+
+        foreach ($keys as $key) {
+            self::assertStringContainsString('`'.$key.'`', $this->source('docs/site/docs/ai.md'), $key.' is explained on the AI page.');
+        }
+    }
+
     public function testEveryRouteOfTheSymfonyAdapterIsOnItsPage(): void
     {
         $routes = $this->routes();

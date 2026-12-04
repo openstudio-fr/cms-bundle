@@ -21,6 +21,7 @@
         "thelia/tnt-search-module": "Indexes CMS pages for the TntSearch front-office search.",
         "thelia/google-tag-manager-module": "Sends CMS page views to the data layer.",
         "thelia/tiptap-module": "Rich-text editing of the html props of a section on the content screen (a plain textarea without it); 1.1.0 or later reduces the toolbar of a free text.",
+        "symfony/ai-platform": "On a Symfony application, the AI of the generator: the gateway of the product asks the platform the application names (`openstudio_cms.ai`), with the bridge of its provider; without it, or without that configuration, there is no generator.",
         "symfony/mailer": "On a Symfony application, sends the mails of a form submission (to the recipients, the copy to the visitor); without it they are skipped and logged.",
         "openstudio/ux-showcase-bundle": "Lists the sections of the catalogue as a library of the component showcase (^0.4 or ^0.5), each drawn in the theme of the site by the signed preview of the bundle."
     },

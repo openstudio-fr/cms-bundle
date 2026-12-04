@@ -14,6 +14,7 @@ This site describes `main` for the developers who integrate the bundle. A pull r
 | The submission rule, the mails, `FormSubmitted`, `SubmissionCheckEvent` | [Forms](forms.md) |
 | A skill of `skills/`, a skill folder an adapter ships (`SkillFiles`) | [Back-office screens](back-office.md), [Status](status.md) |
 | The media addresses, the accepted files, the variants | [Media library](media-library.md) |
+| The AI gateway of the Symfony adapter, `openstudio_cms.ai`, the usage log, the way an untrusted text is sent | [AI on a Symfony host](ai.md) |
 | A port, its Symfony implementation, its contract, an event, an autoconfigured interface, the AI gateway or its catalogue of usages | [Extending](extending.md) |
 | A package required or suggested, a bundle to register, a table | [Getting started](getting-started.md) |
 | Anything an integrator must act on | An entry under "Unreleased" in [Upgrading](upgrading.md) |
@@ -25,6 +26,7 @@ This site describes `main` for the developers who integrate the bundle. A pull r
 
 - a parameter declared by `SymfonyServices` or autowired as `%openstudio_cms.*%` is not written, between backquotes, on the configuration page;
 - a constructor value of `SiteConfiguration` is not written there;
+- a key of `openstudio_cms.ai` or the `$ai` argument of `SymfonyServices::configure()` is not written there;
 - a route that `SymfonyRoutes::configure()` adds or imports is not written on its page (table above).
 
 It does not check the meaning of what is written, the payloads, the Twig functions or the ports: those rest on the review.
