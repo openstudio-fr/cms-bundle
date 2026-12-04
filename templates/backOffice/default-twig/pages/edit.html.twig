@@ -53,7 +53,7 @@
                    tabs, where they read as part of the last one. Kept out of the
                    settings form: each one is a POST of its own. Publication has
                    its place in the bar of the content screen. #}
-                {% if not is_model %}
+                {% if not is_model and may_create %}
                     <form method="post" action="{{ path('admin.cms.pages.duplicate', { id: page_id, edit_locale: edit_locale }|merge(return_query)) }}" class="d-inline" data-testid="cms-page-duplicate">
                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-copy" aria-hidden="true"></i> {{ 'Duplicate'|trans({}, 'theliacms') }}</button>
@@ -65,7 +65,7 @@
                         <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-house" aria-hidden="true"></i> {{ 'Set as home page'|trans({}, 'theliacms') }}</button>
                     </form>
                 {% endif %}
-                {% if ai_marked %}
+                {% if ai_marked and may_change %}
                     {# The page keeps the mark of the generator until a person answers for its text. #}
                     <form method="post" action="{{ path('admin.cms.pages.remove_ai_mark', { id: page_id, edit_locale: edit_locale }|merge(return_query)) }}" class="d-inline" data-testid="cms-page-remove-ai-mark">
                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">

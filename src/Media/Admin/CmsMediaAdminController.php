@@ -115,6 +115,11 @@ final readonly class CmsMediaAdminController
             'max_video_upload_refusal' => ($this->videoIntake->phpLimitsAllow($phpLimit) ? ($this->videoIntake->converts() ? MediaUploadRefusal::RawVideoTooHeavy : MediaUploadRefusal::VideoTooHeavy) : MediaUploadRefusal::TooLarge)->message(),
             'assets_version' => substr(hash('xxh3', $this->assets->version('assets/media-upload.js').$this->assets->version('assets/media-list.js')), 0, 12),
             'edit_locale' => $lang->locale,
+            'may_create' => $this->mayDo(AccessLevel::Create),
+            'may_update' => $this->mayDo(AccessLevel::Update),
+            'may_delete' => $this->mayDo(AccessLevel::Delete),
+            // A selection is offered only to a profile that may change or delete a file.
+            'may_bulk' => $this->mayDo(AccessLevel::Update) || $this->mayDo(AccessLevel::Delete),
         ]));
     }
 
@@ -326,6 +331,7 @@ final readonly class CmsMediaAdminController
             'list_parameters' => $query->parameters(),
             'queue_parameters' => $query->queueParameters(),
             'edit_locale' => $locale,
+            'may_update' => $this->mayDo(AccessLevel::Update),
         ]));
     }
 
@@ -370,6 +376,8 @@ final readonly class CmsMediaAdminController
             'usages' => $this->usages->pagesUsing($id, $locale),
             'item_usages' => $this->itemUsages($id, $locale),
             'edit_locale' => $locale,
+            'may_update' => $this->mayDo(AccessLevel::Update),
+            'may_delete' => $this->mayDo(AccessLevel::Delete),
         ]));
     }
 
@@ -589,6 +597,11 @@ final readonly class CmsMediaAdminController
         }
 
         return $image;
+    }
+
+    private function mayDo(AccessLevel $access): bool
+    {
+        return $this->support->isGranted(CmsResources::MEDIA, $access);
     }
 
     private function denyUnless(AccessLevel $access): void

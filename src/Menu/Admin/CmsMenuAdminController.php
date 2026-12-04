@@ -81,6 +81,8 @@ final readonly class CmsMenuAdminController
             'menus' => $this->menus->menus($lang->locale),
             'languages' => $this->menus->languages(),
             'edit_locale' => $lang->locale,
+            'may_create' => $this->support->isGranted(CmsResources::MENU, AccessLevel::Create),
+            'may_delete' => $this->support->isGranted(CmsResources::MENU, AccessLevel::Delete),
         ]));
     }
 
@@ -115,6 +117,8 @@ final readonly class CmsMenuAdminController
             'edited_item' => null,
             'edit_locale' => $lang->locale,
             'may_write' => true,
+            'may_create' => true,
+            'may_delete' => false,
             'may_replace' => false,
             'place_url_template' => null,
             'assets_version' => null,
@@ -387,6 +391,8 @@ final readonly class CmsMenuAdminController
             'edited_item' => $editedItem,
             'edit_locale' => $locale,
             'may_write' => $this->support->isGranted(CmsResources::MENU, AccessLevel::Update),
+            'may_create' => $this->support->isGranted(CmsResources::MENU, AccessLevel::Create),
+            'may_delete' => $this->support->isGranted(CmsResources::MENU, AccessLevel::Delete),
             'may_replace' => $this->mayReplace(),
             'place_url_template' => $this->placeUrlTemplate($menu, $lang),
             'assets_version' => $this->assetsVersion(),

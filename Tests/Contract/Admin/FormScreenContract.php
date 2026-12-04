@@ -310,6 +310,39 @@ trait FormScreenContract
         self::assertNotNull($this->formRows()->liveForm($id));
     }
 
+    public function testWhoMayOnlyLookAtTheFormsSeesNoButtonToWrite(): void
+    {
+        $id = $this->givenForm('seen-only', [$this->twoLocales()[0] => 'Seen only']);
+        $first = $this->givenField($id, 'first', [$this->twoLocales()[0] => 'First']);
+        $write = [
+            'the list has a link for a new form' => ['list', '//a[contains(@href, "/forms/new")]'],
+            'a field has arrows to move' => ['edit', '//form[contains(@action, "/fields/'.$first.'/move/")]'],
+            'a field has a link to edit' => ['edit', '//a[contains(@href, "/fields/'.$first.'")]'],
+            'a field has a button to delete' => ['edit', '//form[contains(@action, "/fields/'.$first.'/delete")]'],
+            'the screen has a form to add a field' => ['edit', '//*[@data-testid="cms-form-field-submit"]'],
+            'the settings save' => ['edit', '//*[@data-testid="cms-form-settings-submit"]'],
+            'the settings delete the form' => ['edit', '//button[contains(@formaction, "/delete")]'],
+        ];
+        $screens = fn (): array => [
+            'list' => $this->openScreen(self::FORMS),
+            'edit' => $this->openScreen(self::FORMS.'/'.$id),
+        ];
+        $asEditor = $screens();
+
+        foreach ($write as $what => [$name, $xpath]) {
+            self::assertGreaterThan(0, $asEditor[$name]->filterXPath($xpath)->count(), 'An editor sees it: '.$what.'.');
+        }
+
+        $this->signInWithAccess('admin.cms.form', AccessLevel::View);
+        $asViewer = $screens();
+
+        foreach ($write as $what => [$name, $xpath]) {
+            self::assertSame(0, $asViewer[$name]->filterXPath($xpath)->count(), 'No such thing for a viewer: '.$what.'.');
+        }
+
+        self::assertSame(0, $asViewer['edit']->filterXPath('//form[@method="post"]//button[@type="submit"]')->count());
+    }
+
     public function testAFormThatDoesNotExistAnswers404(): void
     {
         self::assertSame(404, $this->sendRequest('GET', self::FORMS.'/999999999'));

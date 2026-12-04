@@ -472,7 +472,7 @@ trait MediaScreenContract
         $sheetValues['cms_media']['alt'] = 'Changed too';
         unset($sheetValues['cms_media']['file']);
 
-        $describeForm = $this->openScreen(self::LIST.'/describe?edit_locale='.$locale)->filterXPath('//*[@data-testid="cms-media-describe-save"]')->form();
+        $describeForm = $this->openScreen(self::LIST.'/describe?edit_locale='.$locale)->filterXPath('//input[@name="media_description[alt]"]/ancestor::form')->form();
         $describeValues = $describeForm->getPhpValues();
         $describeValues['media_description']['alt'] = 'Said by a viewer';
 
@@ -489,6 +489,45 @@ trait MediaScreenContract
         self::assertSame(403, $this->statusOf('POST', self::LIST.'/'.$image.'/icon/remove', ['_token' => $sheetToken]));
         self::assertSame(403, $this->statusOf('POST', $sheetForm->getUri(), $sheetValues), 'No change of the sheet.');
         self::assertNotSame('Changed', $this->titleOnTheSheet($image, $locale));
+    }
+
+    public function testWhoMayOnlyLookAtTheMediaSeesNoButtonToWrite(): void
+    {
+        [$locale] = $this->twoLocales();
+        $image = $this->add(MediaFiles::raster('jpeg', name: 'seen-only.jpg'));
+        $write = [
+            'the list takes files' => ['list', '//*[@data-testid="cms-media-upload-form"]'],
+            'the list has a selection' => ['list', '//*[@data-testid="cms-media-bulk"]'],
+            'a card has a box to tick' => ['list', '//input[@data-cms-media-select]'],
+            'a row has a box to tick' => ['table', '//input[@data-cms-media-select]'],
+            'the list has a dialog to delete' => ['list', '//dialog[@data-cms-media-bulk-dialog]'],
+            'the list offers to describe' => ['list', '//*[@data-testid="cms-media-describe-start"]'],
+            'the sheet saves' => ['sheet', '//form[@novalidate]//button[@type="submit"]'],
+            'the sheet replaces the file' => ['sheet', '//input[@type="file"]'],
+            'the sheet deletes' => ['sheet', '//form[@data-cms-media-delete]'],
+            'the queue saves' => ['describe', '//*[@data-testid="cms-media-describe-save"]'],
+            'the queue marks decorative' => ['describe', '//*[@data-testid="cms-media-describe-decorative"]'],
+        ];
+        $screens = fn (): array => [
+            'list' => $this->openScreen(self::LIST),
+            'table' => $this->openScreen(self::LIST.'?view=list'),
+            'sheet' => $this->openScreen(self::LIST.'/'.$image.'?edit_locale='.$locale),
+            'describe' => $this->openScreen(self::LIST.'/describe?edit_locale='.$locale),
+        ];
+        $asEditor = $screens();
+
+        foreach ($write as $what => [$name, $xpath]) {
+            self::assertGreaterThan(0, $asEditor[$name]->filterXPath($xpath)->count(), 'An editor sees it: '.$what.'.');
+        }
+
+        $this->signInAsViewerOfTheMedia();
+        $asViewer = $screens();
+
+        foreach ($write as $what => [$name, $xpath]) {
+            self::assertSame(0, $asViewer[$name]->filterXPath($xpath)->count(), 'No such thing for a viewer: '.$what.'.');
+        }
+
+        self::assertSame(1, $asViewer['list']->filterXPath('//*[@data-testid="cms-media-card-'.$image.'"]')->count(), 'The library is still seen.');
     }
 
     public function testAWriteWithoutTheTokenOfTheScreensIsRefusedAndWritesNothing(): void
@@ -562,10 +601,12 @@ trait MediaScreenContract
         );
     }
 
-    /** The token the form of a screen carries. */
+    /** The token the form of a screen carries, or the one of its head where a viewer has no form. */
     private function tokenOf(string $url): string
     {
-        $token = $this->openScreen($url)->filterXPath('//input[@name="_token"]')->first()->attr('value');
+        $screen = $this->openScreen($url);
+        $inForm = $screen->filterXPath('//input[@name="_token"]');
+        $token = $inForm->count() > 0 ? $inForm->first()->attr('value') : $screen->filterXPath('//meta[@name="bo-token"]')->attr('content');
         self::assertNotNull($token);
 
         return $token;

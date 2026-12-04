@@ -54,7 +54,9 @@ final class IconWritePermissionTest extends AdminScreenTestCase
         ]));
 
         $screen = $this->screen($sheet);
-        $token = (string) $screen->filter('form[data-testid="cms-icon-rename"] input[name="_token"]')->attr('value');
+        // A viewer is drawn neither form: the token is the one of the head of the screen.
+        self::assertSame(0, $screen->filter('form[data-testid="cms-icon-rename"], form[data-testid="cms-icon-remove"]')->count(), 'No icon form for who may only read.');
+        $token = (string) $screen->filter('meta[name="bo-token"]')->attr('content');
 
         self::assertSame(403, $this->send('POST', $sheet.'/icon', ['_token' => $token, 'icon_name' => 'autre-nom']), 'icon_rename');
         self::assertSame(403, $this->send('POST', $sheet.'/icon/remove', ['_token' => $token]), 'icon_remove');

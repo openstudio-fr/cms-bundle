@@ -107,7 +107,7 @@
                     <div class="card-body d-flex flex-column gap-3">
                         {% include '@TheliaCMSModule/backOffice/default-twig/media/_icon_citations.html.twig' with { citation: icon_citation, always: true } only %}
 
-                        <form method="post" class="d-flex flex-column gap-2" data-testid="cms-icon-rename"
+                        {% if may_update %}<form method="post" class="d-flex flex-column gap-2" data-testid="cms-icon-rename"
                               action="{{ path('admin.cms.media.icon_rename', list_parameters|merge({ id: item.id, edit_locale: edit_locale })) }}">
                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <label for="cms-icon-rename-name" class="form-label small mb-0">{{ 'Icon name'|trans({}, 'theliacms') }}</label>
@@ -116,13 +116,15 @@
                                 <input type="text" class="form-control font-monospace" id="cms-icon-rename-name" name="icon_name" value="{{ item.iconName }}" maxlength="64" autocomplete="off" spellcheck="false" data-testid="cms-icon-rename-name" {{ icon_citation.isCited ? 'disabled' : '' }}>
                                 <button type="submit" class="btn btn-outline-secondary" data-testid="cms-icon-rename-submit" {{ icon_citation.isCited ? 'disabled' : '' }}>{{ 'Rename the icon'|trans({}, 'theliacms') }}</button>
                             </div>
-                        </form>
+                        </form>{% endif %}
 
-                        <form method="post" data-testid="cms-icon-remove"
+
+                        {% if may_update %}<form method="post" data-testid="cms-icon-remove"
                               action="{{ path('admin.cms.media.icon_remove', list_parameters|merge({ id: item.id, edit_locale: edit_locale })) }}">
                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             <button type="submit" class="btn btn-sm btn-outline-secondary" data-testid="cms-icon-remove-submit" {{ icon_citation.isCited ? 'disabled' : '' }}>{{ 'Remove the icon name'|trans({}, 'theliacms') }}</button>
-                        </form>
+                        </form>{% endif %}
+
 
                         {% if icon_citation.isCited %}
                             <p class="small text-body-secondary mb-0" data-testid="cms-icon-locked">{{ 'While a page, an item or a component of the site cites the icon, it keeps its name: they would keep the old one, and the icon would disappear from them.'|trans({}, 'theliacms') }}</p>
@@ -193,20 +195,22 @@
                 {# Suggested from the tags the library already has: one tag
                    written twice two ways splits the images it should group. #}
                 {{ form_row(form.tags, { attr: { 'data-cms-media-tags': known_tags|json_encode, 'data-remove-label': 'Remove the tag'|trans({}, 'theliacms') } }) }}
-                {{ form_row(form.file, { attr: { 'data-cms-media-replace': '' } }) }}
+                {% if may_update %}{{ form_row(form.file, { attr: { 'data-cms-media-replace': '' } }) }}
                 <div class="mb-3 d-none" data-cms-media-replace-preview>
                     <p class="small text-body-secondary mb-1">{{ 'The new file, in place of the current one once saved:'|trans({}, 'theliacms') }}</p>
                     <img class="img-thumbnail" alt="" style="max-height: 200px">
                     <video class="img-thumbnail d-none" muted playsinline preload="metadata" style="max-height: 200px"></video>
                     <p class="small text-body-secondary mt-1 mb-0" data-cms-media-replace-size></p>
-                </div>
+                </div>{% endif %}
 
-                <button type="submit" class="btn btn-primary">{{ 'Save'|trans({}, 'theliacms') }}</button>
+
+                {% if may_update %}<button type="submit" class="btn btn-primary">{{ 'Save'|trans({}, 'theliacms') }}</button>{% else %}{% do form.file.setRendered %}{% endif %}
+
             {{ form_end(form) }}
 
             {# Asked in a dialog of the screen by its script, not by the
                browser's confirm(). #}
-            <form method="post" class="mt-3 pt-3 border-top" data-cms-media-delete
+            {% if may_delete %}<form method="post" class="mt-3 pt-3 border-top" data-cms-media-delete
                   action="{{ path('admin.cms.media.delete', list_parameters|merge({ id: item.id, edit_locale: edit_locale })) }}">
                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                 <button type="submit" class="btn btn-sm btn-outline-danger" {{ used_by > 0 ? 'disabled' : '' }}>
@@ -215,9 +219,10 @@
                 {% if used_by > 0 %}
                     <span class="form-text d-block">{{ 'Remove it from the pages and items above before deleting it.'|trans({}, 'theliacms') }}</span>
                 {% endif %}
-            </form>
+            </form>{% endif %}
 
-            <dialog class="border-0 rounded shadow p-0" data-cms-media-delete-dialog aria-labelledby="cms-media-delete-title"
+
+            {% if may_delete %}<dialog class="border-0 rounded shadow p-0" data-cms-media-delete-dialog aria-labelledby="cms-media-delete-title"
                     style="width: min(480px, calc(100vw - 32px))">
                 <div class="p-4">
                     <h2 class="h5" id="cms-media-delete-title">{{ (item.video ? 'Delete this video for good?' : 'Delete this image for good?')|trans({}, 'theliacms') }}</h2>
@@ -227,7 +232,8 @@
                         <button type="button" class="btn btn-danger" data-cms-media-delete-confirm>{{ (item.video ? 'Delete this video' : 'Delete this image')|trans({}, 'theliacms') }}</button>
                     </div>
                 </div>
-            </dialog>
+            </dialog>{% endif %}
+
         </div>
     </div>
 

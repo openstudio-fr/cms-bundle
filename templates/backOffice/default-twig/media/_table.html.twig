@@ -27,8 +27,9 @@
                     {% set sheet = path('admin.cms.media.edit', query.addressParameters|merge({ id: item.id, edit_locale: edit_locale })) %}
                     <tr data-testid="cms-media-row-{{ item.id }}">
                         <td>
-                            <input class="form-check-input" type="checkbox" form="cms-media-bulk" name="images[]" value="{{ item.id }}"
-                                   data-cms-media-select aria-label="{{ 'Select %title%'|trans({ '%title%': item.title }, 'theliacms') }}">
+                            {% if may_bulk %}<input class="form-check-input" type="checkbox" form="cms-media-bulk" name="images[]" value="{{ item.id }}"
+                                   data-cms-media-select aria-label="{{ 'Select %title%'|trans({ '%title%': item.title }, 'theliacms') }}">{% endif %}
+
                         </td>
                         <td>
                             {# Decorative here: the title next to it names the file. #}

@@ -137,8 +137,9 @@ final class MediaBulkTest extends AdminScreenTestCase
      */
     private function bulk(string $action, array $images, string $tag = ''): int
     {
-        // The token of the back office, which every form of the list carries.
-        $token = $this->tokenOfTheForm($this->screen(self::LIST), self::LIST);
+        // The token of the back office, which the bulk form carries, or the upload form where no image is listed.
+        $screen = $this->screen(self::LIST);
+        $token = $this->tokenOfTheForm($screen, $screen->filter('form#cms-media-bulk')->count() > 0 ? self::BULK : self::LIST);
 
         return $this->send('POST', self::BULK, [
             '_token' => $token,

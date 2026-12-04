@@ -9,7 +9,7 @@
     {# The form posts on its own so it keeps working without JavaScript:
        files chosen are sent at once. The script of the screen makes it a
        place to drop files on, sends them one by one and shows each land. #}
-    <form method="post" enctype="multipart/form-data"
+    {% if may_create %}<form method="post" enctype="multipart/form-data"
           class="border border-2 rounded p-3 mb-3" style="border-style: dashed !important"
           action="{{ path('admin.cms.media.add', { edit_locale: edit_locale }) }}"
           data-testid="cms-media-upload-form"
@@ -57,7 +57,8 @@
         </div>
         <ul class="list-unstyled small mt-3 mb-0 d-none" data-cms-media-upload-files aria-live="polite"></ul>
         <div class="d-flex gap-2 mt-2 d-none" data-cms-media-upload-done></div>
-    </form>
+    </form>{% endif %}
+
 
     {# The view is kept by every link of the screen, those that drop the
        filters included: clearing a search does not turn the rows back into
@@ -184,7 +185,7 @@
                 · {{ 'page %page% of %pages%'|trans({ '%page%': grid.page, '%pages%': grid.pageCount }, 'theliacms') }}
             {%- endif -%}
             </p>
-            {% if tally.undescribed > 0 %}
+            {% if tally.undescribed > 0 and may_update %}
                 <a class="btn btn-sm btn-warning" data-testid="cms-media-describe-start"
                    href="{{ path('admin.cms.media.describe', query.parameters|merge({ edit_locale: edit_locale })) }}">
                     <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>{{ 'Describe them one by one'|trans({}, 'theliacms') }}
@@ -208,7 +209,7 @@
         {# Several images answered at once. The boxes of the cards belong to
            this form by their `form` attribute; without the script, it works
            as it is, the script counts and asks before deleting. #}
-        <form method="post" id="cms-media-bulk" data-cms-media-bulk data-testid="cms-media-bulk"
+        {% if may_bulk %}<form method="post" id="cms-media-bulk" data-cms-media-bulk data-testid="cms-media-bulk"
               class="d-flex flex-wrap align-items-center gap-2 mb-3 p-2 border rounded bg-body-tertiary sticky-top"
               action="{{ path('admin.cms.media.bulk', query.addressParameters|merge({ edit_locale: edit_locale })) }}">
             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
@@ -219,11 +220,13 @@
             <label class="visually-hidden" for="cms-media-bulk-action">{{ 'With the selected files'|trans({}, 'theliacms') }}</label>
             <select class="form-select form-select-sm w-auto" id="cms-media-bulk-action" name="action">
                 <option value="">{{ 'With the selected files…'|trans({}, 'theliacms') }}</option>
-                <option value="tag-add">{{ 'Add a tag'|trans({}, 'theliacms') }}</option>
+                {% if may_update %}<option value="tag-add">{{ 'Add a tag'|trans({}, 'theliacms') }}</option>
                 <option value="tag-remove">{{ 'Remove a tag'|trans({}, 'theliacms') }}</option>
                 <option value="decorative">{{ 'Mark decorative'|trans({}, 'theliacms') }}</option>
-                <option value="not-decorative">{{ 'Mark not decorative'|trans({}, 'theliacms') }}</option>
-                <option value="delete">{{ 'Delete the unused ones'|trans({}, 'theliacms') }}</option>
+                <option value="not-decorative">{{ 'Mark not decorative'|trans({}, 'theliacms') }}</option>{% endif %}
+
+                {% if may_delete %}<option value="delete">{{ 'Delete the unused ones'|trans({}, 'theliacms') }}</option>{% endif %}
+
             </select>
             <label class="visually-hidden" for="cms-media-bulk-tag">{{ 'Tag'|trans({}, 'theliacms') }}</label>
             <input class="form-control form-control-sm w-auto" id="cms-media-bulk-tag" name="tag" list="cms-media-bulk-tags"
@@ -232,9 +235,10 @@
                 {% for title in tags|keys %}<option value="{{ title }}"></option>{% endfor %}
             </datalist>
             <button type="submit" class="btn btn-sm btn-primary" data-cms-media-bulk-apply>{{ 'Apply'|trans({}, 'theliacms') }}</button>
-        </form>
+        </form>{% endif %}
 
-        <dialog class="border-0 rounded shadow p-0" data-cms-media-bulk-dialog aria-labelledby="cms-media-bulk-title"
+
+        {% if may_delete %}<dialog class="border-0 rounded shadow p-0" data-cms-media-bulk-dialog aria-labelledby="cms-media-bulk-title"
                 style="width: min(480px, calc(100vw - 32px))">
             <div class="p-4">
                 <h2 class="h5" id="cms-media-bulk-title">{{ 'Delete the selected files for good?'|trans({}, 'theliacms') }}</h2>
@@ -244,7 +248,8 @@
                     <button type="button" class="btn btn-danger" data-cms-media-bulk-confirm>{{ 'Delete the unused ones'|trans({}, 'theliacms') }}</button>
                 </div>
             </div>
-        </dialog>
+        </dialog>{% endif %}
+
 
         {% if in_list %}
             {% include '@TheliaCMSModule/backOffice/default-twig/media/_table.html.twig' %}
@@ -253,9 +258,10 @@
             {% for item in grid.items %}
                 <div class="col">
                     <div class="card h-100 position-relative" data-testid="cms-media-card-{{ item.id }}">
-                        <input class="form-check-input position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 2"
+                        {% if may_bulk %}<input class="form-check-input position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 2"
                                type="checkbox" form="cms-media-bulk" name="images[]" value="{{ item.id }}"
-                               data-cms-media-select aria-label="{{ 'Select %title%'|trans({ '%title%': item.title }, 'theliacms') }}">
+                               data-cms-media-select aria-label="{{ 'Select %title%'|trans({ '%title%': item.title }, 'theliacms') }}">{% endif %}
+
                         {# An icon told from an image at a glance, on the picture
                            itself; its name stays among the badges below. Outside
                            the ratio box, which stretches every child it holds. #}

@@ -384,13 +384,15 @@ trait MenuScreenContract
         $menu = $this->createMenu('looked', 'Looked at');
         $this->addEntry($menu, ['targetType' => 'url', 'url' => '/a', 'label' => 'A']);
         $entry = $this->rows($menu)[0]['id'];
+        // The form of an entry is not drawn for a viewer: it is taken from the screen of an editor and sent with the token of the viewer.
+        $itemForm = $this->openScreen(self::LIST.'/'.$menu)->filterXPath('//input[@name="cms_menu_item[label]"]/ancestor::form')->form();
         $this->signInAsViewerOfTheMenus();
         $token = $this->tokenOf(self::LIST.'/'.$menu);
         $menuForm = $this->openScreen(self::LIST.'/'.$menu)->filterXPath('//input[@name="cms_menu[title]"]/ancestor::form')->form();
         $menuValues = $menuForm->getPhpValues();
         $menuValues['cms_menu']['title'] = 'Changed';
-        $itemForm = $this->openScreen(self::LIST.'/'.$menu)->filterXPath('//input[@name="cms_menu_item[label]"]/ancestor::form')->form();
         $itemValues = $itemForm->getPhpValues();
+        $itemValues['_token'] = $token;
         $itemValues['cms_menu_item']['targetType'] = 'url';
         $itemValues['cms_menu_item']['url'] = '/forged';
         $itemValues['cms_menu_item']['label'] = 'Forged';
@@ -410,6 +412,41 @@ trait MenuScreenContract
         self::assertSame(403, $this->sendRequest('GET', self::LIST.'/'.$menu.'/reattach'));
         self::assertSame(['A'], array_column($this->rows($menu), 'label'));
         self::assertStringContainsString('Looked at', $this->openScreen(self::LIST)->text());
+    }
+
+    public function testWhoMayOnlyLookAtTheMenusSeesNoButtonToWrite(): void
+    {
+        $menu = $this->createMenu('seen-only', 'Seen only');
+        $this->addEntry($menu, ['targetType' => 'url', 'url' => '/a', 'label' => 'A']);
+        $entry = $this->rows($menu)[0]['id'];
+        $write = [
+            'the list has a button for a new menu' => ['list', '//a[contains(@href, "/admin/cms/menus/new")]'],
+            'a row has a button to delete' => ['list', '//form[contains(@action, "/admin/cms/menus/'.$menu.'/delete")]'],
+            'an entry has arrows to move' => ['edit', '//form[contains(@action, "/entries/'.$entry.'/move/")]'],
+            'an entry has a link to edit' => ['edit', '//a[contains(@href, "/entries/'.$entry.'")]'],
+            'an entry has a button to delete' => ['edit', '//form[contains(@action, "/entries/'.$entry.'/delete")]'],
+            'the screen has a form to add an entry' => ['edit', '//*[@data-testid="cms-menu-entry-submit"]'],
+            'the settings save' => ['edit', '//input[@name="cms_menu[title]"]/ancestor::form//button[@type="submit"]'],
+        ];
+        $screens = fn (): array => [
+            'list' => $this->openScreen(self::LIST),
+            'edit' => $this->openScreen(self::LIST.'/'.$menu),
+        ];
+        $asEditor = $screens();
+
+        foreach ($write as $what => [$name, $xpath]) {
+            self::assertGreaterThan(0, $asEditor[$name]->filterXPath($xpath)->count(), 'An editor sees it: '.$what.'.');
+        }
+
+        $this->signInAsViewerOfTheMenus();
+        $asViewer = $screens();
+
+        foreach ($write as $what => [$name, $xpath]) {
+            self::assertSame(0, $asViewer[$name]->filterXPath($xpath)->count(), 'No such thing for a viewer: '.$what.'.');
+        }
+
+        self::assertSame(0, $asViewer['list']->filterXPath('//form[@method="post"]')->count());
+        self::assertSame(0, $asViewer['edit']->filterXPath('//form[@method="post"]//button[@type="submit"]')->count());
     }
 
     public function testAWriteWithoutTheTokenOfTheScreensIsRefusedAndWritesNothing(): void

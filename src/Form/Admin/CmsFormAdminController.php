@@ -101,6 +101,8 @@ final readonly class CmsFormAdminController
             'edited_field' => null,
             'edit_locale' => $lang->locale,
             'may_write' => true,
+            'may_create' => true,
+            'may_delete' => false,
             'may_read_answers' => false,
             'submission_count' => 0,
         ]));
@@ -201,6 +203,8 @@ final readonly class CmsFormAdminController
             'edited_field' => $editedField,
             'edit_locale' => $locale,
             'may_write' => $this->mayWrite(AccessLevel::Update),
+            'may_create' => $this->mayWrite(AccessLevel::Create),
+            'may_delete' => $this->mayWrite(AccessLevel::Delete),
             'may_read_answers' => $this->mayReadAnswers(),
             'submission_count' => $this->repository->submissionCount($record),
         ]));
