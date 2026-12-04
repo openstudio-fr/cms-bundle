@@ -189,7 +189,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI').('anthropic' === self::variable('DEMO_AI') && AnthropicPlatformFactory::hasKey() ? '|key' : '')).('' === self::variable('DEMO_REFERENCE_FILE_JUDGE') ? '' : '|judge-'.self::variable('DEMO_REFERENCE_FILE_JUDGE')).(self::hasShowcase() ? '' : '|no-showcase');
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI').('anthropic' === self::variable('DEMO_AI') && AnthropicPlatformFactory::hasKey() ? '|key' : '')).('' === self::variable('DEMO_REFERENCE_FILE_JUDGE') ? '' : '|judge-'.self::variable('DEMO_REFERENCE_FILE_JUDGE')).('' === self::variable('DEMO_PROMPT_RETENTION_DAYS') ? '' : '|retention-'.self::variable('DEMO_PROMPT_RETENTION_DAYS')).(self::hasShowcase() ? '' : '|no-showcase');
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -212,17 +212,21 @@ final class Kernel extends BaseKernel
     private function ai(): ?AiConfiguration
     {
         $judge = self::variable('DEMO_REFERENCE_FILE_JUDGE') ?: AiConfiguration::REFERENCE_FILE_JUDGE_BLOCK;
+        // `DEMO_PROMPT_RETENTION_DAYS` gives `prompt_retention_days` (the default of the bundle when unset).
+        $days = '' === self::variable('DEMO_PROMPT_RETENTION_DAYS') ? AiConfiguration::DEFAULT_PROMPT_RETENTION_DAYS : (int) self::variable('DEMO_PROMPT_RETENTION_DAYS');
 
         return match (self::variable('DEMO_AI')) {
             'mock' => new AiConfiguration(
                 SimulatedPlatform::class,
                 ['fast' => 'mock-fast', 'standard' => 'mock-standard', 'advanced' => 'mock-advanced'],
+                promptRetentionDays: $days,
                 effort: AiConfiguration::EFFORT_ANTHROPIC,
                 referenceFileJudge: $judge,
             ),
             'demo' => new AiConfiguration(
                 DemonstrationPlatform::class,
                 ['fast' => 'demo-fast', 'standard' => 'demo-standard', 'advanced' => 'demo-advanced'],
+                promptRetentionDays: $days,
                 effort: AiConfiguration::EFFORT_ANTHROPIC,
                 referenceFileJudge: $judge,
             ),
@@ -231,6 +235,7 @@ final class Kernel extends BaseKernel
                 ? new AiConfiguration(
                     AnthropicPlatformFactory::class,
                     ['fast' => 'claude-haiku-5-5', 'standard' => 'claude-sonnet-5-5', 'advanced' => 'claude-opus-5-5'],
+                    promptRetentionDays: $days,
                     effort: AiConfiguration::EFFORT_ANTHROPIC,
                     referenceFileJudge: $judge,
                 )
