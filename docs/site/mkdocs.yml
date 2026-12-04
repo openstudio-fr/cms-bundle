@@ -75,6 +75,7 @@ nav:
       - Back-office screens: back-office.md
       - Media library: media-library.md
       - Extending: extending.md
+      - Component showcase: component-showcase.md
   - Other hosts:
       - Thelia module: thelia-module.md
       - Phoenix bridge: phoenix-bridge.md

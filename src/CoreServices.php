@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle;
 
+use OpenStudio\CmsBundle\Showcase\ShowcaseServices;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 
 /**
@@ -30,6 +31,8 @@ final class CoreServices
                 __FILE__,
                 // The Symfony adapter: a Symfony application loads it with SymfonyServices.
                 __DIR__.'/Symfony',
+                // Implements the interfaces of the component showcase, a suggestion: registered below, only where it is installed.
+                __DIR__.'/Showcase',
                 // Value objects, exceptions and results: built by the code that uses them,
                 // never wired by the container.
                 __DIR__.'/Evaluation/Run.php',
@@ -155,5 +158,7 @@ final class CoreServices
             ])
             ->autowire(true)
             ->autoconfigure(true);
+
+        ShowcaseServices::configure($services);
     }
 }

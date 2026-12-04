@@ -100,3 +100,16 @@ A `ContentKind` says where the content screen links back to with `backUrl(int $c
 
 !!! note "To be written"
     How to write a section, a partial and a content kind for a Symfony host, with a working example each. Sources: the interfaces above, `docs/creating-a-component.md` and `docs/sections.md` (written for Thelia; to check on Symfony before reuse), and the sections of the core under `src/Content/`.
+
+## Component showcase
+
+With `openstudio/ux-showcase-bundle` installed, the bundle registers (`Showcase\ShowcaseServices`, only where the showcase's `ComponentLibraryInterface` exists) a library of the showcase and what it needs:
+
+| Class | Role |
+|---|---|
+| [`Showcase\CmsComponentLibrary`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Showcase/CmsComponentLibrary.php) | The library `cms`: the catalogue, with its statuses and groups. Autoconfigured by the showcase (`ux_showcase.library`) |
+| [`Showcase\CmsExampleProvider`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Showcase/CmsExampleProvider.php) | The one example of each component, handed to the library: not a tagged service, a tagged provider would feed every library |
+| `Showcase\ShowcaseTwigExtension`, `Showcase\ShowcaseFrameRuntime` | `cms_component_preview(name)`, the address of the signed preview |
+| [`Symfony\Component\ShowcaseToolkitAddresses`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Component/ShowcaseToolkitAddresses.php) | The `ToolkitAddresses` of a Symfony host with the showcase installed: the links of the component screens. Null while its bundle is not registered, its routes are not imported or its access rule refuses the request |
+
+See [Component showcase](component-showcase.md).
