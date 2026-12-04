@@ -14,7 +14,7 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
  * Throwaway probe of lot 6F2: the statements of POST /admin/cms/components/{name}/add-to-page, cold static caches of
- * Lang each time, with the language posted (the lookup `TheliaLanguageIds::idOf()` runs) and without (it does not).
+ * Lang each time, with the language posted (the locale is checked against the target) and without (it does not).
  */
 final class ZzAddToPageProbeTest extends AdminScreenTestCase
 {
@@ -26,14 +26,14 @@ final class ZzAddToPageProbeTest extends AdminScreenTestCase
         $screen = $this->screen('/admin/cms/components/cms:richtext');
         $token = $this->tokenOfTheScripts($screen);
         $maps = [CmsPageTableMap::class, CmsPageI18nTableMap::class, CmsPageContentTableMap::class, LangTableMap::class];
-        $post = function (int $language) use ($page, $token): int {
+        $post = function (string $language) use ($page, $token): int {
             return $this->send('POST', '/admin/cms/components/cms:richtext/add-to-page', ['_token' => $token, 'page' => $page->getId(), 'language' => $language, 'html' => '<p>X</p>']);
         };
-        $default = (int) Lang::getDefaultLanguage()->getId();
+        $default = Lang::getDefaultLanguage()->getLocale();
 
         $post($default);
 
-        foreach (['with language' => $default, 'without language' => 0, 'with language again' => $default, 'without language again' => 0] as $label => $language) {
+        foreach (['with language' => $default, 'without language' => '', 'with language again' => $default, 'without language again' => ''] as $label => $language) {
             $this->forgetWhatWasRead($maps);
             Lang::resetDefaultLanguageCache();
             Lang::resetActiveLangsCache();

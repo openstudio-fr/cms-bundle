@@ -47,6 +47,15 @@ Does not prove: that the mutations are the ones that matter. A red mutation show
 one shows a hole; a mutation not written is not measured. The demo side uses the database of the demonstration host as
 the DDEV default configures it.
 
+## `sabotage-6f3.py`
+
+The same campaign for lot 6F3 (the component screens, their add-to-page form and the signed component preview), with
+the same options and the same rules. Its journal also carries the set when it is not `narrow`
+(`var/measure/sabotage-6f3-<side>[.wide][.<tag>].out`), so a `--set wide` run never overwrites the narrow journal of
+the same tag. Some mutations are equivalent on one host only and stay green there: the generator guards of the
+templates on Thelia (every Thelia install has the generator route), the locale reads on the demo (a Symfony request
+carries a bare `en`); the other host sees them red.
+
 ## `probes/<lot>/*.php.txt`
 
 What they measure: the number of SQL statements of a whole request on each screen of a lot (Propel's connection in

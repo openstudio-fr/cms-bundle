@@ -90,7 +90,7 @@ final class ZzComponentProbeTest extends AdminScreenTestCase
         $page = $this->createPage('Probe add', published: false);
         $screen = $this->screen('/admin/cms/components/cms:richtext');
         $addToken = $this->tokenOfTheScripts($screen);
-        $default = (int) \Thelia\Model\Lang::getDefaultLanguage()->getId();
+        $default = \Thelia\Model\Lang::getDefaultLanguage()->getLocale();
         $this->post('add_to_page POST', '/admin/cms/components/cms:richtext/add-to-page', ['_token' => $addToken, 'page' => $page->getId(), 'language' => $default, 'html' => '<p>X</p>'], null);
     }
 

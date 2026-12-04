@@ -51,6 +51,27 @@ a { color: var(--cms-admin-accent); }
 .text-muted { color: var(--cms-admin-muted); }
 .fw-medium { font-weight: 500; }
 .align-baseline { vertical-align: baseline; }
+.me-auto { margin-right: auto; }
+.mt-1 { margin-top: .25rem; }
+.mt-2 { margin-top: .5rem; }
+.mt-3 { margin-top: 1rem; }
+.mb-2 { margin-bottom: .5rem; }
+.px-1 { padding-left: .25rem; padding-right: .25rem; }
+.py-0 { padding-top: 0; padding-bottom: 0; }
+.align-items-start { align-items: flex-start; }
+.w-auto { width: auto; }
+.lh-1 { line-height: 1; }
+.h6 { font-size: 1rem; font-weight: 600; }
+.fs-5 { font-size: 1.25rem; }
+.fs-6 { font-size: 1rem; }
+.small { font-size: .875em; }
+.fw-semibold { font-weight: 600; }
+.text-uppercase { text-transform: uppercase; }
+.text-nowrap { white-space: nowrap; }
+.text-wrap { white-space: normal; }
+.text-secondary { color: var(--cms-admin-muted); }
+.text-danger { color: var(--cms-admin-danger); }
+.border { border: 1px solid var(--cms-admin-line); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* `.form-control` sets a display: the field a script hides (the number a record picker stands in for) must stay hidden. */
 [hidden] { display: none !important; }
@@ -80,12 +101,24 @@ a { color: var(--cms-admin-accent); }
 .btn-sm { padding: .25rem .5rem; font-size: .875rem; }
 .btn-primary { background: var(--cms-admin-accent); border-color: var(--cms-admin-accent); color: #fff; }
 .btn-outline-secondary { border-color: var(--cms-admin-muted); color: var(--cms-admin-muted); }
+.btn-outline-primary { border-color: var(--cms-admin-accent); color: var(--cms-admin-accent); }
+.btn-group { display: inline-flex; }
+.btn-group > .btn:not(:first-of-type) { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.btn-group > .btn:not(:last-of-type) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.btn-group-sm > .btn { padding: .25rem .5rem; font-size: .875rem; }
 .btn-outline-danger { border-color: var(--cms-admin-danger); color: var(--cms-admin-danger); }
 .btn-link { color: var(--cms-admin-accent); }
+/* A radio drawn as a button (`.btn-check` before its label): the radio is hidden, the label of the one checked is filled. */
+.btn-check { position: absolute; clip: rect(0, 0, 0, 0); pointer-events: none; }
+.btn-check:checked + .btn { background: var(--cms-admin-muted); border-color: var(--cms-admin-muted); color: #fff; }
+.btn-check:focus-visible + .btn { outline: 2px solid var(--cms-admin-accent); outline-offset: 1px; }
 
 /* Badge */
 .badge { display: inline-block; padding: .25em .6em; border-radius: .375rem; font-size: .8125em; font-weight: 600; line-height: 1.2; }
 .text-bg-secondary { background: var(--cms-admin-muted); color: #fff; }
+.text-bg-light { background: #f8f9fa; color: var(--cms-admin-ink); }
+.text-bg-success { background: #198754; color: #fff; }
+.text-bg-warning { background: #ffc107; color: #000; }
 
 /* Alert */
 .alert { padding: .75rem 1rem; margin-bottom: 1rem; border: 1px solid transparent; border-radius: .375rem; }
@@ -99,6 +132,7 @@ a { color: var(--cms-admin-accent); }
 .form-control, .form-select { display: block; width: 100%; padding: .375rem .75rem; border: 1px solid #ced4da; border-radius: .375rem; background: #fff; font: inherit; }
 .form-control:focus, .form-select:focus { outline: 2px solid var(--cms-admin-accent); outline-offset: 0; }
 .form-control-color { width: 4rem; height: 2.5rem; padding: .25rem; }
+.form-control-sm, .form-select-sm { padding: .25rem .5rem; font-size: .875rem; }
 .form-check { display: flex; align-items: center; gap: .5rem; }
 .form-check-input { margin: 0; }
 .form-check-label { margin: 0; }
