@@ -320,6 +320,15 @@ demo/public/index.php` with `DATABASE_URL`, `APP_ENV=dev` and `DEMO_SITE_URL`;
 `CMS_ADMIN_PASSWORD` and `CMS_PAGE_ID` (a page whose draft holds at least two
 sections; `CMS_LOCALE` is `en_US` by default). It reads only.
 
+`Tests/Browser/text-brief-cost.mjs` checks that a text written from a brief
+(`rich-text-brief.js`, the dialog beside the summary of a page) shows no cost
+when the host does not know it. Serve the demonstration with `DEMO_AI=demo`
+(never `anthropic`), then give `CMS_BASE_URL`, `CMS_ADMIN_USER`,
+`CMS_ADMIN_PASSWORD` and `CMS_PAGE_ID`. It asks the simulated platform for one
+text (a line of the usage log of the disposable database), replaces, inserts
+and saves nothing. The sheet of the Symfony layout has no `.d-none`, so the
+script reads the cost line by its text, not by its visibility.
+
 ### A sample site to check the page list on
 
 The page list needs a site that is more than a handful of pages: a tree folded
