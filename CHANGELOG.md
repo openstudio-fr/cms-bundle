@@ -93,8 +93,20 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The bundle is tested, analysed and styled on its own.** Its package is of type `library` (Symfony Flex no longer
+  writes it into `config/bundles.php`: a Symfony host registers it itself, a Thelia install never does), with a
+  `require-dev` and the scripts `composer test`, `stan` and `cs`; `composer install` at the root runs the unit suite
+  with no package of Thelia. Its tests are under `OpenStudio\CmsBundle\Tests\`. The contracts
+  (`Tests\Contract\`) and the doubles (`Tests\Support\`) are in its `autoload` and in the archive, so an adapter
+  plays them by requiring the bundle; the rest of the tests are `autoload-dev` and stay out of the archive. What names
+  Thelia (about forty test classes and doubles) moved to `thelia-module/Tests/`, namespace `TheliaCMS\Tests\`. The
+  bundle has its own PHPStan configuration and baseline, the module its own (the bundle entries left it), and each
+  package its own code style configuration. The reference of the storage schema is kept in the bundle
+  (`Tests/Fixtures/storage/TheliaMain.sql`), and a module test holds it byte for byte equal to
+  `thelia-module/Config/TheliaMain.sql`.
+
 - **The repository holds two Composer packages.** The root is the bundle (`openstudio/cms-bundle`, type
-  `symfony-bundle`, `OpenStudio\CmsBundle\` in `src/`, no package of Thelia in its `require`; `doctrine/orm` and
+  `library`, `OpenStudio\CmsBundle\` in `src/`, no package of Thelia in its `require`; `doctrine/orm` and
   `doctrine/doctrine-bundle` are `suggest` entries, since a Thelia install cannot take them). The Thelia adapter, its
   integration tests, its `Config/`, its Flexy theme and the templates only it uses moved to `thelia-module/`
   (`thelia/cms-module`, type `thelia-module`, which requires the bundle). The module finds the folders of the bundle

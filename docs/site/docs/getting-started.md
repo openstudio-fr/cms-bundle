@@ -53,7 +53,7 @@ The packages the demonstration host requires, which a host needs as well:
 
 ## Getting the code
 
-The bundle is not on Packagist (step 9). The root `composer.json` is its manifest (`openstudio/cms-bundle`, type `symfony-bundle`, no package of Thelia); the Thelia module is the folder `thelia-module/` with a manifest of its own, which you do not install on a Symfony application.
+The bundle is not on Packagist (step 9). The root `composer.json` is its manifest (`openstudio/cms-bundle`, type `library`, no package of Thelia); the Thelia module is the folder `thelia-module/` with a manifest of its own, which you do not install on a Symfony application.
 
 Check the repository out next to your application, then declare it as a `path` repository, as `demo/composer.json` does with `..`. The branch name of a `path` repository does not say its version, so give it:
 
@@ -84,6 +84,8 @@ Then run `composer update openstudio/cms-bundle`. Composer links the checkout in
 A Symfony application must require `doctrine/orm` and `doctrine/doctrine-bundle` itself, as in the list above: the bundle does not install them for you. They are only `suggest` entries of the root `composer.json`, because a Thelia install mounts the same package and cannot take them (the shop locks `doctrine/collections` 1.8, which `doctrine/orm` refuses), and only the Symfony adapter under `src/Symfony/` uses them. Without them the container does not build on a Symfony host.
 
 ## Bundles to register
+
+The package is of type `library`, so Symfony Flex does not register it for you: add it to `config/bundles.php` yourself, with the others.
 
 In `config/bundles.php`:
 
