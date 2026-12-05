@@ -1,0 +1,37 @@
+# Static analysis of the bundle on its own, from its own vendor/ (no Thelia
+# package, no Propel model):
+#
+#     composer install
+#     vendor/bin/phpstan analyse -c phpstan.dist.neon
+#
+# Errors already present when the analysis was introduced are listed in
+# phpstan-baseline.neon. Fix one, then regenerate the baseline with
+# --generate-baseline=phpstan-baseline.neon; never add a new error to it by hand.
+# The module (thelia-module/) has its own analysis and its own baseline.
+
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    phpVersion: 80300
+    tmpDir: var/cache/phpstan
+    paths:
+        - src
+        - Tests
+    excludePaths:
+        analyseAndScan:
+            # Code the rules of Tests/PHPStan are tested against: it breaks them on purpose.
+            - Tests/PHPStan/data/*
+    ignoreErrors:
+        # The contracts are played by the adapters that install the bundle (the module, the demonstration host,
+        # a third-party adapter): none of them is used inside the bundle.
+        -
+            identifier: trait.unused
+            path: Tests/Contract/*
+
+# The architecture rules (ADR 12): the core names no class of a host, and what
+# the content does depends on nothing of the generation.
+rules:
+    - OpenStudio\CmsBundle\Tests\PHPStan\ContentDoesNotDependOnGenerationRule
+    - OpenStudio\CmsBundle\Tests\PHPStan\CoreNamesNoHostClassRule

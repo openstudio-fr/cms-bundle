@@ -1,7 +1,7 @@
 {
     "name": "openstudio/cms-bundle",
     "license": "LGPL-3.0-or-later",
-    "type": "symfony-bundle",
+    "type": "library",
     "description": "All-in-one CMS for Symfony applications: page tree, pages written from a brief through an AI platform, menus, forms and media. The core of the product, with its Symfony adapter; the Thelia adapter is the module thelia/cms-module.",
     "require": {
         "php": ">=8.3",
@@ -39,6 +39,20 @@
         "symfony/yaml": "^7.4",
         "twig/twig": "^3.21"
     },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^2.13",
+        "doctrine/orm": "^3.6.8",
+        "friendsofphp/php-cs-fixer": "3.95.32",
+        "openstudio/ux-showcase-bundle": "^0.5",
+        "phpstan/phpstan": "2.3.7",
+        "phpunit/phpunit": "11.5.*",
+        "symfony/ai-platform": "^0.15",
+        "symfony/css-selector": "^7.4",
+        "symfony/dom-crawler": "^7.4",
+        "symfony/mailer": "^7.4",
+        "symfony/messenger": "^7.4",
+        "symfony/mime": "^7.4"
+    },
     "suggest": {
         "doctrine/orm": "^3.6.8, on a Symfony application: the tables of the Symfony adapter (`src/Symfony/`) are declared to its schema tool. Left out of `require` because a Thelia install, which cannot take it (its doctrine/collections is 1.x), mounts the bundle too.",
         "doctrine/doctrine-bundle": "^2.13, on a Symfony application: the schema listeners of the Symfony adapter are DoctrineBundle listeners. Left out of `require` for the same reason as doctrine/orm.",
@@ -64,9 +78,24 @@
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    },
     "extra": {
         "branch-alias": {
             "dev-main": "1.0.x-dev"
         }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse -c phpstan.dist.neon --memory-limit=-1",
+        "cs": "php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix --config=.php-cs-fixer.dist.php"
+    },
+    "scripts-descriptions": {
+        "test": "Unit tests of the bundle, on its own tools: no Thelia install needed.",
+        "stan": "PHPStan at level 5 against the baseline, over the core and the tests of the bundle.",
+        "cs": "Checks the code style of the bundle against the rules of the Thelia core.",
+        "cs:fix": "Applies the code style of the Thelia core."
     }
 }
