@@ -37,7 +37,6 @@ use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
-use OpenStudio\CmsBundle\CoreServices;
 use OpenStudio\CmsBundle\Form\Admin\CmsFormRepository;
 use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
 use OpenStudio\CmsBundle\Form\Countries;
@@ -78,6 +77,7 @@ use OpenStudio\CmsBundle\Menu\CmsMenuProvider;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\MenuTargetResolver;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\OpenStudioCmsBundle;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
@@ -121,11 +121,9 @@ use OpenStudio\CmsBundle\Storage\Transactions;
 use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
 use OpenStudio\CmsBundle\Symfony\Ai\PlatformGateway;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
+use OpenStudio\CmsBundle\Symfony\Routing\BundleRoutes;
 use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
-use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
-use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
-use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriters;
 use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
@@ -171,6 +169,7 @@ final class Kernel extends BaseKernel
         yield new DoctrineMigrationsBundle();
         yield new SecurityBundle();
         yield new LiipImagineBundle();
+        yield new OpenStudioCmsBundle();
 
         // The component showcase, a suggestion of the bundle: `DEMO_NO_SHOWCASE=1` boots the host without it, as an application that
         // has not installed it (the package stays in `vendor/`, the bundles are not registered).
@@ -208,37 +207,27 @@ final class Kernel extends BaseKernel
      * `openstudio_cms.ai` of the demonstration host: none by default (no generator, as before the AI port), and with
      * `DEMO_AI=mock` the simulated platform of `symfony/ai-platform` with a made-up model for each range, so that no key is needed.
      * `DEMO_REFERENCE_FILE_JUDGE` gives `reference_file_judge` (`off`: a host that turns the judge of joined files off).
+     *
+     * @return array<string, mixed>|null
      */
-    private function ai(): ?AiConfiguration
+    private function ai(): ?array
     {
-        $judge = self::variable('DEMO_REFERENCE_FILE_JUDGE') ?: AiConfiguration::REFERENCE_FILE_JUDGE_BLOCK;
+        $values = [
+            'effort' => AiConfiguration::EFFORT_ANTHROPIC,
+            'reference_file_judge' => self::variable('DEMO_REFERENCE_FILE_JUDGE') ?: AiConfiguration::REFERENCE_FILE_JUDGE_BLOCK,
+        ];
+
         // `DEMO_PROMPT_RETENTION_DAYS` gives `prompt_retention_days` (the default of the bundle when unset).
-        $days = '' === self::variable('DEMO_PROMPT_RETENTION_DAYS') ? AiConfiguration::DEFAULT_PROMPT_RETENTION_DAYS : (int) self::variable('DEMO_PROMPT_RETENTION_DAYS');
+        if ('' !== self::variable('DEMO_PROMPT_RETENTION_DAYS')) {
+            $values['prompt_retention_days'] = (int) self::variable('DEMO_PROMPT_RETENTION_DAYS');
+        }
 
         return match (self::variable('DEMO_AI')) {
-            'mock' => new AiConfiguration(
-                SimulatedPlatform::class,
-                ['fast' => 'mock-fast', 'standard' => 'mock-standard', 'advanced' => 'mock-advanced'],
-                promptRetentionDays: $days,
-                effort: AiConfiguration::EFFORT_ANTHROPIC,
-                referenceFileJudge: $judge,
-            ),
-            'demo' => new AiConfiguration(
-                DemonstrationPlatform::class,
-                ['fast' => 'demo-fast', 'standard' => 'demo-standard', 'advanced' => 'demo-advanced'],
-                promptRetentionDays: $days,
-                effort: AiConfiguration::EFFORT_ANTHROPIC,
-                referenceFileJudge: $judge,
-            ),
+            'mock' => ['platform' => SimulatedPlatform::class, 'models' => ['fast' => 'mock-fast', 'standard' => 'mock-standard', 'advanced' => 'mock-advanced']] + $values,
+            'demo' => ['platform' => DemonstrationPlatform::class, 'models' => ['fast' => 'demo-fast', 'standard' => 'demo-standard', 'advanced' => 'demo-advanced']] + $values,
             // Without the key the host starts without generator, as without `DEMO_AI` (a warning of the log says why, `boot()`).
             'anthropic' => AnthropicPlatformFactory::hasKey()
-                ? new AiConfiguration(
-                    AnthropicPlatformFactory::class,
-                    ['fast' => 'claude-haiku-5-5', 'standard' => 'claude-sonnet-5-5', 'advanced' => 'claude-opus-5-5'],
-                    promptRetentionDays: $days,
-                    effort: AiConfiguration::EFFORT_ANTHROPIC,
-                    referenceFileJudge: $judge,
-                )
+                ? ['platform' => AnthropicPlatformFactory::class, 'models' => ['fast' => 'claude-haiku-5-5', 'standard' => 'claude-sonnet-5-5', 'advanced' => 'claude-opus-5-5']] + $values
                 : null,
             default => null,
         };
@@ -278,15 +267,45 @@ final class Kernel extends BaseKernel
         $container->parameters()->set('env(DATABASE_URL)', 'mysql://demo:demo@127.0.0.1:3306/demo?serverVersion=10.11.0-MariaDB');
         // The icon of the site, from the environment so that a test can give it or not.
         $container->parameters()->set('env(DEMO_SITE_ICON)', '');
-        $container->parameters()->set(SymfonyServices::SITE_ICON_FILE, '%env(DEMO_SITE_ICON)%');
-        $container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, sys_get_temp_dir().'/openstudio-cms-demo/media');
+
+        $configuration = [
+            'sign_in_route' => self::SIGN_IN_ROUTE,
+            'media_directory' => sys_get_temp_dir().'/openstudio-cms-demo/media',
+            'site_icon_file' => '%env(DEMO_SITE_ICON)%',
+            // The theme of the demonstration is the default theme of the bundle (its base layout, the page template of the module), with
+            // two templates that probe the order of the loaders.
+            'theme' => ['directories' => [\dirname(__DIR__).'/templates/theme-probes', \dirname(__DIR__, 2).'/templates/default-theme']],
+            'site' => [
+                'name' => 'OpenStudio CMS demo',
+                'description' => 'A Symfony application that runs the product without Thelia',
+                'sender_address' => 'cms@demo.example',
+                // The address the site is served on: a browser given the site by `public/index.php` sets it, so that its links lead back to it.
+                // `none` gives a host that tells no address of its site: its links are built from the request (a test of a site under a sub-folder).
+                'url' => 'none' === self::variable('DEMO_SITE_URL') ? '' : (self::variable('DEMO_SITE_URL') ?: 'https://demo.example'),
+                'sender_attempts' => 4,
+                'cache_ttl' => 900,
+                'heading_check_mode' => 'block',
+                'typography' => self::variable('DEMO_TYPOGRAPHY'),
+                'footer_menu_hook' => '1' === self::variable('DEMO_FOOTER_MENU'),
+                'languages' => [
+                    ['locale' => 'fr_FR', 'code' => 'fr', 'title' => 'Français'],
+                    ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
+                    ['locale' => 'de_DE', 'code' => 'de', 'title' => 'Deutsch', 'active' => false],
+                ],
+            ],
+        ];
+
         // The form themes of the screens, from the environment so that a test can give them (`FormThemesTest`): the default ones when unset.
         if ('test' === $this->environment && '' !== self::variable('DEMO_FORM_THEMES')) {
-            $container->parameters()->set(SymfonyServices::ADMIN_FORM_THEMES, explode(',', self::variable('DEMO_FORM_THEMES')));
+            $configuration['admin_form_themes'] = explode(',', self::variable('DEMO_FORM_THEMES'));
         }
-        // The theme of the demonstration is the default theme of the bundle (its base layout, the page template of the module), with
-        // two templates that probe the order of the loaders.
-        $container->parameters()->set(SymfonyServices::THEME_DIRECTORIES, [\dirname(__DIR__).'/templates/theme-probes', \dirname(__DIR__, 2).'/templates/default-theme']);
+
+        if (null !== $ai = $this->ai()) {
+            $configuration['ai'] = $ai;
+        }
+
+        // What the application used to give by calling `CoreServices`, `SymfonyServices` and by setting parameters: the bundle takes it.
+        $container->extension('openstudio_cms', $configuration);
 
         $container->extension('framework', [
             'secret' => 'demo',
@@ -358,25 +377,6 @@ final class Kernel extends BaseKernel
 
         $services = $container->services();
         $services->defaults()->autowire()->autoconfigure();
-        CoreServices::configure($services);
-        SymfonyServices::configure($services, self::SIGN_IN_ROUTE, new SiteConfiguration(
-            siteName: 'OpenStudio CMS demo',
-            siteDescription: 'A Symfony application that runs the product without Thelia',
-            senderAddress: 'cms@demo.example',
-            // The address the site is served on: a browser given the site by `public/index.php` sets it, so that its links lead back to it.
-            // `none` gives a host that tells no address of its site: its links are built from the request (a test of a site under a sub-folder).
-            siteUrl: 'none' === self::variable('DEMO_SITE_URL') ? '' : (self::variable('DEMO_SITE_URL') ?: 'https://demo.example'),
-            senderAttempts: 4,
-            cacheTtl: 900,
-            headingCheckMode: 'block',
-            siteTypography: self::variable('DEMO_TYPOGRAPHY'),
-            footerMenuHook: '1' === self::variable('DEMO_FOOTER_MENU'),
-            languages: [
-                ['locale' => 'fr_FR', 'code' => 'fr', 'title' => 'Français'],
-                ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
-                ['locale' => 'de_DE', 'code' => 'de', 'title' => 'Deutsch', 'active' => false],
-            ],
-        ), ai: $this->ai());
         $services->set(SignInController::class)->tag('controller.service_arguments');
 
         if ('mock' === self::variable('DEMO_AI')) {
@@ -531,7 +531,8 @@ final class Kernel extends BaseKernel
     {
         $routes->add(self::SIGN_IN_ROUTE, '/login')->controller(SignInController::class);
         $routes->add('app_logout', '/logout')->methods(['GET']);
-        SymfonyRoutes::configure($routes);
+        // Every route of the bundle (`SymfonyRoutes::configure()` behind it).
+        $routes->import('.', BundleRoutes::TYPE);
 
         if (self::hasShowcase()) {
             $routes->import('@OpenStudioUxShowcaseBundle/config/routes.php')->prefix('/_showcase');
