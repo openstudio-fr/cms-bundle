@@ -202,6 +202,19 @@ final class ContentScreenContractTest extends AdminScreenTestCase
         $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([CmsResources::PAGE => [AccessManager::VIEW, AccessManager::UPDATE]]));
     }
 
+    protected function signInAsEditorOfPagesWithPublicationButNotTheGenerator(): void
+    {
+        $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
+            CmsResources::PAGE => [AccessManager::VIEW, AccessManager::UPDATE],
+            CmsResources::PAGE_PUBLISH => [AccessManager::VIEW, AccessManager::UPDATE],
+        ]));
+    }
+
+    protected function startWithTheGeneratorServed(): void
+    {
+        // Thelia serves the routes of the generator whatever the state of the AI.
+    }
+
     protected function pageWriter(): CmsPageWriter
     {
         return $this->getService(CmsPageWriter::class);

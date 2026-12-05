@@ -47,6 +47,8 @@ final class ContentScreenTest extends WebTestCase
         $this->clean();
         unset($_SERVER['DEMO_GENERATOR_AVAILABLE'], $_ENV['DEMO_GENERATOR_AVAILABLE']);
         putenv('DEMO_GENERATOR_AVAILABLE');
+        unset($_SERVER['DEMO_AI'], $_ENV['DEMO_AI']);
+        putenv('DEMO_AI');
 
         parent::tearDown();
     }
@@ -235,6 +237,24 @@ final class ContentScreenTest extends WebTestCase
             CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::View)),
             CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::Update)),
         ]), 'main');
+    }
+
+    protected function signInAsEditorOfPagesWithPublicationButNotTheGenerator(): void
+    {
+        // A user of the provider of the kernel (the firewall reads its roles again at every request): every right but the generator.
+        $roles = array_map(CmsAttributes::role(...), array_keys(array_filter(CmsAttributes::rights(), static fn (string $of): bool => CmsResources::GENERATE !== $of)));
+
+        $this->client->loginUser(new InMemoryUser('editor-but-generate', 'editor', $roles), 'main');
+    }
+
+    protected function startWithTheGeneratorServed(): void
+    {
+        // The routes of the generator are served where the application runs the AI (the simulated platform).
+        self::ensureKernelShutdown();
+        $_SERVER['DEMO_AI'] = $_ENV['DEMO_AI'] = 'mock';
+        putenv('DEMO_AI=mock');
+        $this->startScreenHost();
+        $this->clean();
     }
 
     protected function pageWriter(): CmsPageWriter
