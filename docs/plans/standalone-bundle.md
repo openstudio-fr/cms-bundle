@@ -3020,6 +3020,11 @@ Sabotage `tools/measure/sabotage-8b2.py` (`--check`: 12 mutations, not applying 
 its expected text from the same catalogue, so removing the French line changes both sides; the mutation is equivalent there and
 is held by the unit side (`sabotage-8b2-unit.frbin.out`).
 
+Suites on the head (`var/measure/*-8b2-final.out`, 13 min 21 s): unit 3894, integration 3856 (7 skipped, 1 incomplete), demo 2370
+(6 skipped), demo with `variables_order = GPCS` 2370, `lint:container` of the four variants, `lint:translations` (fr_FR, en_US),
+stan, `composer validate --strict`, audit, docs `--strict`: green. `composer cs` flagged one import order in
+`demo/tests/Admin/PageSourceTest.php`, fixed by hand after the run (cs 0 files, `PageSourceTest` replayed green; not the whole run).
+
 Not done: the catalogue is not loaded by `HandWiredKernel` (the bundle is not registered there; no test depends on it); the
 status labels of `catalogue/tab.html.twig` are not read in French by a test; a message flashed by the form post is translated in
 the locale of the POST, which has no language of its own on Symfony (the form shows it in the language of that request).
