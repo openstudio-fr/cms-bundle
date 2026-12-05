@@ -93,6 +93,15 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The repository holds two Composer packages.** The root is the bundle (`openstudio/cms-bundle`, type
+  `symfony-bundle`, `OpenStudio\CmsBundle\` in `src/`, no package of Thelia in its `require`; `doctrine/orm` and
+  `doctrine/doctrine-bundle` are `suggest` entries, since a Thelia install cannot take them). The Thelia adapter, its
+  integration tests, its `Config/`, its Flexy theme and the templates only it uses moved to `thelia-module/`
+  (`thelia/cms-module`, type `thelia-module`, which requires the bundle). The module finds the folders of the bundle
+  by the file of `OpenStudioCmsBundle`, never by a path relative to itself. A Thelia install mounts the repository as
+  two `path` repositories and requires both packages; `demo/composer.json` requires the bundle by a `path` repository
+  on `..` instead of mapping `../src/`. The two PHPUnit configurations and `phpstan.dist.neon` moved to
+  `thelia-module/` (the unit suite plays the tests of both folders), `.php-cs-fixer.dist.php` stays at the root.
 - **The texts of the core are translated in the domain `openstudio_cms`.** `TranslationDomain::NAME`, the templates
   and the forms of the core write it, and its catalogues are `translations/openstudio_cms.{en_US,fr_FR,de_DE}.php`
   (2 171 keys, `de_DE` holds the three texts of the video facade). A Symfony host reads them from the bundle with

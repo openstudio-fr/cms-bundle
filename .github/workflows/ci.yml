@@ -15,14 +15,16 @@ concurrency:
 
 jobs:
   quality:
-    # Needs nothing but the module: its manifest, its code style, and the
-    # advisories against the packages a shop installing it would get.
-    name: Manifest, code style, advisories
+    # Needs nothing but the repository: the two manifests (the bundle at the
+    # root, the Thelia module in thelia-module/), the code style of both, and
+    # the advisories against the packages an application installing each would
+    # get.
+    name: Manifests, code style, advisories
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out the module
+      - name: Check out the repository
         uses: actions/checkout@v4
 
       - name: Setup PHP
@@ -33,26 +35,46 @@ jobs:
           # The version thelia/thelia pins, so the module and the core agree.
           tools: composer, php-cs-fixer:3.95.27
 
-      - name: Validate composer.json
+      - name: Validate composer.json of the bundle
         run: composer validate --strict
 
+      - name: Validate composer.json of the module
+        if: ${{ !cancelled() }}
+        run: composer validate --strict
+        working-directory: thelia-module
+
       - name: Check the code style
+        # One configuration at the root, over the bundle and the module.
+        if: ${{ !cancelled() }}
         run: php-cs-fixer fix --dry-run --diff --using-cache=no
 
-      - name: Audit the dependencies
-        # The module ships no lock file: resolve its requirements alone, as a
-        # shop requiring it would, and audit that resolution.
+      - name: Audit the dependencies of the bundle
+        # The bundle ships no lock file: resolve its requirements alone, as an
+        # application requiring it would, and audit that resolution.
         if: ${{ !cancelled() }}
         run: |
           composer update --no-install --no-scripts --no-plugins --no-interaction --no-progress
           composer audit --locked --abandoned=report
 
+      - name: Audit the dependencies of the module
+        # Same for the module, which requires the bundle: the folder above is
+        # its repository, the way a Thelia install mounts it (the branch name
+        # of a path repository does not say its version).
+        if: ${{ !cancelled() }}
+        working-directory: thelia-module
+        run: |
+          composer config --no-plugins --json repositories.cms-bundle '{"type":"path","url":"..","options":{"versions":{"openstudio/cms-bundle":"1.0.x-dev"}}}'
+          composer update --no-install --no-scripts --no-plugins --no-interaction --no-progress
+          composer audit --locked --abandoned=report
+
   tests:
     # The module is tested inside the tip of Thelia, where it is meant to run:
-    # thelia/thelia on main with the themes on their development branch, the
-    # module checked out in local/modules/TheliaCMS. Its two PHPUnit
-    # configurations bootstrap from that place (../../../vendor/autoload.php and
-    # ../../../tests/bootstrap.php). One more run uses the lowest release of
+    # thelia/thelia on main with the themes on their development branch, this
+    # repository checked out in packages/cms-bundle and required by Composer as
+    # two path repositories (the module in thelia-module/, the bundle at the
+    # root). The two PHPUnit configurations of the module bootstrap from that
+    # place (../../../vendor/autoload.php and ../../../tests/bootstrap.php, two
+    # levels under packages/cms-bundle). One more run uses the lowest release of
     # Thelia composer.json accepts, with the themes that release requires, and
     # one follows the newest release line (see "Resolve the version of Thelia").
     name: Tests (PHP ${{ matrix.php }}, Thelia ${{ matrix.thelia }})
@@ -105,10 +127,10 @@ jobs:
           repository: thelia/thelia
           ref: ${{ steps.thelia.outputs.ref }}
 
-      - name: Check out the module
+      - name: Check out the repository
         uses: actions/checkout@v4
         with:
-          path: local/modules/TheliaCMS
+          path: packages/cms-bundle
 
       - name: Start MySQL
         # The runner ships MySQL 8 (root/root on 127.0.0.1:3306), utf8mb4 by
@@ -129,61 +151,35 @@ jobs:
       - name: Prepare the test database credentials
         run: printf 'DATABASE_HOST=127.0.0.1\nDATABASE_PORT=3306\nDATABASE_USER=root\nDATABASE_PASSWORD=root\nDATABASE_NAME=test\n' > .env.test.local
 
-      - name: Leave the module out of the requirements of Thelia
-        # thelia/thelia may require this module for its own tests. The copy
-        # under test is the checkout in local/modules: a second one installed
-        # from Packagist into vendor would load the module twice. Nothing is
-        # changed when Thelia does not require it.
+      - name: Mount the module and the bundle as path repositories
+        # The checkout is the module (thelia-module/) and the bundle (the root),
+        # two Composer packages of one repository: Thelia gets two path
+        # repositories, the second one with the version the branch name does not
+        # give, and requires both (a dependency cannot lift the stability of its
+        # own dependency, so the bundle is required by Thelia too). Composer then
+        # reads the requirements of both manifests: nothing is copied from them,
+        # and thelia/cms-module, when Thelia requires it for its own tests, is
+        # this checkout and not the release of Packagist. Composer links the two
+        # into vendor/: thelia-module/ under vendor/thelia/modules/TheliaCMS, the
+        # root under vendor/openstudio/cms-bundle. The tests of both are
+        # autoloaded from the checkout (an autoload-dev of a dependency is never
+        # read): TheliaCMS\Tests\ maps to both Tests/ folders.
         run: |
+          composer config --no-plugins --json repositories.cms-module '{"type":"path","url":"packages/cms-bundle/thelia-module"}'
+          composer config --no-plugins --json repositories.cms-bundle '{"type":"path","url":"packages/cms-bundle","options":{"versions":{"openstudio/cms-bundle":"1.0.x-dev"}}}'
           # shellcheck disable=SC2016
           php -r '
             $composer = json_decode(file_get_contents("composer.json"), false, 512, JSON_THROW_ON_ERROR);
-            $removed = false;
-            foreach (["require", "require-dev"] as $section) {
-                if (isset($composer->{$section}->{"thelia/cms-module"})) {
-                    unset($composer->{$section}->{"thelia/cms-module"});
-                    $removed = true;
-                }
-            }
-            if ($removed) {
-                file_put_contents("composer.json", json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).PHP_EOL);
-            }
-            echo $removed ? "thelia/cms-module removed from the requirements of Thelia" : "Thelia does not require thelia/cms-module", PHP_EOL;
-          '
-
-      - name: Map the core of the module in the autoload of Thelia
-        # The core (OpenStudio\CmsBundle\, in src/ of the module) is not a module
-        # of Thelia: the "" prefix of Thelia maps local/modules/ by module code
-        # only. Until the core is a package of its own, Thelia maps it here.
-        run: |
-          # shellcheck disable=SC2016
-          php -r '
-            $composer = json_decode(file_get_contents("composer.json"), false, 512, JSON_THROW_ON_ERROR);
-            $composer->autoload->{"psr-4"}->{"OpenStudio\\CmsBundle\\"} = "local/modules/TheliaCMS/src/";
+            $composer->{"autoload-dev"}->{"psr-4"}->{"TheliaCMS\\Tests\\"} = ["packages/cms-bundle/Tests/", "packages/cms-bundle/thelia-module/Tests/"];
             file_put_contents("composer.json", json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).PHP_EOL);
           '
 
-      - name: Require the dependencies of the module, and on main the themes from their development branch
+      - name: Require the module and the bundle, and on main the themes from their development branch
         # Same theme pins as the CI of thelia/thelia; a release of Thelia keeps
-        # the themes it requires. The module sits in local/modules rather than
-        # being required, so Composer never reads its composer.json: its own
-        # dependencies are required from it here, every package but PHP, the
-        # core (the checkout above) and the installer.
+        # the themes it requires.
         env:
           THELIA_REF: ${{ steps.thelia.outputs.ref }}
         run: |
-          # shellcheck disable=SC2016
-          requirements=$(php -r '
-            $require = json_decode(file_get_contents("local/modules/TheliaCMS/composer.json"), true)["require"] ?? [];
-            foreach ($require as $package => $constraint) {
-                if ("php" === $package || str_starts_with($package, "ext-") || in_array($package, ["thelia/core", "thelia/installer"], true)) {
-                    continue;
-                }
-                echo $package.":".$constraint, PHP_EOL;
-            }
-          ')
-          mapfile -t deps <<< "$requirements"
-          printf '%s\n' "${deps[@]}"
           themes=()
           if [ "$THELIA_REF" = main ]; then
             themes=(
@@ -193,7 +189,7 @@ jobs:
               "thelia/pdf-default-template:dev-main as 1.99.0"
             )
           fi
-          composer require --no-update --no-scripts --no-audit "${themes[@]}" "${deps[@]}"
+          composer require --no-update --no-scripts --no-audit "${themes[@]}" "thelia/cms-module:*@dev" "openstudio/cms-bundle:*@dev"
 
       - name: Locate the Composer download cache
         id: composer-cache
@@ -203,11 +199,21 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ runner.os }}-${{ hashFiles('composer.json', 'local/modules/TheliaCMS/composer.json') }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.json', 'packages/cms-bundle/composer.json', 'packages/cms-bundle/thelia-module/composer.json') }}
           restore-keys: composer-${{ runner.os }}-
 
       - name: Install Composer dependencies
         run: composer update --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Keep the bundle out of the bundles of Thelia
+        # Symfony Flex registers every package of type symfony-bundle in
+        # config/bundles.php. The bundle is the core of the module, loaded by the
+        # module (CoreServices) and not as a bundle of the application: registered
+        # as one, it asks for the configuration of a Symfony host (`sign_in_route`)
+        # and Thelia no longer boots.
+        run: |
+          sed -i '/OpenStudioCmsBundle/d' config/bundles.php
+          ! grep -q OpenStudioCmsBundle config/bundles.php
 
       - name: Build the test database
         # Creates the test database, builds the Propel models (the module's
@@ -242,18 +248,18 @@ jobs:
           php bin/console cache:warmup --env=test --no-debug
 
       - name: Unit tests
-        run: vendor/bin/phpunit -c local/modules/TheliaCMS/phpunit.xml.dist
+        run: vendor/bin/phpunit -c packages/cms-bundle/thelia-module/phpunit.xml.dist
 
       - name: Integration tests
         if: ${{ !cancelled() }}
-        run: vendor/bin/phpunit -c local/modules/TheliaCMS/phpunit.integration.xml.dist
+        run: vendor/bin/phpunit -c packages/cms-bundle/thelia-module/phpunit.integration.xml.dist
 
       - name: Static analysis
         # Once: the analysis reads the code for PHP 8.3, the lowest version the
         # module supports, whatever PHP runs it. It needs the Propel models
         # test-prepare built under var/propel/test.
         if: ${{ !cancelled() && matrix.php == '8.3' && matrix.thelia == 'main' }}
-        run: vendor/bin/phpstan analyse -c local/modules/TheliaCMS/phpstan.dist.neon --memory-limit=-1 --no-progress --error-format=github
+        run: vendor/bin/phpstan analyse -c packages/cms-bundle/thelia-module/phpstan.dist.neon --memory-limit=-1 --no-progress --error-format=github
 
   demo:
     # The demonstration host: Symfony 7.4 with Doctrine and no Thelia. It loads
@@ -309,6 +315,8 @@ jobs:
           '
 
       - name: Install the demonstration host
+        # The bundle is the repository itself (demo/composer.json: a path
+        # repository on ".."), linked into demo/vendor/openstudio/cms-bundle.
         run: composer update --no-progress --prefer-dist
 
       - name: Check that no package of Thelia is installed

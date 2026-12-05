@@ -12,14 +12,14 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 | Remotes | `theliacms` = `thelia-modules/TheliaCMS`, en lecture seule ; `origin` = `openstudio-fr/cms-bundle`, une fois créé |
 | TheliaCMS pendant le chantier | Correctifs seulement, jamais de fonction neuve ; chaque version est fusionnée ici dans la semaine, et la suite tourne après |
 | Fonction neuve | S'écrit sur le cœur, dans ce dépôt |
-| `Config/schema.xml`, `Config/TheliaMain.sql`, `Config/update/` | Identiques à TheliaCMS |
+| `thelia-module/Config/schema.xml`, `thelia-module/Config/TheliaMain.sql`, `thelia-module/Config/update/` | Identiques à TheliaCMS (les fichiers de TheliaCMS sont à la racine : la fusion les retrouve par détection de renommage) |
 | Sections de ce fichier héritées de TheliaCMS | Ne pas les réécrire (conflits à chaque fusion) : ajouter ici ce qui est propre au chantier |
 | Cœur | `src/`, `OpenStudio\CmsBundle\`, services par `CoreServices::configure()` ; il ne nomme ni classe ni constante d'un hôte (`Tests/PHPStan/CoreNamesNoHostClassRule`, liste blanche de bibliothèques) |
-| Adaptateur Thelia | Les dossiers de la racine, `TheliaCMS\` ; un fichier passe au cœur quand il n'atteint plus aucune classe ni constante d'hôte, même par un autre fichier |
-| Hôte Thelia de test | Ajouter `"OpenStudio\\CmsBundle\\": "local/modules/TheliaCMS/src/"` à l'autoload PSR-4 de l'hôte, puis `composer dump-autoload` (la CI le fait) |
-| Hôte de démonstration | `demo/` (Symfony 7.4, Doctrine, Security, sans Thelia) : `composer update -d demo`, puis `php demo/bin/console lint:container` ; ses tests (`demo/phpunit.dist.xml`) recréent la base de `DATABASE_URL` : dans DDEV, `ddev exec -d /var/www/html/local/modules/TheliaCMS/demo 'DATABASE_URL="mysql://root:root@db:3306/cms_demo_test?serverVersion=10.11.0-MariaDB" vendor/bin/phpunit'` |
+| Adaptateur Thelia | `thelia-module/` (Composer `thelia/cms-module`, qui requiert `openstudio/cms-bundle`), `TheliaCMS\` ; il trouve le dossier du bundle par la réflexion sur `OpenStudioCmsBundle`, jamais par `dirname(__DIR__)` ; un fichier passe au cœur quand il n'atteint plus aucune classe ni constante d'hôte, même par un autre fichier |
+| Hôte Thelia de test | Dépôt cloné dans `packages/cms-bundle` de l'hôte ; `composer.json` de l'hôte : deux dépôts `path` (`packages/cms-bundle/thelia-module` et `packages/cms-bundle` avec `options.versions` `openstudio/cms-bundle` `1.0.x-dev`), `thelia/cms-module` et `openstudio/cms-bundle` requis en `*@dev`, `autoload-dev` `TheliaCMS\\Tests\\` vers `packages/cms-bundle/Tests/` et `packages/cms-bundle/thelia-module/Tests/`, puis `composer update thelia/cms-module openstudio/cms-bundle` (la CI le fait) ; Flex inscrit `OpenStudioCmsBundle` dans `config/bundles.php` : le retirer, l'hôte Thelia ne démarre plus avec |
+| Hôte de démonstration | `demo/` (Symfony 7.4, Doctrine, Security, sans Thelia) : `composer update -d demo`, puis `php demo/bin/console lint:container` ; ses tests (`demo/phpunit.dist.xml`) recréent la base de `DATABASE_URL` : dans DDEV, `ddev exec -d /var/www/html/packages/cms-bundle/demo 'DATABASE_URL="mysql://root:root@db:3306/cms_demo_test?serverVersion=10.11.0-MariaDB" vendor/bin/phpunit'` |
 | Écart avec TheliaCMS | `bash .github/scripts/theliacms-gap.sh` (job quotidien « Gap with TheliaCMS ») ; la fusion se fait à la main, suites ensuite |
-| Ports (étape 2) | Interface du cœur dans `src/` ; adaptateur Thelia à la racine (`Security/TheliaAdministratorAccess.php`, `Settings/ModuleConfigSettingStore.php`, `Locale/TheliaLanguages.php`, `Address/TheliaPageAddresses.php`), aliasé dans `TheliaCMS::configureServices()` ; adaptateur Symfony dans `src/Symfony/` (`OpenStudio\CmsBundle\Symfony\`), chargé par `SymfonyServices::configure()` après `CoreServices` (qui l'exclut), stockage en tables DBAL (`cms_administrator`, `cms_setting`, `cms_address`), valeurs du site par `SiteConfiguration` |
+| Ports (étape 2) | Interface du cœur dans `src/` ; adaptateur Thelia sous `thelia-module/` (`Security/TheliaAdministratorAccess.php`, `Settings/ModuleConfigSettingStore.php`, `Locale/TheliaLanguages.php`, `Address/TheliaPageAddresses.php`), aliasé dans `TheliaCMS::configureServices()` ; adaptateur Symfony dans `src/Symfony/` (`OpenStudio\CmsBundle\Symfony\`), chargé par `SymfonyServices::configure()` après `CoreServices` (qui l'exclut), stockage en tables DBAL (`cms_administrator`, `cms_setting`, `cms_address`), valeurs du site par `SiteConfiguration` |
 | Réglages | Lus par `SettingStore` (réglages du produit, chaînes) et `HostValues` (nom, expéditeur, adresse du site, limite des formulaires) ; jamais `TheliaCMS::getConfigValue()` ni `ConfigQuery` dans un fichier neuf ; défaut, conversion et bornes dans la classe qui lit (`CmsSettings`) |
 | Langues | Lues par `Locale/Languages` (clé : la locale) ; jamais `Lang`, `LangQuery` ni `LangService` dans un fichier neuf hors écran ; les écrans gardent `edit_language_id` et le `Lang` de `EditLanguage` jusqu'à l'étape 6 ; un seeder joué à l'activation (sans conteneur) lit encore `LangQuery` |
 | Adresses | Lues et écrites par `Address/PageAddresses` (page + locale ; jamais `RewritingUrlQuery`, `getRewrittenUrl()`, `setRewrittenUrl()` ni `CoreUrls::instance()->retrieve()` pour une page dans un fichier neuf) ; URL absolue par `Address/PageUrls`, lien public par `Address/PublicPageUrls` (accueil sur la racine de sa langue là où `homeIsOnRoot()` le dit : la racine sert la langue ou la langue a son domaine, sinon à sa propre adresse) ; une adresse est en minuscules, sans `/` initial, 255 octets au plus, comparée octet par octet (`AddressForm`) ; les règles de construction restent dans `CmsUrlService` |
@@ -73,7 +73,7 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 | Un test qui lit un composant de Flexy (`dev-main` en CI) casse quand le composant change en amont | Le test lit un composant de ses fixtures (`Tests/Fixtures/theme-components/`, `ThemeComponentUndocumentedTest`) |
 | `variables_order` sans `E` (php.ini de setup-php) : `php -S` ne remplit ni `$_SERVER` ni `$_ENV` avec l'environnement ; local (DDEV) en `EGPCS`, donc vert | Lire une variable par `$_SERVER`, `$_ENV` puis `getenv()` (`demo/src/Kernel.php`) ; rejouer la démo avec `PHP_INI_SCAN_DIR` ajoutant `variables_order=GPCS` |
 | Tests d'octets des écrans médias et documents rouges sur un hôte DDEV neuf : `data-max-size` et `data-max-video-size` suivent `post_max_size` du php.ini (100 Mo sous DDEV) ; les fixtures attendent 20 Mo, la valeur du script `phpc` de thelia/thelia | Suite d'intégration lancée avec `php -d post_max_size=20M vendor/bin/phpunit …` (ou `ddev composer phpc`), jamais en réenregistrant les fixtures |
-| Hôte Thelia de test sur un poste neuf : le clone du bundle hors de l'hôte n'est pas vu du conteneur DDEV | Cloner `thelia/thelia`, y monter le clone en `local/modules/TheliaCMS` par un `.ddev/docker-compose.*.yaml` (volume `bind`, chemin relatif à `.ddev/`), puis les trois retouches de `composer.json` de la CI (retirer `thelia/cms-module`, mapper `OpenStudio\\CmsBundle\\`, requérir les dépendances du module et les thèmes `dev-main as 1.99.0`), `composer update`, `composer test:prepare` ; ces retouches restent locales (`.git/info/exclude`) ; l'hôte suit `thelia/thelia` `main` comme la CI, jamais un commit plus ancien (les thèmes `dev-main` appellent des classes du core récentes : `test:prepare` meurt dans `cache:pool:clear`) ; assets de Flexy absents (500 sur tout aperçu) : `php Thelia importmap:install` et `bin/console tailwind:build` avec `APP_ENV=test` et la liste `env -u DATABASE_* -u MESSENGER_*` des commandes de test (l'environnement dev n'a pas de modèles Propel), puis renommer `var/cache/test` |
+| Hôte Thelia de test sur un poste neuf : le clone du bundle hors de l'hôte n'est pas vu du conteneur DDEV | Cloner `thelia/thelia`, y cloner le dépôt dans `packages/cms-bundle`, puis les retouches de `composer.json` de la CI (les deux dépôts `path`, `thelia/cms-module` et `openstudio/cms-bundle` en `*@dev`, l'`autoload-dev` des tests, les thèmes `dev-main as 1.99.0`), `composer update`, `composer test:prepare` ; ces retouches restent locales (`.git/info/exclude`) ; l'hôte suit `thelia/thelia` `main` comme la CI, jamais un commit plus ancien (les thèmes `dev-main` appellent des classes du core récentes : `test:prepare` meurt dans `cache:pool:clear`) ; assets de Flexy absents (500 sur tout aperçu) : `php Thelia importmap:install` et `bin/console tailwind:build` avec `APP_ENV=test` et la liste `env -u DATABASE_* -u MESSENGER_*` des commandes de test (l'environnement dev n'a pas de modèles Propel), puis renommer `var/cache/test` |
 | `InputBag::getInt()` sur une chaîne vide lève une `BadRequestException` : un champ de formulaire laissé vide (parent « niveau supérieur », page non choisie) rend une 400 au lieu du message de l'écran (vu deux fois en 6F3) | `'' === $bag->getString('x') ? 0 : $bag->getInt('x')` (`CmsPageAdminController::addressProposal()`, `ComponentToPageController`) ; un script qui poste un id absent envoie `'0'` (`page-address.js`) ; un cas de test poste le champ vide |
 | Démo servie derrière le routeur DDEV en https : elle construit les liens d'aperçu depuis le schéma de la requête qu'elle reçoit (http), et la page https refuse de les encadrer (contenu mixte) | Servir la démo en http sur un port exposé par un `.ddev/config.*.yaml` local (`web_extra_exposed_ports`, `web_extra_daemons`), `DEMO_SITE_URL` sur la même adresse ; couper ce démon avant la suite de la démo, qui vide le dossier `media` qu'il écrit |
 | Une variable de démo ajoutée au calcul du cache du noyau (`demo/src/Kernel.php::getCacheDir()`) par simple concaténation : deux variantes différentes donnent la même chaîne (`'1'.''` et `''.'1'`), partagent un conteneur et les tests de l'une tournent sur la configuration de l'autre (trois tests du menu du pied de page rouges en 6F2) | Chaque nouvelle variable entre dans la chaîne avec un séparateur et son nom (`'|generator'`) ; jouer la suite de la démo entière, pas le seul test de la variante |
@@ -86,28 +86,28 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 | Framework | Thelia 3 (`thelia/core ^3.4`, `<thelia>3.4.0</thelia>` dans `Config/module.xml`) |
 | PHP | ≥ 8.3 (CI : 8.3, 8.4, 8.5) |
 | ORM / front | Propel (`Config/schema.xml`) ; front Flexy/Twig (`templates/frontOffice/flexy`, `templates/front`) ; back-office Twig (`templates/backOffice/default-twig`) |
-| Environnement | Aucun dans le dépôt : testé dans un hôte Thelia 3 sous DDEV, module cloné (pas lié) dans `local/modules/TheliaCMS` |
+| Environnement | Aucun dans le dépôt : testé dans un hôte Thelia 3 sous DDEV, dépôt cloné dans `packages/cms-bundle` et monté par Composer (deux dépôts `path`) |
 | CI | GitHub Actions : `ci.yml` au push de toute branche (style, `composer validate`, audit, tests sur `thelia/thelia@main` en PHP 8.3 à 8.5, sur Thelia 3.4.0 (plancher) et sur la ligne 3.4, PHPStan), `release.yml` (release auto au push sur `main`, workflow partagé épinglé) |
 
 ## Namespace et fichiers clés
 
-- Racine : `TheliaCMS\` → racine du dépôt ; classe module `TheliaCMS.php`
-- Schéma : `Config/schema.xml`, `Config/TheliaMain.sql` (install neuve), `Config/update/<version>.sql` (montées)
-- Version : `<version>` de `Config/module.xml`
+- Racine : bundle `openstudio/cms-bundle` (`OpenStudio\CmsBundle\` → `src/`) ; `thelia-module/` : module `thelia/cms-module` (`TheliaCMS\` → `thelia-module/`), classe module `thelia-module/TheliaCMS.php`
+- Schéma : `thelia-module/Config/schema.xml`, `thelia-module/Config/TheliaMain.sql` (install neuve), `thelia-module/Config/update/<version>.sql` (montées)
+- Version : `<version>` de `thelia-module/Config/module.xml`
 - Doc contributeur : `docs/developing.md` (pièges), `docs/adr/` (décisions), `CHANGELOG.md` (Keep a Changelog, section `[Unreleased]`)
 
 ## Commandes
 
 ```bash
-# Qualité (PHPStan niveau 5 + baseline, style du core), depuis local/modules/TheliaCMS de l'hôte
+# Qualité (PHPStan niveau 5 + baseline, style du core), depuis packages/cms-bundle/thelia-module de l'hôte
 composer stan        # baseline : régénérer après un correctif, jamais y ajouter une erreur neuve
 composer cs          # composer cs:fix pour appliquer
 composer test        # = suite unitaire ci-dessous
 
 # Tests : depuis la racine de l'hôte Thelia 3, dans le conteneur DDEV
-vendor/bin/phpunit -c local/modules/TheliaCMS/phpunit.xml.dist
+vendor/bin/phpunit -c packages/cms-bundle/thelia-module/phpunit.xml.dist
 php bin/test-prepare   # avant la première suite d'intégration
-env -u DATABASE_NAME vendor/bin/phpunit -c local/modules/TheliaCMS/phpunit.integration.xml.dist
+env -u DATABASE_NAME vendor/bin/phpunit -c packages/cms-bundle/thelia-module/phpunit.integration.xml.dist
 
 # Cache du conteneur de test (après service, route, listener ou template modifié)
 env -u DATABASE_NAME php Thelia cache:clear --env=test --no-debug
@@ -147,7 +147,7 @@ Liste complète et parades dans `docs/developing.md`.
 
 | Piège | Parade |
 |-------|--------|
-| Lien symbolique de l'hôte vers ce clone : non résolu dans le conteneur DDEV | Cloner dans `local/modules/TheliaCMS` de l'hôte |
+| Lien symbolique de l'hôte vers un clone hors de l'hôte : non résolu dans le conteneur DDEV | Cloner dans `packages/cms-bundle` de l'hôte (Composer y lie `vendor/` par des liens relatifs) |
 | SQL ajouté à un `update/<version>.sql` déjà déployé : jamais rejoué | Nouveau fichier de version + `module.xml` + `TheliaMain.sql`, rejouable (`information_schema`) |
 | Colonne du core en utf8mb3 sur une base venue de Thelia 2 (`module_config_i18n.value`) : `COLLATE utf8mb4_bin` refusé (1253), et la version déjà enregistrée si un `ALTER` du même passage a commité | `CONVERT(col USING utf8mb4) COLLATE utf8mb4_bin` ; tester sur la colonne en utf8mb3 (`EffortFromCoreMigrationTest::valueColumnIn()`) ; rattrapage par une nouvelle version (`2.42.1.sql`) |
 | Modèles Propel gardés tant que le hash correspond | Après `schema.xml` modifié : supprimer `var/propel/dev` et `var/propel/test` de l'hôte |

@@ -1,7 +1,7 @@
 ---
 paths:
   - "assets/blocks.css"
-  - "Content/HeadingSection.php"
+  - "src/Content/HeadingSection.php"
 ---
 
 # Feuille des blocs (`blocks.css`)

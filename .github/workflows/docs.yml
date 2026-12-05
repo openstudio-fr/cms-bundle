@@ -9,8 +9,10 @@ on:
     paths:
       - 'docs/site/**'
       - 'src/**'
+      - 'thelia-module/**'
       - 'demo/**'
       - 'composer.json'
+      - 'thelia-module/composer.json'
       - '.github/workflows/docs.yml'
 
 permissions:

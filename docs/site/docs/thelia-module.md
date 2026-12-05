@@ -1,6 +1,6 @@
 # Thelia module
 
-On a Thelia 3 shop, OpenStudioCMS is the module TheliaCMS. The Thelia adapter is the folders at the root of this repository (namespace `TheliaCMS\`, module class [`TheliaCMS.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/TheliaCMS.php)); it loads the same core as a Symfony host and answers the ports with Thelia and Propel.
+On a Thelia 3 shop, OpenStudioCMS is the module TheliaCMS. The Thelia adapter is the folder `thelia-module/` of this repository (namespace `TheliaCMS\`, module class [`TheliaCMS.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/thelia-module/TheliaCMS.php)); it loads the same core as a Symfony host and answers the ports with Thelia and Propel. Its Composer package, `thelia/cms-module`, requires the bundle (`openstudio/cms-bundle`, the root of the repository), which holds the core.
 
 ## What an existing TheliaCMS site gets
 
@@ -10,7 +10,7 @@ Nothing changes for it before the cutover:
 - This repository publishes no release of the module before step 8.
 - At the cutover (step 9), `openstudio/cms-bundle` 1.0.0 is published, then a major release of TheliaCMS requires it and holds the Thelia adapter. The module keeps its name, its module code, its tables and `theliacms.yaml`.
 
-A Thelia shop needs `thelia/core` ^3.4 and PHP 8.3 or later (root [`composer.json`](https://github.com/openstudio-fr/cms-bundle/blob/main/composer.json)).
+A Thelia shop needs `thelia/core` ^3.4 and PHP 8.3 or later ([`thelia-module/composer.json`](https://github.com/openstudio-fr/cms-bundle/blob/main/thelia-module/composer.json)).
 
 ## Documentation of the module
 
@@ -23,4 +23,4 @@ The documentation written for Thelia users stays in the repository:
 Those pages describe the Thelia module and may name classes by their former `TheliaCMS\` namespace where they now live in `OpenStudio\CmsBundle\`.
 
 !!! note "To be written"
-    What differs for a Thelia shop between the module as released today and `main`: the classes moved to `OpenStudio\CmsBundle\`, the autoload line a host adds (`"OpenStudio\\CmsBundle\\": "local/modules/TheliaCMS/src/"`), and the upgrade notes of the cutover release. Written with step 8.
+    What differs for a Thelia shop between the module as released today and `main`: the classes moved to `OpenStudio\CmsBundle\`, the two packages a host installs (the module requires the bundle; until Packagist, a Thelia install mounts this repository as two Composer `path` repositories, `packages/cms-bundle/thelia-module` and `packages/cms-bundle` with `"options": {"versions": {"openstudio/cms-bundle": "1.0.x-dev"}}`, and requires both `*@dev`), and the upgrade notes of the cutover release. Written with step 8.

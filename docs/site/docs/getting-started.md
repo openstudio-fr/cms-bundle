@@ -53,25 +53,35 @@ The packages the demonstration host requires, which a host needs as well:
 
 ## Getting the code
 
-The bundle is not on Packagist (step 9), and the root `composer.json` is the manifest of the Thelia module, which requires `thelia/core`: do not `composer require` it in a Symfony application.
+The bundle is not on Packagist (step 9). The root `composer.json` is its manifest (`openstudio/cms-bundle`, type `symfony-bundle`, no package of Thelia); the Thelia module is the folder `thelia-module/` with a manifest of its own, which you do not install on a Symfony application.
 
-Check the repository out next to your application, then map the namespace in your `composer.json`, as `demo/composer.json` does with `../src/`. The root of the checkout is the path of the bundle (`getPath()` is the parent of the folder `src/` that holds the bundle class):
+Check the repository out next to your application, then declare it as a `path` repository, as `demo/composer.json` does with `..`. The branch name of a `path` repository does not say its version, so give it:
 
 ```json
 {
-    "autoload": {
-        "psr-4": {
-            "App\\": "src/",
-            "OpenStudio\\CmsBundle\\": "../cms-bundle/src/"
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../cms-bundle",
+            "options": {
+                "versions": {
+                    "openstudio/cms-bundle": "1.0.x-dev"
+                }
+            }
         }
+    ],
+    "require": {
+        "openstudio/cms-bundle": "1.0.x-dev"
     }
 }
 ```
 
-Then run `composer dump-autoload`.
+Then run `composer update openstudio/cms-bundle`. Composer links the checkout into `vendor/openstudio/cms-bundle` and maps `OpenStudio\CmsBundle\` to its `src/`. The root of the checkout is the path of the bundle (`getPath()` is the parent of the folder `src/` that holds the bundle class).
 
 !!! warning "Keep the whole checkout"
-    The code reads files outside `src/`, relative to its own folder: `templates/` (the page templates, the default theme, the layout of the screens), `assets/` (`blocks.css`, `embed.js`), `skills/` and `templates/backOffice/default-twig/` (the screens and their scripts). Map `src/` of a full checkout, never a copy of `src/` alone.
+    The code reads files outside `src/`, relative to its own folder: `templates/` (the page templates, the default theme, the layout of the screens), `assets/` (`blocks.css`, `embed.js`), `skills/` and `templates/backOffice/default-twig/` (the screens and their scripts). Install the whole repository, never a copy of `src/` alone.
+
+`doctrine/orm` and `doctrine/doctrine-bundle` are only `suggest` entries of the root `composer.json`, because a Thelia install, which cannot take them, mounts the bundle too: a Symfony application requires them itself, as in the list above.
 
 ## Bundles to register
 
