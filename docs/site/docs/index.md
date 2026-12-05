@@ -17,7 +17,7 @@ It is not a guide for the people who edit a site, nor for the contributors to th
 |---|---|---|---|
 | Core | [`src/`](https://github.com/openstudio-fr/cms-bundle/tree/main/src) | `OpenStudio\CmsBundle\` | The rules of the product. It names no class of a host: it reaches the host through interfaces, the ports. Its services are declared by [`CoreServices::configure()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/CoreServices.php) |
 | Symfony adapter | [`src/Symfony/`](https://github.com/openstudio-fr/cms-bundle/tree/main/src/Symfony) | `OpenStudio\CmsBundle\Symfony\` | Answers the ports with Symfony Security, Doctrine DBAL tables and Twig. Declared by [`SymfonyServices::configure()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/SymfonyServices.php), routed by [`SymfonyRoutes::configure()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/SymfonyRoutes.php) |
-| Thelia adapter | The folders at the root of the repository | `TheliaCMS\` | The Thelia module TheliaCMS. It answers the same ports with Thelia and Propel. See [Thelia module](thelia-module.md) |
+| Thelia adapter | [`thelia-module/`](https://github.com/openstudio-fr/cms-bundle/tree/main/thelia-module) | `TheliaCMS\` | The Thelia module TheliaCMS. It answers the same ports with Thelia and Propel. See [Thelia module](thelia-module.md) |
 
 A Symfony application loads the core and the Symfony adapter. A Thelia shop loads the core and the Thelia adapter. The two adapters are held to the same behaviour by shared contract tests (see [Extending](extending.md)).
 

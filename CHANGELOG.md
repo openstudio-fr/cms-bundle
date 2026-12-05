@@ -9,6 +9,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
+- **The README at the root is the one of the bundle.** It says what the bundle is, its state (pre-release), what it
+  requires, how to install and register it, the two required keys of `openstudio_cms:` and the import of the routes, and
+  points to `docs/site/docs/`. The README of TheliaCMS moved to `thelia-module/README.md` (its relative links now go up
+  one level to `docs/` and `LICENSE`).
+
 - **The bundle class `OpenStudio\CmsBundle\OpenStudioCmsBundle`.** A Symfony host registers it in `bundles.php`, writes
   its configuration under `openstudio_cms:` (`sign_in_route` and `media_directory` required; `page_controller`,
   `page_document_directory`, `font_directory`, `site_icon_file`, `countries`, `admin_form_themes`, `theme`, `site`

@@ -10,7 +10,7 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 |-------|-------|
 | Plan qui fait foi | `docs/plans/standalone-bundle.md` (étapes, contrats des ports, décisions gelées), `docs/plans/standalone-bundle-features.md` (413 fonctions), `docs/adr/bundle/` |
 | Remotes | `theliacms` = `thelia-modules/TheliaCMS`, en lecture seule ; `origin` = `openstudio-fr/cms-bundle`, une fois créé |
-| TheliaCMS pendant le chantier | Correctifs seulement, jamais de fonction neuve ; chaque version est fusionnée ici dans la semaine, et la suite tourne après |
+| TheliaCMS pendant le chantier | Correctifs seulement, jamais de fonction neuve ; chaque version est fusionnée ici dans la semaine, et la suite tourne après ; le `README.md` de TheliaCMS vit dans `thelia-module/README.md` (le README racine est celui du bundle) : une version fusionnée qui le change se reporte à la main dans ce fichier |
 | Fonction neuve | S'écrit sur le cœur, dans ce dépôt |
 | `thelia-module/Config/schema.xml`, `thelia-module/Config/TheliaMain.sql`, `thelia-module/Config/update/` | Identiques à TheliaCMS (les fichiers de TheliaCMS sont à la racine : la fusion les retrouve par détection de renommage) |
 | Sections de ce fichier héritées de TheliaCMS | Ne pas les réécrire (conflits à chaque fusion) : ajouter ici ce qui est propre au chantier |

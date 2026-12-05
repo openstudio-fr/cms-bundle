@@ -3261,6 +3261,28 @@ done" of the 7G block; it has no row in "Left open at the end of step 5", so no 
   `composer validate`, audit, `lint:container` (four variants), `lint:translations` and docs `--strict` green. No assertion
   removed or changed. The comment of `text-brief-cost.mjs` that said the sheet had no `.d-none` is corrected.
 
+### Opening of the repository (lot 8D0, 2026-12-05)
+
+Lot 8D0 (branch `docs/step8-opening`) corrects what the public repository would show. Row 8D of "Split of step 8" is
+unchanged.
+
+- History check. `var/measure/8d-history-report.md`: no secret in what GitHub will make public. It found two things that are
+  not secrets, both settled below: the README at the root was the one of TheliaCMS, and the tag `1.0.0-alpha.1` of origin is
+  a copy of the one of TheliaCMS.
+- README (the developer's decision of 2026-12-05). The README of TheliaCMS moves to `thelia-module/README.md` (a move of its
+  own, then its relative links to `docs/` and `LICENSE` go up one level). The root `README.md` presents the bundle for a
+  Symfony integrator and points to `docs/site/docs/`. A merged TheliaCMS version that changes its README is carried by hand
+  into `thelia-module/README.md` (written in `.claude/CLAUDE.md`).
+- Paths of the workstation (the developer's decision of 2026-12-05: fixed from now on, the history is not rewritten). The
+  measure scripts `tools/measure/sabotage-*.py` read the host from `CMS_HOST_DIR` (or `--host` where the script has a
+  parser) and build the lock from it; `Tests/Unit/Tools/NoWorkstationPathTest` fails on an absolute path of a workstation
+  (`/home/<name>/`, `/Users/<name>/`) in a file of `tools/`.
+- Tags (decided the same day). The 51 tags of origin are copies of the tags of TheliaCMS (`1.0.0-alpha.1` included). The
+  developer removes them from origin before the repository is opened, so that the bundle sets its own `1.0.0-alpha.1`. The
+  originals stay on `thelia-modules/TheliaCMS`; `theliacms-gap.sh` reads its tags under `refs/theliacms/tags/*`.
+- Not done here: making the repository public, Packagist, any tag or tag removal, a release workflow (the developer's
+  gestures and the rest of 8D).
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
