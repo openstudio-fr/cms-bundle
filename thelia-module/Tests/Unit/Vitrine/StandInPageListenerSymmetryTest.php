@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace OpenStudio\CmsBundle\Tests\Unit\Vitrine;
+namespace TheliaCMS\Tests\Unit\Vitrine;
 
 use PHPUnit\Framework\TestCase;
 
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class StandInPageListenerSymmetryTest extends TestCase
 {
-    private const string LISTENER_FILE = __DIR__.'/../../../thelia-module/Vitrine/NotFoundPageListener.php';
+    private const string LISTENER_FILE = __DIR__.'/../../../Vitrine/NotFoundPageListener.php';
 
     public function testEverythingWrittenBeforeRenderingIsUndoneWhenItFails(): void
     {
