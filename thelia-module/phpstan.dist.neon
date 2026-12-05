@@ -2,7 +2,12 @@
 # Thelia install the module is mounted in (packages/cms-bundle/thelia-module),
 # after the Propel models are built (php bin/test-prepare):
 #
-#     vendor/bin/phpstan analyse -c packages/cms-bundle/thelia-module/phpstan.dist.neon
+#     vendor/bin/phpstan analyse -c packages/cms-bundle/thelia-module/phpstan.dist.neon \
+#         --autoload-file=packages/cms-bundle/thelia-module/phpstan-bootstrap.php
+#
+# The autoload file is the same as the bootstrap file below, given first because
+# PHPStan builds the rules before it reads the bootstrap files: the rule class
+# of the bundle must be loadable by then.
 #
 # The bundle (the core) is analysed on its own, from its own vendor/, with its
 # own baseline: composer stan at the root of the bundle.
