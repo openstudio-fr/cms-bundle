@@ -21,10 +21,10 @@ use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use OpenStudio\CmsBundle\Media\MediaOrder;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Media\MediaIntakeContract;
 use OpenStudio\CmsBundle\Tests\Contract\Media\MediaLibraryContract;
 use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * The records and files of the media library on a Symfony application: rows of

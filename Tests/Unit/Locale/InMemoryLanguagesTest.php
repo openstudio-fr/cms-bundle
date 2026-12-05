@@ -16,13 +16,13 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Locale;
 
 use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Tests\Contract\Locale\LanguagesContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use OpenStudio\CmsBundle\Tests\Contract\Locale\LanguagesContract;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 
 /**
  * The double the unit tests read languages from keeps the contract of the

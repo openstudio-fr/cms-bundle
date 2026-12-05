@@ -21,11 +21,11 @@ use OpenStudio\CmsBundle\Content\SectionAvailability;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Showcase\CmsComponentLibrary;
 use OpenStudio\CmsBundle\Symfony\Component\ShowcaseToolkitAddresses;
+use OpenStudio\CmsBundle\Tests\Contract\Showcase\ShowcaseLibraryContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use OpenStudio\CmsBundle\Tests\Contract\Showcase\ShowcaseLibraryContract;
 use Twig\Environment;
 
 /**

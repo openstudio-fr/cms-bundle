@@ -16,10 +16,10 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\CmsUrlService;
 use OpenStudio\CmsBundle\Page\FixedAddressException;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageAddresses;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Only the part of the service that needs no pages: composing a URL from a page

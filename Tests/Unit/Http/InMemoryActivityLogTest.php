@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Http;
 
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Http\ActivityLogContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryActivityLog;
+use PHPUnit\Framework\TestCase;
 
 final class InMemoryActivityLogTest extends TestCase
 {

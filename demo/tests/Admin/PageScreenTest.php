@@ -27,13 +27,13 @@ use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\LinkedPagesScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageDocumentScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageScreenContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use OpenStudio\CmsBundle\Tests\Contract\Admin\LinkedPagesScreenContract;
-use OpenStudio\CmsBundle\Tests\Contract\Admin\PageDocumentScreenContract;
-use OpenStudio\CmsBundle\Tests\Contract\Admin\PageScreenContract;
 
 /**
  * The page screens on a Symfony application, in the minimal layout of the bundle: the contracts of the list, the

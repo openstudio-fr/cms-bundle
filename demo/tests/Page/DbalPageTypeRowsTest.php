@@ -18,9 +18,9 @@ use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeDescription;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageTypeRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageTypeRowsContract;
 
 /**
  * The page types on a Symfony application: rows of `cms_page_type` and `cms_page_type_i18n` through DBAL, four-byte

@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The widths the preview of the content screen offers: the breakpoints of

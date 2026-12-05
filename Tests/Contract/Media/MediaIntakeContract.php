@@ -19,10 +19,10 @@ use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
 use OpenStudio\CmsBundle\Media\Library\UnsupportedMediaException;
-use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * The contract of the intake of the media library: what it accepts, how it

@@ -18,11 +18,11 @@ use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
 use OpenStudio\CmsBundle\Page\PageDescendants;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageReportRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use PHPUnit\Framework\TestCase;
 
 final class PageParentCheckTest extends TestCase
 {

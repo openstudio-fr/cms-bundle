@@ -18,11 +18,11 @@ use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageAddresses;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageUrls;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
+use PHPUnit\Framework\TestCase;
 
 final class PublicPageUrlsTest extends TestCase
 {

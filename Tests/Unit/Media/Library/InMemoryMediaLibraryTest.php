@@ -16,12 +16,12 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Media\Library;
 
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Media\MediaLibraryContract;
 use OpenStudio\CmsBundle\Tests\Contract\Media\MediaTagsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaLibrary;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaTags;
 use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The doubles the unit tests read the media library from keep the contract of

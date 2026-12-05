@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationLedgerContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryGenerationLedger;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * The double the unit tests of the core read the ledger from holds to the

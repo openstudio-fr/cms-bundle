@@ -28,13 +28,13 @@ use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\ComponentScreenContract;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use OpenStudio\CmsBundle\Tests\Contract\Admin\ComponentScreenContract;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The screens of the components on a Symfony application, in the minimal layout of the bundle: the contract of the

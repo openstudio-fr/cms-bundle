@@ -25,8 +25,8 @@ use OpenStudio\CmsBundle\Generation\Ai\ObservedStream;
 use OpenStudio\CmsBundle\Generation\Ai\StreamCutException;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The text of a stream, told to the observer of the screen as a count of characters.

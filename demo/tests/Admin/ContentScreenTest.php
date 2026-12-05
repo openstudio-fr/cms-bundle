@@ -21,10 +21,10 @@ use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\ContentScreenContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use OpenStudio\CmsBundle\Tests\Contract\Admin\ContentScreenContract;
 
 /**
  * The content editor of a page on a Symfony application, in the minimal layout of the bundle: the contract of the

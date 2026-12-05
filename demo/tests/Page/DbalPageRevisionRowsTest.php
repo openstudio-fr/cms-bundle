@@ -19,9 +19,9 @@ use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageRevisionRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageRevisionRowsContract;
 
 /**
  * The versions of the pages on a Symfony application: rows of `cms_page_revision` through DBAL, four-byte

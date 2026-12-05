@@ -20,11 +20,11 @@ use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 
 /**
  * A component of the theme runs `ux_icon()` on the icon it is given: it must

@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\Countries;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Form\CountriesContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryCountries;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The double of the countries answers the contract, and keeps what it was given.

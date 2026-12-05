@@ -20,8 +20,8 @@ use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\SectionProviderInterface;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use PHPUnit\Framework\TestCase;
 
 final class SectionCatalogPrototypeTest extends TestCase
 {

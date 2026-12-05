@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use OpenStudio\CmsBundle\Tests\Contract\Form\SubmissionRowsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySubmissionRows;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 final class InMemorySubmissionRowsTest extends TestCase
 {

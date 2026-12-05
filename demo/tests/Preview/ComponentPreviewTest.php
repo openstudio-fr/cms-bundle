@@ -27,8 +27,8 @@ use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Preview\ComponentPreviewContract;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
  * The signed frame of a component on a Symfony application: the contract of the frame, the same as on Thelia. The

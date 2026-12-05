@@ -20,10 +20,10 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryContentStepRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryItemContentRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryItemRevisionRows;
+use PHPUnit\Framework\TestCase;
 
 /**
  * What the front and the screens read of the documents of the items, and what is forgotten with an item, over the

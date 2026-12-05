@@ -26,8 +26,8 @@ use OpenStudio\CmsBundle\Generation\Guardrail\JudgedGateway;
 use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudge;
 use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
 use OpenStudio\CmsBundle\Symfony\Generation\ConfiguredReferenceFileJudging;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The gateway a Symfony host gives the core: the judge of joined files before the call, on the usages the catalogue

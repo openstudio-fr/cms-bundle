@@ -20,6 +20,8 @@ use OpenStudio\CmsBundle\Http\PageCachePolicy;
 use OpenStudio\CmsBundle\Http\SharedPageCache;
 use OpenStudio\CmsBundle\Page\ScheduledChanges;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
@@ -27,8 +29,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
-use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 
 /**
  * Who has the last word on the cache headers of a page: the shared cache of

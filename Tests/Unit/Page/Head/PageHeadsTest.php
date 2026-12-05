@@ -23,7 +23,6 @@ use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageHeadContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryHostValues;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
@@ -35,6 +34,7 @@ use OpenStudio\CmsBundle\Tests\Support\InMemoryPageTagRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageTypeRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageUrls;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The head of a page over the doubles of the ports.

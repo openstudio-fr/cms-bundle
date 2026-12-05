@@ -16,11 +16,11 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Address;
 
 use OpenStudio\CmsBundle\Address\SiteBase;
 use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryHostValues;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryHostValues;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 
 /**
  * The base a visitor reaches the site on, in each of its steps.

@@ -16,13 +16,13 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\Admin\CmsPageType;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
+use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Validation;
-use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
 
 /**
  * The page form is built on every screen that edits a page: building it must not

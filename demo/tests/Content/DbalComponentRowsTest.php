@@ -20,9 +20,9 @@ use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
+use OpenStudio\CmsBundle\Tests\Contract\Content\ComponentRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use OpenStudio\CmsBundle\Tests\Contract\Content\ComponentRowsContract;
 
 /**
  * The components on a Symfony application: rows of `cms_component` through

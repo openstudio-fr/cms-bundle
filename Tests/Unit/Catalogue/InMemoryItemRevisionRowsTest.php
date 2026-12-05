@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use OpenStudio\CmsBundle\Tests\Contract\Catalogue\ItemRevisionRowsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryItemRevisionRows;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 final class InMemoryItemRevisionRowsTest extends TestCase
 {

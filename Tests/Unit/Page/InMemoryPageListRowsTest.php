@@ -16,11 +16,11 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PagePlace;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageListRowsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageListRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use PHPUnit\Framework\TestCase;
 
 final class InMemoryPageListRowsTest extends TestCase
 {

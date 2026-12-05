@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentRowsContract;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentWritesContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 final class InMemoryPageContentRowsTest extends TestCase
 {

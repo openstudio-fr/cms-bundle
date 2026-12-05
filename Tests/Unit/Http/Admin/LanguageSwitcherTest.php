@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Http\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\LanguageSwitcher;
 use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -23,7 +24,6 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 
 final class LanguageSwitcherTest extends TestCase
 {

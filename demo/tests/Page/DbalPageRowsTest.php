@@ -22,11 +22,11 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageListingContract;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageRowsContract;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageWritesContract;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * The pages on a Symfony application: rows of `cms_page` and `cms_page_i18n` through DBAL, four-byte characters

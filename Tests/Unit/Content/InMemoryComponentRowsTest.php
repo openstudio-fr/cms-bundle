@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use OpenStudio\CmsBundle\Tests\Contract\Content\ComponentRowsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryComponentRows;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * The double the unit tests of the core read their components from holds to

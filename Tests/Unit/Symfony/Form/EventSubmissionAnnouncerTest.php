@@ -16,9 +16,9 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Symfony\Form;
 
 use OpenStudio\CmsBundle\Form\FormSubmitted;
 use OpenStudio\CmsBundle\Symfony\Form\EventSubmissionAnnouncer;
+use OpenStudio\CmsBundle\Tests\Support\LineLogger;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use OpenStudio\CmsBundle\Tests\Support\LineLogger;
 
 final class EventSubmissionAnnouncerTest extends TestCase
 {

@@ -18,11 +18,11 @@ use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageListRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageTypeRows;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The values of the fields of a page read from the storage (`valuesFrom()`): the fields written once for the page,

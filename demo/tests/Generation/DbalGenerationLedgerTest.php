@@ -19,9 +19,9 @@ use Doctrine\DBAL\Exception\DriverException;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationLedgerContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationLedgerContract;
 
 /**
  * The ledger on a Symfony application: rows of `cms_page_generation` through DBAL.

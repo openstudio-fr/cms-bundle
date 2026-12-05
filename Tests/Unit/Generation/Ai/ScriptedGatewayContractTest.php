@@ -25,12 +25,12 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamProgress;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\GatewayContract;
 use OpenStudio\CmsBundle\Tests\Support\Gateway\HostAnswer;
 use OpenStudio\CmsBundle\Tests\Support\Gateway\HostFailure;
 use OpenStudio\CmsBundle\Tests\Support\Gateway\ReceivedCall;
 use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The double the unit tests of the core use in place of the gateway holds to the contract of the AI port, as the adapters do.

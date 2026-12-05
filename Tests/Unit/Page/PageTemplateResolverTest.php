@@ -16,8 +16,8 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\PageTemplateResolver;
 use OpenStudio\CmsBundle\Page\PageTemplateSource;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The template of a page type: the theme first, the module next, and the usual

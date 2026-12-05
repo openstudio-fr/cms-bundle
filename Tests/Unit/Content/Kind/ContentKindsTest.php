@@ -17,9 +17,9 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Content\Kind;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Kind\InvalidContentKindException;
 use OpenStudio\CmsBundle\Content\Kind\UnknownContentKindException;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use OpenStudio\CmsBundle\Tests\Support\GuideKind;
 
 /**
  * The registry refuses what `cms_page.content_kind` could not hold or tell

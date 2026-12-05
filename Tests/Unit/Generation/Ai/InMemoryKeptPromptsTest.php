@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\KeptPromptsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryKeptPrompts;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The double the unit tests of the core read the prompts of the usage log from holds to the contract, as the adapters do.

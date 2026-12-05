@@ -27,6 +27,11 @@ use OpenStudio\CmsBundle\Media\Video\VideoConverter;
 use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use OpenStudio\CmsBundle\Symfony\Media\RunVideoConversionHandler;
 use OpenStudio\CmsBundle\Symfony\Media\SymfonyVideoConversionQueue;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionQueueContract;
+use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaLibrary;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaTags;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -34,11 +39,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
-use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionQueueContract;
-use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaLibrary;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaTags;
 
 /**
  * The queue of a Symfony host, with a bus of Messenger and without one. The

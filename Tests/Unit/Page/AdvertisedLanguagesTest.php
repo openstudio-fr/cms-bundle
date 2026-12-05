@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Page\AdvertisedLanguagesContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The rule of what a crawler is told of, on the doubles of the languages and of the pages.

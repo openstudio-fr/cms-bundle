@@ -16,9 +16,9 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 
 /**
  * The settings of the site read as values: what a setting never saved, saved

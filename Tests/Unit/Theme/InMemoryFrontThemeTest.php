@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Tests\Unit\Theme;
 
-use OpenStudio\CmsBundle\Theme\FrontTheme;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Theme\FrontThemeContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
+use OpenStudio\CmsBundle\Theme\FrontTheme;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The double the unit tests read the theme from keeps the contract of the

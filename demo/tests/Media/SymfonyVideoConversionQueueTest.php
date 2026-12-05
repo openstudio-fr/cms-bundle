@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Media\Video\VideoConversionQueue;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\RunVideoConversionHandler;
 use OpenStudio\CmsBundle\Symfony\Media\SymfonyVideoConversionQueue;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionQueueContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\ConsoleEvents;
@@ -30,7 +31,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\TerminateEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Messenger\MessageBusInterface;
-use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionQueueContract;
 
 /**
  * The queue of the conversions on the demonstration host, which has no

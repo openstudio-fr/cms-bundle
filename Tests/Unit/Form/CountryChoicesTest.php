@@ -16,8 +16,8 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\CountryChoices;
 use OpenStudio\CmsBundle\Form\FieldType;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryCountries;
+use PHPUnit\Framework\TestCase;
 
 /**
  * A list of countries is read by its first letter: an accented name sorted

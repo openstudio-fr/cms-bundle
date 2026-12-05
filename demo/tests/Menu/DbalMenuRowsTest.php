@@ -17,9 +17,9 @@ namespace App\Tests\Menu;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
+use OpenStudio\CmsBundle\Tests\Contract\Menu\MenuRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use OpenStudio\CmsBundle\Tests\Contract\Menu\MenuRowsContract;
 
 /**
  * The menus on a Symfony application: rows of `cms_menu`, `cms_menu_i18n`,

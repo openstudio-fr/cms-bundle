@@ -16,8 +16,8 @@ namespace App\Tests\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueRecords;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueRecordsContract;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * A Symfony application sells nothing: no product, category or folder exists, so a reference to one is a broken link.

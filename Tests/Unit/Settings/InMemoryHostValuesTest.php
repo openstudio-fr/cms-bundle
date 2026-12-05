@@ -16,9 +16,9 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SenderRateLimit;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Settings\HostValuesContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryHostValues;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The double the unit tests of the core read the values of a host from holds

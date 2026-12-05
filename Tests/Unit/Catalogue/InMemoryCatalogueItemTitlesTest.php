@@ -16,10 +16,10 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueItemTitlesContract;
 use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueItemTitlesOfAShopContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryCatalogueItemTitles;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The double the unit tests of the core use holds to the contract of the port, as the adapters do.

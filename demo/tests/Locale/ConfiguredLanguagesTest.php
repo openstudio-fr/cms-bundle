@@ -19,13 +19,13 @@ use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
+use OpenStudio\CmsBundle\Tests\Contract\Locale\LanguagesContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use OpenStudio\CmsBundle\Tests\Contract\Locale\LanguagesContract;
 
 /**
  * The languages of a Symfony application: they come from its configuration,

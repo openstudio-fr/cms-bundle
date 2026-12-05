@@ -24,11 +24,11 @@ use OpenStudio\CmsBundle\Media\Video\VideoConversion;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoPoster;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 

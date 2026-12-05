@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\ReadableText;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
+use PHPUnit\Framework\TestCase;
 
 /**
  * A PDF is weighed before the parser reads it: the parser holds every stream

@@ -16,9 +16,9 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Security;
 
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Security\AdministratorAccessContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The double the unit tests of the core sign in with holds to the contract of

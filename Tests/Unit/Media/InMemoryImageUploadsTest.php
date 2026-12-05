@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Media;
 
 use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use OpenStudio\CmsBundle\Tests\Contract\Media\ImageUploadsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryImageUploads;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * The double of the media intake of the page form plays the same contract as the adapters.

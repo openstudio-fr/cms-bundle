@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Settings\SettingStore;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Settings\SettingStoreContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The double the unit tests of the core read their settings from holds to the

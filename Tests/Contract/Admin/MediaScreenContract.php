@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Contract\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
-use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * The media screens, requested over HTTP through the whole kernel by an administrator: the list (filters, search, order,

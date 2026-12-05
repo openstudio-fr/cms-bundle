@@ -25,10 +25,10 @@ use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Front\HomeLinksContract;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
-use OpenStudio\CmsBundle\Tests\Contract\Front\HomeLinksContract;
 
 /**
  * Where the menu, the sitemap and the search link the home page of each language on a Symfony host with no domain

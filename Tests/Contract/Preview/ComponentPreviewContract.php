@@ -22,9 +22,9 @@ use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
-use Symfony\Component\DomCrawler\Crawler;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\GivesComponentCandidates;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * The signed frame that draws a component of the catalogue or a candidate (`cms.component.preview`), requested over HTTP

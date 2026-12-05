@@ -16,12 +16,12 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageReportRowsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageReportRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use PHPUnit\Framework\TestCase;
 
 final class InMemoryPageReportRowsTest extends TestCase
 {

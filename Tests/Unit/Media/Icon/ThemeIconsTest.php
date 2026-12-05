@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Media\Icon;
 
 use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 
 final class ThemeIconsTest extends TestCase
 {

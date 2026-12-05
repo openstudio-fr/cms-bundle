@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Tests\Unit\PHPStan;
 
-use PHPStan\Rules\Rule;
-use PHPStan\Testing\RuleTestCase;
 use OpenStudio\CmsBundle\Tests\PHPStan\CoreNamesNoHostClassRule;
 use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
 
 /**
  * @extends RuleTestCase<CoreNamesNoHostClassRule>

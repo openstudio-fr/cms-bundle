@@ -30,10 +30,10 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolDefinition;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedSource;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedText;
-use PHPUnit\Framework\Attributes\DataProvider;
 use OpenStudio\CmsBundle\Tests\Support\Gateway\HostAnswer;
 use OpenStudio\CmsBundle\Tests\Support\Gateway\HostFailure;
 use OpenStudio\CmsBundle\Tests\Support\Gateway\ReceivedCall;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The contract of the AI port, written once and run with each host: what a call hands to the host, what the host

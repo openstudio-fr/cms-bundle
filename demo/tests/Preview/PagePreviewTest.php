@@ -23,9 +23,9 @@ use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Preview\PagePreviewContract;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use OpenStudio\CmsBundle\Tests\Contract\Preview\PagePreviewContract;
 
 final class PagePreviewTest extends WebTestCase
 {

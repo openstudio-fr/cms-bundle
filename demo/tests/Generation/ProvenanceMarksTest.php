@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace App\Tests\Generation;
 
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\ProvenanceMarksContract;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * The mark of a generated page on a Symfony host: the same stored text, the same attributes and sentence as Thelia.

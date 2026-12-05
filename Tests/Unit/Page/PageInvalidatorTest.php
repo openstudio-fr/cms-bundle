@@ -27,14 +27,14 @@ use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Partial\PartialCache;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRenderer;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
-use Symfony\Component\Cache\Adapter\ArrayAdapter;
-use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryMenuRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 
 /**
  * How far a change of a page reaches, in the core: the page itself and what is under it in the shared cache, the

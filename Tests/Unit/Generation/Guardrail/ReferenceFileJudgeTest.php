@@ -24,9 +24,9 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedSource;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedText;
 use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudge;
 use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileVerdict;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 
 /**
  * The judge of joined files of the core, on the AI port: one call by slice of each file under the usage

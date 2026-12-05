@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Skill;
 
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use OpenStudio\CmsBundle\Tests\Contract\Skill\SkillRowsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySkillRows;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * The double the unit tests of the core read their skills from holds to the

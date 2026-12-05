@@ -20,8 +20,8 @@ use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageReportRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageReportRowsContract;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class DbalPageReportRowsTest extends KernelTestCase
 {

@@ -31,8 +31,8 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
-use Symfony\Component\DomCrawler\Crawler;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * The screens of the components (`/admin/cms/components`: the list, the page of a component, the form that adds it to a

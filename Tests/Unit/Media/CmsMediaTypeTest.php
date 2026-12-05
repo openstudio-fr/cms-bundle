@@ -15,14 +15,14 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Media;
 
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
+use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Validation;
-use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
-use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 
 /**
  * Replacing an image goes through this form: the ceiling is held on its file

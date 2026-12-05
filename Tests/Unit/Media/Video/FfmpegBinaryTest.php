@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Media\Video;
 
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
+use PHPUnit\Framework\TestCase;
 
 final class FfmpegBinaryTest extends TestCase
 {

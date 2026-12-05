@@ -23,10 +23,10 @@ use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\MenuScreenContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use OpenStudio\CmsBundle\Tests\Contract\Admin\MenuScreenContract;
 
 /**
  * The menu screens on a Symfony application, in the minimal layout of the bundle: the contract of the screens, and what

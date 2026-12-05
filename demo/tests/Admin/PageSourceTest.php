@@ -21,13 +21,13 @@ use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
+use OpenStudio\CmsBundle\Tests\Contract\Partial\PageSourcesContract;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use OpenStudio\CmsBundle\Tests\Contract\Partial\PageSourcesContract;
 
 /**
  * The page source of the pickers on a Symfony application: the contract of the source, through the kernel and the guard of the

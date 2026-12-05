@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Script;
 
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use OpenStudio\CmsBundle\Tests\Contract\Script\ScriptRowsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryScriptRows;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * The double the unit tests of the core read their snippets from holds to the

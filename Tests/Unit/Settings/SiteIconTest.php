@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Settings\SiteIcon;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySiteIconSource;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use OpenStudio\CmsBundle\Tests\Support\InMemorySiteIconSource;
 
 /**
  * The icon is served on a public path, so what counts as an icon is decided

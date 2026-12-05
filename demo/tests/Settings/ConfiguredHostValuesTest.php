@@ -17,8 +17,8 @@ namespace App\Tests\Settings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Settings\HostValuesContract;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * The values of the site in a Symfony application: they come from its

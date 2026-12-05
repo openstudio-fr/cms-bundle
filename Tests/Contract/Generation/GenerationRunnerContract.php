@@ -24,6 +24,8 @@ use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Tests\Support\LineLogger;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedPageGeneration;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,8 +33,6 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use OpenStudio\CmsBundle\Tests\Support\LineLogger;
-use OpenStudio\CmsBundle\Tests\Support\ScriptedPageGeneration;
 
 /**
  * The contract of what a screen answers once the generator of pages has run, on the translator of the host: the editor

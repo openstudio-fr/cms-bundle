@@ -16,10 +16,10 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 
 /**

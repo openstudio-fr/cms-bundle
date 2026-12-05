@@ -19,10 +19,10 @@ use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageTypeScreenContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use OpenStudio\CmsBundle\Tests\Contract\Admin\PageTypeScreenContract;
 
 /**
  * The page types screen on a Symfony application, in the minimal layout of the bundle: the contract of the screen, and

@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Menu;
 
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use OpenStudio\CmsBundle\Tests\Contract\Menu\MenuRowsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryMenuRows;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * The double the unit tests of the core read their menus from holds to the

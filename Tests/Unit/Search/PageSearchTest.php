@@ -18,8 +18,8 @@ use OpenStudio\CmsBundle\Page\Storage\PageSearchHit;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchHits;
 use OpenStudio\CmsBundle\Search\PageSearch;
 use OpenStudio\CmsBundle\Search\SearchTerms;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\ReadOnlyPageSearchRows;
+use PHPUnit\Framework\TestCase;
 
 /**
  * What the service asks of the storage and what it makes of the answer: the expression of the words, the language, the

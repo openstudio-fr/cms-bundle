@@ -27,8 +27,8 @@ use OpenStudio\CmsBundle\Media\Library\MediaAddresses;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\SiteMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
  * The first page body drawn outside Thelia: a stored document holding a rich

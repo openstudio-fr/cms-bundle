@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Settings\SiteIcon;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Settings\SiteIconContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySiteIconSource;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The icon of the site over the double of its source.

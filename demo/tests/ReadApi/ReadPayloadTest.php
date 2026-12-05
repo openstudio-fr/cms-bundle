@@ -36,13 +36,13 @@ use OpenStudio\CmsBundle\Settings\SiteStylesPlaceWriter;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
+use OpenStudio\CmsBundle\Tests\Contract\ReadApi\MenuPayloadContract;
+use OpenStudio\CmsBundle\Tests\Contract\ReadApi\PagePayloadContract;
 use OpenStudio\CmsBundle\Twig\AiLabelExtension;
 use OpenStudio\CmsBundle\Twig\CmsExtension;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use OpenStudio\CmsBundle\Tests\Contract\ReadApi\MenuPayloadContract;
-use OpenStudio\CmsBundle\Tests\Contract\ReadApi\PagePayloadContract;
 use Twig\Environment;
 
 /**

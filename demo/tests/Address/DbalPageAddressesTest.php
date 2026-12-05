@@ -24,6 +24,8 @@ use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageAddressesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageUrlsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
@@ -31,8 +33,6 @@ use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
-use OpenStudio\CmsBundle\Tests\Contract\Address\PageAddressesContract;
-use OpenStudio\CmsBundle\Tests\Contract\Address\PageUrlsContract;
 
 /**
  * The addresses of the pages on a Symfony application: rows of `cms_address`,

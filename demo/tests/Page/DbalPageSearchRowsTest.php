@@ -19,8 +19,8 @@ use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageSearchRows;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageSearchRowsContract;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * The search of the site on a Symfony application: `MATCH ... AGAINST` over `cms_page_search`, with the FULLTEXT index

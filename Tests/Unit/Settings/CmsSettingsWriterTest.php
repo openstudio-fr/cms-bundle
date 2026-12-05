@@ -24,13 +24,13 @@ use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\Admin\CmsSettingsWriter;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryActivityLog;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryGeneratorSettingsHost;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySiteModeHost;
 use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * What saving the settings screen does, with the two ports of the host played by their doubles: what follows a mode,

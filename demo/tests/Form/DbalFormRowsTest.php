@@ -17,9 +17,9 @@ namespace App\Tests\Form;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
+use OpenStudio\CmsBundle\Tests\Contract\Form\FormRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use OpenStudio\CmsBundle\Tests\Contract\Form\FormRowsContract;
 
 final class DbalFormRowsTest extends KernelTestCase
 {

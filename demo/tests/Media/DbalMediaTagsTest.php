@@ -20,9 +20,9 @@ use OpenStudio\CmsBundle\Media\Library\MediaTag;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Media\MediaTagsContract;
 use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * The tags of the media library on a Symfony application: rows of

@@ -16,9 +16,9 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Form\ThrottleScope;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Form\ThrottleCounterContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryThrottleCounter;
+use PHPUnit\Framework\TestCase;
 
 final class InMemoryThrottleCounterTest extends TestCase
 {

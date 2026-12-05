@@ -16,10 +16,10 @@ namespace OpenStudio\CmsBundle\Tests\Contract\Media;
 
 use OpenStudio\CmsBundle\Media\Library\MediaAddresses;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
-use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 
 /**
  * The contract of what the host answers at the addresses of `MediaAddresses`:

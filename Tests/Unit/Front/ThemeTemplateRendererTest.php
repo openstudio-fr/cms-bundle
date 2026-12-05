@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Front;
 
 use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
+use PHPUnit\Framework\TestCase;
 
 /**
  * A block or a page is drawn by the template the theme ships for it, and by

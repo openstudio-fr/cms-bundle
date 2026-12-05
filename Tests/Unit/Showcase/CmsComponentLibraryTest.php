@@ -29,15 +29,15 @@ use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Showcase\CmsComponentGroup;
 use OpenStudio\CmsBundle\Showcase\CmsComponentLibrary;
 use OpenStudio\CmsBundle\Showcase\CmsExampleProvider;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\FakeSection;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 use OpenStudio\UxShowcaseBundle\Library\ComponentLibraryInterface;
 use OpenStudio\UxShowcaseBundle\Library\ComponentStatus;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
-use OpenStudio\CmsBundle\Tests\Support\FakeSection;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
-use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 
 /**
  * The library of the component showcase over a catalogue of every origin: what is listed, under which status and group,

@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Generation;
 
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationRunnerContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationRunnerContract;
 
 /**
  * What the screens of a Symfony application answer once the generator of pages has run, on the translator of the

@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Http;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Http\AdminAssetsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryAdminAssets;
+use PHPUnit\Framework\TestCase;
 
 final class InMemoryAdminAssetsTest extends TestCase
 {

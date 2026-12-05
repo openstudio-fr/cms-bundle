@@ -30,9 +30,9 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
-use Symfony\Component\HttpFoundation\RequestStack;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryHostValues;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * The head of a page, written once: every value a head carries and the rule it comes from, over the

@@ -16,12 +16,12 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Address;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Address\PageAddressesContract;
 use OpenStudio\CmsBundle\Tests\Contract\Address\PageUrlsContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageAddresses;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageUrls;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The doubles the unit tests read addresses from keep the contract of the
