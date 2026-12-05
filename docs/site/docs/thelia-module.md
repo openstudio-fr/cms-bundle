@@ -16,7 +16,7 @@ A Thelia shop needs `thelia/core` ^3.4 and PHP 8.3 or later ([`thelia-module/com
 
 The documentation written for Thelia users stays in the repository:
 
-- [`README.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/README.md): installation, pages, addresses, media, menus, forms, permissions, theme integration on Flexy.
+- [`thelia-module/README.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/thelia-module/README.md): installation, pages, addresses, media, menus, forms, permissions, theme integration on Flexy.
 - [`docs/creating-a-component.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/creating-a-component.md) and [`docs/sections.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/sections.md): components and sections.
 - [`docs/icons.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/icons.md), [`docs/webhooks.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/webhooks.md), [`docs/shared-cache.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/shared-cache.md), [`docs/generator.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/generator.md), [`docs/using-the-ai.md`](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/using-the-ai.md).
 
