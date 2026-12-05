@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
 use OpenStudio\CmsBundle\Generation\Component\ComponentRequest;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\OpenStudioCmsBundle;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -54,7 +55,7 @@ final class ComponentBenchRunCommand extends Command
 
     public static function defaultCases(): string
     {
-        return \dirname(__DIR__, 2).'/docs/evaluation/components/cases';
+        return \dirname((new \ReflectionClass(OpenStudioCmsBundle::class))->getFileName(), 2).'/docs/evaluation/components/cases';
     }
 
     public static function defaultOut(): string

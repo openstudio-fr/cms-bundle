@@ -14,12 +14,14 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Theme;
 
+use OpenStudio\CmsBundle\OpenStudioCmsBundle;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Names the `templates/` folder of the module `@OpenStudioCms` as well, the namespace the templates of the core are
- * named by on every host (Thelia keeps `@TheliaCMSModule` for the templates of the module itself).
+ * Names the `templates/` folder of the bundle (found by the file of its class, wherever Composer installed it)
+ * `@OpenStudioCms`, the namespace the templates of the core are named by on every host. Thelia keeps
+ * `@TheliaCMSModule` for the `templates/` folder of the module alone: the two names never read the same folder.
  */
 final class OpenStudioCmsTemplatesCompiler implements CompilerPassInterface
 {
@@ -32,6 +34,6 @@ final class OpenStudioCmsTemplatesCompiler implements CompilerPassInterface
         }
 
         $container->getDefinition('twig.loader.native_filesystem')
-            ->addMethodCall('addPath', [\dirname(__DIR__).'/templates', self::NAMESPACE]);
+            ->addMethodCall('addPath', [\dirname((new \ReflectionClass(OpenStudioCmsBundle::class))->getFileName(), 2).'/templates', self::NAMESPACE]);
     }
 }

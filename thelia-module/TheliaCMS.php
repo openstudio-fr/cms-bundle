@@ -533,15 +533,12 @@ class TheliaCMS extends BaseModule
 
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void
     {
-        // The core, under OpenStudio\CmsBundle\ in src/: it names no class of Thelia.
+        // The core, under OpenStudio\CmsBundle\ in src/ of the bundle (openstudio/cms-bundle): it names no class of Thelia.
         CoreServices::configure($servicesConfigurator);
 
         $servicesConfigurator->load(self::getModuleCode().'\\', __DIR__)
             ->exclude([
-                __DIR__.'/src/*',
-                __DIR__.'/demo/*',
                 __DIR__.'/I18n/*',
-                __DIR__.'/translations/*',
                 __DIR__.'/Config/*',
                 __DIR__.'/Model/*',
                 __DIR__.'/templates/*',

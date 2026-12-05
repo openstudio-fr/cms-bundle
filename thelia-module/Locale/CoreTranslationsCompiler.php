@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Locale;
 
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\OpenStudioCmsBundle;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
@@ -34,7 +35,7 @@ final class CoreTranslationsCompiler implements CompilerPassInterface
         }
 
         $translator = $container->getDefinition(self::TRANSLATOR);
-        $files = glob(\dirname(__DIR__).'/translations/'.TranslationDomain::NAME.'.*.php');
+        $files = glob(\dirname((new \ReflectionClass(OpenStudioCmsBundle::class))->getFileName(), 2).'/translations/'.TranslationDomain::NAME.'.*.php');
 
         foreach (false === $files ? [] : $files as $file) {
             $locale = substr(basename($file), \strlen(TranslationDomain::NAME) + 1, -\strlen('.php'));
