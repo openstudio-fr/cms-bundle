@@ -18,12 +18,12 @@ use OpenStudio\CmsBundle\Content\EmbedFacade;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Loader\PhpFileLoader;
 use Symfony\Component\Translation\Translator;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\TheliaCMS;
 
 /**
  * The facade of a video reads in the language of the page, German included, and a component of the theme names its
@@ -43,8 +43,8 @@ final class EmbedFacadeGermanTest extends TestCase
     public function testAComponentOfTheThemeNamesItsVideoInTheLanguageOfThePage(): void
     {
         $translator = $this->translator();
-        $translator->addResource('array', ['The video' => 'Das Video'], 'de_DE', TheliaCMS::DOMAIN_NAME);
-        $translator->addResource('array', ['The video' => 'La vidéo'], 'fr_FR', TheliaCMS::DOMAIN_NAME);
+        $translator->addResource('array', ['The video' => 'Das Video'], 'de_DE', TranslationDomain::NAME);
+        $translator->addResource('array', ['The video' => 'La vidéo'], 'fr_FR', TranslationDomain::NAME);
         $received = null;
         $renderer = $this->createStub(ComponentRendererInterface::class);
         $renderer->method('createAndRender')->willReturnCallback(static function (string $name, array $props) use (&$received): string {
@@ -68,7 +68,7 @@ final class EmbedFacadeGermanTest extends TestCase
         $translator->addLoader('php', new PhpFileLoader());
         $translator->addLoader('array', new ArrayLoader());
         foreach (['de_DE', 'fr_FR'] as $locale) {
-            $translator->addResource('php', \dirname(__DIR__, 3).'/I18n/'.$locale.'.php', $locale, TheliaCMS::DOMAIN_NAME);
+            $translator->addResource('php', \dirname(__DIR__, 3).'/translations/'.TranslationDomain::NAME.'.'.$locale.'.php', $locale, TranslationDomain::NAME);
         }
 
         return $translator;

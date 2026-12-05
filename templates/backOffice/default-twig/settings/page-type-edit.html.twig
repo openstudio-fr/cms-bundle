@@ -1,6 +1,6 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Page template'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Page template'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-page-type-edit{% endblock %}
 
 {% block head_extra %}
@@ -22,40 +22,40 @@
 
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.list', { edit_locale: edit_locale }) }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to page templates'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to page templates'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
 
     <p class="text-muted">
-        {{ 'Pages of this type are displayed with %template%, are written from the brief below before their own, following the writing instructions, and carry the fields listed here. A new page of the type starts as a copy of its model.'|trans({ '%template%': template.name }, 'theliacms') }}
-        {{ '%count% page(s) of this type, the bin included.'|trans({ '%count%': pages }, 'theliacms') }}
-        {% if pages > 0 %}{% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'page-type', key: type.code, count: pages, text: 'See the pages'|trans({}, 'theliacms'), subject: type_title|default(type.code), testid: 'cms-page-type-pages-open' } only %}{% endif %}
+        {{ 'Pages of this type are displayed with %template%, are written from the brief below before their own, following the writing instructions, and carry the fields listed here. A new page of the type starts as a copy of its model.'|trans({ '%template%': template.name }, 'openstudio_cms') }}
+        {{ '%count% page(s) of this type, the bin included.'|trans({ '%count%': pages }, 'openstudio_cms') }}
+        {% if pages > 0 %}{% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'page-type', key: type.code, count: pages, text: 'See the pages'|trans({}, 'openstudio_cms'), subject: type_title|default(type.code), testid: 'cms-page-type-pages-open' } only %}{% endif %}
     </p>
 
     <div class="row g-3">
         <div class="col-lg-7">
             <div class="card mb-3" data-testid="cms-page-type-model">
-                <div class="card-header">{{ 'Model page'|trans({}, 'theliacms') }}</div>
+                <div class="card-header">{{ 'Model page'|trans({}, 'openstudio_cms') }}</div>
                 <div class="card-body">
                     {% if model %}
-                        <p class="mb-2">{{ 'The demo content new pages of this type are copied from. It is never published, and is not listed with the other pages.'|trans({}, 'theliacms') }}</p>
+                        <p class="mb-2">{{ 'The demo content new pages of this type are copied from. It is never published, and is not listed with the other pages.'|trans({}, 'openstudio_cms') }}</p>
                         <div class="d-flex flex-wrap gap-2">
                             {% if cms_route_exists('admin.cms.pages.content.edit') %}<a class="btn btn-sm btn-primary" href="{{ path('admin.cms.pages.content.edit', { id: model.id, edit_locale: edit_locale }) }}" data-testid="cms-page-type-model-content">
-                                <i class="bi bi-pencil-square" aria-hidden="true"></i> {{ 'Edit the content of the model'|trans({}, 'theliacms') }}
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i> {{ 'Edit the content of the model'|trans({}, 'openstudio_cms') }}
                             </a>{% endif %}
 
                             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.edit', { id: model.id, edit_locale: edit_locale }) }}">
-                                {{ 'Settings and fields of the model'|trans({}, 'theliacms') }}
+                                {{ 'Settings and fields of the model'|trans({}, 'openstudio_cms') }}
                             </a>
                         </div>
                     {% else %}
-                        <p class="mb-2">{{ 'This type has no model yet: new pages of the type start empty. Create one, then write its demo content from a brief or by hand.'|trans({}, 'theliacms') }}</p>
+                        <p class="mb-2">{{ 'This type has no model yet: new pages of the type start empty. Create one, then write its demo content from a brief or by hand.'|trans({}, 'openstudio_cms') }}</p>
                         {% if may_update %}
                             <form method="post" action="{{ path('admin.cms.settings.page_types.model', { code: type.code, edit_locale: edit_locale }) }}">
                                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                 <button class="btn btn-sm btn-primary" type="submit" data-testid="cms-page-type-model-create">
-                                    {{ 'Create the model page'|trans({}, 'theliacms') }}
+                                    {{ 'Create the model page'|trans({}, 'openstudio_cms') }}
                                 </button>
                             </form>
                         {% endif %}
@@ -65,13 +65,13 @@
 
             <div class="card mb-3">
                 <div class="card-header d-flex align-items-center justify-content-between">
-                    <span>{{ 'Fields of the pages'|trans({}, 'theliacms') }}</span>
+                    <span>{{ 'Fields of the pages'|trans({}, 'openstudio_cms') }}</span>
                     {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }, false) }}
                 </div>
 
                 {% if rows is empty %}
                     <div class="card-body text-muted" data-testid="cms-page-type-no-field">
-                        {{ 'No field yet. A field is a value every page of the type carries, such as the number of servings of a recipe: lists of the type can sort and filter on it.'|trans({}, 'theliacms') }}
+                        {{ 'No field yet. A field is a value every page of the type carries, such as the number of servings of a recipe: lists of the type can sort and filter on it.'|trans({}, 'openstudio_cms') }}
                     </div>
                 {% else %}
                     <div class="bo-table-wrap">
@@ -82,17 +82,17 @@
                                         <td>
                                             <span class="fw-medium">{{ row.label }}</span>
                                             {% if row.field.required %}
-                                                <span class="text-danger ms-1" aria-label="{{ 'Required'|trans({}, 'theliacms') }}">*</span>
+                                                <span class="text-danger ms-1" aria-label="{{ 'Required'|trans({}, 'openstudio_cms') }}">*</span>
                                             {% endif %}
-                                            <span class="badge bg-light text-dark border ms-2">{{ row.field.kind.label|trans({}, 'theliacms') }}</span>
+                                            <span class="badge bg-light text-dark border ms-2">{{ row.field.kind.label|trans({}, 'openstudio_cms') }}</span>
                                             {% if row.field.translated %}
-                                                <span class="badge bg-light text-dark border ms-1">{{ 'Per language'|trans({}, 'theliacms') }}</span>
+                                                <span class="badge bg-light text-dark border ms-1">{{ 'Per language'|trans({}, 'openstudio_cms') }}</span>
                                             {% endif %}
                                             <div class="small text-muted"><code>cms_page.fields.{{ row.field.code }}</code>{% if row.field.unit %} · {{ row.field.unit }}{% endif %}</div>
                                             {% if not row.has_label %}
                                                 <div class="small text-warning-emphasis">
                                                     <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-                                                    {{ 'No label in this language: the label of another one is shown.'|trans({}, 'theliacms') }}
+                                                    {{ 'No label in this language: the label of another one is shown.'|trans({}, 'openstudio_cms') }}
                                                 </div>
                                             {% endif %}
                                         </td>
@@ -101,23 +101,23 @@
                                                 <div class="d-inline-flex gap-1">
                                                     <form method="post" action="{{ path('admin.cms.settings.page_types.field_move', { code: type.code, field: row.field.code, direction: 'up', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="{{ 'Move up'|trans({}, 'theliacms') }}" {{ row.can_move_up ? '' : 'disabled' }}>
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="{{ 'Move up'|trans({}, 'openstudio_cms') }}" {{ row.can_move_up ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                     <form method="post" action="{{ path('admin.cms.settings.page_types.field_move', { code: type.code, field: row.field.code, direction: 'down', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="{{ 'Move down'|trans({}, 'theliacms') }}" {{ row.can_move_down ? '' : 'disabled' }}>
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="{{ 'Move down'|trans({}, 'openstudio_cms') }}" {{ row.can_move_down ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-down" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                     <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.field_save', { code: type.code, field: row.field.code, edit_locale: edit_locale }) }}">
-                                                        {{ 'Edit'|trans({}, 'theliacms') }}
+                                                        {{ 'Edit'|trans({}, 'openstudio_cms') }}
                                                     </a>
                                                     <form method="post" action="{{ path('admin.cms.settings.page_types.field_delete', { code: type.code, field: row.field.code, edit_locale: edit_locale }) }}"
-                                                          onsubmit="return confirm('{{ 'Remove this field? The values pages hold for it are no longer shown.'|trans({}, 'theliacms')|e('js') }}')">
+                                                          onsubmit="return confirm('{{ 'Remove this field? The values pages hold for it are no longer shown.'|trans({}, 'openstudio_cms')|e('js') }}')">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}" data-testid="cms-page-type-field-delete-{{ row.field.code }}">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'openstudio_cms') }}" data-testid="cms-page-type-field-delete-{{ row.field.code }}">
                                                             <i class="bi bi-trash3" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
@@ -133,7 +133,7 @@
             </div>
 
             <div class="card">
-                <div class="card-header">{{ 'Name, brief and instructions'|trans({}, 'theliacms') }}</div>
+                <div class="card-header">{{ 'Name, brief and instructions'|trans({}, 'openstudio_cms') }}</div>
                 <div class="card-body">
                     {{ form_start(settings_form) }}
                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
@@ -146,7 +146,7 @@
                         </div>
                         {{ form_row(settings_form.instructions) }}
                         {% if may_update %}
-                            <button type="submit" class="btn btn-primary" data-testid="cms-page-type-save">{{ 'Save'|trans({}, 'theliacms') }}</button>
+                            <button type="submit" class="btn btn-primary" data-testid="cms-page-type-save">{{ 'Save'|trans({}, 'openstudio_cms') }}</button>
                         {% endif %}
                     {{ form_end(settings_form) }}
                 </div>
@@ -157,10 +157,10 @@
             <div class="col-lg-5">
                 <div class="card position-sticky cms-form-side-panel" style="top: 1rem">
                     <div class="card-header d-flex align-items-center justify-content-between">
-                        <span>{{ edited_field ? 'Edit field'|trans({}, 'theliacms') : 'Add a field'|trans({}, 'theliacms') }}</span>
+                        <span>{{ edited_field ? 'Edit field'|trans({}, 'openstudio_cms') : 'Add a field'|trans({}, 'openstudio_cms') }}</span>
                         {% if edited_field %}
                             <a class="btn btn-sm btn-link p-0" href="{{ path('admin.cms.settings.page_types.edit', { code: type.code, edit_locale: edit_locale }) }}">
-                                {{ 'Cancel'|trans({}, 'theliacms') }}
+                                {{ 'Cancel'|trans({}, 'openstudio_cms') }}
                             </a>
                         {% endif %}
                     </div>
@@ -181,7 +181,7 @@
                             {{ form_row(field_form.required) }}
 
                             <button type="submit" class="btn btn-primary" data-testid="cms-page-type-field-submit">
-                                {{ edited_field ? 'Save the field'|trans({}, 'theliacms') : 'Add the field'|trans({}, 'theliacms') }}
+                                {{ edited_field ? 'Save the field'|trans({}, 'openstudio_cms') : 'Add the field'|trans({}, 'openstudio_cms') }}
                             </button>
                         {{ form_end(field_form) }}
                     </div>

@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Page\Document;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentBlock;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentLink;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentSize;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\TheliaCMS;
 
 /**
  * What a visitor reads of a file (its size, whether it is saved or opened)
@@ -121,7 +121,7 @@ final class PageDocumentBlockTest extends TestCase
         $translator = new class implements TranslatorInterface {
             public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
             {
-                if (TheliaCMS::DOMAIN_NAME !== $domain) {
+                if (TranslationDomain::NAME !== $domain) {
                     throw new \LogicException('Wrong domain: '.$domain);
                 }
 

@@ -372,7 +372,7 @@ final class IconCitationsTest extends AdminScreenTestCase
 
     private function said(string $english): string
     {
-        return $this->getService(\Symfony\Contracts\Translation\TranslatorInterface::class)->trans($english, [], \TheliaCMS\TheliaCMS::DOMAIN_NAME, $this->locale());
+        return $this->getService(\Symfony\Contracts\Translation\TranslatorInterface::class)->trans($english, [], \OpenStudio\CmsBundle\Locale\TranslationDomain::NAME, $this->locale());
     }
 
     private function replacementScreenOf(MediaRecord $icon): string

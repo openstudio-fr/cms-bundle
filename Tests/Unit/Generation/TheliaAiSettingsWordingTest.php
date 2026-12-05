@@ -45,6 +45,6 @@ final class TheliaAiSettingsWordingTest extends TestCase
     {
         $root = \dirname(__DIR__, 3);
 
-        return ['en_US' => require $root.'/I18n/en_US.php', 'fr_FR' => require $root.'/I18n/fr_FR.php'];
+        return ['en_US' => require $root.'/translations/openstudio_cms.en_US.php', 'fr_FR' => require $root.'/translations/openstudio_cms.fr_FR.php'];
     }
 }

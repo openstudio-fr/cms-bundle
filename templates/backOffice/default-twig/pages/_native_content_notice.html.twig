@@ -8,19 +8,19 @@
         <div class="flex-grow-1">
             <h2 class="h6 alert-heading">
                 <i class="bi bi-info-circle-fill me-1" aria-hidden="true"></i>
-                {{ 'Your existing contents stay in Folders'|trans({}, 'theliacms') }}
+                {{ 'Your existing contents stay in Folders'|trans({}, 'openstudio_cms') }}
             </h2>
             <p class="mb-0">
-                {{ 'This shop holds %count% content(s) made before the CMS. They stay in Folders, now reached from the CMS section of the menu. Nothing is converted into pages.'|trans({'%count%': native_content_count}, 'theliacms') }}
+                {{ 'This shop holds %count% content(s) made before the CMS. They stay in Folders, now reached from the CMS section of the menu. Nothing is converted into pages.'|trans({'%count%': native_content_count}, 'openstudio_cms') }}
                 {% if is_granted('VIEW', 'admin.folder') %}
-                    <a class="alert-link" href="{{ path('admin.folders.default') }}">{{ 'Open Folders'|trans({}, 'theliacms') }}</a>
+                    <a class="alert-link" href="{{ path('admin.folders.default') }}">{{ 'Open Folders'|trans({}, 'openstudio_cms') }}</a>
                 {% endif %}
             </p>
         </div>
         <form method="post" action="{{ path('admin.cms.pages.native_content_notice.dismiss') }}">
             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
             <button type="submit" class="btn btn-sm btn-outline-secondary" data-testid="cms-native-content-notice-dismiss">
-                {{ 'Hide this message'|trans({}, 'theliacms') }}
+                {{ 'Hide this message'|trans({}, 'openstudio_cms') }}
             </button>
         </form>
     </div>

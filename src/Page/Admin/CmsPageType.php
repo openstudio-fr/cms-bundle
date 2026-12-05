@@ -285,14 +285,14 @@ final class CmsPageType extends AbstractType
      */
     private function translate(string $message, array $parameters = []): string
     {
-        return null === $this->translator ? strtr($message, $parameters) : $this->translator->trans($message, $parameters, 'theliacms');
+        return null === $this->translator ? strtr($message, $parameters) : $this->translator->trans($message, $parameters, 'openstudio_cms');
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver
             ->setDefaults([
-                'translation_domain' => 'theliacms',
+                'translation_domain' => 'openstudio_cms',
                 // The searched source of the pages it can go under; none, and the
                 // field is a plain number.
                 'parent_source' => null,

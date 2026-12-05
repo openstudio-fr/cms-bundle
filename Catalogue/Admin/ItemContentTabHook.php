@@ -17,7 +17,6 @@ namespace TheliaCMS\Catalogue\Admin;
 use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
-use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -29,6 +28,7 @@ use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Page\Admin\EditLanguage;
+use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -101,7 +101,7 @@ class ItemContentTabHook extends BaseHook
 
         $event->add([
             'id' => self::TAB_ID,
-            'title' => $this->trans('CMS content', [], TranslationDomain::NAME),
+            'title' => $this->trans('CMS content', [], TheliaCMS::DOMAIN_NAME),
             'content' => $this->twig->render('@TheliaCMSModule/backOffice/default-twig/catalogue/tab.html.twig', [
                 'languages' => $this->languages($type, $id),
                 'may_publish' => $this->access->isGranted(CmsResources::PAGE_PUBLISH, AccessLevel::Update),

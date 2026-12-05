@@ -1,19 +1,19 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Skills'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Skills'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-skills{% endblock %}
 
 {% block content %}
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Skills'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Skills'|trans({}, 'openstudio_cms') } %}
         {% block actions %}{% if cms_route_exists('admin.cms.settings.edit') %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.edit') }}">
-                <i class="bi bi-sliders me-1" aria-hidden="true"></i>{{ 'Settings'|trans({}, 'theliacms') }}
+                <i class="bi bi-sliders me-1" aria-hidden="true"></i>{{ 'Settings'|trans({}, 'openstudio_cms') }}
             </a>
         {% endif %}{% endblock %}
     {% endembed %}
 
     <p class="text-muted">
-        {{ 'A skill is a piece of instructions the generator reads before it writes a page. The module and the theme ship them; what you change here is kept when they are updated, and can be put back at any time.'|trans({}, 'theliacms') }}
+        {{ 'A skill is a piece of instructions the generator reads before it writes a page. The module and the theme ship them; what you change here is kept when they are updated, and can be put back at any time.'|trans({}, 'openstudio_cms') }}
     </p>
 
     <div class="card">
@@ -21,14 +21,14 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th scope="col">{{ 'Position'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Name'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Description'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Origin'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Always read'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Enabled'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Text'|trans({}, 'theliacms') }}</th>
-                        <th scope="col" class="text-end datatable-sticky-actions">{{ 'Actions'|trans({}, 'theliacms') }}</th>
+                        <th scope="col">{{ 'Position'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Name'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Description'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Origin'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Always read'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Enabled'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Text'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col" class="text-end datatable-sticky-actions">{{ 'Actions'|trans({}, 'openstudio_cms') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -40,14 +40,14 @@
                                         <form method="post" action="{{ path('admin.cms.skills.move', { code: skill.code, direction: 'up' }) }}">
                                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-up-{{ skill.code }}"
-                                                    aria-label="{{ 'Move %name% up'|trans({ '%name%': skill.name }, 'theliacms') }}" {{ loop.first ? 'disabled' : '' }}>
+                                                    aria-label="{{ 'Move %name% up'|trans({ '%name%': skill.name }, 'openstudio_cms') }}" {{ loop.first ? 'disabled' : '' }}>
                                                 <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                         <form method="post" action="{{ path('admin.cms.skills.move', { code: skill.code, direction: 'down' }) }}">
                                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-skill-down-{{ skill.code }}"
-                                                    aria-label="{{ 'Move %name% down'|trans({ '%name%': skill.name }, 'theliacms') }}" {{ loop.last ? 'disabled' : '' }}>
+                                                    aria-label="{{ 'Move %name% down'|trans({ '%name%': skill.name }, 'openstudio_cms') }}" {{ loop.last ? 'disabled' : '' }}>
                                                 <i class="bi bi-arrow-down" aria-hidden="true"></i>
                                             </button>
                                         </form>
@@ -64,48 +64,48 @@
                             <td class="text-muted small text-wrap" style="min-width: 14rem">{{ skill.description }}</td>
                             <td data-testid="cms-skill-origin-{{ skill.code }}">
                                 {% if skill.origin == 'theme' %}
-                                    {{ 'Theme'|trans({}, 'theliacms') }}
+                                    {{ 'Theme'|trans({}, 'openstudio_cms') }}
                                 {% elseif skill.origin == 'site' %}
-                                    {{ 'This site'|trans({}, 'theliacms') }}
+                                    {{ 'This site'|trans({}, 'openstudio_cms') }}
                                 {% else %}
-                                    {{ 'Module'|trans({}, 'theliacms') }}
+                                    {{ 'Module'|trans({}, 'openstudio_cms') }}
                                 {% endif %}
                             </td>
                             <td>
                                 {% if skill.always %}
                                     <i class="bi bi-check2" aria-hidden="true"></i>
-                                    <span class="visually-hidden">{{ 'Yes'|trans({}, 'theliacms') }}</span>
+                                    <span class="visually-hidden">{{ 'Yes'|trans({}, 'openstudio_cms') }}</span>
                                 {% else %}
-                                    <span class="text-muted">{{ 'On request'|trans({}, 'theliacms') }}</span>
+                                    <span class="text-muted">{{ 'On request'|trans({}, 'openstudio_cms') }}</span>
                                 {% endif %}
                             </td>
                             <td data-testid="cms-skill-enabled-{{ skill.code }}" data-enabled="{{ skill.enabled ? '1' : '0' }}">
                                 {% if skill.enabled %}
-                                    <span class="badge text-bg-success">{{ 'Enabled'|trans({}, 'theliacms') }}</span>
+                                    <span class="badge text-bg-success">{{ 'Enabled'|trans({}, 'openstudio_cms') }}</span>
                                 {% else %}
-                                    <span class="badge text-bg-secondary">{{ 'Disabled'|trans({}, 'theliacms') }}</span>
+                                    <span class="badge text-bg-secondary">{{ 'Disabled'|trans({}, 'openstudio_cms') }}</span>
                                 {% endif %}
                             </td>
                             <td>
                                 {% if skill.isEdited %}
-                                    <span class="badge text-bg-warning" data-testid="cms-skill-edited-{{ skill.code }}">{{ 'Edited'|trans({}, 'theliacms') }}</span>
+                                    <span class="badge text-bg-warning" data-testid="cms-skill-edited-{{ skill.code }}">{{ 'Edited'|trans({}, 'openstudio_cms') }}</span>
                                 {% elseif skill.shippedBody is not null %}
-                                    <span class="text-muted small">{{ 'As shipped'|trans({}, 'theliacms') }}</span>
+                                    <span class="text-muted small">{{ 'As shipped'|trans({}, 'openstudio_cms') }}</span>
                                 {% endif %}
                             </td>
                             <td class="text-end datatable-sticky-actions">
                                 <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.skills.edit', { code: skill.code }) }}" data-testid="cms-skill-edit-{{ skill.code }}">
                                     {% if may_update %}
-                                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>{{ 'Edit'|trans({}, 'theliacms') }}
+                                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>{{ 'Edit'|trans({}, 'openstudio_cms') }}
                                     {% else %}
-                                        <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ 'Read'|trans({}, 'theliacms') }}
+                                        <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ 'Read'|trans({}, 'openstudio_cms') }}
                                     {% endif %}
                                 </a>
                             </td>
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="8" class="text-muted" data-testid="cms-skills-empty">{{ 'No skill is shipped.'|trans({}, 'theliacms') }}</td>
+                            <td colspan="8" class="text-muted" data-testid="cms-skills-empty">{{ 'No skill is shipped.'|trans({}, 'openstudio_cms') }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>

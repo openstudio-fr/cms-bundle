@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\FormTexts;
 use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\Form\SubmissionCheckEvent;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
@@ -108,6 +109,14 @@ final class FormSubmitTest extends WebTestCase
         self::assertCount(1, $back->filterXpath('//*[contains(@class, "has-error")]'));
         self::assertSame('not-an-address', $back->filterXpath('//input[@name="email"]')->attr('value'));
         self::assertSame('Jeanne', $back->filterXpath('//input[@name="name"]')->attr('value'));
+    }
+
+    public function testTheMessageOfAFieldFilledInWronglyHasItsFrenchWordsInTheBundleCatalogue(): void
+    {
+        $translator = self::getContainer()->get('translator');
+
+        self::assertSame('Ceci n’est pas une adresse e-mail.', $translator->trans('This is not an email address.', [], TranslationDomain::NAME, 'fr_FR'));
+        self::assertSame('This is not an email address.', $translator->trans('This is not an email address.', [], TranslationDomain::NAME, 'en_US'));
     }
 
     public function testAFormClosedSinceItWasDrawnGoesBackToThePageWithTheReasonInTheLanguageOfTheVisitor(): void

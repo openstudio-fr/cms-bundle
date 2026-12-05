@@ -70,7 +70,7 @@ final class BriefType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'translation_domain' => 'theliacms',
+            'translation_domain' => 'openstudio_cms',
             // The token of the back office is checked by the guard of the
             // section; a second token on the form would be checked by nobody.
             'csrf_protection' => false,

@@ -1,28 +1,28 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Header zone'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Header zone'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-header-zone{% endblock %}
 
 {% block content %}
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Header zone'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Header zone'|trans({}, 'openstudio_cms') } %}
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.list', { edit_locale: edit_locale }) }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to pages'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to pages'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
 
     <div class="card">
         <div class="card-body">
-            <p>{{ 'The header zone is a block of content drawn under the header of every page of the site, the shop included. It is written like a page, and published in each language apart.'|trans({}, 'theliacms') }}</p>
-            <p>{{ 'Nothing is drawn until it is published.'|trans({}, 'theliacms') }}</p>
+            <p>{{ 'The header zone is a block of content drawn under the header of every page of the site, the shop included. It is written like a page, and published in each language apart.'|trans({}, 'openstudio_cms') }}</p>
+            <p>{{ 'Nothing is drawn until it is published.'|trans({}, 'openstudio_cms') }}</p>
             {% if may_create %}
                 <form method="post" action="{{ path('admin.cms.zones.header', { edit_locale: edit_locale }) }}" data-testid="cms-header-zone-create">
                     <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                    <button type="submit" class="btn btn-primary">{{ 'Create the header zone'|trans({}, 'theliacms') }}</button>
+                    <button type="submit" class="btn btn-primary">{{ 'Create the header zone'|trans({}, 'openstudio_cms') }}</button>
                 </form>
             {% else %}
-                <p class="text-muted mb-0">{{ 'You are not allowed to change CMS pages.'|trans({}, 'theliacms') }}</p>
+                <p class="text-muted mb-0">{{ 'You are not allowed to change CMS pages.'|trans({}, 'openstudio_cms') }}</p>
             {% endif %}
         </div>
     </div>

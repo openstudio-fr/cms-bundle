@@ -21,7 +21,7 @@
             {{- form_label(form) -}}
             {%- if help_text is not empty -%}
                 <button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="{{ id }}_help"
-                        aria-label="{{ 'About this field'|trans({}, 'theliacms') }}">?</button>
+                        aria-label="{{ 'About this field'|trans({}, 'openstudio_cms') }}">?</button>
                 <span class="cms-content__help" role="tooltip" id="{{ id }}_help">{{ help_text }}</span>
             {%- endif -%}
         </div>

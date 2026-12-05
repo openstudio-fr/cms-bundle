@@ -3,7 +3,7 @@
 {% set is_new = menu is null %}
 {% set issues = rows|filter(row => not row.target.isUsable)|length %}
 
-{% block title %}{{ is_new ? 'New menu'|trans({}, 'theliacms') : 'Edit menu'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ is_new ? 'New menu'|trans({}, 'openstudio_cms') : 'Edit menu'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-menu-edit{% endblock %}
 
 {% block head_extra %}
@@ -28,13 +28,13 @@
 
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
-            {{ is_new ? 'New menu'|trans({}, 'theliacms') : menu.titleIn(edit_locale)|default('#' ~ menu.id) }}
+            {{ is_new ? 'New menu'|trans({}, 'openstudio_cms') : menu.titleIn(edit_locale)|default('#' ~ menu.id) }}
             {% if not is_new %}<code class="ms-2 fs-6">{{ menu.code }}</code>{% endif %}
         {% endblock %}
 
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.menus.list', { edit_locale: edit_locale }) }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to menus'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to menus'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
@@ -43,8 +43,8 @@
         <div class="alert alert-warning d-flex gap-2" role="alert" data-testid="cms-menu-issues">
             <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
             <div>
-                <strong>{{ 'Some entries are hidden from your site.'|trans({}, 'theliacms') }}</strong>
-                {{ 'They point at something visitors cannot reach, so they are left out of the menu instead of leading nowhere. They are marked below.'|trans({}, 'theliacms') }}
+                <strong>{{ 'Some entries are hidden from your site.'|trans({}, 'openstudio_cms') }}</strong>
+                {{ 'They point at something visitors cannot reach, so they are left out of the menu instead of leading nowhere. They are marked below.'|trans({}, 'openstudio_cms') }}
             </div>
         </div>
     {% endif %}
@@ -53,8 +53,8 @@
         <div class="alert alert-secondary d-flex gap-2" role="alert" data-testid="cms-menu-hidden">
             <i class="bi bi-eye-slash" aria-hidden="true"></i>
             <div>
-                <strong>{{ 'This menu is hidden.'|trans({}, 'theliacms') }}</strong>
-                {{ 'Nothing of it is shown on the site. Its entries are kept: tick "Visible on the site" in the menu settings to bring it back.'|trans({}, 'theliacms') }}
+                <strong>{{ 'This menu is hidden.'|trans({}, 'openstudio_cms') }}</strong>
+                {{ 'Nothing of it is shown on the site. Its entries are kept: tick "Visible on the site" in the menu settings to bring it back.'|trans({}, 'openstudio_cms') }}
             </div>
         </div>
     {% endif %}
@@ -64,7 +64,7 @@
             {% if not is_new %}
                 <div class="card mb-3">
                     <div class="card-header d-flex align-items-center justify-content-between">
-                        <span>{{ 'Entries'|trans({}, 'theliacms') }}</span>
+                        <span>{{ 'Entries'|trans({}, 'openstudio_cms') }}</span>
                         {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }) }}
                     </div>
 
@@ -73,15 +73,15 @@
                     <div class="card-body border-bottom" data-testid="cms-menu-locale-status" data-menu-locale="{{ menu.menuLocale }}">
                         <p class="mb-2">
                             {% if is_detached %}
-                                <span class="badge text-bg-primary me-1" data-testid="cms-menu-status-detached">{{ 'Own menu'|trans({}, 'theliacms') }}</span>
-                                <strong>{{ 'This language has a menu of its own'|trans({}, 'theliacms') }}</strong>
+                                <span class="badge text-bg-primary me-1" data-testid="cms-menu-status-detached">{{ 'Own menu'|trans({}, 'openstudio_cms') }}</span>
+                                <strong>{{ 'This language has a menu of its own'|trans({}, 'openstudio_cms') }}</strong>
                                 ({{ language_name }}).
-                                {{ 'What you change here applies to this language only.'|trans({}, 'theliacms') }}
+                                {{ 'What you change here applies to this language only.'|trans({}, 'openstudio_cms') }}
                             {% else %}
-                                <span class="badge text-bg-secondary me-1" data-testid="cms-menu-status-shared">{{ 'Shared menu'|trans({}, 'theliacms') }}</span>
-                                <strong>{{ 'This language follows the shared menu'|trans({}, 'theliacms') }}</strong>
+                                <span class="badge text-bg-secondary me-1" data-testid="cms-menu-status-shared">{{ 'Shared menu'|trans({}, 'openstudio_cms') }}</span>
+                                <strong>{{ 'This language follows the shared menu'|trans({}, 'openstudio_cms') }}</strong>
                                 ({{ language_name }}).
-                                {{ 'What you change here applies to every language that follows it.'|trans({}, 'theliacms') }}
+                                {{ 'What you change here applies to every language that follows it.'|trans({}, 'openstudio_cms') }}
                             {% endif %}
                         </p>
 
@@ -91,7 +91,7 @@
                                     <form method="post" action="{{ path('admin.cms.menus.detach', { id: menu.id, edit_locale: edit_locale }) }}">
                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                         <button class="btn btn-sm btn-outline-primary" type="submit" data-testid="cms-menu-detach">
-                                            {{ 'Give this language a menu of its own'|trans({}, 'theliacms') }}
+                                            {{ 'Give this language a menu of its own'|trans({}, 'openstudio_cms') }}
                                         </button>
                                     </form>
                                 {% endif %}
@@ -99,17 +99,17 @@
                                 {% if may_replace and realign_sources is not empty %}
                                     <form method="get" class="d-inline-flex gap-1" action="{{ path('admin.cms.menus.realign', { id: menu.id }) }}">
                                         <input type="hidden" name="edit_locale" value="{{ edit_locale }}">
-                                        <label class="visually-hidden" for="cms-menu-realign-source">{{ 'Realign on…'|trans({}, 'theliacms') }}</label>
+                                        <label class="visually-hidden" for="cms-menu-realign-source">{{ 'Realign on…'|trans({}, 'openstudio_cms') }}</label>
                                         <select class="form-select form-select-sm w-auto" id="cms-menu-realign-source" name="source" data-testid="cms-menu-realign-source">
                                             {% for source in realign_sources %}
                                                 <option value="{{ source.locale ?: 'shared' }}">
-                                                    {{ source.locale ? (languages[source.locale]|default(null) ? languages[source.locale].title : source.locale) : 'Shared menu'|trans({}, 'theliacms') }}
+                                                    {{ source.locale ? (languages[source.locale]|default(null) ? languages[source.locale].title : source.locale) : 'Shared menu'|trans({}, 'openstudio_cms') }}
                                                     ({{ source.entries }})
                                                 </option>
                                             {% endfor %}
                                         </select>
                                         <button class="btn btn-sm btn-outline-secondary" type="submit" data-testid="cms-menu-realign">
-                                            {{ 'Realign on…'|trans({}, 'theliacms') }}
+                                            {{ 'Realign on…'|trans({}, 'openstudio_cms') }}
                                         </button>
                                     </form>
                                 {% endif %}
@@ -117,11 +117,11 @@
                                 {% if may_replace and is_detached and shared_menu %}
                                     <a class="btn btn-sm btn-outline-secondary" data-testid="cms-menu-realign-shared"
                                        href="{{ path('admin.cms.menus.realign', { id: shared_menu.id, source: edit_locale, edit_locale: edit_locale }) }}">
-                                        {{ 'Make the shared menu a copy of this one'|trans({}, 'theliacms') }}
+                                        {{ 'Make the shared menu a copy of this one'|trans({}, 'openstudio_cms') }}
                                     </a>
                                     <a class="btn btn-sm btn-outline-danger" data-testid="cms-menu-reattach"
                                        href="{{ path('admin.cms.menus.reattach', { id: menu.id, edit_locale: edit_locale }) }}">
-                                        {{ 'Go back to the shared menu'|trans({}, 'theliacms') }}
+                                        {{ 'Go back to the shared menu'|trans({}, 'openstudio_cms') }}
                                     </a>
                                 {% endif %}
                             </div>
@@ -130,7 +130,7 @@
 
                     {% if rows is empty %}
                         <div class="card-body text-center py-5 text-muted">
-                            {{ 'This menu has no entry yet. Add the first one with the form beside.'|trans({}, 'theliacms') }}
+                            {{ 'This menu has no entry yet. Add the first one with the form beside.'|trans({}, 'openstudio_cms') }}
                         </div>
                     {% else %}
                         <div class="table-responsive">
@@ -142,7 +142,7 @@
                                             data-testid="cms-menu-entry-{{ row.id }}"{% if row.hidden %} data-hidden="true"{% endif %}>
                                             <td class="cms-menu-tree__handle" style="width: 2rem"
                                                 {% if may_write %}draggable="true"{% endif %}
-                                                title="{{ 'Drag to move. The buttons do the same thing without a mouse.'|trans({}, 'theliacms') }}">
+                                                title="{{ 'Drag to move. The buttons do the same thing without a mouse.'|trans({}, 'openstudio_cms') }}">
                                                 <i class="bi bi-grip-vertical" aria-hidden="true"></i>
                                             </td>
                                             <td>
@@ -156,22 +156,22 @@
                                                 {% if row.hidden %}
                                                     <span class="badge text-bg-secondary ms-1" data-testid="cms-menu-entry-{{ row.id }}-hidden">
                                                         <i class="bi bi-eye-slash" aria-hidden="true"></i>
-                                                        {% if row.hiddenByParent %}{{ 'Hidden by the entry above'|trans({}, 'theliacms') }}{% else %}{{ 'Hidden'|trans({}, 'theliacms') }}{% endif %}
+                                                        {% if row.hiddenByParent %}{{ 'Hidden by the entry above'|trans({}, 'openstudio_cms') }}{% else %}{{ 'Hidden'|trans({}, 'openstudio_cms') }}{% endif %}
                                                     </span>
                                                 {% endif %}
                                                 {% if row.item.openNewTab %}
                                                     <i class="bi bi-box-arrow-up-right ms-1 text-secondary" aria-hidden="true"
-                                                       title="{{ 'Opens in a new tab'|trans({}, 'theliacms') }}"></i>
+                                                       title="{{ 'Opens in a new tab'|trans({}, 'openstudio_cms') }}"></i>
                                                 {% endif %}
-                                                <span class="badge bg-light text-dark border ms-2">{{ row.type.label|trans({}, 'theliacms') }}</span>
+                                                <span class="badge bg-light text-dark border ms-2">{{ row.type.label|trans({}, 'openstudio_cms') }}</span>
 
                                                 <div class="small text-muted">
                                                     {% if row.target.isUsable %}
-                                                        {{ row.target.url ?: 'No link — this entry is a heading'|trans({}, 'theliacms') }}
+                                                        {{ row.target.url ?: 'No link — this entry is a heading'|trans({}, 'openstudio_cms') }}
                                                     {% else %}
                                                         <span class="text-warning-emphasis">
                                                             <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-                                                            {{ row.target.issue.message|trans({}, 'theliacms') }}
+                                                            {{ row.target.issue.message|trans({}, 'openstudio_cms') }}
                                                         </span>
                                                     {% endif %}
                                                 </div>
@@ -181,26 +181,26 @@
                                                     {% if may_write %}<form method="post" action="{{ path('admin.cms.menus.entry_move', { id: menu.id, itemId: row.id, direction: 'up', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
-                                                                aria-label="{{ 'Move up'|trans({}, 'theliacms') }}" {{ row.canMoveUp ? '' : 'disabled' }}>
+                                                                aria-label="{{ 'Move up'|trans({}, 'openstudio_cms') }}" {{ row.canMoveUp ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                     <form method="post" action="{{ path('admin.cms.menus.entry_move', { id: menu.id, itemId: row.id, direction: 'down', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
-                                                                aria-label="{{ 'Move down'|trans({}, 'theliacms') }}" {{ row.canMoveDown ? '' : 'disabled' }}>
+                                                                aria-label="{{ 'Move down'|trans({}, 'openstudio_cms') }}" {{ row.canMoveDown ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-down" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                     <a class="btn btn-sm btn-outline-secondary"
                                                        href="{{ path('admin.cms.menus.entry_save', { id: menu.id, itemId: row.id, edit_locale: edit_locale }) }}">
-                                                        {{ 'Edit'|trans({}, 'theliacms') }}
+                                                        {{ 'Edit'|trans({}, 'openstudio_cms') }}
                                                     </a>{% endif %}
 
                                                     {% if may_delete %}<form method="post" action="{{ path('admin.cms.menus.entry_delete', { id: menu.id, itemId: row.id, edit_locale: edit_locale }) }}"
-                                                          onsubmit="return confirm('{{ 'Remove this entry and everything nested under it?'|trans({}, 'theliacms')|e('js') }}')">
+                                                          onsubmit="return confirm('{{ 'Remove this entry and everything nested under it?'|trans({}, 'openstudio_cms')|e('js') }}')">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'openstudio_cms') }}">
                                                             <i class="bi bi-trash3" aria-hidden="true"></i>
                                                         </button>
                                                     </form>{% endif %}
@@ -217,7 +217,7 @@
             {% endif %}
 
             <div class="card">
-                <div class="card-header">{{ 'Menu settings'|trans({}, 'theliacms') }}</div>
+                <div class="card-header">{{ 'Menu settings'|trans({}, 'openstudio_cms') }}</div>
                 <div class="card-body">
                     {{ form_start(menu_form) }}
                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
@@ -226,7 +226,7 @@
                         {{ form_row(menu_form.code) }}
                         {{ form_row(menu_form.visible) }}
                         {% if may_write %}<button type="submit" class="btn btn-primary">
-                            {{ is_new ? 'Create this menu'|trans({}, 'theliacms') : 'Save'|trans({}, 'theliacms') }}
+                            {{ is_new ? 'Create this menu'|trans({}, 'openstudio_cms') : 'Save'|trans({}, 'openstudio_cms') }}
                         </button>{% endif %}
 
                     {{ form_end(menu_form) }}
@@ -238,10 +238,10 @@
             <div class="col-lg-5">
                 <div class="card position-sticky cms-menu-side-panel" style="top: 1rem" data-cms-menu-form>
                     <div class="card-header d-flex align-items-center justify-content-between">
-                        <span>{{ edited_item ? 'Edit entry'|trans({}, 'theliacms') : 'Add an entry'|trans({}, 'theliacms') }}</span>
+                        <span>{{ edited_item ? 'Edit entry'|trans({}, 'openstudio_cms') : 'Add an entry'|trans({}, 'openstudio_cms') }}</span>
                         {% if edited_item %}
                             <a class="btn btn-sm btn-link p-0" href="{{ path('admin.cms.menus.edit', { id: menu.id, edit_locale: edit_locale }) }}">
-                                {{ 'Cancel'|trans({}, 'theliacms') }}
+                                {{ 'Cancel'|trans({}, 'openstudio_cms') }}
                             </a>
                         {% endif %}
                     </div>
@@ -272,7 +272,7 @@
                             {{ form_row(item_form.visible) }}
 
                             <button type="submit" class="btn btn-primary" data-testid="cms-menu-entry-submit">
-                                {{ edited_item ? 'Save the entry'|trans({}, 'theliacms') : 'Add to the menu'|trans({}, 'theliacms') }}
+                                {{ edited_item ? 'Save the entry'|trans({}, 'openstudio_cms') : 'Add to the menu'|trans({}, 'openstudio_cms') }}
                             </button>
                         {{ form_end(item_form) }}
                     </div>

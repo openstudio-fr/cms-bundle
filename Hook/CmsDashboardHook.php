@@ -15,7 +15,6 @@ declare(strict_types=1);
 namespace TheliaCMS\Hook;
 
 use OpenStudio\CmsBundle\Locale\Languages;
-use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\SampleTextPageFinder;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -28,6 +27,7 @@ use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
 use Thelia\Core\Template\Parser\ParserResolver;
 use TheliaCMS\Dashboard\ShowcaseStats;
+use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -90,7 +90,7 @@ class CmsDashboardHook extends BaseHook
             // still saying "replace this text". Publishing them is refused now,
             // but a site set up before that is still showing them.
             'sample_text_pages' => $this->sampleTextPages->publishedPagesStillHoldingSampleText($locale),
-            'title' => $this->trans('The site', [], TranslationDomain::NAME),
+            'title' => $this->trans('The site', [], TheliaCMS::DOMAIN_NAME),
             'pages_url' => $this->urls->generate('admin.cms.pages.list'),
             'forms_url' => $this->urls->generate('admin.cms.forms.list'),
         ]));

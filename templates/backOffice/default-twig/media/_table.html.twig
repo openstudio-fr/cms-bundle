@@ -7,19 +7,19 @@
 <div class="card" data-testid="cms-media-table">
     <div class="table-responsive">
         <table class="table table-sm table-hover align-middle mb-0">
-            <caption class="visually-hidden">{{ 'Media'|trans({}, 'theliacms') }}</caption>
+            <caption class="visually-hidden">{{ 'Media'|trans({}, 'openstudio_cms') }}</caption>
             <thead>
                 <tr>
-                    <th scope="col" style="width: 2.5rem"><span class="visually-hidden">{{ 'Select the page'|trans({}, 'theliacms') }}</span></th>
-                    <th scope="col" style="width: 4rem"><span class="visually-hidden">{{ 'Preview'|trans({}, 'theliacms') }}</span></th>
-                    <th scope="col">{{ 'Title'|trans({}, 'theliacms') }}</th>
-                    <th scope="col">{{ 'Format'|trans({}, 'theliacms') }}</th>
-                    <th scope="col" class="text-nowrap">{{ 'Dimensions'|trans({}, 'theliacms') }}</th>
-                    <th scope="col" class="text-end">{{ 'Weight'|trans({}, 'theliacms') }}</th>
-                    <th scope="col">{{ 'Alternative text'|trans({}, 'theliacms') }}</th>
-                    <th scope="col" class="d-none d-xl-table-cell">{{ 'Tags'|trans({}, 'theliacms') }}</th>
-                    <th scope="col" class="text-end">{{ 'Uses'|trans({}, 'theliacms') }}</th>
-                    <th scope="col" class="text-end">{{ 'Actions'|trans({}, 'theliacms') }}</th>
+                    <th scope="col" style="width: 2.5rem"><span class="visually-hidden">{{ 'Select the page'|trans({}, 'openstudio_cms') }}</span></th>
+                    <th scope="col" style="width: 4rem"><span class="visually-hidden">{{ 'Preview'|trans({}, 'openstudio_cms') }}</span></th>
+                    <th scope="col">{{ 'Title'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col">{{ 'Format'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col" class="text-nowrap">{{ 'Dimensions'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col" class="text-end">{{ 'Weight'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col">{{ 'Alternative text'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col" class="d-none d-xl-table-cell">{{ 'Tags'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col" class="text-end">{{ 'Uses'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col" class="text-end">{{ 'Actions'|trans({}, 'openstudio_cms') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -28,7 +28,7 @@
                     <tr data-testid="cms-media-row-{{ item.id }}">
                         <td>
                             {% if may_bulk %}<input class="form-check-input" type="checkbox" form="cms-media-bulk" name="images[]" value="{{ item.id }}"
-                                   data-cms-media-select aria-label="{{ 'Select %title%'|trans({ '%title%': item.title }, 'theliacms') }}">{% endif %}
+                                   data-cms-media-select aria-label="{{ 'Select %title%'|trans({ '%title%': item.title }, 'openstudio_cms') }}">{% endif %}
 
                         </td>
                         <td>
@@ -48,8 +48,8 @@
                             {# An icon told from an image at a glance, as on the cards of the grid. #}
                             {% if item.iconTag %}
                                 <span class="d-block mt-1">
-                                    <span class="badge text-bg-dark" data-testid="cms-media-row-icon-{{ item.id }}">{{ 'Icon'|trans({}, 'theliacms') }}</span>
-                                    <span class="badge text-bg-light font-monospace" title="{{ 'Icon name'|trans({}, 'theliacms') }}">{{ item.iconTag }}</span>
+                                    <span class="badge text-bg-dark" data-testid="cms-media-row-icon-{{ item.id }}">{{ 'Icon'|trans({}, 'openstudio_cms') }}</span>
+                                    <span class="badge text-bg-light font-monospace" title="{{ 'Icon name'|trans({}, 'openstudio_cms') }}">{{ item.iconTag }}</span>
                                 </span>
                             {% endif %}
                         </td>
@@ -58,18 +58,18 @@
                         <td class="text-nowrap text-end">{{ item.weight }}</td>
                         <td class="text-nowrap" data-testid="cms-media-row-alt-{{ item.id }}">
                             {% if item.video %}
-                                <span class="badge text-bg-light"><i class="bi bi-camera-video me-1" aria-hidden="true"></i>{{ 'Video'|trans({}, 'theliacms') }}</span>
+                                <span class="badge text-bg-light"><i class="bi bi-camera-video me-1" aria-hidden="true"></i>{{ 'Video'|trans({}, 'openstudio_cms') }}</span>
                             {% elseif item.iconTag %}
                                 {# The text of an icon is given where it is placed, by the component. #}
-                                <span class="text-body-secondary" title="{{ 'The text of an icon is given by the component that places it.'|trans({}, 'theliacms') }}">-</span>
+                                <span class="text-body-secondary" title="{{ 'The text of an icon is given by the component that places it.'|trans({}, 'openstudio_cms') }}">-</span>
                             {% elseif not item.isDescribed %}
                                 <span class="badge text-bg-warning">
-                                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ 'No alternative text'|trans({}, 'theliacms') }}
+                                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ 'No alternative text'|trans({}, 'openstudio_cms') }}
                                 </span>
                             {% elseif item.decorative %}
-                                <span class="badge text-bg-light">{{ 'Decorative'|trans({}, 'theliacms') }}</span>
+                                <span class="badge text-bg-light">{{ 'Decorative'|trans({}, 'openstudio_cms') }}</span>
                             {% else %}
-                                <span class="badge text-bg-success-subtle text-success-emphasis">{{ 'Described'|trans({}, 'theliacms') }}</span>
+                                <span class="badge text-bg-success-subtle text-success-emphasis">{{ 'Described'|trans({}, 'openstudio_cms') }}</span>
                             {% endif %}
                         </td>
                         <td class="d-none d-xl-table-cell">
@@ -81,12 +81,12 @@
                             {% if item.usageCount > 0 %}
                                 {% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'media', key: item.id, count: item.usageCount, text: item.usageCount, subject: item.title, testid: 'cms-media-usage-open-' ~ item.id } only %}
                             {% else %}
-                                <span class="text-body-secondary">{{ 'Not used yet'|trans({}, 'theliacms') }}</span>
+                                <span class="text-body-secondary">{{ 'Not used yet'|trans({}, 'openstudio_cms') }}</span>
                             {% endif %}
                         </td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-secondary" href="{{ sheet }}"
-                               aria-label="{{ 'Open %title%'|trans({ '%title%': item.title }, 'theliacms') }}">
+                               aria-label="{{ 'Open %title%'|trans({ '%title%': item.title }, 'openstudio_cms') }}">
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
                             </a>
                         </td>

@@ -158,7 +158,7 @@ final class CmsSettingsType extends AbstractType
     {
         $resolver
             ->setDefaults([
-                'translation_domain' => 'theliacms',
+                'translation_domain' => 'openstudio_cms',
                 // The searched source of the pages; none, and the page
                 // fields are plain numbers.
                 'page_source' => null,

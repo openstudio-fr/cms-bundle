@@ -44,7 +44,7 @@ On Symfony the mails go through [`SymfonyMailDelivery`](https://github.com/opens
 | Has no `symfony/mailer` | Each mail is skipped, and a `warning` is logged for each one: "a form mail was not sent, this application has no mailer" |
 | Has a mailer that throws | The error is logged at `error` level. The message stays kept and the visitor is told it was sent |
 
-The texts of the mails are translated in the `theliacms` domain. The bundle's own translations are not loaded on Symfony yet (step 8): ship the ones you need, as the demo does in [`demo/translations/theliacms.fr_FR.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/translations/theliacms.fr_FR.php).
+The texts of the mails are translated in the `openstudio_cms` domain, the one of every text of the bundle: Symfony reads its catalogues `translations/openstudio_cms.{en_US,fr_FR,de_DE}.php` from the bundle by itself. To change a text or add a language, put `translations/openstudio_cms.<locale>.php` (or `.yaml`, `.xlf`) in your application: it comes before the bundle's.
 
 ## Events
 

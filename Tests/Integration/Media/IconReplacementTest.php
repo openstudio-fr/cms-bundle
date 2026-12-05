@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
@@ -21,7 +22,6 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\TheliaCMS;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -91,7 +91,7 @@ final class IconReplacementTest extends AdminScreenTestCase
 
     private function said(string $english): string
     {
-        return $this->getService(TranslatorInterface::class)->trans($english, [], TheliaCMS::DOMAIN_NAME, $this->locale());
+        return $this->getService(TranslatorInterface::class)->trans($english, [], TranslationDomain::NAME, $this->locale());
     }
 
     private function png(string $name): UploadedFile

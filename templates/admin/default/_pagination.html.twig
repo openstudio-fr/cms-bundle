@@ -5,13 +5,13 @@
     {%- set params = route_params|filter(value => value is not null and value != '') -%}
     {%- set start = max(1, current_page - 2) -%}
     {%- set end = min(last_page, current_page + 2) -%}
-    <nav aria-label="{{ 'Pagination'|trans({}, 'theliacms') }}" data-testid="{{ testid }}">
+    <nav aria-label="{{ 'Pagination'|trans({}, 'openstudio_cms') }}" data-testid="{{ testid }}">
         <ul class="pagination justify-content-center mb-0">
             <li class="page-item{{ current_page <= 1 ? ' disabled' : '' }}">
                 {% if current_page <= 1 %}
                     <span class="page-link" aria-hidden="true">&lsaquo;</span>
                 {% else %}
-                    <a class="page-link" href="{{ path(route, params|merge({ page: current_page - 1 })) }}" aria-label="{{ 'Previous'|trans({}, 'theliacms') }}">&lsaquo;</a>
+                    <a class="page-link" href="{{ path(route, params|merge({ page: current_page - 1 })) }}" aria-label="{{ 'Previous'|trans({}, 'openstudio_cms') }}">&lsaquo;</a>
                 {% endif %}
             </li>
             {% if start > 1 %}
@@ -31,7 +31,7 @@
                 {% if current_page >= last_page %}
                     <span class="page-link" aria-hidden="true">&rsaquo;</span>
                 {% else %}
-                    <a class="page-link" href="{{ path(route, params|merge({ page: current_page + 1 })) }}" aria-label="{{ 'Next'|trans({}, 'theliacms') }}">&rsaquo;</a>
+                    <a class="page-link" href="{{ path(route, params|merge({ page: current_page + 1 })) }}" aria-label="{{ 'Next'|trans({}, 'openstudio_cms') }}">&rsaquo;</a>
                 {% endif %}
             </li>
         </ul>

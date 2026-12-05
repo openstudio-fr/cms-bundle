@@ -49,7 +49,7 @@ final class ReferenceFileType extends AbstractType
         $resolver->setDefaults([
             'label' => 'A file to write from',
             'required' => false,
-            'translation_domain' => 'theliacms',
+            'translation_domain' => 'openstudio_cms',
             'attr' => [
                 'accept' => implode(',', array_map(static fn (string $extension): string => '.'.$extension, ReferenceFile::EXTENSIONS)),
                 'data-max-size' => min(ReferenceFile::MAX_PDF_BYTES, $phpLimit),

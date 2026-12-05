@@ -1,6 +1,6 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Summary of the answers'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Summary of the answers'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-form-submissions-summary{% endblock %}
 
 {% block head_extra %}
@@ -22,16 +22,16 @@
 
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
-            {{ 'Summary of the answers'|trans({}, 'theliacms') }}
+            {{ 'Summary of the answers'|trans({}, 'openstudio_cms') }}
             <span class="text-muted fs-6 ms-2">{{ cms_form_title|default(cms_form.code) }}</span>
         {% endblock %}
 
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.submissions', answers_base) }}" data-testid="cms-summary-answers-link">
-                <i class="bi bi-card-list me-1" aria-hidden="true"></i> {{ 'See the answers'|trans({}, 'theliacms') }}
+                <i class="bi bi-card-list me-1" aria-hidden="true"></i> {{ 'See the answers'|trans({}, 'openstudio_cms') }}
             </a>
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.edit', { id: cms_form.id, edit_locale: edit_locale }) }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to the form'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to the form'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
@@ -43,10 +43,10 @@
     {# The statuses of every answer the other filters keep, whatever the tab. #}
     <div class="row g-3 mb-3" data-testid="cms-summary-tiles">
         {% for tile in [
-            { key: 'shown', label: 'In this list'|trans({}, 'theliacms'), count: summary.total },
-            { key: 'new', label: 'New'|trans({}, 'theliacms'), count: summary.statuses['new'] },
-            { key: 'handled', label: 'Handled'|trans({}, 'theliacms'), count: summary.statuses['handled'] },
-            { key: 'archived', label: 'Archived'|trans({}, 'theliacms'), count: summary.statuses['archived'] },
+            { key: 'shown', label: 'In this list'|trans({}, 'openstudio_cms'), count: summary.total },
+            { key: 'new', label: 'New'|trans({}, 'openstudio_cms'), count: summary.statuses['new'] },
+            { key: 'handled', label: 'Handled'|trans({}, 'openstudio_cms'), count: summary.statuses['handled'] },
+            { key: 'archived', label: 'Archived'|trans({}, 'openstudio_cms'), count: summary.statuses['archived'] },
         ] %}
             <div class="col-6 col-lg-3">
                 <div class="card h-100">
@@ -62,7 +62,7 @@
     {% if summary.total == 0 %}
         <div class="card">
             <div class="card-body text-center py-5 text-muted">
-                {{ (filters.narrowed ? 'No answer matches these filters.' : 'No answer here.')|trans({}, 'theliacms') }}
+                {{ (filters.narrowed ? 'No answer matches these filters.' : 'No answer here.')|trans({}, 'openstudio_cms') }}
             </div>
         </div>
     {% else %}
@@ -71,14 +71,14 @@
                 <div class="card h-100">
                     <div class="card-header">
                         {% set heading = { day: 'Answers by day', week: 'Answers by week', month: 'Answers by month' }[summary.by] %}
-                        {{ heading|trans({}, 'theliacms') }}
+                        {{ heading|trans({}, 'openstudio_cms') }}
                     </div>
                     <div class="card-body">
                         <table class="table table-sm align-middle mb-0 cms-summary-table" data-testid="cms-summary-periods">
                             <tbody>
                                 {% for period in summary.periods %}
                                     <tr data-testid="cms-summary-period-{{ period.start|date('Y-m-d') }}">
-                                        <th scope="row">{{ summary.by == 'week' ? 'Week of %date%'|trans({ '%date%': period.label }, 'theliacms') : period.label }}</th>
+                                        <th scope="row">{{ summary.by == 'week' ? 'Week of %date%'|trans({ '%date%': period.label }, 'openstudio_cms') : period.label }}</th>
                                         <td><div class="cms-summary-bar{{ period.count == 0 ? ' cms-summary-bar--empty' }}" style="width: {{ summary.most > 0 ? (period.count / summary.most * 100)|round(1) : 0 }}%" aria-hidden="true"></div></td>
                                         <td class="text-end" data-testid="cms-summary-count">{{ period.count }}</td>
                                     </tr>
@@ -95,7 +95,7 @@
                     <div class="card" data-testid="cms-summary-question-{{ question.name }}">
                         <div class="card-header d-flex justify-content-between gap-2">
                             <span>{{ question.label }}</span>
-                            <span class="text-muted small">{{ '%count% answer(s)'|trans({ '%count%': question.answered }, 'theliacms') }}</span>
+                            <span class="text-muted small">{{ '%count% answer(s)'|trans({ '%count%': question.answered }, 'openstudio_cms') }}</span>
                         </div>
                         <div class="card-body">
                             <table class="table table-sm align-middle mb-0 cms-summary-table">
@@ -107,7 +107,7 @@
                                                 <a href="{{ path('admin.cms.forms.submissions', answers_base|merge({ answer: (filters.answers|merge({ (question.name): choice.value })) })) }}">{{ choice.value }}</a>
                                             </th>
                                             <td><div class="cms-summary-bar" style="width: {{ (choice.count / most * 100)|round(1) }}%" aria-hidden="true"></div></td>
-                                            <td class="text-end text-nowrap" data-testid="cms-summary-value-count">{{ choice.count }} <span class="text-muted small">{{ '(%percent%%)'|trans({ '%percent%': (choice.count / question.answered * 100)|round }, 'theliacms') }}</span></td>
+                                            <td class="text-end text-nowrap" data-testid="cms-summary-value-count">{{ choice.count }} <span class="text-muted small">{{ '(%percent%%)'|trans({ '%percent%': (choice.count / question.answered * 100)|round }, 'openstudio_cms') }}</span></td>
                                         </tr>
                                     {% endfor %}
                                 </tbody>
@@ -116,7 +116,7 @@
                     </div>
                 {% else %}
                     <div class="card">
-                        <div class="card-body text-muted">{{ 'This form has no question with choices to count.'|trans({}, 'theliacms') }}</div>
+                        <div class="card-body text-muted">{{ 'This form has no question with choices to count.'|trans({}, 'openstudio_cms') }}</div>
                     </div>
                 {% endfor %}
             </div>

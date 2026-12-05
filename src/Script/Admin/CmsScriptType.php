@@ -49,7 +49,7 @@ final class CmsScriptType extends AbstractType
             ->add('placement', ChoiceType::class, [
                 'label' => 'Where it goes',
                 'choices' => ScriptPlacement::choices(),
-                'choice_translation_domain' => 'theliacms',
+                'choice_translation_domain' => 'openstudio_cms',
             ])
             ->add('consentCategory', TextType::class, [
                 'label' => 'Waits for consent to',
@@ -78,7 +78,7 @@ final class CmsScriptType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['translation_domain' => 'theliacms']);
+        $resolver->setDefaults(['translation_domain' => 'openstudio_cms']);
     }
 
     private function translate(string $message): string

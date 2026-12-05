@@ -19,14 +19,19 @@ use PHPUnit\Framework\TestCase;
 use TheliaCMS\TheliaCMS;
 
 /**
- * Thelia finds the translation files of the module under `TheliaCMS::DOMAIN_NAME`;
- * the core writes the same domain by its own constant.
+ * The core writes its texts under its own domain, the one of the catalogues `translations/openstudio_cms.<locale>.php`;
+ * Thelia finds the few texts of the adapter under `TheliaCMS::DOMAIN_NAME` (`I18n/`).
  */
 final class TranslationDomainTest extends TestCase
 {
-    public function testTheCoreDomainIsTheOneThePortReadsTheTranslationFilesUnder(): void
+    public function testTheCoreDomainIsTheOneOfItsOwnCatalogues(): void
     {
-        self::assertSame(TheliaCMS::DOMAIN_NAME, TranslationDomain::NAME);
-        self::assertSame('theliacms', TranslationDomain::NAME);
+        self::assertSame('openstudio_cms', TranslationDomain::NAME);
+    }
+
+    public function testTheAdapterKeepsItsOwnDomainApartFromTheCoreOne(): void
+    {
+        self::assertSame('theliacms', TheliaCMS::DOMAIN_NAME);
+        self::assertNotSame(TheliaCMS::DOMAIN_NAME, TranslationDomain::NAME);
     }
 }

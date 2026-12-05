@@ -1,6 +1,6 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Describe the images'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Describe the images'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-media-describe{% endblock %}
 
 {% block content %}
@@ -11,14 +11,14 @@
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" data-testid="cms-media-back" href="{{ path('admin.cms.media.list', here) }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to media'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to media'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <p class="mb-0 text-body-secondary" data-testid="cms-media-describe-position">
-            {{ 'Image %position% of %total% to describe'|trans({ '%position%': position + 1, '%total%': total }, 'theliacms') }}
+            {{ 'Image %position% of %total% to describe'|trans({ '%position%': position + 1, '%total%': total }, 'openstudio_cms') }}
         </p>
         {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }, false) }}
     </div>
@@ -46,11 +46,11 @@
             </p>
             <p class="small">
                 {% if item.usageCount > 0 %}
-                    {% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'media', key: item.id, count: item.usageCount, text: 'Used by %count% page(s) or item(s)'|trans({ '%count%': item.usageCount }, 'theliacms'), subject: item.title, testid: 'cms-media-usage-open-' ~ item.id } only %}
+                    {% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'media', key: item.id, count: item.usageCount, text: 'Used by %count% page(s) or item(s)'|trans({ '%count%': item.usageCount }, 'openstudio_cms'), subject: item.title, testid: 'cms-media-usage-open-' ~ item.id } only %}
                 {% else %}
-                    {{ 'Not used yet'|trans({}, 'theliacms') }}
+                    {{ 'Not used yet'|trans({}, 'openstudio_cms') }}
                 {% endif %}
-                · <a href="{{ path('admin.cms.media.edit', here|merge({ id: item.id })) }}">{{ 'Open its sheet'|trans({}, 'theliacms') }}</a>
+                · <a href="{{ path('admin.cms.media.edit', here|merge({ id: item.id })) }}">{{ 'Open its sheet'|trans({}, 'openstudio_cms') }}</a>
             </p>
 
             {{ form_start(form, {
@@ -59,24 +59,24 @@
             }) }}
                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                 {{ form_row(form.alt) }}
-                <p class="form-text mt-n2">{{ 'Enter saves and shows the next image.'|trans({}, 'theliacms') }}</p>
+                <p class="form-text mt-n2">{{ 'Enter saves and shows the next image.'|trans({}, 'openstudio_cms') }}</p>
 
                 <div class="d-flex flex-wrap gap-2">
                     {% if may_update %}{# The first button is the one Enter presses. #}
                     <button type="submit" class="btn btn-primary" data-testid="cms-media-describe-save">
-                        {{ 'Save and next'|trans({}, 'theliacms') }}
+                        {{ 'Save and next'|trans({}, 'openstudio_cms') }}
                     </button>
                     {# Decorative is an answer of its own, not a box to tick
                        before saving: the button sends the flag. #}
                     <button type="submit" class="btn btn-outline-secondary" name="{{ field_name(form.decorative) }}" value="1"
                             accesskey="d" data-testid="cms-media-describe-decorative"
-                            title="{{ 'Decorative images are published with an empty alternative text so screen readers skip them.'|trans({}, 'theliacms') }}">
-                        {{ 'It is decorative'|trans({}, 'theliacms') }}
+                            title="{{ 'Decorative images are published with an empty alternative text so screen readers skip them.'|trans({}, 'openstudio_cms') }}">
+                        {{ 'It is decorative'|trans({}, 'openstudio_cms') }}
                     </button>{% endif %}
 
                     {% if position + 1 < total %}
                         <a class="btn btn-link" data-testid="cms-media-describe-skip"
-                           href="{{ path('admin.cms.media.describe', queue|merge({ at: position + 1 })) }}">{{ 'Skip'|trans({}, 'theliacms') }}</a>
+                           href="{{ path('admin.cms.media.describe', queue|merge({ at: position + 1 })) }}">{{ 'Skip'|trans({}, 'openstudio_cms') }}</a>
                     {% endif %}
                 </div>
             {# The flag is sent by its button, not drawn as a box. #}

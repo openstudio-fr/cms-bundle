@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
@@ -28,7 +29,6 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\TheliaLibrary;
@@ -1334,7 +1334,7 @@ final class SvgPreparationScreenTest extends AdminScreenTestCase
      */
     private function said(string $english, array $parameters = []): string
     {
-        return $this->getService(TranslatorInterface::class)->trans($english, $parameters, TheliaCMS::DOMAIN_NAME, $this->locale());
+        return $this->getService(TranslatorInterface::class)->trans($english, $parameters, TranslationDomain::NAME, $this->locale());
     }
 
     private function image(string $title): LibraryImage

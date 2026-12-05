@@ -14,10 +14,10 @@
     <div class="alert alert-warning" data-testid="cms-accessibility-warning">
         <h{{ level }} class="h6 alert-heading">
             <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
-            {{ 'Some pages are online with an image that has no description, or a link that says nothing'|trans({}, 'theliacms') }}
+            {{ 'Some pages are online with an image that has no description, or a link that says nothing'|trans({}, 'openstudio_cms') }}
         </h{{ level }}>
         <p class="mb-2">
-            {{ 'Visitors who use a screen reader cannot tell what these images and links are. Open each page and fix what is listed.'|trans({}, 'theliacms') }}
+            {{ 'Visitors who use a screen reader cannot tell what these images and links are. Open each page and fix what is listed.'|trans({}, 'openstudio_cms') }}
         </p>
         <ul class="mb-0">
             {% for page in accessibility_pages.pages %}
@@ -31,7 +31,7 @@
         </ul>
         {% if accessibility_pages.total > accessibility_pages.pages|length %}
             <p class="mb-0 mt-2">
-                {{ 'And %count% more.'|trans({'%count%': accessibility_pages.total - accessibility_pages.pages|length}, 'theliacms') }}
+                {{ 'And %count% more.'|trans({'%count%': accessibility_pages.total - accessibility_pages.pages|length}, 'openstudio_cms') }}
             </p>
         {% endif %}
     </div>

@@ -15,7 +15,6 @@ declare(strict_types=1);
 namespace TheliaCMS\Front;
 
 use OpenStudio\CmsBundle\Http\PageCacheListener;
-use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -92,7 +91,7 @@ final readonly class EditButtonPlaceWriter implements PlaceWriter
 
         return $this->twig->render(self::TEMPLATE, [
             'url' => $target['url'],
-            'label' => $this->translator->trans($target['label'], [], TranslationDomain::NAME),
+            'label' => $this->translator->trans($target['label'], [], TheliaCMS::DOMAIN_NAME),
         ]);
     }
 

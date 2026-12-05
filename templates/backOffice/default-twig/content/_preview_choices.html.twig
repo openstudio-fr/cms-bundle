@@ -14,11 +14,11 @@
 #}
 {% set default_mode = default_mode|default('page') %}
 {% if page_url|default(null) %}
-    <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'What the preview shows'|trans({}, 'theliacms') }}" data-cms-preview-modes data-testid="{{ testid }}-preview-modes">
+    <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'What the preview shows'|trans({}, 'openstudio_cms') }}" data-cms-preview-modes data-testid="{{ testid }}-preview-modes">
         <input type="radio" class="btn-check" name="{{ prefix }}" id="{{ prefix }}-page" value="page" data-url="{{ page_url }}"{{ default_mode != 'content' ? ' checked' }}>
-        <label class="btn btn-outline-secondary" for="{{ prefix }}-page">{{ 'Whole page'|trans({}, 'theliacms') }}</label>
+        <label class="btn btn-outline-secondary" for="{{ prefix }}-page">{{ 'Whole page'|trans({}, 'openstudio_cms') }}</label>
         <input type="radio" class="btn-check" name="{{ prefix }}" id="{{ prefix }}-content" value="content" data-url="{{ content_url }}"{{ default_mode == 'content' ? ' checked' }}>
-        <label class="btn btn-outline-secondary" for="{{ prefix }}-content">{{ 'Content only'|trans({}, 'theliacms') }}</label>
+        <label class="btn btn-outline-secondary" for="{{ prefix }}-content">{{ 'Content only'|trans({}, 'openstudio_cms') }}</label>
     </div>
 {% endif %}
 {# The widths of the toolkit of the theme: the preview at the width
@@ -26,10 +26,10 @@
 {% if widths|default([]) is not empty %}
     {# `w-auto` holds where content-editor.css is not loaded (the page of a candidate). #}
     <select class="form-select form-select-sm w-auto cms-content__width" data-cms-preview-width
-            aria-label="{{ 'Width of the preview'|trans({}, 'theliacms') }}" data-testid="{{ testid }}-preview-width">
-        <option value="">{{ 'Responsive'|trans({}, 'theliacms') }}</option>
+            aria-label="{{ 'Width of the preview'|trans({}, 'openstudio_cms') }}" data-testid="{{ testid }}-preview-width">
+        <option value="">{{ 'Responsive'|trans({}, 'openstudio_cms') }}</option>
         {% for width in widths %}
-            <option value="{{ width.px }}">{{ width.label|trans({}, 'theliacms') }} ({{ width.px }}px)</option>
+            <option value="{{ width.px }}">{{ width.label|trans({}, 'openstudio_cms') }} ({{ width.px }}px)</option>
         {% endfor %}
     </select>
 {% endif %}

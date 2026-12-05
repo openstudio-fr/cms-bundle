@@ -46,8 +46,8 @@ final class ImageCropMessagesTest extends TestCase
     public function testEveryWordIsTranslatedInBothCatalogues(): void
     {
         $root = \dirname(__DIR__, 3);
-        $english = require $root.'/I18n/en_US.php';
-        $french = require $root.'/I18n/fr_FR.php';
+        $english = require $root.'/translations/openstudio_cms.en_US.php';
+        $french = require $root.'/translations/openstudio_cms.fr_FR.php';
 
         foreach (self::words() as $word) {
             self::assertArrayHasKey($word, $english, 'English: '.$word);

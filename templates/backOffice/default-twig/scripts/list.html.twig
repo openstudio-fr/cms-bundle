@@ -1,16 +1,16 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Scripts and measurement'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Scripts and measurement'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-scripts{% endblock %}
 
 {% block content %}
     {% form_theme consent_form with cms_admin_form_themes only %}
 
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Scripts and measurement'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Scripts and measurement'|trans({}, 'openstudio_cms') } %}
         {% block actions %}
             {% if may_write %}
                 <a class="btn btn-sm btn-primary" href="{{ path('admin.cms.scripts.create') }}" data-testid="cms-script-new">
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'Add a snippet'|trans({}, 'theliacms') }}
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'Add a snippet'|trans({}, 'openstudio_cms') }}
                 </a>
             {% endif %}
         {% endblock %}
@@ -23,9 +23,9 @@
             {% if total == 0 %}
                 <div class="card">
                     <div class="card-body text-center py-5">
-                        <p class="text-muted mb-1">{{ 'No snippet yet.'|trans({}, 'theliacms') }}</p>
+                        <p class="text-muted mb-1">{{ 'No snippet yet.'|trans({}, 'openstudio_cms') }}</p>
                         <p class="text-muted small mb-0">
-                            {{ 'This is where the measurement tags, the chat widget and the ad pixels go, instead of into the theme.'|trans({}, 'theliacms') }}
+                            {{ 'This is where the measurement tags, the chat widget and the ad pixels go, instead of into the theme.'|trans({}, 'openstudio_cms') }}
                         </p>
                     </div>
                 </div>
@@ -33,12 +33,12 @@
                 {% for placement, group in scripts %}
                     <div class="card mb-3">
                         <div class="card-header d-flex align-items-center justify-content-between">
-                            <span>{{ placement_labels[placement]|trans({}, 'theliacms') }}</span>
-                            <span class="text-muted small">{{ placement_help[placement]|trans({}, 'theliacms') }}</span>
+                            <span>{{ placement_labels[placement]|trans({}, 'openstudio_cms') }}</span>
+                            <span class="text-muted small">{{ placement_help[placement]|trans({}, 'openstudio_cms') }}</span>
                         </div>
 
                         {% if group is empty %}
-                            <div class="card-body text-muted small">{{ 'Nothing here.'|trans({}, 'theliacms') }}</div>
+                            <div class="card-body text-muted small">{{ 'Nothing here.'|trans({}, 'openstudio_cms') }}</div>
                         {% else %}
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle mb-0">
@@ -60,15 +60,15 @@
                                                         </span>
                                                     {% else %}
                                                         <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                                                            {{ 'Loads for everyone'|trans({}, 'theliacms') }}
+                                                            {{ 'Loads for everyone'|trans({}, 'openstudio_cms') }}
                                                         </span>
                                                     {% endif %}
                                                 </td>
                                                 <td class="text-end" style="width: 10rem">
                                                     {% if script.active %}
-                                                        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">{{ 'Live'|trans({}, 'theliacms') }}</span>
+                                                        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">{{ 'Live'|trans({}, 'openstudio_cms') }}</span>
                                                     {% else %}
-                                                        <span class="badge bg-secondary-subtle text-secondary-emphasis border">{{ 'Off'|trans({}, 'theliacms') }}</span>
+                                                        <span class="badge bg-secondary-subtle text-secondary-emphasis border">{{ 'Off'|trans({}, 'openstudio_cms') }}</span>
                                                     {% endif %}
                                                 </td>
                                             </tr>
@@ -84,11 +84,11 @@
 
         <div class="col-lg-5">
             <div class="card">
-                <div class="card-header">{{ 'Asking the visitor'|trans({}, 'theliacms') }}</div>
+                <div class="card-header">{{ 'Asking the visitor'|trans({}, 'openstudio_cms') }}</div>
                 <div class="card-body">
                     {% if not consent_configured %}
                         <div class="alert alert-warning small" role="alert" data-testid="cms-consent-missing">
-                            {{ 'No consent platform is set up, so a snippet that waits for consent will never load. Snippets with no category still load for everyone.'|trans({}, 'theliacms') }}
+                            {{ 'No consent platform is set up, so a snippet that waits for consent will never load. Snippets with no category still load for everyone.'|trans({}, 'openstudio_cms') }}
                         </div>
                     {% endif %}
 
@@ -100,12 +100,12 @@
                         {{ form_row(consent_form.consentMap) }}
 
                         {% if may_write %}
-                            <button type="submit" class="btn btn-primary" data-testid="cms-consent-submit">{{ 'Save'|trans({}, 'theliacms') }}</button>
+                            <button type="submit" class="btn btn-primary" data-testid="cms-consent-submit">{{ 'Save'|trans({}, 'openstudio_cms') }}</button>
                         {% endif %}
                     {{ form_end(consent_form) }}
 
                     <p class="text-muted small mb-0 mt-3">
-                        {{ 'Google is told nothing is allowed until the visitor says otherwise, before any tag runs. What they agree to is passed on straight away.'|trans({}, 'theliacms') }}
+                        {{ 'Google is told nothing is allowed until the visitor says otherwise, before any tag runs. What they agree to is passed on straight away.'|trans({}, 'openstudio_cms') }}
                     </p>
                 </div>
             </div>

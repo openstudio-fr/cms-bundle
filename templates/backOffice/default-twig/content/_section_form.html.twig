@@ -18,7 +18,7 @@
             {% set address = form.children[base ~ '__url'] ?? null %}
             <details class="cms-content__more" {{ address and address.vars.value ? 'open' }}>
                 {# The controls of a component send no file: an address is the only other source there. #}
-                <summary>{{ (file and address ? 'Another source: a file or an address' : (address ? 'Another source: an address' : 'Another source: a file'))|trans({}, 'theliacms') }}</summary>
+                <summary>{{ (file and address ? 'Another source: a file or an address' : (address ? 'Another source: an address' : 'Another source: a file'))|trans({}, 'openstudio_cms') }}</summary>
                 {% if file %}{{ form_row(file) }}{% endif %}
                 {% if address %}{{ form_row(address) }}{% endif %}
             </details>
@@ -27,7 +27,7 @@
                on an error. A picture with a zoom is framed on its own sentence. #}
             {% set focus_y = form.children['focus_y'] %}
             <details class="cms-content__more" {{ child.vars.valid and focus_y.vars.valid ? '' : 'open' }}>
-                <summary>{{ 'Kept part of the picture'|trans({}, 'theliacms') }}</summary>
+                <summary>{{ 'Kept part of the picture'|trans({}, 'openstudio_cms') }}</summary>
                 <div class="cms-content__item-fields">
                     {{ form_row(child) }}
                     {{ form_row(focus_y) }}
@@ -38,7 +38,7 @@
                rarely: folded, open when either is not the one by default. #}
             {% set style = form.children['title_style'] %}
             <details class="cms-content__more" data-testid="cms-heading-choice" {{ not child.vars.valid or not style.vars.valid or child.vars.value != child.vars.attr['data-cms-default']|default(child.vars.value) or style.vars.value != style.vars.attr['data-cms-default']|default(style.vars.value) ? 'open' }}>
-                <summary>{{ 'Level and appearance of the heading'|trans({}, 'theliacms') }}</summary>
+                <summary>{{ 'Level and appearance of the heading'|trans({}, 'openstudio_cms') }}</summary>
                 {# One line each: their choices read whole. #}
                 {{ form_row(child) }}
                 {{ form_row(style) }}
@@ -47,7 +47,7 @@
             {# The look of a heading on its own, set rarely, apart from its
                level: folded, open when it is not the one by default. #}
             <details class="cms-content__more" data-testid="cms-heading-choice" {{ not child.vars.valid or child.vars.value != child.vars.attr['data-cms-default']|default(child.vars.value) ? 'open' }}>
-                <summary>{{ 'Appearance of the heading'|trans({}, 'theliacms') }}</summary>
+                <summary>{{ 'Appearance of the heading'|trans({}, 'openstudio_cms') }}</summary>
                 {{ form_row(child) }}
             </details>
         {% elseif child.vars.attr['data-cms-choice-buttons'] is defined %}
@@ -56,7 +56,7 @@
             {# How the section stands out, besides its props: folded, open
                when the section already has a look of its own. #}
             <details class="cms-content__appearance cms-content__more" data-testid="cms-section-appearance" {{ child.vars.value|filter(value => value is not empty)|length > 0 ? 'open' }}>
-                <summary>{{ child.vars.label|trans({}, 'theliacms') }}</summary>
+                <summary>{{ child.vars.label|trans({}, 'openstudio_cms') }}</summary>
                 <div class="cms-content__appearance-fields">
                     {# The two colours side by side, each with its help under
                        its field so both fields stand on one line; then the
@@ -87,7 +87,7 @@
                       data-cms-items-name="{{ child.vars.full_name }}"
                       data-cms-items-min="{{ child.vars.attr['data-cms-items-min']|default(0) }}"
                       data-cms-items-max="{{ child.vars.attr['data-cms-items-max']|default(12) }}"
-                      data-cms-items-moved="{{ 'Row moved to position %position% of %total%'|trans({}, 'theliacms')|e('html_attr') }}"
+                      data-cms-items-moved="{{ 'Row moved to position %position% of %total%'|trans({}, 'openstudio_cms')|e('html_attr') }}"
                       data-prototype="{{ _self.item(child.vars.prototype, child.vars.full_name ~ '[__name__]')|e('html_attr') }}">
                 {# Translated as the label and the help of any other field. #}
                 {% set domain = child.vars.translation_domain %}
@@ -101,7 +101,7 @@
                 <p class="visually-hidden" role="status" aria-live="polite" data-cms-items-status></p>
                 {# A list of one row at most is an object (a button): added by its name. #}
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-cms-items-add hidden>
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 1 == child.vars.attr['data-cms-items-max']|default(12) ? 'Add %label%'|trans({'%label%': domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, domain)}, 'theliacms') : 'Add a row'|trans({}, 'theliacms') }}
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 1 == child.vars.attr['data-cms-items-max']|default(12) ? 'Add %label%'|trans({'%label%': domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, domain)}, 'openstudio_cms') : 'Add a row'|trans({}, 'openstudio_cms') }}
                 </button>
                 {% do child.setRendered %}
             </fieldset>
@@ -151,16 +151,16 @@
 #}
 {% macro spacing(group) %}
     <fieldset class="mb-3 cms-content__spacing" data-testid="cms-section-spacing" data-cms-precise-room>
-        <legend class="visually-hidden">{{ 'Precise room'|trans({}, 'theliacms') }}</legend>
+        <legend class="visually-hidden">{{ 'Precise room'|trans({}, 'openstudio_cms') }}</legend>
         <div class="cms-box cms-box--margin" data-testid="cms-spacing-margin">
-            <span class="cms-box__name" aria-hidden="true">{{ 'Outside'|trans({}, 'theliacms') }}</span>
+            <span class="cms-box__name" aria-hidden="true">{{ 'Outside'|trans({}, 'openstudio_cms') }}</span>
             {{ _self.box_side(group.margin_top, 'top') }}
             {{ _self.box_side(group.margin_left, 'left') }}
             <div class="cms-box cms-box--padding" data-testid="cms-spacing-padding">
-                <span class="cms-box__name" aria-hidden="true">{{ 'Inside'|trans({}, 'theliacms') }}</span>
+                <span class="cms-box__name" aria-hidden="true">{{ 'Inside'|trans({}, 'openstudio_cms') }}</span>
                 {{ _self.box_side(group.padding_top, 'top') }}
                 {{ _self.box_side(group.padding_left, 'left') }}
-                <div class="cms-box cms-box--content" aria-hidden="true">{{ 'Content'|trans({}, 'theliacms') }}</div>
+                <div class="cms-box cms-box--content" aria-hidden="true">{{ 'Content'|trans({}, 'openstudio_cms') }}</div>
                 {{ _self.box_side(group.padding_right, 'right') }}
                 {{ _self.box_side(group.padding_bottom, 'bottom') }}
             </div>
@@ -257,12 +257,12 @@
     {% set record = named ? null : item.children|filter(child => child.vars.attr['data-cms-picker'] is defined)|first %}
     {# A space before each tag, so two paragraphs do not run into one word. #}
     {% set words = named ? (named.vars.value ?? '')|replace({'<': ' <'})|striptags|trim : '' %}
-    {% set empty = 'A row without a title'|trans({}, 'theliacms') %}
+    {% set empty = 'A row without a title'|trans({}, 'openstudio_cms') %}
     <li class="cms-content__item-row" data-cms-item>
         {# Dragged by this handle only, like a section; the arrows stay the way
            to do it from the keyboard. #}
         <span class="cms-content__item-grip cms-content__item-row-grip" data-cms-item-grip hidden
-              title="{{ 'Drag to move this row'|trans({}, 'theliacms') }}" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+              title="{{ 'Drag to move this row'|trans({}, 'openstudio_cms') }}" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
         <details class="cms-content__item-fold" {{ item.vars.value is empty or not item.vars.valid ? 'open' }}>
             <summary class="cms-content__item-summary"><span class="cms-content__item-title" data-cms-item-title data-cms-item-empty="{{ empty|e('html_attr') }}" {% if named %}data-cms-item-source="{{ named.vars.id }}"{% elseif record %}data-cms-item-source="{{ record.vars.id }}_picker"{% endif %}>{{ words is not empty ? words|slice(0, 80) : empty }}</span></summary>
             <div class="cms-content__item-fields">
@@ -271,15 +271,15 @@
         </details>
         <div class="cms-content__item-tools">
             <button type="button" class="btn btn-sm btn-outline-secondary" data-cms-item-up hidden
-                    aria-label="{{ 'Move this row up'|trans({}, 'theliacms') }}" title="{{ 'Move this row up'|trans({}, 'theliacms') }}">
+                    aria-label="{{ 'Move this row up'|trans({}, 'openstudio_cms') }}" title="{{ 'Move this row up'|trans({}, 'openstudio_cms') }}">
                 <i class="bi bi-arrow-up" aria-hidden="true"></i>
             </button>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-cms-item-down hidden
-                    aria-label="{{ 'Move this row down'|trans({}, 'theliacms') }}" title="{{ 'Move this row down'|trans({}, 'theliacms') }}">
+                    aria-label="{{ 'Move this row down'|trans({}, 'openstudio_cms') }}" title="{{ 'Move this row down'|trans({}, 'openstudio_cms') }}">
                 <i class="bi bi-arrow-down" aria-hidden="true"></i>
             </button>
             <button type="button" class="btn btn-sm btn-outline-danger cms-content__item-remove" data-cms-item-remove hidden
-                    aria-label="{{ 'Remove this row'|trans({}, 'theliacms') }}" title="{{ 'Remove this row'|trans({}, 'theliacms') }}">
+                    aria-label="{{ 'Remove this row'|trans({}, 'openstudio_cms') }}" title="{{ 'Remove this row'|trans({}, 'openstudio_cms') }}">
                 <i class="bi bi-x-lg" aria-hidden="true"></i>
             </button>
         </div>
@@ -298,7 +298,7 @@
     {{ _self.fields(form) }}
     <div class="cms-content__edit-actions">
         <button type="submit" class="btn btn-sm btn-primary" data-testid="cms-section-save">
-            {{ 'Save this section'|trans({}, 'theliacms') }}
+            {{ 'Save this section'|trans({}, 'openstudio_cms') }}
         </button>
     </div>
 {{ form_end(form, { render_rest: false }) }}

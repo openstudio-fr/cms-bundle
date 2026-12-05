@@ -2982,6 +2982,56 @@ docs `--strict`: green.
 Not done: the templates of the adapter are not moved (8C1); the override is proven with a prepended folder, not with a real
 `templates/bundles/OpenStudioCmsBundle/` of an application.
 
+### The translation domain of the core (lot 8B2, 2026-12-05)
+
+What went in:
+- Rule: a key belongs to the adapter only if a translation call of the adapter names it and no file of the core names it. A
+  string the adapter hands to the core (a returned value, a label) is translated by the core, so it is a key of the core.
+- `TranslationDomain::NAME` is `'openstudio_cms'`; the adapter keeps `theliacms` (`TheliaCMS::DOMAIN_NAME`) for its own keys.
+- Catalogues: `git mv I18n/{en_US,fr_FR,de_DE}.php translations/openstudio_cms.<locale>.php`. The core holds 2171 keys in
+  English and in French (2168 moved, 3 added because a call of the core named them and no catalogue held them: `Content generated
+  by an AI (%model%) on %date%.`, `Live content, rendered on every visit: %label%. The page stores its settings only.`,
+  `Back-office`); German holds the 3 keys of the video facade. The adapter holds 16 keys in `I18n/{en_US,fr_FR}.php`
+  (`I18n/de_DE.php` is gone: its 3 keys are the core's). No key is in both. Conservation proved once, read-only:
+  `var/measure/8b2-conservation.out`; the 35 keys the demonstration catalogue carried are all in the core
+  (`var/measure/8b2-demo-keys.out`).
+- Domain renamed in 16 files of `src/` (form types), 61 templates of the core and the tests that name the domain word for word.
+  `catalogue/tab.html.twig` mixes the two domains (Language, Status, Actions are the core's; the rest is the adapter's).
+  Stored identifiers named `theliacms` stay (usage ids, `CorrelationId::new('theliacms', …)`, `setModule('theliacms')`,
+  localStorage keys, `var/theliacms/`, `theliacms_settings`); no script file names a domain literal.
+- Thelia: `Locale/CoreTranslationsCompiler` (in `TheliaCMS::getCompilers()`) adds each `translations/openstudio_cms.*.php` to
+  `Thelia\Core\Translation\Translator` by `addResource`. The Thelia translator takes it (`CoreTranslationsTest`). Thelia reads
+  `I18n/` of the module for `theliacms` and the compiler pass for the core.
+- Symfony: FrameworkBundle reads `translations/` of the bundle root (`getPath()`); `demo/translations/theliacms.fr_FR.php` is
+  removed after the proof (`demo/tests/Locale/BundleCatalogueTest`, a French admin screen and the form messages). The
+  `default_path` of the demonstration kernel still names the missing `translations/` folder, harmless.
+- Tests: `Tests/Unit/Locale/CoreCatalogueCompletenessTest` (every literal key a template or a PHP call of the core names is in the
+  English and French catalogues, same keys in both), `CoreTranslationsTest`, `FrenchScreenTest` (French tags screen and side
+  navigation), `BundleCatalogueTest`, a case in `demo/tests/Front/FormSubmitTest`. Thirteen French admin screens are byte-identical
+  before and after (`var/measure/8b2-fr-before*`, `8b2-fr-after`).
+- Two assertions changed because a French page of the demonstration is now French: `DefaultPageTest` `ZIP · 2 KB` to
+  `ZIP · 2 Ko`; `PageSourcesContract` (played by both hosts) no longer writes `In the bin: Source binned page` but reads the text
+  of the core key `In the bin: %name%` from the translator of the host, in both locales the host serves, through the new
+  abstract `translated()` of the trait (the title may carry a `[en]` mark on Thelia, so the state leads the string).
+- Docs: `forms.md`, `status.md`, `upgrading.md`, `CHANGELOG.md`.
+
+Sabotage `tools/measure/sabotage-8b2.py` (`--check`: 12 mutations, not applying 0, .keep left 0): unit 5 (5 red), integration 8
+(8 red), demo 7 (7 red). `FR-bin-core` was green on the integration side (`var/measure/sabotage-8b2-int.out`): the contract reads
+its expected text from the same catalogue, so removing the French line changes both sides; the mutation is equivalent there and
+is held by the unit side (`sabotage-8b2-unit.frbin.out`).
+
+Suites on the head (`var/measure/*-8b2-final.out`, 13 min 21 s): unit 3894, integration 3856 (7 skipped, 1 incomplete), demo 2370
+(6 skipped), demo with `variables_order = GPCS` 2370, `lint:container` of the four variants, `lint:translations` (fr_FR, en_US),
+stan, `composer validate --strict`, audit, docs `--strict`: green. `composer cs` flagged one import order in
+`demo/tests/Admin/PageSourceTest.php`, fixed by hand after the run (cs 0 files, `PageSourceTest` replayed green; not the whole run).
+
+Not done: the catalogue is not loaded by `HandWiredKernel` (the bundle is not registered there; no test depends on it); the
+status labels of `catalogue/tab.html.twig` are not read in French by a test; a message flashed by the form post is translated in
+the locale of the POST, which has no language of its own on Symfony (the form shows it in the language of that request).
+
+Left open: Thelia 3.5 `local/I18n` overrides of the shop (step 9): the shop's own translations of a core key must be read for the
+domain `openstudio_cms` too, and the documentation must say where they go.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

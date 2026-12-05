@@ -78,7 +78,7 @@ final class SectionChoicesTest extends TestCase
     {
         $translator = new Translator('fr_FR');
         $translator->addLoader('array', new ArrayLoader());
-        $translator->addResource('array', $theliacms, 'fr_FR', 'theliacms');
+        $translator->addResource('array', $theliacms, 'fr_FR', 'openstudio_cms');
 
         return new SectionChoices(new SectionCatalog([new FakeSection()]), $translator);
     }

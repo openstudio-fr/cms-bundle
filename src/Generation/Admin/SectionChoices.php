@@ -76,7 +76,7 @@ final readonly class SectionChoices
     public function __construct(
         private SectionCatalog $catalog,
         // The `translator` service, not the Thelia translator the interface is
-        // aliased to: it reads the `theliacms` catalogue of the active theme,
+        // aliased to: it reads the `openstudio_cms` catalogue of the active theme,
         // where a theme words its own components, and in the back office it
         // still answers for the words of the module.
         #[Autowire(service: 'translator')]

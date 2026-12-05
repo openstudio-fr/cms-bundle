@@ -17,27 +17,27 @@
     <div class="card-body py-2">
         <div class="cms-filter-bar" data-testid="cms-pages-filter-bar">
             <div class="input-group cms-filter-bar__search">
-                <label class="visually-hidden" for="cms-pages-search">{{ 'Find a page'|trans({}, 'theliacms') }}</label>
+                <label class="visually-hidden" for="cms-pages-search">{{ 'Find a page'|trans({}, 'openstudio_cms') }}</label>
                 <input type="search" class="form-control" id="cms-pages-search" name="{{ filters.parameters.search }}"
                        value="{{ filters.search }}"
-                       placeholder="{{ 'Find a page'|trans({}, 'theliacms') }}"
+                       placeholder="{{ 'Find a page'|trans({}, 'openstudio_cms') }}"
                        data-testid="cms-pages-search-input">
                 <button type="submit" class="btn btn-primary" data-testid="cms-pages-search-submit">
                     <i class="bi bi-search" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ 'Search'|trans({}, 'theliacms') }}</span>
+                    <span class="visually-hidden">{{ 'Search'|trans({}, 'openstudio_cms') }}</span>
                 </button>
             </div>
 
             <details class="cms-filter-menu" data-cms-filter-menu data-testid="cms-pages-status-menu">
                 <summary class="btn {{ filters.status_menu_count > 0 ? 'btn-primary' : 'btn-outline-secondary' }}">
-                    {{ 'Status'|trans({}, 'theliacms') }}
+                    {{ 'Status'|trans({}, 'openstudio_cms') }}
                     {% if filters.status_menu_count > 0 %}
                         <span class="badge text-bg-light ms-1" data-testid="cms-pages-status-menu-count">{{ filters.status_menu_count }}</span>
                     {% endif %}
                 </summary>
                 <div class="cms-filter-menu__panel">
                     <fieldset class="mb-3">
-                        <legend class="form-label mb-2">{{ 'Publication'|trans({}, 'theliacms') }}</legend>
+                        <legend class="form-label mb-2">{{ 'Publication'|trans({}, 'openstudio_cms') }}</legend>
                         <div class="d-flex flex-wrap gap-2" data-testid="cms-pages-status-filters">
                             {% for status in filters.status_options %}
                                 <input type="checkbox" class="btn-check" name="{{ filters.parameters.statuses }}[]"
@@ -45,29 +45,29 @@
                                        {{ status.checked ? 'checked' : '' }} autocomplete="off">
                                 <label class="btn btn-sm {{ status.checked ? 'btn-primary' : 'btn-outline-secondary' }}"
                                        for="cms-pages-status-{{ status.value }}">
-                                    {{ status.label|trans({}, 'theliacms') }} <span data-testid="cms-pages-status-count-{{ status.value }}">({{ status.count }})</span>
+                                    {{ status.label|trans({}, 'openstudio_cms') }} <span data-testid="cms-pages-status-count-{{ status.value }}">({{ status.count }})</span>
                                 </label>
                             {% endfor %}
                         </div>
                     </fieldset>
                     <div class="mb-3">
-                        <label class="form-label" for="cms-pages-visibility">{{ 'On the site'|trans({}, 'theliacms') }}</label>
+                        <label class="form-label" for="cms-pages-visibility">{{ 'On the site'|trans({}, 'openstudio_cms') }}</label>
                         <select class="form-select" id="cms-pages-visibility" name="{{ filters.parameters.visibility }}"
                                 data-testid="cms-pages-visibility">
-                            <option value="">{{ 'No preference'|trans({}, 'theliacms') }}</option>
-                            <option value="online" {{ filters.visibility == 'online' ? 'selected' : '' }}>{{ 'Shown on the site'|trans({}, 'theliacms') }}</option>
-                            <option value="offline" {{ filters.visibility == 'offline' ? 'selected' : '' }}>{{ 'Hidden from the site'|trans({}, 'theliacms') }}</option>
+                            <option value="">{{ 'No preference'|trans({}, 'openstudio_cms') }}</option>
+                            <option value="online" {{ filters.visibility == 'online' ? 'selected' : '' }}>{{ 'Shown on the site'|trans({}, 'openstudio_cms') }}</option>
+                            <option value="offline" {{ filters.visibility == 'offline' ? 'selected' : '' }}>{{ 'Hidden from the site'|trans({}, 'openstudio_cms') }}</option>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-sm">{{ 'Apply'|trans({}, 'theliacms') }}</button>
+                    <button type="submit" class="btn btn-primary btn-sm">{{ 'Apply'|trans({}, 'openstudio_cms') }}</button>
                 </div>
             </details>
 
             {% if filters.tag_options is not empty %}
                 <div>
-                    <label class="visually-hidden" for="cms-pages-tag">{{ 'Tag'|trans({}, 'theliacms') }}</label>
+                    <label class="visually-hidden" for="cms-pages-tag">{{ 'Tag'|trans({}, 'openstudio_cms') }}</label>
                     <select class="form-select" id="cms-pages-tag" name="{{ filters.parameters.tag }}" data-testid="cms-pages-tag">
-                        <option value="">{{ 'Any tag'|trans({}, 'theliacms') }}</option>
+                        <option value="">{{ 'Any tag'|trans({}, 'openstudio_cms') }}</option>
                         {% for option in filters.tag_options %}
                             <option value="{{ option.value }}" {{ option.selected ? 'selected' : '' }}>{{ option.label }}</option>
                         {% endfor %}
@@ -77,9 +77,9 @@
 
             {% if filters.type_options is not empty %}
                 <div>
-                    <label class="visually-hidden" for="cms-pages-type">{{ 'Page type'|trans({}, 'theliacms') }}</label>
+                    <label class="visually-hidden" for="cms-pages-type">{{ 'Page type'|trans({}, 'openstudio_cms') }}</label>
                     <select class="form-select" id="cms-pages-type" name="{{ filters.parameters.type }}" data-testid="cms-pages-type">
-                        <option value="">{{ 'Any type'|trans({}, 'theliacms') }}</option>
+                        <option value="">{{ 'Any type'|trans({}, 'openstudio_cms') }}</option>
                         {% for option in filters.type_options %}
                             <option value="{{ option.value }}" {{ option.selected ? 'selected' : '' }}>{{ option.label }}</option>
                         {% endfor %}
@@ -89,49 +89,49 @@
 
             <details class="cms-filter-menu" data-cms-filter-menu data-testid="cms-pages-period-menu">
                 <summary class="btn {{ filters.period_menu_count > 0 ? 'btn-primary' : 'btn-outline-secondary' }}">
-                    {{ 'Date'|trans({}, 'theliacms') }}
+                    {{ 'Date'|trans({}, 'openstudio_cms') }}
                     {% if filters.period_menu_count > 0 %}
                         <span class="badge text-bg-light ms-1" data-testid="cms-pages-period-menu-count">{{ filters.period_menu_count }}</span>
                     {% endif %}
                 </summary>
                 <div class="cms-filter-menu__panel">
                     <div class="mb-3">
-                        <label class="form-label" for="cms-pages-date">{{ 'Date'|trans({}, 'theliacms') }}</label>
+                        <label class="form-label" for="cms-pages-date">{{ 'Date'|trans({}, 'openstudio_cms') }}</label>
                         <select class="form-select" id="cms-pages-date" name="{{ filters.parameters.date }}"
                                 aria-describedby="cms-pages-date-help" data-testid="cms-pages-date">
                             {% for option in filters.date_options %}
                                 <option value="{{ option.value }}" {{ option.selected ? 'selected' : '' }}>{{ option.label }}</option>
                             {% endfor %}
                         </select>
-                        <div class="form-text" id="cms-pages-date-help">{{ 'The publication is the one of the language listed; the scheduled dates are shared by every language.'|trans({}, 'theliacms') }}</div>
+                        <div class="form-text" id="cms-pages-date-help">{{ 'The publication is the one of the language listed; the scheduled dates are shared by every language.'|trans({}, 'openstudio_cms') }}</div>
                     </div>
 
                     {# ISO in the address, whatever the browser shows: a browser without a
                        date picker takes the same format, said by the hint. #}
                     <div class="row g-2 mb-1">
                         <div class="col-6">
-                            <label class="form-label" for="cms-pages-from">{{ 'From'|trans({}, 'theliacms') }}</label>
+                            <label class="form-label" for="cms-pages-from">{{ 'From'|trans({}, 'openstudio_cms') }}</label>
                             <input type="date" class="form-control" id="cms-pages-from" name="{{ filters.parameters.from }}"
                                    value="{{ filters.from }}" placeholder="2026-01-31" pattern="\d{4}-\d{2}-\d{2}"
                                    aria-describedby="cms-pages-period-help" data-testid="cms-pages-from">
                         </div>
                         <div class="col-6">
-                            <label class="form-label" for="cms-pages-to">{{ 'To'|trans({}, 'theliacms') }}</label>
+                            <label class="form-label" for="cms-pages-to">{{ 'To'|trans({}, 'openstudio_cms') }}</label>
                             <input type="date" class="form-control" id="cms-pages-to" name="{{ filters.parameters.to }}"
                                    value="{{ filters.to }}" placeholder="2026-01-31" pattern="\d{4}-\d{2}-\d{2}"
                                    aria-describedby="cms-pages-period-help" data-testid="cms-pages-to">
                         </div>
                     </div>
-                    <div class="form-text mb-3" id="cms-pages-period-help">{{ 'Both days included, as 2026-01-31.'|trans({}, 'theliacms') }}</div>
-                    <button type="submit" class="btn btn-primary btn-sm">{{ 'Apply'|trans({}, 'theliacms') }}</button>
+                    <div class="form-text mb-3" id="cms-pages-period-help">{{ 'Both days included, as 2026-01-31.'|trans({}, 'openstudio_cms') }}</div>
+                    <button type="submit" class="btn btn-primary btn-sm">{{ 'Apply'|trans({}, 'openstudio_cms') }}</button>
                 </div>
             </details>
 
             {% if filters.author_options is not empty %}
                 <div>
-                    <label class="visually-hidden" for="cms-pages-author">{{ 'Last changed by'|trans({}, 'theliacms') }}</label>
+                    <label class="visually-hidden" for="cms-pages-author">{{ 'Last changed by'|trans({}, 'openstudio_cms') }}</label>
                     <select class="form-select" id="cms-pages-author" name="{{ filters.parameters.author }}" data-testid="cms-pages-author">
-                        <option value="">{{ 'Anyone'|trans({}, 'theliacms') }}</option>
+                        <option value="">{{ 'Anyone'|trans({}, 'openstudio_cms') }}</option>
                         {% for option in filters.author_options %}
                             <option value="{{ option.value }}" {{ option.selected ? 'selected' : '' }}>{{ option.label }}</option>
                         {% endfor %}
@@ -143,9 +143,9 @@
                its own direction: A to Z, latest first; the headers of the table
                reverse it. #}
             <div class="cms-filter-bar__sort">
-                <label class="visually-hidden" for="cms-pages-sort">{{ 'Sort by'|trans({}, 'theliacms') }}</label>
+                <label class="visually-hidden" for="cms-pages-sort">{{ 'Sort by'|trans({}, 'openstudio_cms') }}</label>
                 <select class="form-select" id="cms-pages-sort" name="{{ filters.parameters.sort }}" data-testid="cms-pages-sort">
-                    <option value="">{{ 'Default order'|trans({}, 'theliacms') }}</option>
+                    <option value="">{{ 'Default order'|trans({}, 'openstudio_cms') }}</option>
                     {% for option in filters.sort_options %}
                         <option value="{{ option.value }}" {{ option.selected ? 'selected' : '' }}>{{ option.label }}</option>
                     {% endfor %}
@@ -157,13 +157,13 @@
     {% if filters.chips is not empty or filters.sort_chip %}
         <div class="card-footer d-flex flex-wrap align-items-center gap-2 py-2" data-testid="cms-pages-active-filters">
             {% if filters.chips is not empty %}
-                <span class="text-muted small">{{ 'Showing only'|trans({}, 'theliacms') }}</span>
+                <span class="text-muted small">{{ 'Showing only'|trans({}, 'openstudio_cms') }}</span>
                 {% for chip in filters.chips %}
                     <a class="badge rounded-pill text-bg-light border text-decoration-none d-inline-flex align-items-center gap-1"
                        href="{{ chip.remove_url }}">
                         {{ chip.label }}
                         <i class="bi bi-x-lg" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ 'Remove this filter'|trans({}, 'theliacms') }}</span>
+                        <span class="visually-hidden">{{ 'Remove this filter'|trans({}, 'openstudio_cms') }}</span>
                     </a>
                 {% endfor %}
             {% endif %}
@@ -174,13 +174,13 @@
                    href="{{ filters.sort_chip.remove_url }}" data-testid="cms-pages-sort-chip">
                     {{ filters.sort_chip.label }}
                     <i class="bi bi-x-lg" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ 'Remove this sort'|trans({}, 'theliacms') }}</span>
+                    <span class="visually-hidden">{{ 'Remove this sort'|trans({}, 'openstudio_cms') }}</span>
                 </a>
-                <a class="small" href="{{ filters.reverse_url }}" data-testid="cms-pages-sort-reverse">{{ 'Reverse the order'|trans({}, 'theliacms') }}</a>
+                <a class="small" href="{{ filters.reverse_url }}" data-testid="cms-pages-sort-reverse">{{ 'Reverse the order'|trans({}, 'openstudio_cms') }}</a>
             {% endif %}
             {% if filters.is_filtering %}
                 <a href="{{ filters.clear_url }}" class="btn btn-sm btn-link ms-auto" data-testid="cms-pages-reset">
-                    {{ 'Clear'|trans({}, 'theliacms') }}
+                    {{ 'Clear'|trans({}, 'openstudio_cms') }}
                 </a>
             {% endif %}
         </div>

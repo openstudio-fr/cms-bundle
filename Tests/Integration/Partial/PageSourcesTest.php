@@ -14,8 +14,10 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Partial;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
@@ -57,6 +59,11 @@ final class PageSourcesTest extends AdminScreenTestCase
     protected function signInHoldingOnlyTheView(string $resource): void
     {
         $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([$resource => [AccessManager::VIEW]]));
+    }
+
+    protected function translated(string $message, array $parameters, string $locale): string
+    {
+        return $this->getService(TranslatorInterface::class)->trans($message, $parameters, TranslationDomain::NAME, $locale);
     }
 
     protected function twoPageLocales(): array

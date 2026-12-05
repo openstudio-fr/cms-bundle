@@ -31,7 +31,7 @@ interface SvgOptimizationLevel
     public function name(): string;
 
     /**
-     * Translation key of the theliacms domain.
+     * Translation key of the openstudio_cms domain.
      */
     public function label(): string;
 
