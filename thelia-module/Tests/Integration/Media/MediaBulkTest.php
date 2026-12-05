@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Security\CmsResources;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Model\LibraryImageTagQuery;
@@ -70,7 +70,7 @@ final class MediaBulkTest extends AdminScreenTestCase
     public function testAVideoAmongTheSelectedImagesIsLeftOutOfTheDecorativeAnswerAndOfItsCount(): void
     {
         $image = $this->image('Séparateur');
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
 
         self::assertSame(302, $this->bulk('decorative', [$image, $video]));
         $this->client->followRedirect();

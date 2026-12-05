@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Media\Video\VideoIntake;
 use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
 use OpenStudio\CmsBundle\Tests\Support\QuickTimeVideos;
+use TheliaCMS\Tests\Support\QuickTimeLibrary;
 
 final class VideoIntakeTest extends TestCase
 {
@@ -34,7 +35,7 @@ final class VideoIntakeTest extends TestCase
 
     public function testWithFfmpegAPhoneVideoUpToOneHundredMegabytesIsTaken(): void
     {
-        if (!QuickTimeVideos::libraryStoresThem()) {
+        if (!QuickTimeLibrary::storesThem()) {
             self::markTestSkipped('The TheliaLibrary installed stores MP4 only: QuickTime and WebM need TheliaLibrary 2.7.0.');
         }
 

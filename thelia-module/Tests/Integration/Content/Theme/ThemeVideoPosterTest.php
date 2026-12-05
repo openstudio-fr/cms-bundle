@@ -24,7 +24,7 @@ use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -38,7 +38,7 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
 
     public function testAComponentIsGivenThePosterOfItsVideoWhenTheAuthorPickedNone(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $poster = $this->image('Poster');
         $this->converted($video, $poster);
         $section = $this->section();
@@ -50,7 +50,7 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
 
     public function testThePosterTheAuthorPickedWins(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $this->converted($video, $this->image('Poster'));
         $picked = $this->image('Chosen');
         $section = $this->section();
@@ -63,8 +63,8 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
     public function testAVideoThatWasNeverConvertedOrHasNoPosterGivesNone(): void
     {
         $library = $this->getService(CmsMediaLibrary::class);
-        $plain = Mp4Videos::row($library, $this->locale());
-        $withoutPoster = Mp4Videos::row($library, $this->locale());
+        $plain = Mp4VideoRows::row($library, $this->locale());
+        $withoutPoster = Mp4VideoRows::row($library, $this->locale());
         $this->converted($withoutPoster, null);
         $section = $this->section();
 
@@ -78,8 +78,8 @@ final class ThemeVideoPosterTest extends CmsIntegrationTestCase
     public function testEachRowOfAListTakesThePosterOfItsOwnVideo(): void
     {
         $library = $this->getService(CmsMediaLibrary::class);
-        $first = Mp4Videos::row($library, $this->locale(), 'One');
-        $second = Mp4Videos::row($library, $this->locale(), 'Two');
+        $first = Mp4VideoRows::row($library, $this->locale(), 'One');
+        $second = Mp4VideoRows::row($library, $this->locale(), 'Two');
         $firstPoster = $this->image('P1');
         $this->converted($first, $firstPoster);
         $this->converted($second, null);

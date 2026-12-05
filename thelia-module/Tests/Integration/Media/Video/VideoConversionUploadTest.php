@@ -37,6 +37,7 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
 use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 use OpenStudio\CmsBundle\Tests\Support\QuickTimeVideos;
+use TheliaCMS\Tests\Support\QuickTimeLibrary;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Service\LibraryImageService;
 use TheliaLibrary\Service\Svg\SvgSanitizerInterface;
@@ -192,7 +193,7 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
 
     private function requireTheLibraryBranch(): void
     {
-        if (!QuickTimeVideos::libraryStoresThem()) {
+        if (!QuickTimeLibrary::storesThem()) {
             self::markTestSkipped('The TheliaLibrary installed stores MP4 only: QuickTime and WebM need TheliaLibrary 2.7.0.');
         }
     }

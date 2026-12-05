@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
+use OpenStudio\CmsBundle\Tests\Support\FakeSection;
 use PHPUnit\Framework\TestCase;
 
 /**

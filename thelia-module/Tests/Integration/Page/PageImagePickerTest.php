@@ -24,7 +24,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -91,7 +91,7 @@ final class PageImagePickerTest extends AdminScreenTestCase
     public function testTheIdOfAVideoIsNoImageOfAPage(): void
     {
         $page = $this->createPage('Image choisie', published: false);
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
 
         self::assertNull($this->save($page, (string) $video->getId()), 'A video of the library is no image of a page.');
 

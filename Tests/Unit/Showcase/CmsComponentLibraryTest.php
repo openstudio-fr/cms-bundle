@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
-use OpenStudio\CmsBundle\Tests\Unit\Content\FakeSection;
+use OpenStudio\CmsBundle\Tests\Support\FakeSection;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 

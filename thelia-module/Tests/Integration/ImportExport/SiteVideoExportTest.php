@@ -21,7 +21,7 @@ use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 
 /**
  * A video a page plays travels like an image does: the file names it with
@@ -32,7 +32,7 @@ final class SiteVideoExportTest extends CmsIntegrationTestCase
 {
     public function testTheFileNamesTheVideoAPagePlaysAndTheImportPointsThePageAtTheOneOfThisSite(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $this->createPage('Page vidéo', html: \sprintf('<h1>Page vidéo</h1><video preload="none" src="/video-library/%d.mp4"></video>', $video->getId()));
 
         $file = $this->getService(SiteExporter::class)->export();

@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
-use OpenStudio\CmsBundle\Tests\Unit\Content\FakeSection;
+use OpenStudio\CmsBundle\Tests\Support\FakeSection;
 
 /**
  * An editor reads the name of a component in the language of the back

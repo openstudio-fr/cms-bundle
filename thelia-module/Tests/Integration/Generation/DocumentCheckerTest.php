@@ -48,7 +48,7 @@ use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
-use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaCMS\Theme\TheliaFrontTheme;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Service\LibraryImageService;
@@ -175,7 +175,7 @@ final class DocumentCheckerTest extends CmsIntegrationTestCase
      */
     public function testAVideoPropMustHoldAVideoOfTheLibrary(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $image = (new LibraryImage())->setLocale($this->locale())->setFileName('checked.png')->setMimeType('image/png')->setTitle('checked');
         $image->save();
         $request = $this->request();

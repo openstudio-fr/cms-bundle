@@ -27,6 +27,7 @@ use OpenStudio\CmsBundle\Media\MediaKind;
 use TheliaCMS\Tests\Integration\Generation\TargetOfPage;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
@@ -56,7 +57,7 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
         $library = $this->getService(CmsMediaLibrary::class);
         $image = $this->image('Photo');
         $untyped = $this->image('Ancienne', mimeType: null);
-        $video = Mp4Videos::row($library, $this->locale());
+        $video = Mp4VideoRows::row($library, $this->locale());
         $ids = static fn (array $images): array => array_map(static fn (MediaRecord $found): int => $found->id, $images);
 
         self::assertEqualsCanonicalizing([(int) $image->getId(), (int) $untyped->getId(), (int) $video->getId()], $ids($library->images()), 'Without a kind, everything.');
@@ -74,7 +75,7 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
     public function testThePickerListsTheImagesOnlyAndAnswersAVideoByItsIdAsAnUnknownImage(): void
     {
         $image = $this->image('Fauteuil');
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale(), 'Visite');
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale(), 'Visite');
         $this->tagBoth($image, $video, 'Salon');
 
         $this->client->request('GET', '/admin/cms/media/picker', [], [], self::XHR);
@@ -100,7 +101,7 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
     {
         $library = $this->getService(CmsMediaLibrary::class);
         $image = $this->image('Visite du salon');
-        Mp4Videos::row($library, $this->locale(), 'Visite en vidéo');
+        Mp4VideoRows::row($library, $this->locale(), 'Visite en vidéo');
         $tool = new SearchMediaTool($library);
         $request = GenerationRequest::fromBrief(TargetOfPage::of($this->createPage('Brief', published: false), $this->locale()), $this->locale(), new Brief('A page.'));
 
@@ -115,7 +116,7 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
     {
         $library = $this->getService(CmsMediaLibrary::class);
         $image = $this->image('Photo', alt: 'Un fauteuil');
-        $video = Mp4Videos::row($library, $this->locale());
+        $video = Mp4VideoRows::row($library, $this->locale());
 
         self::assertSame('/image-library/'.$image->getId().'/full/max/0/default.jpg', ImageSource::of($image->getId()));
         self::assertNull(ImageSource::of($video->getId()), 'No address, above all not /video-library.');
@@ -129,7 +130,7 @@ final class MediaVideoIgnoredTest extends AdminScreenTestCase
     {
         $library = $this->getService(CmsMediaLibrary::class);
         $image = $this->image('Sans texte');
-        $video = Mp4Videos::row($library, $this->locale());
+        $video = Mp4VideoRows::row($library, $this->locale());
         $imageUrl = '/image-library/'.$image->getId().'/full/max/0/default.jpg';
         $videoAsImage = '/image-library/'.$video->getId().'/full/max/0/default.mp4';
         $videoRecord = $library->find((int) $video->getId());

@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Model\Map\LibraryImageTableMap;
 
@@ -32,8 +32,8 @@ final class MediaVideoUsageTest extends AdminScreenTestCase
     public function testAVideoAPagePrintsIsInUseAndTheNextOneIsNot(): void
     {
         $library = $this->getService(CmsMediaLibrary::class);
-        $used = Mp4Videos::row($library, $this->locale());
-        $unused = Mp4Videos::row($library, $this->locale());
+        $used = Mp4VideoRows::row($library, $this->locale());
+        $unused = Mp4VideoRows::row($library, $this->locale());
         $page = $this->createPage('Page with a video');
         $this->printOn($page->getId(), \sprintf('<video preload="none" src="/video-library/%d.mp4"></video>', $used->getId()));
 
@@ -48,7 +48,7 @@ final class MediaVideoUsageTest extends AdminScreenTestCase
     public function testAnIdThatOnlyBeginsLikeTheOneOfAVideoIsNotThatVideo(): void
     {
         $library = $this->getService(CmsMediaLibrary::class);
-        $video = Mp4Videos::row($library, $this->locale());
+        $video = Mp4VideoRows::row($library, $this->locale());
         $page = $this->createPage('Page with another video');
         $this->printOn($page->getId(), \sprintf('<video src="/video-library/%d0.mp4"></video>', $video->getId()));
 
@@ -57,7 +57,7 @@ final class MediaVideoUsageTest extends AdminScreenTestCase
 
     public function testAVideoAPagePrintsIsKeptWhenItsDeletionIsAsked(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $page = $this->createPage('Page with a video to keep');
         $this->printOn($page->getId(), \sprintf('<video src="/video-library/%d.mp4"></video>', $video->getId()));
 
@@ -66,7 +66,7 @@ final class MediaVideoUsageTest extends AdminScreenTestCase
         LibraryImageTableMap::clearInstancePool();
         self::assertNotNull(LibraryImageQuery::create()->findPk($video->getId()), 'The page still plays the video.');
 
-        $unused = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $unused = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $this->deleteFromTheScreen((int) $unused->getId());
 
         LibraryImageTableMap::clearInstancePool();

@@ -20,7 +20,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -161,9 +161,9 @@ final class MediaListScreenTest extends AdminScreenTestCase
         $armchair = $this->image('Fauteuil velours', alt: 'Fauteuil en velours');
         $library->retag((int) $armchair->getId(), ['Salon']);
         $plain = $this->image('Chaise');
-        $clip = Mp4Videos::row($library, $this->locale(), 'Clip velours');
+        $clip = Mp4VideoRows::row($library, $this->locale(), 'Clip velours');
         $library->retag((int) $clip->getId(), ['Salon']);
-        $other = Mp4Videos::row($library, $this->locale(), 'Clip nu');
+        $other = Mp4VideoRows::row($library, $this->locale(), 'Clip nu');
 
         self::assertEqualsCanonicalizing([$armchair->getId(), $plain->getId(), $clip->getId(), $other->getId()], $this->idsOf($this->screen(self::LIST)), 'Both kinds by default.');
         self::assertEqualsCanonicalizing([$clip->getId(), $other->getId()], $this->idsOf($this->screen(self::LIST.'?kind=video')));
@@ -191,7 +191,7 @@ final class MediaListScreenTest extends AdminScreenTestCase
         $library = $this->getService(CmsMediaLibrary::class);
 
         for ($n = 1; $n <= 50; ++$n) {
-            Mp4Videos::row($library, $this->locale(), \sprintf('Clip %02d', $n));
+            Mp4VideoRows::row($library, $this->locale(), \sprintf('Clip %02d', $n));
         }
 
         $this->image('Une image');
@@ -256,7 +256,7 @@ final class MediaListScreenTest extends AdminScreenTestCase
     {
         $library = $this->getService(CmsMediaLibrary::class);
         $this->image('Une photo');
-        Mp4Videos::row($library, $this->locale(), 'Un clip');
+        Mp4VideoRows::row($library, $this->locale(), 'Un clip');
 
         foreach (['', 'image', 'video'] as $kind) {
             $filters = $this->screen(self::LIST.'?kind='.$kind)->filter('[data-testid="cms-media-filters"]');
