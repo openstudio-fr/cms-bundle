@@ -1,6 +1,6 @@
 # Getting started on a Symfony host
 
-This page wires the bundle into a Symfony 7.4 application, the way the demonstration host [`demo/src/Kernel.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/src/Kernel.php) does. The bundle has no bundle class yet (step 8): your kernel calls three static methods and sets a few parameters.
+This page wires the bundle into a Symfony 7.4 application, the way the demonstration host [`demo/src/Kernel.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/src/Kernel.php) does. The bundle is a Symfony bundle, [`OpenStudioCmsBundle`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/OpenStudioCmsBundle.php): you register it in `config/bundles.php`, configure it under `openstudio_cms:` and import its routes.
 
 ## Requirements
 
@@ -55,7 +55,7 @@ The packages the demonstration host requires, which a host needs as well:
 
 The bundle is not on Packagist (step 9), and the root `composer.json` is the manifest of the Thelia module, which requires `thelia/core`: do not `composer require` it in a Symfony application.
 
-Check the repository out next to your application, then map the namespace in your `composer.json`, as `demo/composer.json` does with `../src/`:
+Check the repository out next to your application, then map the namespace in your `composer.json`, as `demo/composer.json` does with `../src/`. The root of the checkout is the path of the bundle (`getPath()` is the parent of the folder `src/` that holds the bundle class):
 
 ```json
 {
@@ -75,63 +75,52 @@ Then run `composer dump-autoload`.
 
 ## Bundles to register
 
+In `config/bundles.php`:
+
 ```php
-public function registerBundles(): iterable
-{
-    yield new \Symfony\Bundle\FrameworkBundle\FrameworkBundle();
-    yield new \Symfony\Bundle\TwigBundle\TwigBundle();
-    yield new \Doctrine\Bundle\DoctrineBundle\DoctrineBundle();
-    yield new \Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle();
-    yield new \Symfony\Bundle\SecurityBundle\SecurityBundle();
-    yield new \Liip\ImagineBundle\LiipImagineBundle();
-}
+return [
+    Symfony\Bundle\FrameworkBundle\FrameworkBundle::class => ['all' => true],
+    Symfony\Bundle\TwigBundle\TwigBundle::class => ['all' => true],
+    Doctrine\Bundle\DoctrineBundle\DoctrineBundle::class => ['all' => true],
+    Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle::class => ['all' => true],
+    Symfony\Bundle\SecurityBundle\SecurityBundle::class => ['all' => true],
+    Liip\ImagineBundle\LiipImagineBundle::class => ['all' => true],
+    OpenStudio\CmsBundle\OpenStudioCmsBundle::class => ['all' => true],
+];
 ```
+
+An application with a hand-written kernel yields `new \OpenStudio\CmsBundle\OpenStudioCmsBundle()` from `registerBundles()` instead.
 
 LiipImagineBundle draws the image variants of the media library. It expects the public directory of the application (`public/`) to exist.
 
-## Services
+## Configuration
 
-In `configureContainer()`, load the core, then the Symfony adapter:
+The bundle loads its services from its configuration, `config/packages/openstudio_cms.yaml`. Two keys are required, the sign-in route and the media directory; every other one has a default:
 
-```php
-use OpenStudio\CmsBundle\CoreServices;
-use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
-use OpenStudio\CmsBundle\Symfony\SymfonyServices;
-
-$services = $container->services();
-$services->defaults()->autowire()->autoconfigure();
-CoreServices::configure($services);
-SymfonyServices::configure($services, 'app_login', new SiteConfiguration(
-    siteName: 'My site',
-    senderAddress: 'cms@example.com',
-    siteUrl: 'https://www.example.com',
-    languages: [
-        ['locale' => 'fr_FR', 'code' => 'fr', 'title' => 'Français'],
-        ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
-    ],
-));
+```yaml
+openstudio_cms:
+    sign_in_route: app_login
+    media_directory: '%kernel.project_dir%/var/cms-media'
+    site:
+        name: My site
+        sender_address: cms@example.com
+        url: 'https://www.example.com'
+        languages:
+            - { locale: fr_FR, code: fr, title: Français }
+            - { locale: en_US, code: en, title: English }
 ```
 
-[`SymfonyServices::configure()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/SymfonyServices.php) takes:
-
-| Argument | Meaning |
+| Key | Meaning |
 |---|---|
-| `$services` | The services configurator of your kernel |
-| `$signInRoute` | The name of your sign-in route. An anonymous visitor who opens a screen is sent there, with `_target_path` set to the screen |
-| `$site` | A [`SiteConfiguration`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/SiteConfiguration.php): the name, addresses and languages of the site, and six settings no screen writes. Defaults to `new SiteConfiguration()` |
-| `$pageController` | The controller that serves a page. Defaults to the bundle's [`PageController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Front/PageController.php); `null` leaves the page to your application (see [Front output](front-output.md)) |
+| `sign_in_route` | The name of your sign-in route. An anonymous visitor who opens a screen is sent there, with `_target_path` set to the screen |
+| `media_directory` | The directory that holds the files of the media library. It has no default |
+| `site` | The name, addresses and languages of the site, and six settings no screen writes |
+| `page_controller` | The controller that serves a page. Defaults to the bundle's [`PageController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Front/PageController.php); `null` leaves the page to your application (see [Front output](front-output.md)) |
+| `ai` | The AI of the generator. Absent, the host has no generator (see [AI on a Symfony host](ai.md)) |
 
-Every value is listed in the [Configuration reference](configuration.md).
+A value that is not valid is refused when the container is built, with the name of its key. Every key is listed in the [Configuration reference](configuration.md); `php bin/console config:dump-reference openstudio_cms` prints the tree with its comments (in YAML with `symfony/yaml`, else add `--format=xml`).
 
-## Parameters
-
-One parameter is required, `openstudio_cms.media_directory`: the directory that holds the files of the media library. It has no default. The others are optional:
-
-```php
-$container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, '%kernel.project_dir%/var/cms-media');
-```
-
-The parameters may be set before or after `SymfonyServices::configure()`.
+An application whose configuration depends on its environment gives the same tree from PHP, as the demonstration host does from `configureContainer()`: `$container->extension('openstudio_cms', [...])`.
 
 ## Framework configuration
 
@@ -195,7 +184,7 @@ Tables use InnoDB, `utf8mb4` and `utf8mb4_general_ci` ([`CmsTables`](https://git
 The screens live under `/admin/cms`. A guard of the bundle ([`CmsAdminGuard`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Security/CmsAdminGuard.php)) protects every route there: you do not write an `access_control` rule for it. Your application provides:
 
 1. A firewall that covers `/admin/cms`, so that the signed-in user is known there.
-2. A sign-in route, whose name you give to `SymfonyServices::configure()`. The guard redirects to it with `_target_path`.
+2. A sign-in route, whose name you give as `sign_in_route`. The guard redirects to it with `_target_path`.
 3. Users holding the roles of the bundle: `ROLE_CMS_ADMIN` (every right), `ROLE_CMS_EDITOR` (every right but the settings and the custom code), or one role per right and level such as `ROLE_CMS_FORM_VIEW`. Your role hierarchy is honoured.
 
 The details are on [Back-office screens](back-office.md#rights-and-roles).
@@ -218,24 +207,32 @@ $container->extension('security', [
 
 ## Routes
 
-In `configureRoutes()`, add the routes of the bundle after your own:
+Import the routes of the bundle after your own, in `config/routes/openstudio_cms.yaml`:
+
+```yaml
+openstudio_cms:
+    resource: .
+    type: openstudio_cms
+```
+
+A kernel that declares its routes in PHP imports them in `configureRoutes()`:
 
 ```php
-use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
+use OpenStudio\CmsBundle\Symfony\Routing\BundleRoutes;
 
 protected function configureRoutes(RoutingConfigurator $routes): void
 {
     $routes->add('app_login', '/login')->controller(SignInController::class);
     $routes->add('app_logout', '/logout')->methods(['GET']);
-    SymfonyRoutes::configure($routes);
+    $routes->import('.', BundleRoutes::TYPE);
 }
 ```
 
-[`SymfonyRoutes::configure()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/SymfonyRoutes.php) adds the media addresses, the stylesheets, fonts, documents and icon of the site, `/sitemap.xml`, the search page, the form post, the read API and the screens. Pages have no route: a request listener answers the address of a page (see [Front output](front-output.md#how-a-page-is-served)). The first path segments `admin` and `api` are never page addresses.
+The import adds what [`SymfonyRoutes::configure()`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/SymfonyRoutes.php) adds: the media addresses, the stylesheets, fonts, documents and icon of the site, `/sitemap.xml`, the search page, the form post, the read API and the screens. The type `openstudio_cms` is a route loader ([`BundleRoutes`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Routing/BundleRoutes.php)) rather than a routes file at a path of the bundle: the host needs nothing but the type, whatever the layout of the repository. Pages have no route: a request listener answers the address of a page (see [Front output](front-output.md#how-a-page-is-served)). The first path segments `admin` and `api` are never page addresses.
 
 ## A minimal kernel
 
-Put together, with a sign-in controller of your own (the demo's is [`demo/src/Controller/SignInController.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/src/Controller/SignInController.php)):
+Put together, with a sign-in controller of your own (the demo's is [`demo/src/Controller/SignInController.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/src/Controller/SignInController.php)). The kernel of the demonstration host is the model; this one gives the bundle its configuration from PHP:
 
 ```php
 <?php
@@ -248,10 +245,8 @@ use App\Controller\SignInController;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Liip\ImagineBundle\LiipImagineBundle;
-use OpenStudio\CmsBundle\CoreServices;
-use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
-use OpenStudio\CmsBundle\Symfony\SymfonyRoutes;
-use OpenStudio\CmsBundle\Symfony\SymfonyServices;
+use OpenStudio\CmsBundle\OpenStudioCmsBundle;
+use OpenStudio\CmsBundle\Symfony\Routing\BundleRoutes;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -274,11 +269,21 @@ final class Kernel extends BaseKernel
         yield new DoctrineMigrationsBundle();
         yield new SecurityBundle();
         yield new LiipImagineBundle();
+        yield new OpenStudioCmsBundle();
     }
 
     protected function configureContainer(ContainerConfigurator $container): void
     {
-        $container->parameters()->set(SymfonyServices::MEDIA_DIRECTORY, '%kernel.project_dir%/var/cms-media');
+        $container->extension('openstudio_cms', [
+            'sign_in_route' => self::SIGN_IN_ROUTE,
+            'media_directory' => '%kernel.project_dir%/var/cms-media',
+            'site' => [
+                'name' => 'My site',
+                'sender_address' => 'cms@example.com',
+                'url' => 'https://www.example.com',
+                'languages' => [['locale' => 'en_US', 'code' => 'en', 'title' => 'English']],
+            ],
+        ]);
 
         $container->extension('framework', [
             'secret' => '%env(APP_SECRET)%',
@@ -313,23 +318,15 @@ final class Kernel extends BaseKernel
             ],
         ]);
 
-        $services = $container->services();
-        $services->defaults()->autowire()->autoconfigure();
-        CoreServices::configure($services);
-        SymfonyServices::configure($services, self::SIGN_IN_ROUTE, new SiteConfiguration(
-            siteName: 'My site',
-            senderAddress: 'cms@example.com',
-            siteUrl: 'https://www.example.com',
-            languages: [['locale' => 'en_US', 'code' => 'en', 'title' => 'English']],
-        ));
-        $services->set(SignInController::class)->tag('controller.service_arguments');
+        $container->services()
+            ->set(SignInController::class)->autowire()->tag('controller.service_arguments');
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         $routes->add(self::SIGN_IN_ROUTE, '/login')->controller(SignInController::class);
         $routes->add('app_logout', '/logout')->methods(['GET']);
-        SymfonyRoutes::configure($routes);
+        $routes->import('.', BundleRoutes::TYPE);
     }
 }
 ```

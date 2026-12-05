@@ -13,7 +13,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | 5 | Public output: pages, default theme, head of a page, sitemap, read API, forms | Done |
 | 6 | Back-office screens, lot by lot (6A to 6I) | In progress: 6A, 6B1, 6B2, 6M and the editing layer merged or in review |
 | 7 | AI: writing a page from a brief on a Symfony host | Closing (lot 7F) |
-| 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | Planned |
+| 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | In progress: the bundle class is merged or in review, the names and the physical split follow |
 | 9 | `openstudio/cms-bundle` 1.0.0 on Packagist, then the Thelia module requires it | Planned |
 
 ## Installing
@@ -21,7 +21,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Behaviour | Today on `main` | Comes with |
 |---|---|---|
 | Install with Composer | No. The bundle is not on Packagist, and the root `composer.json` is the manifest of the Thelia module (`thelia/cms-module`, which requires `thelia/core`). A Symfony host autoloads `OpenStudio\CmsBundle\` from a checkout, as `demo/composer.json` does | Step 8 (package), step 9 (Packagist) |
-| Bundle class | None. The host calls `CoreServices::configure()`, `SymfonyServices::configure()` and `SymfonyRoutes::configure()` from its kernel | Step 8 |
+| Bundle class | `OpenStudio\CmsBundle\OpenStudioCmsBundle`: registered in `bundles.php`, configured under `openstudio_cms:`, routes imported by the type `openstudio_cms`. `CoreServices::configure()`, `SymfonyServices::configure()` and `SymfonyRoutes::configure()` stay public and work as before until the pre-release. A process with no request and no command (a Messenger worker) has the media library from the boot of the kernel | |
 | Doctrine migrations | None shipped. The host generates them with `doctrine:migrations:diff` from the schema listeners of the bundle (35 tables) | Step 8 |
 | Translations of the bundle | Not loaded on a Symfony host. Texts show in English unless the host ships them in its own `theliacms` translation domain (`demo/translations/theliacms.fr_FR.php` covers 11 messages) | Step 8 (final domain and catalogue) |
 | Final names | The Twig namespace of the bundle templates is `TheliaCMSModule`, the translation domain `theliacms`, some service tags start with `thelia_cms.`. These names will change | Step 8 |
