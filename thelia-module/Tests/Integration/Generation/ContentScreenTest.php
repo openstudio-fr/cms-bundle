@@ -58,7 +58,7 @@ use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
 use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 

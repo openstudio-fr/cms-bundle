@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace OpenStudio\CmsBundle\Tests\Support;
+namespace TheliaCMS\Tests\Support;
 
 use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use Propel\Runtime\Connection\ConnectionWrapper;

@@ -48,7 +48,7 @@ use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaCMS\TheliaCMS;
 
 /**

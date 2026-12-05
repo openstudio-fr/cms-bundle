@@ -71,7 +71,7 @@ use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**

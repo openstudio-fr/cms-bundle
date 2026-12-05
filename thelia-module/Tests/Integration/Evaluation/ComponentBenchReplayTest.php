@@ -33,7 +33,7 @@ use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
  * Replays the answers a round of the bench recorded (`Tests/Fixtures/component-bench/<round>/`)

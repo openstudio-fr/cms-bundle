@@ -58,7 +58,7 @@ use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
  * The command writes an item of the catalogue as well as a page, a language

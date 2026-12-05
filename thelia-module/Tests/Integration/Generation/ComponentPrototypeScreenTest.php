@@ -38,8 +38,8 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\ComponentOutcome;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 

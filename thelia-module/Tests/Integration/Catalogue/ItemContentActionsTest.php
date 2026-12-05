@@ -29,7 +29,7 @@ use TheliaCMS\Model\CmsItemContent;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 use TheliaCMS\TheliaCMS;
 
 /**

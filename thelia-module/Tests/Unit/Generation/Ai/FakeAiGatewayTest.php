@@ -12,14 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Ai;
+namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
 use PHPUnit\Framework\TestCase;
 use Thelia\Domain\Ai\AiFinishReason;
 use Thelia\Domain\Ai\AiMessage;
 use Thelia\Domain\Ai\AiRequest;
 use Thelia\Domain\Ai\AiToolCall;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
  * The double the generators will be tested on.

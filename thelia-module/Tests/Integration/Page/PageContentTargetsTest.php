@@ -22,7 +22,7 @@ use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
  * The targets of pages built by the core, and the mark of an answer kept aside because its save was refused.

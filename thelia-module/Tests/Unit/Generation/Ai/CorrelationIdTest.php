@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Ai;
+namespace TheliaCMS\Tests\Unit\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\CorrelationId;
 use PHPUnit\Framework\TestCase;

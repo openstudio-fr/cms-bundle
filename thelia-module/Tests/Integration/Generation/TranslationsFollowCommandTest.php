@@ -35,7 +35,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\Map\CmsItemContentTableMap;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
  * The translations written before a site was updated follow nothing. The

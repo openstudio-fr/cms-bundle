@@ -29,7 +29,7 @@ use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationScreensContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
  * The screens of the generator on Thelia, in the layout of its back office, against a recorded API; and what is this

@@ -49,7 +49,7 @@ use Thelia\Domain\Ai\Stream\ToolCallReceived;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\GatewayContract;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 use OpenStudio\CmsBundle\Tests\Support\Gateway\HostAnswer;
 use OpenStudio\CmsBundle\Tests\Support\Gateway\HostFailure;
 use OpenStudio\CmsBundle\Tests\Support\Gateway\ReceivedCall;

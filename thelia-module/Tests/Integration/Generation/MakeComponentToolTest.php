@@ -53,7 +53,7 @@ use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
+use TheliaCMS\Tests\Support\ComponentOutcome;
 use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
 use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;

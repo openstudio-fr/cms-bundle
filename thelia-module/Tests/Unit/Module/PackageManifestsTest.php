@@ -39,7 +39,7 @@ final class PackageManifestsTest extends TestCase
         $bundle = $this->manifest(BundleFiles::path('composer.json'));
 
         self::assertSame('openstudio/cms-bundle', $bundle['name']);
-        self::assertSame('symfony-bundle', $bundle['type']);
+        self::assertSame('library', $bundle['type']);
         $mappings = $bundle['autoload']['psr-4'];
         ksort($mappings);
         self::assertSame(

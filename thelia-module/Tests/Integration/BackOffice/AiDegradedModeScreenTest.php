@@ -32,8 +32,8 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
-use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\ComponentOutcome;
+use TheliaCMS\Tests\Support\FakeAiGateway;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
