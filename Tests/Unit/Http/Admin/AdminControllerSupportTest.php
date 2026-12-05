@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Http\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +38,6 @@ use Thelia\Core\Security\SecurityContext;
 use Thelia\Core\Security\User\UserInterface;
 use Thelia\Tools\TokenProvider;
 use TheliaCMS\Security\TheliaAdministratorAccess;
-use TheliaCMS\TheliaCMS;
 
 final class AdminControllerSupportTest extends TestCase
 {
@@ -46,7 +46,7 @@ final class AdminControllerSupportTest extends TestCase
     public function testTranslatesInTheModuleDomain(): void
     {
         self::assertSame(
-            TheliaCMS::DOMAIN_NAME.': Page 12 saved.',
+            TranslationDomain::NAME.': Page 12 saved.',
             $this->support()->translate('Page %id% saved.', ['%id%' => 12]),
         );
     }
@@ -89,7 +89,7 @@ final class AdminControllerSupportTest extends TestCase
 
         $this->support()->flashFormErrors($request, $form);
 
-        self::assertSame(['danger' => [TheliaCMS::DOMAIN_NAME.': Nothing was sent.']], $this->flashes($request));
+        self::assertSame(['danger' => [TranslationDomain::NAME.': Nothing was sent.']], $this->flashes($request));
     }
 
     public function testGrantsTheAccessTheAdministratorHoldsOnTheResource(): void
@@ -111,7 +111,7 @@ final class AdminControllerSupportTest extends TestCase
         $support = $this->support($this->administrator([CmsResources::PAGE => new AccessManager(self::VIEW_ONLY)]));
 
         $this->expectException(AccessDeniedHttpException::class);
-        $this->expectExceptionMessage(TheliaCMS::DOMAIN_NAME.': You are not allowed to change CMS pages.');
+        $this->expectExceptionMessage(TranslationDomain::NAME.': You are not allowed to change CMS pages.');
 
         $support->denyUnless(CmsResources::PAGE, AccessLevel::Update, 'You are not allowed to change CMS pages.');
     }

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
@@ -22,7 +23,6 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\CeilingImages;
-use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 
@@ -85,7 +85,7 @@ final class MediaUploadScreenTest extends AdminScreenTestCase
         self::assertSame(['petite.png'], $this->titles($this->getService(CmsMediaLibrary::class)->images()), 'Only the small image is stored.');
         self::assertCount(1, $answer['stored']);
         self::assertSame(
-            ['immense.png' => $translator->trans(MediaUploadRefusal::TooManyPixels->message(), [], TheliaCMS::DOMAIN_NAME), 'lourde.png' => $translator->trans(MediaUploadRefusal::TooHeavy->message(), [], TheliaCMS::DOMAIN_NAME)],
+            ['immense.png' => $translator->trans(MediaUploadRefusal::TooManyPixels->message(), [], TranslationDomain::NAME), 'lourde.png' => $translator->trans(MediaUploadRefusal::TooHeavy->message(), [], TranslationDomain::NAME)],
             array_column($answer['refused'], 'reason', 'name'),
         );
     }
@@ -102,7 +102,7 @@ final class MediaUploadScreenTest extends AdminScreenTestCase
         $messages = json_decode((string) $this->screen(self::LIST)->filter('form[data-cms-media-upload]')->attr('data-messages'), true, flags: \JSON_THROW_ON_ERROR);
         $refusal = CmsMediaType::MAX_IMAGE_BYTES <= (int) UploadedFile::getMaxFilesize() ? MediaUploadRefusal::TooHeavy : MediaUploadRefusal::TooLarge;
 
-        self::assertSame($this->getService(TranslatorInterface::class)->trans($refusal->message(), [], TheliaCMS::DOMAIN_NAME), $messages['tooLarge']);
+        self::assertSame($this->getService(TranslatorInterface::class)->trans($refusal->message(), [], TranslationDomain::NAME), $messages['tooLarge']);
     }
 
     /**
@@ -122,11 +122,11 @@ final class MediaUploadScreenTest extends AdminScreenTestCase
         $translator = $this->getService(TranslatorInterface::class);
 
         foreach (['prepare' => 'Prepare the SVG file|Prepare the %count% SVG files', 'thenDescribe' => ', then describe the image|, then describe the %count% images', 'dropSvg' => 'Do not add this SVG file|Do not add these SVG files', 'describe' => 'Describe the image added|Describe the %count% images added', 'showVideos' => 'See the video added|See the %count% videos added'] as $key => $english) {
-            self::assertSame($translator->trans($english, [], TheliaCMS::DOMAIN_NAME), $messages[$key], $key);
+            self::assertSame($translator->trans($english, [], TranslationDomain::NAME), $messages[$key], $key);
             self::assertCount(2, explode('|', $messages[$key]), $key.': one form for one item, one for more.');
         }
 
-        self::assertSame($translator->trans('Describe later', [], TheliaCMS::DOMAIN_NAME), $messages['describeLater']);
+        self::assertSame($translator->trans('Describe later', [], TranslationDomain::NAME), $messages['describeLater']);
         self::assertArrayNotHasKey('stay', $messages, '"Stay on the list" said nothing of what it left.');
     }
 

@@ -83,7 +83,7 @@ final class PageTagColorTest extends TestCase
         $labels = ['Color', 'Give the tag a color', 'Background', 'Text in black or white, whichever reads best on the background', 'Text', 'Used when the box above is unticked.', 'The badge of the tag in the back office. A theme may show it on the site.'];
 
         foreach (['fr_FR', 'en_US'] as $locale) {
-            $catalogue = require \dirname(__DIR__, 3).'/I18n/'.$locale.'.php';
+            $catalogue = require \dirname(__DIR__, 3).'/translations/openstudio_cms.'.$locale.'.php';
 
             foreach ($labels as $label) {
                 self::assertArrayHasKey($label, $catalogue, \sprintf('%s has no %s translation.', $label, $locale));

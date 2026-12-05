@@ -34,8 +34,8 @@ final class DocumentProblemsCatalogueTest extends TestCase
     public function testEveryProblemOfADocumentIsInBothCatalogues(): void
     {
         $root = \dirname(__DIR__, 3);
-        $english = require $root.'/I18n/en_US.php';
-        $french = require $root.'/I18n/fr_FR.php';
+        $english = require $root.'/translations/openstudio_cms.en_US.php';
+        $french = require $root.'/translations/openstudio_cms.fr_FR.php';
         $templates = [];
 
         foreach (self::SOURCES as $source) {

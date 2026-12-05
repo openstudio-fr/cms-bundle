@@ -16,6 +16,7 @@ namespace App\Tests\Admin;
 
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
@@ -25,6 +26,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Tests\Contract\Partial\PageSourcesContract;
 
 /**
@@ -83,6 +85,14 @@ final class PageSourceTest extends WebTestCase
         $name = [CmsResources::PAGE => 'viewer', CmsResources::MENU => 'viewer-menus', CmsResources::FORM => 'viewer-forms', CmsResources::SETTINGS => 'viewer-settings'][$resource] ?? throw new \LogicException('No user of the demonstration holds only '.$resource.'.');
 
         $this->client->loginUser(new InMemoryUser($name, 'viewer', [CmsAttributes::role(CmsAttributes::of($resource, AccessLevel::View))]), 'main');
+    }
+
+    protected function translated(string $message, array $parameters, string $locale): string
+    {
+        $translator = self::getContainer()->get('translator');
+        self::assertInstanceOf(TranslatorInterface::class, $translator);
+
+        return $translator->trans($message, $parameters, TranslationDomain::NAME, $locale);
     }
 
     protected function twoPageLocales(): array

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -24,7 +25,6 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\Mp4Videos;
-use TheliaCMS\TheliaCMS;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -56,10 +56,10 @@ final class PageImagePickerTest extends AdminScreenTestCase
         $messages = json_decode($this->screen($this->settings($page))->filter('script[data-cms-media-picker-messages]')->text(), true, flags: \JSON_THROW_ON_ERROR);
         $translator = $this->getService(TranslatorInterface::class);
 
-        self::assertSame($translator->trans('“%name%” was not added: %reason%', [], TheliaCMS::DOMAIN_NAME), $messages['refused']);
+        self::assertSame($translator->trans('“%name%” was not added: %reason%', [], TranslationDomain::NAME), $messages['refused']);
         self::assertStringContainsString('%name%', $messages['refused']);
         self::assertStringContainsString('%reason%', $messages['refused']);
-        self::assertSame($translator->trans('The file did not arrive whole. Send it again.', [], TheliaCMS::DOMAIN_NAME), $messages['sendFailed']);
+        self::assertSame($translator->trans('The file did not arrive whole. Send it again.', [], TranslationDomain::NAME), $messages['sendFailed']);
     }
 
     public function testWithoutTheRightToAddMediaThePickerSendsNothing(): void

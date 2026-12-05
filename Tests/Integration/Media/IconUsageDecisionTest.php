@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Media;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconUsageDecision;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgColoring;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\TheliaCMS;
 use TheliaLibrary\TheliaLibrary;
 
 /**
@@ -133,6 +133,6 @@ final class IconUsageDecisionTest extends CmsIntegrationTestCase
 
     private function said(string $english, mixed ...$values): string
     {
-        return vsprintf($this->getService(TranslatorInterface::class)->trans($english, [], TheliaCMS::DOMAIN_NAME, $this->locale()), $values);
+        return vsprintf($this->getService(TranslatorInterface::class)->trans($english, [], TranslationDomain::NAME, $this->locale()), $values);
     }
 }

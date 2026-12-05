@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -28,7 +29,6 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\TheliaCMS;
 
 /**
  * Several pages of the list answered at once: shown or hidden, tagged, moved
@@ -369,7 +369,7 @@ final class PageBulkTest extends AdminScreenTestCase
      */
     private function say(string $message, array $parameters = []): string
     {
-        return $this->getService(TranslatorInterface::class)->trans($message, $parameters, TheliaCMS::DOMAIN_NAME);
+        return $this->getService(TranslatorInterface::class)->trans($message, $parameters, TranslationDomain::NAME);
     }
 
     private function languageTitle(): string

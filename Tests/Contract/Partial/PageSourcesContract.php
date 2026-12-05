@@ -48,6 +48,13 @@ trait PageSourcesContract
     /** The access of the administrator signed in is the view of this one right (`CmsResources::PAGE`…). */
     abstract protected function signInHoldingOnlyTheView(string $resource): void;
 
+    /**
+     * A message of the core, translated by the translator of the host in this locale.
+     *
+     * @param array<string, string> $parameters
+     */
+    abstract protected function translated(string $message, array $parameters, string $locale): string;
+
     /** @return array{string, string} two locales the host serves */
     abstract protected function twoPageLocales(): array;
 
@@ -81,7 +88,13 @@ trait PageSourcesContract
         $this->writer()->moveToTrash($page);
 
         self::assertSame([], $this->idsOf(['q' => 'Source binned']));
-        self::assertSame('In the bin: Source binned page', $this->items(['id' => $page])[0]['name']);
+
+        foreach ($this->twoPageLocales() as $locale) {
+            $name = $this->items(['id' => $page, 'locale' => $locale])[0]['name'];
+
+            // The title is read in the language asked, and a host may mark one that has no text there (`[en]`): the state is what leads.
+            self::assertStringStartsWith($this->translated('In the bin: %name%', ['%name%' => 'Source binned page'], $locale), $name, 'The state is said in the language asked: '.$locale);
+        }
     }
 
     public function testAPageNotPublishedYetIsOfferedLikeAnyOther(): void

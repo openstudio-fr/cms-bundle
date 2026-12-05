@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -119,6 +120,6 @@ final class PageSeoModulesScreenTest extends AdminScreenTestCase
     {
         $translator = $this->getService(TranslatorInterface::class);
 
-        return $translator->trans($message, [], TheliaCMS::DOMAIN_NAME);
+        return $translator->trans($message, [], TranslationDomain::NAME);
     }
 }

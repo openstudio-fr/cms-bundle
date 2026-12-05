@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Lang;
@@ -25,7 +26,6 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\TheliaCMS;
 
 /**
  * A `reference` prop of a component of the site in the back office: the
@@ -105,7 +105,7 @@ final class SiteReferencePropTest extends AdminScreenTestCase
         $field = $form->filter('input[name="cms_section_bare[products][0][id]"]');
         $label = $form->filter(\sprintf('label[for="%s"]', $field->attr('id')));
 
-        self::assertSame($this->getService(TranslatorInterface::class)->trans('Product', [], TheliaCMS::DOMAIN_NAME), rtrim(trim($label->text()), ' *'), 'The `id` of a row reads as the kind of record, in the language of the editor.');
+        self::assertSame($this->getService(TranslatorInterface::class)->trans('Product', [], TranslationDomain::NAME), rtrim(trim($label->text()), ' *'), 'The `id` of a row reads as the kind of record, in the language of the editor.');
         self::assertSame($field->attr('id').'_picker', $form->filter('[data-cms-item-title]')->attr('data-cms-item-source'), 'The row is titled by the record its picker shows.');
         self::assertSame($this->locale(), $this->screen($this->url($page))->filter('[data-cms-content]')->attr('data-cms-picker-locale'), 'The picker names the records in the language edited.');
     }

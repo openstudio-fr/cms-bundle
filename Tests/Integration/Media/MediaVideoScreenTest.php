@@ -304,7 +304,7 @@ final class MediaVideoScreenTest extends AdminScreenTestCase
 
     private function translated(MediaUploadRefusal $refusal): string
     {
-        return $this->getService(\Symfony\Contracts\Translation\TranslatorInterface::class)->trans($refusal->message(), [], \TheliaCMS\TheliaCMS::DOMAIN_NAME);
+        return $this->getService(\Symfony\Contracts\Translation\TranslatorInterface::class)->trans($refusal->message(), [], \OpenStudio\CmsBundle\Locale\TranslationDomain::NAME);
     }
 
     private function flatten(string $text): string

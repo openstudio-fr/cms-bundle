@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Kind;
 
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Kind\KindContents;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -296,7 +297,7 @@ final class KindScreenTest extends AdminScreenTestCase
 
     private function say(string $message): string
     {
-        return $this->getService(TranslatorInterface::class)->trans($message, [], TheliaCMS::DOMAIN_NAME);
+        return $this->getService(TranslatorInterface::class)->trans($message, [], TranslationDomain::NAME);
     }
 
     private function screenContent(string $url): string

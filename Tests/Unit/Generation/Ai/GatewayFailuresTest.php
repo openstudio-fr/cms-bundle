@@ -72,7 +72,7 @@ final class GatewayFailuresTest extends TestCase
     public function testTheTurnsMessagesAreTranslatedInBothLanguages(): void
     {
         foreach (['en_US', 'fr_FR'] as $locale) {
-            $messages = require \dirname(__DIR__, 4).'/I18n/'.$locale.'.php';
+            $messages = require \dirname(__DIR__, 4).'/translations/openstudio_cms.'.$locale.'.php';
 
             foreach (['The model made more than %turns% turns without answering with a document.', 'The model made more than %turns% turns without answering with a text.'] as $key) {
                 self::assertArrayHasKey($key, $messages, $locale);
@@ -177,8 +177,8 @@ final class GatewayFailuresTest extends TestCase
     public function testEverySentenceIsInBothCatalogues(): void
     {
         $root = \dirname(__DIR__, 4);
-        $english = require $root.'/I18n/en_US.php';
-        $french = require $root.'/I18n/fr_FR.php';
+        $english = require $root.'/translations/openstudio_cms.en_US.php';
+        $french = require $root.'/translations/openstudio_cms.fr_FR.php';
         $sources = [$root.'/src/Generation/Ai/GatewayFailures.php', $root.'/src/Generation/PageGenerator.php', $root.'/src/Generation/Text/TextGenerator.php', $root.'/src/Generation/Component/ComponentGenerator.php'];
         $messages = [];
 

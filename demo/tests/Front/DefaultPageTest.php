@@ -109,7 +109,7 @@ final class DefaultPageTest extends WebTestCase
         self::assertSame(2, $french->count(Html::with('cms-documents__item')));
         self::assertSame('Documents à télécharger', $french->text(Html::with('cms-documents__title')));
         self::assertStringContainsString('PDF · ', $french->texts(Html::with('cms-documents__item'))[0]);
-        self::assertStringContainsString('ZIP · 2 KB', $french->texts(Html::with('cms-documents__item'))[1]);
+        self::assertStringContainsString('ZIP · 2 Ko', $french->texts(Html::with('cms-documents__item'))[1]);
         self::assertSame('Documents to download', $this->visit('/p-en')->text(Html::with('cms-documents__title')));
     }
 
