@@ -33,6 +33,8 @@ final class CoreServices
                 __FILE__,
                 // The Symfony adapter: a Symfony application loads it with SymfonyServices.
                 __DIR__.'/Symfony',
+                // The bundle class of a Symfony host, not a service (it registers them).
+                __DIR__.'/OpenStudioCmsBundle.php',
                 // Implements the interfaces of the component showcase, a suggestion: registered below, only where it is installed.
                 __DIR__.'/Showcase',
                 // The port of the AI: value objects, enums, a catalogue and interfaces, built by hand or given by a host.

@@ -2898,6 +2898,52 @@ that run without a Thelia host. Named risks: the translator of Thelia does not t
 features broken on Symfony (+0.5 to 1). Packagist waits for the holder of the vendor `openstudio`, outside these days;
 8E can start on the tag installed from the repository.
 
+### The bundle class (lot 8A, 2026-12-05)
+
+What went in, on main `6b7ae592`:
+- `src/OpenStudioCmsBundle.php`, `final`, an `AbstractBundle`. Extension alias `openstudio_cms` (Symfony would derive
+  `open_studio_cms`). `getPath()` is `dirname(<file of the class>, 2)` in `AbstractBundle` of `symfony/http-kernel` 7.4: for a
+  class in `src/` it is the root of the repository, where `templates/`, `translations/` and `skills/` sit for the next lots.
+  Symfony registers the Twig namespace `@OpenStudioCms` from `<path>/templates` by itself (8B1 renames nothing in the bundle class).
+- Tree `openstudio_cms:`: `sign_in_route` and `media_directory` required; `page_controller` (default `PageController`, null
+  allowed), `page_document_directory`, `font_directory`, `site_icon_file`, `countries`, `admin_form_themes`, `theme.{directories,
+  namespace,heading_looks}`, `site.*` (the 14 values of `SiteConfiguration`, snake_case), `ai` (the keys of
+  `AiConfiguration::fromArray()`, checked by it, absent = no generator). A key nobody gave leaves its parameter unset (the
+  reader keeps its default). The `untrusted` and `purge` of the brief are not parameters: they are `ai.prompt_retention_days` and
+  the mark `openstudio_cms.untrusted` of a message, so no key of their own.
+- `loadExtension()` calls `CoreServices::configure()` then `SymfonyServices::configure()` and sets the parameters; the three
+  `configure()` methods are unchanged and public. Refusals are stricter than the constructors at two points: the two check modes
+  are `block` or `warn`, and an empty list of languages is refused with its key.
+- Routes: a loader of the type `openstudio_cms` (`Symfony/Routing/BundleRoutes`, tagged `routing.loader` by `SymfonyServices`),
+  imported by `$routes->import('.', 'openstudio_cms')`; it runs `SymfonyRoutes::configure()`. Chosen over a `config/routes.php`
+  because the Thelia module keeps a `Config/` folder in the same root (one folder on a case-insensitive file system) and a
+  loader names no path.
+- `boot()` takes `SiteMediaLibraryFill` (made public) from the container and runs it. The listeners of the request and of the
+  console stay (the existing `SiteMediaLibraryFillTest` empties the bridge after the boot, so it still proves them).
+- Demonstration host: registers the bundle, gives `$container->extension('openstudio_cms', [...])` from PHP (the `DEMO_*`
+  variables stay read by the kernel, `getCacheDir()` untouched), imports the routes by the type. No `config/packages` file:
+  the values depend on the environment.
+- Thelia: `TheliaCMS.php` and the adapter untouched; `CoreServices` excludes `src/OpenStudioCmsBundle.php` (one line).
+
+Tests: `demo/tests/Bundle/OpenStudioCmsBundleTest` (path, alias, defaults, 25 refusals, parameters, site, AI),
+`HandWiredKernelTest` (a kernel with `demo/tests/Support/HandWiredKernel` that calls the three methods by hand: boots,
+`lint:container` valid, answers `/api/cms/menus/main`, same route names as the kernel on the bundle),
+`demo/tests/Media/BundleBootFillsTheLibraryTest` (bridge emptied, kernel booted, nothing served, image drawn),
+`Tests/Unit/Docs/IntegratorDocsTest` extended to the keys of the tree.
+
+Sabotage `tools/measure/sabotage-8a.py` (`--check`: 61 mutations, not applying 0, .keep left 0): demo 50 (48 red, 2 green),
+full demo suite 10 (9 red, 1 green), unit 2 (2 red). Green, read: `SS-loader-exclude` and `CS-exclude` are equivalent (the explicit
+`set()` replaces the loaded definition; the bundle class registered as a service is never asked for). `KER-german` (the
+inactive `de_DE` of the demonstration): no test reads an inactive language of the demonstration, a gap that was there before 8A.
+
+Suites on the head: unit 3889, integration 3847 (7 skipped, 1 incomplete, as before), demo 2363 (6 skipped), demo with
+`variables_order = GPCS` 2363, `lint:container` of the four variants, stan, cs, `composer validate --strict`, audit, docs
+`--strict`: green (`var/measure/*-8a-final.out`).
+
+Not done: a Messenger worker is proven by a kernel that boots without request nor command, not by a real worker; no
+`config/packages/openstudio_cms.yaml` in the demonstration; `yaml` configuration of the tree is not played by a test (the
+tree is processed from arrays); `SiteMediaLibraryFill` listeners kept.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

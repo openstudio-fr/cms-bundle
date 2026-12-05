@@ -9,6 +9,15 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
+- **The bundle class `OpenStudio\CmsBundle\OpenStudioCmsBundle`.** A Symfony host registers it in `bundles.php`, writes
+  its configuration under `openstudio_cms:` (`sign_in_route` and `media_directory` required; `page_controller`,
+  `page_document_directory`, `font_directory`, `site_icon_file`, `countries`, `admin_form_themes`, `theme`, `site`
+  and `ai` optional, with the defaults the hosts had) and imports the routes by the type `openstudio_cms`
+  (`Symfony/Routing/BundleRoutes`, which runs `SymfonyRoutes::configure()`). A value that is not valid is refused when
+  the container is built, with the name of its key. `boot()` hands the media library to the sections, so a process with no
+  request and no command (a Messenger worker) draws images. The Thelia module registers no bundle and is unchanged. See
+  `docs/site/docs/getting-started.md`, `configuration.md` and `upgrading.md`.
+
 - **Two variants of the AI of the demonstration application.** `DEMO_AI=demo` runs a platform that answers what the
   request asks, with no key and no network (a page written from a brief, a change, a section, a text, a component; the
   judge of a joined file answers `reference`), so that a page can be written from a brief in a browser. `DEMO_AI=anthropic`
@@ -84,6 +93,10 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The demonstration host runs on the bundle class alone.** Its kernel registers `OpenStudioCmsBundle`, gives the
+  configuration `openstudio_cms` and imports the routes of the bundle, where it called `CoreServices::configure()`,
+  `SymfonyServices::configure()` and `SymfonyRoutes::configure()` and set nine parameters. The three methods stay public and
+  work as before: a test boots a kernel that still calls them by hand (`demo/tests/Bundle/HandWiredKernelTest`).
 - **The generators of pages and components are in the core, and a Symfony host judges joined files.** `PageGenerator`,
   `PromptBuilder`, `DocumentChecker`, `ComponentGenerator`, `ComponentPrompt`, `ComponentResult`, `SampleRecords` and
   the tool `make_component` (`MakeComponentTool`) moved from `TheliaCMS\` to `OpenStudio\CmsBundle\`; the usages

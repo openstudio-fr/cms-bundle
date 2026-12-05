@@ -164,6 +164,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageSearchRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Page\EventPageAnnouncer;
+use OpenStudio\CmsBundle\Symfony\Routing\BundleRoutes;
 use OpenStudio\CmsBundle\Symfony\Routing\GenerationRoutes;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
 use OpenStudio\CmsBundle\Symfony\Security\SymfonyAdministratorAccess;
@@ -249,6 +250,8 @@ final class SymfonyServices
                 __DIR__.'/SymfonyRoutes.php',
                 // Defined below: told whether the host has the AI.
                 __DIR__.'/Routing/GenerationRoutes.php',
+                // Defined below: the loader of the type `openstudio_cms`, tagged by hand.
+                __DIR__.'/Routing/BundleRoutes.php',
                 // Set below, from the values the application gives.
                 __DIR__.'/Settings/SiteConfiguration.php',
                 // Values, not services.
@@ -385,6 +388,9 @@ final class SymfonyServices
         $services->set(GenerationRoutes::class)
             ->args(['$served' => self::hasAi($ai)])
             ->tag('routing.loader');
+
+        // All the routes of the bundle behind one import of the type `openstudio_cms` (`SymfonyRoutes::configure()` stays behind it).
+        $services->set(BundleRoutes::class)->tag('routing.loader');
 
         $services->set(PageAddressListener::class)
             ->autowire(true)

@@ -66,6 +66,23 @@ final class IntegratorDocsTest extends TestCase
         }
     }
 
+    public function testEveryKeyOfTheTreeOfTheBundleIsInTheConfigurationReference(): void
+    {
+        $source = $this->source('src/OpenStudioCmsBundle.php');
+        preg_match_all("/->(?:scalarNode|booleanNode|integerNode|enumNode|variableNode|arrayNode)\\('([a-z_]+)'\\)/", $source, $declared);
+        $keys = array_values(array_unique($declared[1]));
+
+        foreach (['sign_in_route', 'media_directory', 'page_controller', 'site', 'languages', 'ai', 'theme', 'directories', 'heading_looks', 'sender_rate_limit_active', 'platform', 'reference_file_judge'] as $known) {
+            self::assertContains($known, $keys, 'The reading of the tree finds '.$known.'.');
+        }
+
+        // A key is written on its own or in its dotted path (`site.name`, `theme.directories`): the last segment is what is looked for.
+        $text = $this->source('docs/site/docs/'.self::CONFIGURATION_PAGE);
+        $missing = array_values(array_filter($keys, static fn (string $key): bool => 1 !== preg_match('/`(?:[a-z_]+\.)*'.preg_quote($key, '/').'`/', $text)));
+
+        self::assertSame([], $missing, 'Keys of openstudio_cms: missing from docs/site/docs/'.self::CONFIGURATION_PAGE.'.');
+    }
+
     public function testEveryRouteOfTheSymfonyAdapterIsOnItsPage(): void
     {
         $routes = $this->routes();

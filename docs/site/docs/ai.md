@@ -16,34 +16,34 @@ Without the package, or without the configuration below, nothing changes: the ho
 
 ## Configure
 
-Declare the platform as a service of your application, then give `openstudio_cms.ai` to `SymfonyServices::configure()` as its `$ai` argument:
+Declare the platform as a service of your application, then give the key `ai` of `openstudio_cms` (`openstudio_cms.ai`):
 
-```php
-use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
-use OpenStudio\CmsBundle\Symfony\SymfonyServices;
-use Symfony\AI\Platform\Bridge\Anthropic\Factory;
-use Symfony\AI\Platform\PlatformInterface;
-
-// The platform: the bridge of the provider and its key, read from the environment.
-$services->set('app.ai_platform', PlatformInterface::class)
-    ->factory([Factory::class, 'createPlatform'])
-    ->args(['%env(ANTHROPIC_API_KEY)%', service('http_client')]);
-
-SymfonyServices::configure($services, 'app_login', $site, ai: AiConfiguration::fromArray([
-    'platform' => 'app.ai_platform',
-    'models' => [
-        'fast' => 'claude-haiku-4-5',
-        'standard' => 'claude-sonnet-4-5',
-        'advanced' => 'claude-opus-4-5',
-    ],
-    'usages' => ['theliacms.text' => 'claude-haiku-4-5'],
-    'prompt_retention_days' => 14,
-    'effort' => 'anthropic',
-    'reference_file_judge' => 'block',
-]));
+```yaml
+# config/services.yaml: the platform, the bridge of the provider and its key read from the environment.
+services:
+    app.ai_platform:
+        class: Symfony\AI\Platform\PlatformInterface
+        factory: ['Symfony\AI\Platform\Bridge\Anthropic\Factory', 'createPlatform']
+        arguments: ['%env(ANTHROPIC_API_KEY)%', '@http_client']
 ```
 
-The platform service is referenced by its id, so it stays in the container whatever else asks for it. The key stays in your application: the bundle never reads it.
+```yaml
+# config/packages/openstudio_cms.yaml
+openstudio_cms:
+    ai:
+        platform: app.ai_platform
+        models:
+            fast: claude-haiku-4-5
+            standard: claude-sonnet-4-5
+            advanced: claude-opus-4-5
+        usages:
+            'theliacms.text': claude-haiku-4-5
+        prompt_retention_days: 14
+        effort: anthropic
+        reference_file_judge: block
+```
+
+The platform service is referenced by its id, so it stays in the container whatever else asks for it. The key stays in your application: the bundle never reads it. The key `ai` is absent by default: the host then has no generator.
 
 | Key | Type | Default | Effect |
 |---|---|---|---|
@@ -54,7 +54,7 @@ The platform service is referenced by its id, so it stays in the container whate
 | `effort` | `none` or `anthropic` | `none` | How the effort a request asks for reaches the platform. `anthropic` sends it as the option `output_config.effort`, which `symfony/ai-anthropic-platform` passes to the API; `none` drops it, because another bridge may refuse an option it does not know. |
 | `reference_file_judge` | `block` or `off` | `block` | Whether the judge of a file joined to a brief runs before the call that reads it (see [The file joined to a brief is judged](#the-file-joined-to-a-brief-is-judged)). `off` sends the file to the model unjudged. |
 
-A key that is not in the table, an empty name or a range that does not exist raises an `InvalidArgumentException` that names the key when the container is built.
+A key that is not in the table, an empty name or a range that does not exist is refused when the container is built, with the name of the key (`openstudio_cms.ai`, then the key). A host that calls `SymfonyServices::configure()` by hand gives the same keys to `AiConfiguration::fromArray()` as its `$ai` argument, which throws an `InvalidArgumentException` that names the key.
 
 ### Which usage runs on which range
 

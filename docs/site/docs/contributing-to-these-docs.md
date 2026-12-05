@@ -6,7 +6,7 @@ This site describes `main` for the developers who integrate the bundle. A pull r
 
 | Change in the pull request | Pages to update |
 |---|---|
-| A parameter `openstudio_cms.*`, a value of `SiteConfiguration`, an argument of `SymfonyServices::configure()`, a setting read from `cms_setting` | [Configuration reference](configuration.md), [Getting started](getting-started.md) when it is required |
+| A key of the tree `openstudio_cms:` (`OpenStudioCmsBundle::configure()`), a parameter `openstudio_cms.*`, a value of `SiteConfiguration`, an argument of `SymfonyServices::configure()`, a setting read from `cms_setting` | [Configuration reference](configuration.md), [Getting started](getting-started.md) when it is required, [Upgrading](upgrading.md) when a host must act |
 | A route added, renamed or removed by `SymfonyRoutes::configure()` | The page of the route: [Read API](read-api.md) (`cms.api.*`), [Back-office screens](back-office.md) (`admin.*`, `cms.admin_*`), [Media library](media-library.md) (`openstudio_cms_media_*`), [Front output](front-output.md) (the others) |
 | A screen served on Symfony, a right, a role, the layout `@CmsAdmin`, a Twig function of the screens | [Back-office screens](back-office.md) |
 | A payload, status code or header of the read API | [Read API](read-api.md) |
@@ -29,6 +29,7 @@ This site describes `main` for the developers who integrate the bundle. A pull r
 
 - a parameter declared by `SymfonyServices` or autowired as `%openstudio_cms.*%` is not written, between backquotes, on the configuration page;
 - a constructor value of `SiteConfiguration` is not written there;
+- a key of the tree `openstudio_cms:` declared by `OpenStudioCmsBundle::configure()` is not written there;
 - a key of `openstudio_cms.ai` or the `$ai` argument of `SymfonyServices::configure()` is not written there;
 - a route that `SymfonyRoutes::configure()` adds or imports is not written on its page (table above).
 
