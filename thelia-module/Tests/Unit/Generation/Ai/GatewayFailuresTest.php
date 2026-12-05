@@ -24,8 +24,8 @@ use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Tests\Support\InMemoryCallCosts;
 use TheliaCMS\Tests\Support\BundleFiles;
+use TheliaCMS\Tests\Support\InMemoryCallCosts;
 use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
