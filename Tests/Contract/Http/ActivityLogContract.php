@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Http;
+namespace OpenStudio\CmsBundle\Tests\Contract\Http;
 
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Security\CmsResources;

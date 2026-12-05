@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Theme;
+namespace OpenStudio\CmsBundle\Tests\Unit\Theme;
 
+use OpenStudio\CmsBundle\Tests\Contract\Theme\FrontThemeContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Theme\FrontThemeContract;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 /**
  * The double the unit tests read the theme from keeps the contract of the

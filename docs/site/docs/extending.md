@@ -87,7 +87,7 @@ To write an adapter of your own:
 2. Write a test class that uses the contract trait of the port and gives it your implementation and the host operations it asks for.
 3. Run it until every case passes. Add the cases proper to your adapter in the same class.
 
-The contract traits are in the `TheliaCMS\Tests\Contract\` namespace (a name that changes at step 8) and are not shipped as a package yet: copy the autoload line of [`demo/composer.json`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/composer.json) (`autoload-dev`).
+The contract traits are in the `OpenStudio\CmsBundle\Tests\Contract\` namespace, and the in-memory doubles and fixtures they share in `OpenStudio\CmsBundle\Tests\Support\`. Both are shipped by the bundle in its `autoload` (not `autoload-dev`, which Composer never reads for a dependency): requiring `openstudio/cms-bundle` is enough to use them from the tests of your adapter, with no mapping to add.
 
 ## Calling the page writer
 

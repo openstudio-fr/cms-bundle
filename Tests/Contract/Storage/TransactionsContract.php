@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Storage;
+namespace OpenStudio\CmsBundle\Tests\Contract\Storage;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;

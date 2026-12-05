@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\RichTextSection;
@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\SectionHidingInterface;
 use OpenStudio\CmsBundle\Content\SectionProviderInterface;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Tests\Support\FakeSection;
 use PHPUnit\Framework\TestCase;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 

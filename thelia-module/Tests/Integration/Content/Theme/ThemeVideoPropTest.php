@@ -22,12 +22,12 @@ use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Video\VideoPoster;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use Psr\Log\NullLogger;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -45,7 +45,7 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
 
     public function testAVideoReachesTheTemplateAsTheAddressOfItsFileAtTheTopAndInTheRows(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $image = $this->image();
         $section = $this->section();
 
@@ -63,7 +63,7 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
 
     public function testAnIdThatIsNoVideoOfTheLibraryIsNothingAndAVideoIsNoImage(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $image = $this->image();
         $section = $this->section();
 
@@ -95,7 +95,7 @@ final class ThemeVideoPropTest extends CmsIntegrationTestCase
      */
     public function testThePublishedPageKeepsTheVideoTheTemplatePrintsAndTheControllerData(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $section = $this->section(static fn (array $props): string => \sprintf(
             '<div data-controller="%1$s"><button type="button" data-action="%1$s#play" data-organisms--videos--base-src-param="%2$s">Play</button>'
             .'<video preload="none" muted playsinline src="%2$s"></video><video controls><source src="%2$s" type="video/mp4"></video></div>',

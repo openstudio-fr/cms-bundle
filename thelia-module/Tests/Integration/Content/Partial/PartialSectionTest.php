@@ -22,10 +22,10 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
 use OpenStudio\CmsBundle\Partial\PartialProp;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Partial\FakePartial;
 
 /**
  * The partials of the site reach a document as sections: the page stores the

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation\Guardrail;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Guardrail;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
@@ -24,9 +24,9 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedSource;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedText;
 use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudge;
 use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileVerdict;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
  * The judge of joined files of the core, on the AI port: one call by slice of each file under the usage

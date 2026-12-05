@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Generation\Admin;
 
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationRunnerContract;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Contract\Generation\GenerationRunnerContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

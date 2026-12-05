@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Generation\Component;
 
 use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Generation\Component\CatalogueSamples;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\CatalogueSamplesContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Category;
 use Thelia\Model\Folder;
@@ -24,7 +25,6 @@ use Thelia\Model\LangQuery;
 use Thelia\Model\Product;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Generation\Component\TheliaCatalogueSamples;
-use TheliaCMS\Tests\Contract\Generation\CatalogueSamplesContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

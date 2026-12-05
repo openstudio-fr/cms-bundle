@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Partial;
+namespace OpenStudio\CmsBundle\Tests\Contract\Partial;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;

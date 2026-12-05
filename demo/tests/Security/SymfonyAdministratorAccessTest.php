@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
 use OpenStudio\CmsBundle\Symfony\Security\CmsRoleVoter;
+use OpenStudio\CmsBundle\Tests\Contract\Security\AdministratorAccessContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -27,7 +28,6 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Security\AdministratorAccessContract;
 
 /**
  * The access port in a Symfony application: the firewall signs a user in,

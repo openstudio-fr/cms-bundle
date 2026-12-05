@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Menu;
 
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
+use OpenStudio\CmsBundle\Tests\Contract\Menu\MenuRowsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Menu\PropelMenuRows;
-use TheliaCMS\Tests\Contract\Menu\MenuRowsContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

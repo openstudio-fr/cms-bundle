@@ -28,6 +28,7 @@ use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -49,7 +50,6 @@ use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * `thelia_cms:component-bench:run`, played against the fake gateway: what a

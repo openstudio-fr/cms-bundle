@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Form;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\AccessLevel;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\FormScreenContract;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
@@ -24,7 +25,6 @@ use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Page\PropelPageRows;
-use TheliaCMS\Tests\Contract\Admin\FormScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

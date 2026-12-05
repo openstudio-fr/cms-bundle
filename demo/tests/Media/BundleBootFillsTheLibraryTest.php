@@ -19,8 +19,8 @@ use OpenStudio\CmsBundle\Media\Library\MediaAddresses;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\SiteMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Support\MediaFiles;
 
 /**
  * A process that has no request and no command, a Messenger worker for one, draws an image: the bundle fills the bridge of the

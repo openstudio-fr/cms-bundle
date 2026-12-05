@@ -25,7 +25,7 @@ This site describes `main` for the developers who integrate the bundle. A pull r
 
 ## The check against the code
 
-[`Tests/Unit/Docs/IntegratorDocsTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/Tests/Unit/Docs/IntegratorDocsTest.php) runs with the unit suite. It reads the source files and fails when:
+[`Tests/Unit/Docs/IntegratorDocsTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/Tests/Unit/Docs/IntegratorDocsTest.php) runs with the unit suite (`composer test` at the root of the repository, which installs no package of Thelia). It reads the source files and fails when:
 
 - a parameter declared by `SymfonyServices` or autowired as `%openstudio_cms.*%` is not written, between backquotes, on the configuration page;
 - a constructor value of `SiteConfiguration` is not written there;

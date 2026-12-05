@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Http;
+namespace OpenStudio\CmsBundle\Tests\Unit\Http;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
+use OpenStudio\CmsBundle\Tests\Contract\Http\AdminAssetsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdminAssets;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Http\AdminAssetsContract;
-use TheliaCMS\Tests\Support\InMemoryAdminAssets;
 
 final class InMemoryAdminAssetsTest extends TestCase
 {

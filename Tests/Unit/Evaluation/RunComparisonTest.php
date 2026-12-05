@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Evaluation;
+namespace OpenStudio\CmsBundle\Tests\Unit\Evaluation;
 
 use OpenStudio\CmsBundle\Evaluation\CompareRunsCommand;
 use OpenStudio\CmsBundle\Evaluation\Run;

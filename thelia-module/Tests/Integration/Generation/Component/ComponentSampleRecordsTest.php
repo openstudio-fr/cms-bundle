@@ -30,6 +30,7 @@ use OpenStudio\CmsBundle\Generation\GenerationLog;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Category;
@@ -42,7 +43,6 @@ use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
  * What the generator of components is told of the records of the shop: the

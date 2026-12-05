@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Symfony\Twig;
+namespace OpenStudio\CmsBundle\Tests\Unit\Symfony\Twig;
 
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use OpenStudio\CmsBundle\Symfony\Twig\AdminFormThemesExtension;

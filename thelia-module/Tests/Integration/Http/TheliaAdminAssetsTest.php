@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Http;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
+use OpenStudio\CmsBundle\Tests\Contract\Http\AdminAssetsContract;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use TheliaCMS\Http\Admin\TheliaAdminAssets;
-use TheliaCMS\Tests\Contract\Http\AdminAssetsContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * The assets of the screens on Thelia: the adapter copies the script of the bundle under the public folder of the shop, at the address `module_asset()` gave.

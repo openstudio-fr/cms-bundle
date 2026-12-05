@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Skill;
 
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +34,7 @@ final class ShippedSkillsTest extends TestCase
 
     public function testTheSkillsOfTheCoreNameNeitherAProductNorACategoryNorTheirSearchTools(): void
     {
-        $files = glob(\dirname(__DIR__, 3).'/skills/*/SKILL.md') ?: [];
+        $files = glob(BundleFiles::path('skills/*/SKILL.md')) ?: [];
         self::assertCount(9, $files);
 
         foreach ($files as $file) {
@@ -53,7 +54,7 @@ final class ShippedSkillsTest extends TestCase
     {
         self::assertSame(
             self::ADAPTER_CODES,
-            array_map(static fn (string $file): string => basename(\dirname($file)), glob(\dirname(__DIR__, 3).'/thelia-module/Skill/skills/*/SKILL.md') ?: []),
+            array_map(static fn (string $file): string => basename(\dirname($file)), glob(\dirname(__DIR__, 3).'/Skill/skills/*/SKILL.md') ?: []),
         );
 
         foreach (self::ADAPTER_CODES as $code) {
@@ -88,12 +89,12 @@ final class ShippedSkillsTest extends TestCase
 
     private function coreText(string $code): string
     {
-        return (string) file_get_contents(\dirname(__DIR__, 3).'/skills/'.$code.'/SKILL.md');
+        return (string) file_get_contents(BundleFiles::path('skills/'.$code.'/SKILL.md'));
     }
 
     private function adapterText(string $code): string
     {
-        return (string) file_get_contents(\dirname(__DIR__, 3).'/thelia-module/Skill/skills/'.$code.'/SKILL.md');
+        return (string) file_get_contents(\dirname(__DIR__, 3).'/Skill/skills/'.$code.'/SKILL.md');
     }
 
     /**

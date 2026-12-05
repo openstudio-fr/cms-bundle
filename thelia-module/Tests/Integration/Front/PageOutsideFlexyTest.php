@@ -28,6 +28,7 @@ use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\Settings\FontStacks;
 use OpenStudio\CmsBundle\Settings\SiteStyles;
 use OpenStudio\CmsBundle\Settings\SiteTypography;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,7 +42,6 @@ use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Theme\WritesFrontThemes;
-use TheliaCMS\Tests\Support\MediaFiles;
 use TheliaLibrary\Service\LibraryImageService;
 use TheliaLibrary\TheliaLibrary;
 

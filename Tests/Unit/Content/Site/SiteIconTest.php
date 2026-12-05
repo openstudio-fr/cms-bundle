@@ -12,19 +12,19 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Site;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\Site\SiteIcon;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\Icons\IconRendererInterface;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Sandbox\SecurityError;
 
 /**

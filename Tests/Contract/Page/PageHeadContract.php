@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Page;
+namespace OpenStudio\CmsBundle\Tests\Contract\Page;
 
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
@@ -30,9 +30,9 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryHostValues;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Tests\Support\InMemoryHostValues;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
 
 /**
  * The head of a page, written once: every value a head carries and the rule it comes from, over the

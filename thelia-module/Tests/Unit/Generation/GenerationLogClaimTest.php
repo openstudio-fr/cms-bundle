@@ -23,14 +23,14 @@ use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Usage;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorNames;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryCallCosts;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryGenerationLedger;
+use OpenStudio\CmsBundle\Tests\Support\RefusingGenerationLedger;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
-use TheliaCMS\Tests\Support\InMemoryAdministratorNames;
-use TheliaCMS\Tests\Support\InMemoryCallCosts;
-use TheliaCMS\Tests\Support\InMemoryGenerationLedger;
-use TheliaCMS\Tests\Support\RefusingGenerationLedger;
 
 /**
  * What the service does around the claim of the ledger: the read of a running

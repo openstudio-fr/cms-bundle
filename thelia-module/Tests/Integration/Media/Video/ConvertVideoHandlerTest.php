@@ -20,6 +20,8 @@ use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoConverter;
 use OpenStudio\CmsBundle\Media\Video\VideoFailure;
+use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
+use OpenStudio\CmsBundle\Tests\Support\QuickTimeVideos;
 use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Media\Video\ConvertVideo;
@@ -28,8 +30,7 @@ use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Model\CmsVideoConversionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeProcessExecutor;
-use TheliaCMS\Tests\Support\QuickTimeVideos;
+use TheliaCMS\Tests\Support\QuickTimeLibrary;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Model\LibraryImageI18nQuery;
 use TheliaLibrary\Model\LibraryImageQuery;
@@ -49,7 +50,7 @@ final class ConvertVideoHandlerTest extends CmsIntegrationTestCase
     {
         parent::setUp();
 
-        if (!QuickTimeVideos::libraryStoresThem()) {
+        if (!QuickTimeLibrary::storesThem()) {
             self::markTestSkipped('The TheliaLibrary installed stores MP4 only: QuickTime and WebM need TheliaLibrary 2.7.0.');
         }
     }

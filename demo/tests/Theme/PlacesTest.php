@@ -20,13 +20,13 @@ use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Tests\Contract\Theme\PlacesContract;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriters;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Tests\Contract\Theme\PlacesContract;
 
 /**
  * The places the core writes, on the Symfony host: the service of the core, over the tables of the bundle.

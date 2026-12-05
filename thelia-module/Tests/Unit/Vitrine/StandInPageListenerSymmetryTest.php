@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class StandInPageListenerSymmetryTest extends TestCase
 {
-    private const string LISTENER_FILE = __DIR__.'/../../../thelia-module/Vitrine/NotFoundPageListener.php';
+    private const string LISTENER_FILE = __DIR__.'/../../../Vitrine/NotFoundPageListener.php';
 
     public function testEverythingWrittenBeforeRenderingIsUndoneWhenItFails(): void
     {

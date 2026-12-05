@@ -19,13 +19,13 @@ use OpenStudio\CmsBundle\Menu\Admin\CmsMenuWriter;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\MenuScreenContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Tests\Contract\Admin\MenuScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

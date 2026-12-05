@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Page\Kind\KindContents;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Propel\Runtime\Connection\ConnectionWrapper;
 use Propel\Runtime\Propel;
@@ -26,7 +27,6 @@ use Thelia\Core\HttpFoundation\Request;
 use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\DepthRecordingPurger;
-use TheliaCMS\Tests\Support\GuideKind;
 
 /**
  * Each gesture of the kinds is one unit of work, and the purge of the cache waits for its end (lot J2b2). Played

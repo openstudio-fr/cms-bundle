@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Http;
+namespace OpenStudio\CmsBundle\Tests\Unit\Http;
 
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicy;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;

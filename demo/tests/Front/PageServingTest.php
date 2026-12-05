@@ -23,14 +23,14 @@ use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Front\HomeAndSwitcherContract;
+use OpenStudio\CmsBundle\Tests\Contract\Front\PageServingContract;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
-use TheliaCMS\Tests\Contract\Front\HomeAndSwitcherContract;
-use TheliaCMS\Tests\Contract\Front\PageServingContract;
 
 /**
  * The pages of the site through the whole cycle of a Symfony application, over the tables of the bundle.

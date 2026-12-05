@@ -12,10 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Site;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use PHPUnit\Framework\TestCase;
 
 /**

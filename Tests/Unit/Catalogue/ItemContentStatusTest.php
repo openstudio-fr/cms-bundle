@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Catalogue;
+namespace OpenStudio\CmsBundle\Tests\Unit\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;

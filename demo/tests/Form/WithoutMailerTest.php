@@ -38,6 +38,7 @@ use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Form\EventSubmissionAnnouncer;
 use OpenStudio\CmsBundle\Symfony\Form\SymfonyMailDelivery;
+use OpenStudio\CmsBundle\Tests\Support\LineLogger;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -45,7 +46,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Support\LineLogger;
 
 /**
  * A Symfony application with no mailer (no `symfony/mailer`, or no transport configured): a form still works. The message

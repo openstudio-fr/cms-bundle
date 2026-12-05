@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SenderRateLimit;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
+use OpenStudio\CmsBundle\Tests\Contract\Form\FormSubmissionContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -30,7 +31,6 @@ use Symfony\Component\Mailer\EventListener\MessageLoggerListener;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use TheliaCMS\Tests\Contract\Form\FormSubmissionContract;
 
 /**
  * The contract of the rule of a submission, played on the Symfony adapter: DBAL ports, the mailer component with its null

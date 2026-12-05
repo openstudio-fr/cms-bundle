@@ -23,10 +23,10 @@ use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DomCrawler\Crawler;
-use TheliaCMS\Tests\Support\MediaFiles;
 
 /**
  * The head of a page printed by a Symfony application: a page and its parent stored through the DBAL

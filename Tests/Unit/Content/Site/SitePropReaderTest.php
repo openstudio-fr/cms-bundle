@@ -12,11 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Site;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;

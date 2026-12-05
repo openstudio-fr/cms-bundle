@@ -25,8 +25,8 @@ use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Menu\MenuTargetResolverContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Menu\MenuTargetResolverContract;
 
 /**
  * What a menu entry resolves to on a Symfony application: a page, an address, a heading, and a point of the catalogue

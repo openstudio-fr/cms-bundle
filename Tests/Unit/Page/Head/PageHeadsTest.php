@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page\Head;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page\Head;
 
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Locale\Languages;
@@ -23,18 +23,18 @@ use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageHeadContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryHostValues;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageAddresses;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageListRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageTagRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageTypeRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageUrls;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Page\PageHeadContract;
-use TheliaCMS\Tests\Support\InMemoryHostValues;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
-use TheliaCMS\Tests\Support\InMemoryPageAddresses;
-use TheliaCMS\Tests\Support\InMemoryPageContentRows;
-use TheliaCMS\Tests\Support\InMemoryPageListRows;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
-use TheliaCMS\Tests\Support\InMemoryPageTagRows;
-use TheliaCMS\Tests\Support\InMemoryPageTypeRows;
-use TheliaCMS\Tests\Support\InMemoryPageUrls;
-use TheliaCMS\Tests\Support\InMemorySettingStore;
 
 /**
  * The head of a page over the doubles of the ports.

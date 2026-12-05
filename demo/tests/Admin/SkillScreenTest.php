@@ -16,8 +16,8 @@ namespace App\Tests\Admin;
 
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\SkillScreenContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use TheliaCMS\Tests\Contract\Admin\SkillScreenContract;
 
 /**
  * The skills screen on a Symfony application, in the minimal layout of the bundle: the contract of the screen.

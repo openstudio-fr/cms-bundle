@@ -12,21 +12,18 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media\Svg\Color;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media\Svg\Color;
 
 use OpenStudio\CmsBundle\Media\Svg\Color\PaletteColor;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgPalette;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgPaletteReader;
+use OpenStudio\CmsBundle\Tests\Support\Svg\PaletteIcon;
 use PHPUnit\Framework\TestCase;
 
 final class SvgPaletteReaderTest extends TestCase
 {
     /** Four dark shapes, a green circle and a white check: the icon of the plan. */
-    public const string ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">'
-        .'<path d="M2 2h10v10H2z" fill="#1C1C1C"/><path d="M4 14h6v6H4z" fill="#1c1c1c"/>'
-        .'<path d="M14 4h6v4h-6z" fill="#1C1C1C"/><path d="M2 21h8v1H2z" fill="rgb(28,28,28)"/>'
-        .'<circle cx="17" cy="17" r="5" fill="#22A06B"/>'
-        .'<path d="M15 17l1.5 1.5L19 16" fill="none" stroke="#fff" stroke-width="1.5"/></svg>';
+    public const string ICON = PaletteIcon::ICON;
 
     public function testEachColorIsCountedOncePerElementItPaintsTheMostUsedFirst(): void
     {

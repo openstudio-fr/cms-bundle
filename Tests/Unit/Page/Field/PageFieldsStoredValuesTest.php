@@ -12,17 +12,17 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page\Field;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page\Field;
 
 use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageListRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageTypeRows;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryPageContentRows;
-use TheliaCMS\Tests\Support\InMemoryPageListRows;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
-use TheliaCMS\Tests\Support\InMemoryPageTypeRows;
 
 /**
  * The values of the fields of a page read from the storage (`valuesFrom()`): the fields written once for the page,

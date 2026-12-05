@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media\Svg\Optimization\Rounding;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media\Svg\Optimization\Rounding;
 
 use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\PathData;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\Path\PathSegment;

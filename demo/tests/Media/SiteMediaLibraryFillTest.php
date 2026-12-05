@@ -19,12 +19,12 @@ use OpenStudio\CmsBundle\Media\Library\MediaAddresses;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\SiteMediaLibrary;
 use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\HttpKernel\KernelEvents;
-use TheliaCMS\Tests\Support\MediaFiles;
 
 /**
  * The static bridge the sections draw their images through is filled by the

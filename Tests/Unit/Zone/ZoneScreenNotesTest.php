@@ -12,24 +12,24 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Zone;
+namespace OpenStudio\CmsBundle\Tests\Unit\Zone;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Storage\TransactionBoundary;
 use OpenStudio\CmsBundle\Storage\Transactions;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryCompetingHeaderNotice;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
 use OpenStudio\CmsBundle\Zone\Admin\CompetingHeaderNotice;
 use OpenStudio\CmsBundle\Zone\Admin\ZoneScreenNotes;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
-use TheliaCMS\Tests\Support\InMemoryCompetingHeaderNotice;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
-use TheliaCMS\Tests\Support\InMemoryPageContentRows;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
 
 /**
  * What the content screen of the header zone says: where it is drawn, in which languages it is online, then what the

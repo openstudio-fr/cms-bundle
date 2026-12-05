@@ -18,6 +18,13 @@ declare(strict_types=1);
 $theliaRoot = dirname(__DIR__, 3);
 $loader = require $theliaRoot.'/vendor/autoload.php';
 
+// The rule of the architecture the analysis runs is a class of the tests of the bundle, which the autoload of the
+// bundle does not map (only its contracts and doubles): the folder of the installed bundle, found by its class.
+$loader->addPsr4(
+    'OpenStudio\\CmsBundle\\Tests\\PHPStan\\',
+    dirname((new ReflectionClass(OpenStudio\CmsBundle\OpenStudioCmsBundle::class))->getFileName(), 2).'/Tests/PHPStan/',
+);
+
 foreach (['test', 'dev'] as $environment) {
     $propelDirectory = $theliaRoot.'/var/propel/'.$environment;
 

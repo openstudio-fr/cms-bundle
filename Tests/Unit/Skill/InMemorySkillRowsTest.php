@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Skill;
+namespace OpenStudio\CmsBundle\Tests\Unit\Skill;
 
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
+use OpenStudio\CmsBundle\Tests\Contract\Skill\SkillRowsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySkillRows;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Skill\SkillRowsContract;
-use TheliaCMS\Tests\Support\InMemorySkillRows;
 
 /**
  * The double the unit tests of the core read their skills from holds to the

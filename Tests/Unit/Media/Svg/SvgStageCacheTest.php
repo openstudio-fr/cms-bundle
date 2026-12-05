@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media\Svg;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media\Svg;
 
 use OpenStudio\CmsBundle\Media\Svg\SvgStageCache;
 use PHPUnit\Framework\TestCase;

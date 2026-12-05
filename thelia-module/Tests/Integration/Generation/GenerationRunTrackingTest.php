@@ -50,6 +50,7 @@ use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
 use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
@@ -72,7 +73,6 @@ use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * The ledger follows a call from its first request: a `running` row seen

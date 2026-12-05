@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Form\AntiSpam;
 use OpenStudio\CmsBundle\Form\Front\FormSubmission;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Settings\SenderRateLimit;
+use OpenStudio\CmsBundle\Tests\Contract\Form\FormSubmissionContract;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -36,7 +37,6 @@ use Thelia\Model\WebhookSubscription;
 use Thelia\Model\WebhookSubscriptionQuery;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
-use TheliaCMS\Tests\Contract\Form\FormSubmissionContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

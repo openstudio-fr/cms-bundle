@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Generation;
+namespace OpenStudio\CmsBundle\Tests\Contract\Generation;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
@@ -30,10 +30,10 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolDefinition;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedSource;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\UntrustedText;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\HostAnswer;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\HostFailure;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\ReceivedCall;
 use PHPUnit\Framework\Attributes\DataProvider;
-use TheliaCMS\Tests\Support\Gateway\HostAnswer;
-use TheliaCMS\Tests\Support\Gateway\HostFailure;
-use TheliaCMS\Tests\Support\Gateway\ReceivedCall;
 
 /**
  * The contract of the AI port, written once and run with each host: what a call hands to the host, what the host

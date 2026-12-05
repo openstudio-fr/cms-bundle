@@ -24,6 +24,8 @@ use OpenStudio\CmsBundle\Page\Storage\PagePlace;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSettings;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 use Thelia\Model\ModuleConfigQuery;
 use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Model\CmsMenu;
@@ -38,8 +40,6 @@ use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\GuideKind;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
 use TheliaCMS\TheliaCMS;
 
 /**

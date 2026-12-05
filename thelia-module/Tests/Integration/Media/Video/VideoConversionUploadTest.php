@@ -23,6 +23,9 @@ use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\VideoConversions;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoIntake;
+use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
+use OpenStudio\CmsBundle\Tests\Support\QuickTimeVideos;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -34,9 +37,7 @@ use TheliaCMS\Media\Video\MessengerVideoConversionQueue;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsVideoConversionQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeProcessExecutor;
-use TheliaCMS\Tests\Support\Mp4Videos;
-use TheliaCMS\Tests\Support\QuickTimeVideos;
+use TheliaCMS\Tests\Support\QuickTimeLibrary;
 use TheliaLibrary\Model\LibraryImageQuery;
 use TheliaLibrary\Service\LibraryImageService;
 use TheliaLibrary\Service\Svg\SvgSanitizerInterface;
@@ -192,7 +193,7 @@ final class VideoConversionUploadTest extends CmsIntegrationTestCase
 
     private function requireTheLibraryBranch(): void
     {
-        if (!QuickTimeVideos::libraryStoresThem()) {
+        if (!QuickTimeLibrary::storesThem()) {
             self::markTestSkipped('The TheliaLibrary installed stores MP4 only: QuickTime and WebM need TheliaLibrary 2.7.0.');
         }
     }

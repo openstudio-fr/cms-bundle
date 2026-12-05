@@ -18,6 +18,8 @@ use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionQueue;
 use OpenStudio\CmsBundle\Media\Video\VideoConverter;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionQueueContract;
+use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
@@ -28,9 +30,7 @@ use TheliaCMS\Media\Video\ConvertVideoHandler;
 use TheliaCMS\Media\Video\MessengerVideoConversionQueue;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsVideoConversionQuery;
-use TheliaCMS\Tests\Contract\Media\VideoConversionQueueContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeProcessExecutor;
 use TheliaLibrary\Service\LibraryImageService;
 
 /**

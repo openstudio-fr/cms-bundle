@@ -24,12 +24,10 @@ use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationScreensContract;
 use Symfony\AI\Platform\Result\TextResult;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Generation\GenerationScreensContract;
-
-require_once __DIR__.'/../../../Tests/Unit/Content/Site/PriceTable.php';
 
 /**
  * The screens of the generator on a Symfony application that runs the AI (`DEMO_AI=mock`, the simulated platform), in

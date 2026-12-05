@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueRecordsContract;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Catalogue\TheliaCatalogueRecords;
-use TheliaCMS\Tests\Contract\Catalogue\CatalogueRecordsContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

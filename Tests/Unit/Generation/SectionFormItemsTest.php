@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
 use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -28,7 +29,6 @@ use Symfony\Component\Form\Forms;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
 
 /**
  * A list of scalars is stored as a list of strings and edited as one field per

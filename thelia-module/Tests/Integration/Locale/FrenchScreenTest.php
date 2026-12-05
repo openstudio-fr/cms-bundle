@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Locale;
 
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * A screen of the module read in French on Thelia: the labels come from the catalogue of the core, which the

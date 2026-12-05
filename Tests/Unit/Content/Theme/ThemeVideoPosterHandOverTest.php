@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Theme;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Theme;
 
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
@@ -24,11 +24,11 @@ use OpenStudio\CmsBundle\Media\Video\VideoConversion;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoPoster;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 

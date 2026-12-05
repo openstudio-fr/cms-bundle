@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Media\Video;
 
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionRowsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
-use TheliaCMS\Tests\Contract\Media\VideoConversionRowsContract;
 
 /**
  * The conversions of the videos on Thelia: rows of `cms_video_conversion`

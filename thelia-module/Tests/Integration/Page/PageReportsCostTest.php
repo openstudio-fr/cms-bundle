@@ -29,6 +29,7 @@ use OpenStudio\CmsBundle\Page\PublishedAccessibilityFinder;
 use OpenStudio\CmsBundle\Page\SampleTextPageFinder;
 use OpenStudio\CmsBundle\Page\StalePages;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Thelia\Model\Lang;
 use TheliaCMS\Dashboard\ShowcaseStats;
 use TheliaCMS\Locale\TheliaLanguages;
@@ -38,7 +39,6 @@ use TheliaCMS\Model\Map\CmsPageI18nTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * What each report over the content of the pages costs, in statements, on a fixed set of pages: the figures are

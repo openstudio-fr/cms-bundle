@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Search;
+namespace OpenStudio\CmsBundle\Tests\Unit\Search;
 
 use OpenStudio\CmsBundle\Search\SearchExcerpt;
 use OpenStudio\CmsBundle\Search\SearchTerms;

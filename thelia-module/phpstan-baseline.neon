@@ -13,24 +13,6 @@ parameters:
 			path: Catalogue/CatalogueItems.php
 
 		-
-			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: ../src/Content/Site/SitePropReader.php
-
-		-
-			message: '#^Call to an undefined method Twig\\Template\:\:checkSecurity\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: ../src/Content/Site/SiteTemplateRenderer.php
-
-		-
-			message: '#^Offset 1 on array\{non\-falsy\-string, '''', non\-empty\-string\}\|array\{non\-falsy\-string, non\-empty\-string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: ../src/Content/Theme/ComponentPropsReader.php
-
-		-
 			message: '#^Call to an undefined method iterable\<TheliaCMS\\Model\\CmsPage\>&Propel\\Runtime\\ActiveQuery\\ModelCriteria\:\:joinWithI18n\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -43,64 +25,10 @@ parameters:
 			path: Dashboard/ShowcaseStats.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between null and Thelia\\Tools\\URL will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: ../src/Form/FormCatalog.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: ../src/Generation/Admin/CmsPageComponentController.php
-
-		-
-			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: ../src/Generation/Admin/ContentScreen.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: ../src/Generation/Admin/GenerationRunner.php
-
-		-
-			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: ../src/Generation/Admin/SectionUpdate.php
-
-		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
 			identifier: argument.type
 			count: 1
 			path: Generation/Admin/TranslationSources.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: ../src/Generation/GenerationLog.php
-
-		-
-			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: ../src/Generation/PageGenerator.php
-
-		-
-			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../src/Generation/Text/Admin/TextBriefController.php
-
-		-
-			message: '#^Call to an undefined method Propel\\Runtime\\ActiveQuery\\Criteria\|Propel\\Runtime\\Util\\PropelConditionalProxy\:\:filterById\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: ../src/Generation/Tool/SearchPagesTool.php
 
 		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
@@ -113,12 +41,6 @@ parameters:
 			identifier: property.onlyWritten
 			count: 1
 			path: Http/ConsoleRequest.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: ../src/ImportExport/ExportFormat.php
 
 		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
@@ -187,28 +109,10 @@ parameters:
 			path: Media/CatalogueImageImporter.php
 
 		-
-			message: '#^Offset ''mime'' on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: ../src/Media/CmsMediaLibrary.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: ../src/Media/CmsMediaLibrary.php
-
-		-
 			message: '#^Parameter \#1 \$array \(non\-empty\-list\<string\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: Media/ImportCatalogueImagesCommand.php
-
-		-
-			message: '#^Parameter \#2 \$defaultValue of static method Thelia\\Module\\BaseModule\:\:getConfigValue\(\) expects string\|null, false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../src/Menu/FooterMenuPlaceWriter.php
 
 		-
 			message: '#^Parameter \#2 \$defaultValue of static method Thelia\\Module\\BaseModule\:\:getConfigValue\(\) expects string\|null, int given\.$#'
@@ -223,12 +127,6 @@ parameters:
 			path: Menu/MenuTargetResolver.php
 
 		-
-			message: '#^Parameter \#1 \$array \(list\<OpenStudio\\CmsBundle\\Menu\\MenuPlacement\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: ../src/Menu/MenuTree.php
-
-		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -239,12 +137,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: Page/Admin/CmsPageAdminController.php
-
-		-
-			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../src/Page/Admin/CmsPageWriter.php
 
 		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
@@ -283,12 +175,6 @@ parameters:
 			path: Page/Document/PageDocumentRepository.php
 
 		-
-			message: '#^Call to function is_string\(\) with TheliaCMS\\Model\\CmsPageTypeDefinition\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: ../src/Page/PageTypeRepository.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<mixed\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -299,12 +185,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: Page/RenderPagesCommand.php
-
-		-
-			message: '#^Method OpenStudio\\CmsBundle\\Partial\\Definition\\PageListPartial\:\:cacheTtl\(\) never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: ../src/Partial/Definition/PageListPartial.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type TheliaCMS\\Model\\CmsItemContent\. Use \-\> instead\.$#'
@@ -325,12 +205,6 @@ parameters:
 			path: Search/Front/CmsSearchController.php
 
 		-
-			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: ../src/Security/CmsAdminGuard.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type Thelia\\Tools\\URL\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -343,12 +217,6 @@ parameters:
 			path: Settings/EditorProfileSeeder.php
 
 		-
-			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: ../src/Settings/SiteFonts.php
-
-		-
 			message: '#^Parameter \#1 \$active of method Thelia\\Model\\Base\\LangQuery\:\:filterByActive\(\) expects bool\|string\|null, int given\.$#'
 			identifier: argument.type
 			count: 1
@@ -359,12 +227,6 @@ parameters:
 			identifier: identical.alwaysFalse
 			count: 1
 			path: Sitemap/SitemapThemeHook.php
-
-		-
-			message: '#^Offset 1 on array\{non\-falsy\-string, '''', non\-falsy\-string&numeric\-string\}\|array\{non\-falsy\-string, non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: ../src/Storage/SupplementaryCharacters.php
 
 		-
 			message: '#^Call to an undefined method Propel\\Runtime\\Collection\\Collection\:\:delete\(\)\.$#'
@@ -887,27 +749,3 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: Tests/Integration/Twig/PageDocumentsBlockTest.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type OpenStudio\\CmsBundle\\Content\\Document\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: ../Tests/Unit/Content/DocumentTest.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type OpenStudio\\CmsBundle\\Content\\Section\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: ../Tests/Unit/Content/DocumentTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertContainsOnlyInstancesOf\(\) with ''OpenStudio\\\\CmsBundle\\\\Generation\\\\Ai\\\\Gateway\\\\ToolDefinition'' and list\<OpenStudio\\CmsBundle\\Generation\\Ai\\Gateway\\ToolDefinition\> will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: ../Tests/Unit/Generation/Ai/GeneratorToolDefinitionsTest.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type OpenStudio\\CmsBundle\\Page\\PageTagColor\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: ../Tests/Unit/Page/PageTagColorTest.php

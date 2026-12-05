@@ -23,8 +23,8 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageListRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageListRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Page\PageListRowsContract;
 
 /**
  * The list of the back office on a Symfony application: the statements of the port run through DBAL on `cms_page`,

@@ -30,7 +30,7 @@ use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 $loader = require $autoload;
 // What the host maps to the module, here as well: the code under test is the one of this root.
 $loader->addPsr4('OpenStudio\\CmsBundle\\', $root.'/src/', true);
-$loader->addPsr4('TheliaCMS\\', $root.'/', true);
+$loader->addPsr4('OpenStudio\\CmsBundle\\Tests\\', $root.'/Tests/', true);
 
 if ('hide' === $mode) {
     spl_autoload_unregister([$loader, 'loadClass']);

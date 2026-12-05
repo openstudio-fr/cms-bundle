@@ -20,6 +20,10 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRequest;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolCall;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GatewayContract;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\HostAnswer;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\HostFailure;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\ReceivedCall;
 use PHPUnit\Framework\TestCase;
 use Thelia\Domain\Ai\AiActor;
 use Thelia\Domain\Ai\AiFinishReason;
@@ -48,11 +52,7 @@ use Thelia\Domain\Ai\Stream\TextDelta;
 use Thelia\Domain\Ai\Stream\ToolCallReceived;
 use TheliaCMS\Generation\Ai\TheliaGateway;
 use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
-use TheliaCMS\Tests\Contract\Generation\GatewayContract;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Support\Gateway\HostAnswer;
-use TheliaCMS\Tests\Support\Gateway\HostFailure;
-use TheliaCMS\Tests\Support\Gateway\ReceivedCall;
 
 /**
  * The adapter of Thelia holds to the contract of the AI port: the port on the double of the AI layer of the core, with no kernel.

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
@@ -22,9 +22,9 @@ use OpenStudio\CmsBundle\Generation\CatalogSheet;
 use OpenStudio\CmsBundle\Media\Icon\IconFileFinder;
 use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
 
 /**
  * The model is told which icons it may name, once for the sheet.

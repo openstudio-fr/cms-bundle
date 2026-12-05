@@ -16,11 +16,11 @@ namespace TheliaCMS\Tests\Integration\Content;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
+use OpenStudio\CmsBundle\Tests\Contract\Content\ContentStepRowsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
-use TheliaCMS\Tests\Contract\Content\ContentStepRowsContract;
 
 /**
  * The steps of Undo on Thelia, through the Propel model of `cms_content_step`.

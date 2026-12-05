@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Http\Admin;
+namespace OpenStudio\CmsBundle\Tests\Unit\Http\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
 use PHPUnit\Framework\TestCase;

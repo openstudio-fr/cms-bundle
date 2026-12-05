@@ -19,11 +19,11 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Page\FoundPageNamer;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * What the report services do with the rows of the page reports: the sentence of a breakage, the pages a component

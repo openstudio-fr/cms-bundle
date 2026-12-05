@@ -16,8 +16,8 @@ namespace App\Tests\Component;
 
 use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Symfony\Component\ShowcaseToolkitAddresses;
+use OpenStudio\CmsBundle\Tests\Contract\Component\ToolkitAddressesContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Component\ToolkitAddressesContract;
 
 /**
  * The address of the toolkit on a Symfony application whose kernel has not registered the component showcase (the package

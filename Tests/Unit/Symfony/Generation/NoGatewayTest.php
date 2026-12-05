@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Symfony\Generation;
+namespace OpenStudio\CmsBundle\Tests\Unit\Symfony\Generation;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;

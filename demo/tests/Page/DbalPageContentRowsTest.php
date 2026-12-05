@@ -21,10 +21,10 @@ use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentWritesContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Page\PageContentRowsContract;
-use TheliaCMS\Tests\Contract\Page\PageContentWritesContract;
 
 /**
  * The content of the pages on a Symfony application: rows of `cms_page_content` through DBAL, four-byte characters

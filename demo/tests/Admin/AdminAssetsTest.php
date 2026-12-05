@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace App\Tests\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
+use OpenStudio\CmsBundle\Tests\Contract\Http\AdminAssetsContract;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Tests\Contract\Http\AdminAssetsContract;
 
 /**
  * The scripts and stylesheets of the screens on a Symfony application: the route of the bundle serves the files of

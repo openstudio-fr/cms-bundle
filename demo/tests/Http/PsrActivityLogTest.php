@@ -18,12 +18,12 @@ use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Symfony\Http\PsrActivityLog;
+use OpenStudio\CmsBundle\Tests\Contract\Http\ActivityLogContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Tests\Contract\Http\ActivityLogContract;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
 
 /**
  * The activity log on a Symfony host: an entry of the PSR-3 logger at the `info` level, the context holding the

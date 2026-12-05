@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation\Ai;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\FinishReason;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
@@ -25,12 +25,12 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamEnd;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamProgress;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\StreamText;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GatewayContract;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\HostAnswer;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\HostFailure;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\ReceivedCall;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Generation\GatewayContract;
-use TheliaCMS\Tests\Support\Gateway\HostAnswer;
-use TheliaCMS\Tests\Support\Gateway\HostFailure;
-use TheliaCMS\Tests\Support\Gateway\ReceivedCall;
-use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
  * The double the unit tests of the core use in place of the gateway holds to the contract of the AI port, as the adapters do.

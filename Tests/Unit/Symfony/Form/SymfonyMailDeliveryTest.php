@@ -12,16 +12,16 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Symfony\Form;
+namespace OpenStudio\CmsBundle\Tests\Unit\Symfony\Form;
 
 use OpenStudio\CmsBundle\Symfony\Form\SymfonyMailDelivery;
+use OpenStudio\CmsBundle\Tests\Support\LineLogger;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
-use TheliaCMS\Tests\Support\LineLogger;
 
 final class SymfonyMailDeliveryTest extends TestCase
 {

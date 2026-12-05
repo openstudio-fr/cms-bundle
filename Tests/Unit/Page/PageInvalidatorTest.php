@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
@@ -27,14 +27,14 @@ use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
 use OpenStudio\CmsBundle\Partial\PartialCache;
 use OpenStudio\CmsBundle\Partial\PartialFragmentRenderer;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryMenuRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
-use TheliaCMS\Tests\Support\InMemoryMenuRows;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
-use TheliaCMS\Tests\Support\InMemorySettingStore;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
 
 /**
  * How far a change of a page reaches, in the core: the page itself and what is under it in the shared cache, the

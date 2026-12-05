@@ -8,8 +8,9 @@
 
          vendor/bin/phpunit -c packages/cms-bundle/thelia-module
 
-     The suite plays the unit tests of the bundle (../Tests/Unit) and those of
-     the module (Tests/Unit): the separation of the two is for later.
+     The suite plays the unit tests of the module (Tests/Unit); those of the
+     bundle (../Tests/Unit) run on their own, from the vendor of the bundle
+     (phpunit.xml.dist at its root).
 
      Everything that does need a database (the URL service against real pages,
      activation and deactivation, the publish transaction) belongs to the
@@ -26,7 +27,6 @@
          displayDetailsOnTestsThatTriggerDeprecations="true">
     <testsuites>
         <testsuite name="unit">
-            <directory>../Tests/Unit</directory>
             <directory>Tests/Unit</directory>
         </testsuite>
     </testsuites>

@@ -12,14 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Catalogue;
+namespace OpenStudio\CmsBundle\Tests\Unit\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\ItemContentRowsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryItemContentRows;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Catalogue\ItemContentRowsContract;
-use TheliaCMS\Tests\Support\InMemoryItemContentRows;
 
 final class InMemoryItemContentRowsTest extends TestCase
 {

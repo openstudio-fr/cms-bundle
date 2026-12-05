@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\SettingsScreenContract;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\ConfigQuery;
@@ -30,7 +31,6 @@ use Thelia\Model\ProfileQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Settings\EditorProfileSeeder;
-use TheliaCMS\Tests\Contract\Admin\SettingsScreenContract;
 use TheliaCMS\Tests\Integration\Form\ReadsTheAdminLog;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

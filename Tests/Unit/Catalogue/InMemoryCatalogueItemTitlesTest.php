@@ -12,14 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Catalogue;
+namespace OpenStudio\CmsBundle\Tests\Unit\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueItemTitlesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueItemTitlesOfAShopContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryCatalogueItemTitles;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Catalogue\CatalogueItemTitlesContract;
-use TheliaCMS\Tests\Contract\Catalogue\CatalogueItemTitlesOfAShopContract;
-use TheliaCMS\Tests\Support\InMemoryCatalogueItemTitles;
 
 /**
  * The double the unit tests of the core use holds to the contract of the port, as the adapters do.

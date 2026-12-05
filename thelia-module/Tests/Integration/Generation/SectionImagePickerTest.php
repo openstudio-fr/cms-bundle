@@ -26,7 +26,7 @@ use Thelia\Model\Lang;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -64,7 +64,7 @@ final class SectionImagePickerTest extends AdminScreenTestCase
     public function testTheIdOfAVideoIsNoImageOfASection(): void
     {
         $page = $this->pageWith(null);
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
 
         self::assertNull($this->save($page, (string) $video->getId()), 'A video of the library is no image of a section.');
 

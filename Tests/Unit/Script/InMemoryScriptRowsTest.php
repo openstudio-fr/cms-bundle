@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Script;
+namespace OpenStudio\CmsBundle\Tests\Unit\Script;
 
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
+use OpenStudio\CmsBundle\Tests\Contract\Script\ScriptRowsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryScriptRows;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Script\ScriptRowsContract;
-use TheliaCMS\Tests\Support\InMemoryScriptRows;
 
 /**
  * The double the unit tests of the core read their snippets from holds to the

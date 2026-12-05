@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Support;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayResponse;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Thelia\Domain\Ai\AiResponse;
 
 /**

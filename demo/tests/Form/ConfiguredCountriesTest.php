@@ -18,9 +18,9 @@ use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\CountryChoices;
 use OpenStudio\CmsBundle\Symfony\Form\ConfiguredCountries;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
+use OpenStudio\CmsBundle\Tests\Contract\Form\CountriesContract;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
-use TheliaCMS\Tests\Contract\Form\CountriesContract;
 
 /**
  * The countries of a Symfony host: the codes of the parameter when it is set,

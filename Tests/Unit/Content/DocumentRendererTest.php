@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\DocumentRenderer;
@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\UnknownSectionException;
+use OpenStudio\CmsBundle\Tests\Support\FakeSection;
 use PHPUnit\Framework\TestCase;
 
 final class DocumentRendererTest extends TestCase

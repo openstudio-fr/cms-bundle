@@ -12,16 +12,16 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageReportRowsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageReportRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Page\PageReportRowsContract;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
-use TheliaCMS\Tests\Support\InMemoryPageContentRows;
-use TheliaCMS\Tests\Support\InMemoryPageReportRows;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
 
 final class InMemoryPageReportRowsTest extends TestCase
 {

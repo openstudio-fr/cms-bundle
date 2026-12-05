@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Settings;
+namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Consent\ConsentSettings;
 use OpenStudio\CmsBundle\Generation\GeneratorSettings;
@@ -24,13 +24,13 @@ use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\Admin\CmsSettingsWriter;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryActivityLog;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryGeneratorSettingsHost;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySiteModeHost;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use TheliaCMS\Tests\Support\InMemoryActivityLog;
-use TheliaCMS\Tests\Support\InMemoryGeneratorSettingsHost;
-use TheliaCMS\Tests\Support\InMemorySettingStore;
-use TheliaCMS\Tests\Support\InMemorySiteModeHost;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
 
 /**
  * What saving the settings screen does, with the two ports of the host played by their doubles: what follows a mode,

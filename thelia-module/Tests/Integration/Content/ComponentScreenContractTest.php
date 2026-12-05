@@ -24,6 +24,8 @@ use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\ComponentScreenContract;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
@@ -33,9 +35,7 @@ use Thelia\Model\Map\LangTableMap;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
-use TheliaCMS\Tests\Contract\Admin\ComponentScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * The screens of the components on Thelia, in the layout of its back office: the contract of the screens (what they

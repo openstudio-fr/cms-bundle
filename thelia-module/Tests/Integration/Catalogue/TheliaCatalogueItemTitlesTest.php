@@ -16,10 +16,10 @@ namespace TheliaCMS\Tests\Integration\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueItemTitlesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueItemTitlesOfAShopContract;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\TheliaCatalogueItemTitles;
-use TheliaCMS\Tests\Contract\Catalogue\CatalogueItemTitlesContract;
-use TheliaCMS\Tests\Contract\Catalogue\CatalogueItemTitlesOfAShopContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

@@ -16,12 +16,12 @@ namespace TheliaCMS\Tests\Integration\Kind;
 
 use OpenStudio\CmsBundle\Page\Kind\KindContents;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\HttpFoundation\Request;
 use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\BuildsRedirections;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
 
 /**
  * `adopt()` removes the addresses of the page in one `DELETE`, which the

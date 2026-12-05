@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Form;
+namespace OpenStudio\CmsBundle\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\Countries;
+use OpenStudio\CmsBundle\Tests\Contract\Form\CountriesContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryCountries;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Form\CountriesContract;
-use TheliaCMS\Tests\Support\InMemoryCountries;
 
 /**
  * The double of the countries answers the contract, and keeps what it was given.

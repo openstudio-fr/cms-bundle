@@ -18,10 +18,10 @@ use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Icon\IconNames;
 use OpenStudio\CmsBundle\Media\Svg\PreparedSvgStore;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 

@@ -17,9 +17,9 @@ namespace App\Tests\Media;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Media\VideoConversionRowsContract;
 
 /**
  * The conversions of the videos on a Symfony application: rows of

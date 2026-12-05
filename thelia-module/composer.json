@@ -43,15 +43,15 @@
     "scripts": {
         "test": "../../../vendor/bin/phpunit -c phpunit.xml.dist",
         "test:integration": "../../../vendor/bin/phpunit -c phpunit.integration.xml.dist",
-        "stan": "../../../vendor/bin/phpstan analyse -c phpstan.dist.neon --memory-limit=-1",
-        "cs": "../../../vendor/bin/php-cs-fixer fix --config=../.php-cs-fixer.dist.php --dry-run --diff",
-        "cs:fix": "../../../vendor/bin/php-cs-fixer fix --config=../.php-cs-fixer.dist.php"
+        "stan": "../../../vendor/bin/phpstan analyse -c phpstan.dist.neon --autoload-file=phpstan-bootstrap.php --memory-limit=-1",
+        "cs": "../../../vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff",
+        "cs:fix": "../../../vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php"
     },
     "scripts-descriptions": {
-        "test": "Unit tests (the bundle and the module), with the tools of the Thelia install the module is mounted in (packages/cms-bundle/thelia-module).",
+        "test": "Unit tests of the module, with the tools of the Thelia install the module is mounted in (packages/cms-bundle/thelia-module). Those of the bundle run from its own vendor.",
         "test:integration": "Integration tests, after php bin/test-prepare in the Thelia install; under DDEV, unset DATABASE_NAME first.",
-        "stan": "PHPStan at level 5 against the baseline, over the bundle and the module; needs the Propel models built by php bin/test-prepare.",
-        "cs": "Checks the code style of the bundle and the module against the rules of the Thelia core.",
+        "stan": "PHPStan at level 5 against the baseline, over the module and its tests; needs the Propel models built by php bin/test-prepare. The bundle is analysed on its own.",
+        "cs": "Checks the code style of the module against the rules of the Thelia core.",
         "cs:fix": "Applies the code style of the Thelia core."
     }
 }

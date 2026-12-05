@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation\Ai;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\CallCostsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryCallCosts;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Generation\CallCostsContract;
-use TheliaCMS\Tests\Support\InMemoryCallCosts;
 
 /**
  * The double the unit tests of the core read the cost of a call from holds to the contract, as the adapter does.

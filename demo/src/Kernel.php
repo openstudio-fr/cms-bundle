@@ -124,6 +124,7 @@ use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
 use OpenStudio\CmsBundle\Symfony\Routing\BundleRoutes;
 use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriters;
 use OpenStudio\CmsBundle\Vitrine\MaintenanceListener;
@@ -138,7 +139,6 @@ use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
 
 /**
  * A Symfony application with Doctrine and no Thelia, that loads the services of the core the way

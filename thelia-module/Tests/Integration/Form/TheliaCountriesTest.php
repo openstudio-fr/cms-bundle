@@ -16,10 +16,10 @@ namespace TheliaCMS\Tests\Integration\Form;
 
 use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\CountryChoices;
+use OpenStudio\CmsBundle\Tests\Contract\Form\CountriesContract;
 use Thelia\Model\Country;
 use Thelia\Model\CountryQuery;
 use TheliaCMS\Form\TheliaCountries;
-use TheliaCMS\Tests\Contract\Form\CountriesContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\PHPStan;
+namespace OpenStudio\CmsBundle\Tests\Unit\PHPStan;
 
+use OpenStudio\CmsBundle\Tests\PHPStan\ContentDoesNotDependOnGenerationRule;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
-use TheliaCMS\Tests\PHPStan\ContentDoesNotDependOnGenerationRule;
-use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * @extends RuleTestCase<ContentDoesNotDependOnGenerationRule>

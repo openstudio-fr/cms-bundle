@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
+use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
+use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -23,8 +25,6 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Thelia\Domain\Webhook\WebhookHttpClientFactory;
 use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
-use TheliaCMS\Tests\Support\FixedWebClient;
-use TheliaCMS\Tests\Support\MinimalPdf;
 
 /**
  * The tool that reads a page for the model is a way into the network of the

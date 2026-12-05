@@ -17,9 +17,9 @@ namespace App\Tests\Skill;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
 use OpenStudio\CmsBundle\Symfony\Skill\DbalSkillRows;
+use OpenStudio\CmsBundle\Tests\Contract\Skill\SkillRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Skill\SkillRowsContract;
 
 /**
  * The skills on a Symfony application: rows of `cms_skill` through DBAL.

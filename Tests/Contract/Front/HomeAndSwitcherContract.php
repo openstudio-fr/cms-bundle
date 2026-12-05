@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Front;
+namespace OpenStudio\CmsBundle\Tests\Contract\Front;
 
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 

@@ -16,6 +16,9 @@ namespace TheliaCMS\Tests\Integration\Address;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageAddressesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageUrlsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use Symfony\Component\HttpFoundation\Request as HttpRequest;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\RequestContext;
@@ -27,9 +30,6 @@ use Thelia\Tools\URL;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Address\TheliaPageUrls;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Tests\Contract\Address\PageAddressesContract;
-use TheliaCMS\Tests\Contract\Address\PageUrlsContract;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
 use TheliaCMS\TheliaCMS;
 
 /**

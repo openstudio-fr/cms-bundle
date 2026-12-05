@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Admin;
+namespace OpenStudio\CmsBundle\Tests\Contract\Admin;
 
 use OpenStudio\CmsBundle\Form\Storage\FieldTexts;
 use OpenStudio\CmsBundle\Form\Storage\FieldValues;

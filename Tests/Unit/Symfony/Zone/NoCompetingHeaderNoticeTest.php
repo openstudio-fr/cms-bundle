@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Symfony\Zone;
+namespace OpenStudio\CmsBundle\Tests\Unit\Symfony\Zone;
 
 use OpenStudio\CmsBundle\Symfony\Zone\NoCompetingHeaderNotice;
 use PHPUnit\Framework\TestCase;

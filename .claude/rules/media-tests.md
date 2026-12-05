@@ -4,6 +4,10 @@ paths:
   - "Tests/Contract/Media/*.php"
   - "Tests/Support/Media*.php"
   - "Tests/Support/InMemoryMedia*.php"
+  - "Tests/Support/Mp4Videos.php"
+  - "Tests/Support/QuickTimeVideos.php"
+  - "thelia-module/Tests/Support/Mp4VideoRows.php"
+  - "thelia-module/Tests/Support/QuickTimeLibrary.php"
 ---
 
 # Tests qui écrivent dans la médiathèque

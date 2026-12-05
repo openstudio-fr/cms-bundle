@@ -20,8 +20,8 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\SettingsScreenContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use TheliaCMS\Tests\Contract\Admin\SettingsScreenContract;
 
 /**
  * The settings screen on a Symfony application, in the minimal layout of the bundle: the contract of the screen, and what

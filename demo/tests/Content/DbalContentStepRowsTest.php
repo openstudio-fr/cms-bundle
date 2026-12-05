@@ -18,9 +18,9 @@ use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\Storage\ContentStepRows;
 use OpenStudio\CmsBundle\Symfony\Content\DbalContentStepRows;
+use OpenStudio\CmsBundle\Tests\Contract\Content\ContentStepRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Content\ContentStepRowsContract;
 
 /**
  * The steps of Undo on a Symfony application: rows of `cms_content_step` through DBAL.

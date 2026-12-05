@@ -17,9 +17,9 @@ namespace App\Tests\Settings;
 use OpenStudio\CmsBundle\Settings\SiteIcon;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredSiteIconSource;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\SiteIconContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
-use TheliaCMS\Tests\Contract\Settings\SiteIconContract;
 
 /**
  * The icon of the site on a Symfony application: the file its parameter names.

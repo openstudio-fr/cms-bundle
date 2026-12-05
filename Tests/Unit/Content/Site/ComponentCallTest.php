@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Site;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\HeadingSection;
 use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
@@ -25,11 +25,11 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentCall;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryDrawableSections;
+use OpenStudio\CmsBundle\Tests\Support\LineLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
-use TheliaCMS\Tests\Support\InMemoryDrawableSections;
-use TheliaCMS\Tests\Support\LineLogger;
 use Twig\Markup;
 
 /**

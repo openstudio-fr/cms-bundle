@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Storage;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Storage\Transactions;
+use OpenStudio\CmsBundle\Tests\Contract\Storage\TransactionsContract;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Thelia\Test\IntegrationTestCase;
@@ -25,7 +26,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Storage\PropelTransactionBoundary;
-use TheliaCMS\Tests\Contract\Storage\TransactionsContract;
 
 /**
  * The unit of work on Thelia: the Propel connection the core shares with the

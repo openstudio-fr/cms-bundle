@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Form;
+namespace OpenStudio\CmsBundle\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
+use OpenStudio\CmsBundle\Tests\Contract\Form\FormRowsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFormRows;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Form\FormRowsContract;
-use TheliaCMS\Tests\Support\InMemoryFormRows;
 
 final class InMemoryFormRowsTest extends TestCase
 {

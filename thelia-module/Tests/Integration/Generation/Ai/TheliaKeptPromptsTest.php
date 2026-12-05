@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\KeptPromptsContract;
 use Thelia\Domain\Ai\Gateway\AiGateway;
 use TheliaCMS\Generation\Ai\TheliaKeptPrompts;
-use TheliaCMS\Tests\Contract\Generation\KeptPromptsContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

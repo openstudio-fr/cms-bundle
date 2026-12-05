@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Partial;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Partial;
 
 use OpenStudio\CmsBundle\Content\Partial\PartialSection;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
+use OpenStudio\CmsBundle\Tests\Unit\Partial\FakeDescribedPartial;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Tests\Unit\Partial\FakeDescribedPartial;
-use TheliaCMS\Tests\Unit\Partial\FakePartial;
 
 /**
  * What the section picker and the components screen say about a block of live

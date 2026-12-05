@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media;
 
 use OpenStudio\CmsBundle\Media\MediaFile;
 use PHPUnit\Framework\Attributes\DataProvider;

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Http;
 
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
+use OpenStudio\CmsBundle\Tests\Contract\Http\ActivityLogContract;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\HttpFoundation\Request;
 use Thelia\Model\Admin;
@@ -22,7 +23,6 @@ use Thelia\Model\AdminLog;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Page\Admin\CmsActivityLog;
-use TheliaCMS\Tests\Contract\Http\ActivityLogContract;
 use TheliaCMS\Tests\Integration\Security\SignsInThroughTheSession;
 
 /**

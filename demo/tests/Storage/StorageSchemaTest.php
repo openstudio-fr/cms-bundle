@@ -24,6 +24,9 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  * is played into a database of reference on the same server, then both are
  * read from `information_schema` (columns, indexes, keys, options of the
  * table). Each lot of step 4 adds its tables to COMPARED.
+ *
+ * The file read is the copy the bundle keeps (`Tests/Fixtures/storage/TheliaMain.sql`): the bundle is tested without
+ * the module. `SchemaReferenceTest` of the module holds the copy equal, byte for byte, to the file of the module.
  */
 final class StorageSchemaTest extends KernelTestCase
 {
@@ -205,7 +208,7 @@ final class StorageSchemaTest extends KernelTestCase
         $params['dbname'] = $reference;
         $connection = DriverManager::getConnection($params);
 
-        foreach ($this->statements(\dirname(__DIR__, 3).'/thelia-module/Config/TheliaMain.sql') as $statement) {
+        foreach ($this->statements(\dirname(__DIR__, 3).'/Tests/Fixtures/storage/TheliaMain.sql') as $statement) {
             $connection->executeStatement($statement);
         }
 

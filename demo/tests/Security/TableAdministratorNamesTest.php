@@ -18,8 +18,8 @@ use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Security\AdministratorNames;
 use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
 use OpenStudio\CmsBundle\Symfony\Security\TableAdministratorNames;
+use OpenStudio\CmsBundle\Tests\Contract\Security\AdministratorNamesContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Security\AdministratorNamesContract;
 
 /**
  * A Symfony host keeps no display name: an administrator is called by the identifier the bundle keeps for them, read

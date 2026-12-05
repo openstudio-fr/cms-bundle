@@ -12,14 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Symfony\Page;
+namespace OpenStudio\CmsBundle\Tests\Unit\Symfony\Page;
 
 use OpenStudio\CmsBundle\Page\PagePublished;
 use OpenStudio\CmsBundle\Page\PageTakenOffline;
 use OpenStudio\CmsBundle\Symfony\Page\EventPageAnnouncer;
+use OpenStudio\CmsBundle\Tests\Support\LineLogger;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use TheliaCMS\Tests\Support\LineLogger;
 
 final class EventPageAnnouncerTest extends TestCase
 {

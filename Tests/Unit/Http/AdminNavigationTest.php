@@ -12,12 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Http;
+namespace OpenStudio\CmsBundle\Tests\Unit\Http;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminNavigation;
 use OpenStudio\CmsBundle\Http\Admin\NavigationEntry;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -25,7 +26,6 @@ use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
 
 /**
  * The entries of the CMS section of the navigation: in their order, by right, only where the route exists, with the

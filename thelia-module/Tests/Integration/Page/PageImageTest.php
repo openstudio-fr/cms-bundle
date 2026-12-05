@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use TheliaCMS\Tests\Support\Mp4VideoRows;
 use TheliaLibrary\Model\LibraryImage;
 
 /**
@@ -58,7 +58,7 @@ final class PageImageTest extends CmsIntegrationTestCase
 
     public function testAVideoLeftAsTheImageOfAPageIsNoImageOfThePublishedPage(): void
     {
-        $video = Mp4Videos::row($this->getService(CmsMediaLibrary::class), $this->locale());
+        $video = Mp4VideoRows::row($this->getService(CmsMediaLibrary::class), $this->locale());
         $page = $this->createPage('Page à vidéo');
         $page->setImageId((int) $video->getId())->save();
 

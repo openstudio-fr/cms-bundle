@@ -1,9 +1,12 @@
 /thelia-module/Model/Base/
 /thelia-module/Model/Map/
 /assets/node_modules/
+/vendor/
+/composer.lock
 /.phpunit.cache/
 /thelia-module/.phpunit.cache/
 /.php-cs-fixer.cache
+/thelia-module/.php-cs-fixer.cache
 # Personal settings and session notes of the coding assistant
 /.claude/settings.local.json
 /.claude/plans/

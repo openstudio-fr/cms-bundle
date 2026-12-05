@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Maintenance;
+namespace OpenStudio\CmsBundle\Tests\Unit\Maintenance;
 
 use OpenStudio\CmsBundle\Maintenance\MaintenancePurge;
 use OpenStudio\CmsBundle\Maintenance\MaintenancePurges;

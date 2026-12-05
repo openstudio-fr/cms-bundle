@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Media;
+namespace OpenStudio\CmsBundle\Tests\Contract\Media;
 
 use OpenStudio\CmsBundle\Media\Library\MediaCriteria;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
@@ -21,7 +21,7 @@ use OpenStudio\CmsBundle\Media\Library\MediaRecord;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use OpenStudio\CmsBundle\Media\MediaOrder;
-use TheliaCMS\Tests\Support\MediaFiles;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 
 /**
  * The contract of the records and files of the media library, written once and

@@ -19,12 +19,12 @@ use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Kind\KindContents;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
 use OpenStudio\CmsBundle\Zone\Admin\ZoneScreenNotes;
 use OpenStudio\CmsBundle\Zone\HeaderZoneKind;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Tests\Support\GuideKind;
 
 /**
  * Declares test kinds next to the header zone.

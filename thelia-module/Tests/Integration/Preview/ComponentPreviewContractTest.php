@@ -20,10 +20,10 @@ use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicySettings;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use OpenStudio\CmsBundle\Tests\Contract\Preview\ComponentPreviewContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Tests\Contract\Preview\ComponentPreviewContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

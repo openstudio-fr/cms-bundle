@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Form;
+namespace OpenStudio\CmsBundle\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\Throttle;
 use OpenStudio\CmsBundle\Form\ThrottleScope;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryThrottleCounter;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryThrottleCounter;
 
 final class ThrottleTest extends TestCase
 {

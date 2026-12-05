@@ -17,9 +17,9 @@ namespace App\Tests\Generation;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationHistoryContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Generation\GenerationHistoryContract;
 
 /**
  * The history of the generations over the ledger of a Symfony application: rows of `cms_page_generation` through DBAL.

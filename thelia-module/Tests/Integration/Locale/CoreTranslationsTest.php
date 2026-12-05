@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Locale;
 
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Test\IntegrationTestCase;
-use TheliaCMS\Tests\Support\BundleFiles;
 use TheliaCMS\TheliaCMS;
 
 /**

@@ -12,14 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Search;
+namespace OpenStudio\CmsBundle\Tests\Unit\Search;
 
 use OpenStudio\CmsBundle\Page\Storage\PageSearchHit;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchHits;
 use OpenStudio\CmsBundle\Search\PageSearch;
 use OpenStudio\CmsBundle\Search\SearchTerms;
+use OpenStudio\CmsBundle\Tests\Support\ReadOnlyPageSearchRows;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\ReadOnlyPageSearchRows;
 
 /**
  * What the service asks of the storage and what it makes of the answer: the expression of the words, the language, the

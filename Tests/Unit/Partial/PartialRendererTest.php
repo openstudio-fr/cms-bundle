@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Partial;
+namespace OpenStudio\CmsBundle\Tests\Unit\Partial;
 
 use OpenStudio\CmsBundle\Http\PageCacheListener;
 use OpenStudio\CmsBundle\Http\ShownTags;
@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Partial\PartialProps;
 use OpenStudio\CmsBundle\Partial\PartialRegistry;
 use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use OpenStudio\CmsBundle\Partial\UnknownPartialException;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\Request;

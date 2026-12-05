@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Settings;
 
 use OpenStudio\CmsBundle\Settings\HostValues;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\HostValuesContract;
 use Thelia\Model\ConfigQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Settings\TheliaHostValues;
-use TheliaCMS\Tests\Contract\Settings\HostValuesContract;
 
 /**
  * The values of the shop on Thelia: its configuration, where a value the shop

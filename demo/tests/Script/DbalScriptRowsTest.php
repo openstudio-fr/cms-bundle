@@ -17,9 +17,9 @@ namespace App\Tests\Script;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
 use OpenStudio\CmsBundle\Symfony\Script\DbalScriptRows;
+use OpenStudio\CmsBundle\Tests\Contract\Script\ScriptRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Script\ScriptRowsContract;
 
 /**
  * The snippets on a Symfony application: rows of `cms_script` through DBAL.

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\ReadApi;
+namespace OpenStudio\CmsBundle\Tests\Contract\ReadApi;
 
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Menu\Storage\MenuEntryValues;

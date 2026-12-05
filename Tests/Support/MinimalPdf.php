@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Support;
+namespace OpenStudio\CmsBundle\Tests\Support;
 
 /**
  * One-page PDFs written in memory, their cross-reference table included: no

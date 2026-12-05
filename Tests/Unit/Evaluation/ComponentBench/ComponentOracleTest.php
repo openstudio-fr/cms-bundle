@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Evaluation\ComponentBench;
+namespace OpenStudio\CmsBundle\Tests\Unit\Evaluation\ComponentBench;
 
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchCase;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\ComponentOracle;

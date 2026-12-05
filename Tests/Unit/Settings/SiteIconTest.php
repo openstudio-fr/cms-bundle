@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Settings;
+namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Settings\SiteIcon;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySiteIconSource;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemorySiteIconSource;
 
 /**
  * The icon is served on a public path, so what counts as an icon is decided

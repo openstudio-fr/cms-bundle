@@ -12,11 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Partial;
+namespace OpenStudio\CmsBundle\Tests\Unit\Partial;
 
 use OpenStudio\CmsBundle\Partial\MissingPartialPropException;
 use OpenStudio\CmsBundle\Partial\PartialProp;
 use OpenStudio\CmsBundle\Partial\PartialProps;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 

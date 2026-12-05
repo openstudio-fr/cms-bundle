@@ -16,8 +16,8 @@ namespace App\Tests\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoCatalogueItemTitles;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueItemTitlesContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Catalogue\CatalogueItemTitlesContract;
 
 /**
  * A Symfony host has no catalogue: no item is held, so none has a title.

@@ -16,6 +16,8 @@ namespace TheliaCMS\Tests\Integration\Front;
 
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Tests\Contract\Front\HomeAndSwitcherContract;
+use OpenStudio\CmsBundle\Tests\Contract\Front\PageServingContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
@@ -37,8 +39,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
-use TheliaCMS\Tests\Contract\Front\HomeAndSwitcherContract;
-use TheliaCMS\Tests\Contract\Front\PageServingContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

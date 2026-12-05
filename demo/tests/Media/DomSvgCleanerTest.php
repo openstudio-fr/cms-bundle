@@ -16,8 +16,8 @@ namespace App\Tests\Media;
 
 use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Symfony\Media\DomSvgCleaner;
+use OpenStudio\CmsBundle\Tests\Contract\Media\SvgCleanerContract;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Media\SvgCleanerContract;
 
 final class DomSvgCleanerTest extends TestCase
 {

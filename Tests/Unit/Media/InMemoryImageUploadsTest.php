@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media;
 
 use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
+use OpenStudio\CmsBundle\Tests\Contract\Media\ImageUploadsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryImageUploads;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Tests\Contract\Media\ImageUploadsContract;
-use TheliaCMS\Tests\Support\InMemoryImageUploads;
 
 /**
  * The double of the media intake of the page form plays the same contract as the adapters.

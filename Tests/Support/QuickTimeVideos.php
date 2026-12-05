@@ -12,10 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Support;
+namespace OpenStudio\CmsBundle\Tests\Support;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaLibrary\Service\LibraryImageFileNamer;
 
 /**
  * A QuickTime file made in memory: an `ftyp` box of the brand `qt  `, which
@@ -52,22 +51,5 @@ final class QuickTimeVideos
         fclose($handle);
 
         return $file;
-    }
-
-    /** Whether the TheliaLibrary installed stores QuickTime files (the tests of the conversion need it). */
-    public static function libraryStoresThem(): bool
-    {
-        return \in_array('video/quicktime', self::videoTypesOfTheLibrary(), true);
-    }
-
-    /**
-     * Read through a declared type: the constant differs from one release of
-     * TheliaLibrary to the next, and its value of the day is not the answer.
-     *
-     * @return list<string>
-     */
-    private static function videoTypesOfTheLibrary(): array
-    {
-        return LibraryImageFileNamer::VIDEO_MIME_TYPES;
     }
 }

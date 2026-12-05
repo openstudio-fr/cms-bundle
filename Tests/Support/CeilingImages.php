@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Support;
+namespace OpenStudio\CmsBundle\Tests\Support;
 
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;

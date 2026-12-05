@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Skill;
 
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;
+use OpenStudio\CmsBundle\Tests\Contract\Skill\SkillRowsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Skill\PropelSkillRows;
-use TheliaCMS\Tests\Contract\Skill\SkillRowsContract;
 
 /**
  * The skills on Thelia: rows of `cms_skill` through the Propel model of the

@@ -17,8 +17,8 @@ namespace App\Tests\Media;
 use OpenStudio\CmsBundle\Media\Admin\MediaCatalog;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTexts;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Support\MediaFiles;
 
 /**
  * Where an image stands in each language on a Symfony host: the active

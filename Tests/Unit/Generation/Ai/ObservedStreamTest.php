@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation\Ai;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
@@ -25,8 +25,8 @@ use OpenStudio\CmsBundle\Generation\Ai\ObservedStream;
 use OpenStudio\CmsBundle\Generation\Ai\StreamCutException;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
  * The text of a stream, told to the observer of the screen as a count of characters.

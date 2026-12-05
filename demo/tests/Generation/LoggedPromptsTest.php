@@ -20,8 +20,8 @@ use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
 use OpenStudio\CmsBundle\Symfony\Generation\AiUsageEntry;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
 use OpenStudio\CmsBundle\Symfony\Generation\LoggedPrompts;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\KeptPromptsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Generation\KeptPromptsContract;
 
 /**
  * The prompts the usage log of the bundle still keeps (`cms_ai_usage_log`, emptied by the purge of the AI after the days

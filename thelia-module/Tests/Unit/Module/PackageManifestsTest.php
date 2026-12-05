@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Module;
 
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * The two Composer packages of the repository: the bundle at the root (no package of Thelia) and the Thelia module in
@@ -39,8 +39,17 @@ final class PackageManifestsTest extends TestCase
         $bundle = $this->manifest(BundleFiles::path('composer.json'));
 
         self::assertSame('openstudio/cms-bundle', $bundle['name']);
-        self::assertSame('symfony-bundle', $bundle['type']);
-        self::assertSame(['OpenStudio\\CmsBundle\\' => 'src/'], $bundle['autoload']['psr-4']);
+        self::assertSame('library', $bundle['type']);
+        $mappings = $bundle['autoload']['psr-4'];
+        ksort($mappings);
+        self::assertSame(
+            [
+                'OpenStudio\\CmsBundle\\' => 'src/',
+                'OpenStudio\\CmsBundle\\Tests\\Contract\\' => 'Tests/Contract/',
+                'OpenStudio\\CmsBundle\\Tests\\Support\\' => 'Tests/Support/',
+            ],
+            $mappings,
+        );
         self::assertSame('1.0.x-dev', $bundle['extra']['branch-alias']['dev-main']);
 
         foreach (['require', 'suggest'] as $section) {

@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Http;
+namespace OpenStudio\CmsBundle\Tests\Unit\Http;
 
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
+use OpenStudio\CmsBundle\Tests\Contract\Http\ActivityLogContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryActivityLog;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Http\ActivityLogContract;
-use TheliaCMS\Tests\Support\InMemoryActivityLog;
 
 final class InMemoryActivityLogTest extends TestCase
 {

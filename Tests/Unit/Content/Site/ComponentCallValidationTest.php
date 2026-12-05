@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Site;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\HeadingSection;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;
@@ -20,10 +20,10 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryDrawableSections;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySiteComponents;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryDrawableSections;
-use TheliaCMS\Tests\Support\InMemorySiteComponents;
 
 /**
  * What the validator says of the components a template draws with

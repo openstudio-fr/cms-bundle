@@ -17,8 +17,8 @@ namespace App\Tests\Generation;
 use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Generation\Component\CatalogueSamples;
 use OpenStudio\CmsBundle\Symfony\Generation\NoCatalogueSamples;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\CatalogueSamplesContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Generation\CatalogueSamplesContract;
 
 /**
  * A Symfony application sells nothing: the sample of a component names no product, category or folder.

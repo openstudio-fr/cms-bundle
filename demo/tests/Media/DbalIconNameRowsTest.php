@@ -17,9 +17,9 @@ namespace App\Tests\Media;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
+use OpenStudio\CmsBundle\Tests\Contract\Media\IconNameRowsContract;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Media\IconNameRowsContract;
 
 /**
  * The icon names on a Symfony application: rows of `cms_icon` through DBAL.

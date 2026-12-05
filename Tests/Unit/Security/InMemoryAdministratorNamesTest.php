@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Security;
+namespace OpenStudio\CmsBundle\Tests\Unit\Security;
 
 use OpenStudio\CmsBundle\Security\AdministratorNames;
+use OpenStudio\CmsBundle\Tests\Contract\Security\AdministratorNamesContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorNames;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Security\AdministratorNamesContract;
-use TheliaCMS\Tests\Support\InMemoryAdministratorNames;
 
 /**
  * The double the unit tests of the core use holds to the contract of the port, as the adapters do.
