@@ -32,8 +32,40 @@ final class ThemeLoaderTest extends KernelTestCase
 
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
-        self::assertTrue($twig->getLoader()->exists('@TheliaCMSModule/front/consent.html.twig'));
-        self::assertTrue($twig->getLoader()->exists('@TheliaCMSModule/default-theme/base.html.twig'));
+        self::assertTrue($twig->getLoader()->exists('@OpenStudioCms/front/consent.html.twig'));
+        self::assertTrue($twig->getLoader()->exists('@OpenStudioCms/default-theme/base.html.twig'));
+    }
+
+    public function testTheBundleRegistersItsOwnNamespaceOnItsTemplatesFolder(): void
+    {
+        $native = self::getContainer()->get('twig.loader.native_filesystem');
+        self::assertInstanceOf(FilesystemLoader::class, $native);
+
+        $paths = array_map(realpath(...), $native->getPaths('OpenStudioCms'));
+        self::assertContains(realpath(\dirname(__DIR__, 3).'/templates'), $paths, 'TwigBundle gives the bundle `@OpenStudioCms` on its templates folder.');
+    }
+
+    public function testATemplateOfTheApplicationUnderTheBundleFolderReplacesTheTemplateOfTheBundle(): void
+    {
+        $native = self::getContainer()->get('twig.loader.native_filesystem');
+        self::assertInstanceOf(FilesystemLoader::class, $native);
+
+        // The demo has no `templates/bundles/` folder: the one TwigBundle looks for is made here and put first.
+        $override = sys_get_temp_dir().'/openstudio-cms-override-'.bin2hex(random_bytes(4));
+        mkdir($override.'/front', 0777, true);
+        file_put_contents($override.'/front/consent.html.twig', 'overridden by the application');
+
+        try {
+            $native->prependPath($override, 'OpenStudioCms');
+
+            $twig = self::getContainer()->get('twig');
+            self::assertInstanceOf(Environment::class, $twig);
+            self::assertSame('overridden by the application', $twig->render('@OpenStudioCms/front/consent.html.twig'));
+        } finally {
+            unlink($override.'/front/consent.html.twig');
+            rmdir($override.'/front');
+            rmdir($override);
+        }
     }
 
     public function testATemplateOfTheApplicationHidesTheSameTemplateOfTheTheme(): void
