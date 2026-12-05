@@ -1,0 +1,70 @@
+{
+    "name": "openstudio/cms-bundle",
+    "license": "LGPL-3.0-or-later",
+    "type": "symfony-bundle",
+    "description": "All-in-one CMS for Symfony applications: page tree, pages written from a brief through an AI platform, menus, forms and media. The core of the product, with its Symfony adapter; the Thelia adapter is the module thelia/cms-module.",
+    "require": {
+        "php": ">=8.3",
+        "doctrine/dbal": "^4.5",
+        "liip/imagine-bundle": "^2.13",
+        "mathiasreker/php-svg-optimizer": "^10.0",
+        "psr/log": "^3.0",
+        "smalot/pdfparser": "^2.13",
+        "symfony/asset": "^7.4",
+        "symfony/cache": "^7.4",
+        "symfony/clock": "^7.4|^8.0",
+        "symfony/config": "^7.4",
+        "symfony/console": "^7.4",
+        "symfony/dependency-injection": "^7.4",
+        "symfony/event-dispatcher": "^7.4",
+        "symfony/filesystem": "^7.4",
+        "symfony/finder": "^7.4",
+        "symfony/form": "^7.4",
+        "symfony/framework-bundle": "^7.4",
+        "symfony/html-sanitizer": "^7.4",
+        "symfony/http-client": "^7.4",
+        "symfony/http-foundation": "^7.4",
+        "symfony/http-kernel": "^7.4",
+        "symfony/options-resolver": "^7.4",
+        "symfony/process": "^7.4|^8.0",
+        "symfony/routing": "^7.4",
+        "symfony/security-bundle": "^7.4",
+        "symfony/security-csrf": "^7.4",
+        "symfony/string": "^7.4",
+        "symfony/translation": "^7.4",
+        "symfony/twig-bundle": "^7.4",
+        "symfony/ux-icons": "^2.36",
+        "symfony/ux-twig-component": "^2.36",
+        "symfony/validator": "^7.4|^8.0",
+        "symfony/yaml": "^7.4",
+        "twig/twig": "^3.21"
+    },
+    "suggest": {
+        "doctrine/orm": "^3.6.8, on a Symfony application: the tables of the Symfony adapter (`src/Symfony/`) are declared to its schema tool. Left out of `require` because a Thelia install, which cannot take it (its doctrine/collections is 1.x), mounts the bundle too.",
+        "doctrine/doctrine-bundle": "^2.13, on a Symfony application: the schema listeners of the Symfony adapter are DoctrineBundle listeners. Left out of `require` for the same reason as doctrine/orm.",
+        "symfony/ai-platform": "The AI of the generator: the gateway of the product asks the platform the application names (`openstudio_cms.ai`), with the bridge of its provider; without it, or without that configuration, there is no generator.",
+        "symfony/mailer": "Sends the mails of a form submission (to the recipients, the copy to the visitor); without it they are skipped and logged. Needs symfony/mime with it.",
+        "symfony/messenger": "Converts the videos of the media library on the bus of the application; without it the conversions run once the response is sent.",
+        "openstudio/ux-showcase-bundle": "Lists the sections of the catalogue as a library of the component showcase (^0.4 or ^0.5), each drawn in the theme of the site by the signed preview of the bundle."
+    },
+    "conflict": {
+        "openstudio/ux-showcase-bundle": "<0.4 || >=0.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "OpenStudio\\CmsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TheliaCMS\\Tests\\": "Tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}
