@@ -153,7 +153,7 @@ def check():
 
 
 def sh(command, timeout=1500):
-    return subprocess.run('flock /home/damien/workzone/OpenStudioCMS/var/suites.lock ' + command, shell=True, cwd=HOST, capture_output=True, text=True, timeout=timeout)
+    return subprocess.run('flock %s/var/suites.lock ' % HOST + command, shell=True, cwd=HOST, capture_output=True, text=True, timeout=timeout)
 
 
 def rename_cache():

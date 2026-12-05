@@ -21,8 +21,8 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-HOST = '/home/damien/workzone/OpenStudioCMS'
-LOCK = 'flock /home/damien/workzone/OpenStudioCMS/var/suites.lock '
+HOST = os.environ.get('CMS_HOST_DIR', '')
+LOCK = 'flock %s/var/suites.lock ' % HOST
 ANSI = re.compile(r'\x1b\[[0-9;]*m')
 DEMO_DIR = '/var/www/html/packages/cms-bundle/demo'
 DATABASE = 'DATABASE_URL="mysql://root:root@db:3306/cms_demo_test?serverVersion=10.11.0-MariaDB"'
@@ -156,6 +156,8 @@ def main():
     args = parser.parse_args()
     if args.check:
         sys.exit(check())
+    if not HOST or not os.path.isdir(HOST):
+        parser.error('the suites run in the Thelia host: set CMS_HOST_DIR to its directory (got %r)' % HOST)
     sys.exit(run([x for x in args.only.split(',') if x], args.tag))
 
 
