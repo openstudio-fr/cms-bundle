@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony\Twig;
 
+use OpenStudio\CmsBundle\Symfony\Settings\ListParameter;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Twig\Extension\AbstractExtension;
@@ -47,7 +48,7 @@ final class AdminFormThemesExtension extends AbstractExtension implements Global
             return self::THEMES;
         }
 
-        $configured = $this->parameters->get(SymfonyServices::ADMIN_FORM_THEMES);
+        $configured = ListParameter::read($this->parameters, SymfonyServices::ADMIN_FORM_THEMES);
 
         if (!\is_array($configured) || !array_is_list($configured) || [] === $configured) {
             throw new \InvalidArgumentException(\sprintf('The parameter "%s" must be a non-empty list of template names.', SymfonyServices::ADMIN_FORM_THEMES));

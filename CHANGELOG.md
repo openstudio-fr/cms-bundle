@@ -93,6 +93,15 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The list keys of `openstudio_cms:` may be given by an environment variable.** `countries`, `admin_form_themes` and
+  `theme.directories` take `%env(json:NAME)%` or `%env(csv:NAME)%`; the readers of the three parameters
+  (`Symfony/Settings/ListParameter`) check the value when it is first read and refuse one that is not valid, or a variable
+  that is missing or cannot be decoded, with the name of the parameter. A parameter set by hand is now checked the same way
+  (`openstudio_cms.countries` that is not a list of strings, a theme folder that is not a non-empty string used to be
+  cast or ignored). `ai` cannot be given by a variable, except the name of one model; its keys answer so with their name.
+  The host guide gives the three duties the plan left to it: the page that holds a form and a shared cache, the mails
+  without `symfony/mailer`, `framework.disallow_search_engine_index` in debug. See `docs/site/docs/configuration.md`,
+  `forms.md` and `getting-started.md`.
 - **The messages the core writes to the log begin with `OpenStudioCMS:`.** Twenty-five messages (the generators of pages,
   components and texts, the Content-Security-Policy listener and its report, the components of the site and of the theme)
   began with `TheliaCMS:`; they now take the one constant `OpenStudio\CmsBundle\Log\LogPrefix::CORE`. A Thelia log

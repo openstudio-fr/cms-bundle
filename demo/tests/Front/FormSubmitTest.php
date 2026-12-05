@@ -25,6 +25,8 @@ use OpenStudio\CmsBundle\Form\Storage\FormTexts;
 use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\Form\SubmissionCheckEvent;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
@@ -91,6 +93,37 @@ final class FormSubmitTest extends WebTestCase
         $again = $this->client->request('GET', '/p'.$page.'-fr');
         self::assertCount(0, $again->filterXpath('//p[contains(@class, "cms-form__sent")]'), 'Told once: a reload shows the form again.');
         self::assertCount(1, $again->filterXpath('//form[contains(@class, "cms-form__form")]'));
+    }
+
+    public function testAPageHoldingAFormIsNeverSharedWhateverTheCacheLifetimeAndAPageWithoutOneIs(): void
+    {
+        $settings = self::getContainer()->get('test.'.SettingStore::class);
+        self::assertInstanceOf(SettingStore::class, $settings);
+        $settings->set(CmsSettings::HTTP_CACHE_TTL, '600');
+
+        $this->aForm();
+        $withForm = $this->aPageHoldingTheForm();
+        $this->client->request('GET', '/p'.$withForm.'-fr');
+        $headers = $this->client->getResponse()->headers;
+
+        self::assertTrue($headers->hasCacheControlDirective('no-store'), 'Cache-Control: '.$headers->get('Cache-Control'));
+        self::assertTrue($headers->hasCacheControlDirective('private'));
+        self::assertFalse($headers->hasCacheControlDirective('s-maxage'));
+
+        $connection = $this->connection();
+        $connection->insert(DbalPageRows::TABLE, ['parent' => 0, 'visible' => 1]);
+        $plain = (int) $connection->lastInsertId();
+        $addresses = self::getContainer()->get('test.'.PageAddresses::class);
+        self::assertInstanceOf(PageAddresses::class, $addresses);
+        $connection->insert(DbalPageRows::TEXTS, ['id' => $plain, 'locale' => 'fr_FR', 'title' => 'Simple']);
+        $connection->insert(DbalPageContentRows::TABLE, ['page_id' => $plain, 'locale' => 'fr_FR', 'published_html' => '<p>Texte</p>', 'published_at' => '2026-01-02 10:00:00']);
+        $addresses->write($plain, 'fr_FR', 'p'.$plain.'-fr');
+
+        $this->client->request('GET', '/p'.$plain.'-fr');
+        $headers = $this->client->getResponse()->headers;
+
+        self::assertSame('600', (string) $headers->getCacheControlDirective('s-maxage'), 'Cache-Control: '.$headers->get('Cache-Control'));
+        self::assertTrue($headers->hasCacheControlDirective('public'));
     }
 
     public function testAFieldFilledInWronglyGoesBackToTheFormWithItsErrorAndWhatWasTyped(): void

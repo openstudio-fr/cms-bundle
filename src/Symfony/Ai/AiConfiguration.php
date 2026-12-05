@@ -115,6 +115,12 @@ final readonly class AiConfiguration
             throw new \InvalidArgumentException(\sprintf('openstudio_cms.ai: unknown key "%s", expected one of: %s.', (string) array_values($unknown)[0], implode(', ', self::KEYS)));
         }
 
+        foreach (self::KEYS as $key) {
+            if (self::isEnvironmentPlaceholder($values[$key] ?? null)) {
+                throw new \InvalidArgumentException(\sprintf('openstudio_cms.ai: "%s" cannot be given by an environment variable: the AI is wired when the container is built, which is before the variable is read. Only the name of a model (`models.fast`, `usages.<usage>`) may be one.', $key));
+            }
+        }
+
         $platform = $values['platform'] ?? null;
         $models = $values['models'] ?? [];
         $usages = $values['usages'] ?? [];
@@ -157,6 +163,15 @@ final readonly class AiConfiguration
     public static function rangeOf(UsageTier $tier): string
     {
         return strtolower($tier->name);
+    }
+
+    /**
+     * What Symfony puts in a configuration value written `%env(...)%` while the container is built (`env_<16 hex digits>_<processor and
+     * name>_<32 hex digits>`): the value itself is read when the container runs.
+     */
+    private static function isEnvironmentPlaceholder(mixed $value): bool
+    {
+        return \is_string($value) && 1 === preg_match('/^env_[0-9a-f]{16}_.+_[0-9a-f]{32}$/', $value);
     }
 
     private static function assertModel(mixed $model, string $key): void

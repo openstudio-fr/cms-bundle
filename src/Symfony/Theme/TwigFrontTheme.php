@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Symfony\Theme;
 
+use OpenStudio\CmsBundle\Symfony\Settings\ListParameter;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -62,13 +63,24 @@ final readonly class TwigFrontTheme implements FrontTheme
     public static function directoriesOf(ParameterBagInterface $parameters): array
     {
         $directories = $parameters->has(SymfonyServices::THEME_DIRECTORIES)
-            ? $parameters->get(SymfonyServices::THEME_DIRECTORIES)
+            ? ListParameter::read($parameters, SymfonyServices::THEME_DIRECTORIES)
             : [self::defaultDirectory()];
 
-        return array_values(array_map(
-            static fn (mixed $directory): string => rtrim((string) $directory, '/\\'),
-            \is_array($directories) ? $directories : [$directories],
-        ));
+        if (\is_string($directories) && '' !== $directories) {
+            $directories = [$directories];
+        }
+
+        if (!\is_array($directories) || !array_is_list($directories)) {
+            throw new \InvalidArgumentException(\sprintf('The parameter "%s" must be a list of folders, or one folder.', SymfonyServices::THEME_DIRECTORIES));
+        }
+
+        foreach ($directories as $directory) {
+            if (!\is_string($directory) || '' === $directory) {
+                throw new \InvalidArgumentException(\sprintf('The parameter "%s" must hold only non-empty folder names.', SymfonyServices::THEME_DIRECTORIES));
+            }
+        }
+
+        return array_map(static fn (string $directory): string => rtrim($directory, '/\\'), $directories);
     }
 
     public static function componentNamespaceOf(ParameterBagInterface $parameters): string

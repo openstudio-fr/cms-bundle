@@ -156,7 +156,10 @@ $container->extension('liip_imagine', ['driver' => 'gd']);
 `kernel.secret` also signs the stamp that each form carries and keys the hash of the throttle counters.
 
 !!! note "Robots header in debug"
-    `framework.disallow_search_engine_index` defaults to `kernel.debug`. When it is true, Symfony adds `X-Robots-Tag: noindex` to every response that has none, which hides the header a page writes itself. Set it to `false` in `dev` and `test`. The production environment does not add the header.
+    `framework.disallow_search_engine_index` defaults to `kernel.debug` (`FrameworkBundle` `Configuration`). When it is true, Symfony's `DisallowRobotsIndexingListener` adds `X-Robots-Tag: noindex` to every response that has none, so every page of the site is `noindex` in `dev` and `test`, including the ones that should be indexed. Set it to `false` there, as the demonstration host does. The production environment (debug off) does not add the header. Held by [`PageServingContract::testTheRobotsHeaderOfANoindexPageAndNoneOtherwise`](https://github.com/openstudio-fr/cms-bundle/blob/main/Tests/Contract/Front/PageServingContract.php), played by the demonstration host: with the option left on, an ordinary page answers `noindex` and the test fails.
+
+!!! note "Mails of the forms need `symfony/mailer`"
+    `symfony/mailer` (with `symfony/mime`) is a `suggest` of the bundle, not a requirement. Install it and set `framework.mailer.dsn` for the mails of a form to leave; the sender is `site.sender_address`. Without it nothing fails: the message is kept, the visitor is told it was sent, each mail is skipped and a `warning` naming the mail ("no mailer") is logged. Watch the log of a new site for that word. Held by [`demo/tests/Form/WithoutMailerTest`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Form/WithoutMailerTest.php). See [Forms](forms.md#mails).
 
 ## Database
 

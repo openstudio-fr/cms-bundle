@@ -23,6 +23,9 @@ The form drawn in a page posts to `POST /cms-form/{code}` (route `cms.form.submi
 
 A page that holds a form is answered `private, no-store`: each display carries a stamp that is good for one message, so a shared copy would drop the next visitor's message.
 
+!!! warning "Behind a CDN or a reverse proxy"
+    The header wins over `http_cache_ttl`: with a lifetime of 600 seconds and a visitor with no session, a page without a form is `public, s-maxage=600` and the page that holds a form is `private, no-store`. So that page reaches your application on every request, and a cache that counts on `s-maxage` for the whole site has no hit on it. Do not make the proxy cache it with a rule of its own (a forced lifetime, `Cache-Control` rewritten): the next visitor would be given the stamp of the first, and the stamp is spent by the first message (step 7 above). The `html` of the [read API](read-api.md) page answer carries the stamp too; no test says what its `Cache-Control` is for a page that holds a form, so keep that answer out of a shared cache until you have read the header on your own site. Held by [`demo/tests/Front/FormSubmitTest::testAPageHoldingAFormIsNeverSharedWhateverTheCacheLifetimeAndAPageWithoutOneIs`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Front/FormSubmitTest.php).
+
 ## Posting as JSON
 
 `POST /api/cms/forms/{code}` runs the same rule and answers 201, 422, 429, 410, 404 or 400. See [Read API](read-api.md#post-apicmsformscode).
