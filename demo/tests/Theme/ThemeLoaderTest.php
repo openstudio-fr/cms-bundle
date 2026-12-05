@@ -52,7 +52,7 @@ final class ThemeLoaderTest extends KernelTestCase
 
         // The demo has no `templates/bundles/` folder: the one TwigBundle looks for is made here and put first.
         $override = sys_get_temp_dir().'/openstudio-cms-override-'.bin2hex(random_bytes(4));
-        mkdir($override.'/front', 0777, true);
+        mkdir($override.'/front', 0o777, true);
         file_put_contents($override.'/front/consent.html.twig', 'overridden by the application');
 
         try {
