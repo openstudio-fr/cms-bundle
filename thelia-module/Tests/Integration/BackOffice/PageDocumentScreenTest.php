@@ -24,7 +24,7 @@ use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\TheliaLocalFiles;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
 
 /**
  * The Documents tab of the edit screen of a page: files added, described in

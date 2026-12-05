@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\TheliaLocalFiles;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
 
 /**
  * The unit of work of the deletion of a page type: its model goes with it in one transaction, and the files of the

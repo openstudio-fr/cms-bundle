@@ -34,7 +34,7 @@ use OpenStudio\CmsBundle\Tests\Contract\Admin\LinkedPagesScreenContract;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\PageDocumentScreenContract;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\PageScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\TheliaLocalFiles;
+use TheliaCMS\Tests\Support\TheliaLocalFiles;
 
 /**
  * The page screens on Thelia, requested over HTTP by an administrator: the contracts of the list, the settings, the
