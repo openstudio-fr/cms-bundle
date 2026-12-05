@@ -93,6 +93,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The templates of the core are named `@OpenStudioCms/…`.** Screens, front templates, partials and the default theme
+  of the bundle read each other by that Twig namespace where they used `@TheliaCMSModule/…`. On Thelia both names serve
+  the same `templates/` folder (`@TheliaCMSModule` stays for the templates of the module itself); on a Symfony host the
+  bundle gives `@OpenStudioCms`, and a template of the same path under `templates/bundles/OpenStudioCmsBundle/` of the
+  application replaces the one of the bundle. A Symfony host whose templates name `@TheliaCMSModule/…` changes them.
 - **The demonstration host runs on the bundle class alone.** Its kernel registers `OpenStudioCmsBundle`, gives the
   configuration `openstudio_cms` and imports the routes of the bundle, where it called `CoreServices::configure()`,
   `SymfonyServices::configure()` and `SymfonyRoutes::configure()` and set nine parameters. The three methods stay public and
