@@ -35,7 +35,7 @@ use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
 use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * A component made in the back office: asked for, looked at in the theme,

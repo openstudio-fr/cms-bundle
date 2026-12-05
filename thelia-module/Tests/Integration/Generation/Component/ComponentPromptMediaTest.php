@@ -24,7 +24,7 @@ use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

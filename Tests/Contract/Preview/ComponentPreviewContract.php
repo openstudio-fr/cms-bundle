@@ -24,7 +24,7 @@ use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Symfony\Component\DomCrawler\Crawler;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\GivesComponentCandidates;
-use OpenStudio\CmsBundle\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The signed frame that draws a component of the catalogue or a candidate (`cms.component.preview`), requested over HTTP

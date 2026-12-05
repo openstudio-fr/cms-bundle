@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Content\Partial\PartialSection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use OpenStudio\CmsBundle\Tests\Unit\Partial\FakeDescribedPartial;
-use OpenStudio\CmsBundle\Tests\Unit\Partial\FakePartial;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 
 /**
  * What the section picker and the components screen say about a block of live

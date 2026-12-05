@@ -49,7 +49,7 @@ use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
 use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * `thelia_cms:component-bench:run`, played against the fake gateway: what a

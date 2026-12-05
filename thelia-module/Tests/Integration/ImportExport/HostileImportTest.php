@@ -33,7 +33,7 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * An export file is not a trusted author: whoever can hand one to the import

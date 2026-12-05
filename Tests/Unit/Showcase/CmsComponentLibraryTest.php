@@ -36,8 +36,8 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 use OpenStudio\CmsBundle\Tests\Unit\Content\FakeSection;
-use OpenStudio\CmsBundle\Tests\Unit\Content\Site\PriceTable;
-use OpenStudio\CmsBundle\Tests\Unit\Partial\FakePartial;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 
 /**
  * The library of the component showcase over a catalogue of every origin: what is listed, under which status and group,

@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Content\Partial\PartialSection;
 use OpenStudio\CmsBundle\Partial\PartialProp;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use OpenStudio\CmsBundle\Tests\Unit\Partial\FakePartial;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 
 /**
  * What a block of live content starts with when it is added by hand from the

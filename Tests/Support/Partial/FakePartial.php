@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace OpenStudio\CmsBundle\Tests\Unit\Partial;
+namespace OpenStudio\CmsBundle\Tests\Support\Partial;
 
 use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
 use OpenStudio\CmsBundle\Partial\PartialProp;

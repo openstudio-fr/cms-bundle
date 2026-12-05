@@ -35,7 +35,7 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\ComponentScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The screens of the components on Thelia, in the layout of its back office: the contract of the screens (what they

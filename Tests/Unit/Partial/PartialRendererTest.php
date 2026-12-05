@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Partial\PartialProps;
 use OpenStudio\CmsBundle\Partial\PartialRegistry;
 use OpenStudio\CmsBundle\Partial\PartialRenderer;
 use OpenStudio\CmsBundle\Partial\UnknownPartialException;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\Request;

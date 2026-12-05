@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace OpenStudio\CmsBundle\Tests\Unit\Content\Site;
+namespace OpenStudio\CmsBundle\Tests\Support\Component;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
 

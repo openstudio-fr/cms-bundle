@@ -25,7 +25,7 @@ use OpenStudio\CmsBundle\Partial\PartialProp;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Partial\FakePartial;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 
 /**
  * The partials of the site reach a document as sections: the page stores the

@@ -21,7 +21,7 @@ use OpenStudio\CmsBundle\Content\SectionProviderInterface;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use PHPUnit\Framework\TestCase;
-use OpenStudio\CmsBundle\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 final class SectionCatalogPrototypeTest extends TestCase
 {

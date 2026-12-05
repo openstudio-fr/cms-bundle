@@ -30,8 +30,6 @@ use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use OpenStudio\CmsBundle\Tests\Contract\Preview\ComponentPreviewContract;
 
-require_once __DIR__.'/../../../Tests/Unit/Content/Site/PriceTable.php';
-
 /**
  * The signed frame of a component on a Symfony application: the contract of the frame, the same as on Thelia. The
  * administrator of the host is signed in; a test that needs no session clears the cookies of the browser.

@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Content\Site;
 use OpenStudio\CmsBundle\Content\ImageSlot;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use PHPUnit\Framework\TestCase;
 
 /**

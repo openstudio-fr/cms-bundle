@@ -23,7 +23,7 @@ use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Symfony\Component\DomCrawler\Crawler;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The frame that draws any component of the catalogue in the theme, with its

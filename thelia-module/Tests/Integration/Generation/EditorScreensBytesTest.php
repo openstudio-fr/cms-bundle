@@ -24,7 +24,7 @@ use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The HTML of the screens of the content editor and of the components (the editor of a page, the editor of a page of a

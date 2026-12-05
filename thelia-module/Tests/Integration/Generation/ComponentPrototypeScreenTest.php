@@ -41,7 +41,7 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
 use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * A component prototyped from the content screen of a page: asked in the

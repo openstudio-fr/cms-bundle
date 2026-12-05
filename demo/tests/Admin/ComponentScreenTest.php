@@ -34,9 +34,7 @@ use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\ComponentScreenContract;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
-
-require_once __DIR__.'/../../../Tests/Unit/Content/Site/PriceTable.php';
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The screens of the components on a Symfony application, in the minimal layout of the bundle: the contract of the

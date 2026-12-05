@@ -35,7 +35,7 @@ use TheliaCMS\Evaluation\ComponentBench\ComponentBenchCheckCommand;
 use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryDrawableSections;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * `thelia_cms:component-bench:check`: the oracle applied to the files of a

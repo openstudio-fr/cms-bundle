@@ -55,7 +55,7 @@ use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
 use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * A request becomes a component the site can keep, through the schema of the

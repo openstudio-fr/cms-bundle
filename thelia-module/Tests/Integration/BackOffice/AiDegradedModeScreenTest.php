@@ -34,7 +34,7 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
 use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The back office when the AI of the shop cannot serve the module: every button, link,

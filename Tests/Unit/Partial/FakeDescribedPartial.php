@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Partial;
 
 use OpenStudio\CmsBundle\Partial\DescribedPartialInterface;
 use OpenStudio\CmsBundle\Partial\PartialDefinitionInterface;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 
 /**
  * A {@see FakePartial} that also says what it does, in the words it is given.

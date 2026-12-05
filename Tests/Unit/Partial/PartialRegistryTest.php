@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Partial;
 
 use OpenStudio\CmsBundle\Partial\PartialRegistry;
+use OpenStudio\CmsBundle\Tests\Support\Partial\FakePartial;
 use PHPUnit\Framework\TestCase;
 
 /**

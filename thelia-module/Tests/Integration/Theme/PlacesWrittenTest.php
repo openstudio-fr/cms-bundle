@@ -36,7 +36,7 @@ use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Script\PropelScriptRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use TheliaCMS\TheliaCMS;
 use TwigEngine\Service\ThemeHookRenderer;
 
