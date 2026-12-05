@@ -43,8 +43,8 @@ use Twig\Environment;
 #[Route('/admin/cms/tags', name: 'admin.cms.tags.')]
 final readonly class CmsTagAdminController
 {
-    private const string LIST_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/tags/list.html.twig';
-    private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/tags/edit.html.twig';
+    private const string LIST_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/tags/list.html.twig';
+    private const string EDIT_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/tags/edit.html.twig';
 
     public function __construct(
         private Environment $twig,

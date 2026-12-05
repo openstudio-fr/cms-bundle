@@ -283,7 +283,7 @@ final class CmsExtension extends AbstractExtension
 
         $context = $this->documentBlock->context($links, $locale);
 
-        return $this->templates->render('cms-page-documents', '@TheliaCMSModule/front/cms-page-documents.html.twig', [
+        return $this->templates->render('cms-page-documents', '@OpenStudioCms/front/cms-page-documents.html.twig', [
             'cms_page_documents_block' => [
                 'documents' => $context['documents'],
                 'page' => $page,

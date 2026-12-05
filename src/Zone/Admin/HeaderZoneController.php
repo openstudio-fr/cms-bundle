@@ -36,7 +36,7 @@ use Twig\Environment;
 #[Route('/admin/cms/zones/header', name: 'admin.cms.zones.header', methods: ['GET', 'POST'])]
 final readonly class HeaderZoneController
 {
-    private const string TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/zones/header.html.twig';
+    private const string TEMPLATE = '@OpenStudioCms/backOffice/default-twig/zones/header.html.twig';
 
     public function __construct(
         private Environment $twig,

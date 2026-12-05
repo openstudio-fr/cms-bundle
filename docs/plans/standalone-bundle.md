@@ -2944,6 +2944,44 @@ Not done: a Messenger worker is proven by a kernel that boots without request no
 `config/packages/openstudio_cms.yaml` in the demonstration; `yaml` configuration of the tree is not played by a test (the
 tree is processed from arrays); `SiteMediaLibraryFill` listeners kept.
 
+### The Twig namespace of the core (lot 8B1, 2026-12-05)
+
+What went in, on main `bb353f16`:
+- Rule: a template takes the namespace of the place its file lives in after 8C1. A template of the core (named by `src/`,
+  by another template of the core or by the demonstration) is `@OpenStudioCms`; a template only files of the Thelia adapter
+  name stays `@TheliaCMSModule`.
+- `src/`: 47 usages in 32 files renamed (`git grep -n TheliaCMSModule -- src` is empty). `ThemeLoader::MODULE_NAMESPACE` is
+  `'OpenStudioCms'` and keeps its `addPath` line (`HandWiredKernel` relies on it until 8D; with the bundle registered the native
+  loader of TwigBundle comes first on the same folder).
+- Templates of the core: 93 usages in 27 files renamed; none left in `templates/`.
+- Thelia adapter: `Theme/OpenStudioCmsTemplatesCompiler` (registered next to `CmsAdminTemplatesCompiler` in `TheliaCMS.php`) adds
+  `@OpenStudioCms` on `templates/` of the module; `@TheliaCMSModule` stays for Thelia. Proven by
+  `Tests/Integration/Theme/OpenStudioCmsNamespaceTest` (both namespaces on the same folder, same file by both names).
+- Templates of the adapter, kept under `@TheliaCMSModule` (8C1 moves them): `backOffice/default-twig/catalogue/tab.html.twig`
+  (`ItemContentTabHook`), `backOffice/default-twig/dashboard/block.html.twig` (`CmsDashboardHook`),
+  `backOffice/default-twig/documentation/_link.html.twig` (`CmsDocumentationLinkHook`), `backOffice/default-twig/side-nav.html.twig`
+  (`CmsSideNavHook`), `front/edit-button.html.twig` (`EditButtonPlaceWriter`), `front/cms-item-preview.html.twig`
+  (`ItemPreviewController`), `front/sections/toolkit/{all,icons}.html.twig` (`SectionStories`, and `SiteIconRenderingTest`).
+  Every other template of `templates/` outside `frontOffice/flexy` and `cms-admin` is named by the core.
+- Override by the host: `demo/tests/Theme/ThemeLoaderTest` puts a temporary folder before the bundle with `prependPath(…,
+  'OpenStudioCms')` (the demonstration has no `templates/bundles/`) and proves it replaces `front/consent.html.twig`; the
+  documentation names `templates/bundles/OpenStudioCmsBundle/` because of it.
+- Kept as it was, `ThemeLoaderTest`: `getPaths('TheliaCMSModule')` is `[]` (the old name has left Symfony). Added: the native
+  loader carries `OpenStudioCms` on `<root>/templates`, and `HandWiredKernelTest` resolves `@OpenStudioCms/front/consent.html.twig`
+  by `ThemeLoader` alone.
+- Docs: `front-output.md`, `status.md`, `upgrading.md`, `CHANGELOG.md` (`[Unreleased]`, Changed).
+
+Sabotage `tools/measure/sabotage-8b1.py` (`--check`: 12 mutations, not applying 0, .keep left 0): demo 9 (8 red, 1 green), integration
+3 (3 red), unit 1 (1 red). Green, read: `CC-const` (the consent writer): no test of the demonstration draws the consent place, the
+scripts screen being closed on Symfony; the path is unreached there, the change is equivalent for every test.
+
+Suites on the head (`var/measure/*-8b1-final.out`): unit 3889, integration 3850 (7 skipped, 1 incomplete), demo 2366 (6 skipped),
+demo with `variables_order = GPCS` 2366, `lint:container` of the four variants, stan, cs, `composer validate --strict`, audit,
+docs `--strict`: green.
+
+Not done: the templates of the adapter are not moved (8C1); the override is proven with a prepended folder, not with a real
+`templates/bundles/OpenStudioCmsBundle/` of an application.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

@@ -30,7 +30,7 @@ final readonly class CmsPageRenderer
 {
     public const string CONTENT_THEME_TEMPLATE = 'cms-page-content-preview';
 
-    public const string CONTENT_MODULE_TEMPLATE = '@TheliaCMSModule/front/cms-page-content-preview.html.twig';
+    public const string CONTENT_MODULE_TEMPLATE = '@OpenStudioCms/front/cms-page-content-preview.html.twig';
 
     public function __construct(
         private ThemeTemplateRenderer $templates,

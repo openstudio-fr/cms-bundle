@@ -19,8 +19,8 @@ use Twig\Loader\FilesystemLoader;
 
 /**
  * The Twig loader of the bundle: the folders of the front theme (the theme first, then the themes it inherits from),
- * their `components/` under the namespace of the components, and the `templates/` of the bundle under `TheliaCMSModule`,
- * the namespace the module templates are named by on every host, and the minimal layout of the screens of the
+ * their `components/` under the namespace of the components, and the `templates/` of the bundle under `OpenStudioCms`,
+ * the namespace the templates of the core are named by on every host, and the minimal layout of the screens of the
  * back office under `CmsAdmin`.
  *
  * Defined by `SymfonyServices` and tagged `twig.loader` with a priority below the native loader of the application: a
@@ -30,7 +30,7 @@ use Twig\Loader\FilesystemLoader;
 final class ThemeLoader extends FilesystemLoader
 {
     /** The namespace of the templates of the module. */
-    public const string MODULE_NAMESPACE = 'TheliaCMSModule';
+    public const string MODULE_NAMESPACE = 'OpenStudioCms';
 
     /** The namespace of the layout of the screens: a host that draws its own back office maps it to its folder and wins. */
     public const string ADMIN_NAMESPACE = 'CmsAdmin';

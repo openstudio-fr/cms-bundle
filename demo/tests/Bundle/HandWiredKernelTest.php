@@ -22,6 +22,7 @@ use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Twig\Environment;
 
 /**
  * The three methods a host called before the bundle class, `CoreServices::configure()`, `SymfonyServices::configure()` and
@@ -58,6 +59,22 @@ final class HandWiredKernelTest extends TestCase
             // The route exists (a menu that is not there is a 404 of the API, not a route that is not found).
             self::assertStringContainsString('application/json', (string) $response->headers->get('Content-Type'), (string) $response->getContent());
             self::assertSame('noindex', $response->headers->get('X-Robots-Tag'));
+        } finally {
+            $kernel->shutdown();
+        }
+    }
+
+    public function testTheTemplatesOfTheCoreResolveUnderTheirNamespaceByTheBundleLoaderAlone(): void
+    {
+        $kernel = new HandWiredKernel('test', true);
+        $kernel->boot();
+
+        try {
+            self::assertArrayNotHasKey('OpenStudioCmsBundle', $kernel->getBundles(), 'The host registers no bundle.');
+
+            $twig = $kernel->getContainer()->get('test.service_container')->get('twig');
+            \assert($twig instanceof Environment);
+            self::assertTrue($twig->getLoader()->exists('@OpenStudioCms/front/consent.html.twig'), 'ThemeLoader gives the namespace.');
         } finally {
             $kernel->shutdown();
         }

@@ -34,7 +34,7 @@ use Twig\Environment;
 #[Route('/admin/cms/linked-pages', name: 'admin.cms.linked_pages')]
 final readonly class LinkedPagesController
 {
-    private const string TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/linked-pages/_list.html.twig';
+    private const string TEMPLATE = '@OpenStudioCms/backOffice/default-twig/linked-pages/_list.html.twig';
 
     public function __construct(
         private Environment $twig,

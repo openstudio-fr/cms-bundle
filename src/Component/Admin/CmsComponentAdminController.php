@@ -47,7 +47,7 @@ final readonly class CmsComponentAdminController
     /** The origins in the order of the filter buttons and of the rows: the components made on this site first. */
     private const array ORIGINS = ['site', 'theme', 'module', 'partial'];
 
-    private const string LIST_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/components/list.html.twig';
+    private const string LIST_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/components/list.html.twig';
 
     public function __construct(
         private Environment $twig,

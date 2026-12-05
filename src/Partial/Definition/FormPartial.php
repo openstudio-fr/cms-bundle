@@ -79,7 +79,7 @@ final readonly class FormPartial implements PartialDefinitionInterface, Describe
 
     public function fallbackTemplate(): string
     {
-        return '@TheliaCMSModule/front/partials/form.html.twig';
+        return '@OpenStudioCms/front/partials/form.html.twig';
     }
 
     public function props(): array

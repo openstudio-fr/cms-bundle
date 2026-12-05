@@ -44,8 +44,8 @@ use Twig\Environment;
 #[Route('/admin/cms/forms/{id}/submissions', name: 'admin.cms.forms.', requirements: ['id' => '\d+'])]
 final readonly class CmsSubmissionAdminController
 {
-    private const string TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/forms/submissions.html.twig';
-    private const string SUMMARY_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/forms/summary.html.twig';
+    private const string TEMPLATE = '@OpenStudioCms/backOffice/default-twig/forms/submissions.html.twig';
+    private const string SUMMARY_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/forms/summary.html.twig';
 
     public function __construct(
         private Environment $twig,

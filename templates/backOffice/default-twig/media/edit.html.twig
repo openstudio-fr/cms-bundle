@@ -105,7 +105,7 @@
                 <div class="card mt-3" data-testid="cms-media-icon">
                     <div class="card-header">{{ 'Icon'|trans({}, 'theliacms') }} <code>{{ item.iconTag }}</code></div>
                     <div class="card-body d-flex flex-column gap-3">
-                        {% include '@TheliaCMSModule/backOffice/default-twig/media/_icon_citations.html.twig' with { citation: icon_citation, always: true } only %}
+                        {% include '@OpenStudioCms/backOffice/default-twig/media/_icon_citations.html.twig' with { citation: icon_citation, always: true } only %}
 
                         {% if may_update %}<form method="post" class="d-flex flex-column gap-2" data-testid="cms-icon-rename"
                               action="{{ path('admin.cms.media.icon_rename', list_parameters|merge({ id: item.id, edit_locale: edit_locale })) }}">
@@ -157,7 +157,7 @@
                             </li>
                         {% endfor %}
                         {% for usage in item_usages %}
-                            {{ include('@TheliaCMSModule/backOffice/default-twig/media/_item_usage.html.twig', { usage: usage, edit_locale: edit_locale }, false) }}
+                            {{ include('@OpenStudioCms/backOffice/default-twig/media/_item_usage.html.twig', { usage: usage, edit_locale: edit_locale }, false) }}
                         {% endfor %}
                     </ul>
                 {% endif %}

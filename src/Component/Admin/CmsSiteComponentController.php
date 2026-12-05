@@ -68,7 +68,7 @@ final readonly class CmsSiteComponentController
     /** The code of a component of the site, as its addresses carry it. */
     private const string CODE = '[A-Z][A-Za-z0-9]{1,39}';
 
-    private const string TEMPLATES = '@TheliaCMSModule/backOffice/default-twig/components/site/';
+    private const string TEMPLATES = '@OpenStudioCms/backOffice/default-twig/components/site/';
 
     public function __construct(
         private Environment $twig,

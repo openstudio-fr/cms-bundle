@@ -20,7 +20,7 @@ The templates are found by [`ThemeLoader`](https://github.com/openstudio-fr/cms-
 
 1. Each folder of `openstudio_cms.theme_directories`, without namespace.
 2. The `components/` folder of each of them, under the namespace `openstudio_cms.theme_namespace` (`@OpenStudioTheme` by default).
-3. The `templates/` folder of the bundle, under `@TheliaCMSModule` (a name that changes at step 8).
+3. The `templates/` folder of the bundle, under `@OpenStudioCms`. With the bundle registered, TwigBundle gives the same folder the same name (the loader of the bundle adds it too, which a host that registers no bundle relies on), and a template of the same path under `templates/bundles/OpenStudioCmsBundle/` of your application replaces the one of the bundle.
 4. The layout of the screens, under `@CmsAdmin` (see [Back-office screens](back-office.md)).
 
 So a template is taken from, first to last:
@@ -36,9 +36,9 @@ You do not need a `twig.paths` entry for the bundle.
 A page of type `recipe` is drawn by the first template found among ([`PageTemplateResolver`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Page/PageTemplateResolver.php)):
 
 1. `cmspage-recipe.html.twig` of the theme
-2. `@TheliaCMSModule/front/cmspage-recipe.html.twig`
+2. `@OpenStudioCms/front/cmspage-recipe.html.twig`
 3. `cmspage.html.twig` of the theme
-4. `@TheliaCMSModule/front/cmspage.html.twig`
+4. `@OpenStudioCms/front/cmspage.html.twig`
 
 The template receives `cms_page` (the page) and `cms_head` (its head). The template of the bundle, [`templates/front/cmspage.html.twig`](https://github.com/openstudio-fr/cms-bundle/blob/main/templates/front/cmspage.html.twig), extends `base.html.twig`, fills the blocks `title`, `body_class` and `body`, draws the title as the only `h1`, the fields, the documents block and the content, and fires four places with `{page: cms_page}`: `cmspage.top`, `cmspage.content.before`, `cmspage.content.after`, `cmspage.bottom`. A theme that ships its own `cmspage.html.twig` keeps the class `cms-page-content` on the content, which the site typography is scoped to.
 

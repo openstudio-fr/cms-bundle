@@ -226,7 +226,7 @@ final readonly class MaintenanceListener
         // front-office page follows the language the visitor is reading the
         // site in. On this page the two are rarely the same, since the request
         // never reached the router.
-        return $this->twig->render('@TheliaCMSModule/front/maintenance.html.twig', [
+        return $this->twig->render('@OpenStudioCms/front/maintenance.html.twig', [
             'locale' => $this->languages->visitor()->locale,
             'title' => $this->translator->trans('The site is closed for maintenance', [], TranslationDomain::NAME),
             'message' => str_replace(

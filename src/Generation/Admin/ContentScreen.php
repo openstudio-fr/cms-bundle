@@ -61,7 +61,7 @@ final readonly class ContentScreen
     /** The query parameter that names the component prototyped from the screen (a row of the ledger). */
     public const string CANDIDATE = 'component';
 
-    private const string TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/content/edit.html.twig';
+    private const string TEMPLATE = '@OpenStudioCms/backOffice/default-twig/content/edit.html.twig';
 
     /** How much of a section is quoted in the list of sections. */
     private const int EXCERPT_LENGTH = 110;

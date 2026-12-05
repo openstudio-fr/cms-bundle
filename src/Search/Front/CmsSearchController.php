@@ -38,7 +38,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class CmsSearchController
 {
     private const string TEMPLATE = 'cms-search';
-    private const string FALLBACK = '@TheliaCMSModule/front/cms-search.html.twig';
+    private const string FALLBACK = '@OpenStudioCms/front/cms-search.html.twig';
     private const int PER_PAGE = 10;
 
     public function __construct(

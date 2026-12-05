@@ -84,7 +84,7 @@ final readonly class PageListPartial implements PartialDefinitionInterface, Desc
 
     public function fallbackTemplate(): string
     {
-        return '@TheliaCMSModule/front/partials/page-list.html.twig';
+        return '@OpenStudioCms/front/partials/page-list.html.twig';
     }
 
     public function props(): array

@@ -53,9 +53,9 @@ use Twig\Environment;
 #[Route('/admin/cms/menus', name: 'admin.cms.menus.')]
 final readonly class CmsMenuAdminController
 {
-    private const string LIST_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/menus/list.html.twig';
-    private const string CONFIRM_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/menus/confirm.html.twig';
-    private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/menus/edit.html.twig';
+    private const string LIST_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/menus/list.html.twig';
+    private const string CONFIRM_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/menus/confirm.html.twig';
+    private const string EDIT_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/menus/edit.html.twig';
 
     /** What the `source` of a realignment says for the shared menu: a locale is never this. */
     private const string SHARED_SOURCE = 'shared';

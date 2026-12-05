@@ -5,7 +5,7 @@
 
 {% block head_extra %}
     <style>
-        {% include '@TheliaCMSModule/backOffice/default-twig/_filter_bar.css.twig' %}
+        {% include '@OpenStudioCms/backOffice/default-twig/_filter_bar.css.twig' %}
     </style>
 {% endblock %}
 
@@ -42,9 +42,9 @@
     {% endembed %}
 
     {% set list_route = 'admin.cms.forms.submissions' %}
-    {% include '@TheliaCMSModule/backOffice/default-twig/forms/_submission_filters.html.twig' %}
+    {% include '@OpenStudioCms/backOffice/default-twig/forms/_submission_filters.html.twig' %}
 
-    {% include '@TheliaCMSModule/backOffice/default-twig/forms/_submission_statuses.html.twig' %}
+    {% include '@OpenStudioCms/backOffice/default-twig/forms/_submission_statuses.html.twig' %}
 
     {% if submissions is empty %}
         <div class="card">

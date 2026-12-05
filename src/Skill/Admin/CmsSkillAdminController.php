@@ -39,8 +39,8 @@ use Twig\Environment;
 #[Route('/admin/cms/skills', name: 'admin.cms.skills.')]
 final readonly class CmsSkillAdminController
 {
-    private const string LIST_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/skills/list.html.twig';
-    private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/skills/edit.html.twig';
+    private const string LIST_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/skills/list.html.twig';
+    private const string EDIT_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/skills/edit.html.twig';
 
     public function __construct(
         private Environment $twig,

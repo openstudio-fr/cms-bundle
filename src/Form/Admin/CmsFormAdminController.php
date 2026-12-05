@@ -48,8 +48,8 @@ use Twig\Environment;
 #[Route('/admin/cms/forms', name: 'admin.cms.forms.')]
 final readonly class CmsFormAdminController
 {
-    private const string LIST_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/forms/list.html.twig';
-    private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/forms/edit.html.twig';
+    private const string LIST_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/forms/list.html.twig';
+    private const string EDIT_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/forms/edit.html.twig';
 
     public function __construct(
         private Environment $twig,

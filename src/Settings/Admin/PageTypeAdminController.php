@@ -54,9 +54,9 @@ use Twig\Environment;
 #[Route('/admin/cms/settings/page-types', name: 'admin.cms.settings.page_types.')]
 final readonly class PageTypeAdminController
 {
-    private const string TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/settings/page-types.html.twig';
+    private const string TEMPLATE = '@OpenStudioCms/backOffice/default-twig/settings/page-types.html.twig';
 
-    private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/settings/page-type-edit.html.twig';
+    private const string EDIT_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/settings/page-type-edit.html.twig';
 
     public function __construct(
         private Environment $twig,

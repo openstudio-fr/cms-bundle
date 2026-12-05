@@ -78,7 +78,7 @@ final readonly class TwigFrontTheme implements FrontTheme
             : self::DEFAULT_NAMESPACE;
     }
 
-    /** The `templates/` folder of the bundle, read under the namespace `TheliaCMSModule`. */
+    /** The `templates/` folder of the bundle, read under the namespace `OpenStudioCms`. */
     public static function moduleTemplates(): string
     {
         return \dirname(__DIR__, 3).'/templates';

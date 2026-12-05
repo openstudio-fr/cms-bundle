@@ -24,7 +24,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Bundle class | `OpenStudio\CmsBundle\OpenStudioCmsBundle`: registered in `bundles.php`, configured under `openstudio_cms:`, routes imported by the type `openstudio_cms`. `CoreServices::configure()`, `SymfonyServices::configure()` and `SymfonyRoutes::configure()` stay public and work as before until the pre-release. A process with no request and no command (a Messenger worker) has the media library from the boot of the kernel | |
 | Doctrine migrations | None shipped. The host generates them with `doctrine:migrations:diff` from the schema listeners of the bundle (35 tables) | Step 8 |
 | Translations of the bundle | Not loaded on a Symfony host. Texts show in English unless the host ships them in its own `theliacms` translation domain (`demo/translations/theliacms.fr_FR.php` covers 11 messages) | Step 8 (final domain and catalogue) |
-| Final names | The Twig namespace of the bundle templates is `TheliaCMSModule`, the translation domain `theliacms`, some service tags start with `thelia_cms.`. These names will change | Step 8 |
+| Final names | The Twig namespace of the bundle templates is `OpenStudioCms`. The translation domain is still `theliacms` and some service tags still start with `thelia_cms.`: these names will change | Step 8 |
 
 ## Front output
 

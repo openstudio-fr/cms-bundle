@@ -81,7 +81,7 @@ final class TheliaFrontThemeTest extends IntegrationTestCase
     protected function namespacedTemplate(): array
     {
         return [
-            'template' => '@TheliaCMSModule/front/component-preview-refusal.html.twig',
+            'template' => '@OpenStudioCms/front/component-preview-refusal.html.twig',
             'context' => ['locale' => 'fr_FR', 'title' => 'Refused', 'problems' => ['First problem', 'Second problem']],
             'contains' => ['<title>Refused</title>', '<li>First problem</li>', '<li>Second problem</li>'],
         ];

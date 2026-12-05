@@ -155,7 +155,7 @@ final class TwigFunctionsWrittenTest extends CmsIntegrationTestCase
         $published = $this->getService(PublishedPageRepository::class)->find((int) $page->getId(), $this->locale());
         self::assertNotNull($published);
         $head = $this->getService(PageHeads::class)->of($published);
-        $html = $this->getService(ThemeTemplateRenderer::class)->renderTemplate('@TheliaCMSModule/front/cmspage.html.twig', ['cms_page' => $published, 'cms_head' => $head]);
+        $html = $this->getService(ThemeTemplateRenderer::class)->renderTemplate('@OpenStudioCms/front/cmspage.html.twig', ['cms_page' => $published, 'cms_head' => $head]);
         $crawler = new Crawler($html);
 
         $text = 'body class: '.$crawler->filter('body')->attr('class')."\n";

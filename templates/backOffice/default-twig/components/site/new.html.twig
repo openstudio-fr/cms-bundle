@@ -23,7 +23,7 @@
     <div class="card">
         <div class="card-body">
             {% if may_ask and cms_ai_available('theliacms.component') and cms_route_exists('admin.cms.components.site.generate') %}
-                {{ include('@TheliaCMSModule/backOffice/default-twig/components/site/_request_form.html.twig', {
+                {{ include('@OpenStudioCms/backOffice/default-twig/components/site/_request_form.html.twig', {
                     testid: 'cms-site-component-request',
                     label: 'What the component is for'|trans({}, 'theliacms'),
                     placeholder: 'A table of two to four plans side by side, each with its name, its price per month, what it includes, and one plan put forward.'|trans({}, 'theliacms'),

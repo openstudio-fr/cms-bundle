@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     {{ theme_hook('layout.head.top') }}
     {% if cms_head is defined %}
-        {% include '@TheliaCMSModule/front/partials/page-head.html.twig' with {head: cms_head} only %}
+        {% include '@OpenStudioCms/front/partials/page-head.html.twig' with {head: cms_head} only %}
     {% else %}
         <title>{% block title %}{% endblock %}</title>
     {% endif %}

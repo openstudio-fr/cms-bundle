@@ -58,7 +58,7 @@ use Twig\Environment;
  */
 final readonly class ComponentPreviewController
 {
-    private const string REFUSAL_TEMPLATE = '@TheliaCMSModule/front/component-preview-refusal.html.twig';
+    private const string REFUSAL_TEMPLATE = '@OpenStudioCms/front/component-preview-refusal.html.twig';
 
     public function __construct(
         private ComponentPreviewLink $links,

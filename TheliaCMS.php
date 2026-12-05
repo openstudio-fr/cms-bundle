@@ -186,6 +186,7 @@ use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Settings\TheliaSiteIconSource;
 use TheliaCMS\Skill\PropelSkillRows;
 use TheliaCMS\Storage\PropelTransactionBoundary;
+use TheliaCMS\Theme\OpenStudioCmsTemplatesCompiler;
 use TheliaCMS\Theme\TheliaFrontTheme;
 use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 use TheliaCMS\Webhook\PageWebhooks;
@@ -526,7 +527,7 @@ class TheliaCMS extends BaseModule
 
     public static function getCompilers(): array
     {
-        return [new CmsAdminResourcesCompiler(), new WebhookEventsCompiler(), new CmsAdminTemplatesCompiler()];
+        return [new CmsAdminResourcesCompiler(), new WebhookEventsCompiler(), new CmsAdminTemplatesCompiler(), new OpenStudioCmsTemplatesCompiler()];
     }
 
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void

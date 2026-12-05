@@ -42,8 +42,8 @@ use Twig\Environment;
 #[Route('/admin/cms/scripts', name: 'admin.cms.scripts.')]
 final readonly class CmsScriptAdminController
 {
-    private const string LIST_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/scripts/list.html.twig';
-    private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/scripts/edit.html.twig';
+    private const string LIST_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/scripts/list.html.twig';
+    private const string EDIT_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/scripts/edit.html.twig';
 
     public function __construct(
         private Environment $twig,

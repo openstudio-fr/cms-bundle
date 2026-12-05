@@ -79,7 +79,7 @@
                         </td>
                         <td class="text-nowrap text-end">
                             {% if item.usageCount > 0 %}
-                                {% include '@TheliaCMSModule/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'media', key: item.id, count: item.usageCount, text: item.usageCount, subject: item.title, testid: 'cms-media-usage-open-' ~ item.id } only %}
+                                {% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'media', key: item.id, count: item.usageCount, text: item.usageCount, subject: item.title, testid: 'cms-media-usage-open-' ~ item.id } only %}
                             {% else %}
                                 <span class="text-body-secondary">{{ 'Not used yet'|trans({}, 'theliacms') }}</span>
                             {% endif %}

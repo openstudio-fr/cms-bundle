@@ -288,12 +288,12 @@
 
 {# The last theme of the list wins: the rows of this form come from the
    module's theme, the widgets from the back-office theme. #}
-{% form_theme form with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_section_form_theme.html.twig']) only %}
+{% form_theme form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_section_form_theme.html.twig']) only %}
 {# `component` names the component of the section: the scripts bind what is
    specific to one (the framing of the highlights) by it, not by the name of
    the form, which carries the id of the section. #}
 {{ form_start(form, { attr: { 'data-cms-section-form': '', 'data-cms-component': component, novalidate: 'novalidate' } }) }}
-    {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+    {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
     <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
     {{ _self.fields(form) }}
     <div class="cms-content__edit-actions">

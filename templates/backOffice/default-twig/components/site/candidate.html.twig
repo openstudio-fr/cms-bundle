@@ -74,7 +74,7 @@
                 {% endif %}
 
                 <div class="cms-content__actions">
-                    {{ include('@TheliaCMSModule/backOffice/default-twig/content/_preview_choices.html.twig', {
+                    {{ include('@OpenStudioCms/backOffice/default-twig/content/_preview_choices.html.twig', {
                         page_url: preview_url,
                         content_url: preview_url ~ '?' ~ constant('OpenStudio\\CmsBundle\\Preview\\PreviewLink::CONTENT_ONLY') ~ '=1',
                         widths: preview_widths,
@@ -95,7 +95,7 @@
 
             {# This page replaces the whole body block, so the flash messages of
                the layout are rendered here. #}
-            {{ include('@TheliaCMSModule/backOffice/default-twig/_toasts.html.twig', { extra: [] }) }}
+            {{ include('@OpenStudioCms/backOffice/default-twig/_toasts.html.twig', { extra: [] }) }}
 
             <div class="cms-content__stage">
                 <aside class="cms-content__panel" aria-label="{{ 'The version proposed'|trans({}, 'theliacms') }}">
@@ -103,12 +103,12 @@
                     <p class="text-muted small">{{ component.description }}</p>
                     {% if may_make and kept_code and pages > 0 %}
                         <p class="small">{{ 'Used by %count% page(s): keeping this version draws their drafts again with it; published pages change at their next publication.'|trans({ '%count%': pages }, 'theliacms') }}
-                        {% include '@TheliaCMSModule/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'component', key: 'Site:' ~ kept_code, count: pages, text: 'See the pages'|trans({}, 'theliacms'), subject: 'Site:' ~ kept_code, testid: 'cms-site-candidate-pages-open' } only %}</p>
+                        {% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'component', key: 'Site:' ~ kept_code, count: pages, text: 'See the pages'|trans({}, 'theliacms'), subject: 'Site:' ~ kept_code, testid: 'cms-site-candidate-pages-open' } only %}</p>
                     {% endif %}
 
                     {% if may_ask and cms_ai_available('theliacms.component') and cms_route_exists('admin.cms.components.site.generate') %}
                         <section class="cms-content__section">
-                            {{ include('@TheliaCMSModule/backOffice/default-twig/components/site/_request_form.html.twig', {
+                            {{ include('@OpenStudioCms/backOffice/default-twig/components/site/_request_form.html.twig', {
                                 testid: 'cms-site-component-change',
                                 hidden: { candidate: candidate.logId },
                                 label: 'Ask a change'|trans({}, 'theliacms'),
@@ -121,7 +121,7 @@
 
                     <section class="cms-content__section">
                         <h2 class="cms-content__heading">{{ 'Props'|trans({}, 'theliacms') }}</h2>
-                        {{ include('@TheliaCMSModule/backOffice/default-twig/components/_props.html.twig', { bare: true }) }}
+                        {{ include('@OpenStudioCms/backOffice/default-twig/components/_props.html.twig', { bare: true }) }}
                     </section>
 
                     {# Long, and read now and then: folded. #}
@@ -175,7 +175,7 @@
     {% if may_ask and cms_ai_available('theliacms.component') and cms_route_exists('admin.cms.components.site.generate') %}
         <div class="card">
             <div class="card-body">
-                {{ include('@TheliaCMSModule/backOffice/default-twig/components/site/_request_form.html.twig', {
+                {{ include('@OpenStudioCms/backOffice/default-twig/components/site/_request_form.html.twig', {
                     testid: 'cms-site-component-request',
                     hidden: kept_code ? { component: kept_code } : {},
                     label: 'Ask again'|trans({}, 'theliacms'),
