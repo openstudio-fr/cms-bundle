@@ -101,8 +101,8 @@ try {
     await dialog.locator('[data-cms-text-brief-text]').fill('A short welcome for the visitors of a bread workshop.');
     await dialog.locator('[data-cms-text-brief-write]').click();
     const preview = dialog.locator('[data-cms-text-brief-preview]');
-    // Read by its text, not by its visibility: the sheet of the Symfony layout has no `.d-none`, so the preview and the cost
-    // line are in the dialog before any answer.
+    // Read by its text, not by its visibility: the preview and the cost line are in the dialog before any answer (hidden by
+    // `.d-none` until then).
     const came = await page.waitForFunction(() => (document.querySelector('[data-cms-text-brief-preview]')?.textContent || '').trim() !== '', null, { timeout: 60000 }).then(() => true, () => false);
 
     if (!came) {

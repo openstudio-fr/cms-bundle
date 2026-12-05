@@ -3219,6 +3219,48 @@ English. The two rows of "Left open at the end of step 5" about them read "Settl
   `composer validate`, audit, `lint:container` (four variants), `lint:translations` and docs `--strict` green. No assertion
   removed or changed.
 
+Lot 8F4 (branch `fix/step8-symfony-layout-d-none`): `.d-none` in the sheet of the Symfony layout (seen by 7G, in the "Not
+done" of the 7G block; it has no row in "Left open at the end of step 5", so no row gets "Settled in 8F").
+
+- Sheet. `templates/backOffice/default-twig/assets/cms-admin.css` gets `.d-none { display: none !important; }` and, after it,
+  the three breakpoint forms the templates write beside it (`grep -rnoE "\bd-(sm|md|lg|xl|xxl)-"` over `templates` and
+  `src`: nothing else): `d-md-block` (768 px, the filter spacers of the media list), `d-lg-block` (992 px, the gap column
+  of the lossy SVG previews), `d-xl-table-cell` (1200 px, the Type column of the pages and the Tags column of the media), all
+  `!important` as in Bootstrap and after `.d-none` so that they win above their width. No template changed. Without the
+  breakpoint forms the fix would have hidden those columns at every width.
+- Thelia unchanged: the sheet is linked by `templates/admin/default/base.html.twig` only (`grep -rn "cms-admin\.css"` over
+  `src`, `templates`, `thelia-module`), the Thelia layout has Bootstrap, and `ComponentScreenContractTest` already holds
+  that its pages do not load the script of the same layout; the byte tests of the screens (integration suite) are green
+  and unchanged.
+- Test: `demo/tests/Admin/LayoutStylesheetTest` (2 cases) reads the sheet as the route of the bundle serves it: `.d-none`
+  with `display: none !important`, and each breakpoint form after it at its width.
+- Browser (`var/measure/browser-8f4/check.js`, Playwright, 1440 px, the demo served on `cms_demo_browser` with `DEMO_AI=demo`;
+  `browser-8f4-before.out` serves the sheet of `main` by route interception, `browser-8f4-after.out` the branch; captures
+  `before-*.png` and `after-*.png`): 34 measures, 20 as expected before (14 hidden parts drawn), 34 as expected after, no
+  page error or console error. One block per screen, the files they come from in brackets: pages list (`pages/list`: Type
+  column at 1440 and 1000 px); media list (`media/list`, `_table`, `media-upload.js`: upload list, "done" bar, spacers at
+  1440, 1000 and 600 px, Tags column in list view; gesture: a file refused by its type shows the upload list); media edit
+  (`media/edit`, `media-sheet.js`: replace preview and video hidden; gesture: a chosen image shows the preview, the video
+  stays hidden); SVG preparation (`media/prepare`: gap column at 1440 and 900 px, lossy mode); page settings
+  (`pages/_documents`, `page-documents.js`, `page-actions.js`, `rich-text-brief.js`, `media-picker.js`: "done" bar, the six
+  `.d-none` parts of the text brief dialog hidden then Preview, Replace and Insert shown after an answer, Save and Save and
+  publish hidden on the Documents tab and shown again, the file field of the picker hidden); components
+  (`components/list` inline script: the filter by origin hides 2 of 7 rows and "all" brings them back). No element that
+  was meant to be seen became invisible (every "shown" measure holds after).
+- Seen, not changed. (1) `cms-admin.js` switches the tabs but never fires Bootstrap's `shown.bs.tab`, which `page-actions.js`
+  listens to: on a Symfony host Save and Save and publish stay visible on the Documents tab; the browser check fires the
+  event by hand to measure the class. (2) After Documents then General, the capture `after-page-edit-brief-answered.png`
+  shows the documents block under the general form: not measured, to look at. (3) `btn-outline-success` is not in the sheet
+  (the Publish button of a page is bare text). (4) The 404 of `/image-library/1` and `/2` in the browser database: no file on
+  this disk (media folder emptied by the demo suite), the same before and after.
+- Sabotage `tools/measure/sabotage-8f4.py` (`--check` "not applying: 0 .keep left: 0"): 8 mutations, 8 red, 0 green
+  (`sabotage-8f4.out`): `.d-none` removed, without `!important`, showing instead of hiding; each of the three breakpoint
+  forms removed; the wide one moved to 1600 px; `.d-none` put after `.d-md-block`.
+- Suites (`*-8f4-final.out`, 14:57 to 15:10): bundle 3193, module unit 713, integration 3857 (7 skipped, 1 incomplete), demo
+  2401 (+2, `LayoutStylesheetTest`; 6 skipped, also with `variables_order=GPCS`); both PHPStan, both styles,
+  `composer validate`, audit, `lint:container` (four variants), `lint:translations` and docs `--strict` green. No assertion
+  removed or changed. The comment of `text-brief-cost.mjs` that said the sheet had no `.d-none` is corrected.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
