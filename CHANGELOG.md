@@ -212,6 +212,20 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
+## [2.43.1] - 2026-12-04
+
+### Fixed
+
+- **The address proposed for a new page at the top level shows again** as its
+  title is typed. With the parent page field left empty, the proposal answered
+  400 and the screen said the address could not be computed.
+- **The content screen no longer tells a profile it may publish when it may
+  not.** A profile without the right on the generator reads a notice above the
+  draft; it said "Your profile may read this screen and publish" even to a
+  profile without the right to publish. That profile now reads "Your profile
+  may read this screen, not ask the generator to write."; a profile that may
+  publish reads the notice as before.
+
 ## [2.43.0] - 2026-12-02
 
 ### Added

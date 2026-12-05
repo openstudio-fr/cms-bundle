@@ -2667,6 +2667,15 @@ TheliaCMS published three fixes on 2026-12-02 (pull requests 256 to 258 of Theli
 - Proved. Each fix undone in turn turns a new case red (`var/measure/sabotage-m243.py`, 7 mutations, 7 red: `sabotage-m243.out`, `.second.out` for the quoted `#` replayed on its own line). The date of `ContentPublishHeaderTest` cannot be made red on MariaDB, which truncates: it was red once on MySQL 8 in the CI of pull request 85.
 - Suites (journals `*-m243-review*.out` of `var/measure/`, caches renamed, demo `test-<hash>` and media too): unit 3658 (92249 assertions; the 9 new cases), integration 3608 (21801, 7 skipped, 1 incomplete), demo 1905 (26588, same with `variables_order=GPCS`), each new test alone, PHPStan, coding standard, container lint clean.
 
+### Merge of TheliaCMS 2.43.1 (lot 8M, 2026-12-05)
+
+TheliaCMS published 2.43.1 on 2026-12-04 (pull requests 261 and 262 of TheliaCMS; 260 was merged here with 2.43.0). Merged before step 8 moves anything, so that the move starts with no gap.
+
+- What comes in. 262: the address proposed for a new page at the top level, its parent field posted empty, answered 400. The fix was written here first, in 6F3 (`0ec694a6`), then sent to TheliaCMS: the code and its case `AddressProposalScreenTest::testAParentLeftEmptyIsTheTopLevel` were already on main, identical. 261: the notice of the content screen to a profile without the right on the generator said "may read this screen and publish" to a profile that may not publish; `content/edit.html.twig` now chooses the sentence by `may_publish`, one key more in `I18n/en_US.php` and `I18n/fr_FR.php`, two assertions in `ContentScreenTest` (one in an existing case, one new case).
+- Where it lands. `CmsPageAdminController` is in the core since 6C2b (`src/Page/Admin/`); git followed it. Conflicts: one line of it (the locale read as `->locale` here, `->getLocale()` there: the core's kept) and `[Unreleased]` of the CHANGELOG (the chantier's entries kept, the published section below them). `Config/module.xml` takes 2.43.1.
+- Symfony. The template of the content screen is shared and `ContentScreen` gives `may_publish` on both hosts: the notice reads the same on Symfony; no case of `ContentScreenContract` plays it (the new case is on Thelia, as in TheliaCMS).
+- Proved. The fix of 261 undone both ways turns a case red (`var/measure/sabotage-8m-*.out`: the old sentence always, the new one always; base green).
+
 ### CI repair (2026-12-01)
 
 Actions was blocked by billing from 2026-11-23 to 2026-12-01 and about 60 PRs were merged on the DDEV suites only (MariaDB 10.11, the lock of the host, the php.ini of DDEV); the first CI run after it failed on 6 jobs of 7 with every local suite green. Six causes, none a defect of the shipped code:
