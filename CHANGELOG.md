@@ -243,6 +243,14 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Fixed
 
+- **The parts a screen hides stay hidden on the minimal layout of a Symfony host.** Its sheet (`cms-admin.css`) had no
+  `.d-none`: the upload list and the "done" bar of the media list and of the documents of a page, the preview of the file
+  that replaces a medium, the status, preview, cost line, Replace and Insert of the dialog that writes a text from a brief,
+  the file field of the media picker and the empty column of the SVG previews were drawn from the start, and a script that
+  shows one again by removing the class had nothing to undo. The sheet now has `.d-none` and the three breakpoint forms
+  the screens write beside it (`d-md-block`, `d-lg-block`, `d-xl-table-cell`, at 768, 992 and 1200 px), so the Type column
+  of the pages and the Tags column of the media show again only from 1200 px, as on Thelia. Thelia, which has Bootstrap and
+  does not load that sheet, is unchanged.
 - **The cards of the sections in the left column of the content editor no longer draw the type of a section over its
   links** on the minimal layout of a Symfony host. Without an icon font the links (move, copy, remove) say their words,
   a row too long to sit beside the type: it now goes under it (`cms-admin.css`). Thelia, which keeps its icons and does
