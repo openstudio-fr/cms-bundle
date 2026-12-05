@@ -622,6 +622,7 @@ final class ContentScreenTest extends AdminScreenTestCase
 
         $screen = $this->screen($this->url($page->getId()));
         self::assertSame(1, $screen->filter('[data-testid="cms-content-no-right"]')->count());
+        self::assertStringContainsStringIgnoringCase('publi', $screen->filter('[data-testid="cms-content-no-right"]')->text(), 'The notice says what the profile may still do: publish.');
         self::assertNotNull($screen->filter('[data-testid="cms-content-generate"]')->attr('disabled'), 'The button is off without the right.');
         self::assertSame(0, $screen->filter('[data-testid="cms-content-change"]')->count());
 
@@ -630,6 +631,21 @@ final class ContentScreenTest extends AdminScreenTestCase
         self::assertSame([], $this->api->requests);
 
         self::assertSame(302, $this->send('POST', $this->publishUrl($page->getId()), ['_token' => $token, 'draft_version' => $this->draftVersionOf($screen)]), 'Publishing takes the right to publish, which this profile has.');
+    }
+
+    public function testTheNoticeOfAProfileWithoutTheGeneratorPromisesNoPublicationItMayNotMake(): void
+    {
+        $page = $this->createPage('Neither generator nor publication', published: false);
+        $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
+            CmsResources::PAGE => [AccessManager::VIEW, AccessManager::UPDATE],
+        ]));
+
+        $screen = $this->screen($this->url($page->getId()));
+        $notice = $screen->filter('[data-testid="cms-content-no-right"]');
+
+        self::assertSame(1, $notice->count(), 'The profile is told it may not ask the generator.');
+        self::assertStringNotContainsStringIgnoringCase('publi', $notice->text(), 'Nor told it may publish: it may not.');
+        self::assertSame(0, $screen->filter('[data-testid="cms-content-publish"]')->count());
     }
 
     public function testAPageInTheBinHasNoContentScreen(): void

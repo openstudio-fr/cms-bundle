@@ -188,7 +188,7 @@
                 {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_notice.html.twig') }}
                 {% if not may_generate and brief_form %}
                     <div class="alert alert-secondary small" role="status" data-testid="cms-content-no-right">
-                        {{ 'Your profile may read this screen and publish, not ask the generator to write.'|trans({}, 'theliacms') }}
+                        {% if may_publish %}{{ 'Your profile may read this screen and publish, not ask the generator to write.'|trans({}, 'theliacms') }}{% else %}{{ 'Your profile may read this screen, not ask the generator to write.'|trans({}, 'theliacms') }}{% endif %}
                     </div>
                 {% endif %}
 
