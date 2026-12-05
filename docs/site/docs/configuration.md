@@ -20,7 +20,7 @@ A value that is not valid is refused when the container is built, with the name 
 | `theme.directories` | list of strings, or one string | The default theme of the bundle | Sets `openstudio_cms.theme_directories` |
 | `theme.namespace` | string, without `@` | `OpenStudioTheme` | Sets `openstudio_cms.theme_namespace` |
 | `theme.heading_looks` | bool | `false` | Sets `openstudio_cms.theme_heading_looks` |
-| `site` | map | See [Site](#site) | The values a Thelia shop keeps in its own configuration (the former [`SiteConfiguration`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/SiteConfiguration.php)) |
+| `site` | map | See [`SiteConfiguration`](#siteconfiguration) | The values a Thelia shop keeps in its own configuration (the former [`SiteConfiguration`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/SiteConfiguration.php)) |
 | `ai` | map | Absent: no generator | `openstudio_cms.ai`, the AI of the generator: see [`openstudio_cms.ai`](#openstudio_cmsai) |
 
 ```yaml
@@ -87,7 +87,7 @@ The `ai` key of the tree, built with `AiConfiguration::fromArray()` (the `$ai` a
 | `effort` | `none` or `anthropic` | `none` | How the effort of a request reaches the platform: `anthropic` sends `output_config.effort`, `none` drops it |
 | `reference_file_judge` | `block` or `off` | `block` | Whether a file joined to a brief or to the request of a component is judged before the call: `block` refuses the call when the file reads as instructions or the judge cannot say, `off` judges no file |
 
-## Site
+## `SiteConfiguration`
 
 The `site` key of the tree: the values a Thelia shop keeps in its own configuration, and six settings of the product that no screen writes. Every key is optional. They are the arguments of [`SiteConfiguration`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/SiteConfiguration.php), which a host that calls `SymfonyServices::configure()` by hand builds itself.
 
