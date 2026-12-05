@@ -3032,6 +3032,54 @@ the locale of the POST, which has no language of its own on Symfony (the form sh
 Left open: Thelia 3.5 `local/I18n` overrides of the shop (step 9): the shop's own translations of a core key must be read for the
 domain `openstudio_cms` too, and the documentation must say where they go.
 
+### The split (lot 8C1, 2026-12-05)
+
+Layout (branch `feat/step8-split`, moves by `git mv` first, then the edits):
+
+- The root is the bundle `openstudio/cms-bundle` (type `symfony-bundle`, `OpenStudio\CmsBundle\` in `src/`, `branch-alias`
+  `dev-main` as `1.0.x-dev`): `src/`, `templates/` without the adapter ones, `translations/`, `skills/`, `assets/`, `demo/`,
+  `docs/`, `tools/`, `Tests/{Contract,Support,Unit,PHPStan,Fixtures/inline-svg}`. Its `require` names no package of Thelia
+  (`PackageManifestsTest` holds it). `doctrine/orm` and `doctrine/doctrine-bundle` are `suggest`: a Thelia host locks
+  `doctrine/collections` 1.8.0 and cannot install them, and only `src/Symfony/` uses them; a Symfony host requires them itself
+  (the demo does, `getting-started.md` says so). The other `suggest` entries are the optional ports: `symfony/ai-platform`,
+  `symfony/mailer`, `symfony/messenger`, `openstudio/ux-showcase-bundle` (with its `conflict` outside `>=0.4 <0.6`).
+- `thelia-module/` is `thelia/cms-module` (type `thelia-module`, `installer-name` `TheliaCMS`, `TheliaCMS\` as `""`), which
+  requires `openstudio/cms-bundle ^1.0@dev`: the adapter directories, `TheliaCMS.php`, `Config/`, `Tests/{Unit (26 files),
+  Integration,Browser,Accessibility}`, `templates/frontOffice/flexy`, `templates/cms-admin`, eight adapter templates and the
+  PHPUnit and PHPStan configurations. Its `suggest` entries are the Thelia modules it can use.
+- The module finds the folders of the bundle by `\dirname((new \ReflectionClass(OpenStudioCmsBundle::class))->getFileName(), 2)`,
+  never by a path relative to itself (`OpenStudioCmsTemplatesCompiler`, `CoreTranslationsCompiler`, `ComponentBenchRunCommand`);
+  the tests read it through `Tests/Support/BundleFiles`. `@OpenStudioCms` is the `templates/` of the bundle only and
+  `@TheliaCMSModule` the one of the module (decided: no union of the two folders under both names; the three expectations of
+  `OpenStudioCmsNamespaceTest` that said the opposite were rewritten, with more assertions).
+- Host: two `path` repositories (`packages/cms-bundle/thelia-module`, and `packages/cms-bundle` with `options.versions`
+  `openstudio/cms-bundle` `1.0.x-dev`), `thelia/cms-module` and `openstudio/cms-bundle` required as `*@dev` (a `@dev` flag of a
+  dependency is ignored), and `autoload-dev` of `TheliaCMS\Tests\` on both `Tests/` folders (the `autoload-dev` of a dependency
+  is never read). The demo requires the bundle by a `path` repository on `..`.
+- Assets: Thelia copies assets only from `templates/backOffice/<theme>/assets/` of the module, and the scripts stay in one
+  place, the folder of the bundle. `TheliaAdminAssets` no longer calls `module_asset()`: it copies the source to
+  `public/assets/backOffice/default-twig/TheliaCMS/<path>` when it differs and returns the address `module_asset()` gave. The
+  bytes tests pass with no fixture recorded again.
+- CI (`ci.yml`, never run: GitHub is closed to this repository): validate and audit of both packages, the host mounted by the two
+  `path` repositories, the line of the bundle taken out of `config/bundles.php` (see below). Replay of TheliaCMS `2.43.0..2.43.1`
+  (`var/measure/8c1-replay.out`): every renamed file is followed by `-X find-renames`; what conflicts is content (the `CHANGELOG`
+  sections, and two lines the ports changed: the translation domain, `->locale`), as in every merge of a version.
+
+Suites: unit 3894, integration 3856 (7 skipped, 1 incomplete), demo 2370 (6 skipped); `composer validate --strict` of both
+`composer.json` valid. Sabotage `tools/measure/sabotage-8c1.py`: 13 mutations (unit 7, integration 6, demo 1, `BF-root` on two
+sides), all red on their side, among them `TA-no-copy` (the adapter of the assets installs no copy).
+
+Not done:
+
+- Symfony Flex registers `OpenStudioCmsBundle` in the `config/bundles.php` of a Thelia host as it installs a `symfony-bundle`
+  package, and the host no longer boots (`sign_in_route` must be configured). The CI step removes the line; 8C2 makes the bundle
+  type `library`.
+- `release.yml` stays off: the shared workflow reads `Config/module.xml` at the root, which is now `thelia-module/Config/module.xml`.
+- `ShippedSkillsTest` and `StandInPageListenerSymmetryTest` are bundle tests that read files of the module (`thelia-module/Skill/skills/`,
+  `thelia-module/Vitrine/NotFoundPageListener.php`): 8C2 moves them to the module.
+- `README.md` and `docs/developing.md` still speak of `local/modules/TheliaCMS` (inherited from TheliaCMS, left as is).
+- `.gitattributes` `export-ignore` was written by hand and never tested on an archive.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

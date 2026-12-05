@@ -81,7 +81,7 @@ Then run `composer update openstudio/cms-bundle`. Composer links the checkout in
 !!! warning "Keep the whole checkout"
     The code reads files outside `src/`, relative to its own folder: `templates/` (the page templates, the default theme, the layout of the screens), `assets/` (`blocks.css`, `embed.js`), `skills/` and `templates/backOffice/default-twig/` (the screens and their scripts). Install the whole repository, never a copy of `src/` alone.
 
-`doctrine/orm` and `doctrine/doctrine-bundle` are only `suggest` entries of the root `composer.json`, because a Thelia install, which cannot take them, mounts the bundle too: a Symfony application requires them itself, as in the list above.
+A Symfony application must require `doctrine/orm` and `doctrine/doctrine-bundle` itself, as in the list above: the bundle does not install them for you. They are only `suggest` entries of the root `composer.json`, because a Thelia install mounts the same package and cannot take them (the shop locks `doctrine/collections` 1.8, which `doctrine/orm` refuses), and only the Symfony adapter under `src/Symfony/` uses them. Without them the container does not build on a Symfony host.
 
 ## Bundles to register
 
