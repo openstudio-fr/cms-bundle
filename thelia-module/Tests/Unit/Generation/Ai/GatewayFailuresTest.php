@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use TheliaCMS\Tests\Support\InMemoryCallCosts;
+use TheliaCMS\Tests\Support\BundleFiles;
 use TheliaCMS\Tests\Support\ScriptedGateway;
 
 /**
@@ -72,7 +73,7 @@ final class GatewayFailuresTest extends TestCase
     public function testTheTurnsMessagesAreTranslatedInBothLanguages(): void
     {
         foreach (['en_US', 'fr_FR'] as $locale) {
-            $messages = require \dirname(__DIR__, 4).'/translations/openstudio_cms.'.$locale.'.php';
+            $messages = require BundleFiles::path('translations/openstudio_cms.'.$locale.'.php');
 
             foreach (['The model made more than %turns% turns without answering with a document.', 'The model made more than %turns% turns without answering with a text.'] as $key) {
                 self::assertArrayHasKey($key, $messages, $locale);
@@ -176,7 +177,7 @@ final class GatewayFailuresTest extends TestCase
      */
     public function testEverySentenceIsInBothCatalogues(): void
     {
-        $root = \dirname(__DIR__, 4);
+        $root = BundleFiles::root();
         $english = require $root.'/translations/openstudio_cms.en_US.php';
         $french = require $root.'/translations/openstudio_cms.fr_FR.php';
         $sources = [$root.'/src/Generation/Ai/GatewayFailures.php', $root.'/src/Generation/PageGenerator.php', $root.'/src/Generation/Text/TextGenerator.php', $root.'/src/Generation/Component/ComponentGenerator.php'];

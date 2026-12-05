@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Locale;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Test\IntegrationTestCase;
+use TheliaCMS\Tests\Support\BundleFiles;
 use TheliaCMS\TheliaCMS;
 
 /**
@@ -71,7 +72,8 @@ final class CoreTranslationsTest extends IntegrationTestCase
      */
     private function catalogue(string $file): array
     {
-        $catalogue = require \dirname(__DIR__, 3).'/'.$file;
+        $root = str_starts_with($file, 'translations/') ? BundleFiles::root() : \dirname(__DIR__, 3);
+        $catalogue = require $root.'/'.$file;
         self::assertIsArray($catalogue);
 
         return $catalogue;

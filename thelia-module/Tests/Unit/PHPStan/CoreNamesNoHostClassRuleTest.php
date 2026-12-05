@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Unit\PHPStan;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use TheliaCMS\Tests\PHPStan\CoreNamesNoHostClassRule;
+use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * @extends RuleTestCase<CoreNamesNoHostClassRule>
@@ -30,7 +31,7 @@ final class CoreNamesNoHostClassRuleTest extends RuleTestCase
 
     public function testAClassOrAConstantOfAHostNamedInTheCoreIsRefused(): void
     {
-        $this->analyse([__DIR__.'/../../PHPStan/data/core-names-host.php'], [
+        $this->analyse([BundleFiles::path('Tests/PHPStan/data/core-names-host.php')], [
             ['Propel\Runtime\Connection\ConnectionInterface is not a class the core may name: the core names no class of a host.', 17],
             ['Thelia\Model\Lang is not a class the core may name: the core names no class of a host.', 18],
             ['Thelia\Model\Lang is not a class the core may name: the core names no class of a host.', 22],
@@ -42,11 +43,11 @@ final class CoreNamesNoHostClassRuleTest extends RuleTestCase
 
     public function testTheCoreMayNameItselfPhpAndTheLibrariesOfASymfonyApplication(): void
     {
-        $this->analyse([__DIR__.'/../../PHPStan/data/core-clean.php'], []);
+        $this->analyse([BundleFiles::path('Tests/PHPStan/data/core-clean.php')], []);
     }
 
     public function testTheTheliaAdapterMayNameThelia(): void
     {
-        $this->analyse([__DIR__.'/../../PHPStan/data/adapter-names-host.php'], []);
+        $this->analyse([BundleFiles::path('Tests/PHPStan/data/adapter-names-host.php')], []);
     }
 }

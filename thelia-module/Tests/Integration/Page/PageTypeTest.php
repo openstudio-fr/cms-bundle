@@ -33,6 +33,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * The type of a page: the list the site keeps, the template it picks, and the
@@ -40,8 +41,6 @@ use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
  */
 final class PageTypeTest extends CmsIntegrationTestCase
 {
-    private const string MODULE_TEMPLATE_DIRECTORY = __DIR__.'/../../../templates/front';
-
     public function testTheDefaultTypeComesFirstAndTheOthersInOrder(): void
     {
         $this->typeWriter()->add('zz-news');
@@ -150,7 +149,7 @@ final class PageTypeTest extends CmsIntegrationTestCase
     {
         $this->useAnInstalledFrontTheme();
         $code = 'test-'.bin2hex(random_bytes(4));
-        $file = self::MODULE_TEMPLATE_DIRECTORY.'/cmspage-'.$code.'.html.twig';
+        $file = BundleFiles::path('templates/front').'/cmspage-'.$code.'.html.twig';
         file_put_contents($file, '<main data-type-template="{{ cms_page.pageType }}">{{ cms_page.html|raw }}</main>');
 
         try {

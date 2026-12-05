@@ -15,48 +15,64 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Theme;
 
 use Thelia\Test\IntegrationTestCase;
+use TheliaCMS\Tests\Support\BundleFiles;
 use Twig\Environment;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
 
 /**
- * On Thelia the `templates/` folder of the module is read under two names: `@OpenStudioCms`, the one the templates of
- * the core are named by on every host, and `@TheliaCMSModule`, the one Thelia gives the module for its own templates.
+ * On Thelia two namespaces read two folders: `@OpenStudioCms`, the one the templates of the core are named by on every
+ * host, is the `templates/` folder of the bundle; `@TheliaCMSModule`, the one Thelia gives the module for its own
+ * templates, is the `templates/` folder of the module. Neither serves the other's files.
  */
 final class OpenStudioCmsNamespaceTest extends IntegrationTestCase
 {
-    public function testBothNamespacesExistOnTheTemplatesFolderOfTheModule(): void
+    public function testEachNamespaceIsOnItsOwnTemplatesFolder(): void
     {
-        $templates = realpath(\dirname(__DIR__, 3).'/templates');
-        self::assertNotFalse($templates);
+        $bundle = realpath(BundleFiles::path('templates'));
+        $module = realpath(\dirname(__DIR__, 3).'/templates');
+        self::assertNotFalse($bundle);
+        self::assertNotFalse($module);
+        self::assertNotSame($bundle, $module);
 
-        foreach (['OpenStudioCms', 'TheliaCMSModule'] as $namespace) {
-            $folders = [];
-
-            foreach ($this->filesystemLoaders() as $loader) {
-                foreach ($loader->getPaths($namespace) as $path) {
-                    $folders[] = realpath($path);
-                }
-            }
-
-            self::assertContains($templates, $folders, \sprintf('`@%s` is on the templates folder of the module.', $namespace));
-        }
+        self::assertContains($bundle, $this->folders('OpenStudioCms'), '`@OpenStudioCms` is on the templates folder of the bundle.');
+        self::assertContains($module, $this->folders('TheliaCMSModule'), '`@TheliaCMSModule` is on the templates folder of the module.');
+        self::assertNotContains($module, $this->folders('OpenStudioCms'), '`@OpenStudioCms` does not read the module.');
+        self::assertNotContains($bundle, $this->folders('TheliaCMSModule'), '`@TheliaCMSModule` does not read the bundle.');
     }
 
-    public function testBothNamesServeTheSameFileOfTheCore(): void
+    public function testEachNameServesItsOwnFilesOnly(): void
     {
         $loader = $this->twig()->getLoader();
         $core = $loader->getSourceContext('@OpenStudioCms/front/consent.html.twig');
-        $module = $loader->getSourceContext('@TheliaCMSModule/front/consent.html.twig');
+        $module = $loader->getSourceContext('@TheliaCMSModule/front/edit-button.html.twig');
 
-        self::assertSame($module->getPath(), $core->getPath());
-        self::assertSame($module->getCode(), $core->getCode());
+        self::assertSame(realpath(BundleFiles::path('templates/front/consent.html.twig')), realpath($core->getPath()));
         self::assertStringEndsWith('/templates/front/consent.html.twig', $core->getPath());
+        self::assertSame(realpath(\dirname(__DIR__, 3).'/templates/front/edit-button.html.twig'), realpath($module->getPath()));
+        self::assertFalse($loader->exists('@TheliaCMSModule/front/consent.html.twig'), 'A template of the bundle is not served by the name of the module.');
+        self::assertFalse($loader->exists('@OpenStudioCms/front/edit-button.html.twig'), 'A template of the module is not served by the name of the bundle.');
     }
 
     public function testAScreenOfTheCoreIsFoundUnderTheNewName(): void
     {
         self::assertTrue($this->twig()->getLoader()->exists('@OpenStudioCms/backOffice/default-twig/pages/list.html.twig'));
+    }
+
+    /**
+     * @return list<string|false>
+     */
+    private function folders(string $namespace): array
+    {
+        $folders = [];
+
+        foreach ($this->filesystemLoaders() as $loader) {
+            foreach ($loader->getPaths($namespace) as $path) {
+                $folders[] = realpath($path);
+            }
+        }
+
+        return $folders;
     }
 
     /**

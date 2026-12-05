@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Unit\PHPStan;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use TheliaCMS\Tests\PHPStan\ContentDoesNotDependOnGenerationRule;
+use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * @extends RuleTestCase<ContentDoesNotDependOnGenerationRule>
@@ -30,7 +31,7 @@ final class ContentDoesNotDependOnGenerationRuleTest extends RuleTestCase
 
     public function testAnImportAndAFullNameOfGenerationAreRefused(): void
     {
-        $this->analyse([__DIR__.'/../../PHPStan/data/content-uses-generation.php'], [
+        $this->analyse([BundleFiles::path('Tests/PHPStan/data/content-uses-generation.php')], [
             ['TheliaCMS\Generation\GenerationLog is a class of Generation: Content does not depend on Generation (ADR 12).', 17],
             ['TheliaCMS\Generation\GenerationLog is a class of Generation: Content does not depend on Generation (ADR 12).', 23],
             ['OpenStudio\CmsBundle\Generation\GenerationException is a class of Generation: Content does not depend on Generation (ADR 12).', 28],
@@ -39,11 +40,11 @@ final class ContentDoesNotDependOnGenerationRuleTest extends RuleTestCase
 
     public function testAFileOfContentThatLeavesGenerationAloneIsAccepted(): void
     {
-        $this->analyse([__DIR__.'/../../PHPStan/data/content-clean.php'], []);
+        $this->analyse([BundleFiles::path('Tests/PHPStan/data/content-clean.php')], []);
     }
 
     public function testAFileOutsideContentMayUseGeneration(): void
     {
-        $this->analyse([__DIR__.'/../../PHPStan/data/outside-content-uses-generation.php'], []);
+        $this->analyse([BundleFiles::path('Tests/PHPStan/data/outside-content-uses-generation.php')], []);
     }
 }

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use TheliaCMS\Http\Admin\TheliaAdminAssets;
 use TheliaCMS\Tests\Contract\Http\AdminAssetsContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * The assets of the screens on Thelia: `module_asset()` of the core, copied under the public folder of the shop.
@@ -32,7 +33,7 @@ final class TheliaAdminAssetsTest extends AdminScreenTestCase
 
         self::assertStringContainsString('/assets/backOffice/default-twig/TheliaCMS/assets/linked-pages.js', $url);
         self::assertFileEquals(
-            \dirname(__DIR__, 3).'/templates/backOffice/default-twig/assets/linked-pages.js',
+            BundleFiles::path('templates/backOffice/default-twig/assets/linked-pages.js'),
             rtrim(THELIA_WEB_DIR, '/').'/assets/backOffice/default-twig/TheliaCMS/assets/linked-pages.js',
         );
     }

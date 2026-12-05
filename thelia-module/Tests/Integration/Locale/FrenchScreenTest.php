@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Locale;
 
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
+use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * A screen of the module read in French on Thelia: the labels come from the catalogue of the core, which the
@@ -48,7 +49,8 @@ final class FrenchScreenTest extends AdminScreenTestCase
      */
     private function catalogue(string $file): array
     {
-        $catalogue = require \dirname(__DIR__, 3).'/'.$file;
+        $root = str_starts_with($file, 'translations/') ? BundleFiles::root() : \dirname(__DIR__, 3);
+        $catalogue = require $root.'/'.$file;
         self::assertIsArray($catalogue);
 
         return $catalogue;

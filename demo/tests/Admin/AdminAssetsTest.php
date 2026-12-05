@@ -76,7 +76,7 @@ final class AdminAssetsTest extends WebTestCase
     {
         yield 'a way up' => ['/cms/admin-assets/../content-editor.js'];
         yield 'a way up, encoded' => ['/cms/admin-assets/%2e%2e/%2e%2e/templates/default-theme/base.html.twig'];
-        yield 'a way up in a folder' => ['/cms/admin-assets/documentation/../../side-nav.html.twig'];
+        yield 'a way up in a folder' => ['/cms/admin-assets/documentation/../../pages/list.html.twig'];
         yield 'a file that is not there' => ['/cms/admin-assets/missing.js'];
         yield 'a type that is not served' => ['/cms/admin-assets/documentation'];
         yield 'a template' => ['/cms/admin-assets/linked-pages.html.twig'];
@@ -115,7 +115,7 @@ final class AdminAssetsTest extends WebTestCase
     public function testALinkLeadingOutsideTheFolderIsNotFollowed(): void
     {
         $link = self::SOURCE.'link-6a.js';
-        symlink(self::SOURCE.'../side-nav.html.twig', $link);
+        symlink(self::SOURCE.'../pages/list.html.twig', $link);
 
         try {
             $this->client->request('GET', '/cms/admin-assets/link-6a.js');

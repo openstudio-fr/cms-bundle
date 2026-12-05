@@ -32,6 +32,7 @@ use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
+use TheliaCMS\Tests\Support\BundleFiles;
 use TheliaCMS\Tests\Support\FakeAiGateway;
 
 /**
@@ -63,7 +64,7 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
         ConfigQuery::write('store_name', self::STORE_NAME);
 
         // The rounds start from the seed: an `existing` or a `copy` names its components.
-        $seed = \dirname(__DIR__, 3).'/docs/evaluation/components/seed.json';
+        $seed = BundleFiles::path('docs/evaluation/components/seed.json');
         $this->getService(SiteImporter::class)->import(SiteDocument::fromJson((string) file_get_contents($seed)), new ImportOptions());
     }
 

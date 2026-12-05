@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Generation\AiSettingsWording;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Generation\TheliaAiSettingsWording;
 use TheliaCMS\Tests\Contract\Generation\AiSettingsWordingContract;
+use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
  * A shop sets its AI up in the AI settings of Thelia: the sentences the module has always said.
@@ -43,7 +44,7 @@ final class TheliaAiSettingsWordingTest extends TestCase
 
     protected function catalogues(): array
     {
-        $root = \dirname(__DIR__, 3);
+        $root = BundleFiles::root();
 
         return ['en_US' => require $root.'/translations/openstudio_cms.en_US.php', 'fr_FR' => require $root.'/translations/openstudio_cms.fr_FR.php'];
     }
