@@ -34,6 +34,9 @@ final class CoreNamesNoHostClassRule implements Rule
 {
     private const string CORE = 'OpenStudio\CmsBundle\\';
 
+    /** The tests of the bundle sit under the namespace of the core, and name PHPUnit, PHPStan and the doubles of a host. */
+    private const string TESTS = 'OpenStudio\CmsBundle\Tests\\';
+
     private const array ALLOWED = [
         'OpenStudio\CmsBundle\\',
         'Symfony\\',
@@ -60,6 +63,10 @@ final class CoreNamesNoHostClassRule implements Rule
 
         foreach ($node->getNodes() as $statement) {
             if (!$statement instanceof Node\Stmt\Namespace_ || null === $statement->name || !str_starts_with($statement->name->toString().'\\', self::CORE)) {
+                continue;
+            }
+
+            if (str_starts_with($statement->name->toString().'\\', self::TESTS)) {
                 continue;
             }
 

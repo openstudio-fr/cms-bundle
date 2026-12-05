@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\PHPStan;
+namespace OpenStudio\CmsBundle\Tests\Unit\PHPStan;
 
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -44,6 +44,11 @@ final class CoreNamesNoHostClassRuleTest extends RuleTestCase
     public function testTheCoreMayNameItselfPhpAndTheLibrariesOfASymfonyApplication(): void
     {
         $this->analyse([BundleFiles::path('Tests/PHPStan/data/core-clean.php')], []);
+    }
+
+    public function testTheTestsOfTheBundleSitUnderTheCoreNamespaceAndMayNameAHost(): void
+    {
+        $this->analyse([BundleFiles::path('Tests/PHPStan/data/core-tests-name-host.php')], []);
     }
 
     public function testTheTheliaAdapterMayNameThelia(): void
