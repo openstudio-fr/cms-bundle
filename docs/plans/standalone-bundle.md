@@ -2292,7 +2292,7 @@ Lots, one pull request each, validated by the developer on 2026-11-26 (the moves
 |---|---|---|
 | The sitemap cache is not emptied on a page change on Symfony (`PageInvalidator` is Thelia): the TTL and the next scheduled change hold until then | 5E | Step 6 (screens that change a page). Settled by 6A for the writer of tags (`PageInvalidator` is in the core, `SitemapAfterTagChangeTest`); the writers of pages arrive with 6C to 6F, already calling it |
 | The translations of the bundle are not loaded on a Symfony host: the host ships the texts it needs (`demo/translations/theliacms.fr_FR.php` covers a few); the form hint, the button and the messages show in English on a French page (browser, 5H) | 5F2, 5G2, 5H | Step 8 (final domain name and catalogue of the bundle) |
-| A page holding a form is answered `private, no-store` on Symfony (browser, `Cache-Control: no-store, private`): the form block has no cache lifetime, the stamp is per visit | 5G2, 5H | Step 8, written in the host guide |
+| A page holding a form is answered `private, no-store` on Symfony (browser, `Cache-Control: no-store, private`): the form block has no cache lifetime, the stamp is per visit | 5G2, 5H | Step 8, written in the host guide. Settled in 8F (host guide) |
 | The closed-site 503 of the page API is the HTML page of the maintenance listener, not JSON | 5G1 | Settled in 6B2 (2026-11-30): the read API (`/api/cms/…`) answers a closed site in JSON, `{"status": 503}`, with `Retry-After`, `no-store` and `X-Robots-Tag: noindex`; the pages keep the HTML stand-in |
 | The language of a menu read by the API with no `locale` is the visitor language; with no domain per language it is the default one, so the case is unproved (equivalent mutation) | 5G1 | Step 8 (a demonstration site with a domain per language) |
 | The route condition of the search page needs `symfony/expression-language`, which a Symfony host has no reason to install: cleared on Symfony | 5F2 | Step 8 (requirements of the bundle) |
@@ -2300,7 +2300,7 @@ Lots, one pull request each, validated by the developer on 2026-11-26 (the moves
 | A process that draws with no request nor command (a Messenger worker) does not fill the media bridge `SiteMediaLibrary` | 5C | Step 8 (the bundle class) |
 | `absolute_url()` and `ux_icon()` of a theme page template are not offered nor played by the default theme | 5F2 | Step 6 |
 | Signed previews, the item preview, the content preview and the edit button have no screen on Symfony; the 404 status of the stand-in is held on Thelia only (Symfony forces the exception status) | 5E, 5F1 | Step 6 |
-| `symfony/mailer` is a `suggest`: a Symfony host without it skips the mails and logs it; `framework.disallow_search_engine_index: false` is a host duty in debug | 5E, 5G2 | Step 8 (host guide) |
+| `symfony/mailer` is a `suggest`: a Symfony host without it skips the mails and logs it; `framework.disallow_search_engine_index: false` is a host duty in debug | 5E, 5G2 | Step 8 (host guide). Settled in 8F (host guide) |
 | The footer menu draws a nested entry as a link of its own then a second list (kept, held by a case) | 5F1 | Not planned |
 | A served demonstration host shares `/tmp/openstudio-cms-demo/media` with its suite and breaks `DbalMediaLibraryTest` (above) | 5H | Step 6 (demo: a media directory per environment) |
 | The Thelia side was proved through the kernel only, not in a browser (the developer decided that the dev database stays empty) | 5H | Not planned |
@@ -3151,6 +3151,41 @@ gets "Settled in 8F".
 - Suites (`*-8f1-final.out`): bundle 3193 (+2), module unit 713, integration 3857 (+1; 7 skipped, 1 incomplete), demo 2371
   (+1; 6 skipped, also with `variables_order=GPCS`); both PHPStan, both styles, `composer validate`, audit, `lint:container`
   (four variants), `lint:translations` and docs `--strict` green.
+
+Lot 8F2 (branch `feat/step8-config-env-and-guide`): `%env()%` in the list keys of `openstudio_cms:`, and the host guide.
+
+- Finding. The tree already lets `%env(json:…)%` and `%env(csv:…)%` through for `countries`, `admin_form_themes` and
+  `theme.directories` (Symfony does not run the validation closures of a variable node on a placeholder; the sabotage
+  `BU-tree-closure-rejects-strings` stays green for that reason, an equivalent mutation). What was missing is the check at run
+  time. The key that really refuses a variable is `ai` (`AiConfiguration::fromArray()` ran on the placeholder).
+- Run time. `Symfony/Settings/ListParameter` (`read()`, `strings()`): the readers `ConfiguredCountries`,
+  `AdminFormThemesExtension` and `TwigFrontTheme::directoriesOf()` read the parameter through it, so a variable that is
+  missing or is not JSON is refused with the name of the parameter (Symfony names the variable alone), and a value that is not
+  a list of strings is refused. Behaviour that changes for a parameter set by hand: `countries` that is not a list was
+  ignored (default countries), a theme folder that is not a non-empty string was cast. Held: `ConfigurationEnvTest` (24
+  cases) on a container made by `MergeExtensionConfigurationPass`, compiled, dumped and run (the variable read by the dumped
+  class), the same value in clear and by variable, and each invalid value refused with its parameter name.
+- `ai`: not given by a variable, written in `configuration.md`. The platform is a service reference and the keys decide which
+  services exist, all before a variable is read. `AiConfiguration::fromArray()` answers `"<key>" cannot be given by an
+  environment variable` for `platform`, `models`, `usages` (as a whole), `prompt_retention_days`, `effort`,
+  `reference_file_judge`; the name of one model (`models.fast`, `usages.<usage>`) may be a variable (already worked, now held).
+  Divergence kept: `theme.directories` that a variable turns into `[]` is read as no theme folder (a parameter set by hand
+  does that, `TwigFrontThemeTest::testAHostThatListsNoFolderHasNoTheme`), where the file refuses `[]`.
+- Host guide. The three duties were half written (`getting-started.md`, `forms.md`); each is now complete and sourced:
+  `forms.md` (the form page is `private, no-store` over `http_cache_ttl`, what a CDN or proxy must not do),
+  `getting-started.md` (`symfony/mailer` is a `suggest`, what the log says; `disallow_search_engine_index` in debug, its
+  listener and default read in `FrameworkBundle`), `status.md`. New case:
+  `demo/tests/Front/FormSubmitTest::testAPageHoldingAFormIsNeverSharedWhateverTheCacheLifetimeAndAPageWithoutOneIs` (the form
+  page was held on Thelia only, `FormPageCacheTest`). Not tested: the `Cache-Control` of the read API page answer for a page
+  that holds a form (said so in `forms.md`). The two rows of "Left open at the end of step 5" that carry the three duties
+  (the form page; the mailer and the robots header in one row) read "Settled in 8F (host guide)".
+- Sabotage `tools/measure/sabotage-8f2.py` (`--check` "not applying: 0 .keep left: 0"): 14 mutations, 13 red, 1 green
+  (`sabotage-8f2.final.out`; the green is the equivalent one above). Includes the form page made shareable and the demo
+  kernel with `framework.disallow_search_engine_index` left on (red on the contract case of the robots header, caches renamed).
+- Suites (`*-8f2-final.out`, 13:56 to 14:09): bundle 3193 (as 8F1), module unit 713, integration 3857 (7 skipped, 1
+  incomplete), demo 2396 (+25: the 24 of `ConfigurationEnvTest` and the form-page case; 6 skipped, also with
+  `variables_order=GPCS`); both PHPStan, both styles, `composer validate`, audit, `lint:container` (four variants),
+  `lint:translations` and docs `--strict` green.
 
 ## Contract of the head of a page (step 5)
 
