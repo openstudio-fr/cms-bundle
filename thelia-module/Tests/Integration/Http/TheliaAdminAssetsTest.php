@@ -21,7 +21,7 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\BundleFiles;
 
 /**
- * The assets of the screens on Thelia: `module_asset()` of the core, copied under the public folder of the shop.
+ * The assets of the screens on Thelia: the adapter copies the script of the bundle under the public folder of the shop, at the address `module_asset()` gave.
  */
 final class TheliaAdminAssetsTest extends AdminScreenTestCase
 {
@@ -29,13 +29,20 @@ final class TheliaAdminAssetsTest extends AdminScreenTestCase
 
     public function testTheAddressIsThePublicCopyOfTheFile(): void
     {
-        $url = $this->adminAssets()->url('assets/linked-pages.js');
+        $assets = $this->adminAssets();
+        $served = rtrim(THELIA_WEB_DIR, '/').'/assets/backOffice/default-twig/TheliaCMS/assets/linked-pages.js';
+
+        // The copy of an earlier run would hide an adapter that no longer copies.
+        if (is_file($served)) {
+            unlink($served);
+        }
+
+        self::assertFileDoesNotExist($served);
+
+        $url = $assets->url('assets/linked-pages.js');
 
         self::assertStringContainsString('/assets/backOffice/default-twig/TheliaCMS/assets/linked-pages.js', $url);
-        self::assertFileEquals(
-            BundleFiles::path('templates/backOffice/default-twig/assets/linked-pages.js'),
-            rtrim(THELIA_WEB_DIR, '/').'/assets/backOffice/default-twig/TheliaCMS/assets/linked-pages.js',
-        );
+        self::assertFileEquals(BundleFiles::path('templates/backOffice/default-twig/assets/linked-pages.js'), $served);
     }
 
     protected function adminAssets(): AdminAssets

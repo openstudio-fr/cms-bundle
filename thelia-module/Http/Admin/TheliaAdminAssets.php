@@ -19,8 +19,8 @@ use OpenStudio\CmsBundle\Http\Admin\AdminAssetSource;
 use Symfony\Component\Filesystem\Exception\IOExceptionInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Thelia\Model\ConfigQuery;
+use TheliaCMS\Http\CoreUrls;
 use TheliaCMS\TheliaCMS;
-use TwigEngine\Extension\AssetExtension;
 
 /**
  * A script or a stylesheet of the back office of the module, served as the
@@ -33,25 +33,31 @@ use TwigEngine\Extension\AssetExtension;
  * by size or by date: the core's copy keeps the date of its source, so a
  * copy that is up to date costs two reads of the disk and nothing more.
  *
- * `module_asset()` is reached through the service behind it, not through the Twig environment: the environment
- * builds the extension that asks for this adapter.
+ * The scripts live in the folder of the bundle, not in the module: `module_asset()`, which only reads the folder of the
+ * module, no longer finds them. This adapter copies them itself, under the folder the core used
+ * (`<web>/<assets>/backOffice/default-twig/TheliaCMS/<path>`), and gives the address `module_asset()` gave.
  */
 final readonly class TheliaAdminAssets implements AdminAssets
 {
-    public function __construct(private AssetExtension $moduleAssets)
-    {
-    }
+    private const SERVED_FOLDER = 'backOffice/default-twig';
 
     public function url(string $path): string
     {
-        $url = $this->moduleAssets->moduleAsset(TheliaCMS::getModuleCode(), $path);
-        $served = self::servedFile($url);
+        $relative = '/'.trim((string) ConfigQuery::read('asset_dir_from_web_root', 'assets'), '/').'/'
+            .self::SERVED_FOLDER.'/'.TheliaCMS::getModuleCode().'/'.ltrim($path, '/');
 
-        if (null !== $served) {
-            self::refresh(AdminAssetSource::directory().'/'.$path, $served);
+        if (\defined('THELIA_WEB_DIR')) {
+            $served = rtrim((string) \constant('THELIA_WEB_DIR'), '/').$relative;
+            $source = AdminAssetSource::directory().'/'.$path;
+
+            if (!self::refresh($source, $served)) {
+                self::install($source, $served);
+            }
         }
 
-        return $url;
+        $urls = CoreUrls::instance();
+
+        return null === $urls ? $relative : $urls->absoluteUrl($relative);
     }
 
     public function version(string $path): string
@@ -96,20 +102,21 @@ final readonly class TheliaAdminAssets implements AdminAssets
     }
 
     /**
-     * The file behind the address the core gave: its path from the directory
-     * of the assets, under the public directory. The address may hold a host
-     * (a CDN) or the folder of a shop installed below the root of its site.
+     * The first copy of a source, when nothing is served yet. A source that is not there, or a folder that cannot be
+     * written, leaves the address without a file: the page loads without the script.
      */
-    private static function servedFile(string $url): ?string
+    private static function install(string $source, string $served): void
     {
-        $path = (string) parse_url($url, \PHP_URL_PATH);
-        $directory = '/'.trim((string) ConfigQuery::read('asset_dir_from_web_root', 'assets'), '/').'/';
-        $start = strpos($path, $directory);
-
-        if (false === $start || !\defined('THELIA_WEB_DIR')) {
-            return null;
+        if (!is_file($source) || is_file($served)) {
+            return;
         }
 
-        return rtrim((string) \constant('THELIA_WEB_DIR'), '/').'/'.ltrim(rawurldecode(substr($path, $start)), '/');
+        $filesystem = new Filesystem();
+
+        try {
+            $filesystem->mkdir(\dirname($served));
+            $filesystem->copy($source, $served, true);
+        } catch (IOExceptionInterface) {
+        }
     }
 }

@@ -626,7 +626,7 @@ class TheliaCMS extends BaseModule
 
         // The activity log port of the core: the system log of the back office.
         $servicesConfigurator->alias(ActivityLog::class, CmsActivityLog::class);
-        // The scripts and stylesheets of the screens: module_asset() of the core, the copy refreshed when the module is updated.
+        // The scripts and stylesheets of the screens: the adapter copies the source of the bundle under the public folder itself (module_asset() is no longer called), and refreshes the copy when it changes.
         $servicesConfigurator->alias(AdminAssets::class, TheliaAdminAssets::class);
 
         // The settings port of the core: the settings of the product in module_config, the values of the shop.

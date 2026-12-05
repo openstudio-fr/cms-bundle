@@ -33,7 +33,7 @@ DEMO = '/var/www/html/packages/cms-bundle/demo'
 U, I, D = 'unit', 'int', 'demo'
 FILTERS = {
     U: 'PackageManifestsTest|GatewayFailuresTest|TheliaAiSettingsWordingTest|ContentDoesNotDependOnGenerationRuleTest|CoreNamesNoHostClassRuleTest',
-    I: 'OpenStudioCmsNamespaceTest|CoreTranslationsTest|BackOfficeAssetTest|PageTypeTest',
+    I: 'OpenStudioCmsNamespaceTest|CoreTranslationsTest|BackOfficeAssetTest|PageTypeTest|TheliaAdminAssetsTest',
     D: 'StorageSchemaTest',
 }
 M = []
@@ -72,6 +72,9 @@ m('PT-relative', PT, "BundleFiles::path('templates/front').'/cmspage-'", "\\dirn
 # 6. The helper itself.
 m('BF-root', BF, "return \\dirname((new \\ReflectionClass(OpenStudioCmsBundle::class))->getFileName(), 2);", "return \\dirname(__DIR__, 3).'/thelia-module';", 'the helper of the tests points at the module', (U, I))
 m('CS-data', CS, "BundleFiles::path('Tests/PHPStan/data/core-names-host.php')", "__DIR__.'/../../PHPStan/data/core-names-host.php'", 'a rule test reads its data next to the module', (U,))
+# 7. The adapter of the assets no longer copies the script of the bundle under the public folder.
+TA = 'thelia-module/Http/Admin/TheliaAdminAssets.php'
+m('TA-no-copy', TA, "            $filesystem->copy($source, $served, true);\n        } catch", "        } catch", 'the adapter of the assets installs no first copy', (I,))
 APPLIED = []
 
 
