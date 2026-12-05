@@ -64,7 +64,7 @@
             text-overflow: ellipsis;
             white-space: nowrap;
         }
-        {% include '@TheliaCMSModule/backOffice/default-twig/_filter_bar.css.twig' %}
+        {% include '@OpenStudioCms/backOffice/default-twig/_filter_bar.css.twig' %}
     </style>
 {% endblock %}
 
@@ -90,9 +90,9 @@
         {% endblock %}
     {% endembed %}
 
-    {% include '@TheliaCMSModule/backOffice/default-twig/pages/_sample_text_warning.html.twig' %}
-    {% include '@TheliaCMSModule/backOffice/default-twig/pages/_accessibility_warning.html.twig' %}
-    {% include '@TheliaCMSModule/backOffice/default-twig/pages/_native_content_notice.html.twig' %}
+    {% include '@OpenStudioCms/backOffice/default-twig/pages/_sample_text_warning.html.twig' %}
+    {% include '@OpenStudioCms/backOffice/default-twig/pages/_accessibility_warning.html.twig' %}
+    {% include '@OpenStudioCms/backOffice/default-twig/pages/_native_content_notice.html.twig' %}
 
     {% if page_templates is not empty and may_create %}
         {# A page of a type that is a template starts as a copy of its model,
@@ -130,7 +130,7 @@
             </div>
         </div>
     {% else %}
-        {% include '@TheliaCMSModule/backOffice/default-twig/pages/_filters.html.twig' %}
+        {% include '@OpenStudioCms/backOffice/default-twig/pages/_filters.html.twig' %}
 
         <div class="card"{% if not is_filtering %} data-cms-page-tree{% endif %}>
             {% if section %}

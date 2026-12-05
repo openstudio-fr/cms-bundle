@@ -62,7 +62,7 @@ final class PageTemplateResolverTest extends TestCase
 
         $template = $this->resolver()->resolve('recipe');
 
-        self::assertSame('@TheliaCMSModule/front/cmspage-recipe.html.twig', $template->name);
+        self::assertSame('@OpenStudioCms/front/cmspage-recipe.html.twig', $template->name);
         self::assertSame(PageTemplateSource::Module, $template->source);
     }
 
@@ -83,7 +83,7 @@ final class PageTemplateResolverTest extends TestCase
 
         $template = $this->resolver()->resolve('recipe');
 
-        self::assertSame('@TheliaCMSModule/front/cmspage.html.twig', $template->name);
+        self::assertSame('@OpenStudioCms/front/cmspage.html.twig', $template->name);
         self::assertSame(PageTemplateSource::ModuleFallback, $template->source);
     }
 

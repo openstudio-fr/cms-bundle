@@ -30,7 +30,7 @@ use Twig\Environment;
 #[Route('/admin/cms/documentation', name: 'admin.cms.documentation')]
 final readonly class CmsDocumentationController
 {
-    private const string TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/documentation/index.html.twig';
+    private const string TEMPLATE = '@OpenStudioCms/backOffice/default-twig/documentation/index.html.twig';
 
     /** The languages the documentation is written in, by the prefix of a locale. */
     private const array WRITTEN_IN = ['fr' => 'fr_FR', 'en' => 'en_US'];
@@ -45,7 +45,7 @@ final readonly class CmsDocumentationController
     public function show(): Response
     {
         return new Response($this->twig->render(self::TEMPLATE, [
-            'text' => \sprintf('@TheliaCMSModule/backOffice/default-twig/documentation/_%s.html.twig', $this->language()),
+            'text' => \sprintf('@OpenStudioCms/backOffice/default-twig/documentation/_%s.html.twig', $this->language()),
         ]));
     }
 

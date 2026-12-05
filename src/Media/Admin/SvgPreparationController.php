@@ -62,9 +62,9 @@ use Twig\Environment;
 #[Route('/admin/cms/media/svg', name: 'admin.cms.media.svg.')]
 final readonly class SvgPreparationController
 {
-    private const string SHOW_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/media/prepare.html.twig';
+    private const string SHOW_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/media/prepare.html.twig';
 
-    private const string PICKED_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/media/svg_picked.html.twig';
+    private const string PICKED_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/media/svg_picked.html.twig';
 
     /** A token is 32 characters of [a-f0-9]; the list builds the address of this screen with this one, then swaps it. */
     public const string TOKEN_PLACEHOLDER = '00000000000000000000000000000000';

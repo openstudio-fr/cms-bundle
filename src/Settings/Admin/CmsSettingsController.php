@@ -37,7 +37,7 @@ use Twig\Environment;
 #[Route('/admin/cms/settings', name: 'admin.cms.settings.')]
 final readonly class CmsSettingsController
 {
-    private const string TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/settings/edit.html.twig';
+    private const string TEMPLATE = '@OpenStudioCms/backOffice/default-twig/settings/edit.html.twig';
 
     public function __construct(
         private Environment $twig,

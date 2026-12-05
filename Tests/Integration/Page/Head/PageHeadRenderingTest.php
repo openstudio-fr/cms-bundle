@@ -97,7 +97,7 @@ final class PageHeadRenderingTest extends CmsIntegrationTestCase
         $page = $this->createPage('Nos tarifs');
         $this->localized($page)->setMetaTitle('Tarifs pour Google')->setMetaDescription('Nos prix')->setNofollow(1)->save();
 
-        $head = $this->headOf($page, '@TheliaCMSModule/front/cmspage.html.twig');
+        $head = $this->headOf($page, '@OpenStudioCms/front/cmspage.html.twig');
 
         self::assertSame('Tarifs pour Google', $head->filter('title')->text());
         self::assertSame('Nos prix', $head->filter('meta[name="description"]')->attr('content'));

@@ -23,10 +23,10 @@
     {{ include('@CmsAdmin/_editor_scripts.html.twig', { location: 'cms-content-js' }) }}
     {# The picker of images, which content-editor.js binds on every form:
        loaded before it. #}
-    {{ include('@TheliaCMSModule/backOffice/default-twig/media/_picker.html.twig', { media_picker_version: assets_version }) }}
-    {{ include('@TheliaCMSModule/backOffice/default-twig/content/_image_crop.html.twig') }}
+    {{ include('@OpenStudioCms/backOffice/default-twig/media/_picker.html.twig', { media_picker_version: assets_version }) }}
+    {{ include('@OpenStudioCms/backOffice/default-twig/content/_image_crop.html.twig') }}
     {# The picker of a page, a product or a category, bound the same way. #}
-    {{ include('@TheliaCMSModule/backOffice/default-twig/_record_picker.html.twig') }}
+    {{ include('@OpenStudioCms/backOffice/default-twig/_record_picker.html.twig') }}
     {# The behaviours of the form of a section, which content-editor.js calls. #}
     <script src="{{ cms_asset('assets/section-form.js') }}?v={{ assets_version }}" defer></script>
     <script src="{{ cms_asset('assets/toasts.js') }}?v={{ cms_asset_version('assets/toasts.js') }}" defer></script>
@@ -106,7 +106,7 @@
                                   {%- if attribute(steps, move ~ '_section') %} data-cms-step-section="{{ attribute(steps, move ~ '_section') }}"{% endif %}
                                   data-testid="cms-content-{{ move }}">
                                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                 <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{ step ?: nothing }}" aria-label="{{ step ?: name }}"{% if not step %} disabled{% endif %}>
                                     <i class="bi {{ move == 'undo' ? 'bi-arrow-counterclockwise' : 'bi-arrow-clockwise' }}" aria-hidden="true"></i>
                                 </button>
@@ -118,7 +118,7 @@
                 {% if may_publish and subject.publishable %}
                     <form method="post" action="{{ subject.url('publish') }}" class="d-inline" data-testid="cms-content-publish" data-cms-publish>
                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                        {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                         {# Not `disabled`: a disabled button leaves the tab order and says nothing. The script and the server refuse the click. #}
                         <button type="submit" class="btn btn-sm btn-success" title="{{ subject.publishHint }}" aria-describedby="cms-content-publish-hint"{% if not subject.hasContent %} aria-disabled="true"{% endif %}>
                             {{ 'Publish'|trans({}, 'theliacms') }}
@@ -144,7 +144,7 @@
                 {% set showing_prototype = prototype and prototype.preview_url %}
                 {% set frame_page_url = showing_prototype ? prototype.preview_url : draft_page_url %}
                 {% set frame_content_url = showing_prototype ? prototype.preview_content_url : subject.draftPreviewUrl %}
-                {{ include('@TheliaCMSModule/backOffice/default-twig/content/_preview_choices.html.twig', { page_url: frame_page_url, content_url: frame_content_url, widths: preview_widths, prefix: 'cms-preview-mode', testid: 'cms-content' }, with_context = false) }}
+                {{ include('@OpenStudioCms/backOffice/default-twig/content/_preview_choices.html.twig', { page_url: frame_page_url, content_url: frame_content_url, widths: preview_widths, prefix: 'cms-preview-mode', testid: 'cms-content' }, with_context = false) }}
                 <a class="btn btn-sm btn-outline-secondary" href="{{ draft_page_url ?: subject.draftPreviewUrl }}" target="_blank" rel="noopener" data-cms-preview-link
                    title="{{ 'Open the draft in a new tab. The link works for 72 hours and can be shared.'|trans({}, 'theliacms') }}"
                    data-testid="cms-page-draft-preview-btn">
@@ -169,7 +169,7 @@
 
         {# This screen replaces the whole body block, so the flash messages of
            the layout are rendered here, with the outcome of the last call. #}
-        {{ include('@TheliaCMSModule/backOffice/default-twig/_toasts.html.twig', { extra: [outcome, header_outcome]|filter(notice => notice) }) }}
+        {{ include('@OpenStudioCms/backOffice/default-twig/_toasts.html.twig', { extra: [outcome, header_outcome]|filter(notice => notice) }) }}
 
         <div class="cms-content__stage">
             <aside class="cms-content__panel" aria-label="{{ 'Writing the content'|trans({}, 'theliacms') }}">
@@ -185,7 +185,7 @@
                         </p>
                     {% endif %}
                 </div>
-                {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_notice.html.twig') }}
+                {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_notice.html.twig') }}
                 {% if not may_generate and brief_form %}
                     <div class="alert alert-secondary small" role="status" data-testid="cms-content-no-right">
                         {% if may_publish %}{{ 'Your profile may read this screen and publish, not ask the generator to write.'|trans({}, 'theliacms') }}{% else %}{{ 'Your profile may read this screen, not ask the generator to write.'|trans({}, 'theliacms') }}{% endif %}
@@ -240,7 +240,7 @@
                                     <div data-testid="cms-content-retranslate">
                                         {% form_theme translation.retranslate_form with cms_admin_form_themes only %}
                                         {{ form_start(translation.retranslate_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate', 'data-cms-confirm': 'Write this language again from the %language% version? The current draft is kept with the previous drafts.'|trans({ '%language%': translation.label }, 'theliacms') } }) }}
-                                            {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                             {{ form_widget(translation.retranslate_form.source, { attr: { hidden: 'hidden' } }) }}
                                             {% do translation.retranslate_form.source.setRendered %}
@@ -299,9 +299,9 @@
                             {{ 'The generator reads the brief of the type %type% first: write here what is particular to this page.'|trans({ '%type%': subject.target.typeTitle }, 'theliacms') }}
                         </p>
                     {% endif %}
-                    {% form_theme brief_form with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                    {% form_theme brief_form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
                     {{ form_start(brief_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' }|merge(replaces_draft ? { 'data-cms-confirm': 'Replace the whole draft? Its %count% section(s) will be lost.'|trans({ '%count%': subject.document.sections|length }, 'theliacms') } : {}) }) }}
-                        {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         {{ form_row(brief_form.text) }}
                         <div class="row g-2">
@@ -368,9 +368,9 @@
                         <section class="cms-content__section" data-testid="cms-content-change">
                             <h2 class="cms-content__heading">{{ 'Ask for a change'|trans({}, 'theliacms') }}</h2>
                             <p class="text-muted small">{{ 'On the whole draft: the sections the change does not concern are kept as they are.'|trans({}, 'theliacms') }}</p>
-                            {% form_theme change_form with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                            {% form_theme change_form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
                             {{ form_start(change_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' } }) }}
-                                {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                 {{ form_row(change_form.text, { label: false }) }}
                                 {{ form_row(change_form.reference, { attr: { 'data-testid': 'cms-content-change-reference' } }) }}
@@ -382,7 +382,7 @@
                     {% endif %}
 
                     {% if prototype %}
-                        {{ include('@TheliaCMSModule/backOffice/default-twig/content/_prototype.html.twig') }}
+                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_prototype.html.twig') }}
                     {% endif %}
 
                     <section class="cms-content__section" data-testid="cms-content-sections">
@@ -410,7 +410,7 @@
                                                 {% if not loop.first %}
                                                     <form method="post" action="{{ subject.url('move') }}" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-up-{{ section.id }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                                         <input type="hidden" name="section" value="{{ section.id }}">
                                                         <input type="hidden" name="direction" value="up">
                                                         <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Move this section up'|trans({}, 'theliacms') }}" aria-label="{{ 'Move section %rank% up'|trans({ '%rank%': section.rank }, 'theliacms') }}">
@@ -421,7 +421,7 @@
                                                 {% if not loop.last %}
                                                     <form method="post" action="{{ subject.url('move') }}" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-down-{{ section.id }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                                         <input type="hidden" name="section" value="{{ section.id }}">
                                                         <input type="hidden" name="direction" value="down">
                                                         <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Move this section down'|trans({}, 'theliacms') }}" aria-label="{{ 'Move section %rank% down'|trans({ '%rank%': section.rank }, 'theliacms') }}">
@@ -433,7 +433,7 @@
                                                 {% if section.duplicable %}
                                                     <form method="post" action="{{ subject.url('duplicate') }}" class="cms-content__item-move-form" data-cms-duplicate data-testid="cms-section-duplicate-{{ section.id }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                                         <input type="hidden" name="section" value="{{ section.id }}">
                                                         <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Duplicate this section'|trans({}, 'theliacms') }}" aria-label="{{ 'Duplicate section %rank%'|trans({ '%rank%': section.rank }, 'theliacms') }}">
                                                             <i class="bi bi-copy" aria-hidden="true"></i>
@@ -442,7 +442,7 @@
                                                 {% endif %}
                                                 <form method="post" action="{{ subject.url('remove') }}" class="cms-content__item-remove-form" data-cms-remove data-testid="cms-section-remove-{{ section.id }}">
                                                     <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                    {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                    {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                                     <input type="hidden" name="section" value="{{ section.id }}">
                                                     <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="{{ 'Remove this section'|trans({}, 'theliacms') }}" aria-label="{{ 'Remove section %rank%'|trans({ '%rank%': section.rank }, 'theliacms') }}">
                                                         <i class="bi bi-trash" aria-hidden="true"></i>
@@ -469,7 +469,7 @@
                                                     <button type="submit" class="btn-close" aria-label="{{ 'Close'|trans({}, 'theliacms') }}"></button>
                                                 </form>
                                             </div>
-                                            {{ include('@TheliaCMSModule/backOffice/default-twig/content/_section_form.html.twig', { form: section.edit, component: section.component }) }}
+                                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_section_form.html.twig', { form: section.edit, component: section.component }) }}
                                         </dialog>
                                     {% endif %}
                                     {% if may_generate and ai_page and section.form %}
@@ -486,9 +486,9 @@
                                                 </form>
                                             </div>
                                             <p class="cms-content__add-hint">{{ 'Rewrite this section'|trans({}, 'theliacms') }}</p>
-                                            {% form_theme section.form with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                                            {% form_theme section.form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
                                             {{ form_start(section.form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' } }) }}
-                                                {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                 {{ form_widget(section.form.section) }}
                                                 {{ form_row(section.form.text, { label: false }) }}
@@ -539,7 +539,7 @@
                                     <span class="text-muted">{{ '%count% section(s)'|trans({ '%count%': draft.sections }, 'theliacms') }}</span>
                                     <form method="post" action="{{ subject.url('restore') }}" data-cms-restore data-testid="cms-content-restore-{{ draft.id }}">
                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                        {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                         <input type="hidden" name="revision" value="{{ draft.id }}">
                                         <button type="submit" class="btn btn-sm btn-outline-secondary">
                                             <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{ 'Put it back'|trans({}, 'theliacms') }}
@@ -635,7 +635,7 @@
                         <p class="cms-content__empty-hint">{{ 'The generator can write this language from one of them: the same sections, their texts written for the new reader. Or write it from a brief of its own on the left.'|trans({}, 'theliacms') }}</p>
                         {% form_theme translate_form with cms_admin_form_themes only %}
                         {{ form_start(translate_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate', class: 'cms-content__translate' } }) }}
-                            {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                             {% if subject.translationSources|length > 1 %}
                                 {{ form_row(translate_form.source) }}
@@ -685,7 +685,7 @@
                                     <li>
                                         <form method="post" action="{{ subject.url('add') }}" data-cms-add data-testid="cms-content-add-{{ component.name }}">
                                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                            {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                                             <input type="hidden" name="component" value="{{ component.name }}">
                                             <button type="submit" class="cms-content__add-choice" title="{{ component.name }}">
                                                 <span class="cms-content__add-icon" aria-hidden="true"><i class="bi bi-{{ component.icon }}"></i></span>
@@ -704,7 +704,7 @@
                                in the preview, kept as a prototype of the site and added to
                                the draft from the panel on the left. #}
                             <h3 class="cms-content__add-family">{{ 'A new component'|trans({}, 'theliacms') }}</h3>
-                            {% form_theme prototype_reference.request with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                            {% form_theme prototype_reference.request with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
                             <form method="post" action="{{ subject.url('component_generate') }}" class="cms-content__prototype-form" enctype="multipart/form-data" data-cms-generate novalidate data-testid="cms-content-prototype-request">
                                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                 <label class="form-label" for="cms-content-prototype-request">{{ 'Prototype a component'|trans({}, 'theliacms') }}</label>

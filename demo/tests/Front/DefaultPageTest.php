@@ -31,7 +31,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * The default page of a Symfony host: a page served through the whole cycle with no page template in the theme of the
- * application, so drawn by the page template of the module (`@TheliaCMSModule/front/cmspage.html.twig`) on the default
+ * application, so drawn by the page template of the module (`@OpenStudioCms/front/cmspage.html.twig`) on the default
  * layout of the bundle.
  */
 final class DefaultPageTest extends WebTestCase

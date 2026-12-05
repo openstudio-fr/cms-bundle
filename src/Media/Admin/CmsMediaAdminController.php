@@ -53,9 +53,9 @@ use Twig\Environment;
 #[Route('/admin/cms/media', name: 'admin.cms.media.')]
 final readonly class CmsMediaAdminController
 {
-    private const string LIST_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/media/list.html.twig';
-    private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/media/edit.html.twig';
-    private const string DESCRIBE_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/media/describe.html.twig';
+    private const string LIST_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/media/list.html.twig';
+    private const string EDIT_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/media/edit.html.twig';
+    private const string DESCRIBE_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/media/describe.html.twig';
 
     private const string EDIT_LANGUAGE_PARAMETER = EditedLocale::PARAMETER;
 

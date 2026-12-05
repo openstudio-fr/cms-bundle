@@ -143,6 +143,6 @@ final readonly class CmsComponentScreenController
             ] + $parameters;
         }
 
-        return new Response($this->twig->render('@TheliaCMSModule/backOffice/default-twig/components/show.html.twig', $parameters));
+        return new Response($this->twig->render('@OpenStudioCms/backOffice/default-twig/components/show.html.twig', $parameters));
     }
 }

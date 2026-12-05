@@ -41,7 +41,7 @@ use Twig\Environment;
 #[Route('/admin/cms/pages', name: 'admin.cms.pages.')]
 final readonly class CmsPageBulkController
 {
-    private const string CONFIRM_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/pages/bulk_confirm.html.twig';
+    private const string CONFIRM_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/pages/bulk_confirm.html.twig';
 
     public function __construct(
         private Environment $twig,

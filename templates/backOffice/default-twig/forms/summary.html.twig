@@ -5,7 +5,7 @@
 
 {% block head_extra %}
     <style>
-        {% include '@TheliaCMSModule/backOffice/default-twig/_filter_bar.css.twig' %}
+        {% include '@OpenStudioCms/backOffice/default-twig/_filter_bar.css.twig' %}
         /* A bar is the share of the largest count, drawn in plain HTML: the
            number stays text, read out and copied, and no chart library ships
            with the back office. */
@@ -36,9 +36,9 @@
         {% endblock %}
     {% endembed %}
 
-    {% include '@TheliaCMSModule/backOffice/default-twig/forms/_submission_filters.html.twig' %}
+    {% include '@OpenStudioCms/backOffice/default-twig/forms/_submission_filters.html.twig' %}
 
-    {% include '@TheliaCMSModule/backOffice/default-twig/forms/_submission_statuses.html.twig' %}
+    {% include '@OpenStudioCms/backOffice/default-twig/forms/_submission_statuses.html.twig' %}
 
     {# The statuses of every answer the other filters keep, whatever the tab. #}
     <div class="row g-3 mb-3" data-testid="cms-summary-tiles">

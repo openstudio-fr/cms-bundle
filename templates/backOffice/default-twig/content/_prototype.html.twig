@@ -5,7 +5,7 @@
     here, changed by asking again, or discarded (nothing was stored but the
     call). A candidate that failed shows what went wrong and asks again.
 #}
-{% form_theme prototype_reference.panel with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+{% form_theme prototype_reference.panel with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
 <section class="cms-content__section cms-content__prototype" data-testid="cms-content-prototype" data-status="{{ prototype.candidate.status }}">
     <div class="cms-content__add-head">
         <h2 class="cms-content__heading mb-0">{{ 'Component prototyped'|trans({}, 'theliacms') }}</h2>
@@ -65,7 +65,7 @@
         <div class="cms-content__prototype-actions">
             <form method="post" action="{{ subject.url('component_keep') }}" data-cms-keep data-testid="cms-content-prototype-keep">
                 <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                {{ include('@TheliaCMSModule/backOffice/default-twig/content/_draft_version.html.twig') }}
+                {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                 <input type="hidden" name="candidate" value="{{ prototype.candidate.logId }}">
                 <button type="submit" class="btn btn-sm btn-success">
                     <i class="bi bi-check2" aria-hidden="true"></i> {{ 'Keep it and add it to the page'|trans({}, 'theliacms') }}

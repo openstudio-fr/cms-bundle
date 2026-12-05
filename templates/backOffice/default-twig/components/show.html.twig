@@ -28,9 +28,9 @@
            when a module answers the hook, the pickers a form binds, then the
            behaviours of the form. #}
         {{ include('@CmsAdmin/_editor_scripts.html.twig', { location: 'cms-content-js' }) }}
-        {{ include('@TheliaCMSModule/backOffice/default-twig/media/_picker.html.twig', { media_picker_version: assets_version }) }}
-        {{ include('@TheliaCMSModule/backOffice/default-twig/content/_image_crop.html.twig') }}
-        {{ include('@TheliaCMSModule/backOffice/default-twig/_record_picker.html.twig') }}
+        {{ include('@OpenStudioCms/backOffice/default-twig/media/_picker.html.twig', { media_picker_version: assets_version }) }}
+        {{ include('@OpenStudioCms/backOffice/default-twig/content/_image_crop.html.twig') }}
+        {{ include('@OpenStudioCms/backOffice/default-twig/_record_picker.html.twig') }}
         <script src="{{ cms_asset('assets/section-form.js') }}?v={{ assets_version }}" defer></script>
     {% endif %}
     <script src="{{ cms_asset('assets/toasts.js') }}?v={{ cms_asset_version('assets/toasts.js') }}" defer></script>
@@ -54,7 +54,7 @@
             {# What the component is to the site, as badges: the pages that hold it
                open their list, the state says whether pages are offered it. #}
             <span class="badge text-bg-light border">
-                {% if pages > 0 %}{% include '@TheliaCMSModule/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'component', key: name, count: pages, text: '%count% page(s)'|trans({ '%count%': pages }, 'theliacms'), subject: name, testid: 'cms-site-component-pages-open' } only %}{% else %}{{ 'Unused'|trans({}, 'theliacms') }}{% endif %}
+                {% if pages > 0 %}{% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'component', key: name, count: pages, text: '%count% page(s)'|trans({ '%count%': pages }, 'theliacms'), subject: name, testid: 'cms-site-component-pages-open' } only %}{% else %}{{ 'Unused'|trans({}, 'theliacms') }}{% endif %}
             </span>
             {% if prototype %}
                 <span class="badge text-bg-warning" title="{{ 'This component is a prototype, offered to nobody yet. Keep it for the whole site to offer it to the generator and on the content screen of every page.'|trans({}, 'theliacms') }}" data-testid="cms-site-component-prototype">{{ 'Prototype'|trans({}, 'theliacms') }}</span>
@@ -68,7 +68,7 @@
                 {# The component alone first when its props can be typed: what
                    changes is in view at once. A choice made on this page or on
                    the content screen is kept for both. #}
-                {{ include('@TheliaCMSModule/backOffice/default-twig/content/_preview_choices.html.twig', {
+                {{ include('@OpenStudioCms/backOffice/default-twig/content/_preview_choices.html.twig', {
                     page_url: preview_url,
                     content_url: content_url,
                     default_mode: default_mode,
@@ -98,7 +98,7 @@
 
         {# This page replaces the whole body block, so the flash messages of
            the layout are rendered here. #}
-        {{ include('@TheliaCMSModule/backOffice/default-twig/_toasts.html.twig', { extra: [] }) }}
+        {{ include('@OpenStudioCms/backOffice/default-twig/_toasts.html.twig', { extra: [] }) }}
 
         <div class="cms-content__stage">
             {# The panel holds what the props are: its head says the component,
@@ -170,8 +170,8 @@
                 <div class="cms-content__panel-body">
                     {% if controls %}
                         {# The props typed here draw the frame beside and are kept nowhere. #}
-                        {% form_theme controls with cms_admin_form_themes|merge(['@TheliaCMSModule/backOffice/default-twig/content/_section_form_theme.html.twig']) only %}
-                        {% import '@TheliaCMSModule/backOffice/default-twig/content/_section_form.html.twig' as section_form %}
+                        {% form_theme controls with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_section_form_theme.html.twig']) only %}
+                        {% import '@OpenStudioCms/backOffice/default-twig/content/_section_form.html.twig' as section_form %}
                         <div data-cms-props-pane="edit" data-cms-picker-locale="{{ frame_locale }}"
                              data-cms-preview-labels="{{ {
                                  ratios: 'Proportions'|trans({}, 'theliacms'),
@@ -198,11 +198,11 @@
                         </div>
                         {# Shown under the fields without the script, which shows one view at a time. #}
                         <div data-cms-props-pane="doc" hidden>
-                            {{ include('@TheliaCMSModule/backOffice/default-twig/components/_props.html.twig', { bare: true }) }}
+                            {{ include('@OpenStudioCms/backOffice/default-twig/components/_props.html.twig', { bare: true }) }}
                         </div>
                     {% else %}
                         {# No field to type: the props are told by their table. #}
-                        {{ include('@TheliaCMSModule/backOffice/default-twig/components/_props.html.twig', { bare: true }) }}
+                        {{ include('@OpenStudioCms/backOffice/default-twig/components/_props.html.twig', { bare: true }) }}
                     {% endif %}
                 </div>
 
@@ -260,7 +260,7 @@
             <section class="cms-content__section">
                 <h3 class="h6 text-uppercase text-muted">{{ 'Make it change'|trans({}, 'theliacms') }}</h3>
                 {% if may_ask and cms_ai_available('theliacms.component') and cms_route_exists('admin.cms.components.site.generate') %}
-                    {{ include('@TheliaCMSModule/backOffice/default-twig/components/site/_request_form.html.twig', {
+                    {{ include('@OpenStudioCms/backOffice/default-twig/components/site/_request_form.html.twig', {
                         testid: 'cms-site-component-change',
                         hidden: { component: component.code },
                         label: 'What should change'|trans({}, 'theliacms'),
@@ -333,7 +333,7 @@
                     <h3 class="h6 text-uppercase text-danger">{{ 'Delete the component'|trans({}, 'theliacms') }}</h3>
                     {% if pages > 0 %}
                         <p class="text-muted small mb-0" data-testid="cms-site-component-in-use">{{ 'Used by %count% page(s): it can be deleted once no page holds it.'|trans({ '%count%': pages }, 'theliacms') }}
-                            {% include '@TheliaCMSModule/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'component', key: 'Site:' ~ component.code, count: pages, text: 'See the pages'|trans({}, 'theliacms'), subject: 'Site:' ~ component.code, testid: 'cms-site-component-in-use-open' } only %}</p>
+                            {% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'component', key: 'Site:' ~ component.code, count: pages, text: 'See the pages'|trans({}, 'theliacms'), subject: 'Site:' ~ component.code, testid: 'cms-site-component-in-use-open' } only %}</p>
                     {% elseif callers is not empty %}
                         <p class="text-muted small mb-0" data-testid="cms-site-component-drawn">{{ 'Drawn by %count% component(s) of the site: it can be deleted once no component draws it.'|trans({ '%count%': callers|length }, 'theliacms') }}</p>
                     {% else %}

@@ -65,9 +65,9 @@ use Twig\Environment;
 #[Route('/admin/cms/pages', name: 'admin.cms.pages.')]
 final readonly class CmsPageAdminController
 {
-    private const string LIST_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/pages/list.html.twig';
-    private const string EDIT_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/pages/edit.html.twig';
-    private const string TRASH_TEMPLATE = '@TheliaCMSModule/backOffice/default-twig/pages/trash.html.twig';
+    private const string LIST_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/pages/list.html.twig';
+    private const string EDIT_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/pages/edit.html.twig';
+    private const string TRASH_TEMPLATE = '@OpenStudioCms/backOffice/default-twig/pages/trash.html.twig';
 
     public function __construct(
         private CmsSettings $settings,

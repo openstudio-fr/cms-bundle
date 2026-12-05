@@ -194,6 +194,6 @@
 {% block scripts_extra %}
     {{ parent() }}
     {# The 404 and maintenance pages are searched rather than listed whole. #}
-    {% if cms_route_exists('admin.cms.partials.sources.pages') %}{{ include('@TheliaCMSModule/backOffice/default-twig/_record_picker.html.twig') }}{% endif %}
+    {% if cms_route_exists('admin.cms.partials.sources.pages') %}{{ include('@OpenStudioCms/backOffice/default-twig/_record_picker.html.twig') }}{% endif %}
 
 {% endblock %}

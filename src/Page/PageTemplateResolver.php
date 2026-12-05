@@ -37,7 +37,7 @@ final readonly class PageTemplateResolver
 {
     public const string BASE_TEMPLATE = 'cmspage';
 
-    private const string MODULE_NAMESPACE = '@TheliaCMSModule/front/';
+    private const string MODULE_NAMESPACE = '@OpenStudioCms/front/';
 
     public function __construct(
         private FrontTheme $theme,

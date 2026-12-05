@@ -168,7 +168,7 @@
                                             {% else %}
                                                 {{ item.label|trans({}, 'theliacms') }} · <strong {% if not is_lossless %}data-testid="cms-svg-level-preview-weight"{% endif %}>{{ item.weight }}</strong>
                                                 <span data-testid="{{ is_lossless ? 'cms-svg-gain' : 'cms-svg-level-preview-gain' }}">
-                                                    {% include '@TheliaCMSModule/backOffice/default-twig/media/_svg_gain.html.twig' with { result: item.result, saved_weight: item.saved_weight } only %}
+                                                    {% include '@OpenStudioCms/backOffice/default-twig/media/_svg_gain.html.twig' with { result: item.result, saved_weight: item.saved_weight } only %}
                                                 </span>
                                             {% endif %}
                                         </figcaption>
@@ -231,7 +231,7 @@
                             {% endif %}
                             {# The partial writes nothing for an icon no page cites: no empty box. #}
                             {% if icon_replaced and icon_citation is not null and icon_citation.isCited %}
-                                <div class="alert alert-info py-2 mb-0">{% include '@TheliaCMSModule/backOffice/default-twig/media/_icon_citations.html.twig' with { citation: icon_citation } only %}</div>
+                                <div class="alert alert-info py-2 mb-0">{% include '@OpenStudioCms/backOffice/default-twig/media/_icon_citations.html.twig' with { citation: icon_citation } only %}</div>
                             {% endif %}
                             {% if icon_replaced and icon_obstacles is not empty %}
                                 <div class="small alert alert-warning py-2 mb-0" id="cms-svg-icon-replaced-obstacles" data-testid="cms-svg-icon-replaced-obstacles">
@@ -355,7 +355,7 @@
                                 {% for name, value in carried|merge(color_carry)|merge({ colors_touched: colors_touched ? '1' : '0' })|filter(value => value != '') %}
                                     <input type="hidden" name="{{ name }}" value="{{ value }}">
                                 {% endfor %}
-                                {% include '@TheliaCMSModule/backOffice/default-twig/media/_svg_usage_carry.html.twig' %}
+                                {% include '@OpenStudioCms/backOffice/default-twig/media/_svg_usage_carry.html.twig' %}
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" role="switch" name="lossy" id="cms-svg-lossy" value="1" {{ lossy ? 'checked' : '' }} {{ lossy_too_detailed ? 'disabled' : '' }} data-testid="cms-svg-lossy">
                                     <label class="form-check-label" for="cms-svg-lossy">{{ 'Lossy optimization'|trans({}, 'theliacms') }}</label>
@@ -376,7 +376,7 @@
                                     {% for name, value in carried|merge(color_carry)|merge({ colors_touched: colors_touched ? '1' : '0', lossy: '1' })|filter(value => value != '') %}
                                         <input type="hidden" name="{{ name }}" value="{{ value }}">
                                     {% endfor %}
-                                    {% include '@TheliaCMSModule/backOffice/default-twig/media/_svg_usage_carry.html.twig' %}
+                                    {% include '@OpenStudioCms/backOffice/default-twig/media/_svg_usage_carry.html.twig' %}
                                     {# The weight and the gain of each version, as under its preview. #}
                                     {% set figures = {} %}
                                     {% for preview in previews %}{% set figures = figures|merge({ (preview.key): preview }) %}{% endfor %}
@@ -386,7 +386,7 @@
                                             <input class="form-check-input" type="radio" name="level" id="cms-svg-level-lossless" value="" {{ level == '' ? 'checked' : '' }}>
                                             <label class="form-check-label d-flex justify-content-between gap-2" for="cms-svg-level-lossless">
                                                 {{ 'Lossless'|trans({}, 'theliacms') }}
-                                                {% if figures.lossless is defined %}<span class="small text-nowrap" data-testid="cms-svg-level-figures-lossless"><strong>{{ figures.lossless.weight }}</strong> {% include '@TheliaCMSModule/backOffice/default-twig/media/_svg_gain.html.twig' with { result: figures.lossless.result, saved_weight: figures.lossless.saved_weight } only %}</span>{% endif %}
+                                                {% if figures.lossless is defined %}<span class="small text-nowrap" data-testid="cms-svg-level-figures-lossless"><strong>{{ figures.lossless.weight }}</strong> {% include '@OpenStudioCms/backOffice/default-twig/media/_svg_gain.html.twig' with { result: figures.lossless.result, saved_weight: figures.lossless.saved_weight } only %}</span>{% endif %}
                                             </label>
                                         </div>
                                         {% for option in levels %}
@@ -394,7 +394,7 @@
                                                 <input class="form-check-input" type="radio" name="level" id="cms-svg-level-{{ option.name }}" value="{{ option.name }}" {{ level == option.name ? 'checked' : '' }}>
                                                 <label class="form-check-label d-flex justify-content-between gap-2" for="cms-svg-level-{{ option.name }}">
                                                     {{ option.label|trans({}, 'theliacms') }}
-                                                    {% if figures[option.name] is defined %}<span class="small text-nowrap" data-testid="cms-svg-level-figures-{{ option.name }}"><strong>{{ figures[option.name].weight }}</strong> {% include '@TheliaCMSModule/backOffice/default-twig/media/_svg_gain.html.twig' with { result: figures[option.name].result, saved_weight: figures[option.name].saved_weight } only %}</span>{% endif %}
+                                                    {% if figures[option.name] is defined %}<span class="small text-nowrap" data-testid="cms-svg-level-figures-{{ option.name }}"><strong>{{ figures[option.name].weight }}</strong> {% include '@OpenStudioCms/backOffice/default-twig/media/_svg_gain.html.twig' with { result: figures[option.name].result, saved_weight: figures[option.name].saved_weight } only %}</span>{% endif %}
                                                 </label>
                                             </div>
                                         {% endfor %}
@@ -440,7 +440,7 @@
                                 {% endfor %}
                                 {# A change of this form is the editor's own: the usage leaves the colors alone from then on. #}
                                 <input type="hidden" name="colors_touched" value="1">
-                                {% include '@TheliaCMSModule/backOffice/default-twig/media/_svg_usage_carry.html.twig' %}
+                                {% include '@OpenStudioCms/backOffice/default-twig/media/_svg_usage_carry.html.twig' %}
 
                                 <fieldset>
                                     <legend class="visually-hidden">{{ 'Preset'|trans({}, 'theliacms') }}</legend>

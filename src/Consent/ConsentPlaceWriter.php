@@ -32,7 +32,7 @@ use Twig\Environment;
 #[AsTaggedItem(priority: PlaceOrder::CONSENT)]
 final readonly class ConsentPlaceWriter implements PlaceWriter
 {
-    private const string TEMPLATE = '@TheliaCMSModule/front/consent.html.twig';
+    private const string TEMPLATE = '@OpenStudioCms/front/consent.html.twig';
 
     public function __construct(
         private Environment $twig,

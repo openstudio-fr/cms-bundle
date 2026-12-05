@@ -88,7 +88,7 @@ final readonly class TextBriefScripts
             return '';
         }
 
-        return $this->twig->render('@TheliaCMSModule/backOffice/default-twig/text-brief/_hook.html.twig', [
+        return $this->twig->render('@OpenStudioCms/backOffice/default-twig/text-brief/_hook.html.twig', [
             'config' => $this->config($screen, $request),
             'assets_version' => substr(hash('xxh3', (string) @filemtime(self::SCRIPT)), 0, 12),
         ]);

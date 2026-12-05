@@ -50,7 +50,7 @@ final class FakePartial implements PartialDefinitionInterface
 
     public function fallbackTemplate(): string
     {
-        return '@TheliaCMSModule/front/partials/'.$this->name.'.html.twig';
+        return '@OpenStudioCms/front/partials/'.$this->name.'.html.twig';
     }
 
     public function props(): array

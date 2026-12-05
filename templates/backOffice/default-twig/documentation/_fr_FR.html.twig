@@ -106,7 +106,7 @@
 
     <h3 id="brief-flow">Ce qui se passe après <em>Écrire le brouillon</em></h3>
     <p>Le schéma suit une demande, du clic jusqu’au brouillon. Pendant ce temps, l’écran affiche chaque étape au fur et à mesure. Vous pouvez fermer l’onglet : la demande va jusqu’au bout et reste dans l’historique.</p>
-    {{ include('@TheliaCMSModule/backOffice/default-twig/documentation/_brief_flow.html.twig', {
+    {{ include('@OpenStudioCms/backOffice/default-twig/documentation/_brief_flow.html.twig', {
         lang: 'fr_FR',
         title: 'Le trajet d’un brief, du clic au brouillon',
         summary: 'Vous écrivez le brief ; TheliaCMS prépare la demande ; ' ~ cms_ai_documentation('Layer')|trans({}, 'theliacms') ~ ' la vérifie et l’envoie au fournisseur ; le modèle écrit la page et peut demander des outils à TheliaCMS ; TheliaCMS contrôle le document, le renvoie pour correction si besoin, puis enregistre le brouillon ; vous relisez et publiez.',
@@ -197,7 +197,7 @@
 
     <h3 id="two-editors">Deux personnes sur la même page</h3>
     <p>Deux personnes peuvent ouvrir et modifier la même page en même temps, ou le contenu CMS d’une fiche du catalogue. Rien n’est verrouillé. Un enregistrement qui écraserait le travail de l’autre est refusé, et le vôtre reste dans le formulaire.</p>
-    {{ include('@TheliaCMSModule/backOffice/default-twig/documentation/_concurrent_flow.html.twig', {
+    {{ include('@OpenStudioCms/backOffice/default-twig/documentation/_concurrent_flow.html.twig', {
         lang: 'fr_FR',
         title: 'Deux éditeurs sur la même page',
         summary: 'L’éditeur A ouvre la page : son écran montre la version 3. L’éditeur B ouvre la même page : son écran montre aussi la version 3. B enregistre et le brouillon passe à la version 4. A enregistre depuis son écran resté à la version 3 : c’est refusé, rien n’est écrit, le message nomme B et dit quand, et le texte de A reste dans le formulaire. A recharge l’écran : il montre la version 4, avec les changements de B. A refait sa modification et enregistre : le brouillon passe à la version 5.',

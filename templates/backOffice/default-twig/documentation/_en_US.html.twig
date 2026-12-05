@@ -106,7 +106,7 @@
 
     <h3 id="brief-flow">What happens after <em>Write the draft</em></h3>
     <p>The diagram follows a request, from the click to the draft. Meanwhile, the screen shows each step as it happens. You may close the tab: the request goes to its end and stays in the history.</p>
-    {{ include('@TheliaCMSModule/backOffice/default-twig/documentation/_brief_flow.html.twig', {
+    {{ include('@OpenStudioCms/backOffice/default-twig/documentation/_brief_flow.html.twig', {
         lang: 'en_US',
         title: 'The way of a brief, from the click to the draft',
         summary: 'You write the brief; TheliaCMS prepares the request; ' ~ cms_ai_documentation('Layer')|trans({}, 'theliacms') ~ ' checks it and sends it to the provider; the model writes the page and may ask TheliaCMS for tools; TheliaCMS checks the document, sends it back to be fixed when needed, then saves the draft; you read it and publish.',
@@ -197,7 +197,7 @@
 
     <h3 id="two-editors">Two people on the same page</h3>
     <p>Two people can open and edit the same page at the same time, or the CMS content of a catalogue item. Nothing is locked. A save that would write over the other person’s work is refused, and what you typed stays in the form.</p>
-    {{ include('@TheliaCMSModule/backOffice/default-twig/documentation/_concurrent_flow.html.twig', {
+    {{ include('@OpenStudioCms/backOffice/default-twig/documentation/_concurrent_flow.html.twig', {
         lang: 'en_US',
         title: 'Two editors on the same page',
         summary: 'Editor A opens the page: the screen shows version 3. Editor B opens the same page: the screen also shows version 3. B saves and the draft goes to version 4. A saves from a screen still at version 3: it is refused, nothing is written, the message names B and says when, and A’s text stays in the form. A reloads the screen: it shows version 4, with B’s changes. A makes the change again and saves: the draft goes to version 5.',

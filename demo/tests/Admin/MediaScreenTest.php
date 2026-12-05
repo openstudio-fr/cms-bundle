@@ -80,7 +80,7 @@ final class MediaScreenTest extends WebTestCase
         $twig = $this->service('twig');
         self::assertInstanceOf(\Twig\Environment::class, $twig);
 
-        $html = $twig->render('@TheliaCMSModule/backOffice/default-twig/media/_item_usage.html.twig', [
+        $html = $twig->render('@OpenStudioCms/backOffice/default-twig/media/_item_usage.html.twig', [
             'usage' => ['type' => 'product', 'id' => 7, 'title' => 'Un fauteuil', 'locales' => ['fr_FR']],
             'edit_locale' => 'fr_FR',
         ]);

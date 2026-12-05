@@ -45,7 +45,7 @@ interface FrontTheme
     /**
      * Draws a template already chosen with the engine of the theme: a file
      * templateFile() gave, or a namespaced path of the host
-     * (`@TheliaCMSModule/front/cmspage.html.twig`).
+     * (`@OpenStudioCms/front/cmspage.html.twig`).
      *
      * @param array<string, mixed> $context
      */
