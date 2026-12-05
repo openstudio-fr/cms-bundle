@@ -3080,6 +3080,51 @@ Not done:
 - `README.md` and `docs/developing.md` still speak of `local/modules/TheliaCMS` (inherited from TheliaCMS, left as is).
 - `.gitattributes` `export-ignore` was written by hand and never tested on an archive.
 
+### Tests and tools of the bundle (lot 8C2, 2026-12-05)
+
+Layout (branch `feat/step8-bundle-tests`, moves by `git mv`, contents by edit):
+
+- The bundle is a `library` (Flex no longer writes it into `config/bundles.php` of a Thelia host), with a `require-dev` and the
+  scripts `test`, `stan`, `cs`; `/vendor/` and `/composer.lock` are ignored; `composer install` then `vendor/bin/phpunit` runs
+  `Tests/Unit` with no package of Thelia (`composer show` lists none).
+- Tests under `OpenStudio\CmsBundle\Tests\`. The `autoload` carries `Tests\Contract\` and `Tests\Support\` (shipped, and
+  readable by the module: an `autoload-dev` of a dependency is never read); the `autoload-dev` carries `Tests\`.
+  `.gitattributes` keeps `Tests/Unit`, `Tests/PHPStan`, `Tests/Fixtures` and the tool files out of the archive: proved by
+  `git archive` then `tar -tf` (the first level, `Tests/Contract` 115 entries and `Tests/Support` 69 present, nothing of
+  `Tests/Unit`, `thelia-module/`, `demo/`).
+- What named Thelia, TheliaLibrary or Propel moved to `thelia-module/Tests/` (`TheliaCMS\Tests\`): five doubles, nine test
+  classes, `TheliaLocalFiles`, the two Thelia methods of `DocumentSchemaTest` (now `DocumentSchemaGatewayTest`), the
+  TheliaLibrary part of `Mp4Videos` and `QuickTimeVideos` (`Mp4VideoRows`, `QuickTimeLibrary`), `ShippedSkillsTest` and
+  `StandInPageListenerSymmetryTest` (they read files of the module). `PriceTable` and `FakePartial`, named by the contracts, the
+  module and the demo, moved to `Tests/Support/`. No `use Thelia|TheliaLibrary|Propel|TheliaCMS\` is left in the bundle `Tests/`
+  (the two rule tests name them as expected messages).
+- Host: `autoload-dev` `TheliaCMS\Tests\` maps to `thelia-module/Tests/` only; the demo maps nothing of the tests.
+- PHPStan in two. Bundle: `phpstan.dist.neon` (level 5, `src` and `Tests`, both rules) and `phpstan-baseline.neon` (16 entries,
+  `reportUnmatchedIgnoredErrors` true, so no dead entry); `trait.unused` on `Tests/Contract/*` is an `ignoreErrors` of the
+  configuration, not a baseline entry (the adapters play the contracts). Doctrine is in `require-dev`: the `class.notFound`
+  ignore on `src/Symfony` is gone. Module: analyses `.`, keeps `ContentDoesNotDependOnGenerationRule`, baseline without the bundle
+  entries (125 left). PHPStan builds the rules before it reads `bootstrapFiles`: the rule class of the bundle is loaded by
+  `--autoload-file=phpstan-bootstrap.php` (`composer stan`, `ci.yml`), the bootstrap maps the folder found by reflection.
+- `CoreNamesNoHostClassRule` exempts `OpenStudio\CmsBundle\Tests\` (the tests sit under the namespace of the core and name
+  PHPUnit and the doubles of a host); its test has a case for it; both rule tests run in the bundle.
+- Style per package (`.php-cs-fixer.dist.php` at the root for the bundle, one in `thelia-module/`): `style` commits with the
+  import order only (194 and 139 files, one unused import dropped); both at 0 files.
+- Schema reference: `Tests/Fixtures/storage/TheliaMain.sql` (copy of `thelia-module/Config/TheliaMain.sql`), read by
+  `StorageSchemaTest`; `SchemaReferenceTest` of the module holds the two byte for byte.
+- `ci.yml`: job `bundle` (PHP 8.3 to 8.5: install, no `thelia/*` package, PHPUnit, PHPStan once), style per package in `quality`,
+  Thelia job without the "keep the bundle out of the bundles" step and with the reduced `autoload-dev`. `release.yml` unchanged.
+
+Suites: bundle 3191 + module unit 713 = 3904 (3896 plus eight new tests: four of `BundleToolsTest`, one rule case, one
+`SchemaReferenceTest`, two of `ToolConfigurationsTest`); integration 3856 (7 skipped, 1 incomplete); demo 2370 (6 skipped, also
+with `variables_order=GPCS`); both PHPStan and both styles green; docs `--strict` green. Sabotage `tools/measure/sabotage-8c2.py`:
+12 mutations, all red on their side.
+
+Not done:
+
+- `ci.yml` never ran on GitHub (closed to this repository); each of its jobs was replayed by `var/measure/ci-8c2.sh`.
+- `README.md` and `docs/developing.md` still speak of `local/modules/TheliaCMS`.
+- The module PHPStan baseline still holds 125 entries of the module.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
