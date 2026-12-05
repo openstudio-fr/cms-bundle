@@ -41,6 +41,7 @@ use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\RunDetails;
 use OpenStudio\CmsBundle\Generation\Usage;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -160,7 +161,7 @@ final readonly class ComponentGenerator
 
                     ++$retries;
 
-                    $this->logger->warning('TheliaCMS: the answer of the model was cut half way and is asked again: {message}', ['message' => $cut->getMessage(), 'exception' => $cut]);
+                    $this->logger->warning(LogPrefix::CORE.'the answer of the model was cut half way and is asked again: {message}', ['message' => $cut->getMessage(), 'exception' => $cut]);
                     $observer?->onCut();
                     --$turns;
                     $this->log->touch($rowId, $model, $usage, $turns, (int) ((hrtime(true) - $started) / 1_000_000), $costUsd, $coreLogId);
@@ -224,7 +225,7 @@ final readonly class ComponentGenerator
                         throw InvalidGenerationException::withProblems($exception->problems);
                     }
 
-                    $this->logger->info('TheliaCMS: the generated component was refused and sent back: {problems}', ['problems' => implode(' ', $exception->problems)]);
+                    $this->logger->info(LogPrefix::CORE.'the generated component was refused and sent back: {problems}', ['problems' => implode(' ', $exception->problems)]);
                     $observer?->onCorrection($corrections, $exception->problems);
                     $conversation = $conversation->withMessages(SentBackAnswer::of($response), GatewayMessage::user(ComponentPrompt::correction($exception->problems)));
 
@@ -259,13 +260,13 @@ final readonly class ComponentGenerator
             // Anything else (Propel, a TypeError in a tool): the editor gets
             // a sentence, the log gets the exception with its trace, and the
             // row says `failed` rather than staying `running`.
-            $this->logger->error('TheliaCMS: the generation stopped on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
+            $this->logger->error(LogPrefix::CORE.'the generation stopped on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
             $failure = $this->failures->unexpected($exception);
 
             try {
                 $failure->logId = $record(GenerationLog::STATUS_FAILED, $failure->getMessage());
             } catch (\Throwable $recording) {
-                $this->logger->error('TheliaCMS: the failed generation could not be written to the ledger: {message}', ['message' => $recording->getMessage(), 'exception' => $recording]);
+                $this->logger->error(LogPrefix::CORE.'the failed generation could not be written to the ledger: {message}', ['message' => $recording->getMessage(), 'exception' => $recording]);
             }
 
             throw $failure;

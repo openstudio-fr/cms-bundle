@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageGeneration;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -89,7 +90,7 @@ final readonly class GenerationRunner
 
             return new RedirectResponse(self::withOutcome($screenUrl, $exception->logId));
         } catch (\Throwable $exception) {
-            $this->logger->error('TheliaCMS: the generation ended on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
+            $this->logger->error(LogPrefix::CORE.'the generation ended on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
             $this->flash($request, 'danger', $this->unexpected());
 
             return new RedirectResponse($screenUrl);
@@ -141,7 +142,7 @@ final readonly class GenerationRunner
 
                 return;
             } catch (\Throwable $exception) {
-                $this->logger->error('TheliaCMS: the generation ended on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
+                $this->logger->error(LogPrefix::CORE.'the generation ended on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
                 $events->error($this->unexpected());
 
                 return;

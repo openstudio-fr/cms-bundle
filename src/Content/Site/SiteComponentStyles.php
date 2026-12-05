@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Content\Site;
 
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -60,7 +61,7 @@ final readonly class SiteComponentStyles
         try {
             return $this->scoper->scope($component->css, $component->scopeClass());
         } catch (InvalidSiteComponentException $exception) {
-            $this->logger?->warning('TheliaCMS: the stylesheet of the component {name} of the site cannot be scoped: {message}', ['name' => $component->name(), 'message' => $exception->getMessage()]);
+            $this->logger?->warning(LogPrefix::CORE.'the stylesheet of the component {name} of the site cannot be scoped: {message}', ['name' => $component->name(), 'message' => $exception->getMessage()]);
 
             return '';
         }

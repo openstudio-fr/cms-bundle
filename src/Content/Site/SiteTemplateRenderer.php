@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Content\Site;
 use OpenStudio\CmsBundle\Content\HeadingSection;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 use Twig\Error\Error;
@@ -290,7 +291,7 @@ final class SiteTemplateRenderer
 
         if (++$this->calls > self::MAX_CALLS) {
             if (self::MAX_CALLS + 1 === $this->calls) {
-                $this->logger?->warning('TheliaCMS: a component of the site draws more than {max} components; the next ones are left out.', ['max' => self::MAX_CALLS]);
+                $this->logger?->warning(LogPrefix::CORE.'a component of the site draws more than {max} components; the next ones are left out.', ['max' => self::MAX_CALLS]);
             }
 
             return '';
@@ -299,7 +300,7 @@ final class SiteTemplateRenderer
         $section = $this->sections->find($catalogueName);
 
         if (null === $section) {
-            $this->logger?->warning('TheliaCMS: a component of the site draws {code}, which the catalogue does not offer.', ['code' => $name]);
+            $this->logger?->warning(LogPrefix::CORE.'a component of the site draws {code}, which the catalogue does not offer.', ['code' => $name]);
 
             return '';
         }
@@ -318,7 +319,7 @@ final class SiteTemplateRenderer
         try {
             $html = $section->render($section->normalizeProps($values), $this->locale);
         } catch (InvalidDocumentException|Error $exception) {
-            $this->logger?->error('TheliaCMS: the component {name} cannot be drawn inside another: {message}', ['name' => $catalogueName, 'message' => $exception->getMessage()]);
+            $this->logger?->error(LogPrefix::CORE.'the component {name} cannot be drawn inside another: {message}', ['name' => $catalogueName, 'message' => $exception->getMessage()]);
 
             return '';
         } finally {

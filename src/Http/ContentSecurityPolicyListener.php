@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Http;
 
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
@@ -71,7 +72,7 @@ final readonly class ContentSecurityPolicyListener
         $headers = $event->getResponse()->headers;
 
         if ($headers->has($policy->header)) {
-            $this->logger?->notice('TheliaCMS: the page {path} already has a {header} header, set by the theme or another module; the policy of the module is not sent.', [
+            $this->logger?->notice(LogPrefix::CORE.'the page {path} already has a {header} header, set by the theme or another module; the policy of the module is not sent.', [
                 'path' => $event->getRequest()->getPathInfo(),
                 'header' => $policy->header,
             ]);

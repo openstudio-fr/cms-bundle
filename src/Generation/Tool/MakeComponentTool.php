@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentResult;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationObserverInterface;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -106,7 +107,7 @@ final class MakeComponentTool implements ResetInterface
             // turns of the page.
             $result = $this->generator->generate(new ComponentRequest($text, $request->locale), null === $observer ? null : self::forwardingTextOf($observer));
         } catch (GenerationException $exception) {
-            $this->logger->info('TheliaCMS: the component asked by the generator of pages was not made: {message}', ['message' => $exception->getMessage()]);
+            $this->logger->info(LogPrefix::CORE.'the component asked by the generator of pages was not made: {message}', ['message' => $exception->getMessage()]);
 
             return \sprintf('The component could not be made: %s Write this part with the components of the catalogue, or leave it out and name it in left_out.', $exception->getMessage());
         }

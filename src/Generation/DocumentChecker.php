@@ -27,6 +27,7 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
@@ -290,7 +291,7 @@ final readonly class DocumentChecker
             return $this->headings->check($this->renderer->render($document, $locale), underTitle: true);
         } catch (\Throwable $exception) {
             // The page is rendered again, and refused there, when it is saved.
-            $this->logger->warning('TheliaCMS: the headings of a generated document could not be checked: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
+            $this->logger->warning(LogPrefix::CORE.'the headings of a generated document could not be checked: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
 
             return [];
         }

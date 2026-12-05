@@ -33,6 +33,7 @@ use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\RunDetails;
 use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
 use OpenStudio\CmsBundle\Generation\Usage;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -163,7 +164,7 @@ final readonly class TextGenerator
                         throw InvalidGenerationException::withProblems($problems);
                     }
 
-                    $this->logger->info('TheliaCMS: the generated text was refused and sent back: {problems}', ['problems' => implode(' ', $problems)]);
+                    $this->logger->info(LogPrefix::CORE.'the generated text was refused and sent back: {problems}', ['problems' => implode(' ', $problems)]);
                     $conversation = $conversation->withMessages(SentBackAnswer::of($response), GatewayMessage::user(TextPrompt::correction($problems)));
 
                     continue;
@@ -197,13 +198,13 @@ final readonly class TextGenerator
             // Anything else (Propel, a TypeError in a tool): the editor gets
             // a sentence, the log gets the exception with its trace, and the
             // row says `failed` rather than staying `running`.
-            $this->logger->error('TheliaCMS: the generation stopped on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
+            $this->logger->error(LogPrefix::CORE.'the generation stopped on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
             $failure = $this->failures->unexpected($exception);
 
             try {
                 $failure->logId = $record(GenerationLog::STATUS_FAILED, $failure->getMessage());
             } catch (\Throwable $recording) {
-                $this->logger->error('TheliaCMS: the failed generation could not be written to the ledger: {message}', ['message' => $recording->getMessage(), 'exception' => $recording]);
+                $this->logger->error(LogPrefix::CORE.'the failed generation could not be written to the ledger: {message}', ['message' => $recording->getMessage(), 'exception' => $recording]);
             }
 
             throw $failure;

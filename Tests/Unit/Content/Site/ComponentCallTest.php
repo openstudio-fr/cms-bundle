@@ -103,9 +103,9 @@ final class ComponentCallTest extends TestCase
 
         self::assertSame('<p></p>', $html);
         self::assertCount(3, $logger->lines);
-        self::assertSame('TheliaCMS: a component of the site draws Draft, which the catalogue does not offer.', $logger->lines[0]);
-        self::assertSame('TheliaCMS: a component of the site draws Missing, which the catalogue does not offer.', $logger->lines[1]);
-        self::assertStringStartsWith('TheliaCMS: the component Site:Strict cannot be drawn inside another', $logger->lines[2]);
+        self::assertSame('OpenStudioCMS: a component of the site draws Draft, which the catalogue does not offer.', $logger->lines[0]);
+        self::assertSame('OpenStudioCMS: a component of the site draws Missing, which the catalogue does not offer.', $logger->lines[1]);
+        self::assertStringStartsWith('OpenStudioCMS: the component Site:Strict cannot be drawn inside another', $logger->lines[2]);
     }
 
     public function testAComponentOfTheThemeIsPutInPlaceOnceTheMarkupOfTheCallerIsFiltered(): void
