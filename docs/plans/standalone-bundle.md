@@ -58,6 +58,7 @@ stands.
 | Validation of the forms of the screens | Taken on 2026-11-29. `symfony/validator` is required by the bundle (`^7.4\|^8.0`) and added to the demonstration host (`7.4.*`): the constraints of the form types of the core (`NotBlank`, `Length`, `Regex`, `Range`…) play on a Symfony host as on Thelia, instead of being rewritten as checks in each form (`PageTagType` keeps its own, written in 6A before the decision) |
 | Cleaning of an SVG in a Symfony host | Taken on 2026-11-20. The bundle writes its own cleaning, under LGPL-3.0-or-later, from the cases of `SvgCleanerContract` alone (allowed lists included). No GPL package: neither `enshrined/svg-sanitize` (GPL-2.0-or-later) nor TheliaLibrary, whose code is read by no one who writes it |
 | The AI port and the Symfony adapter of the generator | Taken on 2026-12-04. The Thelia core is under GPL-3.0-or-later: no one who writes the AI port of the core or the Symfony adapter on `symfony/ai-platform` (MIT) reads `core/lib/Thelia/Domain/Ai/`; they write from "Contract of the AI port" and from what the module calls. `symfony/ai-platform` is suggested by the bundle, not required: without it, or without its configuration, the Symfony adapter answers that there is no generator. The demonstration host requires it. On Symfony the usage log keeps the tokens and no price: the cost of a call is unknown in the first version. The usages are one catalogue of the core; the Thelia adapter declares them to its registry and a test holds both equal |
+| The split into packages | Taken on 2026-12-05 (developer's decisions, step 8). The bundle sits at the root of `openstudio-fr/cms-bundle` (`openstudio/cms-bundle`, a Symfony bundle class `OpenStudioCmsBundle`); the Thelia adapter moves to a folder of its own with its `composer.json` (`thelia/cms-module`, requiring the bundle), which becomes the major release of TheliaCMS at step 9. The core takes the translation domain `openstudio_cms` and the Twig namespace `@OpenStudioCms`; the Thelia adapter keeps `theliacms` and `@TheliaCMSModule` for its own files. The repository is made public and the pre-release is published on Packagist at step 8. The contract traits and the doubles in memory ship in the autoload of the bundle (`OpenStudio\CmsBundle\Tests\`), so that the module and any third-party adapter play them |
 
 ## Assumed, to confirm
 
@@ -333,6 +334,7 @@ domain and the Twig namespace of the core take their final names.
 Exit: a tagged pre-release of the bundle installs alone in the demonstration host; the module installs on top of
 it in a Thelia host; both suites green; each feature the annex marks `same` has been seen working in the
 demonstration host, and each one marked for the Thelia adapter in a Thelia host.
+Split into lots 8M to 8F on 2026-12-05: see "Split into packages, lot by lot (step 8)".
 
 **9. Cutover.** `openstudio/cms-bundle` 1.0.0 on Packagist, then the only change to the TheliaCMS repository:
 a major release that requires the bundle and holds the Thelia adapter.
@@ -2834,6 +2836,68 @@ agreement: `Twig/AiAvailabilityExtension.php`, `Twig/AiAvailabilityRuntime.php`.
 - Suites on the final head (`var/measure/*-7g-final.out`, 22:11 to 22:25): unit 3888, integration 3846 (7 skipped, 1 incomplete), demo 2320 (6 skipped), demo with `variables_order=GPCS` 2320, PHPStan, code style, `composer validate --strict`, audit, `lint:container` (no variable, `mock`, `demo`, `anthropic` without the key), docs `--strict`. No fixture of bytes recorded again.
 - Not done. The sheet of the Symfony layout has no `.d-none` (37 uses in 13 templates and scripts): the hidden parts of several screens (the preview, Replace, Insert and the cost line of the text brief dialog, among others) are drawn from the start on Symfony; seen, not changed (a visible change on many screens, to prove one by one). The browser checks run on the demonstration, by the orchestrator; the Thelia host was not looked at in a browser (its sheet and its `content-editor.css` did not change).
 
+## Split into packages, lot by lot (step 8)
+
+### Split of step 8
+
+Decided on 2026-12-05, with the developer's choices of the same day (row "The split into packages" of "Decided"). Read
+on main `15fa98ab`. One pull request each.
+
+What the split stands on (`git grep` and `git ls-files` on main, the deciding counts checked by hand):
+- No bundle class, no extension, no configuration tree, no `prependExtension`. A Symfony host calls
+  `CoreServices::configure()`, `SymfonyServices::configure()` and `SymfonyRoutes::configure()` from its kernel
+  (`demo/src/Kernel.php:361,362,534`) and sets nine parameters `openstudio_cms.*` and `openstudio_cms.ai`.
+- The core reads five folders of the module root through `dirname(__DIR__, n)`, on nine lines: `templates/`
+  (`Symfony/Theme/TwigFrontTheme.php:84,90`, `Page/PageTemplateResolver.php:51`, `Http/Admin/AdminAssetSource.php:25`,
+  `Generation/Admin/ContentScreen.php:322`), `skills/` (`Skill/SkillFiles.php:44`), `assets/` (`Front/BlockStyles.php:31`,
+  `Front/EmbedScript.php:27`), `docs/evaluation/components/media` (`Evaluation/ComponentBench/BenchMediaImporter.php:46`).
+  No runtime code reads `Config/`; `demo/tests/Storage/StorageSchemaTest.php:208` compares the tables of the Symfony
+  adapter to `Config/TheliaMain.sql`.
+- Templates: 136 files. Thelia only: `frontOffice/flexy` (1) and the relays `cms-admin/` (8); the other 127 are read by
+  the core. `@TheliaCMSModule` is named 44 times in 30 core files, 93 times in 27 templates, 8 times in the adapter.
+- Translations: `I18n/en_US.php` and `I18n/fr_FR.php`, 2 183 keys each, in the `return [...]` form the PHP loader of
+  Symfony reads. Domain `theliacms`: `TranslationDomain::NAME` on 137 lines of 61 core files, 27 literals in `src/`,
+  1 236 in 63 templates. No Symfony host loads them: the demonstration host ships 35 keys of its own
+  (`demo/translations/theliacms.fr_FR.php`). Flexy names neither the domain nor `@TheliaCMSModule` (grep of
+  `templates/frontOffice/flexy` in the host: empty).
+- Packages: the root `composer.json` is `thelia/cms-module` and maps both `OpenStudio\CmsBundle\` and `TheliaCMS\`;
+  it requires Thelia packages the core does not use and not the ones it uses (`doctrine/dbal`, `doctrine/doctrine-bundle`,
+  `liip/imagine-bundle`, `symfony/ux-icons`, `symfony/ux-twig-component`, `symfony/form`, `twig/twig`…), which
+  `demo/composer.json:6-37` declares by hand. The demonstration host loads the core by `"../src/"` and the shared tests by
+  `autoload-dev` (`demo/composer.json:42,48-49`); CI maps the core into the `composer.json` of `thelia/thelia`
+  (`ci.yml:154-164`).
+- Files: 833 PHP files in the core, 115 in the Symfony adapter, 249 in the Thelia adapter (58 in `Model/`). No
+  `TheliaCMS\` under `src/`; 29 log lines of 17 core files start with `TheliaCMS:`.
+- Tests, all under `TheliaCMS\Tests\`: `Unit` 299 (29 name a class of the adapter), `Integration` 424, `Contract` 91,
+  `Support` 65, `demo/tests` 138 (85 use `Contract` or `Support`). `phpunit.xml.dist` and `phpstan.dist.neon` start from
+  a Thelia host (`../../../vendor/autoload.php`, `tmpDir ../../../var`).
+- The repository is private; TheliaCMS 2.43.1 (2026-12-04) is not merged yet.
+
+| Lot | Content | Needs | Exit of the lot |
+|---|---|---|---|
+| 8M | Merge of TheliaCMS 2.43.1, before anything moves | — | Suites green; the gap job reports none |
+| 8A | The bundle class `OpenStudioCmsBundle` (`AbstractBundle`): a configuration tree `openstudio_cms:` for the values set today as parameters (media, theme, countries, page documents, site icon, fonts, form themes of the screens, AI, untrusted texts, purge), `loadExtension()` calling `CoreServices` and `SymfonyServices`, the routes as a file the host imports (`SymfonyRoutes` kept behind it), `boot()` filling `SiteMediaLibrary` (a process with no request nor command, left by 5C). The demonstration host registers the bundle in `bundles.php` and writes `config/packages/openstudio_cms.yaml`; its kernel stops calling `configure()`. The host guide of the integrator docs rewritten on it | 8M | The demonstration host boots and its suite is green through the bundle alone; a worker draws an image; Thelia unchanged |
+| 8B1 | The Twig namespace of the core: `@TheliaCMSModule` becomes `@OpenStudioCms` (the name Symfony gives the templates of `OpenStudioCmsBundle`) in the core, its templates and the demonstration host; the Thelia adapter registers `@OpenStudioCms` on the templates of the bundle and keeps `@TheliaCMSModule` for its own | 8A | No `@TheliaCMSModule` in `src/` nor in a template of the core; every `*BytesTest` of Thelia unchanged |
+| 8B2 | The translation domain of the core: the keys the core uses leave `I18n/` for `translations/openstudio_cms.{en_US,fr_FR}.php` of the bundle, loaded by Symfony from the bundle and by the Thelia adapter into its translator; the template literals and `TranslationDomain::NAME` take the new name; the adapter keeps `theliacms` for its own keys; `demo/translations/theliacms.fr_FR.php` removed (left open by 5F2, 5G2 and 5H) | 8B1 | A French page of the demonstration host shows the form hint, the button and the messages in French; the bytes of Thelia unchanged; a test holds every key a template of the core uses present in the catalogue of the core |
+| 8C1 | The physical split: the bundle at the root of the repository (`src/`, `templates/`, `translations/`, `skills/`, `assets/`, `config/`, `demo/`), the Thelia adapter in a folder of its own with its `composer.json` (`thelia/cms-module`, requiring `openstudio/cms-bundle`); the `composer.json` of the bundle (`openstudio/cms-bundle`, type `symfony-bundle`, the requirements the demonstration host declares today); the Thelia host and CI install the module by a path repository and the bundle through it; the gap script with TheliaCMS on the new paths, proved by replaying the merge of 2.43.1 | 8B2 | Both suites green, the module installed from its folder and the bundle from the module's requirement; `demo/composer.json` maps no `../src/` |
+| 8C2 | The tests and tools of the bundle on their own: the unit tests of the core under `OpenStudio\CmsBundle\Tests\` with a bootstrap of the bundle (its own `vendor/`, no Thelia); the contracts and the doubles in the autoload of the bundle, played by the module from the installed bundle; the integration tests in the module; PHPStan split (the bundle alone, the core rule kept; the module in a Thelia host), code style per package; `StorageSchemaTest` compares to a reference schema kept in the bundle, held equal to `Config/TheliaMain.sql` of the module by a check of the Thelia job | 8C1 | `composer install && vendor/bin/phpunit` green in the bundle with no Thelia; the integration suite green in a Thelia host; both PHPStan green |
+| 8D | The pre-release: the history checked for secrets before the repository is made public (a gesture of the developer), `openstudio/cms-bundle` submitted to Packagist (by the holder of the vendor `openstudio`), tag `1.0.0-alpha.1`, a release workflow for the bundle, the one of the module kept off until step 9; the demonstration host installs the tag from Packagist, alone; a Thelia host installs the module over it; the Phoenix bridge requires the pre-release instead of cloning the bundle | 8C2; the holder of the vendor on Packagist | First half of the exit of step 8: the tag installs alone in the demonstration host, the module over it in a Thelia host, both suites green |
+| 8E | The features one by one: each line of the annex marked `same` seen working in the demonstration host, each line of the Thelia adapter in a Thelia host, by a test that already plays it or in a browser; a column of proof added to the annex; what fails is fixed in the lot or listed | 8D | Second half of the exit of step 8 |
+| 8F | Left to step 8 by steps 5 and 7: the host guide (a page holding a form is `private, no-store`; `symfony/mailer` suggested; `framework.disallow_search_engine_index` in debug); the route condition of the search page and `symfony/expression-language`; a demonstration site with a domain per language (the menu API with no locale); `.d-none` in the sheet of the Symfony layout (seen by 7G, 37 uses in 13 files, a browser check per screen); the log prefix `TheliaCMS:` of 17 core files | Beside 8A to 8D (files apart; docs and changelog shared) | Each item closed, or written under "Left open" with its step |
+
+Order: 8M, then 8A, 8B1, 8B2, 8C1, 8C2 and 8D in sequence (each one changes paths or names the next one reads), 8E
+after 8D; 8F beside, in small pull requests between them. The bundle class comes before the names because Symfony
+derives the Twig namespace `@OpenStudioCms` and the folder of the translations from it; the names change before the
+move, while one tree still runs every suite.
+
+Pilot days: 8M 0.25, 8A 0.5, 8B1 0.25, 8B2 0.5, 8C1 0.75, 8C2 0.5, 8D 0.5, 8E 1.5, 8F 0.5: 5.25, and 1.25 of
+contingency for the step (25 %). Planned on 2026-11-16: 3 (split and renames 1, features 2); no bundle class was
+planned (assumption 1 spared one on Thelia), nor a catalogue of the core apart from the adapter's, nor tests and tools
+that run without a Thelia host. Named risks: the translator of Thelia does not take the catalogue of the core the way
+8B2 plans (+0.5); a release of TheliaCMS merged through the move needs fixes by hand (+0.25 a release); 8E finds
+features broken on Symfony (+0.5 to 1). Packagist waits for the holder of the vendor `openstudio`, outside these days;
+8E can start on the tag installed from the repository.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
@@ -3140,7 +3204,9 @@ generic:
 
 ## Open
 
-- The translation domain of the core after the split, and whether themes rely on `theliacms` today.
+- The translation domain of the core after the split, and whether themes rely on `theliacms` today. Settled on
+  2026-12-05: `openstudio_cms` (row "The split into packages" of "Decided"); Flexy names neither `theliacms` nor
+  `@TheliaCMSModule`.
 - Which skills a Symfony host starts with: the six that name no host, or a set written for it.
 - Forms in a host that has its own: whether the table and the mails of the bundle can be switched off while
   the event stays, and which features get a switch.
