@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\MediaScreenContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
@@ -25,7 +26,6 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
-use OpenStudio\CmsBundle\Tests\Contract\Admin\MediaScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaLibrary\TheliaLibrary;
 

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\ModelPageSettingException;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
 use OpenStudio\CmsBundle\Zone\HeaderZoneReader;
@@ -27,7 +28,6 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 
 /**
  * The header zone: one hidden page, written on the content screen of a page,

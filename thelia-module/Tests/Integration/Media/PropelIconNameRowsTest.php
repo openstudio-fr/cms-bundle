@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Media;
 
 use OpenStudio\CmsBundle\Media\Icon\IconNameRows;
+use OpenStudio\CmsBundle\Tests\Contract\Media\IconNameRowsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Media\Icon\PropelIconNameRows;
-use OpenStudio\CmsBundle\Tests\Contract\Media\IconNameRowsContract;
 
 /**
  * The icon names on Thelia: rows of `cms_icon` through the Propel models of

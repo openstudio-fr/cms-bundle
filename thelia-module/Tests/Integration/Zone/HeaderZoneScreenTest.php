@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\HeaderZoneScreenContract;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
@@ -27,7 +28,6 @@ use Thelia\Model\ModuleQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use OpenStudio\CmsBundle\Tests\Contract\Admin\HeaderZoneScreenContract;
 use TheliaCMS\Tests\Integration\ReadsTheHeaderZone;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

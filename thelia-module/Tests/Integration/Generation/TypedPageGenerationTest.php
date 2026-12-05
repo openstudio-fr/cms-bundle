@@ -34,6 +34,7 @@ use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
@@ -41,7 +42,6 @@ use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
-use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 
 /**
  * The generator for a page whose type is a template: it reads the brief of

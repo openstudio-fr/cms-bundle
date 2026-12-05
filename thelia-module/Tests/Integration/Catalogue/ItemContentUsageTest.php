@@ -26,8 +26,8 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Media\Admin\MediaUsageFinder;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
-use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

@@ -16,10 +16,10 @@ namespace TheliaCMS\Tests\Unit\Catalogue;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
-use PHPUnit\Framework\TestCase;
-use TheliaCMS\Catalogue\Admin\ItemRevisionStore;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryItemContentRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryItemRevisionRows;
+use PHPUnit\Framework\TestCase;
+use TheliaCMS\Catalogue\Admin\ItemRevisionStore;
 
 /**
  * The versions of the catalogue items as the shared editing code reads them: the draft the item holds now, and the

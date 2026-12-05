@@ -22,13 +22,13 @@ use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Generation\Usage;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use Symfony\Component\Translation\IdentityTranslator;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorNames;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryCallCosts;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryGenerationLedger;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\Translation\IdentityTranslator;
 
 /**
  * The generator's log keeps the write side of the ledger and hands the reads to the history of the core: what it

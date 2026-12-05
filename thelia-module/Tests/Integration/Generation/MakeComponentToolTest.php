@@ -44,6 +44,9 @@ use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
 use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
 use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -54,9 +57,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
-use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
-use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The generator writing a page makes a component of the site when the

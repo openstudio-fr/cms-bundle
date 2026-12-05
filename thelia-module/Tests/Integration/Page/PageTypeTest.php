@@ -28,12 +28,12 @@ use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\PublishedPage;
 use OpenStudio\CmsBundle\Page\PublishedPageRepository;
 use OpenStudio\CmsBundle\Partial\Definition\PageListPartial;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 
 /**
  * The type of a page: the list the site keeps, the template it picks, and the

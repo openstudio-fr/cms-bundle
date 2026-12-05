@@ -31,6 +31,7 @@ use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
@@ -41,7 +42,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * A section changed by hand on the content screen: a form read from the

@@ -27,6 +27,8 @@ use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
+use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -59,8 +61,6 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
-use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 
 /**
  * The content screen of a page, against a recorded API: the brief becomes

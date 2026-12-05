@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use OpenStudio\CmsBundle\Generation\PageGenerator;
 use OpenStudio\CmsBundle\Generation\Text\TextGenerator;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Model\ConfigQuery;
@@ -34,7 +35,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The back office when the AI of the shop cannot serve the module: every button, link,

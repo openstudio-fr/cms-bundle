@@ -19,10 +19,10 @@ use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use OpenStudio\CmsBundle\Media\Admin\MediaUploadRefusal;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\TheliaLibrary;
 

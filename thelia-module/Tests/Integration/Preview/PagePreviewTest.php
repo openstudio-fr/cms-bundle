@@ -18,10 +18,10 @@ use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicySettings;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
+use OpenStudio\CmsBundle\Tests\Contract\Preview\PagePreviewContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use OpenStudio\CmsBundle\Tests\Contract\Preview\PagePreviewContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

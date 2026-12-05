@@ -16,12 +16,12 @@ namespace TheliaCMS\Tests\Integration\Page\Document;
 
 use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageDocumentsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Document\PropelPageDocuments;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageDocumentsContract;
 
 /**
  * The files of the pages on Thelia: rows of `cms_page_document` and of its

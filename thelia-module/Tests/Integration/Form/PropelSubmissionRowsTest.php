@@ -18,12 +18,12 @@ use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionCriteria;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionValues;
+use OpenStudio\CmsBundle\Tests\Contract\Form\SubmissionRowsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Form\PropelSubmissionRows;
-use OpenStudio\CmsBundle\Tests\Contract\Form\SubmissionRowsContract;
 
 final class PropelSubmissionRowsTest extends IntegrationTestCase
 {

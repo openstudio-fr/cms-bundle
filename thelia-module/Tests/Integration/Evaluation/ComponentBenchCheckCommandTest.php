@@ -24,6 +24,8 @@ use OpenStudio\CmsBundle\Evaluation\ComponentBench\BenchPreviews;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\ComponentOracle;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryDrawableSections;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
@@ -34,8 +36,6 @@ use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchCheckCommand;
 use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\InMemoryDrawableSections;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * `thelia_cms:component-bench:check`: the oracle applied to the files of a

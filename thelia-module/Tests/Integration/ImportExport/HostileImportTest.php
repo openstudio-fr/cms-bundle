@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\ImportExport\ExportFormat;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\ImportExport\SiteImporter;
@@ -33,7 +34,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageI18nQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * An export file is not a trusted author: whoever can hand one to the import

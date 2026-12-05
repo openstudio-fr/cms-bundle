@@ -16,12 +16,12 @@ namespace TheliaCMS\Tests\Integration\Media;
 
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
+use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

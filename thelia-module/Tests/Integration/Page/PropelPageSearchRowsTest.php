@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageSearchRowsContract;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 use Thelia\Test\IntegrationTestCase;
@@ -24,7 +25,6 @@ use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Page\PropelPageSearchRows;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageSearchRowsContract;
 
 /**
  * The search of the site on Thelia: `MATCH ... AGAINST` over `cms_page_search`. Outside the transaction of the suite,

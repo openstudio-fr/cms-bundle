@@ -21,12 +21,12 @@ use OpenStudio\CmsBundle\Generation\Ai\GatewayFailures;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
 use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Translation\IdentityTranslator;
 use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryCallCosts;
 use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 
 /**
  * What an editor reads when the AI layer of the core does not answer: one

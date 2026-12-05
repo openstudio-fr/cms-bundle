@@ -21,9 +21,9 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Symfony\Component\DomCrawler\Crawler;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * The frame that draws any component of the catalogue in the theme, with its

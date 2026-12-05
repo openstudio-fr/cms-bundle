@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\CallCostsContract;
 use Thelia\Model\AiUsageLog;
 use Thelia\Model\AiUsageLogQuery;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
-use OpenStudio\CmsBundle\Tests\Contract\Generation\CallCostsContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

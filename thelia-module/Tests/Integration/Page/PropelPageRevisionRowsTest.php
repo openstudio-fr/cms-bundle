@@ -16,12 +16,12 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Page\Storage\PageRevisionRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageRevisionRowsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\PropelPageRevisionRows;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageRevisionRowsContract;
 
 /**
  * The versions of the pages on Thelia, through the Propel model of `cms_page_revision`.

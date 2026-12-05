@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\AiSettingsWording;
-use PHPUnit\Framework\TestCase;
-use TheliaCMS\Generation\TheliaAiSettingsWording;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\AiSettingsWordingContract;
 use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
+use PHPUnit\Framework\TestCase;
+use TheliaCMS\Generation\TheliaAiSettingsWording;
 
 /**
  * A shop sets its AI up in the AI settings of Thelia: the sentences the module has always said.

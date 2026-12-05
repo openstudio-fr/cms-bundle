@@ -17,11 +17,11 @@ namespace TheliaCMS\Tests\Integration\Catalogue;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\ItemRevisionRowsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Catalogue\PropelItemRevisionRows;
-use OpenStudio\CmsBundle\Tests\Contract\Catalogue\ItemRevisionRowsContract;
 
 /**
  * The versions of the catalogue items on Thelia, through the Propel model of `cms_item_revision`.

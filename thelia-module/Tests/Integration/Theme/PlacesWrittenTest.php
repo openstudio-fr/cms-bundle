@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Script\Storage\ScriptValues;
 use OpenStudio\CmsBundle\Settings\SiteStyles;
 use OpenStudio\CmsBundle\Settings\SiteTypography;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -36,7 +37,6 @@ use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Script\PropelScriptRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use TheliaCMS\TheliaCMS;
 use TwigEngine\Service\ThemeHookRenderer;
 

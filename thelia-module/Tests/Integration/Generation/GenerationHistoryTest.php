@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationHistoryContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Generation\PropelGenerationLedger;
-use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationHistoryContract;
 
 /**
  * The history of the generations over the ledger of Thelia: rows of `cms_page_generation` through the Propel models of

@@ -19,6 +19,9 @@ use OpenStudio\CmsBundle\Page\Storage\PageListingFilter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSettings;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageListingContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageWritesContract;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -29,9 +32,6 @@ use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\PropelPageTagRows;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageListingContract;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageRowsContract;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageWritesContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

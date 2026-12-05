@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Twig;
 
-use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
+use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**
  * A site that updated the module serves the scripts of the module it now has,

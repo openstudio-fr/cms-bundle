@@ -50,6 +50,8 @@ use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
 use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
 use OpenStudio\CmsBundle\Generation\TranslationGraft;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -64,8 +66,6 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
-use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
-use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

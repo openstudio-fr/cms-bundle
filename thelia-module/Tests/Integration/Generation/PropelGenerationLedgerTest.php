@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationLedgerContract;
 use Propel\Runtime\Exception\PropelException;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -23,7 +24,6 @@ use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Model\CmsPageGeneration;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationLedgerContract;
 
 /**
  * The ledger on Thelia: rows of `cms_page_generation` through the Propel

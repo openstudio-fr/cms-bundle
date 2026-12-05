@@ -16,13 +16,13 @@ namespace TheliaCMS\Tests\Integration\Partial;
 
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Tests\Contract\Partial\PageSourcesContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use OpenStudio\CmsBundle\Tests\Contract\Partial\PageSourcesContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

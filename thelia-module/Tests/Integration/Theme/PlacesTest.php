@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Settings\FontStacks;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteStyles;
 use OpenStudio\CmsBundle\Settings\SiteTypography;
+use OpenStudio\CmsBundle\Tests\Contract\Theme\PlacesContract;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriters;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
@@ -33,7 +34,6 @@ use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Script\PropelScriptRows;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
-use OpenStudio\CmsBundle\Tests\Contract\Theme\PlacesContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

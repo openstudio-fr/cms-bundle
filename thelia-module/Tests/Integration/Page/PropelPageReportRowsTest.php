@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageReportRowsContract;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 use Thelia\Model\Lang;
@@ -23,7 +24,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Page\PropelPageReportRows;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageReportRowsContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

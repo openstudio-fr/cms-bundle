@@ -20,6 +20,8 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
 use OpenStudio\CmsBundle\Generation\Component\ComponentPrompt;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Ai\AiGatewayInterface;
@@ -40,8 +42,6 @@ use TheliaCMS\Page\Admin\EditLanguage;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
 use TheliaCMS\Tests\Support\FakeAiGateway;
-use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * A component prototyped from the content screen of a page: asked in the

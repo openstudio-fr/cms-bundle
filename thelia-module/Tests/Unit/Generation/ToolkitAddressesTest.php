@@ -16,10 +16,10 @@ namespace TheliaCMS\Tests\Unit\Generation;
 
 use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
+use OpenStudio\CmsBundle\Tests\Contract\Component\ToolkitAddressesContract;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Generation\Admin\ToolkitLink;
-use OpenStudio\CmsBundle\Tests\Contract\Component\ToolkitAddressesContract;
 
 /**
  * The address of the toolkit on Thelia: the link of the module to the page it hangs in the toolkit of the Flexy theme,

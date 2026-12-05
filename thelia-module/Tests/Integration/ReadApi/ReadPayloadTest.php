@@ -28,6 +28,8 @@ use OpenStudio\CmsBundle\ReadApi\PagePayload;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteStylesheets;
 use OpenStudio\CmsBundle\Settings\SiteStylesPlaceWriter;
+use OpenStudio\CmsBundle\Tests\Contract\ReadApi\MenuPayloadContract;
+use OpenStudio\CmsBundle\Tests\Contract\ReadApi\PagePayloadContract;
 use OpenStudio\CmsBundle\Twig\AiLabelExtension;
 use OpenStudio\CmsBundle\Twig\CmsExtension;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -50,8 +52,6 @@ use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageTypeRows;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
-use OpenStudio\CmsBundle\Tests\Contract\ReadApi\MenuPayloadContract;
-use OpenStudio\CmsBundle\Tests\Contract\ReadApi\PagePayloadContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

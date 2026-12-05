@@ -18,6 +18,8 @@ use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
 use OpenStudio\CmsBundle\Page\Storage\NewPageContent;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentWritesContract;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -26,8 +28,6 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\PropelPageContentRows;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentRowsContract;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentWritesContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

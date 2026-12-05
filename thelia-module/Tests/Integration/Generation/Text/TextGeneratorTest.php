@@ -38,13 +38,13 @@ use OpenStudio\CmsBundle\Generation\Text\TextRequest;
 use OpenStudio\CmsBundle\Generation\Text\TextSanitizer;
 use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\AiUsageLog;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 
 /**
  * The text of one rich-text field, written from a brief: formatted text only,

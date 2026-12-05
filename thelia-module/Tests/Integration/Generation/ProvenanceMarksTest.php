@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
-use TheliaCMS\Generation\TheliaProvenanceMarks;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\ProvenanceMarksContract;
+use TheliaCMS\Generation\TheliaProvenanceMarks;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

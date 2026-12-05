@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Locale;
 use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Tests\Contract\Locale\LanguagesContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\HttpFoundation\Request as HttpRequest;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -30,7 +31,6 @@ use Thelia\Model\LangQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Page\Admin\EditLanguage;
-use OpenStudio\CmsBundle\Tests\Contract\Locale\LanguagesContract;
 
 /**
  * The languages of the shop on Thelia: the `lang` table, the language Thelia

@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Module;
 
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The two Composer packages of the repository: the bundle at the root (no package of Thelia) and the Thelia module in

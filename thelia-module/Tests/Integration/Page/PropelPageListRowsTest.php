@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageListCriteria;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageListSql;
 use OpenStudio\CmsBundle\Page\Storage\PagePlace;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageListRowsContract;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 use Thelia\Test\IntegrationTestCase;
@@ -29,7 +30,6 @@ use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Page\PropelPageListRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\PropelPageTagRows;
-use OpenStudio\CmsBundle\Tests\Contract\Page\PageListRowsContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

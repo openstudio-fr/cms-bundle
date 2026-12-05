@@ -17,9 +17,8 @@ namespace TheliaCMS\Tests\Unit\Media\Video;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use OpenStudio\CmsBundle\Media\Video\FfmpegBinary;
 use OpenStudio\CmsBundle\Media\Video\VideoIntake;
-use PHPUnit\Framework\TestCase;
 use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
-use OpenStudio\CmsBundle\Tests\Support\QuickTimeVideos;
+use PHPUnit\Framework\TestCase;
 use TheliaCMS\Tests\Support\QuickTimeLibrary;
 
 final class VideoIntakeTest extends TestCase

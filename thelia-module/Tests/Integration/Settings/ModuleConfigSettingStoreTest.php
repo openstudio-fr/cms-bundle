@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Settings;
 
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\SettingStoreContract;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -22,7 +23,6 @@ use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\LangQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
-use OpenStudio\CmsBundle\Tests\Contract\Settings\SettingStoreContract;
 
 /**
  * The store of the settings on Thelia: `module_config`, scoped to the module,

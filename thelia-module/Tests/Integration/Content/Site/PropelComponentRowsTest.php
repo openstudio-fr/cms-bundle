@@ -16,12 +16,12 @@ namespace TheliaCMS\Tests\Integration\Content\Site;
 
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
+use OpenStudio\CmsBundle\Tests\Contract\Content\ComponentRowsContract;
 use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Content\Site\PropelComponentRows;
 use TheliaCMS\Generation\PropelGenerationLedger;
-use OpenStudio\CmsBundle\Tests\Contract\Content\ComponentRowsContract;
 
 /**
  * The components on Thelia: rows of `cms_component` through the Propel model

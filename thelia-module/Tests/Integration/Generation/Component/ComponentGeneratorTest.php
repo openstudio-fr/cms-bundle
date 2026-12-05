@@ -39,6 +39,8 @@ use OpenStudio\CmsBundle\Generation\GeneratorSettings;
 use OpenStudio\CmsBundle\Generation\InvalidGenerationException;
 use OpenStudio\CmsBundle\Generation\ShopContext;
 use OpenStudio\CmsBundle\Skill\SkillRepository;
+use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -54,8 +56,6 @@ use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\ComponentOutcome;
-use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
-use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 
 /**
  * A request becomes a component the site can keep, through the schema of the
