@@ -35,7 +35,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | `/sitemap.xml` | Yes | |
 | Search page on `/search` and `/recherche` | Yes | |
 | Sitemap cache emptied when a page changes | When a tag changes and when a page screen publishes, takes offline, moves, hides, bins or restores a page. A page written from code outside the writer, or a scheduled publication, still waits for `cacheTtl` seconds or the next scheduled publication | 6D to 6F (the other screens that write pages) |
-| A page holding a form | Answered `private, no-store`: never shared by a cache | Step 8 (host guide) |
+| A page holding a form | Answered `private, no-store`: never shared by a cache. What a host with a CDN or a proxy must know is in [Forms](forms.md#posting-as-html) | |
 | `absolute_url()` and `ux_icon()` in a theme page template | Not offered by the default theme | Step 6 |
 | Signed preview of the draft of a page | Served (`/cms-preview/…`), public and signed; the content editor of a page builds the link | |
 | Signed preview of a component (`/cms-component-preview/…`) | Served, public and signed; a POST with typed props needs a signed-in administrator | |
