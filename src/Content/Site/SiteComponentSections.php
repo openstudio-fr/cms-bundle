@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\EmbedFacade;
 use OpenStudio\CmsBundle\Content\ImageFraming;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\SectionProviderInterface;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -49,7 +50,7 @@ final readonly class SiteComponentSections implements SectionProviderInterface
             try {
                 $schema = $this->props->read($component->props);
             } catch (InvalidSiteComponentException $exception) {
-                $this->logger->warning('TheliaCMS: the component {name} of the site cannot be read: {message}', ['name' => $component->name(), 'message' => $exception->getMessage()]);
+                $this->logger->warning(LogPrefix::CORE.'the component {name} of the site cannot be read: {message}', ['name' => $component->name(), 'message' => $exception->getMessage()]);
 
                 continue;
             }

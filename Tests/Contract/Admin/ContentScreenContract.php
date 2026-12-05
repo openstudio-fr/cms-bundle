@@ -56,6 +56,15 @@ trait ContentScreenContract
     /** The access of the administrator signed in is cut down to the view and the change of the pages, not their publication. */
     abstract protected function signInAsEditorOfPagesWithoutPublication(): void;
 
+    /** The access of the administrator signed in is cut down to the view and the change of the pages and their publication, not the generator. */
+    abstract protected function signInAsEditorOfPagesWithPublicationButNotTheGenerator(): void;
+
+    /**
+     * The host answers the generator from here on (its routes are served): Thelia always does, a Symfony application when
+     * it runs the AI. Called before the page of the case is written.
+     */
+    abstract protected function startWithTheGeneratorServed(): void;
+
     abstract protected function pageWriter(): CmsPageWriter;
 
     abstract protected function adminPages(): CmsPageAdminRepository;
@@ -571,6 +580,24 @@ trait ContentScreenContract
         self::assertSame(403, $this->sendRequest('POST', $this->actionUrl($id, 'publish'), ['_token' => $this->tokenOfThePage($screen), 'draft_version' => $this->versionOf($screen)]));
         self::assertNull($this->publishedHtml($id));
         self::assertSame(302, $this->postForm($screen, 'cms-section-duplicate-intro'), 'Changing is still allowed.');
+    }
+
+    public function testTheNoticeOfAProfileWithoutTheGeneratorPromisesPublicationOnlyToWhoMayPublish(): void
+    {
+        $this->startWithTheGeneratorServed();
+        $id = $this->givenContentPage('Avis', [$this->intro('Un')]);
+
+        $this->signInAsEditorOfPagesWithoutPublication();
+        $notice = $this->openScreen($this->contentUrl($id))->filterXPath('//*[@data-testid="cms-content-no-right"]');
+        self::assertSame(1, $notice->count(), 'A profile that may not ask the generator is told so.');
+        self::assertStringNotContainsStringIgnoringCase('publi', $notice->text(''), 'It is not told it may publish: it may not.');
+        $withoutPublication = trim($notice->text(''));
+
+        $this->signInAsEditorOfPagesWithPublicationButNotTheGenerator();
+        $notice = $this->openScreen($this->contentUrl($id))->filterXPath('//*[@data-testid="cms-content-no-right"]');
+        self::assertSame(1, $notice->count(), 'So is a profile that may publish.');
+        self::assertStringContainsStringIgnoringCase('publi', $notice->text(''), 'And it is told it may still publish.');
+        self::assertNotSame($withoutPublication, trim($notice->text('')), 'The two sentences differ.');
     }
 
     public function testEveryWriteWithoutTheTokenOfTheScreensIsRefused(): void

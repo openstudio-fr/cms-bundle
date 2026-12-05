@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
 use OpenStudio\CmsBundle\Content\VideoSource;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 use Twig\Error\Error;
 use Twig\Markup;
@@ -88,7 +89,7 @@ final readonly class SiteComponentSection implements SectionDefinitionInterface
         try {
             $html = $this->renderer->render($this->component->template, self::forTemplate($this->schema->props, $props, $this->facade, $locale), $props, $locale);
         } catch (Error $exception) {
-            $this->logger?->error('TheliaCMS: the component {name} of the site cannot be drawn: {message}', ['name' => $this->name(), 'message' => $exception->getMessage()]);
+            $this->logger?->error(LogPrefix::CORE.'the component {name} of the site cannot be drawn: {message}', ['name' => $this->name(), 'message' => $exception->getMessage()]);
 
             return '';
         }

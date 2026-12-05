@@ -22,6 +22,7 @@ use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\SectionHidingInterface;
 use OpenStudio\CmsBundle\Content\SectionProviderInterface;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use OpenStudio\CmsBundle\Media\Icon\KnownIcons;
 use OpenStudio\CmsBundle\Media\Video\VideoPoster;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
@@ -73,7 +74,7 @@ final readonly class ThemeComponentSections implements SectionProviderInterface,
             try {
                 $read = $this->reader->read($component);
             } catch (\InvalidArgumentException $exception) {
-                $this->logger->warning('TheliaCMS: a component the theme opens to pages cannot be read: {message}', ['message' => $exception->getMessage()]);
+                $this->logger->warning(LogPrefix::CORE.'a component the theme opens to pages cannot be read: {message}', ['message' => $exception->getMessage()]);
 
                 continue;
             }

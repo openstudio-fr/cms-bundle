@@ -36,6 +36,7 @@ use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
 use OpenStudio\CmsBundle\Generation\Tool\ImportImageTool;
 use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
 use OpenStudio\CmsBundle\Generation\Tool\ReadUrlTool;
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use Psr\Log\LoggerInterface;
@@ -232,7 +233,7 @@ final readonly class PageGenerator implements PageGeneration
 
                     ++$retries;
 
-                    $this->logger->warning('TheliaCMS: the answer of the model was cut half way and is asked again: {message}', ['message' => $cut->getMessage(), 'exception' => $cut]);
+                    $this->logger->warning(LogPrefix::CORE.'the answer of the model was cut half way and is asked again: {message}', ['message' => $cut->getMessage(), 'exception' => $cut]);
                     $observer?->onCut();
                     --$turns;
                     $this->log->touch($rowId, $model, $usage, $turns, (int) ((hrtime(true) - $started) / 1_000_000), $costUsd, $coreLogId);
@@ -286,7 +287,7 @@ final readonly class PageGenerator implements PageGeneration
 
                     // The answer travels with the log: a document refused for
                     // its shape is read there, the ledger keeping none of it.
-                    $this->logger->info('TheliaCMS: the generated document was refused once and sent back: {problems}', ['problems' => implode(' ', $exception->problems), 'answer' => mb_substr($response->text, 0, 4000)]);
+                    $this->logger->info(LogPrefix::CORE.'the generated document was refused once and sent back: {problems}', ['problems' => implode(' ', $exception->problems), 'answer' => mb_substr($response->text, 0, 4000)]);
                     $observer?->onCorrection($corrections, $exception->problems);
                     $conversation = $conversation->withMessages(SentBackAnswer::of($response), GatewayMessage::user(PromptBuilder::correction($exception->problems, GenerationRequest::KIND_SECTION === $request->kind)));
 
@@ -316,7 +317,7 @@ final readonly class PageGenerator implements PageGeneration
 
                     if ($corrections < self::CORRECTIONS) {
                         ++$corrections;
-                        $this->logger->info('TheliaCMS: the generated document names what the site does not hold and was sent back: {problems}', ['problems' => implode(' ', $messages), 'answer' => mb_substr($response->text, 0, 4000)]);
+                        $this->logger->info(LogPrefix::CORE.'the generated document names what the site does not hold and was sent back: {problems}', ['problems' => implode(' ', $messages), 'answer' => mb_substr($response->text, 0, 4000)]);
                         $observer?->onCorrection($corrections, $messages);
                         $conversation = $conversation->withMessages(SentBackAnswer::of($response), GatewayMessage::user(PromptBuilder::checkCorrection($messages, GenerationRequest::KIND_SECTION === $request->kind)));
 
@@ -355,13 +356,13 @@ final readonly class PageGenerator implements PageGeneration
             // Anything else (Propel, a TypeError in a tool): the editor gets
             // a sentence, the log gets the exception with its trace, and the
             // row says `failed` rather than staying `running`.
-            $this->logger->error('TheliaCMS: the generation stopped on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
+            $this->logger->error(LogPrefix::CORE.'the generation stopped on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
             $failure = $this->failures->unexpected($exception);
 
             try {
                 $failure->logId = $record(GenerationLog::STATUS_FAILED, $failure->getMessage());
             } catch (\Throwable $recording) {
-                $this->logger->error('TheliaCMS: the failed generation could not be written to the ledger: {message}', ['message' => $recording->getMessage(), 'exception' => $recording]);
+                $this->logger->error(LogPrefix::CORE.'the failed generation could not be written to the ledger: {message}', ['message' => $recording->getMessage(), 'exception' => $recording]);
             }
 
             throw $failure;

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Front;
 
+use OpenStudio\CmsBundle\Log\LogPrefix;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -164,7 +165,7 @@ final readonly class ContentSecurityPolicyReportController
 
         $this->cache->get($slot, static function (ItemInterface $item) use ($logger, $report): bool {
             $item->expiresAfter(3600);
-            $logger->warning('TheliaCMS: the Content-Security-Policy of {page} would block {blocked} ({directive}). Add its host to the security headers of the settings before enforcing the policy.', $report);
+            $logger->warning(LogPrefix::CORE.'the Content-Security-Policy of {page} would block {blocked} ({directive}). Add its host to the security headers of the settings before enforcing the policy.', $report);
 
             return true;
         });

@@ -93,6 +93,12 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The messages the core writes to the log begin with `OpenStudioCMS:`.** Twenty-five messages (the generators of pages,
+  components and texts, the Content-Security-Policy listener and its report, the components of the site and of the theme)
+  began with `TheliaCMS:`; they now take the one constant `OpenStudio\CmsBundle\Log\LogPrefix::CORE`. A Thelia log
+  that filtered on `TheliaCMS:` sees the messages of the core under `OpenStudioCMS:`; the messages of the Thelia adapter
+  keep `TheliaCMS:`.
+
 - **The bundle is tested, analysed and styled on its own.** Its package is of type `library` (Symfony Flex no longer
   writes it into `config/bundles.php`: a Symfony host registers it itself, a Thelia install never does), with a
   `require-dev` and the scripts `composer test`, `stan` and `cs`; `composer install` at the root runs the unit suite
