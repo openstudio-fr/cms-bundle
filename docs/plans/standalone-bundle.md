@@ -3125,6 +3125,33 @@ Not done:
 - `README.md` and `docs/developing.md` still speak of `local/modules/TheliaCMS`.
 - The module PHPStan baseline still holds 125 entries of the module.
 
+### Leftovers of step 8 (lot 8F, 2026-12-05)
+
+Lot 8F1 (branch `fix/step8-leftovers-core`): the contract case of the 2.43.1 notice and the log prefix of the core. Neither
+point has a row in "Left open at the end of step 5" (the second is only named in the 8F row of "Split of step 8"), so no row
+gets "Settled in 8F".
+
+- Notice of the content screen (TheliaCMS 2.43.1, lot 8M). `ContentScreenContract::testTheNoticeOfAProfileWithoutTheGeneratorPromisesPublicationOnlyToWhoMayPublish`
+  signs in a profile that may change the pages but neither publish nor generate, then one that may publish and not generate,
+  and holds that both are told they may not ask the generator, only the second that it may publish, with two different
+  sentences. Two new abstract methods: `signInAsEditorOfPagesWithPublicationButNotTheGenerator()` and
+  `startWithTheGeneratorServed()` (nothing to do on Thelia, whose routes of the generator are always served; on the demo,
+  `DEMO_AI=mock`, because without the routes of the generator the notice is not drawn at all, 6F2). Played by
+  `ContentScreenContractTest` (Thelia) and `demo/tests/Admin/ContentScreenTest`; the demo signs in as `editor-but-generate`,
+  a user of its kernel. `ContentScreenTest` of the module is untouched.
+- Log prefix. `OpenStudio\CmsBundle\Log\LogPrefix::CORE` (`'OpenStudioCMS: '`) is the one source; 25 messages in 13 files of
+  `src/` take it (the plan said 29 lines in 17 files: counted again with `grep -rn "TheliaCMS:" src`, 25 messages, the other
+  hits are comments naming `TheliaCMS::configureServices()` and left alone). The adapter keeps `TheliaCMS:`
+  (`NativeContentNotice` is a notice of the back office, not a core message). The only assertions changed: the three prefixes
+  of `ComponentCallTest` (`TheliaCMS:` to `OpenStudioCMS:`). `LogPrefixTest` (2 cases): the constant, and no `'TheliaCMS:`
+  literal left in `src/`.
+- Sabotage `tools/measure/sabotage-8f1.py` (`--check` "not applying: 0 .keep left: 0"): 6 mutations, 6 red
+  (`sabotage-8f1-{bundle,thelia,demo}.out`): the condition of the sentence forced true, inverted, forced false, on both
+  hosts; a message put back at the old prefix (twice) and the constant changed, in the bundle.
+- Suites (`*-8f1-final.out`): bundle 3193 (+2), module unit 713, integration 3857 (+1; 7 skipped, 1 incomplete), demo 2371
+  (+1; 6 skipped, also with `variables_order=GPCS`); both PHPStan, both styles, `composer validate`, audit, `lint:container`
+  (four variants), `lint:translations` and docs `--strict` green.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
