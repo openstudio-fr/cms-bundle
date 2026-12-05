@@ -188,7 +188,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI').('anthropic' === self::variable('DEMO_AI') && AnthropicPlatformFactory::hasKey() ? '|key' : '')).('' === self::variable('DEMO_REFERENCE_FILE_JUDGE') ? '' : '|judge-'.self::variable('DEMO_REFERENCE_FILE_JUDGE')).('' === self::variable('DEMO_PROMPT_RETENTION_DAYS') ? '' : '|retention-'.self::variable('DEMO_PROMPT_RETENTION_DAYS')).(self::hasShowcase() ? '' : '|no-showcase');
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI').('anthropic' === self::variable('DEMO_AI') && AnthropicPlatformFactory::hasKey() ? '|key' : '')).('' === self::variable('DEMO_REFERENCE_FILE_JUDGE') ? '' : '|judge-'.self::variable('DEMO_REFERENCE_FILE_JUDGE')).('' === self::variable('DEMO_PROMPT_RETENTION_DAYS') ? '' : '|retention-'.self::variable('DEMO_PROMPT_RETENTION_DAYS')).(self::hasShowcase() ? '' : '|no-showcase').('' === self::variable('DEMO_ENGLISH_DOMAIN') ? '' : '|english-domain-'.self::variable('DEMO_ENGLISH_DOMAIN'));
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -287,9 +287,11 @@ final class Kernel extends BaseKernel
                 'heading_check_mode' => 'block',
                 'typography' => self::variable('DEMO_TYPOGRAPHY'),
                 'footer_menu_hook' => '1' === self::variable('DEMO_FOOTER_MENU'),
+                // `DEMO_ENGLISH_DOMAIN` (an address, `https://en.demo.example`) gives English a domain of its own: a request for that
+                // host is a visitor reading English, with nothing else telling the language.
                 'languages' => [
                     ['locale' => 'fr_FR', 'code' => 'fr', 'title' => 'Français'],
-                    ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'],
+                    ['locale' => 'en_US', 'code' => 'en', 'title' => 'English'] + ('' === self::variable('DEMO_ENGLISH_DOMAIN') ? [] : ['domain' => self::variable('DEMO_ENGLISH_DOMAIN')]),
                     ['locale' => 'de_DE', 'code' => 'de', 'title' => 'Deutsch', 'active' => false],
                 ],
             ],
