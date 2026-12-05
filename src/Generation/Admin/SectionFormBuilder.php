@@ -163,7 +163,7 @@ final readonly class SectionFormBuilder
     {
         return $this->forms->createNamedBuilder($name, FormType::class, $data, [
             'action' => $action,
-            'translation_domain' => 'theliacms',
+            'translation_domain' => 'openstudio_cms',
             'csrf_protection' => false,
             'allow_extra_fields' => true,
         ]);
@@ -431,7 +431,7 @@ final readonly class SectionFormBuilder
         if ($prop->label === $prop->name || '' === $prop->label) {
             $common['label'] = self::humanize('id' === $prop->name && null !== $prop->record ? $prop->record : $prop->name);
             $common['label_translation_parameters'] = [];
-            $common['translation_domain'] = 'theliacms';
+            $common['translation_domain'] = 'openstudio_cms';
         }
 
         match ($prop->type) {
@@ -457,7 +457,7 @@ final readonly class SectionFormBuilder
             // The address of a video of YouTube, Vimeo or Dailymotion. What is
             // typed is read by the schema, which keeps the platform and the
             // identifier; the field is filled back from those two.
-            PropType::Embed => $builder->add($prop->name, TextType::class, [...$common, 'help' => $common['help'] ?? $this->translator->trans('The address of a YouTube, Vimeo or Dailymotion video, from its page or its share button. It plays when the visitor clicks it, and nothing is loaded from the platform before.', [], 'theliacms')] + [
+            PropType::Embed => $builder->add($prop->name, TextType::class, [...$common, 'help' => $common['help'] ?? $this->translator->trans('The address of a YouTube, Vimeo or Dailymotion video, from its page or its share button. It plays when the visitor clicks it, and nothing is loaded from the platform before.', [], 'openstudio_cms')] + [
                 'attr' => ['maxlength' => 2048, 'inputmode' => 'url', 'placeholder' => 'https://www.youtube.com/watch?v=', 'data-cms-wide' => ''],
             ]),
             // The name is typed as text; the script of the screen adds a grid of
@@ -596,7 +596,7 @@ final readonly class SectionFormBuilder
             $builder->add($prop->name.self::FILE_SUFFIX, FileType::class, [
                 'label' => 'Replace with a file',
                 'required' => false,
-                'translation_domain' => 'theliacms',
+                'translation_domain' => 'openstudio_cms',
                 'constraints' => [CmsMediaType::imageConstraint($this->translator)],
                 'help' => 'The file joins the media library and takes the place of the picture. Describe it there afterwards.',
                 'attr' => ['accept' => implode(',', CmsMediaType::ACCEPTED_MIME_TYPES), 'data-cms-image-file' => ''],
@@ -606,7 +606,7 @@ final readonly class SectionFormBuilder
         $builder->add($prop->name.self::ADDRESS_SUFFIX, TextType::class, [
             'label' => 'Or the address of a picture kept elsewhere',
             'required' => false,
-            'translation_domain' => 'theliacms',
+            'translation_domain' => 'openstudio_cms',
             'help' => 'An https address. The picture is shown from there, as it is, and is not resized by the site.',
             'attr' => ['placeholder' => 'https://', 'maxlength' => 2048, 'inputmode' => 'url', 'data-cms-image-url' => ''],
         ]);
@@ -634,7 +634,7 @@ final readonly class SectionFormBuilder
             $builder->add($prop->name.self::FILE_SUFFIX, FileType::class, [
                 'label' => 'Replace with a video file',
                 'required' => false,
-                'translation_domain' => 'theliacms',
+                'translation_domain' => 'openstudio_cms',
                 'constraints' => [CmsMediaType::videoConstraint($this->translator)],
                 'help' => 'The MP4 file joins the media library and takes the place of the video.',
                 'attr' => ['accept' => implode(',', CmsMediaType::ACCEPTED_VIDEO_MIME_TYPES), 'data-cms-video-file' => ''],

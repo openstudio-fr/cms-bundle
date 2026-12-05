@@ -1,29 +1,29 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Page templates'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Page templates'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-page-types{% endblock %}
 
 {% block content %}
     {% form_theme form with cms_admin_form_themes only %}
 
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Page templates'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Page templates'|trans({}, 'openstudio_cms') } %}
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.edit') }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to settings'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to settings'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
 
     <p class="text-muted">
-        {{ 'The type of a page picks the template it is displayed with: cmspage-{code}.html.twig in the theme, otherwise the usual page template.'|trans({}, 'theliacms') }}
-        {{ 'A type is also a template of pages: a brief, fields its pages carry and a model new pages start from.'|trans({}, 'theliacms') }}
+        {{ 'The type of a page picks the template it is displayed with: cmspage-{code}.html.twig in the theme, otherwise the usual page template.'|trans({}, 'openstudio_cms') }}
+        {{ 'A type is also a template of pages: a brief, fields its pages carry and a model new pages start from.'|trans({}, 'openstudio_cms') }}
     </p>
 
     {% set template_sources = {
-        'theme': 'Theme'|trans({}, 'theliacms'),
-        'module': 'Thelia CMS module'|trans({}, 'theliacms'),
-        'theme-fallback': 'Usual page template of the theme'|trans({}, 'theliacms'),
-        'module-fallback': 'Usual page template of the module'|trans({}, 'theliacms'),
+        'theme': 'Theme'|trans({}, 'openstudio_cms'),
+        'module': 'Thelia CMS module'|trans({}, 'openstudio_cms'),
+        'theme-fallback': 'Usual page template of the theme'|trans({}, 'openstudio_cms'),
+        'module-fallback': 'Usual page template of the module'|trans({}, 'openstudio_cms'),
     } %}
 
     <div class="card mb-4">
@@ -31,11 +31,11 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th scope="col">{{ 'Page template'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Brief, fields and model'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Displayed with'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Pages'|trans({}, 'theliacms') }}</th>
-                        <th scope="col" class="text-end datatable-sticky-actions">{{ 'Actions'|trans({}, 'theliacms') }}</th>
+                        <th scope="col">{{ 'Page template'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Brief, fields and model'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Displayed with'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Pages'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col" class="text-end datatable-sticky-actions">{{ 'Actions'|trans({}, 'openstudio_cms') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -46,9 +46,9 @@
                                 {% if row.title != row.code %}<div><code class="small">{{ row.code }}</code></div>{% endif %}
                             </td>
                             <td class="small text-wrap" style="min-width: 14rem" data-testid="cms-page-type-template-of-{{ row.code }}">
-                                {% if row.fields > 0 %}<div>{{ '%count% field(s)'|trans({ '%count%': row.fields }, 'theliacms') }}</div>{% endif %}
-                                {% if row.has_brief %}<div>{{ 'Brief'|trans({}, 'theliacms') }}</div>{% endif %}
-                                {% if row.has_model %}<div>{{ 'Model page'|trans({}, 'theliacms') }}</div>{% endif %}
+                                {% if row.fields > 0 %}<div>{{ '%count% field(s)'|trans({ '%count%': row.fields }, 'openstudio_cms') }}</div>{% endif %}
+                                {% if row.has_brief %}<div>{{ 'Brief'|trans({}, 'openstudio_cms') }}</div>{% endif %}
+                                {% if row.has_model %}<div>{{ 'Model page'|trans({}, 'openstudio_cms') }}</div>{% endif %}
                                 {% if row.fields == 0 and not row.has_brief and not row.has_model %}<span class="text-muted">—</span>{% endif %}
                             </td>
                             <td data-testid="cms-page-type-template-{{ row.code }}" data-source="{{ row.template.source.value }}">
@@ -58,13 +58,13 @@
                             <td data-testid="cms-page-type-pages-{{ row.code }}">{% if row.pages > 0 %}{% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'page-type', key: row.code, count: row.pages, text: row.pages, subject: row.code, testid: 'cms-page-type-pages-open-' ~ row.code } only %}{% else %}{{ row.pages }}{% endif %}</td>
                             <td class="text-end datatable-sticky-actions">
                                 <div class="d-inline-flex gap-1">
-                                <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.edit', { code: row.code }) }}">{{ 'Edit'|trans({}, 'theliacms') }}</a>
+                                <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.edit', { code: row.code }) }}">{{ 'Edit'|trans({}, 'openstudio_cms') }}</a>
                                 {% if may_delete and row.deletable %}
                                     <form method="post"
                                           action="{{ path('admin.cms.settings.page_types.delete', { code: row.code }) }}"
-                                          onsubmit="return confirm('{{ 'Delete this page template? Its model page goes with it.'|trans({}, 'theliacms')|e('js') }}')">
+                                          onsubmit="return confirm('{{ 'Delete this page template? Its model page goes with it.'|trans({}, 'openstudio_cms')|e('js') }}')">
                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}" data-testid="cms-page-type-delete-{{ row.code }}">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'openstudio_cms') }}" data-testid="cms-page-type-delete-{{ row.code }}">
                                             <i class="bi bi-trash3" aria-hidden="true"></i>
                                         </button>
                                     </form>
@@ -80,13 +80,13 @@
 
     {% if may_create %}
         <div class="card">
-            <div class="card-header">{{ 'Add a page template'|trans({}, 'theliacms') }}</div>
+            <div class="card-header">{{ 'Add a page template'|trans({}, 'openstudio_cms') }}</div>
             <div class="card-body">
                 {{ form_start(form) }}
                     <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                     {{ form_row(form.code) }}
                     <button class="btn btn-primary" type="submit" data-testid="cms-page-type-add">
-                        {{ 'Add'|trans({}, 'theliacms') }}
+                        {{ 'Add'|trans({}, 'openstudio_cms') }}
                     </button>
                 {{ form_end(form) }}
             </div>

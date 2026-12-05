@@ -12,7 +12,7 @@
             {# The token of the requests that write, which the scripts send in the body. #}
             <meta name="bo-token" content="{{ cms_admin_token() }}">
 
-            <title>{% block title %}{{ 'Back-office'|trans({}, 'theliacms') }}{% endblock %}</title>
+            <title>{% block title %}{{ 'Back-office'|trans({}, 'openstudio_cms') }}{% endblock %}</title>
 
             {% block stylesheets %}
                 <link rel="stylesheet" href="{{ cms_asset('assets/cms-admin.css') }}?v={{ cms_asset_version('assets/cms-admin.css') }}">
@@ -27,7 +27,7 @@
             <div class="cms-admin-layout">
                 {% block side_nav %}
                     <nav class="cms-admin-nav" aria-label="CMS" data-testid="bo-nav-cms">
-                        <p class="cms-admin-nav__title">{{ 'CMS'|trans({}, 'theliacms') }}</p>
+                        <p class="cms-admin-nav__title">{{ 'CMS'|trans({}, 'openstudio_cms') }}</p>
                         <ul class="cms-admin-nav__list">
                             {% for entry in cms_admin_navigation() %}
                                 <li><a class="cms-admin-nav__link{{ entry.active ? ' active' : '' }}" href="{{ entry.url }}"{% if entry.active %} aria-current="page"{% endif %}{% if entry.testId %} data-testid="{{ entry.testId }}"{% endif %}>{{ entry.label }}</a></li>

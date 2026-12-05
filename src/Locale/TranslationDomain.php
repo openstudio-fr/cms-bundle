@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Locale;
 
 /**
- * The translation domain of every text the module shows.
- *
- * Thelia reads the same value as `TheliaCMS::DOMAIN_NAME` to find the module's
- * translation files, so the two stay equal (`TranslationDomainTest`).
+ * The translation domain of every text the core shows: the catalogues `translations/openstudio_cms.<locale>.php` of the
+ * bundle. A Symfony host reads them from the bundle; the Thelia adapter hands them to the translator of Thelia
+ * (`TheliaCMS\Locale\CoreTranslationsCompiler`). The adapter keeps its own domain, `TheliaCMS::DOMAIN_NAME`
+ * (`I18n/`), for the few texts only it writes (`TranslationDomainTest`).
  */
 final readonly class TranslationDomain
 {
-    public const string NAME = 'theliacms';
+    public const string NAME = 'openstudio_cms';
 }

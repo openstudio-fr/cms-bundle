@@ -1,10 +1,10 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Media'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Media'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-media-list{% endblock %}
 
 {% block content %}
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Media'|trans({}, 'theliacms') } %}{% endembed %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Media'|trans({}, 'openstudio_cms') } %}{% endembed %}
 
     {# The form posts on its own so it keeps working without JavaScript:
        files chosen are sent at once. The script of the screen makes it a
@@ -22,37 +22,37 @@
           data-prepare-url="{{ path('admin.cms.media.svg.show', { token: token_placeholder, edit_locale: edit_locale }) }}"
           data-token-placeholder="{{ token_placeholder }}"
           data-messages="{{ {
-              sending: 'Sending…'|trans({}, 'theliacms'),
-              added: 'Added'|trans({}, 'theliacms'),
-              format: 'Only JPEG, PNG, WebP and SVG images, or MP4 videos, can be uploaded.'|trans({}, 'theliacms'),
-              prepared: 'To prepare'|trans({}, 'theliacms'),
-              prepare: 'Prepare the SVG file|Prepare the %count% SVG files'|trans({}, 'theliacms'),
-              thenDescribe: ', then describe the image|, then describe the %count% images'|trans({}, 'theliacms'),
-              dropSvg: 'Do not add this SVG file|Do not add these SVG files'|trans({}, 'theliacms'),
-              tooLarge: max_upload_refusal|trans({}, 'theliacms'),
-              tooLargeVideo: max_video_upload_refusal|trans({}, 'theliacms'),
-              failed: 'The file did not arrive whole. Send it again.'|trans({}, 'theliacms'),
-              describe: 'Describe the image added|Describe the %count% images added'|trans({}, 'theliacms'),
-              describeLater: 'Describe later'|trans({}, 'theliacms'),
-              showVideos: 'See the video added|See the %count% videos added'|trans({}, 'theliacms'),
+              sending: 'Sending…'|trans({}, 'openstudio_cms'),
+              added: 'Added'|trans({}, 'openstudio_cms'),
+              format: 'Only JPEG, PNG, WebP and SVG images, or MP4 videos, can be uploaded.'|trans({}, 'openstudio_cms'),
+              prepared: 'To prepare'|trans({}, 'openstudio_cms'),
+              prepare: 'Prepare the SVG file|Prepare the %count% SVG files'|trans({}, 'openstudio_cms'),
+              thenDescribe: ', then describe the image|, then describe the %count% images'|trans({}, 'openstudio_cms'),
+              dropSvg: 'Do not add this SVG file|Do not add these SVG files'|trans({}, 'openstudio_cms'),
+              tooLarge: max_upload_refusal|trans({}, 'openstudio_cms'),
+              tooLargeVideo: max_video_upload_refusal|trans({}, 'openstudio_cms'),
+              failed: 'The file did not arrive whole. Send it again.'|trans({}, 'openstudio_cms'),
+              describe: 'Describe the image added|Describe the %count% images added'|trans({}, 'openstudio_cms'),
+              describeLater: 'Describe later'|trans({}, 'openstudio_cms'),
+              showVideos: 'See the video added|See the %count% videos added'|trans({}, 'openstudio_cms'),
           }|json_encode }}">
         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
         <div class="d-flex flex-wrap gap-3 align-items-center">
             <i class="bi bi-cloud-arrow-up fs-3 text-body-secondary" aria-hidden="true"></i>
             <div class="flex-grow-1">
-                <label class="form-label mb-1 fw-medium" for="cms-media-files">{{ 'Drop images or videos here, or choose them'|trans({}, 'theliacms') }}</label>
+                <label class="form-label mb-1 fw-medium" for="cms-media-files">{{ 'Drop images or videos here, or choose them'|trans({}, 'openstudio_cms') }}</label>
                 <input class="form-control" type="file" id="cms-media-files" name="files[]" multiple
                        accept="{{ accepted_mime_types }}" onchange="this.form.requestSubmit()">
-                <div class="form-text">{{ 'JPEG, PNG, WebP or SVG images, or MP4 videos. Several at once.'|trans({}, 'theliacms') }}</div>
+                <div class="form-text">{{ 'JPEG, PNG, WebP or SVG images, or MP4 videos. Several at once.'|trans({}, 'openstudio_cms') }}</div>
                 {% if converts_videos %}
-                    <div class="form-text" data-testid="cms-media-video-conversion-hint">{{ 'Videos from a phone (MOV, MP4, WebM, %size% MB at most) are converted for the web in the background.'|trans({ '%size%': (video_ceiling / 1048576)|round }, 'theliacms') }}</div>
+                    <div class="form-text" data-testid="cms-media-video-conversion-hint">{{ 'Videos from a phone (MOV, MP4, WebM, %size% MB at most) are converted for the web in the background.'|trans({ '%size%': (video_ceiling / 1048576)|round }, 'openstudio_cms') }}</div>
                 {% endif %}
                 {% if video_php_limits_too_low %}
-                    <div class="form-text text-warning-emphasis" data-testid="cms-media-video-php-limits">{{ 'The server accepts files of %size% MB at most (PHP upload_max_filesize and post_max_size): raise both above %ceiling% MB to send phone videos.'|trans({ '%size%': (max_video_upload_size / 1048576)|round(1), '%ceiling%': (video_ceiling / 1048576)|round }, 'theliacms') }}</div>
+                    <div class="form-text text-warning-emphasis" data-testid="cms-media-video-php-limits">{{ 'The server accepts files of %size% MB at most (PHP upload_max_filesize and post_max_size): raise both above %ceiling% MB to send phone videos.'|trans({ '%size%': (max_video_upload_size / 1048576)|round(1), '%ceiling%': (video_ceiling / 1048576)|round }, 'openstudio_cms') }}</div>
                 {% endif %}
             </div>
             <button type="submit" class="btn btn-primary text-nowrap" data-cms-media-upload-submit>
-                <i class="bi bi-upload me-1" aria-hidden="true"></i>{{ 'Add files'|trans({}, 'theliacms') }}
+                <i class="bi bi-upload me-1" aria-hidden="true"></i>{{ 'Add files'|trans({}, 'openstudio_cms') }}
             </button>
         </div>
         <ul class="list-unstyled small mt-3 mb-0 d-none" data-cms-media-upload-files aria-live="polite"></ul>
@@ -68,16 +68,16 @@
 
     {% if has_library %}
         {% set filter_labels = {
-            'to-describe': 'To describe'|trans({}, 'theliacms'),
-            'unused': 'Unused images'|trans({}, 'theliacms'),
-            'decorative': 'Decorative images'|trans({}, 'theliacms'),
-            'icons': 'Icons'|trans({}, 'theliacms'),
+            'to-describe': 'To describe'|trans({}, 'openstudio_cms'),
+            'unused': 'Unused images'|trans({}, 'openstudio_cms'),
+            'decorative': 'Decorative images'|trans({}, 'openstudio_cms'),
+            'icons': 'Icons'|trans({}, 'openstudio_cms'),
         } %}
         {% set order_labels = {
-            'newest': 'Newest first'|trans({}, 'theliacms'),
-            'oldest': 'Oldest first'|trans({}, 'theliacms'),
-            'title': 'By title'|trans({}, 'theliacms'),
-            'weight': 'Heaviest first'|trans({}, 'theliacms'),
+            'newest': 'Newest first'|trans({}, 'openstudio_cms'),
+            'oldest': 'Oldest first'|trans({}, 'openstudio_cms'),
+            'title': 'By title'|trans({}, 'openstudio_cms'),
+            'weight': 'Heaviest first'|trans({}, 'openstudio_cms'),
         } %}
         {# A GET form: a filtered list is an address, bookmarked, shared or
            reloaded as it is. #}
@@ -88,42 +88,42 @@
             {# A line of its own: beside five lists and the buttons it was left
                a few pixels, its words cut after the first letter. #}
             <div class="col-12">
-                <label class="form-label small mb-1" for="cms-media-search">{{ 'Search'|trans({}, 'theliacms') }}</label>
+                <label class="form-label small mb-1" for="cms-media-search">{{ 'Search'|trans({}, 'openstudio_cms') }}</label>
                 <input class="form-control" type="search" id="cms-media-search" name="search" value="{{ query.search }}"
-                       placeholder="{{ 'Name, description, caption or tag'|trans({}, 'theliacms') }}">
+                       placeholder="{{ 'Name, description, caption or tag'|trans({}, 'openstudio_cms') }}">
             </div>
             <div class="col-6 col-md-auto">
-                <label class="form-label small mb-1" for="cms-media-filter">{{ 'Show'|trans({}, 'theliacms') }}</label>
+                <label class="form-label small mb-1" for="cms-media-filter">{{ 'Show'|trans({}, 'openstudio_cms') }}</label>
                 <select class="form-select" id="cms-media-filter" name="filter">
-                    <option value="">{{ 'Every image'|trans({}, 'theliacms') }}</option>
+                    <option value="">{{ 'Every image'|trans({}, 'openstudio_cms') }}</option>
                     {% for filter in filters %}
                         <option value="{{ filter.value }}" {{ query.filter == filter ? 'selected' }}>{{ filter_labels[filter.value] }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="col-6 col-md-auto">
-                <label class="form-label small mb-1" for="cms-media-kind">{{ 'Type'|trans({}, 'theliacms') }}</label>
+                <label class="form-label small mb-1" for="cms-media-kind">{{ 'Type'|trans({}, 'openstudio_cms') }}</label>
                 <select class="form-select" id="cms-media-kind" name="kind" data-testid="cms-media-kind">
-                    <option value="">{{ 'Images and videos'|trans({}, 'theliacms') }}</option>
+                    <option value="">{{ 'Images and videos'|trans({}, 'openstudio_cms') }}</option>
                     {% for kind in kinds %}
-                        <option value="{{ kind.value }}" {{ query.kind == kind ? 'selected' }}>{{ (kind.value == 'video' ? 'Videos only' : 'Images only')|trans({}, 'theliacms') }}</option>
+                        <option value="{{ kind.value }}" {{ query.kind == kind ? 'selected' }}>{{ (kind.value == 'video' ? 'Videos only' : 'Images only')|trans({}, 'openstudio_cms') }}</option>
                     {% endfor %}
                 </select>
             </div>
             {# Always there: a library with no tag yet says how to give one,
                instead of hiding the means to narrow a list. #}
             <div class="col-6 col-md-auto">
-                <label class="form-label small mb-1" for="cms-media-tag">{{ 'Tag'|trans({}, 'theliacms') }}</label>
+                <label class="form-label small mb-1" for="cms-media-tag">{{ 'Tag'|trans({}, 'openstudio_cms') }}</label>
                 <select class="form-select" id="cms-media-tag" name="tag" data-testid="cms-media-tag"
                         {% if tags is empty %}disabled aria-describedby="cms-media-tag-hint"{% endif %}>
-                    <option value="">{{ 'Every tag'|trans({}, 'theliacms') }}</option>
+                    <option value="">{{ 'Every tag'|trans({}, 'openstudio_cms') }}</option>
                     {% for title, count in tags %}
                         <option value="{{ title }}" {{ query.tag == title ? 'selected' }}>{{ title }} ({{ count }})</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="col-6 col-md-auto">
-                <label class="form-label small mb-1" for="cms-media-order">{{ 'Order'|trans({}, 'theliacms') }}</label>
+                <label class="form-label small mb-1" for="cms-media-order">{{ 'Order'|trans({}, 'openstudio_cms') }}</label>
                 <select class="form-select" id="cms-media-order" name="order">
                     {% for order in orders %}
                         <option value="{{ order.value }}" {{ query.order == order ? 'selected' }}>{{ order_labels[order.value] }}</option>
@@ -136,9 +136,9 @@
             <div class="col-6 col-md-auto">
                 <div class="form-label small mb-1 invisible d-none d-md-block" aria-hidden="true" data-testid="cms-media-filters-spacer">&nbsp;</div>
                 <div class="d-flex gap-2">
-                    <button class="btn btn-outline-secondary text-nowrap" type="submit">{{ 'Apply'|trans({}, 'theliacms') }}</button>
+                    <button class="btn btn-outline-secondary text-nowrap" type="submit">{{ 'Apply'|trans({}, 'openstudio_cms') }}</button>
                     {% if query.isNarrowed %}
-                        <a class="btn btn-link text-nowrap" href="{{ path('admin.cms.media.list', bare_list) }}">{{ 'Clear'|trans({}, 'theliacms') }}</a>
+                        <a class="btn btn-link text-nowrap" href="{{ path('admin.cms.media.list', bare_list) }}">{{ 'Clear'|trans({}, 'openstudio_cms') }}</a>
                     {% endif %}
                 </div>
             </div>
@@ -146,13 +146,13 @@
                list bookmarked or opened again comes back drawn the same way. #}
             <div class="col-12 col-md-auto ms-md-auto">
                 <div class="form-label small mb-1 invisible d-none d-md-block" aria-hidden="true" data-testid="cms-media-filters-spacer">&nbsp;</div>
-                <div class="btn-group" role="group" aria-label="{{ 'Display'|trans({}, 'theliacms') }}" data-testid="cms-media-views">
+                <div class="btn-group" role="group" aria-label="{{ 'Display'|trans({}, 'openstudio_cms') }}" data-testid="cms-media-views">
                     {% for view in views %}
                         {% set current = view == query.view %}
                         <a class="btn {{ current ? 'btn-secondary' : 'btn-outline-secondary' }} text-nowrap"
                            href="{{ path('admin.cms.media.list', query.viewParameters(view)|merge({ edit_locale: edit_locale })) }}"
                            {{ current ? 'aria-current="true"' }} data-testid="cms-media-view-{{ view.value }}">
-                            <i class="bi {{ view.value == 'list' ? 'bi-list-ul' : 'bi-grid-3x3-gap' }} me-1" aria-hidden="true"></i>{{ (view.value == 'list' ? 'List' : 'Grid')|trans({}, 'theliacms') }}
+                            <i class="bi {{ view.value == 'list' ? 'bi-list-ul' : 'bi-grid-3x3-gap' }} me-1" aria-hidden="true"></i>{{ (view.value == 'list' ? 'List' : 'Grid')|trans({}, 'openstudio_cms') }}
                         </a>
                     {% endfor %}
                 </div>
@@ -160,7 +160,7 @@
             {# Under the row rather than under its list: in the column of the
                list, the sentence widened it and squeezed the others. #}
             {% if tags is empty %}
-                <div class="col-12 form-text mt-0" id="cms-media-tag-hint" data-testid="cms-media-tag-hint">{{ 'No tag yet. Add one from a media sheet or with “Add a tag” below.'|trans({}, 'theliacms') }}</div>
+                <div class="col-12 form-text mt-0" id="cms-media-tag-hint" data-testid="cms-media-tag-hint">{{ 'No tag yet. Add one from a media sheet or with “Add a tag” below.'|trans({}, 'openstudio_cms') }}</div>
             {% endif %}
         </form>
 
@@ -170,25 +170,25 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <p class="text-body-secondary small mb-0" data-testid="cms-media-count">
             {%- if query.kind.value|default('') != 'video' %}
-                {{ '%count% image(s)'|trans({ '%count%': tally.total - tally.videos }, 'theliacms') }}
+                {{ '%count% image(s)'|trans({ '%count%': tally.total - tally.videos }, 'openstudio_cms') }}
             {%- endif -%}
             {%- if query.kind.value|default('') != 'image' and (tally.videos > 0 or query.kind is not null) %}
-                {{ query.kind is null ? '· ' }}{{ '%count% video(s)'|trans({ '%count%': tally.videos }, 'theliacms') }}
+                {{ query.kind is null ? '· ' }}{{ '%count% video(s)'|trans({ '%count%': tally.videos }, 'openstudio_cms') }}
             {%- endif -%}
             {%- if tally.undescribed > 0 %}
-                · <a class="link-warning" href="{{ path('admin.cms.media.list', bare_list|merge({ filter: 'to-describe' })) }}">{{ '%count% still to describe'|trans({ '%count%': tally.undescribed }, 'theliacms') }}</a>
+                · <a class="link-warning" href="{{ path('admin.cms.media.list', bare_list|merge({ filter: 'to-describe' })) }}">{{ '%count% still to describe'|trans({ '%count%': tally.undescribed }, 'openstudio_cms') }}</a>
             {%- endif -%}
             {%- if query.isNarrowed %}
-                · {{ '%count% matching'|trans({ '%count%': grid.total }, 'theliacms') }}
+                · {{ '%count% matching'|trans({ '%count%': grid.total }, 'openstudio_cms') }}
             {%- endif -%}
             {%- if grid.pageCount > 1 %}
-                · {{ 'page %page% of %pages%'|trans({ '%page%': grid.page, '%pages%': grid.pageCount }, 'theliacms') }}
+                · {{ 'page %page% of %pages%'|trans({ '%page%': grid.page, '%pages%': grid.pageCount }, 'openstudio_cms') }}
             {%- endif -%}
             </p>
             {% if tally.undescribed > 0 and may_update %}
                 <a class="btn btn-sm btn-warning" data-testid="cms-media-describe-start"
                    href="{{ path('admin.cms.media.describe', query.parameters|merge({ edit_locale: edit_locale })) }}">
-                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>{{ 'Describe them one by one'|trans({}, 'theliacms') }}
+                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>{{ 'Describe them one by one'|trans({}, 'openstudio_cms') }}
                 </a>
             {% endif %}
         </div>
@@ -198,10 +198,10 @@
         <div class="card">
             <div class="card-body text-center py-5">
                 {% if query.isNarrowed %}
-                    <p class="text-muted mb-3">{{ (query.kind.value|default('') == 'video' ? 'No video matches.' : 'No image matches.')|trans({}, 'theliacms') }}</p>
-                    <a class="btn btn-outline-secondary" href="{{ path('admin.cms.media.list', bare_list) }}">{{ 'Show every image'|trans({}, 'theliacms') }}</a>
+                    <p class="text-muted mb-3">{{ (query.kind.value|default('') == 'video' ? 'No video matches.' : 'No image matches.')|trans({}, 'openstudio_cms') }}</p>
+                    <a class="btn btn-outline-secondary" href="{{ path('admin.cms.media.list', bare_list) }}">{{ 'Show every image'|trans({}, 'openstudio_cms') }}</a>
                 {% else %}
-                    <p class="text-muted mb-0">{{ 'No image yet. Images added here can be placed in any page, and are described once for every page that uses them.'|trans({}, 'theliacms') }}</p>
+                    <p class="text-muted mb-0">{{ 'No image yet. Images added here can be placed in any page, and are described once for every page that uses them.'|trans({}, 'openstudio_cms') }}</p>
                 {% endif %}
             </div>
         </div>
@@ -215,37 +215,37 @@
             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
             <div class="form-check mb-0 me-2">
                 <input class="form-check-input" type="checkbox" id="cms-media-select-all" data-cms-media-select-all hidden>
-                <label class="form-check-label small" for="cms-media-select-all" data-cms-media-selected hidden>{{ 'Select the page'|trans({}, 'theliacms') }}</label>
+                <label class="form-check-label small" for="cms-media-select-all" data-cms-media-selected hidden>{{ 'Select the page'|trans({}, 'openstudio_cms') }}</label>
             </div>
-            <label class="visually-hidden" for="cms-media-bulk-action">{{ 'With the selected files'|trans({}, 'theliacms') }}</label>
+            <label class="visually-hidden" for="cms-media-bulk-action">{{ 'With the selected files'|trans({}, 'openstudio_cms') }}</label>
             <select class="form-select form-select-sm w-auto" id="cms-media-bulk-action" name="action">
-                <option value="">{{ 'With the selected files…'|trans({}, 'theliacms') }}</option>
-                {% if may_update %}<option value="tag-add">{{ 'Add a tag'|trans({}, 'theliacms') }}</option>
-                <option value="tag-remove">{{ 'Remove a tag'|trans({}, 'theliacms') }}</option>
-                <option value="decorative">{{ 'Mark decorative'|trans({}, 'theliacms') }}</option>
-                <option value="not-decorative">{{ 'Mark not decorative'|trans({}, 'theliacms') }}</option>{% endif %}
+                <option value="">{{ 'With the selected files…'|trans({}, 'openstudio_cms') }}</option>
+                {% if may_update %}<option value="tag-add">{{ 'Add a tag'|trans({}, 'openstudio_cms') }}</option>
+                <option value="tag-remove">{{ 'Remove a tag'|trans({}, 'openstudio_cms') }}</option>
+                <option value="decorative">{{ 'Mark decorative'|trans({}, 'openstudio_cms') }}</option>
+                <option value="not-decorative">{{ 'Mark not decorative'|trans({}, 'openstudio_cms') }}</option>{% endif %}
 
-                {% if may_delete %}<option value="delete">{{ 'Delete the unused ones'|trans({}, 'theliacms') }}</option>{% endif %}
+                {% if may_delete %}<option value="delete">{{ 'Delete the unused ones'|trans({}, 'openstudio_cms') }}</option>{% endif %}
 
             </select>
-            <label class="visually-hidden" for="cms-media-bulk-tag">{{ 'Tag'|trans({}, 'theliacms') }}</label>
+            <label class="visually-hidden" for="cms-media-bulk-tag">{{ 'Tag'|trans({}, 'openstudio_cms') }}</label>
             <input class="form-control form-control-sm w-auto" id="cms-media-bulk-tag" name="tag" list="cms-media-bulk-tags"
-                   placeholder="{{ 'Tag'|trans({}, 'theliacms') }}" data-cms-media-bulk-tag>
+                   placeholder="{{ 'Tag'|trans({}, 'openstudio_cms') }}" data-cms-media-bulk-tag>
             <datalist id="cms-media-bulk-tags">
                 {% for title in tags|keys %}<option value="{{ title }}"></option>{% endfor %}
             </datalist>
-            <button type="submit" class="btn btn-sm btn-primary" data-cms-media-bulk-apply>{{ 'Apply'|trans({}, 'theliacms') }}</button>
+            <button type="submit" class="btn btn-sm btn-primary" data-cms-media-bulk-apply>{{ 'Apply'|trans({}, 'openstudio_cms') }}</button>
         </form>{% endif %}
 
 
         {% if may_delete %}<dialog class="border-0 rounded shadow p-0" data-cms-media-bulk-dialog aria-labelledby="cms-media-bulk-title"
                 style="width: min(480px, calc(100vw - 32px))">
             <div class="p-4">
-                <h2 class="h5" id="cms-media-bulk-title">{{ 'Delete the selected files for good?'|trans({}, 'theliacms') }}</h2>
-                <p class="text-body-secondary">{{ 'Their files are removed. An image a page or an item still shows is kept.'|trans({}, 'theliacms') }}</p>
+                <h2 class="h5" id="cms-media-bulk-title">{{ 'Delete the selected files for good?'|trans({}, 'openstudio_cms') }}</h2>
+                <p class="text-body-secondary">{{ 'Their files are removed. An image a page or an item still shows is kept.'|trans({}, 'openstudio_cms') }}</p>
                 <div class="d-flex justify-content-end gap-2">
-                    <button type="button" class="btn btn-outline-secondary" data-cms-media-bulk-cancel>{{ 'Cancel'|trans({}, 'theliacms') }}</button>
-                    <button type="button" class="btn btn-danger" data-cms-media-bulk-confirm>{{ 'Delete the unused ones'|trans({}, 'theliacms') }}</button>
+                    <button type="button" class="btn btn-outline-secondary" data-cms-media-bulk-cancel>{{ 'Cancel'|trans({}, 'openstudio_cms') }}</button>
+                    <button type="button" class="btn btn-danger" data-cms-media-bulk-confirm>{{ 'Delete the unused ones'|trans({}, 'openstudio_cms') }}</button>
                 </div>
             </div>
         </dialog>{% endif %}
@@ -260,14 +260,14 @@
                     <div class="card h-100 position-relative" data-testid="cms-media-card-{{ item.id }}">
                         {% if may_bulk %}<input class="form-check-input position-absolute top-0 start-0 m-2 shadow-sm" style="z-index: 2"
                                type="checkbox" form="cms-media-bulk" name="images[]" value="{{ item.id }}"
-                               data-cms-media-select aria-label="{{ 'Select %title%'|trans({ '%title%': item.title }, 'theliacms') }}">{% endif %}
+                               data-cms-media-select aria-label="{{ 'Select %title%'|trans({ '%title%': item.title }, 'openstudio_cms') }}">{% endif %}
 
                         {# An icon told from an image at a glance, on the picture
                            itself; its name stays among the badges below. Outside
                            the ratio box, which stretches every child it holds. #}
                         {% if item.iconTag %}
                             <span class="badge text-bg-dark position-absolute top-0 end-0 m-2 shadow-sm" style="z-index: 2" data-testid="cms-media-icon-badge">
-                                {{ 'Icon'|trans({}, 'theliacms') }}
+                                {{ 'Icon'|trans({}, 'openstudio_cms') }}
                             </span>
                         {% endif %}
                         {# `scale-down`, not `cover`: a media library has to show
@@ -296,23 +296,23 @@
 
 
                             {% if item.video %}
-                                <span class="badge text-bg-light"><i class="bi bi-camera-video me-1" aria-hidden="true"></i>{{ 'Video'|trans({}, 'theliacms') }}</span>
+                                <span class="badge text-bg-light"><i class="bi bi-camera-video me-1" aria-hidden="true"></i>{{ 'Video'|trans({}, 'openstudio_cms') }}</span>
                                 {% if item.conversion.value == 'processing' %}
-                                    <span class="badge text-bg-info" data-testid="cms-media-video-state" data-state="processing">{{ 'Processing'|trans({}, 'theliacms') }}</span>
+                                    <span class="badge text-bg-info" data-testid="cms-media-video-state" data-state="processing">{{ 'Processing'|trans({}, 'openstudio_cms') }}</span>
                                 {% elseif item.conversion.value == 'failed' %}
-                                    <span class="badge text-bg-danger" data-testid="cms-media-video-state" data-state="failed" title="{{ (item.conversionProblem ?? 'The video could not be converted.')|trans({}, 'theliacms') }}">{{ 'Failed'|trans({}, 'theliacms') }}</span>
+                                    <span class="badge text-bg-danger" data-testid="cms-media-video-state" data-state="failed" title="{{ (item.conversionProblem ?? 'The video could not be converted.')|trans({}, 'openstudio_cms') }}">{{ 'Failed'|trans({}, 'openstudio_cms') }}</span>
                                 {% endif %}
                             {% elseif not item.isDescribed %}
                                 <span class="badge text-bg-warning">
                                     <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-                                    {{ 'No alternative text'|trans({}, 'theliacms') }}
+                                    {{ 'No alternative text'|trans({}, 'openstudio_cms') }}
                                 </span>
                             {% elseif item.decorative %}
-                                <span class="badge text-bg-light">{{ 'Decorative'|trans({}, 'theliacms') }}</span>
+                                <span class="badge text-bg-light">{{ 'Decorative'|trans({}, 'openstudio_cms') }}</span>
                             {% endif %}
 
                             {% if item.iconTag %}
-                                <span class="badge text-bg-light font-monospace" data-testid="cms-media-icon-name" title="{{ 'Icon name'|trans({}, 'theliacms') }}">{{ item.iconTag }}</span>
+                                <span class="badge text-bg-light font-monospace" data-testid="cms-media-icon-name" title="{{ 'Icon name'|trans({}, 'openstudio_cms') }}">{{ item.iconTag }}</span>
                             {% endif %}
 
                             {% for tag in item.tags|slice(0, 2) %}
@@ -324,9 +324,9 @@
                         </div>
                         <div class="card-footer bg-transparent py-2 text-muted small">
                             {% if item.usageCount > 0 %}
-                                {% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'media', key: item.id, count: item.usageCount, text: 'Used by %count% page(s) or item(s)'|trans({ '%count%': item.usageCount }, 'theliacms'), subject: item.title, testid: 'cms-media-usage-open-' ~ item.id } only %}
+                                {% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'media', key: item.id, count: item.usageCount, text: 'Used by %count% page(s) or item(s)'|trans({ '%count%': item.usageCount }, 'openstudio_cms'), subject: item.title, testid: 'cms-media-usage-open-' ~ item.id } only %}
                             {% else %}
-                                {{ 'Not used yet'|trans({}, 'theliacms') }}
+                                {{ 'Not used yet'|trans({}, 'openstudio_cms') }}
                             {% endif %}
                         </div>
                     </div>
@@ -339,10 +339,10 @@
             {% set from = max(1, grid.page - 2) %}
             {% set to = min(grid.pageCount, grid.page + 2) %}
             {% set link = query.parameters|merge({ edit_locale: edit_locale }) %}
-            <nav class="mt-4" aria-label="{{ 'Pages of the media'|trans({}, 'theliacms') }}" data-testid="cms-media-pages">
+            <nav class="mt-4" aria-label="{{ 'Pages of the media'|trans({}, 'openstudio_cms') }}" data-testid="cms-media-pages">
                 <ul class="pagination justify-content-center flex-wrap">
                     <li class="page-item {{ grid.page == 1 ? 'disabled' }}">
-                        <a class="page-link" href="{{ path('admin.cms.media.list', link|merge({ page: grid.page - 1 })) }}">{{ 'Previous'|trans({}, 'theliacms') }}</a>
+                        <a class="page-link" href="{{ path('admin.cms.media.list', link|merge({ page: grid.page - 1 })) }}">{{ 'Previous'|trans({}, 'openstudio_cms') }}</a>
                     </li>
                     {% if from > 1 %}
                         <li class="page-item"><a class="page-link" href="{{ path('admin.cms.media.list', link|merge({ page: 1 })) }}">1</a></li>
@@ -358,7 +358,7 @@
                         <li class="page-item"><a class="page-link" href="{{ path('admin.cms.media.list', link|merge({ page: grid.pageCount })) }}">{{ grid.pageCount }}</a></li>
                     {% endif %}
                     <li class="page-item {{ grid.page == grid.pageCount ? 'disabled' }}">
-                        <a class="page-link" href="{{ path('admin.cms.media.list', link|merge({ page: grid.page + 1 })) }}">{{ 'Next'|trans({}, 'theliacms') }}</a>
+                        <a class="page-link" href="{{ path('admin.cms.media.list', link|merge({ page: grid.page + 1 })) }}">{{ 'Next'|trans({}, 'openstudio_cms') }}</a>
                     </li>
                 </ul>
             </nav>

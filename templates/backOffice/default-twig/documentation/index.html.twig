@@ -7,11 +7,11 @@
     text is in the summary without anyone keeping a second list.
 #}
 
-{% block title %}{{ 'Documentation'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Documentation'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-documentation{% endblock %}
 
 {% block content %}
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Documentation'|trans({}, 'theliacms') } %}{% endembed %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Documentation'|trans({}, 'openstudio_cms') } %}{% endembed %}
 
     {% set body %}{% include text %}{% endset %}
 
@@ -19,7 +19,7 @@
         <nav class="col-lg-3" aria-labelledby="cms-documentation-summary">
             <div class="card position-sticky" style="top: 1rem">
                 <div class="card-body">
-                    <h2 class="h6 text-uppercase text-muted" id="cms-documentation-summary">{{ 'On this page'|trans({}, 'theliacms') }}</h2>
+                    <h2 class="h6 text-uppercase text-muted" id="cms-documentation-summary">{{ 'On this page'|trans({}, 'openstudio_cms') }}</h2>
                     <ul class="nav flex-column small" data-testid="cms-documentation-summary">
                         {% for match in body|split('<section id="')|slice(1) %}
                             {% set id = match|split('"')|first %}

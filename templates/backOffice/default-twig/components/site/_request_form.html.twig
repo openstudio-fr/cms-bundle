@@ -7,8 +7,8 @@
 #}
 <form method="post" action="{{ path('admin.cms.components.site.generate') }}" data-testid="{{ testid }}"
       data-cms-component-generate="{{ {
-          network: 'The connection to the server was lost. The call may still be running: look at the history in a moment.'|trans({}, 'theliacms'),
-          failed: 'The request failed (%status%). Nothing was changed.'|trans({}, 'theliacms'),
+          network: 'The connection to the server was lost. The call may still be running: look at the history in a moment.'|trans({}, 'openstudio_cms'),
+          failed: 'The request failed (%status%). Nothing was changed.'|trans({}, 'openstudio_cms'),
       }|json_encode }}"
       onsubmit="this.querySelector('[data-busy]').hidden = false; this.querySelector('button[type=submit]').disabled = true;">
     <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
@@ -25,7 +25,7 @@
         <i class="bi bi-stars me-1" aria-hidden="true"></i>{{ button }}
     </button>
     <span class="ms-2 text-muted small" data-busy hidden role="status">
-        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{ 'The generator is writing the component; it takes up to a minute.'|trans({}, 'theliacms') }}
+        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{ 'The generator is writing the component; it takes up to a minute.'|trans({}, 'openstudio_cms') }}
     </span>
     <ol class="small text-muted mt-3 mb-0" data-cms-component-steps hidden role="status" aria-live="polite"></ol>
 </form>

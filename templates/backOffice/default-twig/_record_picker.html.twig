@@ -6,10 +6,10 @@
 #}
 <link rel="stylesheet" href="{{ cms_asset('assets/record-picker.css') }}?v={{ cms_asset_version('assets/record-picker.css') }}">
 <script type="application/json" data-cms-record-picker-messages>{{ {
-        search: 'Search…'|trans({}, 'theliacms'),
-        loading: 'Searching…'|trans({}, 'theliacms'),
-        none: 'No result.'|trans({}, 'theliacms'),
-        partial: '%shown% of %total% results: refine the search.'|trans({}, 'theliacms'),
-        failed: 'The list could not be read. Type the number instead.'|trans({}, 'theliacms'),
+        search: 'Search…'|trans({}, 'openstudio_cms'),
+        loading: 'Searching…'|trans({}, 'openstudio_cms'),
+        none: 'No result.'|trans({}, 'openstudio_cms'),
+        partial: '%shown% of %total% results: refine the search.'|trans({}, 'openstudio_cms'),
+        failed: 'The list could not be read. Type the number instead.'|trans({}, 'openstudio_cms'),
     }|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
 <script src="{{ cms_asset('assets/record-picker.js') }}?v={{ cms_asset_version('assets/record-picker.js') }}" defer></script>

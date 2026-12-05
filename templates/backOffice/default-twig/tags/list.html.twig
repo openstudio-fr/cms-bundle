@@ -1,21 +1,21 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Tags'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Tags'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-tags{% endblock %}
 
 {% block content %}
     {% form_theme form with cms_admin_form_themes only %}
 
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Tags'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Tags'|trans({}, 'openstudio_cms') } %}
         {% block actions %}{% if cms_route_exists('admin.cms.pages.list') %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.list') }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to pages'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to pages'|trans({}, 'openstudio_cms') }}
             </a>
         {% endif %}{% endblock %}
     {% endembed %}
 
     <p class="text-muted">
-        {{ 'A tag labels pages: each page carries one tag or none, chosen in its "General" tab. Deleting a tag leaves its pages without one.'|trans({}, 'theliacms') }}
+        {{ 'A tag labels pages: each page carries one tag or none, chosen in its "General" tab. Deleting a tag leaves its pages without one.'|trans({}, 'openstudio_cms') }}
     </p>
 
     <div class="card mb-4">
@@ -23,10 +23,10 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th scope="col">{{ 'Name'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Badge'|trans({}, 'theliacms') }}</th>
-                        <th scope="col">{{ 'Pages'|trans({}, 'theliacms') }}</th>
-                        <th scope="col" class="text-end">{{ 'Actions'|trans({}, 'theliacms') }}</th>
+                        <th scope="col">{{ 'Name'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Badge'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col">{{ 'Pages'|trans({}, 'openstudio_cms') }}</th>
+                        <th scope="col" class="text-end">{{ 'Actions'|trans({}, 'openstudio_cms') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -45,9 +45,9 @@
                                 {% if may_delete %}
                                     <form method="post"
                                           action="{{ path('admin.cms.tags.delete', { id: row.id }) }}"
-                                          onsubmit="return confirm('{{ (row.pages > 0 ? 'Delete this tag? %count% page(s) will no longer carry one.'|trans({ '%count%': row.pages }, 'theliacms') : 'Delete this tag?'|trans({}, 'theliacms'))|e('js') }}')">
+                                          onsubmit="return confirm('{{ (row.pages > 0 ? 'Delete this tag? %count% page(s) will no longer carry one.'|trans({ '%count%': row.pages }, 'openstudio_cms') : 'Delete this tag?'|trans({}, 'openstudio_cms'))|e('js') }}')">
                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}" data-testid="cms-tag-delete-{{ row.id }}">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'openstudio_cms') }}" data-testid="cms-tag-delete-{{ row.id }}">
                                             <i class="bi bi-trash3" aria-hidden="true"></i>
                                         </button>
                                     </form>
@@ -56,7 +56,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="4" class="text-muted" data-testid="cms-tags-empty">{{ 'No tag yet.'|trans({}, 'theliacms') }}</td>
+                            <td colspan="4" class="text-muted" data-testid="cms-tags-empty">{{ 'No tag yet.'|trans({}, 'openstudio_cms') }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -66,14 +66,14 @@
 
     {% if may_create %}
         <div class="card">
-            <div class="card-header">{{ 'Add a tag'|trans({}, 'theliacms') }}</div>
+            <div class="card-header">{{ 'Add a tag'|trans({}, 'openstudio_cms') }}</div>
             <div class="card-body">
                 {{ form_start(form) }}
                     <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                     {{ form_row(form.name) }}
                     {{ form_row(form.color) }}
                     <button class="btn btn-primary" type="submit" data-testid="cms-tag-add">
-                        {{ 'Add'|trans({}, 'theliacms') }}
+                        {{ 'Add'|trans({}, 'openstudio_cms') }}
                     </button>
                 {{ form_end(form) }}
             </div>

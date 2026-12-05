@@ -1,6 +1,6 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Edit the tag'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Edit the tag'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-tag-edit{% endblock %}
 
 {% block content %}
@@ -9,13 +9,13 @@
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: tag.name } %}
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.tags.list') }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to tags'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to tags'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
 
-    <p class="text-muted">{{ 'Carried by %count% page(s), the bin included. Renaming or recoloring it changes the label on each of them.'|trans({ '%count%': tag.pages }, 'theliacms') }}
-        {% if tag.pages > 0 and cms_route_exists('admin.cms.linked_pages') %}{% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'tag', key: tag.id, count: tag.pages, text: 'See the pages'|trans({}, 'theliacms'), subject: tag.name, testid: 'cms-tag-pages-open' } only %}{% endif %}</p>
+    <p class="text-muted">{{ 'Carried by %count% page(s), the bin included. Renaming or recoloring it changes the label on each of them.'|trans({ '%count%': tag.pages }, 'openstudio_cms') }}
+        {% if tag.pages > 0 and cms_route_exists('admin.cms.linked_pages') %}{% include '@OpenStudioCms/backOffice/default-twig/linked-pages/_trigger.html.twig' with { kind: 'tag', key: tag.id, count: tag.pages, text: 'See the pages'|trans({}, 'openstudio_cms'), subject: tag.name, testid: 'cms-tag-pages-open' } only %}{% endif %}</p>
 
     <div class="card">
         <div class="card-body">
@@ -24,7 +24,7 @@
                 {{ form_row(form.name) }}
                 {{ form_row(form.color) }}
                 <button class="btn btn-primary" type="submit" data-testid="cms-tag-rename">
-                    {{ 'Save'|trans({}, 'theliacms') }}
+                    {{ 'Save'|trans({}, 'openstudio_cms') }}
                 </button>
             {{ form_end(form) }}
         </div>

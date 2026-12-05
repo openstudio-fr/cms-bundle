@@ -1,23 +1,23 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Site settings'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Site settings'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-settings{% endblock %}
 
 {% block content %}
     {% form_theme form with cms_admin_form_themes only %}
 
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Site settings'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Site settings'|trans({}, 'openstudio_cms') } %}
         {% block actions %}
             {% if cms_route_exists('admin.cms.settings.page_types.list') %}<a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.settings.page_types.list') }}" data-testid="cms-settings-page-types">
-                <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>{{ 'Page templates'|trans({}, 'theliacms') }}
+                <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>{{ 'Page templates'|trans({}, 'openstudio_cms') }}
             </a>{% endif %}
 
             {% if cms_route_exists('admin.cms.zones.header') %}<a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.zones.header', { edit_locale: edit_locale }) }}" data-testid="cms-settings-header-zone">
-                <i class="bi bi-layout-text-window-reverse me-1" aria-hidden="true"></i>{{ 'Header zone'|trans({}, 'theliacms') }}
+                <i class="bi bi-layout-text-window-reverse me-1" aria-hidden="true"></i>{{ 'Header zone'|trans({}, 'openstudio_cms') }}
             </a>{% endif %}
 
             {% if cms_route_exists('admin.cms.pages.list') %}<a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.list', { edit_locale: edit_locale }) }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to pages'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to pages'|trans({}, 'openstudio_cms') }}
             </a>{% endif %}
 
         {% endblock %}
@@ -30,25 +30,25 @@
         <div class="row g-3">
             {% if offers_site_mode %}<div class="col-lg-6">
                 <div class="card h-100">
-                    <div class="card-header">{{ 'This site'|trans({}, 'theliacms') }}</div>
+                    <div class="card-header">{{ 'This site'|trans({}, 'openstudio_cms') }}</div>
                     <div class="card-body">
                         {{ form_row(form.siteMode) }}
 
                         <ul class="text-muted small ps-3 mb-2">
-                            <li>{{ 'A showcase site answers 404 on the cart and the checkout.'|trans({}, 'theliacms') }}</li>
-                            <li>{{ 'A showcase site shows no price, no cart and no currency: the Thelia setting price_display_mode is set to “on request”.'|trans({}, 'theliacms') }}</li>
-                            <li>{{ 'CMS comes first in this menu, before the shop.'|trans({}, 'theliacms') }}</li>
-                            <li>{{ 'Nothing else changes, and switching back undoes it, prices included.'|trans({}, 'theliacms') }}</li>
+                            <li>{{ 'A showcase site answers 404 on the cart and the checkout.'|trans({}, 'openstudio_cms') }}</li>
+                            <li>{{ 'A showcase site shows no price, no cart and no currency: the Thelia setting price_display_mode is set to “on request”.'|trans({}, 'openstudio_cms') }}</li>
+                            <li>{{ 'CMS comes first in this menu, before the shop.'|trans({}, 'openstudio_cms') }}</li>
+                            <li>{{ 'Nothing else changes, and switching back undoes it, prices included.'|trans({}, 'openstudio_cms') }}</li>
                         </ul>
 
                         {% if is_showcase and not editor_profile_exists %}
                             <p class="text-muted small mb-0">
-                                {{ 'Saving in showcase mode creates the "Editor" profile: pages, menus, media and news, and nothing of the shop.'|trans({}, 'theliacms') }}
+                                {{ 'Saving in showcase mode creates the "Editor" profile: pages, menus, media and news, and nothing of the shop.'|trans({}, 'openstudio_cms') }}
                             </p>
                         {% elseif editor_profile_exists %}
                             <p class="text-muted small mb-0">
                                 <i class="bi bi-check2 me-1" aria-hidden="true"></i>
-                                {{ 'The "Editor" profile exists. Its permissions are yours to change under Configuration > Administrators.'|trans({}, 'theliacms') }}
+                                {{ 'The "Editor" profile exists. Its permissions are yours to change under Configuration > Administrators.'|trans({}, 'openstudio_cms') }}
                             </p>
                         {% endif %}
                     </div>
@@ -60,30 +60,30 @@
                them alone on a row of its own with a hole next to it. #}
             <div class="col-lg-6 d-flex flex-column gap-3">
                 <div class="card">
-                    <div class="card-header">{{ 'Address not found'|trans({}, 'theliacms') }}</div>
+                    <div class="card-header">{{ 'Address not found'|trans({}, 'openstudio_cms') }}</div>
                     <div class="card-body">
                         {{ form_row(form.notFoundPageId) }}
                     </div>
                 </div>
 
                 <div class="card">
-                    <div class="card-header">{{ 'Shared cache'|trans({}, 'theliacms') }}</div>
+                    <div class="card-header">{{ 'Shared cache'|trans({}, 'openstudio_cms') }}</div>
                     <div class="card-body">
                         {{ form_row(form.httpCacheTtl) }}
 
                         <p class="text-muted small mb-0">
-                            {{ 'Pages are tagged so that publishing one drops that page from the cache rather than the whole site.'|trans({}, 'theliacms') }}
+                            {{ 'Pages are tagged so that publishing one drops that page from the cache rather than the whole site.'|trans({}, 'openstudio_cms') }}
                         </p>
                     </div>
                 </div>
 
                 <div class="card">
-                    <div class="card-header">{{ 'Bin'|trans({}, 'theliacms') }}</div>
+                    <div class="card-header">{{ 'Bin'|trans({}, 'openstudio_cms') }}</div>
                     <div class="card-body">
                         {{ form_row(form.trashRetentionDays) }}
 
                         <p class="text-muted small mb-0">
-                            {{ 'The clean-up runs with the scheduled maintenance of the site, and the bin says when each page is due.'|trans({}, 'theliacms') }}
+                            {{ 'The clean-up runs with the scheduled maintenance of the site, and the bin says when each page is due.'|trans({}, 'openstudio_cms') }}
                         </p>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
 
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header">{{ 'Maintenance'|trans({}, 'theliacms') }}</div>
+                    <div class="card-header">{{ 'Maintenance'|trans({}, 'openstudio_cms') }}</div>
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-lg-6">
@@ -102,14 +102,14 @@
                                 {{ form_row(form.maintenanceAllowlist) }}
                                 {% if client_ip %}
                                     <p class="text-muted small">
-                                        {{ 'You are connecting from %ip%.'|trans({'%ip%': client_ip}, 'theliacms') }}
+                                        {{ 'You are connecting from %ip%.'|trans({'%ip%': client_ip}, 'openstudio_cms') }}
                                     </p>
                                 {% endif %}
                             </div>
                         </div>
 
                         <p class="text-muted small mb-0">
-                            {{ 'While the site is closed, visitors get a 503 answer asking them to come back in %minutes% minutes, and the back office stays reachable.'|trans({'%minutes%': (retry_after / 60)|round}, 'theliacms') }}
+                            {{ 'While the site is closed, visitors get a 503 answer asking them to come back in %minutes% minutes, and the back office stays reachable.'|trans({'%minutes%': (retry_after / 60)|round}, 'openstudio_cms') }}
                         </p>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
 
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header">{{ 'Security headers'|trans({}, 'theliacms') }}</div>
+                    <div class="card-header">{{ 'Security headers'|trans({}, 'openstudio_cms') }}</div>
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-lg-6">
@@ -133,13 +133,13 @@
 
             {% if has_generator %}<div class="col-12">
                 <div class="card" data-testid="cms-settings-generator">
-                    <div class="card-header">{{ 'Generator'|trans({}, 'theliacms') }}</div>
+                    <div class="card-header">{{ 'Generator'|trans({}, 'openstudio_cms') }}</div>
                     <div class="card-body">
                         {% if ai_unavailable is not empty %}
                             <p class="text-muted small" data-testid="cms-settings-ai-unavailable">
-                                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ 'The AI is not available: its buttons are hidden on the screens of the CMS.'|trans({}, 'theliacms') }}
+                                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ 'The AI is not available: its buttons are hidden on the screens of the CMS.'|trans({}, 'openstudio_cms') }}
                                 {{ ai_unavailable|join(' ') }}
-                                {{ cms_ai_settings_sentence('SetItUp')|trans({}, 'theliacms') }}
+                                {{ cms_ai_settings_sentence('SetItUp')|trans({}, 'openstudio_cms') }}
                             </p>
                         {% endif %}
                         <div class="row g-3">
@@ -149,34 +149,34 @@
                             <div class="col-12">
                                 {{ form_row(form.generatorWebFetch, { row_attr: { class: 'mb-1' } }) }}
                                 {# The back-office theme renders help in the label, and its checkbox label leaves it out. #}
-                                <p class="text-muted small" data-testid="cms-settings-web-fetch-help">{{ form.generatorWebFetch.vars.help|trans({}, 'theliacms') }}</p>
+                                <p class="text-muted small" data-testid="cms-settings-web-fetch-help">{{ form.generatorWebFetch.vars.help|trans({}, 'openstudio_cms') }}</p>
                             </div>
                             <div class="col-12">
                                 {{ form_row(form.generatorComponentMaking, { row_attr: { class: 'mb-1' } }) }}
-                                <p class="text-muted small" data-testid="cms-settings-component-making-help">{{ form.generatorComponentMaking.vars.help|trans({}, 'theliacms') }}</p>
+                                <p class="text-muted small" data-testid="cms-settings-component-making-help">{{ form.generatorComponentMaking.vars.help|trans({}, 'openstudio_cms') }}</p>
                             </div>
                             <div class="col-12">
                                 {{ form_row(form.aiLabel, { row_attr: { class: 'mb-1' } }) }}
-                                <p class="text-muted small" data-testid="cms-settings-ai-label-help">{{ form.aiLabel.vars.help|trans({}, 'theliacms') }}</p>
+                                <p class="text-muted small" data-testid="cms-settings-ai-label-help">{{ form.aiLabel.vars.help|trans({}, 'openstudio_cms') }}</p>
                             </div>
                         </div>
 
                         <div class="border-top pt-3 mb-3" data-testid="cms-settings-generator-text">
-                            <h3 class="h6">{{ 'Texts written from a brief'|trans({}, 'theliacms') }}</h3>
-                            <p class="text-muted small">{{ 'The summary, description and conclusion of a page or of an item of the catalogue, written from a brief beside the field.'|trans({}, 'theliacms') }}</p>
+                            <h3 class="h6">{{ 'Texts written from a brief'|trans({}, 'openstudio_cms') }}</h3>
+                            <p class="text-muted small">{{ 'The summary, description and conclusion of a page or of an item of the catalogue, written from a brief beside the field.'|trans({}, 'openstudio_cms') }}</p>
                             <div class="row g-3">
                                 <div class="col-lg-6">{{ form_row(form.textMaxTokens) }}</div>
                             </div>
                         </div>
 
                         <p class="text-muted small" data-testid="cms-settings-effort-help">
-                            {{ cms_ai_settings_sentence('WhereTheEffortIsSet')|trans({}, 'theliacms') }}
-                            {% if ai_settings_url %}<a href="{{ ai_settings_url }}">{{ cms_ai_settings_sentence('OpenTheSettings')|trans({}, 'theliacms') }}</a>{% endif %}
+                            {{ cms_ai_settings_sentence('WhereTheEffortIsSet')|trans({}, 'openstudio_cms') }}
+                            {% if ai_settings_url %}<a href="{{ ai_settings_url }}">{{ cms_ai_settings_sentence('OpenTheSettings')|trans({}, 'openstudio_cms') }}</a>{% endif %}
 
                         </p>
 
                         <p class="text-muted small mb-0">
-                            {{ cms_ai_settings_sentence('WhatTheCardHolds')|trans({}, 'theliacms') }}
+                            {{ cms_ai_settings_sentence('WhatTheCardHolds')|trans({}, 'openstudio_cms') }}
                         </p>
                     </div>
                 </div>
@@ -185,7 +185,7 @@
         </div>
 
         <div class="d-flex gap-2 mt-3">
-            {% if may_update %}<button type="submit" class="btn btn-primary" data-testid="cms-settings-submit">{{ 'Save'|trans({}, 'theliacms') }}</button>{% endif %}
+            {% if may_update %}<button type="submit" class="btn btn-primary" data-testid="cms-settings-submit">{{ 'Save'|trans({}, 'openstudio_cms') }}</button>{% endif %}
 
         </div>
     {{ form_end(form) }}

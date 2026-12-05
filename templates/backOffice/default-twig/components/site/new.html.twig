@@ -1,6 +1,6 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'New component'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'New component'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-site-component-new{% endblock %}
 
 {% block scripts_extra %}
@@ -8,16 +8,16 @@
 {% endblock %}
 
 {% block content %}
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'New component'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'New component'|trans({}, 'openstudio_cms') } %}
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.components.list') }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to components'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to components'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
 
     <p class="text-muted">
-        {{ 'Describe a section pages are missing. The generator writes the component; you see it in the theme before keeping it, and ask for changes until it is right. Once kept, pages may use it and the generator of pages is offered it.'|trans({}, 'theliacms') }}
+        {{ 'Describe a section pages are missing. The generator writes the component; you see it in the theme before keeping it, and ask for changes until it is right. Once kept, pages may use it and the generator of pages is offered it.'|trans({}, 'openstudio_cms') }}
     </p>
 
     <div class="card">
@@ -25,15 +25,15 @@
             {% if may_ask and cms_ai_available('theliacms.component') and cms_route_exists('admin.cms.components.site.generate') %}
                 {{ include('@OpenStudioCms/backOffice/default-twig/components/site/_request_form.html.twig', {
                     testid: 'cms-site-component-request',
-                    label: 'What the component is for'|trans({}, 'theliacms'),
-                    placeholder: 'A table of two to four plans side by side, each with its name, its price per month, what it includes, and one plan put forward.'|trans({}, 'theliacms'),
-                    help: 'What it shows, what an editor fills in, how it looks. Its texts are written by pages, in every language of the site.'|trans({}, 'theliacms'),
-                    button: 'Make the component'|trans({}, 'theliacms'),
+                    label: 'What the component is for'|trans({}, 'openstudio_cms'),
+                    placeholder: 'A table of two to four plans side by side, each with its name, its price per month, what it includes, and one plan put forward.'|trans({}, 'openstudio_cms'),
+                    help: 'What it shows, what an editor fills in, how it looks. Its texts are written by pages, in every language of the site.'|trans({}, 'openstudio_cms'),
+                    button: 'Make the component'|trans({}, 'openstudio_cms'),
                 }) }}
             {% elseif may_ask and cms_route_exists('admin.cms.components.site.generate') %}
-                <p class="mb-0 text-muted" data-testid="cms-site-component-unavailable">{{ cms_ai_settings_sentence('ComponentsUnavailable')|trans({}, 'theliacms') }}</p>
+                <p class="mb-0 text-muted" data-testid="cms-site-component-unavailable">{{ cms_ai_settings_sentence('ComponentsUnavailable')|trans({}, 'openstudio_cms') }}</p>
             {% elseif cms_route_exists('admin.cms.components.site.generate') %}
-                <p class="mb-0 text-muted" data-testid="cms-site-component-not-allowed">{{ 'Asking the generator for a component takes the generator, the settings and the custom code permissions.'|trans({}, 'theliacms') }}</p>
+                <p class="mb-0 text-muted" data-testid="cms-site-component-not-allowed">{{ 'Asking the generator for a component takes the generator, the settings and the custom code permissions.'|trans({}, 'openstudio_cms') }}</p>
             {% endif %}
         </div>
     </div>

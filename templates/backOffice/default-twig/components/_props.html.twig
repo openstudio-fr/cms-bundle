@@ -3,21 +3,21 @@
 {% set bare = bare|default(false) %}
 {% if not bare %}
 <div class="card mb-3">
-    <div class="card-header">{{ 'Props'|trans({}, 'theliacms') }}</div>
+    <div class="card-header">{{ 'Props'|trans({}, 'openstudio_cms') }}</div>
 {% endif %}
     <div class="table-responsive">
         <table class="table table-sm align-middle mb-0" data-testid="cms-site-component-props">
             <thead>
                 <tr>
-                    <th scope="col">{{ 'Name'|trans({}, 'theliacms') }}</th>
-                    <th scope="col">{{ 'Type'|trans({}, 'theliacms') }}</th>
-                    <th scope="col">{{ 'Label'|trans({}, 'theliacms') }}</th>
+                    <th scope="col">{{ 'Name'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col">{{ 'Type'|trans({}, 'openstudio_cms') }}</th>
+                    <th scope="col">{{ 'Label'|trans({}, 'openstudio_cms') }}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for prop in props %}
                     <tr>
-                        <td><code>{{ prop.name }}</code>{% if prop.required %} <span class="text-danger" title="{{ 'Required'|trans({}, 'theliacms') }}">*</span>{% endif %}</td>
+                        <td><code>{{ prop.name }}</code>{% if prop.required %} <span class="text-danger" title="{{ 'Required'|trans({}, 'openstudio_cms') }}">*</span>{% endif %}</td>
                         <td>{{ prop.type }}{% if prop.items is not empty %}<div class="text-muted small text-wrap">{{ prop.items|join(', ') }}</div>{% endif %}</td>
                         <td class="text-wrap">{{ prop.label }}{% if prop.help %}<div class="text-muted small">{{ prop.help }}</div>{% endif %}</td>
                     </tr>

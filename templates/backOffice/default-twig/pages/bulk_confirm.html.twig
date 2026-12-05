@@ -2,8 +2,8 @@
 
 {% set is_trash = action == 'trash' %}
 {% set heading = is_trash
-    ? 'Move %count% page(s) to the bin?'|trans({ '%count%': total }, 'theliacms')
-    : 'Publish the selected pages in “%language%”?'|trans({ '%language%': language }, 'theliacms') %}
+    ? 'Move %count% page(s) to the bin?'|trans({ '%count%': total }, 'openstudio_cms')
+    : 'Publish the selected pages in “%language%”?'|trans({ '%language%': language }, 'openstudio_cms') %}
 
 {% block title %}{{ heading }}{% endblock %}
 {% block body_testid %}cms-pages-bulk-confirm{% endblock %}
@@ -13,7 +13,7 @@
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ cancel_url }}">
                 <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                {{ 'Back to pages'|trans({}, 'theliacms') }}
+                {{ 'Back to pages'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
@@ -26,27 +26,27 @@
                    goes once. #}
                 <p data-testid="cms-pages-bulk-total">
                     {% if inside is empty %}
-                        {{ '%count% page(s) selected go to the bin.'|trans({ '%count%': selected|length }, 'theliacms') }}
+                        {{ '%count% page(s) selected go to the bin.'|trans({ '%count%': selected|length }, 'openstudio_cms') }}
                     {% else %}
-                        {{ '%count% page(s) go to the bin: the %selected% selected and %inside% page(s) under them.'|trans({ '%count%': total, '%selected%': selected|length, '%inside%': inside|length }, 'theliacms') }}
+                        {{ '%count% page(s) go to the bin: the %selected% selected and %inside% page(s) under them.'|trans({ '%count%': total, '%selected%': selected|length, '%inside%': inside|length }, 'openstudio_cms') }}
                     {% endif %}
                 </p>
-                <h2 class="h6">{{ 'Selected'|trans({}, 'theliacms') }}</h2>
+                <h2 class="h6">{{ 'Selected'|trans({}, 'openstudio_cms') }}</h2>
                 <ul data-testid="cms-pages-bulk-selected">
                     {% for title in selected %}<li>{{ title }}</li>{% endfor %}
                 </ul>
                 {% if inside is not empty %}
-                    <h2 class="h6">{{ 'Under them, not selected but going with them'|trans({}, 'theliacms') }}</h2>
+                    <h2 class="h6">{{ 'Under them, not selected but going with them'|trans({}, 'openstudio_cms') }}</h2>
                     <ul data-testid="cms-pages-bulk-inside">
                         {% for title in inside %}<li>{{ title }}</li>{% endfor %}
                     </ul>
                 {% endif %}
-                <p class="text-body-secondary small mb-0">{{ 'Their addresses stop answering at once. The bin gives them back with the pages under them.'|trans({}, 'theliacms') }}</p>
+                <p class="text-body-secondary small mb-0">{{ 'Their addresses stop answering at once. The bin gives them back with the pages under them.'|trans({}, 'openstudio_cms') }}</p>
             {% else %}
                 {# Checked as the publication checks them, without writing
                    anything: the count announced is the one reached. #}
                 {% if ready is not empty %}
-                    <h2 class="h6" data-testid="cms-pages-bulk-ready-count">{{ '%count% page(s) will go online'|trans({ '%count%': ready|length }, 'theliacms') }}</h2>
+                    <h2 class="h6" data-testid="cms-pages-bulk-ready-count">{{ '%count% page(s) will go online'|trans({ '%count%': ready|length }, 'openstudio_cms') }}</h2>
                     <ul data-testid="cms-pages-bulk-ready">
                         {% for page in ready %}
                             <li>
@@ -57,7 +57,7 @@
                     </ul>
                 {% endif %}
                 {% if refused is not empty %}
-                    <h2 class="h6" data-testid="cms-pages-bulk-refused-count">{{ '%count% page(s) will be refused'|trans({ '%count%': refused|length }, 'theliacms') }}</h2>
+                    <h2 class="h6" data-testid="cms-pages-bulk-refused-count">{{ '%count% page(s) will be refused'|trans({ '%count%': refused|length }, 'openstudio_cms') }}</h2>
                     <ul data-testid="cms-pages-bulk-refused">
                         {% for page in refused %}
                             <li>
@@ -70,7 +70,7 @@
             {% endif %}
         </div>
         <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
-            <a class="btn btn-outline-secondary" href="{{ cancel_url }}">{{ 'Cancel'|trans({}, 'theliacms') }}</a>
+            <a class="btn btn-outline-secondary" href="{{ cancel_url }}">{{ 'Cancel'|trans({}, 'openstudio_cms') }}</a>
             {% if is_trash or ready is not empty %}
                 <form method="post" action="{{ confirm_url }}" data-testid="cms-pages-bulk-confirm-form">
                     <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
@@ -79,8 +79,8 @@
                     {% for id in page_ids %}<input type="hidden" name="pages[]" value="{{ id }}">{% endfor %}
                     <button type="submit" class="btn {{ is_trash ? 'btn-danger' : 'btn-primary' }}">
                         {{ is_trash
-                            ? 'Move %count% page(s) to the bin'|trans({ '%count%': total }, 'theliacms')
-                            : 'Publish %count% page(s)'|trans({ '%count%': ready|length }, 'theliacms') }}
+                            ? 'Move %count% page(s) to the bin'|trans({ '%count%': total }, 'openstudio_cms')
+                            : 'Publish %count% page(s)'|trans({ '%count%': ready|length }, 'openstudio_cms') }}
                     </button>
                 </form>
             {% endif %}

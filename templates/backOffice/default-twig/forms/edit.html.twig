@@ -2,7 +2,7 @@
 
 {% set is_new = cms_form is null %}
 
-{% block title %}{{ is_new ? 'New form'|trans({}, 'theliacms') : 'Edit form'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ is_new ? 'New form'|trans({}, 'openstudio_cms') : 'Edit form'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-form-edit{% endblock %}
 
 {% block head_extra %}
@@ -21,7 +21,7 @@
 
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
         {% block title %}
-            {{ is_new ? 'New form'|trans({}, 'theliacms') : cms_form_title|default('#' ~ cms_form.id) }}
+            {{ is_new ? 'New form'|trans({}, 'openstudio_cms') : cms_form_title|default('#' ~ cms_form.id) }}
             {% if not is_new %}<code class="ms-2 fs-6">{{ cms_form.code }}</code>{% endif %}
         {% endblock %}
 
@@ -29,12 +29,12 @@
             {% if not is_new and may_read_answers %}
                 <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.submissions', { id: cms_form.id, edit_locale: edit_locale }) }}">
                     <i class="bi bi-inbox me-1" aria-hidden="true"></i>
-                    {{ 'Answers'|trans({}, 'theliacms') }}
+                    {{ 'Answers'|trans({}, 'openstudio_cms') }}
                     {% if submission_count > 0 %}<span class="badge text-bg-secondary ms-1">{{ submission_count }}</span>{% endif %}
                 </a>
             {% endif %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.list', { edit_locale: edit_locale }) }}">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to forms'|trans({}, 'theliacms') }}
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to forms'|trans({}, 'openstudio_cms') }}
             </a>
         {% endblock %}
     {% endembed %}
@@ -42,7 +42,7 @@
     {% if not is_new and rows is empty %}
         <div class="alert alert-warning d-flex gap-2" role="alert" data-testid="cms-form-no-field">
             <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-            <div>{{ 'This form has no field yet, so it is not shown on the site. Add the first one with the form beside.'|trans({}, 'theliacms') }}</div>
+            <div>{{ 'This form has no field yet, so it is not shown on the site. Add the first one with the form beside.'|trans({}, 'openstudio_cms') }}</div>
         </div>
     {% endif %}
 
@@ -51,8 +51,8 @@
         <div class="alert alert-warning d-flex gap-2" role="alert" data-testid="cms-form-untranslated">
             <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
             <div>
-                <strong>{{ 'Some fields have no label in this language.'|trans({}, 'theliacms') }}</strong>
-                {{ 'They are left out of the form in this language: a field nobody can name cannot be filled in, and a screen reader announces nothing. They are marked below.'|trans({}, 'theliacms') }}
+                <strong>{{ 'Some fields have no label in this language.'|trans({}, 'openstudio_cms') }}</strong>
+                {{ 'They are left out of the form in this language: a field nobody can name cannot be filled in, and a screen reader announces nothing. They are marked below.'|trans({}, 'openstudio_cms') }}
             </div>
         </div>
     {% endif %}
@@ -62,7 +62,7 @@
             {% if not is_new %}
                 <div class="card mb-3">
                     <div class="card-header d-flex align-items-center justify-content-between">
-                        <span>{{ 'Fields'|trans({}, 'theliacms') }}</span>
+                        <span>{{ 'Fields'|trans({}, 'openstudio_cms') }}</span>
                         {{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }, false) }}
                     </div>
 
@@ -76,14 +76,14 @@
                                             <td class="text-wrap" style="min-width: 14rem">
                                                 <span class="fw-medium">{{ row.label|default('') ?: '—' }}</span>
                                                 {% if row.field.required %}
-                                                    <span class="text-danger ms-1" aria-label="{{ 'Required'|trans({}, 'theliacms') }}">*</span>
+                                                    <span class="text-danger ms-1" aria-label="{{ 'Required'|trans({}, 'openstudio_cms') }}">*</span>
                                                 {% endif %}
-                                                <span class="badge bg-light text-dark border ms-2">{{ row.type.label|trans({}, 'theliacms') }}</span>
+                                                <span class="badge bg-light text-dark border ms-2">{{ row.type.label|trans({}, 'openstudio_cms') }}</span>
                                                 <div class="small text-muted"><code>{{ row.field.name }}</code></div>
                                                 {% if not row.isTranslated %}
                                                     <div class="small text-warning-emphasis">
                                                         <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-                                                        {{ 'No label in this language, so this field is not shown here.'|trans({}, 'theliacms') }}
+                                                        {{ 'No label in this language, so this field is not shown here.'|trans({}, 'openstudio_cms') }}
                                                     </div>
                                                 {% endif %}
                                             </td>
@@ -92,26 +92,26 @@
                                                     {% if may_write %}<form method="post" action="{{ path('admin.cms.forms.field_move', { id: cms_form.id, fieldId: row.field.id, direction: 'up', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
-                                                                aria-label="{{ 'Move up'|trans({}, 'theliacms') }}" {{ row.canMoveUp ? '' : 'disabled' }}>
+                                                                aria-label="{{ 'Move up'|trans({}, 'openstudio_cms') }}" {{ row.canMoveUp ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                     <form method="post" action="{{ path('admin.cms.forms.field_move', { id: cms_form.id, fieldId: row.field.id, direction: 'down', edit_locale: edit_locale }) }}">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
-                                                                aria-label="{{ 'Move down'|trans({}, 'theliacms') }}" {{ row.canMoveDown ? '' : 'disabled' }}>
+                                                                aria-label="{{ 'Move down'|trans({}, 'openstudio_cms') }}" {{ row.canMoveDown ? '' : 'disabled' }}>
                                                             <i class="bi bi-arrow-down" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
                                                     <a class="btn btn-sm btn-outline-secondary"
                                                        href="{{ path('admin.cms.forms.field_save', { id: cms_form.id, fieldId: row.field.id, edit_locale: edit_locale }) }}">
-                                                        {{ 'Edit'|trans({}, 'theliacms') }}
+                                                        {{ 'Edit'|trans({}, 'openstudio_cms') }}
                                                     </a>{% endif %}
 
                                                     {% if may_delete %}<form method="post" action="{{ path('admin.cms.forms.field_delete', { id: cms_form.id, fieldId: row.field.id, edit_locale: edit_locale }) }}"
-                                                          onsubmit="return confirm('{{ 'Remove this field? The answers already received keep it.'|trans({}, 'theliacms')|e('js') }}')">
+                                                          onsubmit="return confirm('{{ 'Remove this field? The answers already received keep it.'|trans({}, 'openstudio_cms')|e('js') }}')">
                                                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'theliacms') }}">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ 'Delete'|trans({}, 'openstudio_cms') }}">
                                                             <i class="bi bi-trash3" aria-hidden="true"></i>
                                                         </button>
                                                     </form>{% endif %}
@@ -129,7 +129,7 @@
 
             <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between">
-                    <span>{{ 'Form settings'|trans({}, 'theliacms') }}</span>
+                    <span>{{ 'Form settings'|trans({}, 'openstudio_cms') }}</span>
                     {% if is_new %}{{ include('@CmsAdmin/_language_switcher.html.twig', { edit_locale: edit_locale }, false) }}{% endif %}
                 </div>
                 <div class="card-body">
@@ -145,25 +145,25 @@
                         {{ form_row(settings_form.successMessage) }}
 
                         <hr>
-                        <h3 class="h6 text-uppercase text-muted">{{ 'What visitors are told'|trans({}, 'theliacms') }}</h3>
+                        <h3 class="h6 text-uppercase text-muted">{{ 'What visitors are told'|trans({}, 'openstudio_cms') }}</h3>
                         {{ form_row(settings_form.legalNotice) }}
                         {{ form_row(settings_form.privacyPolicyPageId) }}
 
                         <hr>
-                        <h3 class="h6 text-uppercase text-muted">{{ 'Where the answers go'|trans({}, 'theliacms') }}</h3>
+                        <h3 class="h6 text-uppercase text-muted">{{ 'Where the answers go'|trans({}, 'openstudio_cms') }}</h3>
                         {{ form_row(settings_form.recipients) }}
                         {{ form_row(settings_form.sendReceipt) }}
                         {{ form_row(settings_form.receiptSubject) }}
                         {{ form_row(settings_form.receiptBody) }}
 
                         <hr>
-                        <h3 class="h6 text-uppercase text-muted">{{ 'How long they are kept'|trans({}, 'theliacms') }}</h3>
+                        <h3 class="h6 text-uppercase text-muted">{{ 'How long they are kept'|trans({}, 'openstudio_cms') }}</h3>
                         {{ form_row(settings_form.storeSubmissions) }}
                         {{ form_row(settings_form.retentionDays) }}
                         {{ form_row(settings_form.leadEvent) }}
 
                         {% if may_write %}<button type="submit" class="btn btn-primary" data-testid="cms-form-settings-submit">
-                            {{ is_new ? 'Create this form'|trans({}, 'theliacms') : 'Save'|trans({}, 'theliacms') }}
+                            {{ is_new ? 'Create this form'|trans({}, 'openstudio_cms') : 'Save'|trans({}, 'openstudio_cms') }}
                         </button>{% endif %}
 
 
@@ -171,8 +171,8 @@
                             <button type="submit" class="btn btn-outline-danger float-end"
                                     formaction="{{ path('admin.cms.forms.delete', { id: cms_form.id, edit_locale: edit_locale }) }}"
                                     formnovalidate
-                                    onclick="return confirm('{{ 'Delete this form? The pages showing it will show nothing, and its answers stay until you delete them.'|trans({}, 'theliacms')|e('js') }}')">
-                                {{ 'Delete this form'|trans({}, 'theliacms') }}
+                                    onclick="return confirm('{{ 'Delete this form? The pages showing it will show nothing, and its answers stay until you delete them.'|trans({}, 'openstudio_cms')|e('js') }}')">
+                                {{ 'Delete this form'|trans({}, 'openstudio_cms') }}
                             </button>
                         {% endif %}
                     {{ form_end(settings_form) }}
@@ -184,10 +184,10 @@
             <div class="col-lg-5">
                 <div class="card position-sticky cms-form-side-panel" style="top: 1rem">
                     <div class="card-header d-flex align-items-center justify-content-between">
-                        <span>{{ edited_field ? 'Edit field'|trans({}, 'theliacms') : 'Add a field'|trans({}, 'theliacms') }}</span>
+                        <span>{{ edited_field ? 'Edit field'|trans({}, 'openstudio_cms') : 'Add a field'|trans({}, 'openstudio_cms') }}</span>
                         {% if edited_field %}
                             <a class="btn btn-sm btn-link p-0" href="{{ path('admin.cms.forms.edit', { id: cms_form.id, edit_locale: edit_locale }) }}">
-                                {{ 'Cancel'|trans({}, 'theliacms') }}
+                                {{ 'Cancel'|trans({}, 'openstudio_cms') }}
                             </a>
                         {% endif %}
                     </div>
@@ -205,7 +205,7 @@
                             {{ form_row(field_form.help) }}
 
                             <button type="submit" class="btn btn-primary" data-testid="cms-form-field-submit">
-                                {{ edited_field ? 'Save the field'|trans({}, 'theliacms') : 'Add to the form'|trans({}, 'theliacms') }}
+                                {{ edited_field ? 'Save the field'|trans({}, 'openstudio_cms') : 'Add to the form'|trans({}, 'openstudio_cms') }}
                             </button>
                         {{ form_end(field_form) }}
                     </div>

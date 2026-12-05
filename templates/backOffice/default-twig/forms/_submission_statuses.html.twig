@@ -8,11 +8,11 @@
 {% set current_count = status_counts['new'] + status_counts['handled'] %}
 <ul class="nav nav-pills flex-wrap gap-1 mb-3" data-testid="cms-submissions-statuses">
     {% for tab in [
-        { value: '', label: 'Current'|trans({}, 'theliacms'), count: current_count },
-        { value: 'new', label: 'New'|trans({}, 'theliacms'), count: status_counts['new'] },
-        { value: 'handled', label: 'Handled'|trans({}, 'theliacms'), count: status_counts['handled'] },
-        { value: 'archived', label: 'Archived'|trans({}, 'theliacms'), count: status_counts['archived'] },
-        { value: 'all', label: 'All'|trans({}, 'theliacms'), count: current_count + status_counts['archived'] },
+        { value: '', label: 'Current'|trans({}, 'openstudio_cms'), count: current_count },
+        { value: 'new', label: 'New'|trans({}, 'openstudio_cms'), count: status_counts['new'] },
+        { value: 'handled', label: 'Handled'|trans({}, 'openstudio_cms'), count: status_counts['handled'] },
+        { value: 'archived', label: 'Archived'|trans({}, 'openstudio_cms'), count: status_counts['archived'] },
+        { value: 'all', label: 'All'|trans({}, 'openstudio_cms'), count: current_count + status_counts['archived'] },
     ] %}
         {% set active = tab.value == filters.statusParameter %}
         <li class="nav-item">

@@ -65,7 +65,7 @@ final class CmsMenuType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['translation_domain' => 'theliacms', 'code_locked' => false]);
+        $resolver->setDefaults(['translation_domain' => 'openstudio_cms', 'code_locked' => false]);
         $resolver->setAllowedTypes('code_locked', 'bool');
     }
 

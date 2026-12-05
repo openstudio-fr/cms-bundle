@@ -1,15 +1,15 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Forms'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Forms'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-forms-list{% endblock %}
 
 {% block content %}
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Forms'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Forms'|trans({}, 'openstudio_cms') } %}
         {% block actions %}
             {% if may_write %}
                 <a class="btn btn-sm btn-primary" href="{{ path('admin.cms.forms.create', { edit_locale: edit_locale }) }}">
                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                    {{ 'New form'|trans({}, 'theliacms') }}
+                    {{ 'New form'|trans({}, 'openstudio_cms') }}
                 </a>
             {% endif %}
         {% endblock %}
@@ -19,10 +19,10 @@
         <div class="card">
             <div class="card-body text-center py-5">
                 <p class="text-muted mb-3">
-                    {{ 'No form yet. A form collects what visitors write to you: a contact request, a quote, a callback. You build its fields here, then place it on a page from the editor.'|trans({}, 'theliacms') }}
+                    {{ 'No form yet. A form collects what visitors write to you: a contact request, a quote, a callback. You build its fields here, then place it on a page from the editor.'|trans({}, 'openstudio_cms') }}
                 </p>
                 {% if may_write %}
-                    <a class="btn btn-primary" href="{{ path('admin.cms.forms.create', { edit_locale: edit_locale }) }}">{{ 'Create the first form'|trans({}, 'theliacms') }}</a>
+                    <a class="btn btn-primary" href="{{ path('admin.cms.forms.create', { edit_locale: edit_locale }) }}">{{ 'Create the first form'|trans({}, 'openstudio_cms') }}</a>
                 {% endif %}
             </div>
         </div>
@@ -32,14 +32,14 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
-                            <th scope="col">{{ 'Name'|trans({}, 'theliacms') }}</th>
-                            <th scope="col">{{ 'Code'|trans({}, 'theliacms') }}</th>
-                            <th scope="col">{{ 'Status'|trans({}, 'theliacms') }}</th>
-                            <th scope="col">{{ 'Fields'|trans({}, 'theliacms') }}</th>
+                            <th scope="col">{{ 'Name'|trans({}, 'openstudio_cms') }}</th>
+                            <th scope="col">{{ 'Code'|trans({}, 'openstudio_cms') }}</th>
+                            <th scope="col">{{ 'Status'|trans({}, 'openstudio_cms') }}</th>
+                            <th scope="col">{{ 'Fields'|trans({}, 'openstudio_cms') }}</th>
                             {% if may_read_answers %}
-                                <th scope="col">{{ 'Answers'|trans({}, 'theliacms') }}</th>
+                                <th scope="col">{{ 'Answers'|trans({}, 'openstudio_cms') }}</th>
                             {% endif %}
-                            <th scope="col" class="text-end">{{ 'Actions'|trans({}, 'theliacms') }}</th>
+                            <th scope="col" class="text-end">{{ 'Actions'|trans({}, 'openstudio_cms') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -54,9 +54,9 @@
                                 <td><code>{{ record.code }}</code></td>
                                 <td>
                                     {% if record.active %}
-                                        <span class="badge text-bg-success">{{ 'Open'|trans({}, 'theliacms') }}</span>
+                                        <span class="badge text-bg-success">{{ 'Open'|trans({}, 'openstudio_cms') }}</span>
                                     {% else %}
-                                        <span class="badge text-bg-secondary">{{ 'Closed'|trans({}, 'theliacms') }}</span>
+                                        <span class="badge text-bg-secondary">{{ 'Closed'|trans({}, 'openstudio_cms') }}</span>
                                     {% endif %}
                                 </td>
                                 <td>
@@ -65,7 +65,7 @@
                                     {% else %}
                                         <span class="text-warning-emphasis">
                                             <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-                                            {{ 'No field yet'|trans({}, 'theliacms') }}
+                                            {{ 'No field yet'|trans({}, 'openstudio_cms') }}
                                         </span>
                                     {% endif %}
                                 </td>
@@ -83,11 +83,11 @@
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
                                         <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.edit', { id: record.id, edit_locale: edit_locale }) }}">
-                                            {{ 'Edit'|trans({}, 'theliacms') }}
+                                            {{ 'Edit'|trans({}, 'openstudio_cms') }}
                                         </a>
                                         {% if may_read_answers %}
                                             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.forms.submissions', { id: record.id, edit_locale: edit_locale }) }}">
-                                                {{ 'Answers'|trans({}, 'theliacms') }}
+                                                {{ 'Answers'|trans({}, 'openstudio_cms') }}
                                             </a>
                                         {% endif %}
                                     </div>
@@ -100,7 +100,7 @@
         </div>
 
         <p class="text-muted small mt-3 mb-0">
-            {{ 'To put a form on a page, ask for it in the brief of the page, or add a "Form" section by hand on its content screen.'|trans({}, 'theliacms') }}
+            {{ 'To put a form on a page, ask for it in the brief of the page, or add a "Form" section by hand on its content screen.'|trans({}, 'openstudio_cms') }}
         </p>
     {% endif %}
 {% endblock %}

@@ -16,10 +16,10 @@
     <div class="alert alert-warning" data-testid="cms-sample-text-warning">
         <h{{ level }} class="h6 alert-heading">
             <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
-            {{ 'Some pages are online with our example text still on them'|trans({}, 'theliacms') }}
+            {{ 'Some pages are online with our example text still on them'|trans({}, 'openstudio_cms') }}
         </h{{ level }}>
         <p class="mb-2">
-            {{ 'Visitors read these pages, and so do search engines. Open each one and write it, or take it offline until it is written.'|trans({}, 'theliacms') }}
+            {{ 'Visitors read these pages, and so do search engines. Open each one and write it, or take it offline until it is written.'|trans({}, 'openstudio_cms') }}
         </p>
         <ul class="mb-0">
             {% for page in sample_text_pages.pages %}
@@ -32,7 +32,7 @@
         </ul>
         {% if sample_text_pages.total > sample_text_pages.pages|length %}
             <p class="mb-0 mt-2">
-                {{ 'And %count% more.'|trans({'%count%': sample_text_pages.total - sample_text_pages.pages|length}, 'theliacms') }}
+                {{ 'And %count% more.'|trans({'%count%': sample_text_pages.total - sample_text_pages.pages|length}, 'openstudio_cms') }}
             </p>
         {% endif %}
     </div>

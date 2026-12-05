@@ -53,6 +53,6 @@ final class MediaDescriptionType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['translation_domain' => 'theliacms']);
+        $resolver->setDefaults(['translation_domain' => 'openstudio_cms']);
     }
 }

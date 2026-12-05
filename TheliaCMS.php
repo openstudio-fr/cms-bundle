@@ -149,6 +149,7 @@ use TheliaCMS\Install\HomePageSeeder;
 use TheliaCMS\Install\LegalPagesSeeder;
 use TheliaCMS\Install\MenuSeeder;
 use TheliaCMS\Locale\AlternateUrls;
+use TheliaCMS\Locale\CoreTranslationsCompiler;
 use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
@@ -527,7 +528,7 @@ class TheliaCMS extends BaseModule
 
     public static function getCompilers(): array
     {
-        return [new CmsAdminResourcesCompiler(), new WebhookEventsCompiler(), new CmsAdminTemplatesCompiler(), new OpenStudioCmsTemplatesCompiler()];
+        return [new CmsAdminResourcesCompiler(), new WebhookEventsCompiler(), new CmsAdminTemplatesCompiler(), new OpenStudioCmsTemplatesCompiler(), new CoreTranslationsCompiler()];
     }
 
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void
@@ -540,6 +541,7 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/src/*',
                 __DIR__.'/demo/*',
                 __DIR__.'/I18n/*',
+                __DIR__.'/translations/*',
                 __DIR__.'/Config/*',
                 __DIR__.'/Model/*',
                 __DIR__.'/templates/*',

@@ -27,6 +27,7 @@ use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Core\Template\Parser\ParserResolver;
+use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
@@ -100,7 +101,7 @@ class CmsSideNavHook extends BaseHook
             // is a matter of one property rather than of a theme override.
             'is_first' => $this->settings->isShowcase(),
             'section_label' => $this->trans('CMS', [], TranslationDomain::NAME),
-            'folders_label' => $this->trans('Folders', [], TranslationDomain::NAME),
+            'folders_label' => $this->trans('Folders', [], TheliaCMS::DOMAIN_NAME),
         ]));
     }
 

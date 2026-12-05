@@ -1,19 +1,19 @@
 {% extends '@CmsAdmin/base.html.twig' %}
 
-{% block title %}{{ 'Bin'|trans({}, 'theliacms') }}{% endblock %}
+{% block title %}{{ 'Bin'|trans({}, 'openstudio_cms') }}{% endblock %}
 {% block body_testid %}cms-pages-trash{% endblock %}
 
 {% block content %}
-    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Bin'|trans({}, 'theliacms') } %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Bin'|trans({}, 'openstudio_cms') } %}
         {% block title %}
-            {{ 'Bin'|trans({}, 'theliacms') }}
+            {{ 'Bin'|trans({}, 'openstudio_cms') }}
             <span class="badge bg-secondary">{{ trash_count }}</span>
         {% endblock %}
 
         {% block actions %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.pages.list', { edit_locale: edit_locale }) }}" data-testid="cms-trash-back">
                 <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                {{ 'Back to pages'|trans({}, 'theliacms') }}
+                {{ 'Back to pages'|trans({}, 'openstudio_cms') }}
                 <span class="badge bg-secondary ms-1">{{ live_count }}</span>
             </a>
         {% endblock %}
@@ -27,18 +27,18 @@
         <div class="card-body">
             <div class="row g-2 align-items-end">
                 <div class="col-md-9">
-                    <label class="form-label" for="cms-trash-search">{{ 'Find a page in the bin'|trans({}, 'theliacms') }}</label>
+                    <label class="form-label" for="cms-trash-search">{{ 'Find a page in the bin'|trans({}, 'openstudio_cms') }}</label>
                     <input type="search" class="form-control" id="cms-trash-search" name="q" value="{{ search }}"
-                           placeholder="{{ 'Part of the title, for instance contact'|trans({}, 'theliacms') }}"
+                           placeholder="{{ 'Part of the title, for instance contact'|trans({}, 'openstudio_cms') }}"
                            data-testid="cms-trash-search-input">
                 </div>
                 <div class="col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-primary flex-grow-1 flex-shrink-0">
-                        <i class="bi bi-search me-1" aria-hidden="true"></i>{{ 'Search'|trans({}, 'theliacms') }}
+                        <i class="bi bi-search me-1" aria-hidden="true"></i>{{ 'Search'|trans({}, 'openstudio_cms') }}
                     </button>
                     {% if search %}
                         <a href="{{ path('admin.cms.pages.trash', { edit_locale: edit_locale }) }}"
-                           class="btn btn-outline-secondary flex-shrink-0">{{ 'Clear'|trans({}, 'theliacms') }}</a>
+                           class="btn btn-outline-secondary flex-shrink-0">{{ 'Clear'|trans({}, 'openstudio_cms') }}</a>
                     {% endif %}
                 </div>
             </div>
@@ -48,24 +48,24 @@
     {% if pages is empty %}
         <div class="card">
             <div class="card-body text-center py-5 text-muted">
-                {{ search ? 'No page in the bin matches what you asked for.'|trans({}, 'theliacms') : 'The bin is empty.'|trans({}, 'theliacms') }}
+                {{ search ? 'No page in the bin matches what you asked for.'|trans({}, 'openstudio_cms') : 'The bin is empty.'|trans({}, 'openstudio_cms') }}
             </div>
         </div>
     {% else %}
         <div class="card">
             {% if search %}
                 <div class="card-header" data-testid="cms-trash-result-count">
-                    {{ '%found% of the %total% page(s) in the bin match'|trans({ '%found%': pages|length, '%total%': trash_count }, 'theliacms') }}
+                    {{ '%found% of the %total% page(s) in the bin match'|trans({ '%found%': pages|length, '%total%': trash_count }, 'openstudio_cms') }}
                 </div>
             {% endif %}
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th scope="col">{{ 'Title'|trans({}, 'theliacms') }}</th>
-                            <th scope="col">{{ 'Deleted on'|trans({}, 'theliacms') }}</th>
-                            <th scope="col">{{ 'Deleted for good'|trans({}, 'theliacms') }}</th>
-                            <th scope="col" class="text-end datatable-sticky-actions">{{ 'Actions'|trans({}, 'theliacms') }}</th>
+                            <th scope="col">{{ 'Title'|trans({}, 'openstudio_cms') }}</th>
+                            <th scope="col">{{ 'Deleted on'|trans({}, 'openstudio_cms') }}</th>
+                            <th scope="col">{{ 'Deleted for good'|trans({}, 'openstudio_cms') }}</th>
+                            <th scope="col" class="text-end datatable-sticky-actions">{{ 'Actions'|trans({}, 'openstudio_cms') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -76,12 +76,12 @@
                                 <td class="text-muted small">{{ page.deletedAt ? page.deletedAt|date('d/m/Y H:i') : '' }}</td>
                                 <td class="small">
                                     {% if row.days_left is null %}
-                                        <span class="text-muted">{{ 'Kept until you delete it'|trans({}, 'theliacms') }}</span>
+                                        <span class="text-muted">{{ 'Kept until you delete it'|trans({}, 'openstudio_cms') }}</span>
                                     {% elseif row.days_left == 0 %}
-                                        <span class="text-danger-emphasis">{{ 'At the next clean-up'|trans({}, 'theliacms') }}</span>
+                                        <span class="text-danger-emphasis">{{ 'At the next clean-up'|trans({}, 'openstudio_cms') }}</span>
                                     {% else %}
                                         <span class="{{ row.days_left <= 7 ? 'text-warning-emphasis' : 'text-muted' }}">
-                                            {{ 'in %count% day(s)'|trans({ '%count%': row.days_left }, 'theliacms') }}
+                                            {{ 'in %count% day(s)'|trans({ '%count%': row.days_left }, 'openstudio_cms') }}
                                         </span>
                                     {% endif %}
                                 </td>
@@ -91,10 +91,10 @@
                                     {% elseif row.restorable %}
                                         <form method="post" action="{{ path('admin.cms.pages.restore', { id: page.id, edit_locale: edit_locale }) }}">
                                             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Restore'|trans({}, 'theliacms') }}</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Restore'|trans({}, 'openstudio_cms') }}</button>
                                         </form>
                                     {% else %}
-                                        <span class="text-muted small">{{ 'Comes back with its parent page'|trans({}, 'theliacms') }}</span>
+                                        <span class="text-muted small">{{ 'Comes back with its parent page'|trans({}, 'openstudio_cms') }}</span>
                                     {% endif %}
                                 </td>
                             </tr>

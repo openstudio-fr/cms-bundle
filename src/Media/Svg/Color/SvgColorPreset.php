@@ -30,7 +30,7 @@ enum SvgColorPreset: string
     /** The main color follows the text; the others stay, or follow it lighter. */
     case Main = 'main';
 
-    /** Translation key of the theliacms domain. */
+    /** Translation key of the openstudio_cms domain. */
     public function label(): string
     {
         return match ($this) {
@@ -40,7 +40,7 @@ enum SvgColorPreset: string
         };
     }
 
-    /** Translation key of the theliacms domain. */
+    /** Translation key of the openstudio_cms domain. */
     public function help(): string
     {
         return match ($this) {

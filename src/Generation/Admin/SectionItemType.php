@@ -39,7 +39,7 @@ final class SectionItemType extends AbstractType
             ->setAllowedTypes('props', 'array')
             ->setAllowedTypes('builder', SectionFormBuilder::class)
             ->setDefaults([
-                'translation_domain' => 'theliacms',
+                'translation_domain' => 'openstudio_cms',
                 'csrf_protection' => false,
                 'files' => true,
             ])

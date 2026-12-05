@@ -175,7 +175,7 @@ final class CmsMenuItemType extends AbstractType
     {
         $resolver
             ->setDefaults([
-                'translation_domain' => 'theliacms',
+                'translation_domain' => 'openstudio_cms',
                 // "One of these four fields, depending on that select" is not
                 // something HTML validation can express: it would block the
                 // form on the three fields that do not apply. The server

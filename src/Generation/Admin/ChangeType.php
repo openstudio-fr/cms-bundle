@@ -65,7 +65,7 @@ final class ChangeType extends AbstractType
     {
         $resolver
             ->setDefaults([
-                'translation_domain' => 'theliacms',
+                'translation_domain' => 'openstudio_cms',
                 'csrf_protection' => false,
                 'section' => false,
             ])

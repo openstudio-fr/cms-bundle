@@ -8,11 +8,11 @@
 <button type="button" class="btn btn-link p-0 align-baseline"
         data-cms-linked-pages
         data-url="{{ path('admin.cms.linked_pages', { kind: kind, key: key }) }}"
-        data-title="{{ 'Pages of %name%'|trans({ '%name%': subject }, 'theliacms') }}"
-        data-close="{{ 'Close'|trans({}, 'theliacms') }}"
-        data-loading="{{ 'Loading…'|trans({}, 'theliacms') }}"
-        data-failed="{{ 'The list could not be loaded. Try again.'|trans({}, 'theliacms') }}"
+        data-title="{{ 'Pages of %name%'|trans({ '%name%': subject }, 'openstudio_cms') }}"
+        data-close="{{ 'Close'|trans({}, 'openstudio_cms') }}"
+        data-loading="{{ 'Loading…'|trans({}, 'openstudio_cms') }}"
+        data-failed="{{ 'The list could not be loaded. Try again.'|trans({}, 'openstudio_cms') }}"
         aria-haspopup="dialog"
-        aria-label="{{ 'Show the pages of %name%: %count%'|trans({ '%name%': subject, '%count%': count }, 'theliacms') }}"
+        aria-label="{{ 'Show the pages of %name%: %count%'|trans({ '%name%': subject, '%count%': count }, 'openstudio_cms') }}"
         {% if testid|default('') %}data-testid="{{ testid }}"{% endif %}>{{ text }}</button>
 <script src="{{ cms_asset('assets/linked-pages.js') }}?v={{ cms_asset_version('assets/linked-pages.js') }}" defer></script>

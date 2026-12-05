@@ -4,9 +4,9 @@
 <div data-testid="cms-linked-pages" data-kind="{{ linked.kind.value }}" data-total="{{ linked.total }}">
     <p class="text-body-secondary small px-3 pt-3 mb-2" data-testid="cms-linked-pages-total">
         {% if linked.total == 0 %}
-            {{ 'No page.'|trans({}, 'theliacms') }}
+            {{ 'No page.'|trans({}, 'openstudio_cms') }}
         {% else %}
-            {{ '%count% page(s)'|trans({ '%count%': linked.total }, 'theliacms') }}
+            {{ '%count% page(s)'|trans({ '%count%': linked.total }, 'openstudio_cms') }}
         {% endif %}
     </p>
 
@@ -17,14 +17,14 @@
                     {% if row.isPage and row.binned %}
                         {# A page in the bin has no screen of its own: the bin gives it back. #}
                         <a href="{{ path('admin.cms.pages.trash', { edit_locale: edit_locale }) }}">{{ row.title }}</a>
-                        <span class="badge text-bg-secondary ms-1" data-testid="cms-linked-page-state">{{ 'In the bin'|trans({}, 'theliacms') }}</span>
+                        <span class="badge text-bg-secondary ms-1" data-testid="cms-linked-page-state">{{ 'In the bin'|trans({}, 'openstudio_cms') }}</span>
                     {% elseif row.isPage %}
                         <a href="{{ path('admin.cms.pages.edit', { id: row.id, edit_locale: edit_locale }) }}">{{ row.title }}</a>
-                        <span class="badge {{ row.status.badgeClass }} ms-1" data-testid="cms-linked-page-state">{{ row.status.label|trans({}, 'theliacms') }}</span>
+                        <span class="badge {{ row.status.badgeClass }} ms-1" data-testid="cms-linked-page-state">{{ row.status.label|trans({}, 'openstudio_cms') }}</span>
                     {% else %}
                         {% if cms_route_exists('admin.cms.catalogue.content.edit') %}<a href="{{ path('admin.cms.catalogue.content.edit', { type: row.type, id: row.id, edit_locale: edit_locale }) }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}
 
-                        <span class="text-body-secondary small ms-1">({{ row.type|trans({}, 'theliacms') }})</span>
+                        <span class="text-body-secondary small ms-1">({{ row.type|trans({}, 'openstudio_cms') }})</span>
                     {% endif %}
                 </li>
             {% endfor %}
@@ -32,13 +32,13 @@
     {% endif %}
 
     {% if linked.more > 0 %}
-        <p class="px-3 pt-2 mb-0" data-testid="cms-linked-pages-more">{{ 'And %count% more.'|trans({ '%count%': linked.more }, 'theliacms') }}</p>
+        <p class="px-3 pt-2 mb-0" data-testid="cms-linked-pages-more">{{ 'And %count% more.'|trans({ '%count%': linked.more }, 'openstudio_cms') }}</p>
     {% endif %}
 
     {% if linked.listUrl %}
         <p class="px-3 py-3 mb-0">
-            <a class="btn btn-sm btn-outline-secondary" href="{{ linked.listUrl }}" data-testid="cms-linked-pages-list">{{ 'See them in the list of pages'|trans({}, 'theliacms') }}</a>
-            <span class="d-block text-body-secondary small mt-1">{{ 'The list leaves out the pages in the bin.'|trans({}, 'theliacms') }}</span>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ linked.listUrl }}" data-testid="cms-linked-pages-list">{{ 'See them in the list of pages'|trans({}, 'openstudio_cms') }}</a>
+            <span class="d-block text-body-secondary small mt-1">{{ 'The list leaves out the pages in the bin.'|trans({}, 'openstudio_cms') }}</span>
         </p>
     {% endif %}
 </div>

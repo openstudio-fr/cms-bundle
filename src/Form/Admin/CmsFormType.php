@@ -156,7 +156,7 @@ final class CmsFormType extends AbstractType
     {
         $resolver
             ->setDefaults([
-                'translation_domain' => 'theliacms',
+                'translation_domain' => 'openstudio_cms',
                 // The searched source of the pages; none, and the privacy
                 // policy page is a plain number.
                 'page_source' => null,
