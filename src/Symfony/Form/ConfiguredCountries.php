@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Symfony\Form;
 
 use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\CountryChoices;
+use OpenStudio\CmsBundle\Symfony\Settings\ListParameter;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
@@ -42,10 +43,10 @@ final readonly class ConfiguredCountries implements Countries
 
     public function __construct(ParameterBagInterface $parameters)
     {
-        $configured = $parameters->has(SymfonyServices::COUNTRIES) ? $parameters->get(SymfonyServices::COUNTRIES) : null;
+        $configured = ListParameter::strings($parameters, SymfonyServices::COUNTRIES, false);
 
-        $this->codes = \is_array($configured)
-            ? array_values(array_map(static fn (mixed $code): string => strtoupper((string) $code), $configured))
+        $this->codes = null !== $configured
+            ? array_map(strtoupper(...), $configured)
             : self::defaultCodes();
     }
 

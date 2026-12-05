@@ -32,6 +32,22 @@ openstudio_cms:
     countries: [FR, BE, CH]
 ```
 
+### Giving a key by an environment variable
+
+The three list keys, `countries`, `admin_form_themes` and `theme.directories`, may be given by an environment variable with the processors of Symfony: `%env(json:NAME)%` for a JSON list, `%env(csv:NAME)%` for a comma separated one.
+
+```yaml
+openstudio_cms:
+    countries: '%env(json:CMS_COUNTRIES)%'      # CMS_COUNTRIES='["FR","BE"]'
+    admin_form_themes: '%env(csv:CMS_FORM_THEMES)%'
+    theme:
+        directories: '%env(CMS_THEME)%'         # one folder, as a string
+```
+
+The value is only known when the application runs, so the tree cannot check it when the container is built: the check moves to the first read of the parameter, which refuses a value that is not valid with the name of the parameter (`The parameter "openstudio_cms.countries" must be a list of strings`, or `could not be read` when the variable is missing or is not JSON). The rules are those of a value written in the file, with one difference: a `theme.directories` list that comes out empty is read as no theme folder (as for a parameter set by hand), where the file refuses `[]`. Held by [`demo/tests/Bundle/ConfigurationEnvTest`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Bundle/ConfigurationEnvTest.php).
+
+`ai` is the exception. The AI is wired when the container is built (the platform is a service reference, and the keys decide which services exist), which is before an environment variable is read. So `platform`, `models` and `usages` as a whole, `prompt_retention_days`, `effort` and `reference_file_judge` refuse a `%env()%` with a message naming the key. The name of one model may be a variable: `models.fast: '%env(AI_MODEL_FAST)%'`, `usages.<usage>: '%env(…)%'`.
+
 ## Container parameters
 
 The bundle sets these parameters from the keys above, and only the ones a key gave: a reader of a parameter nobody set has the default. Each name is also a constant of [`SymfonyServices`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/SymfonyServices.php). A host that still calls `SymfonyServices::configure()` by hand sets them itself, before or after the call (see [Upgrading](upgrading.md)).
