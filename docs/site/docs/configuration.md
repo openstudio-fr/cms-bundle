@@ -157,7 +157,7 @@ These settings are read through the `SettingStore` port, from the `cms_setting` 
 
 | Name | Value | Default | Effect |
 |---|---|---|---|
-| `site_mode` | `commerce` or `vitrine` | `vitrine` (showcase) on a Symfony host | Answered by the Twig function `cms_is_showcase()`. On a Symfony host the search page is served in either mode: `SymfonyRoutes` clears the route condition that reads it. The settings screen offers no site mode on a Symfony host ([`NoSiteModeHost`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/NoSiteModeHost.php)): it never writes this setting |
+| `site_mode` | `commerce` or `vitrine` | `vitrine` (showcase) on a Symfony host | Answered by the Twig function `cms_is_showcase()`. On a Symfony host the search page is served in either mode: the route of the core has no condition (only the Thelia adapter adds one, to keep the product search of a shop). The settings screen offers no site mode on a Symfony host ([`NoSiteModeHost`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/NoSiteModeHost.php)): it never writes this setting |
 | `home_page_id` | page id | None | The page served on `/` |
 | `404_page_id` | page id | None | The page served, with status 404, for an address no page answers |
 | `maintenance_active` | `1` or `0` | `0` | Closes the site with a 503 |

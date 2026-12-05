@@ -98,10 +98,8 @@ final class SymfonyRoutes
             ->methods(['GET', 'HEAD'])
             ->requirements(['path' => '.+']);
 
-        // The search page. Thelia keeps `/search` for the product search of a shop and hands it to the pages on a showcase site
-        // (a condition on the route, which a Symfony host would need `symfony/expression-language` to compile): a Symfony host
-        // has no shop, so the condition is cleared. A route of the application on the same path wins by its priority (0, above -100).
-        $routes->import(CmsSearchController::class, 'attribute')->condition('');
+        // The search page, served on `/search` and `/recherche`. A route of the application on the same path wins by its priority (0, above -100).
+        $routes->import(CmsSearchController::class, 'attribute');
 
         $routes->add('openstudio_cms_sitemap', '/sitemap.xml')
             ->controller(SitemapController::class)

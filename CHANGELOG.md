@@ -93,6 +93,13 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The search route of the core has no condition.** `CmsSearchController` declares `cms.search` without the expression
+  that read the site mode, and `SymfonyRoutes` no longer clears anything. The Thelia adapter puts the condition back
+  (`Search/ShowcaseSearchRoutes`, a decorator of the route loader): a shop keeps `/search` for its product search, a
+  showcase site hands it to the pages, as before. The bundle needs no `symfony/expression-language`.
+- **A variant of the demonstration with a domain for English.** `DEMO_ENGLISH_DOMAIN` (an address) gives `en_US` that
+  domain; the menu of the read API asked with no `locale` on that host is read in English
+  (`demo/tests/Front/ReadApiLanguageDomainTest`). The default configuration of the demonstration is unchanged.
 - **The list keys of `openstudio_cms:` may be given by an environment variable.** `countries`, `admin_form_themes` and
   `theme.directories` take `%env(json:NAME)%` or `%env(csv:NAME)%`; the readers of the three parameters
   (`Symfony/Settings/ListParameter`) check the value when it is first read and refuse one that is not valid, or a variable

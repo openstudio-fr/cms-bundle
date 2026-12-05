@@ -172,6 +172,7 @@ use TheliaCMS\Page\PropelPageSearchRows;
 use TheliaCMS\Page\PropelPageTagRows;
 use TheliaCMS\Page\PropelPageTypeRows;
 use TheliaCMS\Script\PropelScriptRows;
+use TheliaCMS\Search\ShowcaseSearchRoutes;
 use TheliaCMS\Search\Tnt\CmsPageIndex;
 use TheliaCMS\Security\CmsAdminResourcesCompiler;
 use TheliaCMS\Security\TheliaAdministratorAccess;
@@ -567,9 +568,16 @@ class TheliaCMS extends BaseModule
                 // Same, for the shared cache of the public pages of the core,
                 // absent from a core that predates it.
                 __DIR__.'/Http/SharedCache/*',
+                // Registered below, as a decorator of the route loader.
+                __DIR__.'/Search/ShowcaseSearchRoutes.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
+
+        // The condition of the search route (a shop keeps `/search` for its product search): the core declares the route without it.
+        $servicesConfigurator->set(ShowcaseSearchRoutes::class)
+            ->decorate('routing.loader')
+            ->args([new Reference('.inner')]);
 
         // Public so the tests of the screens can replace it by an answer that
         // needs no AI connection, which the database of the tests has none of.

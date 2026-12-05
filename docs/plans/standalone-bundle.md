@@ -2294,8 +2294,8 @@ Lots, one pull request each, validated by the developer on 2026-11-26 (the moves
 | The translations of the bundle are not loaded on a Symfony host: the host ships the texts it needs (`demo/translations/theliacms.fr_FR.php` covers a few); the form hint, the button and the messages show in English on a French page (browser, 5H) | 5F2, 5G2, 5H | Step 8 (final domain name and catalogue of the bundle) |
 | A page holding a form is answered `private, no-store` on Symfony (browser, `Cache-Control: no-store, private`): the form block has no cache lifetime, the stamp is per visit | 5G2, 5H | Step 8, written in the host guide. Settled in 8F (host guide) |
 | The closed-site 503 of the page API is the HTML page of the maintenance listener, not JSON | 5G1 | Settled in 6B2 (2026-11-30): the read API (`/api/cms/…`) answers a closed site in JSON, `{"status": 503}`, with `Retry-After`, `no-store` and `X-Robots-Tag: noindex`; the pages keep the HTML stand-in |
-| The language of a menu read by the API with no `locale` is the visitor language; with no domain per language it is the default one, so the case is unproved (equivalent mutation) | 5G1 | Step 8 (a demonstration site with a domain per language) |
-| The route condition of the search page needs `symfony/expression-language`, which a Symfony host has no reason to install: cleared on Symfony | 5F2 | Step 8 (requirements of the bundle) |
+| The language of a menu read by the API with no `locale` is the visitor language; with no domain per language it is the default one, so the case is unproved (equivalent mutation) | 5G1 | Step 8 (a demonstration site with a domain per language). Settled in 8F (8F3: `DEMO_ENGLISH_DOMAIN` variant, `ReadApiLanguageDomainTest`) |
+| The route condition of the search page needs `symfony/expression-language`, which a Symfony host has no reason to install: cleared on Symfony | 5F2 | Step 8 (requirements of the bundle). Settled in 8F (8F3: the core declares the route with no condition, the Thelia adapter adds it) |
 | Two kernel variants of the demonstration host in one process leave a container of the other in the process (`DefaultLayoutPlacesTest` broke after a variant of `SearchPageTest`) | 5F2 | Step 6 (a kernel per variant in the tests) |
 | A process that draws with no request nor command (a Messenger worker) does not fill the media bridge `SiteMediaLibrary` | 5C | Step 8 (the bundle class) |
 | `absolute_url()` and `ux_icon()` of a theme page template are not offered nor played by the default theme | 5F2 | Step 6 |
@@ -3186,6 +3186,38 @@ Lot 8F2 (branch `feat/step8-config-env-and-guide`): `%env()%` in the list keys o
   incomplete), demo 2396 (+25: the 24 of `ConfigurationEnvTest` and the form-page case; 6 skipped, also with
   `variables_order=GPCS`); both PHPStan, both styles, `composer validate`, audit, `lint:container` (four variants),
   `lint:translations` and docs `--strict` green.
+
+Lot 8F3 (branch `feat/step8-search-and-domains`): the condition of the search route, and a demonstration with a domain for
+English. The two rows of "Left open at the end of step 5" about them read "Settled in 8F (8F3 …)".
+
+- Search route. `CmsSearchController` declares `cms.search` with no condition; `SymfonyRoutes` imports it and clears nothing.
+  The Thelia adapter puts the condition back with `thelia-module/Search/ShowcaseSearchRoutes`, a decorator of `routing.loader`
+  (registered in `TheliaCMS::configureServices()`, excluded from the directory load) that sets
+  `service('theliacms_settings').isShowcase()` on the route `cms.search` of the collection the router reads. Chosen over a
+  `kernel.request` listener because the condition must make the route not match (a shop falls through to the product search of
+  its theme, a refusing listener would answer 404). The bundle has no `symfony/expression-language` in `require` or `suggest`
+  (grep of `composer.json`, nothing). Held with no change to the existing cases: `Tests/Integration/Search/SearchRouteTest`
+  (shop: not the CMS route; showcase: the CMS route; through the router chain of the front office) and, on the demo,
+  `SearchPageTest` (its `getCondition()` is still `''`).
+- Domain per language. `demo/src/Kernel.php`: `DEMO_ENGLISH_DOMAIN` (an address) gives `en_US` a `domain` in
+  `openstudio_cms.site.languages`, and enters the cache directory of the kernel with its name and a separator
+  (`|english-domain-…`), as the trap of the plan asks. Unset, the configuration is the one it was. New
+  `demo/tests/Front/ReadApiLanguageDomainTest` (3 cases, one process, one variant): the menu of the read API with no `locale`
+  on the host of English is in English; the other host gives French; a `locale` given on the host of English wins.
+  `ConfiguredLanguages::visitor()` already read the domain, so no product code changed.
+- The equivalent mutation of 5G1 (`menu api: no locale in the language of the visitor`) is the `MA-default-language`
+  mutation of `sabotage-8f3.py` (`MenuApiController` reads `default()` instead of `visitor()`): red now, by
+  `testAMenuAskedWithNoLocaleOnTheDomainOfEnglishIsGivenInEnglish`.
+- Sabotage `tools/measure/sabotage-8f3.py` (`--check` "not applying: 0 .keep left: 0"): 7 mutations, 7 red, 0 green
+  (`sabotage-8f3.out`): the Thelia condition emptied, the route name of the decorator changed, the decorator not decorating
+  (Thelia, `SearchRouteTest`); the menu on the default language, the domain never read, the variant without its domain, the
+  condition put back in the core (demo, `ReadApiLanguageDomainTest`, `SearchPageTest`, `ReadApiTest`; the last breaks the
+  whole demo router, as in 5F2).
+- Suites (`*-8f3-final.out`, 14:31 to 14:43, on the head after the style commit; a first run at 14:17 found one import out
+  of order in the module, `composer cs`): bundle 3193 (as 8F2), module unit 713, integration 3857 (7 skipped, 1 incomplete),
+  demo 2399 (+3, `ReadApiLanguageDomainTest`; 6 skipped, also with `variables_order=GPCS`); both PHPStan, both styles,
+  `composer validate`, audit, `lint:container` (four variants), `lint:translations` and docs `--strict` green. No assertion
+  removed or changed.
 
 ## Contract of the head of a page (step 5)
 
