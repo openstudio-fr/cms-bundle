@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Storage;
+namespace OpenStudio\CmsBundle\Tests\Unit\Storage;
 
 use OpenStudio\CmsBundle\Storage\SupplementaryCharacters;
 use PHPUnit\Framework\TestCase;

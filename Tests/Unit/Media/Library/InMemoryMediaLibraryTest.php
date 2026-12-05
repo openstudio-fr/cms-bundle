@@ -12,16 +12,16 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media\Library;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media\Library;
 
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaTags;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Media\MediaLibraryContract;
-use TheliaCMS\Tests\Contract\Media\MediaTagsContract;
-use TheliaCMS\Tests\Support\InMemoryMediaLibrary;
-use TheliaCMS\Tests\Support\InMemoryMediaTags;
-use TheliaCMS\Tests\Support\MediaFiles;
+use OpenStudio\CmsBundle\Tests\Contract\Media\MediaLibraryContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\MediaTagsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaLibrary;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaTags;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 
 /**
  * The doubles the unit tests read the media library from keep the contract of

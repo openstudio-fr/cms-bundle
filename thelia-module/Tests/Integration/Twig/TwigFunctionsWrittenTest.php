@@ -35,7 +35,7 @@ use TheliaCMS\Settings\ModuleConfigSettingStore;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\PublishesInOtherLanguages;
-use TheliaCMS\Tests\Support\TheliaLocalFiles;
+use OpenStudio\CmsBundle\Tests\Support\TheliaLocalFiles;
 use TheliaCMS\TheliaCMS;
 
 /**

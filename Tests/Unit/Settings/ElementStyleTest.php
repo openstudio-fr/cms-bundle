@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Settings;
+namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Settings\ElementStyle;
 use OpenStudio\CmsBundle\Settings\FontStacks;

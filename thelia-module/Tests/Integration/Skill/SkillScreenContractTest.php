@@ -21,7 +21,7 @@ use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Skill\PropelSkillRows;
-use TheliaCMS\Tests\Contract\Admin\SkillScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\SkillScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media;
 
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaType;
 use PHPUnit\Framework\TestCase;
@@ -21,8 +21,8 @@ use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Validation;
-use TheliaCMS\Tests\Support\CeilingImages;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 
 /**
  * Replacing an image goes through this form: the ceiling is held on its file

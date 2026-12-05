@@ -29,7 +29,7 @@ use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsItemContentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 
 /**
  * The documents of the catalogue items travel in the export file and come

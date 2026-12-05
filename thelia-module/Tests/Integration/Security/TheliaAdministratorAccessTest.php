@@ -20,7 +20,7 @@ use Thelia\Model\ProfileQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Security\TheliaAdministratorAccess;
 use TheliaCMS\Settings\EditorProfileSeeder;
-use TheliaCMS\Tests\Contract\Security\AdministratorAccessContract;
+use OpenStudio\CmsBundle\Tests\Contract\Security\AdministratorAccessContract;
 use TheliaCMS\TheliaCMS;
 
 /**

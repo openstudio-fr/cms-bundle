@@ -20,7 +20,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Form\PropelThrottleCounter;
-use TheliaCMS\Tests\Contract\Form\ThrottleCounterContract;
+use OpenStudio\CmsBundle\Tests\Contract\Form\ThrottleCounterContract;
 
 final class PropelThrottleCounterTest extends IntegrationTestCase
 {

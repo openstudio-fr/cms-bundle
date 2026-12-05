@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page\Document;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page\Document;
 
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use PHPUnit\Framework\Attributes\DataProvider;

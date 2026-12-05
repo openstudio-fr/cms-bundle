@@ -36,7 +36,7 @@ use Thelia\Model\WebhookSubscription;
 use Thelia\Model\WebhookSubscriptionQuery;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Model\CmsFormSubmissionQuery;
-use TheliaCMS\Tests\Contract\Form\FormSubmissionContract;
+use OpenStudio\CmsBundle\Tests\Contract\Form\FormSubmissionContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

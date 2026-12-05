@@ -53,8 +53,8 @@ use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\ComponentOutcome;
-use TheliaCMS\Tests\Support\ScriptedGateway;
+use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**

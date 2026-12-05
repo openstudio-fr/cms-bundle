@@ -36,7 +36,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 
 /**
  * The header of a page translated along with its content: what the screen

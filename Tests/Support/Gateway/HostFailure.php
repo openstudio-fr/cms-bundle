@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Support\Gateway;
+namespace OpenStudio\CmsBundle\Tests\Support\Gateway;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\RefusalKind;
 

@@ -27,9 +27,9 @@ use Thelia\Domain\Ai\AiGatewayInterface;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Tests\Contract\Generation\GenerationScreensContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationScreensContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 
 /**
  * The screens of the generator on Thelia, in the layout of its back office, against a recorded API; and what is this

@@ -42,7 +42,7 @@ use TheliaCMS\Model\CmsForm;
 use TheliaCMS\Page\PropelPageReportRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\ScriptedGateway;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 
 /**
  * What the generator of components is told of the records of the shop: the

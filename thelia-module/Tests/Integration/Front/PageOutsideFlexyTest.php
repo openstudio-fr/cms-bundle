@@ -41,7 +41,7 @@ use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Theme\WritesFrontThemes;
-use TheliaCMS\Tests\Support\MediaFiles;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use TheliaLibrary\Service\LibraryImageService;
 use TheliaLibrary\TheliaLibrary;
 

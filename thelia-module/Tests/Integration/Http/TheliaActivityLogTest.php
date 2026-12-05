@@ -22,7 +22,7 @@ use Thelia\Model\AdminLog;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Page\Admin\CmsActivityLog;
-use TheliaCMS\Tests\Contract\Http\ActivityLogContract;
+use OpenStudio\CmsBundle\Tests\Contract\Http\ActivityLogContract;
 use TheliaCMS\Tests\Integration\Security\SignsInThroughTheSession;
 
 /**

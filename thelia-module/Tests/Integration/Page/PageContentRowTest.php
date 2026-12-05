@@ -16,8 +16,8 @@ namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\Admin\PageContentRow;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryPageContentRows;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
 
 /** What the shared writer reads of a content row: the snapshot of the stored row, and the header of the page. */
 final class PageContentRowTest extends TestCase

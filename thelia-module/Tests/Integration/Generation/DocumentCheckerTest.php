@@ -48,7 +48,7 @@ use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 use TheliaCMS\Theme\TheliaFrontTheme;
 use TheliaLibrary\Model\LibraryImage;
 use TheliaLibrary\Service\LibraryImageService;

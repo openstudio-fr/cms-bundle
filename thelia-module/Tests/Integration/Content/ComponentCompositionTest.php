@@ -32,7 +32,7 @@ use TheliaCMS\ImportExport\SiteExporter;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 
 /**
  * A component of the site that draws another with `cms_component()`, wired

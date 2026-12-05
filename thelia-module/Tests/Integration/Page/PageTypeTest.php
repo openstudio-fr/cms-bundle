@@ -33,7 +33,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\BundleFiles;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 
 /**
  * The type of a page: the list the site keeps, the template it picks, and the

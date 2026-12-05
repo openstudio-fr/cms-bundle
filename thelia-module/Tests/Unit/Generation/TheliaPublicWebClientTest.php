@@ -17,7 +17,7 @@ namespace TheliaCMS\Tests\Unit\Generation;
 use OpenStudio\CmsBundle\Generation\Tool\PublicWebClient;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
-use TheliaCMS\Tests\Contract\Generation\PublicWebClientContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\PublicWebClientContract;
 
 /**
  * The client of Thelia the generator reads the web with: the guarded client of the core.

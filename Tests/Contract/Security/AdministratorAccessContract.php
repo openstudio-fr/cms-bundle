@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Security;
+namespace OpenStudio\CmsBundle\Tests\Contract\Security;
 
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;

@@ -26,7 +26,7 @@ use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPageGeneration;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**

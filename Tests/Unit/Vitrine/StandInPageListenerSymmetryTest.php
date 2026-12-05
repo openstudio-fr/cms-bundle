@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Vitrine;
+namespace OpenStudio\CmsBundle\Tests\Unit\Vitrine;
 
 use PHPUnit\Framework\TestCase;
 

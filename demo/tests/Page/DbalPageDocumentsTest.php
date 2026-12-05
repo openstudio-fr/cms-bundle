@@ -20,7 +20,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Page\PageDocumentsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageDocumentsContract;
 
 /**
  * The files of the pages on a Symfony application: rows of `cms_page_document`

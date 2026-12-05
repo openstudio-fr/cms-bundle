@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Settings\SiteIcon;
 use Thelia\Model\ConfigQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Settings\TheliaSiteIconSource;
-use TheliaCMS\Tests\Contract\Settings\SiteIconContract;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\SiteIconContract;
 
 /**
  * The icon of the site on Thelia: the name the store form writes to `favicon_file`, in the `store` folder

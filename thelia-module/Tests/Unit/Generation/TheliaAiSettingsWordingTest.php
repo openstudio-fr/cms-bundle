@@ -17,8 +17,8 @@ namespace TheliaCMS\Tests\Unit\Generation;
 use OpenStudio\CmsBundle\Generation\AiSettingsWording;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Generation\TheliaAiSettingsWording;
-use TheliaCMS\Tests\Contract\Generation\AiSettingsWordingContract;
-use TheliaCMS\Tests\Support\BundleFiles;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\AiSettingsWordingContract;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 
 /**
  * A shop sets its AI up in the AI settings of Thelia: the sentences the module has always said.

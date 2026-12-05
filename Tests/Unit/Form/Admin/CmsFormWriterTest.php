@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Form\Admin;
+namespace OpenStudio\CmsBundle\Tests\Unit\Form\Admin;
 
 use OpenStudio\CmsBundle\Form\Admin\CmsFormWriter;
 use OpenStudio\CmsBundle\Form\Admin\FieldData;
@@ -30,9 +30,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
-use TheliaCMS\Tests\Support\InMemoryActivityLog;
-use TheliaCMS\Tests\Support\InMemoryFormRows;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryActivityLog;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFormRows;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 
 /**
  * What travels with a write to a form, in the core: the pages showing the form stop being served as they were, and the

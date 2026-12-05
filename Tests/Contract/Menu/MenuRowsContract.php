@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Menu;
+namespace OpenStudio\CmsBundle\Tests\Contract\Menu;
 
 use OpenStudio\CmsBundle\Menu\Storage\MenuEntryValues;
 use OpenStudio\CmsBundle\Menu\Storage\MenuLocaleTakenException;

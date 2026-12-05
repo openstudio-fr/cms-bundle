@@ -24,7 +24,7 @@ use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Page\PropelPageSearchRows;
-use TheliaCMS\Tests\Contract\Page\PageSearchRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageSearchRowsContract;
 
 /**
  * The search of the site on Thelia: `MATCH ... AGAINST` over `cms_page_search`. Outside the transaction of the suite,

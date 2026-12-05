@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media\Svg\Color;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media\Svg\Color;
 
 use OpenStudio\CmsBundle\Media\Svg\Color\PaletteColor;
 use OpenStudio\CmsBundle\Media\Svg\Color\SvgPalette;

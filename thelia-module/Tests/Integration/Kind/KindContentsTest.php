@@ -33,8 +33,8 @@ use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\CountsStatements;
-use TheliaCMS\Tests\Support\GuideKind;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 
 /**
  * What a module does with its contents of a kind: make, find, read what is

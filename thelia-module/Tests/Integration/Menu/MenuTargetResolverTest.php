@@ -27,7 +27,7 @@ use TheliaCMS\Model\CmsMenu;
 use TheliaCMS\Model\CmsMenuItem;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Tests\Contract\Menu\MenuTargetResolverContract;
+use OpenStudio\CmsBundle\Tests\Contract\Menu\MenuTargetResolverContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

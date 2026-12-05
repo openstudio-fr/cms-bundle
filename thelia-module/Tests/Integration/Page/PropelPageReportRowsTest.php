@@ -23,7 +23,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Page\PropelPageReportRows;
-use TheliaCMS\Tests\Contract\Page\PageReportRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageReportRowsContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

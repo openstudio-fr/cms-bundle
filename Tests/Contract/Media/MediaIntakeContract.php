@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Media;
+namespace OpenStudio\CmsBundle\Tests\Contract\Media;
 
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use OpenStudio\CmsBundle\Media\Library\MediaRecord;
@@ -21,8 +21,8 @@ use OpenStudio\CmsBundle\Media\Library\UnreadableSvgReason;
 use OpenStudio\CmsBundle\Media\Library\UnsupportedMediaException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Tests\Support\MediaFiles;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 
 /**
  * The contract of the intake of the media library: what it accepts, how it

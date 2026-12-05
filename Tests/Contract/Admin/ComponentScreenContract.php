@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Admin;
+namespace OpenStudio\CmsBundle\Tests\Contract\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\ImageSection;
@@ -32,7 +32,7 @@ use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\DomCrawler\Crawler;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * The screens of the components (`/admin/cms/components`: the list, the page of a component, the form that adds it to a

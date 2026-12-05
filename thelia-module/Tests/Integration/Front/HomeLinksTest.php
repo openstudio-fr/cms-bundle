@@ -27,7 +27,7 @@ use Thelia\Core\HttpFoundation\Request;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Sitemap\SitemapThemeHook;
-use TheliaCMS\Tests\Contract\Front\HomeLinksContract;
+use OpenStudio\CmsBundle\Tests\Contract\Front\HomeLinksContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\TheliaCMS;

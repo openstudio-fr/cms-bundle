@@ -33,7 +33,7 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Admin\ComponentScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\ComponentScreenContract;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 require_once __DIR__.'/../../../Tests/Unit/Content/Site/PriceTable.php';

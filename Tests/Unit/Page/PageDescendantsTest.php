@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\PageDescendants;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
 
 final class PageDescendantsTest extends TestCase
 {

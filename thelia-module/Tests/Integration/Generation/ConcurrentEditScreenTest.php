@@ -27,7 +27,7 @@ use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 
 /**
  * Two editors on one draft: the screens post the version they read, a write

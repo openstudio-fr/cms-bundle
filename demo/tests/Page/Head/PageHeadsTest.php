@@ -26,7 +26,7 @@ use OpenStudio\CmsBundle\Symfony\Address\ConfiguredPageUrls;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Page\PageHeadContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageHeadContract;
 
 /**
  * The head of a page over the tables of a Symfony application, through DBAL.

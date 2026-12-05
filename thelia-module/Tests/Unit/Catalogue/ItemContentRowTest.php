@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use TheliaCMS\Catalogue\Admin\ItemContentRow;
-use TheliaCMS\Tests\Support\InMemoryItemContentRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryItemContentRows;
 
 /**
  * What the shared writer sees of the row of a catalogue item, over the double of the port: what it reads of the

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Hook;
+namespace OpenStudio\CmsBundle\Tests\Unit\Hook;
 
 use OpenStudio\CmsBundle\Documentation\DocumentationSections;
 use PHPUnit\Framework\Attributes\DataProvider;

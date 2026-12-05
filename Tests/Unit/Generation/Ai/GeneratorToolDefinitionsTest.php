@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation\Ai;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\ToolDefinition;
 use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;

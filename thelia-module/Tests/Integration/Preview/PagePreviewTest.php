@@ -21,7 +21,7 @@ use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
-use TheliaCMS\Tests\Contract\Preview\PagePreviewContract;
+use OpenStudio\CmsBundle\Tests\Contract\Preview\PagePreviewContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

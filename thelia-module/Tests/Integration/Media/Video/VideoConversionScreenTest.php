@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Media\Video\VideoConversionStatus;
 use OpenStudio\CmsBundle\Media\Video\VideoFailure;
 use TheliaCMS\Model\CmsVideoConversion;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

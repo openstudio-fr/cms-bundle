@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Form;
+namespace OpenStudio\CmsBundle\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\Field;
 use OpenStudio\CmsBundle\Form\FieldType;

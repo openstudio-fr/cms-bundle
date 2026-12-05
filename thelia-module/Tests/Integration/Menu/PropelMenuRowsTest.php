@@ -19,7 +19,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Menu\PropelMenuRows;
-use TheliaCMS\Tests\Contract\Menu\MenuRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Menu\MenuRowsContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

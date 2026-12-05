@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Menu;
+namespace OpenStudio\CmsBundle\Tests\Unit\Menu;
 
 use OpenStudio\CmsBundle\Menu\Admin\UniqueViolation;
 use PHPUnit\Framework\TestCase;

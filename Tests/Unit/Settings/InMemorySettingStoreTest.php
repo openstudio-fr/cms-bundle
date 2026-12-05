@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Settings;
+namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Settings\SettingStoreContract;
-use TheliaCMS\Tests\Support\InMemorySettingStore;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\SettingStoreContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 
 /**
  * The double the unit tests of the core read their settings from holds to the

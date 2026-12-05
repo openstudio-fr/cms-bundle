@@ -25,7 +25,7 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Page\PropelPageRows;
-use TheliaCMS\Tests\Contract\Admin\PageTypeScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageTypeScreenContract;
 use TheliaCMS\Tests\Integration\Form\ReadsTheAdminLog;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

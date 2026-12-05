@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Content\PropSchema;
@@ -27,7 +27,7 @@ use Symfony\Component\Form\Forms;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
 
 /**
  * The controls of a component on its page of the catalogue: the fields of

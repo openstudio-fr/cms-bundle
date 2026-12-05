@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Form\CountryChoices;
 use Thelia\Model\Country;
 use Thelia\Model\CountryQuery;
 use TheliaCMS\Form\TheliaCountries;
-use TheliaCMS\Tests\Contract\Form\CountriesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Form\CountriesContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

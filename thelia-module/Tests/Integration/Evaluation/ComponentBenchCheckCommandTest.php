@@ -34,7 +34,7 @@ use TheliaCMS\Evaluation\ComponentBench\BenchShopRequest;
 use TheliaCMS\Evaluation\ComponentBench\ComponentBenchCheckCommand;
 use TheliaCMS\Settings\TheliaHostValues;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\InMemoryDrawableSections;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryDrawableSections;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**

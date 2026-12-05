@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Zone;
+namespace OpenStudio\CmsBundle\Tests\Unit\Zone;
 
 use OpenStudio\CmsBundle\Zone\HeaderZonePlaceWriter;
 use PHPUnit\Framework\TestCase;

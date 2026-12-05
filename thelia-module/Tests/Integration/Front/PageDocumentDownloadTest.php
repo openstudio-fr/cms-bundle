@@ -28,7 +28,7 @@ use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
-use TheliaCMS\Tests\Support\TheliaLocalFiles;
+use OpenStudio\CmsBundle\Tests\Support\TheliaLocalFiles;
 use Twig\Environment;
 
 /**

@@ -23,7 +23,7 @@ use OpenStudio\CmsBundle\Symfony\Address\DbalPageAddresses;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageDocuments;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Storage\TransactionsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Storage\TransactionsContract;
 
 /**
  * The unit of work on a Symfony application: the DBAL connection of the

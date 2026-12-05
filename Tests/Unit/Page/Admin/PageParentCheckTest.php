@@ -12,17 +12,17 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page\Admin;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page\Admin;
 
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Page\Admin\PageParentCheck;
 use OpenStudio\CmsBundle\Page\PageDescendants;
 use OpenStudio\CmsBundle\Partial\Catalogue\PickablePages;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
-use TheliaCMS\Tests\Support\InMemoryPageContentRows;
-use TheliaCMS\Tests\Support\InMemoryPageReportRows;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageReportRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
 
 final class PageParentCheckTest extends TestCase
 {

@@ -32,7 +32,7 @@ use TheliaCMS\Content\Editing\PropelContentStepRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\TheliaLocalFiles;
+use OpenStudio\CmsBundle\Tests\Support\TheliaLocalFiles;
 
 /**
  * The unit of work of the writes of a page: what the bin and the settings write goes in one transaction with the

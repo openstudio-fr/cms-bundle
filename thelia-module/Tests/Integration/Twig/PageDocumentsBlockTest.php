@@ -25,7 +25,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Theme\WritesFrontThemes;
-use TheliaCMS\Tests\Support\TheliaLocalFiles;
+use OpenStudio\CmsBundle\Tests\Support\TheliaLocalFiles;
 
 /**
  * `cms_page_documents_block()`: the list of the files of a page, drawn by the

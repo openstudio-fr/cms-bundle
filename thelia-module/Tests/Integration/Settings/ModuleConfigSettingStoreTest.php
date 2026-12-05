@@ -22,7 +22,7 @@ use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Model\LangQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
-use TheliaCMS\Tests\Contract\Settings\SettingStoreContract;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\SettingStoreContract;
 
 /**
  * The store of the settings on Thelia: `module_config`, scoped to the module,

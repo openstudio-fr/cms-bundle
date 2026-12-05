@@ -12,14 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Generation\PromptPurger;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Support\InMemoryGenerationLedger;
-use TheliaCMS\Tests\Support\InMemoryKeptPrompts;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryGenerationLedger;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryKeptPrompts;
 
 /**
  * The rule of the purge of the prompts of the ledger, on the ports alone: a prompt lives as long as the line of the

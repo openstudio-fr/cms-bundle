@@ -24,9 +24,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
-use TheliaCMS\Tests\Contract\Media\MediaServingContract;
-use TheliaCMS\Tests\Contract\Media\MediaVariantsContract;
-use TheliaCMS\Tests\Support\MediaFiles;
+use OpenStudio\CmsBundle\Tests\Contract\Media\MediaServingContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\MediaVariantsContract;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 
 /**
  * The addresses of the media library on a Symfony application: the variants

@@ -12,17 +12,17 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Address;
+namespace OpenStudio\CmsBundle\Tests\Unit\Address;
 
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Address\PublicPageUrls;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
-use TheliaCMS\Tests\Support\InMemoryPageAddresses;
-use TheliaCMS\Tests\Support\InMemoryPageUrls;
-use TheliaCMS\Tests\Support\InMemorySettingStore;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageAddresses;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageUrls;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 
 final class PublicPageUrlsTest extends TestCase
 {

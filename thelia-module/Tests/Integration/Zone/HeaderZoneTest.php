@@ -27,7 +27,7 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageSearchQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 
 /**
  * The header zone: one hidden page, written on the content screen of a page,

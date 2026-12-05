@@ -32,7 +32,7 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\GuideKind;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
 use TheliaCMS\TheliaCMS;
 
 /**

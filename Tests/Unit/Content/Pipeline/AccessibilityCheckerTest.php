@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Pipeline;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Pipeline;
 
 use OpenStudio\CmsBundle\Content\Pipeline\AccessibilityChecker;
 use OpenStudio\CmsBundle\Media\ImageState;

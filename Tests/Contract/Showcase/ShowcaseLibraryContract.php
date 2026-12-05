@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Showcase;
+namespace OpenStudio\CmsBundle\Tests\Contract\Showcase;
 
 use OpenStudio\CmsBundle\Content\RichTextSection;
 use OpenStudio\CmsBundle\Content\SectionAvailability;

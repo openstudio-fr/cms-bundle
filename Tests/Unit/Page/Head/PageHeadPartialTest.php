@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page\Head;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page\Head;
 
 use OpenStudio\CmsBundle\Page\Head\PageHead;
 use OpenStudio\CmsBundle\Page\Head\PageHeadAlternate;

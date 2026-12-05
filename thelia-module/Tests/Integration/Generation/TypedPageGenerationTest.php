@@ -41,7 +41,7 @@ use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
-use TheliaCMS\Tests\Support\ScriptedGateway;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 
 /**
  * The generator for a page whose type is a template: it reads the brief of

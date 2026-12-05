@@ -25,7 +25,7 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Tests\Contract\Admin\MenuScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\MenuScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

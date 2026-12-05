@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\ReadableText;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\MinimalPdf;
+use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 
 /**
  * A PDF is weighed before the parser reads it: the parser holds every stream

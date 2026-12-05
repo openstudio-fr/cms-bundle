@@ -28,9 +28,9 @@ use TheliaCMS\Media\Video\ConvertVideoHandler;
 use TheliaCMS\Media\Video\MessengerVideoConversionQueue;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Model\CmsVideoConversionQuery;
-use TheliaCMS\Tests\Contract\Media\VideoConversionQueueContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionQueueContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeProcessExecutor;
+use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
 use TheliaLibrary\Service\LibraryImageService;
 
 /**

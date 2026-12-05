@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use Thelia\Model\AiUsageLog;
 use Thelia\Model\AiUsageLogQuery;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
-use TheliaCMS\Tests\Contract\Generation\CallCostsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\CallCostsContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

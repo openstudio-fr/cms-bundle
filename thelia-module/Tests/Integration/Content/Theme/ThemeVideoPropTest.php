@@ -26,8 +26,8 @@ use Psr\Log\NullLogger;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

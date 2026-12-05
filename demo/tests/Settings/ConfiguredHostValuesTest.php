@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\ConfiguredHostValues;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Settings\HostValuesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\HostValuesContract;
 
 /**
  * The values of the site in a Symfony application: they come from its

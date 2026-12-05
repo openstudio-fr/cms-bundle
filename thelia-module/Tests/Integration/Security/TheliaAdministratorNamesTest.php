@@ -17,7 +17,7 @@ namespace TheliaCMS\Tests\Integration\Security;
 use OpenStudio\CmsBundle\Security\AdministratorNames;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Security\TheliaAdministratorNames;
-use TheliaCMS\Tests\Contract\Security\AdministratorNamesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Security\AdministratorNamesContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

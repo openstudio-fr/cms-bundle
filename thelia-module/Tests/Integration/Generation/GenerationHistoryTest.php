@@ -19,7 +19,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Generation\PropelGenerationLedger;
-use TheliaCMS\Tests\Contract\Generation\GenerationHistoryContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationHistoryContract;
 
 /**
  * The history of the generations over the ledger of Thelia: rows of `cms_page_generation` through the Propel models of

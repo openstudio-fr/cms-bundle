@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Skill;
+namespace OpenStudio\CmsBundle\Tests\Contract\Skill;
 
 use OpenStudio\CmsBundle\Skill\Storage\SkillCodeTakenException;
 use OpenStudio\CmsBundle\Skill\Storage\SkillRows;

@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Settings\HostValues;
 use Thelia\Model\ConfigQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Settings\TheliaHostValues;
-use TheliaCMS\Tests\Contract\Settings\HostValuesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\HostValuesContract;
 
 /**
  * The values of the shop on Thelia: its configuration, where a value the shop

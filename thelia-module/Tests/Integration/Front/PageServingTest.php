@@ -37,8 +37,8 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
-use TheliaCMS\Tests\Contract\Front\HomeAndSwitcherContract;
-use TheliaCMS\Tests\Contract\Front\PageServingContract;
+use OpenStudio\CmsBundle\Tests\Contract\Front\HomeAndSwitcherContract;
+use OpenStudio\CmsBundle\Tests\Contract\Front\PageServingContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

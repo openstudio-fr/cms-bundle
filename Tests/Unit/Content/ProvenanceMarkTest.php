@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\ProvenanceMark;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 
 final class ProvenanceMarkTest extends TestCase
 {

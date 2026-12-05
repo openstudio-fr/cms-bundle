@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media\Video;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media\Video;
 
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
@@ -34,11 +34,11 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
-use TheliaCMS\Tests\Contract\Media\VideoConversionQueueContract;
-use TheliaCMS\Tests\Support\FakeProcessExecutor;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
-use TheliaCMS\Tests\Support\InMemoryMediaLibrary;
-use TheliaCMS\Tests\Support\InMemoryMediaTags;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionQueueContract;
+use OpenStudio\CmsBundle\Tests\Support\FakeProcessExecutor;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaLibrary;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryMediaTags;
 
 /**
  * The queue of a Symfony host, with a bus of Messenger and without one. The

@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Theme;
 
 use Thelia\Test\IntegrationTestCase;
-use TheliaCMS\Tests\Support\BundleFiles;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use Twig\Environment;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;

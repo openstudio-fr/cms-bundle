@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation\Admin;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Admin;
 
 use OpenStudio\CmsBundle\Generation\Admin\ContentScreen;
 use PHPUnit\Framework\TestCase;

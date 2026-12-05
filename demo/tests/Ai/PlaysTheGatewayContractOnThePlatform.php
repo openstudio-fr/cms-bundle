@@ -51,10 +51,10 @@ use Symfony\AI\Platform\Result\ToolCall as PlatformToolCall;
 use Symfony\AI\Platform\Result\ToolCallResult;
 use Symfony\AI\Platform\TokenUsage\TokenUsage;
 use Symfony\AI\Platform\Tool\Tool;
-use TheliaCMS\Tests\Contract\Generation\GatewayContract;
-use TheliaCMS\Tests\Support\Gateway\HostAnswer;
-use TheliaCMS\Tests\Support\Gateway\HostFailure;
-use TheliaCMS\Tests\Support\Gateway\ReceivedCall;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GatewayContract;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\HostAnswer;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\HostFailure;
+use OpenStudio\CmsBundle\Tests\Support\Gateway\ReceivedCall;
 
 /**
  * The contract of the AI port played on the simulated platform of `symfony/ai-platform` (`DEMO_AI=mock`): the host side

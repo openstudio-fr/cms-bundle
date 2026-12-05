@@ -24,9 +24,9 @@ use OpenStudio\CmsBundle\Generation\GenerationUnavailableException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Tests\Support\BundleFiles;
-use TheliaCMS\Tests\Support\InMemoryCallCosts;
-use TheliaCMS\Tests\Support\ScriptedGateway;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryCallCosts;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 
 /**
  * What an editor reads when the AI layer of the core does not answer: one

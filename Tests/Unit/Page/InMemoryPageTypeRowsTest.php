@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Page\PageTypeRowsContract;
-use TheliaCMS\Tests\Support\InMemoryPageTypeRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageTypeRowsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageTypeRows;
 
 final class InMemoryPageTypeRowsTest extends TestCase
 {

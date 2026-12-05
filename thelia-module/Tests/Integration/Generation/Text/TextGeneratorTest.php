@@ -44,7 +44,7 @@ use Thelia\Model\AiUsageLog;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\ScriptedGateway;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 
 /**
  * The text of one rich-text field, written from a brief: formatted text only,

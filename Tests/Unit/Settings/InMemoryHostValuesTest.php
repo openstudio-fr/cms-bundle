@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Settings;
+namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SenderRateLimit;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Settings\HostValuesContract;
-use TheliaCMS\Tests\Support\InMemoryHostValues;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\HostValuesContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryHostValues;
 
 /**
  * The double the unit tests of the core read the values of a host from holds

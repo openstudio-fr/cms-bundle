@@ -53,9 +53,9 @@ use TheliaCMS\Model\CmsComponentQuery;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\ComponentOutcome;
-use TheliaCMS\Tests\Support\FixedWebClient;
-use TheliaCMS\Tests\Support\ScriptedGateway;
+use OpenStudio\CmsBundle\Tests\Support\ComponentOutcome;
+use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 
 /**

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media\Icon;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media\Icon;
 
 use OpenStudio\CmsBundle\Media\Icon\IconName;
 use PHPUnit\Framework\Attributes\DataProvider;

@@ -27,7 +27,7 @@ use Thelia\Model\ModuleQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
-use TheliaCMS\Tests\Contract\Admin\HeaderZoneScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\HeaderZoneScreenContract;
 use TheliaCMS\Tests\Integration\ReadsTheHeaderZone;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

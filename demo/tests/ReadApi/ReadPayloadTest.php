@@ -41,8 +41,8 @@ use OpenStudio\CmsBundle\Twig\CmsExtension;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Tests\Contract\ReadApi\MenuPayloadContract;
-use TheliaCMS\Tests\Contract\ReadApi\PagePayloadContract;
+use OpenStudio\CmsBundle\Tests\Contract\ReadApi\MenuPayloadContract;
+use OpenStudio\CmsBundle\Tests\Contract\ReadApi\PagePayloadContract;
 use Twig\Environment;
 
 /**

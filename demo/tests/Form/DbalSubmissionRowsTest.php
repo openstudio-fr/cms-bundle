@@ -22,7 +22,7 @@ use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Form\SubmissionRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Form\SubmissionRowsContract;
 
 final class DbalSubmissionRowsTest extends KernelTestCase
 {

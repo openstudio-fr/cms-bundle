@@ -50,8 +50,8 @@ use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageTypeRows;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
-use TheliaCMS\Tests\Contract\ReadApi\MenuPayloadContract;
-use TheliaCMS\Tests\Contract\ReadApi\PagePayloadContract;
+use OpenStudio\CmsBundle\Tests\Contract\ReadApi\MenuPayloadContract;
+use OpenStudio\CmsBundle\Tests\Contract\ReadApi\PagePayloadContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

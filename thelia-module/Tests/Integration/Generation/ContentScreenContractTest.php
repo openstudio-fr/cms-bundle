@@ -29,7 +29,7 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageContentQuery;
-use TheliaCMS\Tests\Contract\Admin\ContentScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\ContentScreenContract;
 use TheliaCMS\Tests\Integration\Form\ReadsTheAdminLog;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

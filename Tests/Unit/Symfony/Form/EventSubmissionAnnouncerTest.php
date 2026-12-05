@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Symfony\Form;
+namespace OpenStudio\CmsBundle\Tests\Unit\Symfony\Form;
 
 use OpenStudio\CmsBundle\Form\FormSubmitted;
 use OpenStudio\CmsBundle\Symfony\Form\EventSubmissionAnnouncer;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use TheliaCMS\Tests\Support\LineLogger;
+use OpenStudio\CmsBundle\Tests\Support\LineLogger;
 
 final class EventSubmissionAnnouncerTest extends TestCase
 {

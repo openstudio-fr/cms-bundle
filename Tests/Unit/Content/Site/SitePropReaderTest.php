@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Site;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Site;
 
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Site\InvalidSiteComponentException;

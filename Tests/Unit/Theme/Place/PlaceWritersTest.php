@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Theme\Place;
+namespace OpenStudio\CmsBundle\Tests\Unit\Theme\Place;
 
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriters;

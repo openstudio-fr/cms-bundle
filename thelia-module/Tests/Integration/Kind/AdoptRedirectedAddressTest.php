@@ -21,7 +21,7 @@ use Thelia\Core\HttpFoundation\Request;
 use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\BuildsRedirections;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 
 /**
  * `adopt()` removes the addresses of the page in one `DELETE`, which the

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Skill;
+namespace OpenStudio\CmsBundle\Tests\Unit\Skill;
 
 use PHPUnit\Framework\TestCase;
 

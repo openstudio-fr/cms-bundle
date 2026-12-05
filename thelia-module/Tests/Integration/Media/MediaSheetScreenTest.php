@@ -21,7 +21,7 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Thelia\Model\LangQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\CeilingImages;
+use OpenStudio\CmsBundle\Tests\Support\CeilingImages;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

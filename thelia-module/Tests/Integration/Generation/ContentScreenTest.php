@@ -58,9 +58,9 @@ use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\CmsPageRevisionQuery;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
-use TheliaCMS\Tests\Support\FixedWebClient;
-use TheliaCMS\Tests\Support\MinimalPdf;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
+use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 
 /**
  * The content screen of a page, against a recorded API: the brief becomes

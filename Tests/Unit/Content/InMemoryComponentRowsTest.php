@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Content\ComponentRowsContract;
-use TheliaCMS\Tests\Support\InMemoryComponentRows;
+use OpenStudio\CmsBundle\Tests\Contract\Content\ComponentRowsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryComponentRows;
 
 /**
  * The double the unit tests of the core read their components from holds to

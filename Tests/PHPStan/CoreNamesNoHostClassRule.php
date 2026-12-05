@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\PHPStan;
+namespace OpenStudio\CmsBundle\Tests\PHPStan;
 
 use PhpParser\Node;
 use PhpParser\NodeFinder;

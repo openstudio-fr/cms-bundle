@@ -22,8 +22,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Tests\Contract\Http\ActivityLogContract;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
+use OpenStudio\CmsBundle\Tests\Contract\Http\ActivityLogContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
 
 /**
  * The activity log on a Symfony host: an entry of the PSR-3 logger at the `info` level, the context holding the

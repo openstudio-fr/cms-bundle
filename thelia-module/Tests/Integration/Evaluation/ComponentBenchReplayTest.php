@@ -32,8 +32,8 @@ use TheliaCMS\Generation\Ai\TheliaGatewayTranslation;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\BundleFiles;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 
 /**
  * Replays the answers a round of the bench recorded (`Tests/Fixtures/component-bench/<round>/`)

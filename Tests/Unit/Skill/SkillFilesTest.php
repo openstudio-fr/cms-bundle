@@ -12,14 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Skill;
+namespace OpenStudio\CmsBundle\Tests\Unit\Skill;
 
 use OpenStudio\CmsBundle\Skill\Skill;
 use OpenStudio\CmsBundle\Skill\SkillFiles;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 
 /**
  * A skill file opens with a front matter and the rules follow: what the

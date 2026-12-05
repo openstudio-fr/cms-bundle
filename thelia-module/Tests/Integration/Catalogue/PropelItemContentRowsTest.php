@@ -20,7 +20,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Catalogue\PropelItemContentRows;
-use TheliaCMS\Tests\Contract\Catalogue\ItemContentRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\ItemContentRowsContract;
 
 /**
  * The documents of the catalogue items on Thelia, through the Propel model of `cms_item_content`.

@@ -12,15 +12,15 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PagePlace;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Page\PageListRowsContract;
-use TheliaCMS\Tests\Support\InMemoryPageContentRows;
-use TheliaCMS\Tests\Support\InMemoryPageListRows;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageListRowsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageListRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
 
 final class InMemoryPageListRowsTest extends TestCase
 {

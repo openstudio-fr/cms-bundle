@@ -25,7 +25,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Storage\PropelTransactionBoundary;
-use TheliaCMS\Tests\Contract\Storage\TransactionsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Storage\TransactionsContract;
 
 /**
  * The unit of work on Thelia: the Propel connection the core shares with the

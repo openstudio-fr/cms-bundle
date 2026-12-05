@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use TheliaCMS\Tests\Contract\Admin\SubmissionScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\SubmissionScreenContract;
 
 /**
  * The answers of a form on a Symfony application, in the minimal layout of the bundle: the contract of the screens.

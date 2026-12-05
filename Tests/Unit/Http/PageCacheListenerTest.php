@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Http;
+namespace OpenStudio\CmsBundle\Tests\Unit\Http;
 
 use OpenStudio\CmsBundle\Http\CacheTags;
 use OpenStudio\CmsBundle\Http\PageCacheListener;
@@ -27,8 +27,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
-use TheliaCMS\Tests\Support\InMemorySettingStore;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 
 /**
  * Who has the last word on the cache headers of a page: the shared cache of

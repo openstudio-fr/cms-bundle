@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use TheliaCMS\Tests\Contract\Admin\FormScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\FormScreenContract;
 
 /**
  * The screens of the forms on a Symfony application, in the minimal layout of the bundle: the contract of the screens,

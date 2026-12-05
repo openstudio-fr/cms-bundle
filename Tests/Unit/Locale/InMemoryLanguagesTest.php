@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Locale;
+namespace OpenStudio\CmsBundle\Tests\Unit\Locale;
 
 use OpenStudio\CmsBundle\Locale\EditedLocale;
 use OpenStudio\CmsBundle\Locale\Languages;
@@ -21,8 +21,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use TheliaCMS\Tests\Contract\Locale\LanguagesContract;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Contract\Locale\LanguagesContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 
 /**
  * The double the unit tests read languages from keeps the contract of the

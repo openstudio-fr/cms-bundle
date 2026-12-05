@@ -22,7 +22,7 @@ use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Content\ComponentRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Content\ComponentRowsContract;
 
 /**
  * The components on a Symfony application: rows of `cms_component` through

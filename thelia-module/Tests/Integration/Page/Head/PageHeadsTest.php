@@ -31,7 +31,7 @@ use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
-use TheliaCMS\Tests\Contract\Page\PageHeadContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageHeadContract;
 use TheliaCMS\TheliaCMS;
 
 /**

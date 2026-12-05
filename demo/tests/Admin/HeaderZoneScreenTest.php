@@ -22,7 +22,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Admin\HeaderZoneScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\HeaderZoneScreenContract;
 
 /**
  * The way into the header zone on a Symfony application, in the minimal layout of the bundle: the contract of the

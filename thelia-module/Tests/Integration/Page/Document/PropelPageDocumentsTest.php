@@ -21,7 +21,7 @@ use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\Document\PropelPageDocuments;
-use TheliaCMS\Tests\Contract\Page\PageDocumentsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageDocumentsContract;
 
 /**
  * The files of the pages on Thelia: rows of `cms_page_document` and of its

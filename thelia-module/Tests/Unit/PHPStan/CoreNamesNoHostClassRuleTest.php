@@ -16,8 +16,8 @@ namespace TheliaCMS\Tests\Unit\PHPStan;
 
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
-use TheliaCMS\Tests\PHPStan\CoreNamesNoHostClassRule;
-use TheliaCMS\Tests\Support\BundleFiles;
+use OpenStudio\CmsBundle\Tests\PHPStan\CoreNamesNoHostClassRule;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 
 /**
  * @extends RuleTestCase<CoreNamesNoHostClassRule>

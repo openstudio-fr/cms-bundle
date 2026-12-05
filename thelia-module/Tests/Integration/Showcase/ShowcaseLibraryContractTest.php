@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Content\SectionAvailability;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Showcase\CmsComponentLibrary;
 use OpenStudio\UxShowcaseBundle\Library\ComponentLibraryInterface;
-use TheliaCMS\Tests\Contract\Showcase\ShowcaseLibraryContract;
+use OpenStudio\CmsBundle\Tests\Contract\Showcase\ShowcaseLibraryContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use Twig\Environment;
 

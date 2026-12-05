@@ -17,7 +17,7 @@ namespace TheliaCMS\Tests\Integration\Locale;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Test\IntegrationTestCase;
-use TheliaCMS\Tests\Support\BundleFiles;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use TheliaCMS\TheliaCMS;
 
 /**

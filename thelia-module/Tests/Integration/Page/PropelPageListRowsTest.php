@@ -29,7 +29,7 @@ use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Page\PropelPageListRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\PropelPageTagRows;
-use TheliaCMS\Tests\Contract\Page\PageListRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageListRowsContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

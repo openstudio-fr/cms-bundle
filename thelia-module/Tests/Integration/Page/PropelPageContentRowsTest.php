@@ -26,8 +26,8 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageContent;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Page\PropelPageContentRows;
-use TheliaCMS\Tests\Contract\Page\PageContentRowsContract;
-use TheliaCMS\Tests\Contract\Page\PageContentWritesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageContentWritesContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

@@ -29,9 +29,9 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
-use TheliaCMS\Tests\Contract\Media\MediaServingContract;
-use TheliaCMS\Tests\Contract\Media\MediaVariantsContract;
-use TheliaCMS\Tests\Support\MediaFiles;
+use OpenStudio\CmsBundle\Tests\Contract\Media\MediaServingContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\MediaVariantsContract;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use TheliaLibrary\Service\LibraryImageService;
 use TheliaLibrary\TheliaLibrary;
 

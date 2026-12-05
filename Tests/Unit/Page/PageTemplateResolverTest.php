@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\PageTemplateResolver;
 use OpenStudio\CmsBundle\Page\PageTemplateSource;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 
 /**
  * The template of a page type: the theme first, the module next, and the usual

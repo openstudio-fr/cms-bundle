@@ -23,7 +23,7 @@ use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Form\PropelSubmissionRows;
-use TheliaCMS\Tests\Contract\Form\SubmissionRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Form\SubmissionRowsContract;
 
 final class PropelSubmissionRowsTest extends IntegrationTestCase
 {

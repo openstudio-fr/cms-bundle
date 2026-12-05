@@ -138,7 +138,7 @@ use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 
 /**
  * A Symfony application with Doctrine and no Thelia, that loads the services of the core the way

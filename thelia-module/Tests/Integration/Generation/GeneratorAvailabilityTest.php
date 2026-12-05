@@ -27,9 +27,9 @@ use Thelia\Model\AiUsageSetting;
 use Thelia\Model\AiUsageSettingQuery;
 use Thelia\Model\ConfigQuery;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Tests\Contract\Generation\GeneratorAvailabilityContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GeneratorAvailabilityContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\ScriptedAiAvailability;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedAiAvailability;
 use Twig\Environment;
 
 /**

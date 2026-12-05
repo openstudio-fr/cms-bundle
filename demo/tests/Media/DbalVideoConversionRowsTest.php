@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Media\Video\VideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Media\VideoConversionRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionRowsContract;
 
 /**
  * The conversions of the videos on a Symfony application: rows of

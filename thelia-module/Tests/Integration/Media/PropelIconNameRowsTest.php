@@ -19,7 +19,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Media\Icon\PropelIconNameRows;
-use TheliaCMS\Tests\Contract\Media\IconNameRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\IconNameRowsContract;
 
 /**
  * The icon names on Thelia: rows of `cms_icon` through the Propel models of

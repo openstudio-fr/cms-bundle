@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Media\Library\SvgCleaner;
 use OpenStudio\CmsBundle\Media\Library\UnreadableSvgException;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Media\Library\TheliaSvgCleaner;
-use TheliaCMS\Tests\Contract\Media\SvgCleanerContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\SvgCleanerContract;
 use TheliaLibrary\Exception\UnreadableSvgException as LibraryUnreadableSvgException;
 use TheliaLibrary\Service\Svg\SvgChangeDetector;
 use TheliaLibrary\Service\Svg\SvgSanitizer;

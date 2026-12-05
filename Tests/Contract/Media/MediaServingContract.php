@@ -12,14 +12,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Media;
+namespace OpenStudio\CmsBundle\Tests\Contract\Media;
 
 use OpenStudio\CmsBundle\Media\Library\MediaAddresses;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
-use TheliaCMS\Tests\Support\MediaFiles;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 
 /**
  * The contract of what the host answers at the addresses of `MediaAddresses`:

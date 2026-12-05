@@ -25,8 +25,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Core\HttpFoundation\Request;
 use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\DepthRecordingPurger;
-use TheliaCMS\Tests\Support\GuideKind;
+use OpenStudio\CmsBundle\Tests\Support\DepthRecordingPurger;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
 
 /**
  * Each gesture of the kinds is one unit of work, and the purge of the cache waits for its end (lot J2b2). Played

@@ -25,7 +25,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use TheliaCMS\Tests\Contract\Locale\LanguagesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Locale\LanguagesContract;
 
 /**
  * The languages of a Symfony application: they come from its configuration,

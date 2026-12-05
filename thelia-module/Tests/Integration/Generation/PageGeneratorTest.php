@@ -64,8 +64,8 @@ use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\CmsPageGenerationQuery;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
-use TheliaCMS\Tests\Support\FixedWebClient;
-use TheliaCMS\Tests\Support\ScriptedGateway;
+use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use TheliaLibrary\Model\LibraryImage;
 
 /**

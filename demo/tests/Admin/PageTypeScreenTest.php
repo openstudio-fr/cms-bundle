@@ -22,7 +22,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Admin\PageTypeScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageTypeScreenContract;
 
 /**
  * The page types screen on a Symfony application, in the minimal layout of the bundle: the contract of the screen, and

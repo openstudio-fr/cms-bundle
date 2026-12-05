@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content;
 
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\RichTextSection;
@@ -21,7 +21,7 @@ use OpenStudio\CmsBundle\Content\SectionProviderInterface;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Unit\Content\Site\PriceTable;
 
 final class SectionCatalogPrototypeTest extends TestCase
 {

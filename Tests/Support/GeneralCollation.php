@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Support;
+namespace OpenStudio\CmsBundle\Tests\Support;
 
 /**
  * What `utf8mb4_general_ci` makes equal, for the doubles that hold a unique code or name: the case and the accents

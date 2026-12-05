@@ -18,8 +18,8 @@ use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Content\Editing\ContentSnapshot;
 use PHPUnit\Framework\TestCase;
 use TheliaCMS\Catalogue\Admin\ItemRevisionStore;
-use TheliaCMS\Tests\Support\InMemoryItemContentRows;
-use TheliaCMS\Tests\Support\InMemoryItemRevisionRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryItemContentRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryItemRevisionRows;
 
 /**
  * The versions of the catalogue items as the shared editing code reads them: the draft the item holds now, and the

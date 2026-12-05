@@ -22,7 +22,7 @@ use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Tests\Contract\Settings\SettingStoreContract;
+use OpenStudio\CmsBundle\Tests\Contract\Settings\SettingStoreContract;
 
 /**
  * The store of the settings in a Symfony application: the table

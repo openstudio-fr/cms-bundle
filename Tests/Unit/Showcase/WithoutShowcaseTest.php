@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Showcase;
+namespace OpenStudio\CmsBundle\Tests\Unit\Showcase;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;

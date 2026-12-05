@@ -19,7 +19,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Script\PropelScriptRows;
-use TheliaCMS\Tests\Contract\Script\ScriptRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Script\ScriptRowsContract;
 
 /**
  * The snippets on Thelia: rows of `cms_script` through the Propel model of the

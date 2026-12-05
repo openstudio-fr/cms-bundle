@@ -25,10 +25,10 @@ use OpenStudio\CmsBundle\Generation\Usage;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Translation\IdentityTranslator;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
-use TheliaCMS\Tests\Support\InMemoryAdministratorNames;
-use TheliaCMS\Tests\Support\InMemoryCallCosts;
-use TheliaCMS\Tests\Support\InMemoryGenerationLedger;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorNames;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryCallCosts;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryGenerationLedger;
 
 /**
  * The generator's log keeps the write side of the ledger and hands the reads to the history of the core: what it

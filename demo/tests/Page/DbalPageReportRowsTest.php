@@ -21,7 +21,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageReportRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Page\PageReportRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageReportRowsContract;
 
 final class DbalPageReportRowsTest extends KernelTestCase
 {

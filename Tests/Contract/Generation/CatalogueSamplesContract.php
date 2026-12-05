@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Generation;
+namespace OpenStudio\CmsBundle\Tests\Contract\Generation;
 
 use OpenStudio\CmsBundle\Content\PickedRecord;
 use OpenStudio\CmsBundle\Generation\Component\CatalogueSamples;

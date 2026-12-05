@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Symfony\Ai;
+namespace OpenStudio\CmsBundle\Tests\Unit\Symfony\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsages;
 use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;

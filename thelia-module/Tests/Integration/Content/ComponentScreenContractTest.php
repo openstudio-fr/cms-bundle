@@ -33,7 +33,7 @@ use Thelia\Model\Map\LangTableMap;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Model\CmsPageContentQuery;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
-use TheliaCMS\Tests\Contract\Admin\ComponentScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\ComponentScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
 

@@ -30,7 +30,7 @@ use Thelia\Model\ProfileQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Settings\EditorProfileSeeder;
-use TheliaCMS\Tests\Contract\Admin\SettingsScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\SettingsScreenContract;
 use TheliaCMS\Tests\Integration\Form\ReadsTheAdminLog;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 

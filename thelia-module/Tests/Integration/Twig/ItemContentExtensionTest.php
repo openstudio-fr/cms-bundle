@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use TheliaCMS\Preview\ItemDraftRequest;
 use TheliaCMS\Preview\ItemPreviewLink;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\FakeAiGateway;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiGateway;
 use TheliaCMS\Twig\ItemContentExtension;
 use Twig\Environment;
 

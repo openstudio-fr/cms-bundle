@@ -23,7 +23,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Tests\Contract\Page\AdvertisedLanguagesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\AdvertisedLanguagesContract;
 
 /**
  * What a crawler is told of, on a Symfony application: the languages come from

@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Generation\GenerationLedgerContract;
-use TheliaCMS\Tests\Support\InMemoryGenerationLedger;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationLedgerContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryGenerationLedger;
 
 /**
  * The double the unit tests of the core read the ledger from holds to the

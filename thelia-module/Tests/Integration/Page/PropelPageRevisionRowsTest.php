@@ -21,7 +21,7 @@ use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Page\PropelPageRevisionRows;
-use TheliaCMS\Tests\Contract\Page\PageRevisionRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageRevisionRowsContract;
 
 /**
  * The versions of the pages on Thelia, through the Propel model of `cms_page_revision`.

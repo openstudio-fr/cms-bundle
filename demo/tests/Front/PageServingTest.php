@@ -29,8 +29,8 @@ use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
-use TheliaCMS\Tests\Contract\Front\HomeAndSwitcherContract;
-use TheliaCMS\Tests\Contract\Front\PageServingContract;
+use OpenStudio\CmsBundle\Tests\Contract\Front\HomeAndSwitcherContract;
+use OpenStudio\CmsBundle\Tests\Contract\Front\PageServingContract;
 
 /**
  * The pages of the site through the whole cycle of a Symfony application, over the tables of the bundle.

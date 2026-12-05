@@ -53,8 +53,8 @@ parameters:
             path: ../src/Symfony/*
 
 # The architecture rules of the module (ADR 12). The class is autoloaded by the
-# install the analysis runs in: its autoload-dev maps TheliaCMS\Tests\PHPStan\
+# install the analysis runs in: its autoload-dev maps OpenStudio\CmsBundle\Tests\PHPStan\
 # to Tests/PHPStan/ of the bundle.
 rules:
-    - TheliaCMS\Tests\PHPStan\ContentDoesNotDependOnGenerationRule
-    - TheliaCMS\Tests\PHPStan\CoreNamesNoHostClassRule
+    - OpenStudio\CmsBundle\Tests\PHPStan\ContentDoesNotDependOnGenerationRule
+    - OpenStudio\CmsBundle\Tests\PHPStan\CoreNamesNoHostClassRule

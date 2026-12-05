@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation\Ai;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Ai;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\KeptPrompts;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Generation\KeptPromptsContract;
-use TheliaCMS\Tests\Support\InMemoryKeptPrompts;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\KeptPromptsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryKeptPrompts;
 
 /**
  * The double the unit tests of the core read the prompts of the usage log from holds to the contract, as the adapters do.

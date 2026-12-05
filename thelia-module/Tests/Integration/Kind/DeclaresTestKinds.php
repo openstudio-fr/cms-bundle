@@ -24,7 +24,7 @@ use OpenStudio\CmsBundle\Zone\HeaderZoneKind;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Tests\Support\GuideKind;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
 
 /**
  * Declares test kinds next to the header zone.

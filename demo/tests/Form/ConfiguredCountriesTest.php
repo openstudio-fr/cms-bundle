@@ -20,7 +20,7 @@ use OpenStudio\CmsBundle\Symfony\Form\ConfiguredCountries;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
-use TheliaCMS\Tests\Contract\Form\CountriesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Form\CountriesContract;
 
 /**
  * The countries of a Symfony host: the codes of the parameter when it is set,

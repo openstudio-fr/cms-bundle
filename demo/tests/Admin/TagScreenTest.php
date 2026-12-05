@@ -27,7 +27,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Admin\TagScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\TagScreenContract;
 
 /**
  * The tags screen on a Symfony application, in the minimal layout of the bundle: the contract of the screen, and

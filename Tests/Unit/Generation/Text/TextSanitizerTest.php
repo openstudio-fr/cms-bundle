@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation\Text;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Text;
 
 use OpenStudio\CmsBundle\Generation\Text\TextSanitizer;
 use PHPUnit\Framework\TestCase;

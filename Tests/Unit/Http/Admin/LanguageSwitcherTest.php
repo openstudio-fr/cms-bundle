@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Http\Admin;
+namespace OpenStudio\CmsBundle\Tests\Unit\Http\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\LanguageSwitcher;
 use OpenStudio\CmsBundle\Locale\Language;
@@ -23,7 +23,7 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 
 final class LanguageSwitcherTest extends TestCase
 {

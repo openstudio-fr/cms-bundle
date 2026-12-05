@@ -16,7 +16,7 @@ namespace App\Tests\Generation;
 
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Contract\Generation\GenerationRunnerContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationRunnerContract;
 
 /**
  * What the screens of a Symfony application answer once the generator of pages has run, on the translator of the

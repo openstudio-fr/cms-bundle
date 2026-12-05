@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Form\ThrottleScope;
 use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Form\ThrottleCounterContract;
+use OpenStudio\CmsBundle\Tests\Contract\Form\ThrottleCounterContract;
 
 final class DbalThrottleCounterTest extends KernelTestCase
 {

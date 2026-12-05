@@ -24,7 +24,7 @@ use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Page\PropelPageRows;
-use TheliaCMS\Tests\Contract\Admin\FormScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\FormScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

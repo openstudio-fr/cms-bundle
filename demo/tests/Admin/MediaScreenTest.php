@@ -26,8 +26,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Admin\MediaScreenContract;
-use TheliaCMS\Tests\Support\MediaFiles;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\MediaScreenContract;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 
 /**
  * The media screens on a Symfony application, in the minimal layout of the bundle: the contract of the screens, and what

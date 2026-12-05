@@ -25,7 +25,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Showcase\ShowcaseLibraryContract;
+use OpenStudio\CmsBundle\Tests\Contract\Showcase\ShowcaseLibraryContract;
 use Twig\Environment;
 
 /**

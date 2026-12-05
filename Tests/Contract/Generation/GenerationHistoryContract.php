@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Generation;
+namespace OpenStudio\CmsBundle\Tests\Contract\Generation;
 
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
@@ -21,7 +21,7 @@ use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerProgress;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
 
 /**
  * The contract of the history of the generations, written once and run with each ledger: the read side the content

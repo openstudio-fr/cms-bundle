@@ -28,7 +28,7 @@ use OpenStudio\CmsBundle\Symfony\Content\DbalComponentRows;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use TheliaCMS\Tests\Contract\Preview\ComponentPreviewContract;
+use OpenStudio\CmsBundle\Tests\Contract\Preview\ComponentPreviewContract;
 
 require_once __DIR__.'/../../../Tests/Unit/Content/Site/PriceTable.php';
 

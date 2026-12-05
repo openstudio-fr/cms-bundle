@@ -19,7 +19,7 @@ use Thelia\Core\Template\Parser\ParserResolver;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
 use Thelia\Test\IntegrationTestCase;
-use TheliaCMS\Tests\Contract\Theme\FrontThemeContract;
+use OpenStudio\CmsBundle\Tests\Contract\Theme\FrontThemeContract;
 use TheliaCMS\Theme\TheliaFrontTheme;
 
 /**

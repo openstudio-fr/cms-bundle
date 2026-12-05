@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Generation\Guardrail;
+namespace OpenStudio\CmsBundle\Tests\Unit\Generation\Guardrail;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayMessage;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GatewayRefusal;
@@ -27,7 +27,7 @@ use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudge;
 use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
 use OpenStudio\CmsBundle\Symfony\Generation\ConfiguredReferenceFileJudging;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\ScriptedGateway;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 
 /**
  * The gateway a Symfony host gives the core: the judge of joined files before the call, on the usages the catalogue

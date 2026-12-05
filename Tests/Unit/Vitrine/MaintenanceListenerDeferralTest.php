@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Vitrine;
+namespace OpenStudio\CmsBundle\Tests\Unit\Vitrine;
 
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Page\CmsPageRenderer;
@@ -29,8 +29,8 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
-use TheliaCMS\Tests\Support\InMemorySettingStore;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
+use OpenStudio\CmsBundle\Tests\Support\InMemorySettingStore;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 

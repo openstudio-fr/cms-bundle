@@ -20,7 +20,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
-use TheliaCMS\Tests\Contract\Content\ContentStepRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Content\ContentStepRowsContract;
 
 /**
  * The steps of Undo on Thelia, through the Propel model of `cms_content_step`.

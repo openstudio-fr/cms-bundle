@@ -32,7 +32,7 @@ use Thelia\Domain\Ai\Repository\AiUsageSettingRepository;
 use Thelia\Domain\Ai\Service\AiSettings;
 use Thelia\Domain\Ai\Vault\AiKeyVault;
 use TheliaCMS\Generation\Ai\AiAvailability;
-use TheliaCMS\Tests\Support\ScriptedAiAvailability;
+use OpenStudio\CmsBundle\Tests\Support\ScriptedAiAvailability;
 
 /**
  * When the AI of the shop can serve a usage of the module: the master switch, the

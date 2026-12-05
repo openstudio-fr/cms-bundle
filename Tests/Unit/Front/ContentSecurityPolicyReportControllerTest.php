@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Front;
+namespace OpenStudio\CmsBundle\Tests\Unit\Front;
 
 use OpenStudio\CmsBundle\Front\ContentSecurityPolicyReportController;
 use PHPUnit\Framework\TestCase;

@@ -23,7 +23,7 @@ use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\Model\CmsPageGeneration;
 use TheliaCMS\Model\CmsPageGenerationQuery;
-use TheliaCMS\Tests\Contract\Generation\GenerationLedgerContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationLedgerContract;
 
 /**
  * The ledger on Thelia: rows of `cms_page_generation` through the Propel

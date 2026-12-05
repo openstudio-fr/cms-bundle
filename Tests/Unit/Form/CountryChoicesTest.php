@@ -12,12 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Form;
+namespace OpenStudio\CmsBundle\Tests\Unit\Form;
 
 use OpenStudio\CmsBundle\Form\CountryChoices;
 use OpenStudio\CmsBundle\Form\FieldType;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryCountries;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryCountries;
 
 /**
  * A list of countries is read by its first letter: an accented name sorted

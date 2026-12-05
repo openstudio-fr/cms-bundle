@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalFormRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Form\FormRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Form\FormRowsContract;
 
 final class DbalFormRowsTest extends KernelTestCase
 {

@@ -38,8 +38,8 @@ use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\GuideKind;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
+use OpenStudio\CmsBundle\Tests\Support\GuideKind;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 use TheliaCMS\TheliaCMS;
 
 /**

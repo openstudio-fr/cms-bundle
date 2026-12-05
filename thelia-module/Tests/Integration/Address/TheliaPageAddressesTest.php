@@ -27,9 +27,9 @@ use Thelia\Tools\URL;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Address\TheliaPageUrls;
 use TheliaCMS\Http\CoreUrls;
-use TheliaCMS\Tests\Contract\Address\PageAddressesContract;
-use TheliaCMS\Tests\Contract\Address\PageUrlsContract;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageAddressesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageUrlsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use TheliaCMS\TheliaCMS;
 
 /**

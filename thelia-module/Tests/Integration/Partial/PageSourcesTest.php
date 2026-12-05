@@ -22,7 +22,7 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
-use TheliaCMS\Tests\Contract\Partial\PageSourcesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Partial\PageSourcesContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

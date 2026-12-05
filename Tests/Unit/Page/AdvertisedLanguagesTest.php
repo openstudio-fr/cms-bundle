@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Page;
+namespace OpenStudio\CmsBundle\Tests\Unit\Page;
 
 use OpenStudio\CmsBundle\Page\AdvertisedLanguages;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Page\AdvertisedLanguagesContract;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
-use TheliaCMS\Tests\Support\InMemoryPageRows;
+use OpenStudio\CmsBundle\Tests\Contract\Page\AdvertisedLanguagesContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
 
 /**
  * The rule of what a crawler is told of, on the doubles of the languages and of the pages.

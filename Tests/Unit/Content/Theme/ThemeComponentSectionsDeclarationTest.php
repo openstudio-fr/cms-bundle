@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Theme;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Theme;
 
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
@@ -21,7 +21,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 
 /**

@@ -17,7 +17,7 @@ namespace TheliaCMS\Tests\Integration\Media;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\ImageUploads;
 use Thelia\Test\IntegrationTestCase;
-use TheliaCMS\Tests\Contract\Media\ImageUploadsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\ImageUploadsContract;
 
 /**
  * The intake of the images of the page form on Thelia: the media writer of the module answers the port.

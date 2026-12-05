@@ -21,7 +21,7 @@ use OpenStudio\CmsBundle\Theme\FrontTheme;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Tests\Contract\Theme\FrontThemeContract;
+use OpenStudio\CmsBundle\Tests\Contract\Theme\FrontThemeContract;
 use Twig\Environment;
 use Twig\Error\LoaderError;
 use Twig\Loader\ChainLoader;

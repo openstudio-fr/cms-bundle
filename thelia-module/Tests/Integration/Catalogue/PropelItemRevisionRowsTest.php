@@ -21,7 +21,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Catalogue\PropelItemRevisionRows;
-use TheliaCMS\Tests\Contract\Catalogue\ItemRevisionRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\ItemRevisionRowsContract;
 
 /**
  * The versions of the catalogue items on Thelia, through the Propel model of `cms_item_revision`.

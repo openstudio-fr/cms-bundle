@@ -16,7 +16,7 @@ namespace App\Tests\Generation;
 
 use OpenStudio\CmsBundle\Generation\GeneratorAvailability;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Generation\GeneratorAvailabilityContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GeneratorAvailabilityContract;
 use Twig\Environment;
 
 /**

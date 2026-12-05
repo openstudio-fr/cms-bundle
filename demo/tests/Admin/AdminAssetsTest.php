@@ -20,7 +20,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use TheliaCMS\Tests\Contract\Http\AdminAssetsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Http\AdminAssetsContract;
 
 /**
  * The scripts and stylesheets of the screens on a Symfony application: the route of the bundle serves the files of

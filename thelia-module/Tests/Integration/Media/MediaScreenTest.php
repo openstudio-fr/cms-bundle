@@ -25,7 +25,7 @@ use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
-use TheliaCMS\Tests\Contract\Admin\MediaScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\MediaScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaLibrary\TheliaLibrary;
 

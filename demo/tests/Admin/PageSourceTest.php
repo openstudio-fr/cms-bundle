@@ -27,7 +27,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Contract\Partial\PageSourcesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Partial\PageSourcesContract;
 
 /**
  * The page source of the pickers on a Symfony application: the contract of the source, through the kernel and the guard of the

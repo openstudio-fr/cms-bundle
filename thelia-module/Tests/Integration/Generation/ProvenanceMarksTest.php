@@ -16,7 +16,7 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Generation\ProvenanceMarks;
 use TheliaCMS\Generation\TheliaProvenanceMarks;
-use TheliaCMS\Tests\Contract\Generation\ProvenanceMarksContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\ProvenanceMarksContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

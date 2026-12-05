@@ -31,9 +31,9 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Admin\LinkedPagesScreenContract;
-use TheliaCMS\Tests\Contract\Admin\PageDocumentScreenContract;
-use TheliaCMS\Tests\Contract\Admin\PageScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\LinkedPagesScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageDocumentScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageScreenContract;
 
 /**
  * The page screens on a Symfony application, in the minimal layout of the bundle: the contracts of the list, the

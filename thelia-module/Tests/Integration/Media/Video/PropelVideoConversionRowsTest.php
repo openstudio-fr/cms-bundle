@@ -19,7 +19,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Media\Video\PropelVideoConversionRows;
-use TheliaCMS\Tests\Contract\Media\VideoConversionRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionRowsContract;
 
 /**
  * The conversions of the videos on Thelia: rows of `cms_video_conversion`

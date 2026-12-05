@@ -21,7 +21,7 @@ use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Content\Site\PropelComponentRows;
 use TheliaCMS\Generation\PropelGenerationLedger;
-use TheliaCMS\Tests\Contract\Content\ComponentRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Content\ComponentRowsContract;
 
 /**
  * The components on Thelia: rows of `cms_component` through the Propel model

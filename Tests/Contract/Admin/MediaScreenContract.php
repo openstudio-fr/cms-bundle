@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Admin;
+namespace OpenStudio\CmsBundle\Tests\Contract\Admin;
 
 use OpenStudio\CmsBundle\Page\Admin\PageDocumentSize;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use TheliaCMS\Tests\Support\MediaFiles;
-use TheliaCMS\Tests\Support\Mp4Videos;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
+use OpenStudio\CmsBundle\Tests\Support\Mp4Videos;
 
 /**
  * The media screens, requested over HTTP through the whole kernel by an administrator: the list (filters, search, order,

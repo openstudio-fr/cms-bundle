@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Page\PageTagRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageTagRowsContract;
 
 /**
  * The tags on a Symfony application: rows of `cms_tag` through DBAL, four-byte characters stored as they are.

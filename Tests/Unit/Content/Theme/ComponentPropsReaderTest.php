@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Content\Theme;
+namespace OpenStudio\CmsBundle\Tests\Unit\Content\Theme;
 
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Prop;
@@ -22,7 +22,7 @@ use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 

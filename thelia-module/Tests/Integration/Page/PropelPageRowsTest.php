@@ -29,9 +29,9 @@ use TheliaCMS\Model\CmsPageI18n;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\PropelPageTagRows;
-use TheliaCMS\Tests\Contract\Page\PageListingContract;
-use TheliaCMS\Tests\Contract\Page\PageRowsContract;
-use TheliaCMS\Tests\Contract\Page\PageWritesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageListingContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageWritesContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

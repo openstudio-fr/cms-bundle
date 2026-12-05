@@ -21,7 +21,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageRevisionRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Page\PageRevisionRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageRevisionRowsContract;
 
 /**
  * The versions of the pages on a Symfony application: rows of `cms_page_revision` through DBAL, four-byte

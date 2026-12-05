@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Catalogue\TheliaCatalogueRecords;
-use TheliaCMS\Tests\Contract\Catalogue\CatalogueRecordsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Catalogue\CatalogueRecordsContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 /**

@@ -20,7 +20,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageSearchRows;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use TheliaCMS\Tests\Contract\Page\PageSearchRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageSearchRowsContract;
 
 /**
  * The search of the site on a Symfony application: `MATCH ... AGAINST` over `cms_page_search`, with the FULLTEXT index

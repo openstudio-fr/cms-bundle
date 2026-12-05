@@ -28,7 +28,7 @@ use TheliaCMS\Model\CmsTag;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\PropelPageTagRows;
-use TheliaCMS\Tests\Contract\Admin\TagScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\TagScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 
 /**

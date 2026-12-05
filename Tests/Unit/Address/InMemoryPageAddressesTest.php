@@ -12,16 +12,16 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Address;
+namespace OpenStudio\CmsBundle\Tests\Unit\Address;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Address\PageAddressesContract;
-use TheliaCMS\Tests\Contract\Address\PageUrlsContract;
-use TheliaCMS\Tests\Support\InMemoryLanguages;
-use TheliaCMS\Tests\Support\InMemoryPageAddresses;
-use TheliaCMS\Tests\Support\InMemoryPageUrls;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageAddressesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageUrlsContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageAddresses;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryPageUrls;
 
 /**
  * The doubles the unit tests read addresses from keep the contract of the

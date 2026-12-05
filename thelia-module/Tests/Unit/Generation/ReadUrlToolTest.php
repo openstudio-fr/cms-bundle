@@ -23,8 +23,8 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Thelia\Domain\Webhook\WebhookHttpClientFactory;
 use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
-use TheliaCMS\Tests\Support\FixedWebClient;
-use TheliaCMS\Tests\Support\MinimalPdf;
+use OpenStudio\CmsBundle\Tests\Support\FixedWebClient;
+use OpenStudio\CmsBundle\Tests\Support\MinimalPdf;
 
 /**
  * The tool that reads a page for the model is a way into the network of the

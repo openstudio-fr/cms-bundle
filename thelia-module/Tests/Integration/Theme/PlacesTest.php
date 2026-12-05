@@ -33,7 +33,7 @@ use TheliaCMS\Menu\PropelMenuRows;
 use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Script\PropelScriptRows;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
-use TheliaCMS\Tests\Contract\Theme\PlacesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Theme\PlacesContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

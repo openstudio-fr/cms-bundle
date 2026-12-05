@@ -20,7 +20,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Page\PropelPageTypeRows;
-use TheliaCMS\Tests\Contract\Page\PageTypeRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Page\PageTypeRowsContract;
 
 /**
  * The page types on Thelia, through the Propel models of `cms_page_type` and `cms_page_type_i18n`.

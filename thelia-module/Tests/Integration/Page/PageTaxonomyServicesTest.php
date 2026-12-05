@@ -31,7 +31,7 @@ use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\PropelPageTypeRows;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\RecordingCachePurger;
+use OpenStudio\CmsBundle\Tests\Support\RecordingCachePurger;
 
 /**
  * What the services of the page types and of the tags do around their rows: the codes and the names they check or

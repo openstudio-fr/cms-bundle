@@ -36,7 +36,7 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\User\InMemoryUser;
-use TheliaCMS\Tests\Contract\Partial\PartialSourcesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Partial\PartialSourcesContract;
 
 final class PartialSourcesTest extends WebTestCase
 {

@@ -30,7 +30,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\TerminateEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Messenger\MessageBusInterface;
-use TheliaCMS\Tests\Contract\Media\VideoConversionQueueContract;
+use OpenStudio\CmsBundle\Tests\Contract\Media\VideoConversionQueueContract;
 
 /**
  * The queue of the conversions on the demonstration host, which has no

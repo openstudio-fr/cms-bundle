@@ -12,11 +12,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Front;
+namespace OpenStudio\CmsBundle\Tests\Unit\Front;
 
 use OpenStudio\CmsBundle\Front\ThemeTemplateRenderer;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 
 /**
  * A block or a page is drawn by the template the theme ships for it, and by

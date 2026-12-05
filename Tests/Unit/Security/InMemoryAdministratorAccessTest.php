@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Security;
+namespace OpenStudio\CmsBundle\Tests\Unit\Security;
 
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use PHPUnit\Framework\TestCase;
-use TheliaCMS\Tests\Contract\Security\AdministratorAccessContract;
-use TheliaCMS\Tests\Support\InMemoryAdministratorAccess;
+use OpenStudio\CmsBundle\Tests\Contract\Security\AdministratorAccessContract;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
 
 /**
  * The double the unit tests of the core sign in with holds to the contract of

@@ -30,7 +30,7 @@ use Thelia\Model\LangQuery;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\Tests\Contract\Locale\LanguagesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Locale\LanguagesContract;
 
 /**
  * The languages of the shop on Thelia: the `lang` table, the language Thelia

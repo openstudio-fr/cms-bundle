@@ -24,7 +24,7 @@ use Thelia\Model\LangQuery;
 use Thelia\Model\Product;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Generation\Component\TheliaCatalogueSamples;
-use TheliaCMS\Tests\Contract\Generation\CatalogueSamplesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\CatalogueSamplesContract;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

@@ -20,7 +20,7 @@ use Propel\Runtime\Propel;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Thelia\Test\IntegrationTestCase;
 use TheliaCMS\Form\PropelFormRows;
-use TheliaCMS\Tests\Contract\Form\FormRowsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Form\FormRowsContract;
 use TheliaCMS\Tests\Integration\CountsStatements;
 
 final class PropelFormRowsTest extends IntegrationTestCase

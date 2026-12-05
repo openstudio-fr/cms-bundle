@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Preview;
+namespace OpenStudio\CmsBundle\Tests\Contract\Preview;
 
 use OpenStudio\CmsBundle\Content\ImageSection;
 use OpenStudio\CmsBundle\Content\RichTextSection;
@@ -23,8 +23,8 @@ use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Http\ContentSecurityPolicyMode;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use Symfony\Component\DomCrawler\Crawler;
-use TheliaCMS\Tests\Contract\Admin\GivesComponentCandidates;
-use TheliaCMS\Tests\Unit\Content\Site\PriceTable;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\GivesComponentCandidates;
+use OpenStudio\CmsBundle\Tests\Unit\Content\Site\PriceTable;
 
 /**
  * The signed frame that draws a component of the catalogue or a candidate (`cms.component.preview`), requested over HTTP

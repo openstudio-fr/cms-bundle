@@ -52,12 +52,14 @@
     },
     "autoload": {
         "psr-4": {
-            "OpenStudio\\CmsBundle\\": "src/"
+            "OpenStudio\\CmsBundle\\": "src/",
+            "OpenStudio\\CmsBundle\\Tests\\Contract\\": "Tests/Contract/",
+            "OpenStudio\\CmsBundle\\Tests\\Support\\": "Tests/Support/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "TheliaCMS\\Tests\\": "Tests/"
+            "OpenStudio\\CmsBundle\\Tests\\": "Tests/"
         }
     },
     "minimum-stability": "dev",

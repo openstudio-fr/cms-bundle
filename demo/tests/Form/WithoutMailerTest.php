@@ -45,7 +45,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use TheliaCMS\Tests\Support\LineLogger;
+use OpenStudio\CmsBundle\Tests\Support\LineLogger;
 
 /**
  * A Symfony application with no mailer (no `symfony/mailer`, or no transport configured): a form still works. The message

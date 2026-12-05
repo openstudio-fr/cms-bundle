@@ -31,8 +31,8 @@ use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
-use TheliaCMS\Tests\Contract\Address\PageAddressesContract;
-use TheliaCMS\Tests\Contract\Address\PageUrlsContract;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageAddressesContract;
+use OpenStudio\CmsBundle\Tests\Contract\Address\PageUrlsContract;
 
 /**
  * The addresses of the pages on a Symfony application: rows of `cms_address`,

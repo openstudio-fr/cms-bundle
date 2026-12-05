@@ -19,7 +19,7 @@ use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Symfony\Generation\ConfiguredAiSettingsWording;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Translation\TranslatorBagInterface;
-use TheliaCMS\Tests\Contract\Generation\AiSettingsWordingContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\AiSettingsWordingContract;
 
 /**
  * A Symfony application sets its AI up under `openstudio_cms.ai`, with or without an AI given: the sentences say so,

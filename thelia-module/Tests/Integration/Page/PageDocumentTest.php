@@ -25,7 +25,7 @@ use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
-use TheliaCMS\Tests\Support\TheliaLocalFiles;
+use OpenStudio\CmsBundle\Tests\Support\TheliaLocalFiles;
 
 /**
  * The files of a page: one row owns one file on disk, so whatever writes a

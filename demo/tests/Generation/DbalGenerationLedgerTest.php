@@ -21,7 +21,7 @@ use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use TheliaCMS\Tests\Contract\Generation\GenerationLedgerContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationLedgerContract;
 
 /**
  * The ledger on a Symfony application: rows of `cms_page_generation` through DBAL.

@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Contract\Component;
+namespace OpenStudio\CmsBundle\Tests\Contract\Component;
 
 use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 

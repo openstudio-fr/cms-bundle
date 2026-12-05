@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Consent;
+namespace OpenStudio\CmsBundle\Tests\Unit\Consent;
 
 use OpenStudio\CmsBundle\Consent\ConsentSettings;
 use PHPUnit\Framework\TestCase;

@@ -20,7 +20,7 @@ use OpenStudio\CmsBundle\Symfony\Generation\SymfonyPublicWebClient;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
-use TheliaCMS\Tests\Contract\Generation\PublicWebClientContract;
+use OpenStudio\CmsBundle\Tests\Contract\Generation\PublicWebClientContract;
 
 /**
  * The client a Symfony application lends the generator to read the web: its own, guarded, with no redirect followed by

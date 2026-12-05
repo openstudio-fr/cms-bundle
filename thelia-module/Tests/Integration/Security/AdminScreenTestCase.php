@@ -30,7 +30,7 @@ use TheliaCMS\Model\CmsPage;
 use TheliaCMS\Tests\Integration\BuildsItemTargets;
 use TheliaCMS\Tests\Integration\Page\SavedDraft;
 use TheliaCMS\Tests\Integration\ReadsTheHeaderZone;
-use TheliaCMS\Tests\Support\FakeAiAvailability;
+use OpenStudio\CmsBundle\Tests\Support\FakeAiAvailability;
 
 /**
  * The screens of the CMS, requested over HTTP by a logged-in administrator.

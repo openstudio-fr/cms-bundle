@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Tests\Unit\Media\Icon;
+namespace OpenStudio\CmsBundle\Tests\Unit\Media\Icon;
 
 use OpenStudio\CmsBundle\Media\Icon\ThemeIcons;
 use OpenStudio\CmsBundle\Theme\FrontTheme;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
-use TheliaCMS\Tests\Support\InMemoryFrontTheme;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryFrontTheme;
 
 final class ThemeIconsTest extends TestCase
 {

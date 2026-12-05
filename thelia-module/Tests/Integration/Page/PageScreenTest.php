@@ -30,11 +30,11 @@ use Thelia\Test\FixtureFactory;
 use TheliaCMS\Http\Admin\TheliaAdminAssets;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
-use TheliaCMS\Tests\Contract\Admin\LinkedPagesScreenContract;
-use TheliaCMS\Tests\Contract\Admin\PageDocumentScreenContract;
-use TheliaCMS\Tests\Contract\Admin\PageScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\LinkedPagesScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageDocumentScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\PageScreenContract;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
-use TheliaCMS\Tests\Support\TheliaLocalFiles;
+use OpenStudio\CmsBundle\Tests\Support\TheliaLocalFiles;
 
 /**
  * The page screens on Thelia, requested over HTTP by an administrator: the contracts of the list, the settings, the
