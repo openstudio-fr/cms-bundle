@@ -205,7 +205,7 @@ final class StorageSchemaTest extends KernelTestCase
         $params['dbname'] = $reference;
         $connection = DriverManager::getConnection($params);
 
-        foreach ($this->statements(\dirname(__DIR__, 3).'/Config/TheliaMain.sql') as $statement) {
+        foreach ($this->statements(\dirname(__DIR__, 3).'/thelia-module/Config/TheliaMain.sql') as $statement) {
             $connection->executeStatement($statement);
         }
 

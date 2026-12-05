@@ -1,5 +1,11 @@
 # Left out of the archive Composer installs: what develops and checks the
-# module, not what runs it.
+# bundle (openstudio/cms-bundle, the root) and the Thelia module
+# (thelia/cms-module, thelia-module/), not what runs them.
+#
+# The archive of the bundle holds src/, templates/, translations/, assets/,
+# skills/ and its composer.json; it does not hold thelia-module/, which is the
+# archive of the module (its own composer.json, its code, its templates and
+# its Config/).
 /.claude export-ignore
 /.github export-ignore
 /.gitattributes export-ignore
@@ -7,9 +13,16 @@
 /.php-cs-fixer.dist.php export-ignore
 /REVIEW.md export-ignore
 /Tests export-ignore
+/demo export-ignore
 /docs export-ignore
-/phpstan-baseline.neon export-ignore
-/phpstan-bootstrap.php export-ignore
-/phpstan.dist.neon export-ignore
-/phpunit.integration.xml.dist export-ignore
-/phpunit.xml.dist export-ignore
+/tools export-ignore
+/thelia-module export-ignore
+
+# The archive of the module: what the folder thelia-module/ ships, less what
+# only develops and checks it.
+/thelia-module/Tests export-ignore
+/thelia-module/phpstan-baseline.neon export-ignore
+/thelia-module/phpstan-bootstrap.php export-ignore
+/thelia-module/phpstan.dist.neon export-ignore
+/thelia-module/phpunit.integration.xml.dist export-ignore
+/thelia-module/phpunit.xml.dist export-ignore

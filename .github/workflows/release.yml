@@ -1,4 +1,8 @@
 name: "Auto Release"
+# Kept switched off on this repository (Actions settings) until step 8D. Since lot 8C1 the module version lives in
+# thelia-module/Config/module.xml and the bundle has no version file: the shared workflow below is written for a
+# module at the root of its repository (`Config/module.xml`), so it would not find the version it tags with. The
+# release of the two packages is for 8D to settle, with the shared workflow in hand.
 on:
   push:
     branches: [ master, main ]

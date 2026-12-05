@@ -5,8 +5,8 @@ paths:
   - "templates/backOffice/default-twig/assets/content-editor.*"
   - "templates/backOffice/default-twig/assets/media-picker.js"
   - "templates/backOffice/default-twig/assets/image-crop.js"
-  - "Generation/Admin/SectionFormBuilder.php"
-  - "Generation/Admin/SectionItemType.php"
+  - "src/Generation/Admin/SectionFormBuilder.php"
+  - "src/Generation/Admin/SectionItemType.php"
   - "src/Content/Theme/ComponentPropsReader.php"
   - "src/Content/Site/SitePropReader.php"
 ---
