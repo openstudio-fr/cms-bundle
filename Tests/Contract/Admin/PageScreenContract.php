@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageForm;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
@@ -478,9 +479,210 @@ trait PageScreenContract
         self::assertNotNull($this->adminPages()->findLive($id));
     }
 
-    private function givenPage(string $title, int $parent = 0, ?int $tag = null, bool $published = false, bool $content = false, bool $deleted = false): int
+    public function testTheTreeOpensItselfAtFortyLivePagesAndNoMoreAboveThem(): void
     {
-        $id = $this->pageWriter()->saveDraft(null, $this->locale(), new PageDraft(title: $title), new PageForm(parent: $parent, tagId: $tag));
+        $limit = PageFilters::OPEN_EVERYTHING_UNDER;
+        $held = $this->adminPages()->countLive();
+
+        if ($held + 2 > $limit) {
+            self::markTestSkipped(\sprintf('this host holds %d live pages, too many to count up to %d from nothing', $held, $limit));
+        }
+
+        $parent = $this->givenPage('Ouverte parent');
+        $child = $this->givenPage('Ouverte enfant', $parent);
+
+        for ($count = $held + 2; $count < $limit; ++$count) {
+            $this->givenPage(\sprintf('Remplissage %02d', $count));
+        }
+
+        self::assertSame($limit, $this->adminPages()->countLive());
+        self::assertContains($child, $this->rowsOf($this->openScreen(self::PAGES)), 'At the limit the site is shown whole.');
+
+        $this->givenPage('Remplissage de trop');
+
+        self::assertSame($limit + 1, $this->adminPages()->countLive());
+        $above = $this->rowsOf($this->openScreen(self::PAGES));
+        self::assertContains($parent, $above);
+        self::assertNotContains($child, $above, 'Above the limit the branch stays folded until the editor opens it.');
+    }
+
+    public function testASearchResultNamesThePagesItSitsUnder(): void
+    {
+        $grandparent = $this->givenPage('Aïeule');
+        $parent = $this->givenPage('Mère', $grandparent);
+        $needle = $this->givenPage('Aiguille', $parent);
+
+        $screen = $this->openScreen(self::PAGES.'?q=Aiguille');
+
+        self::assertSame([$needle], $this->rowsOf($screen));
+        $ancestors = $screen->filterXPath(\sprintf('//*[@data-testid="cms-page-ancestors-%d"]', $needle));
+        self::assertSame(1, $ancestors->count(), 'The result names the pages above it.');
+        self::assertSame(['Aïeule', 'Mère'], $ancestors->filterXPath('.//a')->each(static fn (Crawler $link): string => trim($link->text(''))), 'From the top of the tree down.');
+
+        $tree = $this->openScreen(self::PAGES);
+        self::assertSame(0, $tree->filterXPath(\sprintf('//*[@data-testid="cms-page-ancestors-%d"]', $needle))->count(), 'The tree is indented: nothing to name.');
+    }
+
+    public function testTheListKeepsTheVisiblePagesOrTheHiddenOnesAsAsked(): void
+    {
+        $shown = $this->givenPage('Affichée');
+        $hidden = $this->givenPage('Masquée', visible: false);
+
+        self::assertSame([$shown], $this->rowsOf($this->openScreen(self::PAGES.'?visibility=online')));
+        self::assertSame([$hidden], $this->rowsOf($this->openScreen(self::PAGES.'?visibility=offline')));
+        self::assertEqualsCanonicalizing([$shown, $hidden], $this->rowsOf($this->openScreen(self::PAGES)));
+    }
+
+    public function testTheSelectionIsOfferedOnTheFlatListOnlyAndLandsBackOnIt(): void
+    {
+        $page = $this->givenPage('Lot visible');
+
+        $tree = $this->openScreen(self::PAGES);
+        self::assertContains($page, $this->rowsOf($tree));
+        self::assertSame(0, $tree->filterXPath('//*[@data-testid="cms-pages-bulk"]')->count(), 'No box on the tree: a folded branch would go to the bin unseen.');
+        self::assertSame(0, $tree->filterXPath('//input[@name="pages[]"]')->count());
+
+        $flat = $this->openScreen(self::PAGES.'?q=Lot&sort=title');
+        $box = $flat->filterXPath(\sprintf('//*[@data-testid="cms-page-select-%d"]', $page));
+        self::assertSame(1, $box->count(), 'The flat list has a box on each row.');
+        self::assertSame('cms-pages-bulk', $box->attr('form'));
+
+        $form = $flat->filterXPath('//form[@id="cms-pages-bulk"]');
+        parse_str((string) parse_url((string) $form->attr('action'), \PHP_URL_QUERY), $query);
+        self::assertSame('Lot', $query['q'] ?? null, 'The form carries the filters of the list.');
+        self::assertSame('title', $query['sort'] ?? null);
+
+        $token = (string) $form->filterXPath('.//input[@name="_token"]')->attr('value');
+        self::assertSame(302, $this->sendRequest('POST', (string) $form->attr('action'), ['_token' => $token, 'action' => 'hide', 'pages' => [(string) $page]]));
+
+        parse_str((string) parse_url($this->lastLocation(), \PHP_URL_QUERY), $back);
+        self::assertSame('Lot', $back['q'] ?? null, 'Back on the list the selection was made on.');
+        self::assertSame('title', $back['sort'] ?? null);
+    }
+
+    public function testABulkTagReplacesTheOneEachPageHadAndNoTagTakesItOff(): void
+    {
+        $news = $this->pageTags()->add('Lot nouvelles');
+        $events = $this->pageTags()->add('Lot événements');
+        $first = $this->givenPage('Lot premier');
+        $second = $this->givenPage('Lot second', tag: $events->id);
+        $token = $this->bulkToken();
+
+        self::assertSame(302, $this->sendRequest('POST', self::PAGES.'/bulk', ['_token' => $token, 'action' => 'tag', 'set_tag' => (string) $news->id, 'pages' => [(string) $first, (string) $second]]));
+
+        self::assertSame($news->id, $this->pageRows()->find($first)?->tagId);
+        self::assertSame($news->id, $this->pageRows()->find($second)?->tagId, 'The tag is set, the former one replaced.');
+
+        self::assertSame(302, $this->sendRequest('POST', self::PAGES.'/bulk', ['_token' => $token, 'action' => 'tag', 'set_tag' => 'none', 'pages' => [(string) $first]]));
+
+        self::assertNull($this->pageRows()->find($first)?->tagId, 'No tag takes it off.');
+        self::assertSame($news->id, $this->pageRows()->find($second)?->tagId, 'A page not selected keeps its tag.');
+    }
+
+    public function testTheBulkBinCountsThePagesUnderTheSelectionOnce(): void
+    {
+        $parent = $this->givenPage('Lot parent');
+        $child = $this->givenPage('Lot enfant', $parent);
+        $grandchild = $this->givenPage('Lot petit-enfant', $child);
+        $alone = $this->givenPage('Lot seul');
+        $token = $this->bulkToken();
+        $selection = [(string) $parent, (string) $child, (string) $alone];
+
+        self::assertSame(200, $this->sendRequest('POST', self::PAGES.'/bulk', ['_token' => $token, 'action' => 'trash', 'pages' => $selection]));
+        $screen = $this->lastScreen();
+
+        self::assertSame(0, $this->binnedAmong([$parent, $child, $grandchild, $alone]), 'Asking writes nothing.');
+        self::assertSame(
+            ['4', '3', '1'],
+            $this->numbersIn($screen->filterXPath('//*[@data-testid="cms-pages-bulk-total"]')->text('')),
+            'Four pages go: the three selected and one under them, the child counted once.',
+        );
+        self::assertSame(3, $screen->filterXPath('//*[@data-testid="cms-pages-bulk-selected"]/li')->count());
+        self::assertSame(['Lot petit-enfant'], $screen->filterXPath('//*[@data-testid="cms-pages-bulk-inside"]/li')->each(static fn (Crawler $item): string => trim($item->text(''))));
+
+        $confirm = $screen->filterXPath('//*[@data-testid="cms-pages-bulk-confirm-form"]');
+        self::assertSame(1, $confirm->count());
+        $form = $confirm->form();
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        self::assertSame(4, $this->binnedAmong([$parent, $child, $grandchild, $alone]));
+    }
+
+    public function testTheBulkPublicationNamesWhatWillBeRefusedThenReportsPageByPage(): void
+    {
+        $ready = $this->givenPage('Lot prête', content: true);
+        $empty = $this->givenPage('Lot vide');
+        $token = $this->bulkToken();
+
+        self::assertSame(200, $this->sendRequest('POST', self::PAGES.'/bulk', ['_token' => $token, 'action' => 'publish', 'pages' => [(string) $ready, (string) $empty]]));
+        $screen = $this->lastScreen();
+
+        self::assertNotSame(PageStatus::Published, $this->statusOf($ready), 'Asking publishes nothing.');
+        self::assertSame(['Lot prête'], $screen->filterXPath('//*[@data-testid="cms-pages-bulk-ready"]/li')->each(static fn (Crawler $item): string => trim($item->text(''))));
+        $refused = $screen->filterXPath('//*[@data-testid="cms-pages-bulk-refused"]/li');
+        self::assertSame(1, $refused->count());
+        self::assertStringContainsString('Lot vide', $refused->text(''));
+        $reason = trim(str_replace('Lot vide', '', $refused->text('')));
+        self::assertNotSame('', $reason, 'The refusal gives its reason.');
+
+        $form = $screen->filterXPath('//*[@data-testid="cms-pages-bulk-confirm-form"]')->form();
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        self::assertSame(PageStatus::Published, $this->statusOf($ready));
+        self::assertNotSame(PageStatus::Published, $this->statusOf($empty));
+
+        $alerts = $this->followTheRedirect()->filterXPath('//*[@role="alert"]')->each(static fn (Crawler $alert): string => $alert->text(''));
+        self::assertGreaterThan(1, \count($alerts), 'One message for the page published, one for the page refused.');
+        $naming = array_values(array_filter($alerts, static fn (string $text): bool => str_contains($text, 'Lot vide')));
+        self::assertCount(1, $naming, 'The refused page is named.');
+        self::assertStringContainsString($reason, $naming[0], 'With the reason the confirmation gave.');
+    }
+
+    public function testTheTitleBandOfAPageIsSavedAndShownAgain(): void
+    {
+        $id = $this->givenPage('Bandeau');
+        $checked = '//input[@name="cms_page[titleBand]" and @checked]';
+
+        $screen = $this->openScreen($this->editUrl($id));
+        self::assertSame('1', $screen->filterXPath($checked)->attr('value'), 'A page shows the band until told otherwise.');
+
+        $form = $screen->filterXPath('//*[@data-testid="cms-page-save"]')->form();
+        $form['cms_page[titleBand]'] = '0';
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        self::assertSame(0, $this->pageRows()->find($id)?->titleBand);
+        self::assertSame('0', $this->openScreen($this->editUrl($id))->filterXPath($checked)->attr('value'), 'The settings show the choice again.');
+    }
+
+    public function testAnEditorHidesThenShowsAPageByTheButtonOfTheList(): void
+    {
+        $id = $this->givenPage('Cachée puis remise');
+        self::assertSame(1, $this->pageRows()->find($id)?->visible);
+
+        $this->post($this->openScreen(self::PAGES), $this->editUrl($id).'/visibility');
+        self::assertSame(0, $this->pageRows()->find($id)?->visible, 'The first press hides the page.');
+
+        $this->post($this->openScreen(self::PAGES), $this->editUrl($id).'/visibility');
+        self::assertSame(1, $this->pageRows()->find($id)?->visible, 'The second puts it back.');
+    }
+
+    public function testBinningAPageByTheScreenBinsEveryPageUnderIt(): void
+    {
+        $parent = $this->givenPage('Branche haute');
+        $child = $this->givenPage('Branche milieu', $parent);
+        $grandchild = $this->givenPage('Branche basse', $child);
+        $other = $this->givenPage('Autre branche');
+
+        $this->post($this->openScreen(self::PAGES), $this->editUrl($parent).'/delete');
+
+        self::assertSame(3, $this->binnedAmong([$parent, $child, $grandchild]), 'The page and every page under it, however deep.');
+        self::assertSame(0, $this->binnedAmong([$other]));
+        self::assertSame([$other], $this->rowsOf($this->openScreen(self::PAGES)));
+    }
+
+    private function givenPage(string $title, int $parent = 0, ?int $tag = null, bool $published = false, bool $content = false, bool $deleted = false, bool $visible = true): int
+    {
+        $id = $this->pageWriter()->saveDraft(null, $this->locale(), new PageDraft(title: $title), new PageForm(parent: $parent, tagId: $tag, visible: (int) $visible));
 
         if ($published || $content) {
             $this->pageWriter()->saveContent($id, $this->locale(), Document::richText(\sprintf('<h1>%s</h1><p>Written for the test.</p>', $title)));
@@ -567,6 +769,14 @@ trait PageScreenContract
         self::assertSame(1, $meta->count(), 'The layout renders no token for the scripts.');
 
         return ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_X_CSRF_TOKEN' => (string) $meta->attr('content')];
+    }
+
+    /** @return list<string> every number written in a text, in order */
+    private function numbersIn(string $text): array
+    {
+        preg_match_all('/\d+/', $text, $matches);
+
+        return $matches[0];
     }
 
     /** @param list<int> $pages */
