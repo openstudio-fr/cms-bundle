@@ -3535,6 +3535,21 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
     the Thelia test removes the files an intake stored. Sabotage `tools/measure/sabotage-8g3.py` (43 mutations of the covered code,
     each red on both hosts: 86 runs, 86 red; a first run left one green, the copy that drops a language, because the case only read
     the title of the second language on Thelia, so it now reads both).
+  - **8G4: four cases of the documents of a page and of the pages linked to an image** (`PageDocumentScreenContract` and
+    `LinkedPagesScreenContract`, same two tests; annex lines in brackets): the rights of the page govern the documents tab, a reader
+    sees no form and is refused every post, an editor who may update without deleting adds files but is offered no delete button
+    and is refused the deletion (266); a file PHP cut (`UPLOAD_ERR_INI_SIZE`) sent by the script or by the form is refused as too
+    large, said by the script and by the flash, and makes no document (269; the message does not name the limit, so the line stays
+    `in part` for that reason); a row whose file the storage of the host removed answers 404 on download (271); the drawer opened
+    from the media screen (`cms-media-usage-open-<id>`) lists the pages that use that image and not the pages of another image
+    (143; the catalogue-item half reads Thelia's catalogue and stays with Thelia). Tests only, no code of the core touched, no
+    account added. Hook added to `PageDocumentScreenContract`, implemented in both tests: `deleteTheFileOf()` (demonstration host:
+    `PageDocumentStorage::delete()` from the container; Thelia: `TheliaLocalFiles::documents()->delete()`); `say()` and
+    `signInAsEditorOfPagesWhoMayNotDelete()` are declared again by the contract (already implemented). Sabotage
+    `tools/measure/sabotage-8g4.py` (14 mutations of the covered code, each red on both hosts: 28 runs; a first try at "a lost file
+    is a 500" put the throw after the guard, dead code that stayed green on both hosts, and was replaced by turning the 404 into an
+    exception). Suites on the final head: bundle 3199, unit of the module 713, integration 3891 (7 skipped, 1 incomplete; 3887
+    before), demonstration host 2460 (6 skipped; 2456 before), the four cases being the difference.
 - Left open by 8E (the developer's decision of 2026-12-06: the 32 lines listed come after 1.0.0, in 1.x versions; step 9 is
   unchanged):
   - The 32 lines listed: on a Symfony host a site is neither exported nor imported, the activation creates no page and no menu,
