@@ -15,17 +15,23 @@ declare(strict_types=1);
 namespace App\Tests\Admin;
 
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Document\PageDocument;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
+use OpenStudio\CmsBundle\Symfony\Security\AdministratorIdentifiers;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\LinkedPagesScreenContract;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\PageDocumentScreenContract;
@@ -34,6 +40,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The page screens on a Symfony application, in the minimal layout of the bundle: the contracts of the list, the
@@ -199,6 +206,78 @@ final class PageScreenTest extends WebTestCase
         $this->client->loginUser(new InMemoryUser('viewer', 'viewer', [CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::View))]), 'main');
     }
 
+    protected function signInAsEditorOfPagesWhoMayNotDelete(): void
+    {
+        $this->client->loginUser(new InMemoryUser('editor-pages-no-delete', 'editor', [
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::View)),
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::Update)),
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE_PUBLISH, AccessLevel::View)),
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE_PUBLISH, AccessLevel::Update)),
+        ]), 'main');
+    }
+
+    protected function signInAsEditorOfPagesWhoMayNotPublish(): void
+    {
+        $this->client->loginUser(new InMemoryUser('editor-pages-no-publish', 'editor', [
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::View)),
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::Update)),
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE_PUBLISH, AccessLevel::View)),
+        ]), 'main');
+    }
+
+    protected function datePageCreation(int $page, string $at): void
+    {
+        $this->connection()->executeStatement('UPDATE '.DbalPageRows::TABLE.' SET created_at = ? WHERE id = ?', [$at, $page]);
+    }
+
+    protected function datePageLastChange(int $page, string $at): void
+    {
+        $this->connection()->executeStatement('UPDATE '.DbalPageRows::TABLE.' SET updated_at = ? WHERE id = ?', [$at, $page]);
+        $this->connection()->executeStatement('UPDATE '.DbalPageContentRows::TABLE.' SET updated_at = ? WHERE page_id = ?', ['2000-01-01 00:00:00', $page]);
+    }
+
+    protected function datePageDeletion(int $page, string $at): void
+    {
+        $this->connection()->executeStatement('UPDATE '.DbalPageRows::TABLE.' SET deleted_at = ? WHERE id = ?', [$at, $page]);
+    }
+
+    protected function givenAnAccountNamed(string $firstName, string $lastName): int
+    {
+        // The host keeps no display name: an account is called by its identifier.
+        $this->connection()->insert(AdministratorIdentifiers::TABLE, ['user_identifier' => $firstName.' '.$lastName]);
+
+        return (int) $this->connection()->lastInsertId();
+    }
+
+    protected function pageLastChangedBy(int $page, int $account): void
+    {
+        $this->connection()->executeStatement('UPDATE '.DbalPageRows::TABLE.' SET updated_by = ? WHERE id = ?', [$account, $page]);
+    }
+
+    protected function removeTheAccount(int $account): void
+    {
+        $this->connection()->executeStatement('DELETE FROM '.AdministratorIdentifiers::TABLE.' WHERE id = ?', [$account]);
+    }
+
+    protected function pageTypeWriter(): PageTypeWriter
+    {
+        return $this->testService(PageTypeWriter::class);
+    }
+
+    protected function settingStore(): SettingStore
+    {
+        return $this->testService(SettingStore::class);
+    }
+
+    protected function say(string $message, array $parameters = []): string
+    {
+        $translator = self::getContainer()->get('translator');
+        self::assertInstanceOf(TranslatorInterface::class, $translator);
+
+        // The language the screens speak is the one of the request (`en`), not the one of the pages edited (`fr_FR`).
+        return $translator->trans($message, $parameters, TranslationDomain::NAME);
+    }
+
     protected function sendFiles(string $url, array $parameters, array $files, array $server): int
     {
         $this->client->request('POST', $url, $parameters, [] === $files ? [] : ['files' => $files], $server);
@@ -269,7 +348,7 @@ final class PageScreenTest extends WebTestCase
 
     private function clean(): void
     {
-        foreach (['cms_setting', 'cms_page_document_i18n', 'cms_page_document', DbalPageRows::TEXTS, DbalPageRows::TABLE, DbalPageTagRows::TABLE, 'cms_address'] as $table) {
+        foreach (['cms_setting', 'cms_page_document_i18n', 'cms_page_document', DbalPageRows::TEXTS, DbalPageRows::TABLE, DbalPageTagRows::TABLE, DbalPageTypeRows::TEXTS, DbalPageTypeRows::TABLE, AdministratorIdentifiers::TABLE, 'cms_address'] as $table) {
             $this->connection()->executeStatement('DELETE FROM '.$table);
         }
     }

@@ -3496,6 +3496,26 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
     covered code, each red on both hosts: 26 runs, 26 red). Suites on the final head: bundle 3199, unit of the module 713,
     integration 3870 (7 skipped, 1 incomplete; 3860 before), demonstration host 2439 (6 skipped; 2429 before), the ten cases
     being the difference.
+  - **8G2: nine medium cases of the list and the bin** (same contract and same two tests; annex lines in brackets): the list
+    keeps the pages of a tag and of a type, offers both selects and keeps them in the actions of a row (128), the pages without a
+    tag have their chip (128), the period and the authors are offered and named in chips, a deleted account is named by its number
+    from the catalogue, the first and the last day are kept whole (129, 130), the headers sort and reverse, the chip gives the tree
+    back, a date sort starts from the latest (131), the row actions keep the sort and come back to it (131), the bulk bin takes the
+    right to delete and what shows on the site takes the right to publish (140), each row of the bin shows its title, the day of
+    the deletion, the time left from the retention the `SettingStore` holds and whether it comes back (197), a page cannot come
+    back under a parent still in the bin: the posted restore is a 400 with the message, the page stays in the bin (198, the
+    restoration of a whole branch stays untested, the line stays `in part`). Tests only, no code of the core touched. Hooks added to
+    the contract, each implemented in both tests: `signInAsEditorOfPagesWhoMayNotDelete()` and `signInAsEditorOfPagesWhoMayNotPublish()`
+    (demonstration host: two accounts of the `demo` provider of `demo/src/Kernel.php`, `editor-pages-no-delete` and
+    `editor-pages-no-publish`; Thelia: `restrictedAdmin()`), `datePageCreation()`, `datePageLastChange()`, `datePageDeletion()` (SQL
+    with the date given, never `NOW()`), `givenAnAccountNamed()`, `pageLastChangedBy()`, `removeTheAccount()` (demonstration host:
+    a row of `cms_administrator` called "First Last", the host keeping no display name; Thelia: `FixtureFactory::admin()`),
+    `pageTypeWriter()`, `settingStore()` and `say()` (a text of the catalogue in the language the screens speak: `en` on the
+    demonstration host, whose pages are edited in `fr_FR`). `givenPage()` gained an optional `type`; the demonstration host's
+    `clean()` also empties the page types and `cms_administrator`. Sabotage `tools/measure/sabotage-8g2.py` (22 mutations of the
+    covered code, each red on both hosts: 44 runs, 44 red once one case was tightened, a link selector that the link to the content
+    editor satisfied on the demonstration host). Suites on the final head: bundle 3199, unit of the module 713, integration 3879 (7
+    skipped, 1 incomplete; 3870 before), demonstration host 2448 (6 skipped; 2439 before), the nine cases being the difference.
 - Left open by 8E (the developer's decision of 2026-12-06: the 32 lines listed come after 1.0.0, in 1.x versions; step 9 is
   unchanged):
   - The 32 lines listed: on a Symfony host a site is neither exported nor imported, the activation creates no page and no menu,
