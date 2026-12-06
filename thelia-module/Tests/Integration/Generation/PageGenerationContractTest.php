@@ -39,8 +39,8 @@ use OpenStudio\CmsBundle\Tests\Support\ScriptedGateway;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TheliaCMS\Generation\Ai\TheliaCallCosts;
-use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Generation\TheliaAiSettingsWording;
+use TheliaCMS\Generation\Tool\TheliaPublicWebClient;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**
