@@ -6,7 +6,7 @@ The Composer package is `openstudio/cms-bundle`.
 
 ## Status
 
-Pre-release. Nothing is stable: the PHP API, the routes and the payloads may change until 1.0.0. The first pre-release is `1.0.0-alpha.1`.
+Pre-release. Nothing is stable: the PHP API, the routes and the payloads may change until 1.0.0. The first pre-release on Packagist is `1.0.0-alpha.2` (`1.0.0-alpha.1`, the same code, is a GitHub release only).
 
 What works today, and what does not yet, is listed in [Status and roadmap](docs/site/docs/status.md).
 
@@ -26,7 +26,7 @@ The other packages a host needs are listed in [Getting started](docs/site/docs/g
 composer require openstudio/cms-bundle:^1.0@alpha
 ```
 
-The package is on Packagist (`dev-main` today, the pre-release `1.0.0-alpha.1` once it is tagged). To work on the bundle itself, check the repository out and declare it as a `path` repository: see [Getting the code](docs/site/docs/getting-started.md#getting-the-code).
+The package is on Packagist (the pre-release `1.0.0-alpha.2`, and `dev-main`, which follows the branch). To work on the bundle itself, check the repository out and declare it as a `path` repository: see [Getting the code](docs/site/docs/getting-started.md#getting-the-code).
 
 The package is of type `library`, so Symfony Flex does not register the bundle. Add it to `config/bundles.php`:
 
