@@ -45,13 +45,13 @@ final class OpenStudioCmsNamespaceTest extends IntegrationTestCase
     {
         $loader = $this->twig()->getLoader();
         $core = $loader->getSourceContext('@OpenStudioCms/front/consent.html.twig');
-        $module = $loader->getSourceContext('@TheliaCMSModule/front/edit-button.html.twig');
+        $module = $loader->getSourceContext('@TheliaCMSModule/front/cms-item-preview.html.twig');
 
         self::assertSame(realpath(BundleFiles::path('templates/front/consent.html.twig')), realpath($core->getPath()));
         self::assertStringEndsWith('/templates/front/consent.html.twig', $core->getPath());
-        self::assertSame(realpath(\dirname(__DIR__, 3).'/templates/front/edit-button.html.twig'), realpath($module->getPath()));
+        self::assertSame(realpath(\dirname(__DIR__, 3).'/templates/front/cms-item-preview.html.twig'), realpath($module->getPath()));
         self::assertFalse($loader->exists('@TheliaCMSModule/front/consent.html.twig'), 'A template of the bundle is not served by the name of the module.');
-        self::assertFalse($loader->exists('@OpenStudioCms/front/edit-button.html.twig'), 'A template of the module is not served by the name of the bundle.');
+        self::assertFalse($loader->exists('@OpenStudioCms/front/cms-item-preview.html.twig'), 'A template of the module is not served by the name of the bundle.');
     }
 
     public function testAScreenOfTheCoreIsFoundUnderTheNewName(): void
