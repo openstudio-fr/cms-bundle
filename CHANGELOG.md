@@ -8,22 +8,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.0.0-alpha.1] - 2026-12-06
+
 ### Added
 
 - **A release of the bundle on a tag.** A tag `X.Y.Z` or `X.Y.Z-pre` pushed to the repository runs
   `.github/workflows/bundle-release.yml`, which creates the GitHub release with the notes of its section of this file
   (`.github/scripts/release-notes.sh <tag>`; a tag with a `-` is a pre-release). The two changelogs are separate: this one
   is the bundle's, `thelia-module/CHANGELOG.md` is the Thelia module's.
-
-### Changed
-
-- **The documentation says the package is on Packagist.** `composer require openstudio/cms-bundle:^1.0@alpha` installs the
-  pre-release; the `path` repository stays described for whoever works on the bundle.
-
-## [1.0.0-alpha.1] - 2026-12-06
-
-### Added
-
 - **The README at the root is the one of the bundle.** It says what the bundle is, its state (pre-release), what it
   requires, how to install and register it, the two required keys of `openstudio_cms:` and the import of the routes, and
   points to `docs/site/docs/`. The README of TheliaCMS moved to `thelia-module/README.md` (its relative links now go up
@@ -113,6 +105,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- **The documentation says the package is on Packagist.** `composer require openstudio/cms-bundle:^1.0@alpha` installs the
+  pre-release; the `path` repository stays described for whoever works on the bundle.
 - **The search route of the core has no condition.** `CmsSearchController` declares `cms.search` without the expression
   that read the site mode, and `SymfonyRoutes` no longer clears anything. The Thelia adapter puts the condition back
   (`Search/ShowcaseSearchRoutes`, a decorator of the route loader): a shop keeps `/search` for its product search, a
