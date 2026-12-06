@@ -8,6 +8,15 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.0.0-alpha.2] - 2026-12-06
+
+### Changed
+
+- **The first pre-release on Packagist.** The code is the one of `1.0.0-alpha.1`; only the changelog and the docs
+  change. `1.0.0-alpha.1` stays a GitHub release only: Packagist had indexed a version of that name from an old tag of
+  the Thelia module, and it never publishes again a version name that a maintainer has deleted.
+  `composer require openstudio/cms-bundle:^1.0@alpha` installs this version.
+
 ## [1.0.0-alpha.1] - 2026-12-06
 
 ### Added
@@ -305,5 +314,6 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0-alpha.1...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0-alpha.2...HEAD
+[1.0.0-alpha.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.2
 [1.0.0-alpha.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.1

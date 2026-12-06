@@ -2881,7 +2881,7 @@ What the split stands on (`git grep` and `git ls-files` on main, the deciding co
 | 8B2 | The translation domain of the core: the keys the core uses leave `I18n/` for `translations/openstudio_cms.{en_US,fr_FR}.php` of the bundle, loaded by Symfony from the bundle and by the Thelia adapter into its translator; the template literals and `TranslationDomain::NAME` take the new name; the adapter keeps `theliacms` for its own keys; `demo/translations/theliacms.fr_FR.php` removed (left open by 5F2, 5G2 and 5H) | 8B1 | A French page of the demonstration host shows the form hint, the button and the messages in French; the bytes of Thelia unchanged; a test holds every key a template of the core uses present in the catalogue of the core |
 | 8C1 | The physical split: the bundle at the root of the repository (`src/`, `templates/`, `translations/`, `skills/`, `assets/`, `config/`, `demo/`), the Thelia adapter in a folder of its own with its `composer.json` (`thelia/cms-module`, requiring `openstudio/cms-bundle`); the `composer.json` of the bundle (`openstudio/cms-bundle`, type `symfony-bundle`, the requirements the demonstration host declares today); the Thelia host and CI install the module by a path repository and the bundle through it; the gap script with TheliaCMS on the new paths, proved by replaying the merge of 2.43.1 | 8B2 | Both suites green, the module installed from its folder and the bundle from the module's requirement; `demo/composer.json` maps no `../src/` |
 | 8C2 | The tests and tools of the bundle on their own: the unit tests of the core under `OpenStudio\CmsBundle\Tests\` with a bootstrap of the bundle (its own `vendor/`, no Thelia); the contracts and the doubles in the autoload of the bundle, played by the module from the installed bundle; the integration tests in the module; PHPStan split (the bundle alone, the core rule kept; the module in a Thelia host), code style per package; `StorageSchemaTest` compares to a reference schema kept in the bundle, held equal to `Config/TheliaMain.sql` of the module by a check of the Thelia job | 8C1 | `composer install && vendor/bin/phpunit` green in the bundle with no Thelia; the integration suite green in a Thelia host; both PHPStan green |
-| 8D | The pre-release: the history checked for secrets before the repository is made public (a gesture of the developer), `openstudio/cms-bundle` submitted to Packagist (by the holder of the vendor `openstudio`), tag `1.0.0-alpha.1`, a release workflow for the bundle, the one of the module kept off until step 9; the demonstration host installs the tag from Packagist, alone; a Thelia host installs the module over it; the Phoenix bridge requires the pre-release instead of cloning the bundle | 8C2; the holder of the vendor on Packagist | First half of the exit of step 8: the tag installs alone in the demonstration host, the module over it in a Thelia host, both suites green |
+| 8D | The pre-release: the history checked for secrets before the repository is made public (a gesture of the developer), `openstudio/cms-bundle` submitted to Packagist (by the holder of the vendor `openstudio`), tag `1.0.0-alpha.1` (on Packagist: `1.0.0-alpha.2`, lot 8D2), a release workflow for the bundle, the one of the module kept off until step 9; the demonstration host installs the tag from Packagist, alone; a Thelia host installs the module over it; the Phoenix bridge requires the pre-release instead of cloning the bundle | 8C2; the holder of the vendor on Packagist | First half of the exit of step 8: the tag installs alone in the demonstration host, the module over it in a Thelia host, both suites green |
 | 8E | The features one by one: each line of the annex marked `same` seen working in the demonstration host, each line of the Thelia adapter in a Thelia host, by a test that already plays it or in a browser; a column of proof added to the annex; what fails is fixed in the lot or listed | 8D | Second half of the exit of step 8 |
 | 8F | Left to step 8 by steps 5 and 7: the host guide (a page holding a form is `private, no-store`; `symfony/mailer` suggested; `framework.disallow_search_engine_index` in debug); the route condition of the search page and `symfony/expression-language`; a demonstration site with a domain per language (the menu API with no locale); `.d-none` in the sheet of the Symfony layout (seen by 7G, 37 uses in 13 files, a browser check per screen); the log prefix `TheliaCMS:` of 17 core files | Beside 8A to 8D (files apart; docs and changelog shared) | Each item closed, or written under "Left open" with its step |
 
@@ -3322,6 +3322,29 @@ merge of this lot, on the developer's word. Row 8D of "Split of step 8" is uncha
   pre-release is required by `composer require openstudio/cms-bundle:^1.0@alpha`), and keep the `path` repository for
   whoever works on the bundle. The build `--strict` passes (`var/measure/docs-8d1.out`).
 - Not done here: the tag, the GitHub release, the stable 1.0.0 and the Thelia module requiring a released bundle (step 9).
+
+### Packagist and the tag 1.0.0-alpha.2 (lot 8D2, 2026-12-06)
+
+Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull request (branch
+`docs/step8-packagist-alpha2`) changes the changelog and the docs only; the tag `1.0.0-alpha.2` is set on its merge.
+
+- The tag `1.0.0-alpha.1` (annotated, on `54af3be6`) and its GitHub pre-release were set after the merge of 8D1. Packagist
+  served for it the commit `58324e53` of TheliaCMS (type `thelia-module`): the name had been indexed the day before from
+  the tag of TheliaCMS, removed since. Second trap: Packagist serves again a version it has already indexed, and does not
+  read the new tag of the same name.
+- Third trap: a version a maintainer deletes on Packagist ("Delete version") is never created again by an update, and a
+  stable version once indexed is frozen on its reference (`src/Package/Updater.php` of `composer/packagist`, test
+  `testIntentionallySoftDeletedStableIsNotRecreated`). The version was deleted at 09:49 UTC, the webhook delivery of the
+  tag was sent again, and the update of 09:55 UTC left the stable versions of
+  `repo.packagist.org/p2/openstudio/cms-bundle.json` empty. The name `1.0.0-alpha.1` is lost for Packagist.
+- The developer's decision of 2026-12-06: a new tag `1.0.0-alpha.2` on the merge of this pull request, with its section in
+  `CHANGELOG.md`; `1.0.0-alpha.1` stays as it is (tag and GitHub release) and its section is unchanged. The README,
+  `getting-started.md`, `index.md` and `status.md` name `1.0.0-alpha.2`; `status.md` also says where steps 7 and 8 stand.
+- Rule: a published tag is never moved nor set again; a mistake is fixed by the next version. A publication is checked on
+  `repo.packagist.org/p2/openstudio/cms-bundle.json` (stable versions) and `cms-bundle~dev.json`: the package page and
+  `packagist.org/packages/openstudio/cms-bundle.json` are cached by the CDN for up to 12 hours and list deleted versions.
+- Left to the lot: the demonstration host installs the tag from Packagist alone, a fresh Thelia host installs the module
+  over it, the Phoenix bridge requires the pre-release (a merge request the developer merges).
 
 ## Contract of the head of a page (step 5)
 
