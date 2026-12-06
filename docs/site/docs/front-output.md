@@ -65,7 +65,7 @@ A place is a named spot of a template, fired with `{{ theme_hook('layout.head.bo
 | `layout.body.top` | Scripts placed at the start of the body |
 | `layout.header.bottom` | The published header zone, in `div.cms-zone--header` |
 | `layout.footer.top` | `nav.cms-menu--footer`, when `footerMenuHook` is on and the `footer` menu has entries |
-| `layout.body.bottom` | `/cms/embed.js`, then the scripts placed at the end |
+| `layout.body.bottom` | `/cms/embed.js`, then the scripts placed at the end, then the edit button (`a.cms-edit-button`, fixed at the bottom right) for an account that may change pages, on a page the bundle serves; the answer that carries it is `private, no-store`, and the signed preview of a page does not show it |
 
 To write in a place, your application adds a service implementing [`PlaceWriter`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Theme/Place/PlaceWriter.php). The interface carries `#[AutoconfigureTag]`, so an autoconfigured service needs nothing else. The order of the writers of one place is their `#[AsTaggedItem(priority: ...)]`, highest first; the bundle's values are in [`PlaceOrder`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Theme/Place/PlaceOrder.php).
 

@@ -8,6 +8,21 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- **The edit button on a Symfony host.** An account that may change pages (`Update` on `admin.cms.page`) sees a button
+  in `layout.body.bottom` on a page the bundle serves, on the home page and on the page shown at an unknown address. It
+  opens the content screen of the page in the language served (`edit_locale`). The answer that carries it is
+  `private, no-store`; the signed preview of a page does not show it. The writer of the place, its template and its
+  texts are now in the core; a new port, `Front\EditButtonLinks`, says where the button leads (Thelia: the language by
+  its id, as before, and the document of a catalogue item; Symfony: the language by its locale, no item). On Thelia the
+  button and its link are unchanged.
+- **The purge of the bin on a Symfony host.** `openstudio_cms:maintenance:purge` now deletes for good the pages left in
+  the bin longer than `trash_retention_days` (30 by default), with their addresses, their steps of undo and their
+  documents, whose files go once the deletion is committed; `--dry-run` counts and deletes nothing. Until now nothing
+  deleted a binned page outside Thelia. `thelia_cms:pages:purge-trash` (and its `--dry-run`) runs it on demand on both
+  hosts, under the same name.
+
 ### Fixed
 
 - **`thelia_cms:component-bench:media` outside a clone.** The media of the bench are in the repository, not in the archive

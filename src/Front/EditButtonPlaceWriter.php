@@ -12,9 +12,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Front;
+namespace OpenStudio\CmsBundle\Front;
 
 use OpenStudio\CmsBundle\Http\PageCacheListener;
+use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Page\ServedPage;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -23,25 +26,19 @@ use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Thelia\Domain\Localization\Service\LangService;
-use Thelia\Model\Lang;
-use TheliaCMS\Catalogue\PrintedDocuments;
-use TheliaCMS\Page\Admin\EditLanguage;
-use TheliaCMS\TheliaCMS;
 use Twig\Environment;
 
 /**
  * Draws, for an administrator who may change pages, a button that opens the
  * content screen of what the site shows: the CMS page served (the home page
  * and the page shown on a missing address included), or the document of the
- * catalogue item the page is about.
+ * catalogue item the page is about, where the host has a catalogue.
  *
  * At the bottom of the body, so the documents of the page are printed by the
  * time it asks which one is there. The administrator is read from the
- * session the front office shares with the back office; behind a proxy that
- * drops that cookie, nobody is recognised and no button is drawn.
+ * session of the host; behind a proxy that drops that cookie, nobody is
+ * recognised and no button is drawn.
  *
  * Neither preview of the back office shows it: the preview of a page never
  * marks the page served, and the preview of an item prints a draft, which is
@@ -52,14 +49,13 @@ final readonly class EditButtonPlaceWriter implements PlaceWriter
 {
     public const string HOOK = 'layout.body.bottom';
 
-    private const string TEMPLATE = '@TheliaCMSModule/front/edit-button.html.twig';
+    private const string TEMPLATE = '@OpenStudioCms/front/edit-button.html.twig';
 
     public function __construct(
         private RequestStack $requests,
         private AdministratorAccess $access,
-        private PrintedDocuments $printedDocuments,
-        private LangService $langService,
-        private UrlGeneratorInterface $urls,
+        private EditButtonLinks $links,
+        private Languages $languages,
         private TranslatorInterface $translator,
         private Environment $twig,
     ) {
@@ -91,7 +87,7 @@ final readonly class EditButtonPlaceWriter implements PlaceWriter
 
         return $this->twig->render(self::TEMPLATE, [
             'url' => $target['url'],
-            'label' => $this->translator->trans($target['label'], [], TheliaCMS::DOMAIN_NAME),
+            'label' => $target['label'],
         ]);
     }
 
@@ -99,8 +95,8 @@ final readonly class EditButtonPlaceWriter implements PlaceWriter
     {
         // The guard of the module lets a reader open the screen; the button
         // says "edit", so it is drawn for whoever may change the pages. Only an
-        // administrator in the session holds the role: a visitor, or a
-        // customer, is refused here.
+        // administrator holds the role: a visitor, or a customer, is refused
+        // here.
         return $this->access->isGranted(CmsResources::PAGE, AccessLevel::Update);
     }
 
@@ -109,39 +105,26 @@ final readonly class EditButtonPlaceWriter implements PlaceWriter
      */
     private function target(Request $request): ?array
     {
-        $pageId = $request->attributes->getInt(TheliaCMS::SERVED_PAGE_ATTRIBUTE);
+        // The translation being read is the one the screen opens on.
+        $locale = $this->languages->visitor()->locale;
+        $pageId = $request->attributes->getInt(ServedPage::PAGE);
 
         if ($pageId > 0) {
             return [
-                'url' => $this->urls->generate('admin.cms.pages.content.edit', [
-                    'id' => $pageId,
-                    EditLanguage::PARAMETER => $this->languageId(),
-                ]),
-                'label' => 'Edit this page',
+                'url' => $this->links->ofPage($pageId, $locale),
+                'label' => $this->translator->trans('Edit this page', [], TranslationDomain::NAME),
             ];
         }
 
-        $item = $this->printedDocuments->itemOfThePage($request);
+        $url = $this->links->ofCatalogueItem($request, $locale);
 
-        if (null === $item) {
+        if (null === $url) {
             return null;
         }
 
-        [$type, $id] = $item;
-
         return [
-            'url' => $this->urls->generate('admin.cms.catalogue.content.edit', [
-                'type' => $type->value,
-                'id' => $id,
-                EditLanguage::PARAMETER => $this->languageId(),
-            ]),
-            'label' => 'Edit the content of this page',
+            'url' => $url,
+            'label' => $this->translator->trans('Edit the content of this page', [], TranslationDomain::NAME),
         ];
-    }
-
-    /** The translation being read is the one the screen opens on. */
-    private function languageId(): int
-    {
-        return ($this->langService->getLang() ?? Lang::getDefaultLanguage())->getId();
     }
 }

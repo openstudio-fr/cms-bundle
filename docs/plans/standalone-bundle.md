@@ -3419,6 +3419,43 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
   with a message that says the cases are in a clone and names `--cases` (both commands print it and fail); the replay test
   hands the cases of the clone (`RepositoryFiles`). Test: `BenchCaseFolderTest` (unit of the bundle).
 
+### The features one by one (lot 8E, 2026-12-06)
+
+- **8E1: the bin empties and the edit button exists on Symfony.**
+  - The defect the inventory saw, two functions marked `same` whose code sat in the Thelia adapter: nothing deleted a page left in
+    the bin on a Symfony host (`TrashPurger` was not loaded there), and the edit button was drawn on Thelia only
+    (`EditButtonPlaceWriter` read `LangService`, `EditLanguage` and `PrintedDocuments`). The annex is not touched (another PR adds
+    its column of proof).
+  - Moved by `git mv` to the core: `TrashPurger` and `PurgeTrashCommand` (`src/Page/`, command name `thelia_cms:pages:purge-trash`
+    kept, as `thelia_cms:forms:purge`), `EditButtonPlaceWriter` (`src/Front/`) and `edit-button.html.twig`
+    (`templates/front/`, `@OpenStudioCms`). `TrashPurgeListener` stays on Thelia. No Thelia listener plays `MaintenancePurges` (grep:
+    only the Symfony command and the tests do), so the purge runs once.
+  - The button reads the language by `Languages::visitor()`, its texts under `openstudio_cms` (two keys added to the `en_US` and
+    `fr_FR` catalogues; the two entries of `thelia-module/I18n` stay, `EditButtonTest` reads them), the served page by
+    `ServedPage::PAGE`. What only a host knows goes through one port, `Front\EditButtonLinks` (`ofPage(int, locale)`,
+    `ofCatalogueItem(Request, locale)`): Thelia `TheliaEditButtonLinks` (`edit_language_id=<id>`, `PrintedDocuments`, the route of
+    the item), Symfony `SymfonyEditButtonLinks` (`edit_locale=<locale>`, no item). The bytes of the button and of its link on Thelia
+    are unchanged (`PlacesWrittenTest`, `EditButtonTest`, `EditButtonItemTest` green, not edited but for one `use` line).
+  - Tests: `demo/tests/Maintenance/TrashPurgeTest` (3: the maintenance deletes the page past the retention with its texts, documents,
+    file after the commit, steps and addresses and keeps the recent and the live ones; the dry run counts and deletes nothing; the
+    command on demand lists then deletes), `demo/tests/Front/EditButtonTest` (served page in each language, link opens the screen, home
+    page, page at an unknown address still a 404, `private, no-store` and the mark of the request, visitor, reader, editor of pages,
+    other section, signed preview), contract `Tests/Contract/Front/EditButtonLinksContract` (3 cases) played by
+    `demo/tests/Front/SymfonyEditButtonLinksTest` and `TheliaEditButtonLinksTest`; `PurgeCommandTest` gains the line of the bin.
+    The users a demo test signs in are those of the provider of the kernel (`viewer`, `editor-pages`): an `InMemoryUser` the provider
+    does not hold has no right, and a test that reads "no button" for it proves nothing (the first version of the reader test stayed
+    green with the mutation that draws the button for a reader).
+  - On the demo the session of a signed-in account already makes the answer `private, no-store`: the header does not tell the
+    button from a plain session, so the test reads the mark of the request (`PageCacheListener::PERSONAL_ATTRIBUTE`) and a visitor
+    page made `public` by `http_cache_ttl`.
+  - Sabotage `tools/measure/sabotage-8e1.py`: 19 mutations, 32 runs, each mutation red on at least one suite; one run green and
+    explained: the bin retention ignored, played on the Thelia suite of the bin, whose pages are all binned ten years ago (the
+    demo, which keeps a page binned yesterday, is red). Two mutations left out as equivalent: the alias of `EditButtonLinks` in
+    `SymfonyServices` and in `TheliaCMS::configureServices()` (one implementation each, aliased by the loader).
+  - Open: `OpenStudioCmsNamespaceTest::testEachNameServesItsOwnFilesOnly` names `edit-button.html.twig` as its sample of a template
+    of the module (lines 48, 52 and 54); the file now belongs to the core, so the test is red until its sample becomes another
+    file of `thelia-module/templates/front/` (`cms-item-preview.html.twig`). Not edited: the brief forbids touching an assertion.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

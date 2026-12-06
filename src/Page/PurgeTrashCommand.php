@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page;
+namespace OpenStudio\CmsBundle\Page;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -24,8 +24,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * Empties the bin on demand.
  *
- * The same work runs from `maintenance:purge` (see TrashPurgeListener), which
- * is the command a Thelia site is already told to schedule.
+ * The same work runs from `maintenance:purge`, the command a site is already
+ * told to schedule.
  */
 #[AsCommand(
     name: 'thelia_cms:pages:purge-trash',

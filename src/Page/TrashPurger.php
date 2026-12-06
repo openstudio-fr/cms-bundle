@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\Page;
+namespace OpenStudio\CmsBundle\Page;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
@@ -22,7 +22,6 @@ use OpenStudio\CmsBundle\Maintenance\PurgeReport;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
-use OpenStudio\CmsBundle\Page\TrashRetention;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Storage\Transactions;
 
@@ -30,7 +29,7 @@ use OpenStudio\CmsBundle\Storage\Transactions;
  * Deletes for good the pages that have been in the bin longer than the site
  * keeps them.
  *
- * Runs from `maintenance:purge` — the command a Thelia site is already told to
+ * Runs from `maintenance:purge` — the command a site is already told to
  * schedule — and from a command of its own for a purge on demand.
  */
 final readonly class TrashPurger implements MaintenancePurge
