@@ -8,6 +8,18 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- **A release of the bundle on a tag.** A tag `X.Y.Z` or `X.Y.Z-pre` pushed to the repository runs
+  `.github/workflows/bundle-release.yml`, which creates the GitHub release with the notes of its section of this file
+  (`.github/scripts/release-notes.sh <tag>`; a tag with a `-` is a pre-release). The two changelogs are separate: this one
+  is the bundle's, `thelia-module/CHANGELOG.md` is the Thelia module's.
+
+### Changed
+
+- **The documentation says the package is on Packagist.** `composer require openstudio/cms-bundle:^1.0@alpha` installs the
+  pre-release; the `path` repository stays described for whoever works on the bundle.
+
 ## [1.0.0-alpha.1] - 2026-12-06
 
 ### Added
