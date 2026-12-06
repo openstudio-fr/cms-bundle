@@ -26,7 +26,7 @@ The other packages a host needs are listed in [Getting started](docs/site/docs/g
 composer require openstudio/cms-bundle:^1.0@alpha
 ```
 
-The package is not on Packagist yet. Until it is, check the repository out and declare it as a `path` repository: see [Getting the code](docs/site/docs/getting-started.md#getting-the-code).
+The package is on Packagist (`dev-main` today, the pre-release `1.0.0-alpha.1` once it is tagged). To work on the bundle itself, check the repository out and declare it as a `path` repository: see [Getting the code](docs/site/docs/getting-started.md#getting-the-code).
 
 The package is of type `library`, so Symfony Flex does not register the bundle. Add it to `config/bundles.php`:
 

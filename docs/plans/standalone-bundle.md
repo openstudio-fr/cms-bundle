@@ -3283,6 +3283,46 @@ unchanged.
 - Not done here: making the repository public, Packagist, any tag or tag removal, a release workflow (the developer's
   gestures and the rest of 8D).
 
+### The pre-release (lot 8D1, 2026-12-06)
+
+Lot 8D1 (branch `chore/step8-pre-release`) prepares what the tag `1.0.0-alpha.1` needs. The tag itself is set after the
+merge of this lot, on the developer's word. Row 8D of "Split of step 8" is unchanged.
+
+- Gestures of 2026-12-05 and 2026-12-06, done by the developer. The repository `openstudio-fr/cms-bundle` is public.
+  `openstudio/cms-bundle` is on Packagist, updated by a GitHub webhook, and lists only `dev-main` (alias `1.0.x-dev`).
+  The 51 tags copied from TheliaCMS and one merged branch were removed from origin; the local tags were removed too and
+  `remote.theliacms.tagOpt` is `--no-tags`.
+- The trap of Packagist. Packagist indexes every tag of the repository as a version of `openstudio/cms-bundle`, even when
+  the `composer.json` of the tag names another package: it had published 2.39.0 to 1.0.0-alpha.1 with the code of the old
+  module. A tag of TheliaCMS pushed here becomes a version of the bundle. Never push one (`git push` without `--tags`).
+- Two changelogs, as for the README (the developer's decision of 2026-12-05). `CHANGELOG.md` at the root is the one of the
+  bundle: `[Unreleased]` is empty and `[1.0.0-alpha.1] - 2026-12-06` holds the 48 entries of the work, word for word.
+  `thelia-module/CHANGELOG.md` keeps the published sections of the module (2.43.1 and before) and a sentence under its
+  `[Unreleased]` that sends to the root file until the major version of the module (step 9). Proof:
+  `var/measure/8d1-changelog.out` (the 48 entries are equal byte for byte, the tail from `[2.43.1]` is equal).
+- Release on a tag. `.github/scripts/release-notes.sh <tag>` writes the body of the section `## [<tag>]` of the root
+  changelog and fails when the section is missing or empty, or when the root `composer.json` is not
+  `openstudio/cms-bundle`. `.github/workflows/bundle-release.yml` runs on a pushed tag `[0-9]+.[0-9]+.[0-9]+*`,
+  writes the notes with the script and runs `gh release create "$TAG" --verify-tag`, with `--prerelease` when the tag holds
+  a `-`; it needs no secret but `GITHUB_TOKEN`. While GitHub Actions is blocked by billing, the same two commands create
+  the release by hand. `release.yml` (the module) is unchanged and stays off until step 9. Proof of the script on
+  `1.0.0-alpha.1`, `9.9.9` and `Unreleased`: `var/measure/8d1-notes.out`, `8d1-notes-missing.out`, `8d1-notes-empty.out`.
+- The archive of the bundle (`git archive`) holds `README.md`, `CHANGELOG.md`, `LICENSE`, `LICENSE.GPL`, `composer.json`,
+  `src/`, `templates/`, `translations/`, `assets/`, `skills/`, `Tests/Contract` and `Tests/Support`, and holds no
+  `thelia-module/`, `tools/`, `demo/` or `.github/`: `.gitattributes` needed no change.
+- The scripts of sabotage before the split (the developer's decision of 2026-12-06: archives). `sabotage-7a2`, `7b1`,
+  `7b2`, `7d`, `7f`, `7g`, `7k`, `8b1`, `8b2` and `8c1` name files that lot 8C1 moved under `thelia-module/` or that lot 8C2
+  renamed; their paths now point at the new places. They are the trace of their lots and are not replayed any more.
+  13 mutations aim at code that has changed since, and stay as they are: `7a2` GF-guard-name, RG-actor, RG-jurisdiction,
+  RG-down; `7b1` PP-label; `7d` SET-card; `7f` KER-effort, DEN-heading; `7g` KER-days; `8b1` CP-removed, CP-folder; `8c1`
+  BC-type, SS-old-path. 15 scripts (`6f2`, `6f3`, `6f4`, `6g`, `7a1`, `7a2`, `7b1`, `7b2`, `7d`, `7f`, `7g`, `7k`, `8a`,
+  `8b1`, `8b2`) run PHPUnit on `local/modules/TheliaCMS/phpunit*.xml.dist`, which no longer exists. Only the scripts
+  from 8C2 to 8F4 are replayed. `7b2`, `7k` and `8b2` pass `--check` again.
+- Docs. The README, `status.md`, `getting-started.md` and `index.md` say the package is on Packagist (`dev-main`; the
+  pre-release is required by `composer require openstudio/cms-bundle:^1.0@alpha`), and keep the `path` repository for
+  whoever works on the bundle. The build `--strict` passes (`var/measure/docs-8d1.out`).
+- Not done here: the tag, the GitHub release, the stable 1.0.0 and the Thelia module requiring a released bundle (step 9).
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

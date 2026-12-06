@@ -28,11 +28,11 @@ ANSI = re.compile(r'\x1b\[[0-9;]*m')
 
 PP = 'src/Generation/PromptPurger.php'
 LP = 'src/Symfony/Generation/LoggedPrompts.php'
-TKP = 'Generation/Ai/TheliaKeptPrompts.php'
+TKP = 'thelia-module/Generation/Ai/TheliaKeptPrompts.php'
 KER = 'demo/src/Kernel.php'
 SS = 'src/Symfony/SymfonyServices.php'
 SG = 'Tests/Support/ScriptedGateway.php'
-FG = 'Tests/Support/FakeAiGateway.php'
+FG = 'thelia-module/Tests/Support/FakeAiGateway.php'
 OS = 'src/Generation/Ai/ObservedStream.php'
 
 U, D, T = 'unit', 'demo', 'thelia'

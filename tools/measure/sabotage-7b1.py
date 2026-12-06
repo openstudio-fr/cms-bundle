@@ -36,10 +36,10 @@ LP = 'src/Symfony/Generation/LoggedPrompts.php'
 DAL = 'src/Symfony/Generation/DbalAiUsageLog.php'
 DGL = 'src/Symfony/Generation/DbalGenerationLedger.php'
 SPW = 'src/Symfony/Generation/SymfonyPublicWebClient.php'
-TKP = 'Generation/Ai/TheliaKeptPrompts.php'
-PGL = 'Generation/PropelGenerationLedger.php'
-TSC = 'Generation/TheliaShopCurrency.php'
-TGU = 'Generation/Text/TextGeneratorUsage.php'
+TKP = 'thelia-module/Generation/Ai/TheliaKeptPrompts.php'
+PGL = 'thelia-module/Generation/PropelGenerationLedger.php'
+TSC = 'thelia-module/Generation/TheliaShopCurrency.php'
+TGU = 'thelia-module/Generation/Text/TextGeneratorUsage.php'
 
 # The files the container of Thelia is built from (an attribute it reads): its cache is renamed around them.
 CONTAINER_FILES = {TGU, GU}
