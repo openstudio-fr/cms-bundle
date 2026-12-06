@@ -8,6 +8,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.0.0-alpha.4] - 2026-12-06
+
 ### Added
 
 - **The edit button on a Symfony host.** An account that may change pages (`Update` on `admin.cms.page`) sees a button
@@ -350,7 +352,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0-alpha.3...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0-alpha.4...HEAD
+[1.0.0-alpha.4]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.4
 [1.0.0-alpha.3]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.3
 [1.0.0-alpha.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.2
 [1.0.0-alpha.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.1
