@@ -99,6 +99,16 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | The help pages of the back office | They name the AI of the host (where it is set up, what stands between the module and the provider): on Symfony `openstudio_cms.ai` and the platform of the application, on Thelia the AI settings and the AI layer of Thelia (`cms_ai_documentation()`) | |
 | The demonstration application and the AI | `DEMO_AI=demo` (answers a page from a brief, a section, a text, a component, with no key), `DEMO_AI=anthropic` (the bridge of Anthropic, key in `ANTHROPIC_API_KEY`), `DEMO_AI=mock` (the simulated platform of the tests). A page written from a brief in a browser on the demonstration is the exit criterion of step 7 | |
 
+## Commands and moving content
+
+| Behaviour | Today on `main` | Comes with |
+|---|---|---|
+| Purges (`openstudio_cms:maintenance:purge`, `thelia_cms:forms:purge`, `thelia_cms:pages:purge-trash`) | Served: answers to forms, pages past their time in the bin, prompts of the AI ledger, throttle rows | |
+| Export and import of a site (`thelia_cms:export`, `thelia_cms:import`) | Thelia only | Not planned yet |
+| Pages and menus created at the first activation (home page, legal pages, `main` and `footer` menus) | Thelia only: a Symfony host starts with no page and no menu | Not planned yet |
+| Publishing and rendering from the command line (`thelia_cms:publish`, `thelia_cms:render`, `thelia_cms:render-published`) | Thelia only | Not planned yet |
+| Other commands (`thelia_cms:generate`, `thelia_cms:translations:follow`, `thelia_cms:components:site-heading`, `thelia_cms:component-bench:run` and `:check`) | Thelia only; `thelia_cms:compare-runs` and `thelia_cms:component-bench:media` are served | Not planned yet |
+
 ## Database
 
 | Behaviour | Today on `main` | Comes with |
