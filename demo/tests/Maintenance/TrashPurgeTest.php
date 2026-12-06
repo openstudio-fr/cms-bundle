@@ -34,6 +34,11 @@ final class TrashPurgeTest extends KernelTestCase
 {
     private const string OLD_BIN = '2020-01-02 10:00:00';
 
+    /** @var list<string> */
+    private array $writtenFiles = [];
+
+    private bool $createdDirectory = false;
+
     protected function setUp(): void
     {
         self::bootKernel();
@@ -43,6 +48,15 @@ final class TrashPurgeTest extends KernelTestCase
     protected function tearDown(): void
     {
         $this->clean();
+
+        // The tests of the media library read the folder of the media as a flat list of files: leave it as it was found.
+        array_map(static fn (string $file) => @unlink($file), $this->writtenFiles);
+        $this->writtenFiles = [];
+
+        if ($this->createdDirectory) {
+            @rmdir($this->storage()->directory());
+            $this->createdDirectory = false;
+        }
 
         parent::tearDown();
     }
@@ -149,9 +163,11 @@ final class TrashPurgeTest extends KernelTestCase
 
         if (!is_dir($storage->directory())) {
             mkdir($storage->directory(), 0o775, true);
+            $this->createdDirectory = true;
         }
 
         file_put_contents($storage->path($file), '%PDF-1.4');
+        $this->writtenFiles[] = $storage->path($file);
         $this->connection()->insert(DbalPageDocuments::TABLE, [
             'page_id' => $page,
             'file' => $file,
