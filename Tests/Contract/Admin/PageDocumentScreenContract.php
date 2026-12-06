@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Tests\Contract\Admin;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Document\PageDocument;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -59,6 +60,15 @@ trait PageDocumentScreenContract
     abstract protected function documentsOf(int $pageId, string $locale): array;
 
     abstract protected function locale(): string;
+
+    /** The text of the catalogue in the language the screens speak. */
+    abstract protected function say(string $message, array $parameters = []): string;
+
+    /** Update on the pages (and their publication) without the right to delete them. */
+    abstract protected function signInAsEditorOfPagesWhoMayNotDelete(): void;
+
+    /** The file a document holds is taken away by the storage of the files of the host, the row stays. */
+    abstract protected function deleteTheFileOf(PageDocument $document): void;
 
     /** @return array{string, string} two locales the site offers, the one the screen opens in first */
     abstract protected function twoLocales(): array;
@@ -259,6 +269,82 @@ trait PageDocumentScreenContract
         self::assertSame(403, $this->sendRequest('POST', $this->documentsUrl($id).'/order', ['documents' => [$document->id]], $server));
         self::assertCount(1, $this->documentsOf($id, $this->locale()));
         self::assertNotSame('Changed', $this->documentsOf($id, $this->locale())[0]->title);
+    }
+
+    public function testTheRightsOfThePageGovernTheTab(): void
+    {
+        $id = $this->documentedPage('Documents rights of the tab');
+        $this->addFiles($id, [$this->documentFile('Droits.pdf', self::DOCUMENT_PDF)]);
+        $document = $this->documentsOf($id, $this->locale())[0];
+        $forms = '//input[@name="files[]"] | //*[starts-with(@data-testid, "cms-page-document-delete-open-")] | //input[@name="documents[]"]';
+
+        $this->signInAsViewerOfPages();
+        $screen = $this->openScreen($this->documentsScreen($id));
+        $server = $this->documentScript($screen);
+        self::assertSame(1, $screen->filterXPath(\sprintf('//*[@data-testid="cms-page-document-%d"]', $document->id))->count(), 'Reading is allowed.');
+        self::assertSame(0, $screen->filterXPath($forms)->count(), 'No form for what the account cannot do.');
+        self::assertSame(403, $this->sendFiles($this->documentsUrl($id), [], [$this->documentFile('Lecteur.pdf', self::DOCUMENT_PDF)], $server));
+        self::assertSame(403, $this->sendRequest('POST', \sprintf('%s/%d', $this->documentsUrl($id), $document->id), ['title' => 'Lecteur'], $server));
+        self::assertSame(403, $this->sendRequest('POST', $this->documentsUrl($id).'/order', ['documents' => [$document->id]], $server));
+        self::assertSame(403, $this->sendRequest('POST', \sprintf('%s/%d/delete', $this->documentsUrl($id), $document->id), [], $server));
+        self::assertCount(1, $this->documentsOf($id, $this->locale()));
+
+        $this->signInAsEditorOfPagesWhoMayNotDelete();
+        $screen = $this->openScreen($this->documentsScreen($id));
+        $server = $this->documentScript($screen);
+        self::assertSame(1, $screen->filterXPath('//input[@name="files[]"]')->count(), 'Updating the pages adds documents.');
+        self::assertSame(0, $screen->filterXPath('//*[starts-with(@data-testid, "cms-page-document-delete-open-")]')->count(), 'Updating is not deleting: no button.');
+
+        $this->addFiles($id, [$this->documentFile('Ajout.pdf', self::DOCUMENT_PDF)]);
+        self::assertCount(2, $this->documentsOf($id, $this->locale()), 'The editor who may not delete still adds.');
+
+        self::assertSame(403, $this->sendRequest('POST', \sprintf('%s/%d/delete', $this->documentsUrl($id), $document->id), [], $server), 'And cannot remove.');
+        self::assertCount(2, $this->documentsOf($id, $this->locale()));
+        self::assertTrue($this->documentFileExists($document), 'The file stays with its row.');
+    }
+
+    public function testAFileThePhpLimitCutIsRefusedAsTooLargeAndNoDocumentIsMade(): void
+    {
+        $id = $this->documentedPage('Documents too large');
+        $server = $this->documentScript($this->openScreen($this->documentsScreen($id)));
+        $tooLarge = $this->say(PageDocumentRefusal::TooLarge->message());
+
+        self::assertSame(200, $this->sendFiles($this->documentsUrl($id), [], [$this->cutFile('Lourd.pdf')], $server));
+        $answer = json_decode($this->lastBody(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame([], $answer['stored']);
+        self::assertSame('Lourd.pdf', $answer['refused'][0]['name']);
+        self::assertSame($tooLarge, $answer['refused'][0]['reason'], 'The script says the file is too large.');
+        self::assertNotSame($this->say(PageDocumentRefusal::Failed->message()), $answer['refused'][0]['reason'], 'Not the refusal of a file that did not arrive whole.');
+
+        $this->addFiles($id, [$this->cutFile('Lourd.pdf')]);
+        $body = $this->openScreen($this->documentsScreen($id))->filterXPath('//body')->html('');
+        self::assertStringContainsString('Lourd.pdf', $body, 'The form names the refused file.');
+        self::assertStringContainsString($tooLarge, $body, 'And says why.');
+
+        self::assertSame([], $this->documentsOf($id, $this->locale()), 'A file PHP cut makes no document.');
+    }
+
+    public function testARowWhoseFileIsGoneAnswersNotFoundWhenItIsDownloaded(): void
+    {
+        $id = $this->documentedPage('Documents lost file');
+        $this->addFiles($id, [$this->documentFile('Perdu.pdf', self::DOCUMENT_PDF)]);
+        $document = $this->documentsOf($id, $this->locale())[0];
+        $address = \sprintf('/cms/documents/%d/%s', $document->id, $document->file);
+
+        self::assertSame(200, $this->sendRequest('GET', $address), 'The file is served while it is there.');
+
+        $this->deleteTheFileOf($document);
+
+        self::assertFalse($this->documentFileExists($document));
+        self::assertSame(404, $this->sendRequest('GET', $address), 'The row stays, its file is gone: not found, not an error.');
+        self::assertCount(1, $this->documentsOf($id, $this->locale()), 'The row was not the one asked to go.');
+    }
+
+    private function cutFile(string $name): UploadedFile
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'cms-page-document-');
+
+        return new UploadedFile($path, $name, null, \UPLOAD_ERR_INI_SIZE, true);
     }
 
     private function documentedPage(string $title): int

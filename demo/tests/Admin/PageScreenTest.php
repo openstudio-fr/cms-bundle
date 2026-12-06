@@ -362,6 +362,11 @@ final class PageScreenTest extends WebTestCase
         return is_file($this->testService(PageDocumentStorage::class)->path($document->file));
     }
 
+    protected function deleteTheFileOf(PageDocument $document): void
+    {
+        $this->testService(PageDocumentStorage::class)->delete($document->file);
+    }
+
     /**
      * @template T of object
      *

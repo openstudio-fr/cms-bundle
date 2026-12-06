@@ -287,6 +287,11 @@ final class PageScreenTest extends AdminScreenTestCase
         return is_file(TheliaLocalFiles::documents()->path($document->file));
     }
 
+    protected function deleteTheFileOf(PageDocument $document): void
+    {
+        TheliaLocalFiles::documents()->delete($document->file);
+    }
+
     /** What was written in SQL behind the instance pool would be handed back as it was. */
     private function forgetThePages(): void
     {
