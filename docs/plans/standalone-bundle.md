@@ -3550,6 +3550,24 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
     is a 500" put the throw after the guard, dead code that stayed green on both hosts, and was replaced by turning the 404 into an
     exception). Suites on the final head: bundle 3199, unit of the module 713, integration 3891 (7 skipped, 1 incomplete; 3887
     before), demonstration host 2460 (6 skipped; 2456 before), the four cases being the difference.
+  - **8G5: two new contracts, the generation of a typed page and the published pages the theme reads** (annex lines in brackets):
+    `PageGenerationContract` (`Tests/Contract/Generation/`): a brief follows the model of the type and writes its fields, the
+    brief, the audience and the field lines of the type reach the model (236, 241), the instructions of the type are read as
+    rules after its brief (237); `PublishedPagesContract` (`Tests/Contract/Page/`): a published page carries its fields, also
+    once its blocks are resolved (244), a list of a type sorts, filters and limits on the fields and leaves out the model and the
+    pages of other types (246), the pages of a tag come most recently published first, written in the reverse order so that a
+    list left to the storage differs (255), the page served carries the name of its tag and an untagged page none (256). Players:
+    `demo/tests/Generation/TypedPageGenerationTest` (generator of the container on the simulated platform of the demonstration
+    host, a scripted layer under the gateway: no key, no network) and `PageGenerationContractTest` on Thelia (generator mounted
+    by hand on a `ScriptedGateway`; a new test rather than the source one, whose case names the trait would lose), and
+    `demo/tests/Page/PublishedPagesTest` and `PublishedPagesContractTest` on Thelia. Hooks of `PageGenerationContract`:
+    `startTheGenerator`, `scriptTheModelToAnswer`, `generateThePage`, `firstMessageSentToTheModel` (plus `pageTypeWriter`,
+    `pageWriter`, `locale`); of `PublishedPagesContract`: `datePagePublication`, `publishedPages`, `pageTags` (plus the same
+    three). Tests only, no code of the core touched. Sabotage `tools/measure/sabotage-8g5.py` (30 mutations, 56 runs: 54 red on
+    both hosts, 2 green that are equivalent by construction, the `p.model = 0` guard of the published listing, since a model is
+    never published and has no published content). Suites on the final head: bundle 3199, unit of the module 713, integration
+    3897 (7 skipped, 1 incomplete; 3891 before), demonstration host 2466 (6 skipped; 2460 before), the six cases being the
+    difference.
 - Left open by 8E (the developer's decision of 2026-12-06: the 32 lines listed come after 1.0.0, in 1.x versions; step 9 is
   unchanged):
   - The 32 lines listed: on a Symfony host a site is neither exported nor imported, the activation creates no page and no menu,
