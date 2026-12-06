@@ -26,10 +26,10 @@ LOCK = 'flock %s/var/suites.lock ' % HOSTDIR
 ANSI = re.compile(r'\x1b\[[0-9;]*m')
 
 SF = 'src/Skill/SkillFiles.php'
-MOD = 'TheliaCMS.php'
+MOD = 'thelia-module/TheliaCMS.php'
 CC = 'skills/catalogue/SKILL.md'
 CP = 'skills/page-structure/SKILL.md'
-AC = 'Skill/skills/catalogue/SKILL.md'
+AC = 'thelia-module/Skill/skills/catalogue/SKILL.md'
 
 U, D, T = 'unit', 'demo', 'thelia'
 M = []

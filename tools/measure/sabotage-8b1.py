@@ -39,8 +39,8 @@ def m(id, file, old, new, label, sides=(D,)):
     M.append((id, file, old, new, label, tuple(sides)))
 
 
-TC = 'TheliaCMS.php'
-CP = 'Theme/OpenStudioCmsTemplatesCompiler.php'
+TC = 'thelia-module/TheliaCMS.php'
+CP = 'thelia-module/Theme/OpenStudioCmsTemplatesCompiler.php'
 TL = 'src/Symfony/Theme/ThemeLoader.php'
 TA = 'src/Page/Admin/CmsTagAdminController.php'
 PR = 'src/Page/PageTemplateResolver.php'

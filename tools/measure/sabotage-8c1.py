@@ -52,7 +52,7 @@ BA = 'thelia-module/Tests/Integration/Twig/BackOfficeAssetTest.php'
 GF = 'thelia-module/Tests/Unit/Generation/Ai/GatewayFailuresTest.php'
 PT = 'thelia-module/Tests/Integration/Page/PageTypeTest.php'
 BF = 'Tests/Support/BundleFiles.php'
-CS = 'thelia-module/Tests/Unit/PHPStan/CoreNamesNoHostClassRuleTest.php'
+CS = 'Tests/Unit/PHPStan/CoreNamesNoHostClassRuleTest.php'
 
 # 1. The compiler pass of `@OpenStudioCms` goes back to a path relative to the module.
 m('OT-relative', OT, "\\dirname((new \\ReflectionClass(OpenStudioCmsBundle::class))->getFileName(), 2).'/templates', self::NAMESPACE]", "\\dirname(__DIR__).'/templates', self::NAMESPACE]", 'the namespace of the core names the templates folder of the module', (I,))

@@ -41,13 +41,13 @@ def m(id, file, old, new, label, sides=(D,)):
 
 
 TD = 'src/Locale/TranslationDomain.php'
-TC = 'TheliaCMS.php'
+TC = 'thelia-module/TheliaCMS.php'
 FR = 'translations/openstudio_cms.fr_FR.php'
 EN = 'translations/openstudio_cms.en_US.php'
-AFR = 'I18n/fr_FR.php'
+AFR = 'thelia-module/I18n/fr_FR.php'
 TAGS = 'templates/backOffice/default-twig/tags/list.html.twig'
 FS = 'src/Form/Front/FormSubmission.php'
-NAV = 'Hook/CmsSideNavHook.php'
+NAV = 'thelia-module/Hook/CmsSideNavHook.php'
 
 # 1. The name of the domain of the core.
 m('TD-old-name', TD, "public const string NAME = 'openstudio_cms';", "public const string NAME = 'theliacms';", 'the core writes the old domain name', (U, I, D))
