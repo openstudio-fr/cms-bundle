@@ -53,9 +53,9 @@ The packages the demonstration host requires, which a host needs as well:
 
 ## Getting the code
 
-The bundle is not on Packagist (step 9). The root `composer.json` is its manifest (`openstudio/cms-bundle`, type `library`, no package of Thelia); the Thelia module is the folder `thelia-module/` with a manifest of its own, which you do not install on a Symfony application.
+The bundle is on Packagist as `openstudio/cms-bundle`: `composer require openstudio/cms-bundle:^1.0@alpha` installs the pre-release `1.0.0-alpha.1` (the `@alpha` flag is needed until a stable version is out), and `dev-main` follows the branch. The root `composer.json` is its manifest (type `library`, no package of Thelia); the Thelia module is the folder `thelia-module/` with a manifest of its own, which you do not install on a Symfony application.
 
-Check the repository out next to your application, then declare it as a `path` repository, as `demo/composer.json` does with `..`. The branch name of a `path` repository does not say its version, so give it:
+To work on the bundle itself, check the repository out next to your application, then declare it as a `path` repository, as `demo/composer.json` does with `..`. The branch name of a `path` repository does not say its version, so give it:
 
 ```json
 {
