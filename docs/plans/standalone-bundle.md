@@ -3413,6 +3413,11 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
   bundle).
 - Proof: `tools/measure/sabotage-8d4.py` (a mutation of the helper to a wrong folder, one of the command that removes the
   guard).
+- Fourth read, found by replaying the suites on the fresh host after the merge: `thelia_cms:component-bench:run` and
+  `:check` take `docs/evaluation/components/cases` of the installed bundle by default, so `ComponentBenchReplayTest` asked
+  for a case that is not there (2 integration failures, "No such case"). `BenchCase::loadAll()` now refuses a missing folder
+  with a message that says the cases are in a clone and names `--cases` (both commands print it and fail); the replay test
+  hands the cases of the clone (`RepositoryFiles`). Test: `BenchCaseFolderTest` (unit of the bundle).
 
 ## Contract of the head of a page (step 5)
 

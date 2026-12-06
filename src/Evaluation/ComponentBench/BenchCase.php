@@ -83,6 +83,11 @@ final readonly class BenchCase
      */
     public static function loadAll(string $directory): array
     {
+        // The cases are in docs/, which the archive of the package leaves out: an installed bundle has none.
+        if (!is_dir($directory)) {
+            throw new \InvalidArgumentException(\sprintf('No folder of cases at %s: the cases of the bench are in the repository openstudio-fr/cms-bundle (a clone of it), not in the installed package; give their folder with --cases.', $directory));
+        }
+
         $files = glob(rtrim($directory, '/').'/*.json') ?: [];
         sort($files);
         $cases = [];

@@ -146,7 +146,7 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
             new PropelGenerationLedger(),
         );
         $tester = new CommandTester($command);
-        $tester->execute(['--round' => 'replay', '--case' => [$recording['case']], '--runs' => '1', '--out' => $out]);
+        $tester->execute(['--round' => 'replay', '--cases' => RepositoryFiles::path('docs/evaluation/components/cases'), '--case' => [$recording['case']], '--runs' => '1', '--out' => $out]);
         self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
 
         return [TrialFiles::read($out.'/replay/'.$recording['case'].'/1.json'), $api->remaining()];
@@ -173,6 +173,6 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
     {
         static $cases = null;
 
-        return $cases ??= BenchCase::loadAll(ComponentBenchRunCommand::defaultCases());
+        return $cases ??= BenchCase::loadAll(RepositoryFiles::path('docs/evaluation/components/cases'));
     }
 }

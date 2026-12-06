@@ -14,6 +14,9 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   Composer installs: run from an installed package, the command now fails with a message that says so (a clone of
   `openstudio-fr/cms-bundle` is needed, or `--dir`), instead of an error about a missing manifest. It reads where it did in a
   clone.
+- **`thelia_cms:component-bench:run` and `:check` outside a clone.** Their default folder of cases is in the repository, not
+  in the archive: run from an installed package, they now fail with a message that says so (a clone, or `--cases`), instead
+  of finding no case.
 
 ## [1.0.0-alpha.3] - 2026-12-06
 
