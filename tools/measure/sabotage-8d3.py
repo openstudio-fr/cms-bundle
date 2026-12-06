@@ -37,27 +37,48 @@ def m(id, file, old, new, label):
 BUNDLE = 'src/OpenStudioCmsBundle.php'
 
 m('B-no-early-return', BUNDLE,
-  "        if (self::NOT_CONFIGURED === $config['sign_in_route']) {\n            return;\n        }\n\n", '',
+  "        if (null === $config['sign_in_route']) {\n            return;\n        }\n\n", '',
   'loadExtension() no longer returns when nothing is written: the bundle registers its services and the kernel dies on the Twig it needs')
 m('B-no-boot-guard', BUNDLE,
   "        if (true !== $this->container?->has(SiteMediaLibraryFill::class)) {\n            return;\n        }\n\n", '',
   'boot() takes the fill from a container that has none')
-m('B-no-marker', BUNDLE,
-  "                ->then(static fn (): array => ['sign_in_route' => self::NOT_CONFIGURED, 'media_directory' => self::NOT_CONFIGURED])",
-  "                ->then(static fn (): array => [])",
-  'an empty configuration is no longer given the marker: the two required keys refuse it')
+m('B-no-inert-pass', BUNDLE,
+  "                if (!$config[self::WRITTEN] && null === $config['sign_in_route'] && null === $config['media_directory']) {\n                    return $config;\n                }\n\n", '',
+  'the root validation no longer lets an empty configuration through: the two required keys refuse it')
 m('B-sign-in-route-optional', BUNDLE,
-  "                ->scalarNode('sign_in_route')\n                    ->isRequired()->cannotBeEmpty()",
-  "                ->scalarNode('sign_in_route')\n                    ->defaultValue('app_login')->cannotBeEmpty()",
+  "foreach (['sign_in_route', 'media_directory'] as $required)", "foreach (['media_directory'] as $required)",
   'sign_in_route is no longer required when a key is written')
 m('B-media-directory-optional', BUNDLE,
-  "                ->scalarNode('media_directory')\n                    ->isRequired()->cannotBeEmpty()",
-  "                ->scalarNode('media_directory')\n                    ->defaultValue('/tmp/media')->cannotBeEmpty()",
+  "foreach (['sign_in_route', 'media_directory'] as $required)", "foreach (['sign_in_route'] as $required)",
   'media_directory is no longer required when a key is written')
-m('B-marker-any-config', BUNDLE,
-  "                ->ifTrue(static fn (mixed $written): bool => [] === $written)",
-  "                ->ifTrue(static fn (mixed $written): bool => [] === $written || ['site'] === array_keys($written))",
-  'a configuration that writes only `site` is given the marker too: a written key is inert')
+m('B-no-written-mark', BUNDLE,
+  "[] === $written ? $written : $written + [self::WRITTEN => true]", "$written",
+  'a configuration that writes a key is no longer marked: `site` alone is inert')
+m('B-empty-config-unmarks', BUNDLE,
+  "[] === $written ? $written : $written + [self::WRITTEN => true]", "[] === $written ? [self::WRITTEN => false] : $written + [self::WRITTEN => true]",
+  'an empty configuration merged after a written one erases the mark: the written key is no longer asked for the required ones')
+m('B-empty-config-overwrites-keys', BUNDLE,
+  "[] === $written ? $written : $written + [self::WRITTEN => true]", "[] === $written ? ['sign_in_route' => 'x', 'media_directory' => 'y'] : $written + [self::WRITTEN => true]",
+  'an empty configuration gives the two keys a value of its own (the first design): merged after a full one it replaces the real values')
+m('B-written-mark-always', BUNDLE,
+  "!$config[self::WRITTEN] && null === $config['sign_in_route']", "null === $config['sign_in_route']",
+  'the mark is ignored, any configuration with no key is inert even when the mark says a key is written')
+
+# The unknown cost: a cost really printed on a screen must be seen by the three assertions made word-bound.
+CELL = 'templates/backOffice/default-twig/content/edit.html.twig'
+CANDIDATE = 'templates/backOffice/default-twig/components/site/candidate.html.twig'
+m('C-history-prints-cost', CELL,
+  '<td class="text-end text-nowrap">{% if row.cost is not null %}{{ row.cost }} USD{% endif %}</td>',
+  '<td class="text-end text-nowrap">0.0012 USD</td>',
+  'the history of the editor prints a real cost, 0.0012 USD')
+m('C-history-prints-zero-cost', CELL,
+  '<td class="text-end text-nowrap">{% if row.cost is not null %}{{ row.cost }} USD{% endif %}</td>',
+  '<td class="text-end text-nowrap">0.0004</td>',
+  'the history of the editor prints a bare 0.0004, no unit')
+m('C-candidate-prints-cost', CANDIDATE,
+  '</strong> {{ candidate.request }}</div>',
+  '</strong> {{ candidate.request }} <span>0.0012 USD</span></div>',
+  'the outcome of a component of the site prints a real cost, 0.0012 USD')
 
 APPLIED = []
 
@@ -110,7 +131,7 @@ def check():
 
 
 def command():
-    return 'ddev exec -d %s ' % DEMO_DIR + shlex.quote(DB + ' vendor/bin/phpunit --colors=never tests/Bundle')
+    return 'ddev exec -d %s ' % DEMO_DIR + shlex.quote(DB + ' vendor/bin/phpunit --colors=never --filter "InertBundleTest|OpenStudioCmsBundleTest|ConfigurationEnvTest|HandWiredKernelTest|UnknownCostTest"')
 
 
 def sh(timeout=900):
