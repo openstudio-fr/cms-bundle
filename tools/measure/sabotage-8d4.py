@@ -129,7 +129,7 @@ def verdict(output):
     text = ANSI.sub('', output)
     failed = re.findall(r'^\d+\) (\S+)', text, re.M)
     summary = re.search(r'^(OK[^\n]*|Tests: [^\n]*)', text, re.M)
-    if re.search(r'^OK[ (]', text, re.M):
+    if re.search(r'^OK[ (,]', text, re.M):
         return 'GREEN', [], summary.group(1) if summary else ''
     if failed or (summary and summary.group(1).startswith('Tests:')):
         return 'RED', failed, summary.group(1) if summary else ''
