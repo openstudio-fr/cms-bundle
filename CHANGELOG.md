@@ -8,6 +8,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.0.0-alpha.3] - 2026-12-06
+
 ### Fixed
 
 - **The bundle is inert until `openstudio_cms:` is written.** Installed by Composer, the bundle is registered by Symfony
@@ -323,6 +325,7 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0-alpha.2...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0-alpha.3...HEAD
+[1.0.0-alpha.3]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.3
 [1.0.0-alpha.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.2
 [1.0.0-alpha.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.1
