@@ -13,7 +13,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | 5 | Public output: pages, default theme, head of a page, sitemap, read API, forms | Done |
 | 6 | Back-office screens, lot by lot (6A to 6I) | Done |
 | 7 | AI: writing a page from a brief on a Symfony host | Done |
-| 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | Done: the pre-release `1.0.0-alpha.4` is on Packagist; each feature of the annex checked in its host (column `Proof (8E)` of `docs/plans/standalone-bundle-features.md`: 208 seen, 159 in part, 11 not seen, 32 not in a Symfony host) |
+| 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | Done: the pre-release `1.0.0-alpha.4` is on Packagist; each feature of the annex checked in its host (column `Proof (8E)` of `docs/plans/standalone-bundle-features.md`: 244 seen, 126 in part, 3 by a unit test only, 8 not seen, 32 not in a Symfony host) |
 | 9 | `openstudio/cms-bundle` 1.0.0 (stable) on Packagist, then the Thelia module requires it; the pre-releases `1.0.0-alpha.*` come before | Planned |
 
 ## Installing

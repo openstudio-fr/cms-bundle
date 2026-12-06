@@ -339,7 +339,8 @@ Done on 2026-12-06 (lots 8M to 8F, pull requests 108 to 126), closed on the deve
 `1.0.0-alpha.4` installs alone in the demonstration host from Packagist, the module on top of it in a fresh Thelia host,
 both suites green (8D, 8E1). Of the 413 lines of the annex: 208 seen working in their host, 159 in part, 3 by a unit test
 only, 11 that the demonstration host cannot show, 32 not in a Symfony host; none failed in the browser (column `Proof (8E)`
-of the annex, "The features one by one (lot 8E)").
+of the annex, "The features one by one (lot 8E)"). Lot 8G (2026-12-06 and 07, pull requests 128 to 132) played screen tests of
+Thelia as contract cases both hosts run: 244 seen, 126 in part, 3 by a unit test only, 8 not seen, 32 not in a Symfony host.
 
 **9. Cutover.** `openstudio/cms-bundle` 1.0.0 on Packagist, then the only change to the TheliaCMS repository:
 a major release that requires the bundle and holds the Thelia adapter.
@@ -3484,7 +3485,12 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
   344). Column: 208 seen, 159 in part, 3 by a unit test only, 11 not seen, 32 listed.
 - **8G: screen tests of Thelia played by the demonstration host.** The developer's decision of 2026-12-06: bring down the
   `in part` lines of the `Proof (8E)` column by playing, as contract cases of `Tests/Contract/**` that both hosts run, what only
-  Thelia tests prove; five groups of the inventory, 37 lines aimed at.
+  Thelia tests prove; five groups of the inventory, 37 lines aimed at. Result (pull requests 128 to 132, 2026-12-06 and 07): 36
+  lines moved to `seen`, 33 of them from `in part` and 3 from `not seen`; four lines got cases and stay `in part` for what no test
+  covers (181: the fields of the type in a copy; 198: restoring a whole branch; 242: the demo content of a model; 269: the
+  message does not name the limit). Column after 8G: 244 seen, 126 in part, 3 by a unit test only, 8 not seen, 32 listed
+  (built by the script of 8E4 from the inventory of 8E and the table of 8G, the annex line, the demonstration test, its contract
+  and the lot of each line).
   - **8G1: ten simple cases of the page screens** (the `PageScreenContract`, played by `PageScreenTest` of the module and of the
     demonstration host; annex lines in brackets): the tree opens itself up to 40 live pages and folds above (122), a search
     result names the pages it sits under (124), `?visibility=` keeps the pages online or offline asked (126), the selection is
@@ -3573,9 +3579,12 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
   - The 32 lines listed: on a Symfony host a site is neither exported nor imported, the activation creates no page and no menu,
     and the commands above do not exist (`list thelia_cms` on the demonstration host: `compare-runs`, `component-bench:media`,
     `forms:purge`, `pages:purge-trash`). Some of them are needed before a Symfony site can be moved or published from a script.
-  - The 159 lines in part: the column names the tests that play part of each line; what each misses (a cap, a duration, the
-    Thelia half of a screen) was written by the inventory and is not kept in the repository. Many Thelia screen tests could become
-    contract cases played by the demonstration host.
+  - The lines in part (159 after 8E, 126 after 8G): the column names the tests that play part of each line; what each misses (a
+    cap, a duration, the Thelia half of a screen) was written by the inventory and is not kept in the repository. Left by 8G, out
+    of the developer's choice of five groups: new contracts for the writer of pages (4 cases, 2 lines), the authorship of a page
+    (1 line), the content screen (2 cases, 1 line), the tools of the generator that make a component and import an image (1 line
+    each), the folder of a theme and the components of the site (1 line each); line 142 (the count of statements of the page
+    list) needs a counter on the DBAL connection, which the demonstration host does not have.
   - Seen by the browser and to settle: a published `style` attribute keeps `position: fixed` (`CssAllowList` filters loads and
     functions, not properties; the annex line 395 says "safe styles"); a file larger than the server accepts is refused with a
     message that does not name the limit (the tab names it); the settings screen offers three of the six values of the generator,
