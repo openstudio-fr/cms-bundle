@@ -8,7 +8,7 @@ Each mutation: (id, file, old text, new text, label, suites). Applied alone, the
   sabotage-8d4.py [--only id,id] [--tag second]
 
 Suites: `unit` (the unit suite of the module, `SchemaReferenceTest`), `integration` (the integration suite of the module,
-`ComponentBenchReplayTest`), `bundle` (the bundle alone, `ComponentBenchMediaCommandGuardTest`). All run on the host under
+`ComponentBenchReplayTest`), `bundle` (the bundle alone, `ComponentBenchMediaCommandGuardTest` and `BenchCaseFolderTest`). All run on the host under
 the lock shared by the lots. The host directory is the one three levels above this clone (override with CMS_HOST_DIR).
 
 A mutation that points the helper at the installed package instead of the clone cannot be simulated on the working host
@@ -39,6 +39,7 @@ def m(id, file, old, new, label, suites):
 
 HELPER = 'thelia-module/Tests/Support/RepositoryFiles.php'
 COMMAND = 'src/Evaluation/ComponentBench/ComponentBenchMediaCommand.php'
+CASES = 'src/Evaluation/ComponentBench/BenchCase.php'
 
 m('H-root-one-level-up', HELPER,
   "return \\dirname(__DIR__, 3);", "return \\dirname(__DIR__, 4);",
@@ -61,6 +62,13 @@ m('C-guard-names-no-repository', COMMAND,
   "The media of the bench are in the repository openstudio-fr/cms-bundle (a clone of it), not in the installed package",
   "The media of the bench are not found",
   'the guard no longer says where the media are', ['bundle'])
+m('B-no-guard', CASES,
+  "        if (!is_dir($directory)) {", "        if (false) {",
+  'the folder of cases is no longer checked: a missing folder gives no case', ['bundle'])
+m('B-guard-names-no-repository', CASES,
+  "the cases of the bench are in the repository openstudio-fr/cms-bundle (a clone of it)",
+  "the cases of the bench are missing",
+  'the refusal no longer says where the cases are', ['bundle'])
 
 APPLIED = []
 
@@ -114,7 +122,7 @@ def check():
 
 def command(suite):
     if suite == 'bundle':
-        return 'ddev exec -d %s ' % BUNDLE_DIR + shlex.quote('vendor/bin/phpunit --colors=never --filter ComponentBenchMediaCommandGuardTest')
+        return 'ddev exec -d %s ' % BUNDLE_DIR + shlex.quote('vendor/bin/phpunit --colors=never --filter "ComponentBenchMediaCommandGuardTest|BenchCaseFolderTest"')
     if suite == 'unit':
         return 'ddev exec ' + shlex.quote('vendor/bin/phpunit -c packages/cms-bundle/thelia-module/phpunit.xml.dist --colors=never --filter SchemaReferenceTest')
     unset = '-u DATABASE_NAME -u DATABASE_USER -u DATABASE_PORT -u DATABASE_PASSWORD -u DATABASE_HOST'
