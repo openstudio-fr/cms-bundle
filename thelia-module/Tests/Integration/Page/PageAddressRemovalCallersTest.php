@@ -15,9 +15,9 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\TrashPurger;
 use Propel\Runtime\Propel;
 use TheliaCMS\Model\CmsPageQuery;
-use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\TheliaCMS;
 

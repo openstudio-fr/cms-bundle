@@ -199,6 +199,8 @@ return [
     'Edit menu' => 'Edit menu',
     'Edit page' => 'Edit page',
     'Edit the content of %title%' => 'Edit the content of %title%',
+    'Edit this page' => 'Edit this page',
+    'Edit the content of this page' => 'Edit the content of this page',
     'Edit the tag' => 'Edit the tag',
     'Email address' => 'Email address',
     'Entries' => 'Entries',

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
+use OpenStudio\CmsBundle\Front\EditButtonPlaceWriter;
 use OpenStudio\CmsBundle\Http\PageCacheListener;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,7 +31,6 @@ use Thelia\Model\Lang;
 use Thelia\Model\ModuleConfigQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Catalogue\ItemContentPlaceWriter;
-use TheliaCMS\Front\EditButtonPlaceWriter;
 use TheliaCMS\Preview\ItemPreviewLink;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 

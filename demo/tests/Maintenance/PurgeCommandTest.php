@@ -37,6 +37,8 @@ final class PurgeCommandTest extends KernelTestCase
         // The purges of the forms moved to the core with their storage: the answers and the counters.
         self::assertStringContainsString('CMS form submissions past their retention: 0 deleted', $tester->getDisplay());
         self::assertStringContainsString('CMS form counters past their window: 0 deleted', $tester->getDisplay());
+        // And the bin of the pages, which a Symfony host had no way to empty.
+        self::assertStringContainsString('CMS pages past their time in the bin: 0 deleted', $tester->getDisplay());
     }
 
     public function testEachPurgeReportsItsLineAndHonoursTheDryRun(): void

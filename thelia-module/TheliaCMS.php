@@ -32,6 +32,7 @@ use OpenStudio\CmsBundle\Form\Mail\SubmissionAnnouncer;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
+use OpenStudio\CmsBundle\Front\EditButtonLinks;
 use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
@@ -127,6 +128,7 @@ use TheliaCMS\Form\PropelSubmissionRows;
 use TheliaCMS\Form\PropelThrottleCounter;
 use TheliaCMS\Form\TheliaCountries;
 use TheliaCMS\Form\TheliaMailDelivery;
+use TheliaCMS\Front\TheliaEditButtonLinks;
 use TheliaCMS\Generation\Admin\TheliaContentTargetResolver;
 use TheliaCMS\Generation\Admin\ToolkitLink;
 use TheliaCMS\Generation\Ai\AiAvailability;
@@ -690,6 +692,8 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(ImageUploads::class, CmsMediaWriter::class);
         // The module of the shop that draws where the header zone draws.
         $servicesConfigurator->alias(CompetingHeaderNotice::class, HeaderHighlightsNotice::class);
+        // Where the edit button of the site leads: the language by its id, and the document of a catalogue item.
+        $servicesConfigurator->alias(EditButtonLinks::class, TheliaEditButtonLinks::class);
         $servicesConfigurator->alias(FormRows::class, PropelFormRows::class);
         $servicesConfigurator->alias(SubmissionRows::class, PropelSubmissionRows::class);
         $servicesConfigurator->alias(ThrottleCounter::class, PropelThrottleCounter::class);

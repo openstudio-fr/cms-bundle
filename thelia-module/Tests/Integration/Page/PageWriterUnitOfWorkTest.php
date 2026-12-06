@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Http\CachePurgerInterface;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PagePlacement;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
+use OpenStudio\CmsBundle\Page\TrashPurger;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Propel\Runtime\Connection\ConnectionWrapper;
@@ -30,7 +31,6 @@ use Thelia\Model\AdminLogQuery;
 use TheliaCMS\Address\TheliaPageAddresses;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
 use TheliaCMS\Page\PropelPageRows;
-use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\TheliaLocalFiles;
 

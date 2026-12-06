@@ -43,6 +43,7 @@ use OpenStudio\CmsBundle\Form\Countries;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
+use OpenStudio\CmsBundle\Front\EditButtonLinks;
 use OpenStudio\CmsBundle\Generation\Admin\GenerationRunner;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\CallCosts;
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\Gateway;
@@ -100,6 +101,7 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\PageTypeRows;
+use OpenStudio\CmsBundle\Page\TrashPurger;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Script\Storage\ScriptRows;
@@ -506,6 +508,9 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.CallCosts::class, CallCosts::class)->public();
             $services->alias('test.'.DbalAiUsageLog::class, DbalAiUsageLog::class)->public();
             $services->alias('test.'.MaintenancePurges::class, MaintenancePurges::class)->public();
+            // The bin of the pages (lot 8E1) and the links of the edit button of the site.
+            $services->alias('test.'.TrashPurger::class, TrashPurger::class)->public();
+            $services->alias('test.'.EditButtonLinks::class, EditButtonLinks::class)->public();
             // The plumbing of a generation the core holds since lot 7B1.
             $services->alias('test.'.KeptPrompts::class, KeptPrompts::class)->public();
             $services->alias('test.'.PublicWebClient::class, PublicWebClient::class)->public();

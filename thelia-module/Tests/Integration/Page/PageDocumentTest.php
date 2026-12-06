@@ -18,12 +18,12 @@ use OpenStudio\CmsBundle\Page\Document\PageDocumentRefusal;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
+use OpenStudio\CmsBundle\Page\TrashPurger;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use TheliaCMS\Model\CmsPageDocumentQuery;
 use TheliaCMS\Model\CmsPageQuery;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
-use TheliaCMS\Page\TrashPurger;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\TheliaLocalFiles;
 

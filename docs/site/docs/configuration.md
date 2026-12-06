@@ -165,7 +165,7 @@ These settings are read through the `SettingStore` port, from the `cms_setting` 
 | `maintenance_active` | `1` or `0` | `0` | Closes the site with a 503 |
 | `maintenance_allowlist` | IP addresses and CIDR ranges, separated by spaces, commas, semicolons or new lines | Empty | Addresses that still reach a closed site |
 | `maintenance_page_id` | page id | None | The page shown on a closed site; a template of the bundle otherwise |
-| `trash_retention_days` | integer | `30` (at most 3650; `0` keeps binned pages until deleted by hand) | Days a binned page waits before it is purged |
+| `trash_retention_days` | integer | `30` (at most 3650; `0` keeps binned pages until deleted by hand) | Days a binned page waits before `openstudio_cms:maintenance:purge` deletes it for good |
 | `http_cache_ttl` | seconds | `0` (at most 86400) | Above 0, a page or an API answer with no session and no cookie is `public` with that `s-maxage`. See [Front output](front-output.md#status-codes-and-cache-headers) |
 
 The six names written by `SiteConfiguration` (`cache_ttl`, `heading_check_mode`, `accessibility_check_mode`, `footer_menu_hook`, `item_content_hook`, `site_typography`) are never read from the table, and `SettingStore::set()` refuses them ([`DbalSettingStore`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/DbalSettingStore.php)).

@@ -35,6 +35,7 @@ use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\SubmissionRows;
 use OpenStudio\CmsBundle\Form\Storage\ThrottleCounter;
 use OpenStudio\CmsBundle\Front\ContentSecurityPolicyReportController;
+use OpenStudio\CmsBundle\Front\EditButtonLinks;
 use OpenStudio\CmsBundle\Front\EmbedScriptController;
 use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
@@ -127,6 +128,7 @@ use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
 use OpenStudio\CmsBundle\Symfony\Form\EventSubmissionAnnouncer;
 use OpenStudio\CmsBundle\Symfony\Form\SymfonyMailDelivery;
 use OpenStudio\CmsBundle\Symfony\Front\PageController;
+use OpenStudio\CmsBundle\Symfony\Front\SymfonyEditButtonLinks;
 use OpenStudio\CmsBundle\Symfony\Generation\AiPromptPurge;
 use OpenStudio\CmsBundle\Symfony\Generation\ConfiguredAiSettingsWording;
 use OpenStudio\CmsBundle\Symfony\Generation\ConfiguredReferenceFileJudging;
@@ -344,6 +346,8 @@ final class SymfonyServices
         $services->alias(NativeContentBanner::class, NoNativeContentBanner::class);
         // No module draws under the header of a Symfony host.
         $services->alias(CompetingHeaderNotice::class, NoCompetingHeaderNotice::class);
+        // The edit button names the edited language by its locale, and has no catalogue item to lead to.
+        $services->alias(EditButtonLinks::class, SymfonyEditButtonLinks::class);
         // The media intake is the core's: the page form offers the upload where `admin.cms.media.add` exists, which this host serves.
         $services->alias(ImageUploads::class, CmsMediaWriter::class);
         // The cache of ux-icons is private to it: a host without ux-icons has nothing to empty when an icon is named, renamed or
