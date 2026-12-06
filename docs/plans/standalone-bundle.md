@@ -3516,6 +3516,25 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
     covered code, each red on both hosts: 44 runs, 44 red once one case was tightened, a link selector that the link to the content
     editor satisfied on the demonstration host). Suites on the final head: bundle 3199, unit of the module 713, integration 3879 (7
     skipped, 1 incomplete; 3870 before), demonstration host 2448 (6 skipped; 2439 before), the nine cases being the difference.
+  - **8G3: eight cases of the settings of a page and its gestures** (same contract and same two tests, the last lot of
+    `PageScreenContract`; annex lines in brackets): the screen of a new page starts from the type and the parent asked and from
+    nothing else (123, 149), every value of the form is saved on an existing page and shown again: chapo, description, SEO, dates,
+    parent, the visible box, the fields of the type (150, 151, 154), an image of the library chosen in the form is kept, removed
+    by an empty field, and an id the library does not hold is not kept (163, the half that reads another module's table stays
+    with Thelia), without the right to add media the form offers no upload and no file field (164), an image sent with the form
+    becomes the image of the page (164; its entry into the library is `MediaScreenContract`), saving and publishing a model saves
+    it and tries no publication (173), duplicating a page by the screen keeps the content of each language, the tag and gives
+    copies of the files (181), an editor takes the mark off a reviewed page and signs it (182, 489). 181 (the fields of the type in
+    the copy) and 242 (the demo content of a model) stay `in part`. Tests only, no code of the core touched. Hooks added to the
+    contract, each implemented in both tests: `signInAsEditorOfPagesWhoMayNotAddMedia()` (demonstration host: new account
+    `editor-pages-no-media-add` of the `demo` provider; Thelia: `restrictedAdmin()`), `signInAsEditorOfPages()` (returns the number
+    the pages keep the account by: demonstration host `editor-pages` and its row of `cms_administrator`; Thelia: `restrictedAdmin()`),
+    `pageContentRows()`, `sendFormWithFiles()` (a post with the files in the fields of the form); `sendFiles()`, `documentsOf()` and
+    `documentFileExists()` are declared again by the contract (already implemented for the documents contract). Images enter the
+    library by the media screen, the way `MediaScreenContract` does; the demonstration host's `clean()` empties the media tables and
+    the Thelia test removes the files an intake stored. Sabotage `tools/measure/sabotage-8g3.py` (43 mutations of the covered code,
+    each red on both hosts: 86 runs, 86 red; a first run left one green, the copy that drops a language, because the case only read
+    the title of the second language on Thelia, so it now reads both).
 - Left open by 8E (the developer's decision of 2026-12-06: the 32 lines listed come after 1.0.0, in 1.x versions; step 9 is
   unchanged):
   - The 32 lines listed: on a Symfony host a site is neither exported nor imported, the activation creates no page and no menu,

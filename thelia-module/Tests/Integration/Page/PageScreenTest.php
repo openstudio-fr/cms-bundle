@@ -15,12 +15,14 @@ declare(strict_types=1);
 namespace TheliaCMS\Tests\Integration\Page;
 
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Document\PageDocument;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\SettingStore;
@@ -39,10 +41,12 @@ use TheliaCMS\Http\Admin\TheliaAdminAssets;
 use TheliaCMS\Model\Map\CmsPageContentTableMap;
 use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Document\PropelPageDocuments;
+use TheliaCMS\Page\PropelPageContentRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Settings\ModuleConfigSettingStore;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\TheliaLocalFiles;
+use TheliaLibrary\TheliaLibrary;
 
 /**
  * The page screens on Thelia, requested over HTTP by an administrator: the contracts of the list, the settings, the
@@ -61,6 +65,15 @@ final class PageScreenTest extends AdminScreenTestCase
 
         foreach ($this->getPropelConnection()->query('SELECT file FROM cms_page_document')->fetchAll(\PDO::FETCH_COLUMN) as $file) {
             $storage->delete((string) $file);
+        }
+
+        // The rollback takes back the rows of the library, not the files an intake stored.
+        foreach ($this->getService(CmsMediaLibrary::class)->images() as $image) {
+            $file = TheliaLibrary::getImageDirectory().$image->fileName;
+
+            if (is_file($file)) {
+                unlink($file);
+            }
         }
 
         parent::tearDown();
@@ -145,6 +158,36 @@ final class PageScreenTest extends AdminScreenTestCase
             // Split from the pages, a profile that only read them has VIEW here.
             CmsResources::PAGE_PUBLISH => [AccessManager::VIEW],
         ]));
+    }
+
+    protected function signInAsEditorOfPagesWhoMayNotAddMedia(): void
+    {
+        $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
+            CmsResources::PAGE => [AccessManager::VIEW, AccessManager::UPDATE],
+            CmsResources::MEDIA => [AccessManager::VIEW],
+        ]));
+    }
+
+    protected function signInAsEditorOfPages(): int
+    {
+        $editor = (new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
+            CmsResources::PAGE => [AccessManager::VIEW, AccessManager::UPDATE],
+        ]);
+        $this->logInAs($editor);
+
+        return (int) $editor->getId();
+    }
+
+    protected function pageContentRows(): PageContentRows
+    {
+        return new PropelPageContentRows();
+    }
+
+    protected function sendFormWithFiles(string $url, array $parameters, array $files): int
+    {
+        $this->client->request('POST', $url, $parameters, $files, self::SAME_SITE);
+
+        return $this->client->getResponse()->getStatusCode();
     }
 
     protected function datePageCreation(int $page, string $at): void

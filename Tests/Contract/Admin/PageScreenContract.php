@@ -21,13 +21,18 @@ use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageForm;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\Document\PageDocument;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Tests\Support\MediaFiles;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Form;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * The page screens (the list and its filters, the settings, the bin, the bulk actions), requested over HTTP through the
@@ -108,6 +113,40 @@ trait PageScreenContract
     abstract protected function pageTypeWriter(): PageTypeWriter;
 
     abstract protected function settingStore(): SettingStore;
+
+    /** The access of the administrator signed in: the pages changed, the media only looked at (no file added). */
+    abstract protected function signInAsEditorOfPagesWhoMayNotAddMedia(): void;
+
+    /**
+     * An administrator who may look at the pages and change them, and nothing else, is signed in; returns the number the
+     * pages keep that account by (what `updatedBy` holds once they changed a page).
+     */
+    abstract protected function signInAsEditorOfPages(): int;
+
+    abstract protected function pageContentRows(): PageContentRows;
+
+    /**
+     * A post of a form that carries files in its own fields, as the browser sends it (`cms_page[imageUpload]`).
+     *
+     * @param array<string, mixed> $parameters
+     * @param array<string, mixed> $files
+     */
+    abstract protected function sendFormWithFiles(string $url, array $parameters, array $files): int;
+
+    /**
+     * The files a screen of the page documents posts (the same hook as `PageDocumentScreenContract`).
+     *
+     * @param array<string, mixed>  $parameters
+     * @param list<UploadedFile>    $files
+     * @param array<string, string> $server
+     */
+    abstract protected function sendFiles(string $url, array $parameters, array $files, array $server): int;
+
+    /** @return list<PageDocument> the documents of the page in the language, in their order */
+    abstract protected function documentsOf(int $pageId, string $locale): array;
+
+    /** Whether the file a document holds is on the disk of the host. */
+    abstract protected function documentFileExists(PageDocument $document): bool;
 
     /**
      * A text of the catalogue of the screens, in the language the screens speak (the language of the administrator's
@@ -985,6 +1024,255 @@ trait PageScreenContract
 
         self::assertStringContainsString('Restore the parent page first', $this->lastBody(), 'With the message of the screen.');
         self::assertNotNull($this->adminPages()->findDeleted($child), 'The page is still in the bin.');
+    }
+
+    public function testTheScreenOfANewPageStartsFromTheTypeAndTheParentAskedAndFromNothingElse(): void
+    {
+        $this->givenTheRecipeType();
+        $parent = $this->givenPage('Parent offert');
+        $model = $this->pageWriter()->createModel(self::RECIPE, $this->locale(), 'Modèle refusé comme parent');
+        $values = fn (string $query): array => $this->openScreen(self::PAGES.'/new'.$query)->filterXPath('//*[@data-testid="cms-page-save"]')->form()->getPhpValues()['cms_page'];
+
+        $under = $values('?page_type='.self::RECIPE.'&parent='.$parent);
+        self::assertSame([self::RECIPE, (string) $parent, '', '1'], [$under['pageType'], $under['parent'], $under['title'], $under['visible']]);
+
+        self::assertSame('0', $values('?parent='.$model)['parent'], 'A model holds no page.');
+        self::assertSame('0', $values('?parent=999999')['parent'], 'A page that is not there neither.');
+        self::assertSame('default', $values('?page_type=no-such-type')['pageType'], 'A type the site lacks starts the default one.');
+        self::assertSame('default', $values('')['pageType']);
+    }
+
+    public function testEveryValueOfTheFormIsSavedOnAnExistingPageAndShownAgain(): void
+    {
+        $this->givenTheRecipeType();
+        $image = $this->givenAnImageInTheLibrary('settings-page.jpg');
+        $sharedImage = $this->givenAnImageInTheLibrary('settings-shared.jpg');
+        $tag = $this->pageTags()->add('Atelier');
+        $parent = $this->givenPage('Un parent');
+        $page = $this->givenPage('Page à régler');
+
+        // The fields offered are the ones of the type the page holds: the type changes first.
+        $form = $this->openScreen($this->editUrl($page))->filterXPath('//*[@data-testid="cms-page-save"]')->form();
+        $form['cms_page[pageType]'] = self::RECIPE;
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+        self::assertSame(self::RECIPE, $this->pageRows()->find($page)?->pageType);
+
+        $form = $this->openScreen($this->editUrl($page))->filterXPath('//*[@data-testid="cms-page-save"]')->form();
+        $this->fillTheSettings($form, $parent, $tag->id, $image, $sharedImage);
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        $stored = $this->pageRows()->find($page);
+        $texts = $this->pageRows()->textsIn($page, $this->locale());
+        self::assertNotNull($stored);
+        self::assertSame(
+            [$parent, self::RECIPE, $tag->id, $image, 0, 0, '2031-05-01 10:00:00', '2032-05-01 10:00:00', '{"servings":6}'],
+            [$stored->parent, $stored->pageType, $stored->tagId, $stored->imageId, $stored->visible, $stored->titleBand, $stored->publishAt?->format('Y-m-d H:i:s'), $stored->unpublishAt?->format('Y-m-d H:i:s'), $stored->fields],
+        );
+        self::assertSame(
+            ['Page réglée', 'atelier/poterie', '<p>Le chapeau</p>', '<p>La description</p>', 'Titre de la balise', 'Description de la balise', 'Titre partagé', 'Description partagée', $sharedImage, 'summary', 'https://example.com/atelier', 1, 1, '{"tip":"Servir chaud."}'],
+            [$texts->title, $texts->fixedUrl, $texts->chapo, $texts->description, $texts->metaTitle, $texts->metaDescription, $texts->ogTitle, $texts->ogDescription, $texts->ogImageId, $texts->twitterCard, $texts->canonical, $texts->noindex, $texts->nofollow, $texts->translatedFields],
+        );
+
+        $values = $this->openScreen($this->editUrl($page))->filterXPath('//*[@data-testid="cms-page-save"]')->form()->getPhpValues()['cms_page'];
+        $expected = [
+            'title' => 'Page réglée', 'chapo' => '<p>Le chapeau</p>', 'description' => '<p>La description</p>', 'parent' => (string) $parent,
+            'pageType' => self::RECIPE, 'tag' => (string) $tag->id, 'image' => (string) $image, 'ogImage' => (string) $sharedImage,
+            'visible' => '0', 'titleBand' => '0', 'publishAt' => '2031-05-01T10:00', 'unpublishAt' => '2032-05-01T10:00',
+            'metaTitle' => 'Titre de la balise', 'metaDescription' => 'Description de la balise', 'ogTitle' => 'Titre partagé',
+            'ogDescription' => 'Description partagée', 'twitterCard' => 'summary', 'canonical' => 'https://example.com/atelier', 'noindex' => '1', 'nofollow' => '1',
+        ];
+        $shown = array_intersect_key($values, $expected);
+        ksort($expected);
+        ksort($shown);
+        self::assertSame($expected, $shown, 'The form shows again every value it saved.');
+        self::assertSame(['servings' => '6', 'tip' => 'Servir chaud.'], $values['fields']);
+        self::assertSame('atelier/poterie', $values['fixedUrl']);
+    }
+
+    public function testAnImageOfTheLibraryChosenInTheFormIsKeptAsTheImageOfThePage(): void
+    {
+        $page = $this->givenPage('Image choisie');
+        $armchair = $this->givenAnImageInTheLibrary('armchair-chosen.jpg');
+        $table = $this->givenAnImageInTheLibrary('table-chosen.jpg');
+
+        self::assertSame($armchair, $this->saveTheImageOf($page, (string) $armchair));
+        self::assertSame($table, $this->saveTheImageOf($page, (string) $table), 'Another choice replaces the first.');
+        self::assertNull($this->saveTheImageOf($page, ''), 'Removed, the page has no image.');
+        self::assertNull($this->saveTheImageOf($page, '999999999'), 'An image the library does not hold is no image of a page.');
+    }
+
+    public function testWithoutTheRightToAddMediaTheFormSendsNoFile(): void
+    {
+        $page = $this->givenPage('Sans envoi');
+        $imageField = '//input[@name="cms_page[image]"]';
+        $asEditor = $this->openScreen($this->editUrl($page));
+        self::assertSame(1, $asEditor->filterXPath($imageField.'[@data-cms-image-upload]')->count(), 'Who may add media is offered the upload.');
+        self::assertSame(1, $asEditor->filterXPath('//input[@type="file"][contains(@name, "imageUpload")]')->count());
+
+        $this->signInAsEditorOfPagesWhoMayNotAddMedia();
+        $screen = $this->openScreen($this->editUrl($page));
+
+        self::assertSame(1, $screen->filterXPath($imageField)->count());
+        self::assertNull($screen->filterXPath($imageField)->attr('data-cms-image-upload'), 'No address to send a file to.');
+        self::assertSame(0, $screen->filterXPath('//input[@type="file"][contains(@name, "imageUpload")]')->count(), 'No file field.');
+    }
+
+    public function testAnImageSentWithThePageFormBecomesTheImageOfThePage(): void
+    {
+        $page = $this->givenPage('Avec envoi');
+        $form = $this->openScreen($this->editUrl($page))->filterXPath('//*[@data-testid="cms-page-save"]')->form();
+
+        self::assertSame(302, $this->sendFormWithFiles($form->getUri(), $form->getPhpValues(), ['cms_page' => ['imageUpload' => MediaFiles::raster('png', name: 'sent-with-the-page.png')]]));
+
+        $image = $this->pageRows()->find($page)?->imageId;
+        self::assertNotNull($image, 'The page keeps the image sent with it.');
+        $server = ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_ACCEPT' => 'application/json', 'HTTP_SEC_FETCH_SITE' => 'same-origin'];
+        self::assertSame(200, $this->sendRequest('GET', '/admin/cms/media/picker?id='.$image, [], $server));
+        self::assertSame([$image], array_column(json_decode($this->lastBody(), true, flags: \JSON_THROW_ON_ERROR)['items'], 'id'), 'It is in the library.');
+    }
+
+    public function testSavingAndPublishingAModelSavesItAndPublishesNothing(): void
+    {
+        $this->givenTheRecipeType();
+        $model = $this->pageWriter()->createModel(self::RECIPE, $this->locale(), 'Modèle à enregistrer');
+        $form = $this->openScreen($this->editUrl($model))->filterXPath('//*[@data-testid="cms-page-save"]')->form();
+
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), [...$form->getPhpValues(), 'save_and_publish' => '1']));
+
+        $alerts = $this->followTheRedirect()->filterXPath('//*[@role="alert"]');
+        self::assertSame(0, $alerts->filterXPath('self::*[contains(concat(" ", normalize-space(@class), " "), " alert-danger ")]')->count(), 'A model is never published: nothing was tried, so nothing was refused.');
+        self::assertSame(1, $alerts->count(), 'Only the settings are saved.');
+        self::assertNotSame(PageStatus::Published, $this->statusOf($model), 'The model is not online.');
+        self::assertSame(0, $this->pageRows()->find($model)?->visible);
+    }
+
+    public function testADuplicateKeepsTheContentOfEachLanguageTheTagAndGetsCopiesOfTheFiles(): void
+    {
+        [$first, $second] = $this->twoLocales();
+        $tag = $this->pageTags()->add('Copy tag');
+        $source = $this->givenPage('Copy source', tag: $tag->id, content: true);
+        $this->pageWriter()->saveDraft($source, $second, new PageDraft(title: 'Copy source in the second language'));
+        $this->pageWriter()->saveContent($source, $second, Document::richText('<h1>Second</h1><p>Second language marker.</p>'));
+        $this->givenADocumentOn($source, 'Copy notes.txt');
+        self::assertCount(1, $this->documentsOf($source, $this->locale()), 'The source holds its document.');
+
+        $this->post($this->openScreen($this->editUrl($source)), $this->editUrl($source).'/duplicate');
+
+        $copy = $this->idFromLocation($this->lastLocation());
+        self::assertNotSame($source, $copy);
+        $this->madePages[] = $copy;
+        self::assertSame($tag->id, $this->pageRows()->find($copy)?->tagId, 'The copy keeps the tag.');
+
+        $live = fn (int $id): StoredPage => $this->adminPages()->findLive($id) ?? throw new \LogicException('No live page #'.$id);
+        self::assertStringContainsString('Written for the test.', (string) $this->adminPages()->draftHtml($live($copy), $first), 'The content of the first language.');
+        self::assertSame($this->adminPages()->draftHtml($live($source), $first), $this->adminPages()->draftHtml($live($copy), $first));
+        self::assertStringContainsString('Second language marker.', (string) $this->adminPages()->draftHtml($live($copy), $second), 'The content of the second language.');
+        self::assertStringStartsWith('Copy source in the second language', (string) $this->pageRows()->textsIn($copy, $second)->title);
+        self::assertSame('Copy source', substr((string) $this->pageRows()->textsIn($copy, $first)->title, 0, 11), 'The texts of the first language.');
+
+        $original = $this->documentsOf($source, $this->locale());
+        $copied = $this->documentsOf($copy, $this->locale());
+        self::assertCount(1, $copied, 'The documents of the page are copied.');
+        self::assertSame($original[0]->title, $copied[0]->title);
+        self::assertNotSame($original[0]->file, $copied[0]->file, 'A copy owns its file.');
+        self::assertTrue($this->documentFileExists($copied[0]));
+        self::assertTrue($this->documentFileExists($original[0]), 'The source keeps its own.');
+    }
+
+    public function testAnEditorTakesTheMarkOffAReviewedPageAndSignsIt(): void
+    {
+        $id = $this->givenPage('Page relue', content: true);
+        $mark = '{"model":"test"}';
+        self::assertSame(0, $this->openScreen($this->editUrl($id))->filterXPath('//*[@data-testid="cms-page-remove-ai-mark"]')->count(), 'A page written by hand offers no mark to remove.');
+        $this->pageContentRows()->replaceDraftProvenance($id, $this->locale(), $mark);
+        $this->pageWriter()->publish($id, $this->locale());
+        self::assertSame([$mark, $mark], [$this->pageContentRows()->find($id, $this->locale())?->draftProvenance, $this->pageContentRows()->find($id, $this->locale())?->publishedProvenance]);
+        $editor = $this->signInAsEditorOfPages();
+        self::assertNotSame($editor, $this->pageRows()->find($id)?->updatedBy);
+
+        $screen = $this->openScreen($this->editUrl($id));
+        $button = $screen->filterXPath('//*[@data-testid="cms-page-remove-ai-mark"]');
+        self::assertSame(1, $button->count(), 'The mark is offered for removal.');
+        $form = $button->form();
+        self::assertStringEndsWith('/remove-ai-mark', (string) parse_url($form->getUri(), \PHP_URL_PATH));
+
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        $content = $this->pageContentRows()->find($id, $this->locale());
+        self::assertNull($content?->draftProvenance, 'The draft is no longer marked.');
+        self::assertNull($content?->publishedProvenance, 'Nor what is online.');
+        self::assertSame($editor, $this->pageRows()->find($id)?->updatedBy, 'The page is signed by the editor who reviewed it.');
+        self::assertSame(0, $this->openScreen($this->editUrl($id))->filterXPath('//*[@data-testid="cms-page-remove-ai-mark"]')->count(), 'Nothing left to remove, no button.');
+    }
+
+    private const string RECIPE = 'settings-recipe';
+
+    private function givenTheRecipeType(): void
+    {
+        $this->pageTypeWriter()->add(self::RECIPE);
+        $this->pageTypeWriter()->saveField(self::RECIPE, null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes']);
+        $this->pageTypeWriter()->saveField(self::RECIPE, null, $this->locale(), ['code' => 'tip', 'kind' => 'text', 'label' => 'Astuce', 'translated' => true]);
+    }
+
+    private function fillTheSettings(Form $form, int $parent, int $tag, int $image, int $sharedImage): void
+    {
+        $form['cms_page[title]'] = 'Page réglée';
+        $form['cms_page[fixedUrl]'] = '/Atelier/Poterie/';
+        $form['cms_page[chapo]'] = '<p>Le chapeau</p>';
+        $form['cms_page[description]'] = '<p>La description</p>';
+        $form['cms_page[parent]'] = (string) $parent;
+        $form['cms_page[pageType]'] = self::RECIPE;
+        $form['cms_page[tag]'] = (string) $tag;
+        $form['cms_page[image]'] = (string) $image;
+        $form['cms_page[ogImage]'] = (string) $sharedImage;
+        $form['cms_page[visible]'] = '0';
+        $form['cms_page[titleBand]'] = '0';
+        $form['cms_page[publishAt]'] = '2031-05-01T10:00';
+        $form['cms_page[unpublishAt]'] = '2032-05-01T10:00';
+        $form['cms_page[metaTitle]'] = 'Titre de la balise';
+        $form['cms_page[metaDescription]'] = 'Description de la balise';
+        $form['cms_page[ogTitle]'] = 'Titre partagé';
+        $form['cms_page[ogDescription]'] = 'Description partagée';
+        $form['cms_page[twitterCard]'] = 'summary';
+        $form['cms_page[canonical]'] = 'https://example.com/atelier';
+        $form['cms_page[noindex]'] = '1';
+        $form['cms_page[nofollow]'] = '1';
+        $form['cms_page[fields][servings]'] = '6';
+        $form['cms_page[fields][tip]'] = 'Servir chaud.';
+    }
+
+    /** Sends a picture to the media screen, as its script does, and gives the number the library keeps it by. */
+    private function givenAnImageInTheLibrary(string $name): int
+    {
+        $server = $this->scriptRequest($this->openScreen(self::PAGES));
+
+        $this->sendFiles('/admin/cms/media', ['_token' => $server['HTTP_X_CSRF_TOKEN']], [MediaFiles::raster('jpeg', name: $name)], [...$server, 'HTTP_ACCEPT' => 'application/json']);
+        $answer = json_decode($this->lastBody(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertCount(1, $answer['stored'], 'The library stores the picture.');
+
+        return (int) $answer['stored'][0]['id'];
+    }
+
+    /** Posts the settings of the page with the image field set as given, and gives the image the page keeps. */
+    private function saveTheImageOf(int $page, string $imageId): ?int
+    {
+        $form = $this->openScreen($this->editUrl($page))->filterXPath('//*[@data-testid="cms-page-save"]')->form();
+        $values = $form->getPhpValues();
+        $values['cms_page']['image'] = $imageId;
+
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $values));
+
+        return $this->pageRows()->find($page)?->imageId;
+    }
+
+    /** Sends a text file to the documents tab of the page, as its form does. */
+    private function givenADocumentOn(int $page, string $name): void
+    {
+        $token = $this->scriptRequest($this->openScreen($this->editUrl($page)))['HTTP_X_CSRF_TOKEN'];
+        $path = (string) tempnam(sys_get_temp_dir(), 'cms-page-document-');
+        file_put_contents($path, "Notes\n");
+
+        $this->sendFiles($this->editUrl($page).'/documents', ['_token' => $token], [new UploadedFile($path, $name, null, \UPLOAD_ERR_OK, true)], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
     }
 
     private function givenPage(string $title, int $parent = 0, ?int $tag = null, bool $published = false, bool $content = false, bool $deleted = false, bool $visible = true, string $type = 'default'): int

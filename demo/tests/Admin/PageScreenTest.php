@@ -23,10 +23,13 @@ use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Symfony\Media\DbalMediaLibrary;
+use OpenStudio\CmsBundle\Symfony\Media\DbalMediaTags;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTagRows;
@@ -225,6 +228,40 @@ final class PageScreenTest extends WebTestCase
         ]), 'main');
     }
 
+    protected function signInAsEditorOfPagesWhoMayNotAddMedia(): void
+    {
+        $this->client->loginUser(new InMemoryUser('editor-pages-no-media-add', 'editor', [
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::View)),
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::Update)),
+            CmsAttributes::role(CmsAttributes::of(CmsResources::MEDIA, AccessLevel::View)),
+        ]), 'main');
+    }
+
+    protected function signInAsEditorOfPages(): int
+    {
+        $this->client->loginUser(new InMemoryUser('editor-pages', 'editor', [
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::View)),
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::Update)),
+        ]), 'main');
+
+        // The number the host gives the account on its first write, kept from then on (`AdministratorIdentifiers::of()`).
+        $this->connection()->executeStatement('INSERT INTO '.AdministratorIdentifiers::TABLE.' (user_identifier) VALUES (?) ON DUPLICATE KEY UPDATE user_identifier = user_identifier', ['editor-pages']);
+
+        return (int) $this->connection()->fetchOne('SELECT id FROM '.AdministratorIdentifiers::TABLE.' WHERE user_identifier = ?', ['editor-pages']);
+    }
+
+    protected function pageContentRows(): PageContentRows
+    {
+        return $this->testService(PageContentRows::class);
+    }
+
+    protected function sendFormWithFiles(string $url, array $parameters, array $files): int
+    {
+        $this->client->request('POST', $url, $parameters, $files, ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+
+        return $this->client->getResponse()->getStatusCode();
+    }
+
     protected function datePageCreation(int $page, string $at): void
     {
         $this->connection()->executeStatement('UPDATE '.DbalPageRows::TABLE.' SET created_at = ? WHERE id = ?', [$at, $page]);
@@ -348,7 +385,7 @@ final class PageScreenTest extends WebTestCase
 
     private function clean(): void
     {
-        foreach (['cms_setting', 'cms_page_document_i18n', 'cms_page_document', DbalPageRows::TEXTS, DbalPageRows::TABLE, DbalPageTagRows::TABLE, DbalPageTypeRows::TEXTS, DbalPageTypeRows::TABLE, AdministratorIdentifiers::TABLE, 'cms_address'] as $table) {
+        foreach (['cms_setting', 'cms_page_document_i18n', 'cms_page_document', DbalPageRows::TEXTS, DbalPageRows::TABLE, DbalPageTagRows::TABLE, DbalPageTypeRows::TEXTS, DbalPageTypeRows::TABLE, AdministratorIdentifiers::TABLE, 'cms_address', DbalMediaTags::LINK_TABLE, DbalMediaLibrary::TEXT_TABLE, DbalMediaLibrary::TABLE, DbalMediaTags::TABLE] as $table) {
             $this->connection()->executeStatement('DELETE FROM '.$table);
         }
     }

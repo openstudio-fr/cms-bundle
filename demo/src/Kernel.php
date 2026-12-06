@@ -356,6 +356,8 @@ final class Kernel extends BaseKernel
                     'editor-pages-no-delete' => ['password' => 'editor', 'roles' => ['ROLE_CMS_PAGE_VIEW', 'ROLE_CMS_PAGE_UPDATE', 'ROLE_CMS_PAGE_PUBLISH_VIEW', 'ROLE_CMS_PAGE_PUBLISH_UPDATE']],
                     // Looks at the pages and changes them, and only looks at their publication (what a profile that read the pages got when the right was split).
                     'editor-pages-no-publish' => ['password' => 'editor', 'roles' => ['ROLE_CMS_PAGE_VIEW', 'ROLE_CMS_PAGE_UPDATE', 'ROLE_CMS_PAGE_PUBLISH_VIEW']],
+                    // Looks at the pages and changes them, and only looks at the media (the page form offers it no upload).
+                    'editor-pages-no-media-add' => ['password' => 'editor', 'roles' => ['ROLE_CMS_PAGE_VIEW', 'ROLE_CMS_PAGE_UPDATE', 'ROLE_CMS_MEDIA_VIEW']],
                     // The screens of the components: the settings alone, the settings changed (no custom code), the settings and the pages looked at.
                     'editor-settings' => ['password' => 'editor', 'roles' => ['ROLE_CMS_SETTINGS_VIEW', 'ROLE_CMS_SETTINGS_UPDATE']],
                     'viewer-settings-pages' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_SETTINGS_VIEW', 'ROLE_CMS_PAGE_VIEW']],
