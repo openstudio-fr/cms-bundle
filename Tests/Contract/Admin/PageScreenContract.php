@@ -22,8 +22,11 @@ use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageForm;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
+use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -77,6 +80,42 @@ trait PageScreenContract
 
     /** @return array{string, string} two locales the site offers, the one the screen opens in first */
     abstract protected function twoLocales(): array;
+
+    /** The access of the administrator signed in: the pages and their publication, changed but never moved to the bin. */
+    abstract protected function signInAsEditorOfPagesWhoMayNotDelete(): void;
+
+    /** The access of the administrator signed in: the pages changed, their publication only looked at. */
+    abstract protected function signInAsEditorOfPagesWhoMayNotPublish(): void;
+
+    /** The page was created at this instant (`Y-m-d H:i:s`), in the host's time zone. */
+    abstract protected function datePageCreation(int $page, string $at): void;
+
+    /** The page was last changed at this instant: the change of its contents is put far back, so this is the latest. */
+    abstract protected function datePageLastChange(int $page, string $at): void;
+
+    /** The page went to the bin at this instant. */
+    abstract protected function datePageDeletion(int $page, string $at): void;
+
+    /** An administrator the screens call "<first name> <last name>"; returns the number the pages keep them by. */
+    abstract protected function givenAnAccountNamed(string $firstName, string $lastName): int;
+
+    /** The page is recorded as last changed by this account. */
+    abstract protected function pageLastChangedBy(int $page, int $account): void;
+
+    /** The account is gone: the pages still carry its number. */
+    abstract protected function removeTheAccount(int $account): void;
+
+    abstract protected function pageTypeWriter(): PageTypeWriter;
+
+    abstract protected function settingStore(): SettingStore;
+
+    /**
+     * A text of the catalogue of the screens, in the language the screens speak (the language of the administrator's
+     * session or request, which is not always the language of the pages being edited).
+     *
+     * @param array<string, int|string> $parameters
+     */
+    abstract protected function say(string $message, array $parameters = []): string;
 
     public function testTheTreeIsOpenOnASmallSiteAndFoldedWhenTheEditorChoosesIt(): void
     {
@@ -680,9 +719,277 @@ trait PageScreenContract
         self::assertSame([$other], $this->rowsOf($this->openScreen(self::PAGES)));
     }
 
-    private function givenPage(string $title, int $parent = 0, ?int $tag = null, bool $published = false, bool $content = false, bool $deleted = false, bool $visible = true): int
+    public function testTheListKeepsThePagesOfATagAndOfATypeAndTheRowsKeepThem(): void
     {
-        $id = $this->pageWriter()->saveDraft(null, $this->locale(), new PageDraft(title: $title), new PageForm(parent: $parent, tagId: $tag, visible: (int) $visible));
+        $news = $this->pageTags()->add('Filter news');
+        $this->pageTypeWriter()->add('filter-recipe');
+        $this->pageTypeWriter()->describe('filter-recipe', $this->locale(), 'Filter recipe', null, null);
+        $taggedRecipe = $this->givenPage('Screenfilter soup', tag: $news->id, type: 'filter-recipe');
+        $taggedPlain = $this->givenPage('Screenfilter news', tag: $news->id);
+        $untaggedRecipe = $this->givenPage('Screenfilter stew', type: 'filter-recipe');
+        $untaggedPlain = $this->givenPage('Screenfilter about');
+
+        $screen = $this->openScreen(\sprintf('%s?tag=%d&type=filter-recipe', self::PAGES, $news->id));
+
+        self::assertSame([$taggedRecipe], $this->rowsOf($screen), 'Both filters on: the pages of the tag and of the type.');
+        self::assertSame((string) $news->id, $screen->filterXPath('//select[@id="cms-pages-tag"]/option[@selected]')->attr('value'), 'The tag select shows the tag kept.');
+        self::assertSame('filter-recipe', $screen->filterXPath('//select[@id="cms-pages-type"]/option[@selected]')->attr('value'), 'The type select shows the type kept.');
+        self::assertSame(1, $screen->filterXPath('//label[@for="cms-pages-tag"]')->count(), 'The tag select has its label.');
+        self::assertSame(1, $screen->filterXPath('//label[@for="cms-pages-type"]')->count(), 'The type select has its label.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-pages-flat-list"]')->count(), 'The result line says the tree is off.');
+        $chips = $this->chipsOf($screen);
+        self::assertArrayHasKey($this->say('Tag: %name%', ['%name%' => 'Filter news']), $chips);
+        self::assertArrayHasKey($this->say('Type: %name%', ['%name%' => 'Filter recipe']), $chips);
+
+        parse_str((string) parse_url($chips[$this->say('Tag: %name%', ['%name%' => 'Filter news'])], \PHP_URL_QUERY), $withoutTag);
+        self::assertArrayNotHasKey('tag', $withoutTag, 'Removing the chip of the tag removes the tag.');
+        self::assertSame('filter-recipe', $withoutTag['type'] ?? null, 'And keeps the type.');
+
+        self::assertSame([$taggedRecipe, $untaggedRecipe], $this->rowsOf($this->openScreen(self::PAGES.'?type=filter-recipe')), 'The type alone keeps its pages, tagged or not.');
+        self::assertSame([$untaggedPlain, $taggedPlain], $this->rowsOf($this->openScreen(self::PAGES.'?type=default')), 'The default type keeps the pages of no other type.');
+
+        $row = $screen->filterXPath(\sprintf('//*[@data-testid="cms-page-row-%d"]', $taggedRecipe));
+        $actions = $row->filterXPath('.//form')->each(static fn (Crawler $form): string => (string) $form->attr('action'));
+        self::assertNotEmpty($actions, 'The row has actions.');
+
+        foreach ($actions as $action) {
+            parse_str((string) parse_url($action, \PHP_URL_QUERY), $query);
+            self::assertSame((string) $news->id, $query['tag'] ?? null, $action.' drops the tag.');
+            self::assertSame('filter-recipe', $query['type'] ?? null, $action.' drops the type.');
+        }
+    }
+
+    public function testThePagesWithoutATagHaveTheirChip(): void
+    {
+        $news = $this->pageTags()->add('Filter news');
+        $tagged = $this->givenPage('Untagged tagged', tag: $news->id);
+        $untagged = $this->givenPage('Untagged plain');
+
+        $screen = $this->openScreen(self::PAGES.'?tag=none');
+
+        self::assertSame([$untagged], $this->rowsOf($screen));
+        self::assertNotContains($tagged, $this->rowsOf($screen));
+        self::assertSame('none', $screen->filterXPath('//select[@id="cms-pages-tag"]/option[@selected]')->attr('value'));
+        self::assertArrayHasKey($this->say('Without a tag'), $this->chipsOf($screen));
+    }
+
+    public function testThePeriodAndTheAuthorsAreOfferedAndNamedInChips(): void
+    {
+        $jeanne = $this->givenAnAccountNamed('Jeanne', 'Martin');
+        $gone = $this->givenAnAccountNamed('Gone', 'Away');
+        $before = $this->givenPage('Screenperiod before');
+        $first = $this->givenPage('Screenperiod first');
+        $kept = $this->givenPage('Screenperiod kept');
+        $last = $this->givenPage('Screenperiod last');
+        $after = $this->givenPage('Screenperiod after');
+        $other = $this->givenPage('Screenperiod other');
+
+        foreach ([[$before, '2026-01-31 23:59:59'], [$first, '2026-02-01 00:00:00'], [$kept, '2026-02-03 12:00:00'], [$last, '2026-02-10 23:59:59'], [$after, '2026-02-11 00:00:00'], [$other, '2026-02-03 12:00:00']] as [$page, $at]) {
+            $this->datePageCreation($page, $at);
+            $this->pageLastChangedBy($page, $page === $other ? $gone : $jeanne);
+        }
+
+        $this->removeTheAccount($gone);
+
+        $screen = $this->openScreen(self::PAGES.'?date=created&from=2026-02-01&to=2026-02-10');
+
+        self::assertSame([$first, $kept, $last, $other], $this->rowsOf($screen), 'The two days are kept whole, the days around them are not.');
+        self::assertSame('created', $screen->filterXPath('//select[@id="cms-pages-date"]/option[@selected]')->attr('value'));
+        self::assertSame('2026-02-01', $screen->filterXPath('//input[@id="cms-pages-from"]')->attr('value'));
+        self::assertSame('2026-02-10', $screen->filterXPath('//input[@id="cms-pages-to"]')->attr('value'));
+
+        $screen = $this->openScreen(\sprintf('%s?date=created&from=2026-02-01&to=2026-02-10&author=%d', self::PAGES, $jeanne));
+
+        self::assertSame([$first, $kept, $last], $this->rowsOf($screen), 'The period and the author together.');
+        self::assertSame((string) $jeanne, $screen->filterXPath('//select[@id="cms-pages-author"]/option[@selected]')->attr('value'));
+
+        foreach (['date', 'from', 'to', 'author'] as $control) {
+            self::assertSame(1, $screen->filterXPath(\sprintf('//label[@for="cms-pages-%s"]', $control))->count(), \sprintf('The %s control has its label.', $control));
+        }
+
+        $options = $screen->filterXPath('//select[@id="cms-pages-author"]/option')->each(static fn (Crawler $option): string => trim($option->text('')));
+        self::assertContains('Jeanne Martin', $options, 'The menu names the accounts.');
+        self::assertContains($this->say('Deleted account #%id%', ['%id%' => (string) $gone]), $options, 'An account deleted since is named by its number.');
+
+        $chips = $this->chipsOf($screen);
+        $period = $this->say('%date%: %period%', ['%date%' => $this->say('Creation date'), '%period%' => $this->say('from %from% to %to%', ['%from%' => '01/02/2026', '%to%' => '10/02/2026'])]);
+        self::assertArrayHasKey($period, $chips, 'A chip names the period.');
+        self::assertArrayHasKey($this->say('Last changed by %name%', ['%name%' => 'Jeanne Martin']), $chips, 'A chip names the author.');
+
+        parse_str((string) parse_url($chips[$this->say('Last changed by %name%', ['%name%' => 'Jeanne Martin'])], \PHP_URL_QUERY), $withoutAuthor);
+        self::assertArrayNotHasKey('author', $withoutAuthor);
+        self::assertSame(['created', '2026-02-01', '2026-02-10'], [$withoutAuthor['date'] ?? null, $withoutAuthor['from'] ?? null, $withoutAuthor['to'] ?? null], 'Removing one chip keeps the other.');
+
+        $goneScreen = $this->openScreen(\sprintf('%s?author=%d', self::PAGES, $gone));
+
+        self::assertSame([$other], $this->rowsOf($goneScreen), 'A deleted account still filters its pages.');
+        self::assertArrayHasKey($this->say('Last changed by %name%', ['%name%' => $this->say('Deleted account #%id%', ['%id%' => (string) $gone])]), $this->chipsOf($goneScreen));
+    }
+
+    public function testTheHeadersSortAndReverseAndTheChipGivesTheTreeBack(): void
+    {
+        $beta = $this->givenPage('Headercase Beta');
+        $alpha = $this->givenPage('Headercase Alpha');
+        $gamma = $this->givenPage('Headercase Gamma');
+        $this->datePageLastChange($beta, '2026-04-01 10:00:00');
+        $this->datePageLastChange($alpha, '2026-02-01 10:00:00');
+        $this->datePageLastChange($gamma, '2026-03-01 10:00:00');
+
+        $tree = $this->openScreen(self::PAGES.'?q=Headercase');
+        self::assertSame(0, $tree->filterXPath('//th[@aria-sort]')->count(), 'The tree is sorted by nothing.');
+        self::assertSame(['q' => 'Headercase', 'sort' => 'title'], $this->stateOf((string) $tree->filterXPath('//*[@data-testid="cms-pages-sort-title"]')->attr('href')));
+        self::assertSame(['q' => 'Headercase', 'sort' => 'modified'], $this->stateOf((string) $tree->filterXPath('//*[@data-testid="cms-pages-sort-modified"]')->attr('href')));
+
+        $byTitle = $this->openScreen(self::PAGES.'?q=Headercase&sort=title');
+        self::assertSame([$alpha, $beta, $gamma], $this->rowsOf($byTitle), 'A to Z.');
+        self::assertSame('ascending', $byTitle->filterXPath('//th[@aria-sort]')->attr('aria-sort'));
+        self::assertSame(1, $byTitle->filterXPath('//th[@aria-sort]//*[@data-testid="cms-pages-sort-title"]')->count(), 'The title header says it sorts the list.');
+        self::assertSame(['dir' => 'desc', 'q' => 'Headercase', 'sort' => 'title'], $this->stateOf((string) $byTitle->filterXPath('//*[@data-testid="cms-pages-sort-title"]')->attr('href')), 'A second click reverses the order.');
+        self::assertSame(['dir' => 'desc', 'q' => 'Headercase', 'sort' => 'title'], $this->stateOf((string) $byTitle->filterXPath('//*[@data-testid="cms-pages-sort-reverse"]')->attr('href')));
+        self::assertSame('title', $byTitle->filterXPath('//select[@id="cms-pages-sort"]/option[@selected]')->attr('value'), 'The select shows the sort.');
+        self::assertSame(1, $byTitle->filterXPath('//*[@data-testid="cms-pages-flat-list"]')->count(), 'A sort makes the list flat.');
+
+        $chip = $byTitle->filterXPath('//*[@data-testid="cms-pages-sort-chip"]');
+        self::assertSame(1, $chip->count(), 'The sort has its chip.');
+        self::assertStringContainsString($this->say('Sorted by title, A to Z'), $chip->text(''));
+        self::assertSame(['q' => 'Headercase'], $this->stateOf((string) $chip->attr('href')), 'Removing the chip gives the tree back.');
+
+        $reversed = $this->openScreen(self::PAGES.'?q=Headercase&sort=title&dir=desc');
+        self::assertSame([$gamma, $beta, $alpha], $this->rowsOf($reversed), 'Z to A.');
+        self::assertSame('descending', $reversed->filterXPath('//th[@aria-sort]')->attr('aria-sort'));
+        self::assertStringContainsString($this->say('Sorted by title, Z to A'), $reversed->filterXPath('//*[@data-testid="cms-pages-sort-chip"]')->text(''));
+
+        $byDate = $this->openScreen(self::PAGES.'?q=Headercase&sort=modified');
+        self::assertSame([$beta, $gamma, $alpha], $this->rowsOf($byDate), 'A date starts from the latest.');
+        self::assertSame('descending', $byDate->filterXPath('//th[@aria-sort]')->attr('aria-sort'));
+        self::assertSame(['dir' => 'asc', 'q' => 'Headercase', 'sort' => 'modified'], $this->stateOf((string) $byDate->filterXPath('//*[@data-testid="cms-pages-sort-modified"]')->attr('href')));
+        self::assertSame(['q' => 'Headercase', 'sort' => 'title'], $this->stateOf((string) $byDate->filterXPath('//*[@data-testid="cms-pages-sort-title"]')->attr('href')), 'Another header starts its own order.');
+        self::assertSame([$alpha, $gamma, $beta], $this->rowsOf($this->openScreen(self::PAGES.'?q=Headercase&sort=modified&dir=asc')), 'Oldest first.');
+    }
+
+    public function testTheRowActionsKeepTheSortAndComeBackToIt(): void
+    {
+        $page = $this->givenPage('Rowsortcase page');
+        $screen = $this->openScreen(self::PAGES.'?q=Rowsortcase&sort=title&dir=desc');
+        $row = $screen->filterXPath(\sprintf('//*[@data-testid="cms-page-row-%d"]', $page));
+        self::assertSame(1, $row->count());
+
+        $actions = $row->filterXPath('.//form')->each(static fn (Crawler $form): string => (string) $form->attr('action'));
+        self::assertNotEmpty($actions, 'The row has actions.');
+
+        foreach ($actions as $action) {
+            parse_str((string) parse_url($action, \PHP_URL_QUERY), $query);
+            self::assertSame('title', $query['sort'] ?? null, $action.' drops the sort.');
+            self::assertSame('desc', $query['dir'] ?? null, $action.' drops the direction.');
+        }
+
+        $this->post($screen, $this->editUrl($page).'/visibility');
+
+        parse_str((string) parse_url($this->lastLocation(), \PHP_URL_QUERY), $back);
+        self::assertSame('title', $back['sort'] ?? null, 'Hiding a page comes back to the sorted list.');
+        self::assertSame('desc', $back['dir'] ?? null);
+
+        $link = $row->filterXPath(\sprintf('.//a[contains(@href, "/admin/cms/pages/%d?") and not(contains(@href, "/content"))]', $page))->first();
+        self::assertSame(1, $link->count(), 'The row links to the settings of its page.');
+        parse_str((string) parse_url((string) $link->attr('href'), \PHP_URL_QUERY), $edit);
+        parse_str((string) ($edit['return'] ?? ''), $return);
+        ksort($return);
+        self::assertSame(['dir' => 'desc', 'q' => 'Rowsortcase', 'sort' => 'title'], $return, 'The settings lead back to the sorted list.');
+    }
+
+    public function testTheBulkBinTakesTheRightToDeletePages(): void
+    {
+        $page = $this->givenPage('Lot gardée');
+        $this->signInAsEditorOfPagesWhoMayNotDelete();
+        $token = $this->bulkToken();
+
+        self::assertSame(403, $this->sendRequest('POST', self::PAGES.'/bulk', ['_token' => $token, 'action' => 'trash', 'confirmed' => '1', 'pages' => [(string) $page]]));
+        self::assertSame(0, $this->binnedAmong([$page]), 'Nothing went to the bin.');
+
+        self::assertSame(302, $this->sendRequest('POST', self::PAGES.'/bulk', ['_token' => $token, 'action' => 'hide', 'pages' => [(string) $page]]), 'Hiding takes the right to publish, not the right to delete.');
+    }
+
+    public function testWhatShowsOnTheSiteTakesTheRightToPublish(): void
+    {
+        $page = $this->givenPage('Lot écrite', published: true);
+        $this->signInAsEditorOfPagesWhoMayNotPublish();
+
+        $menu = $this->openScreen(self::PAGES.'?q=Lot')->filterXPath('//select[@id="cms-pages-bulk-action"]/option')->each(static fn (Crawler $option): string => (string) $option->attr('value'));
+        self::assertSame([], array_values(array_intersect(['show', 'hide', 'publish', 'unpublish'], $menu)), 'What the profile may not do is not offered.');
+        self::assertNotContains('trash', $menu, 'The bin takes the right to delete, which this profile has not.');
+        $token = $this->bulkToken();
+
+        foreach (['show', 'hide', 'publish', 'unpublish'] as $action) {
+            self::assertSame(403, $this->sendRequest('POST', self::PAGES.'/bulk', ['_token' => $token, 'action' => $action, 'confirmed' => '1', 'pages' => [(string) $page]]), $action);
+        }
+
+        self::assertSame(1, $this->pageRows()->find($page)?->visible);
+        self::assertSame(PageStatus::Published, $this->statusOf($page), 'Still online.');
+    }
+
+    public function testEachRowOfTheBinShowsTheTitleTheDayOfTheDeletionTheTimeLeftAndWhetherItComesBack(): void
+    {
+        // Not the default: a screen that counted from a retention of its own would show other days left.
+        $this->settingStore()->set(CmsSettings::TRASH_RETENTION_DAYS, '40');
+        $retention = 40;
+
+        $parent = $this->givenPage('Bin screen parent');
+        $child = $this->givenPage('Bin screen child', $parent);
+        $lone = $this->givenPage('Bin screen lone');
+        $soon = $this->givenPage('Bin screen soon');
+        $overdue = $this->givenPage('Bin screen overdue');
+
+        foreach ([$soon, $overdue, $parent, $lone] as $page) {
+            $this->pageWriter()->moveToTrash($page);
+        }
+
+        $deleted = new \DateTimeImmutable('-3 days');
+        $this->datePageDeletion($lone, $deleted->format('Y-m-d H:i:s'));
+        $this->datePageDeletion($soon, (new \DateTimeImmutable(\sprintf('-%d days', $retention - 5)))->format('Y-m-d H:i:s'));
+        $this->datePageDeletion($overdue, (new \DateTimeImmutable(\sprintf('-%d days', $retention + 10)))->format('Y-m-d H:i:s'));
+
+        $screen = $this->openScreen(self::PAGES.'/trash');
+        $rows = $this->binRowsOf($screen);
+
+        self::assertSame(
+            [$deleted->format('d/m/Y H:i'), (string) ($retention - 3)],
+            [$rows['Bin screen lone']['cells'][1], preg_replace('/\D/', '', $rows['Bin screen lone']['cells'][2])],
+            'The day of the deletion, and the days left of the retention.',
+        );
+        self::assertSame((string) ($retention - 35), preg_replace('/\D/', '', $rows['Bin screen soon']['cells'][2]));
+        self::assertSame(['text-muted', 'text-warning-emphasis', 'text-danger-emphasis'], [
+            $rows['Bin screen lone']['color'],
+            $rows['Bin screen soon']['color'],
+            $rows['Bin screen overdue']['color'],
+        ], 'The time left is muted, a warning in the last week, and urgent when the next clean-up takes the page.');
+        self::assertSame(1, $rows['Bin screen lone']['restore']->count(), 'A page binned alone comes back by its own button.');
+        self::assertStringContainsString(\sprintf('/admin/cms/pages/%d/restore', $lone), (string) $rows['Bin screen lone']['restore']->attr('action'));
+        self::assertSame(0, $rows['Bin screen child']['restore']->count(), 'A page binned with its parent comes back with it.');
+        self::assertSame(1, $rows['Bin screen parent']['restore']->count());
+        self::assertSame(
+            (string) $this->adminPages()->countLive(),
+            trim($screen->filterXPath('//*[@data-testid="cms-trash-back"]//*[contains(concat(" ", normalize-space(@class), " "), " badge ")]')->text('')),
+            'The way back says how many pages are on the site.',
+        );
+    }
+
+    public function testAPageCannotComeBackUnderAParentThatIsStillInTheBin(): void
+    {
+        $parent = $this->givenPage('Parent en corbeille');
+        $child = $this->givenPage('Enfant seul', $parent);
+        $this->pageWriter()->moveToTrash($parent);
+        $bin = $this->openScreen(self::PAGES.'/trash');
+        self::assertSame(0, $bin->filterXPath(\sprintf('//form[contains(@action, "/admin/cms/pages/%d/restore")]', $child))->count(), 'The bin offers no button for it.');
+
+        self::assertSame(400, $this->sendRequest('POST', $this->editUrl($child).'/restore', [], $this->scriptRequest($bin)), 'A restore posted all the same is refused.');
+
+        self::assertStringContainsString('Restore the parent page first', $this->lastBody(), 'With the message of the screen.');
+        self::assertNotNull($this->adminPages()->findDeleted($child), 'The page is still in the bin.');
+    }
+
+    private function givenPage(string $title, int $parent = 0, ?int $tag = null, bool $published = false, bool $content = false, bool $deleted = false, bool $visible = true, string $type = 'default'): int
+    {
+        $id = $this->pageWriter()->saveDraft(null, $this->locale(), new PageDraft(title: $title), new PageForm(parent: $parent, tagId: $tag, pageType: $type, visible: (int) $visible));
 
         if ($published || $content) {
             $this->pageWriter()->saveContent($id, $this->locale(), Document::richText(\sprintf('<h1>%s</h1><p>Written for the test.</p>', $title)));
@@ -769,6 +1076,53 @@ trait PageScreenContract
         self::assertSame(1, $meta->count(), 'The layout renders no token for the scripts.');
 
         return ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_X_CSRF_TOKEN' => (string) $meta->attr('content')];
+    }
+
+    /**
+     * @return array<string, string> the address removing each chip of the list, by its label
+     */
+    private function chipsOf(Crawler $screen): array
+    {
+        $chips = [];
+
+        $screen->filterXPath('//*[@data-testid="cms-pages-active-filters"]//a[contains(concat(" ", normalize-space(@class), " "), " badge ")]')->each(static function (Crawler $chip) use (&$chips): void {
+            $hidden = $chip->filterXPath('.//*[contains(concat(" ", normalize-space(@class), " "), " visually-hidden ")]');
+            $label = trim(0 < $hidden->count() ? str_replace($hidden->text(''), '', $chip->text('')) : $chip->text(''));
+            $chips[$label] = (string) $chip->attr('href');
+        });
+
+        return $chips;
+    }
+
+    /**
+     * The state of the list an address gives (filters, sort), without the language, by key.
+     *
+     * @return array<string, mixed>
+     */
+    private function stateOf(string $url): array
+    {
+        parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
+        unset($query['edit_language_id'], $query['edit_locale']);
+        ksort($query);
+
+        return $query;
+    }
+
+    /**
+     * @return array<string, array{cells: list<string>, color: string, restore: Crawler}> the rows of the bin, by the title shown
+     */
+    private function binRowsOf(Crawler $screen): array
+    {
+        $rows = [];
+
+        foreach ($screen->filterXPath('//tbody/tr') as $node) {
+            $row = new Crawler($node);
+            $cells = $row->filterXPath('.//td')->each(static fn (Crawler $cell): string => trim((string) preg_replace('/\s+/', ' ', $cell->text(''))));
+            $color = (string) $row->filterXPath('.//td[3]//span')->first()->attr('class');
+            $rows[$cells[0]] = ['cells' => $cells, 'color' => explode(' ', $color)[0], 'restore' => $row->filterXPath('.//form[contains(@action, "/restore")]')];
+        }
+
+        return $rows;
     }
 
     /** @return list<string> every number written in a text, in order */

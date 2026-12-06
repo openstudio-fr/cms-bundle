@@ -14,25 +14,33 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Page;
 
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Document\PageDocument;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentRepository;
 use OpenStudio\CmsBundle\Page\PageTagWriter;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\LinkedPagesScreenContract;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\PageDocumentScreenContract;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\PageScreenContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
+use Thelia\Model\AdminQuery;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use TheliaCMS\Http\Admin\TheliaAdminAssets;
+use TheliaCMS\Model\Map\CmsPageContentTableMap;
+use TheliaCMS\Model\Map\CmsPageTableMap;
 use TheliaCMS\Page\Document\PropelPageDocuments;
 use TheliaCMS\Page\PropelPageRows;
+use TheliaCMS\Settings\ModuleConfigSettingStore;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 use TheliaCMS\Tests\Support\TheliaLocalFiles;
 
@@ -122,6 +130,73 @@ final class PageScreenTest extends AdminScreenTestCase
         ]));
     }
 
+    protected function signInAsEditorOfPagesWhoMayNotDelete(): void
+    {
+        $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
+            CmsResources::PAGE => [AccessManager::VIEW, AccessManager::UPDATE],
+            CmsResources::PAGE_PUBLISH => [AccessManager::VIEW, AccessManager::UPDATE],
+        ]));
+    }
+
+    protected function signInAsEditorOfPagesWhoMayNotPublish(): void
+    {
+        $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([
+            CmsResources::PAGE => [AccessManager::VIEW, AccessManager::UPDATE],
+            // Split from the pages, a profile that only read them has VIEW here.
+            CmsResources::PAGE_PUBLISH => [AccessManager::VIEW],
+        ]));
+    }
+
+    protected function datePageCreation(int $page, string $at): void
+    {
+        $this->getPropelConnection()->prepare('UPDATE cms_page SET created_at = ? WHERE id = ?')->execute([$at, $page]);
+        $this->forgetThePages();
+    }
+
+    protected function datePageLastChange(int $page, string $at): void
+    {
+        $this->getPropelConnection()->prepare('UPDATE cms_page SET updated_at = ? WHERE id = ?')->execute([$at, $page]);
+        $this->getPropelConnection()->prepare('UPDATE cms_page_content SET updated_at = ? WHERE page_id = ?')->execute(['2000-01-01 00:00:00', $page]);
+        $this->forgetThePages();
+    }
+
+    protected function datePageDeletion(int $page, string $at): void
+    {
+        $this->getPropelConnection()->prepare('UPDATE cms_page SET deleted_at = ? WHERE id = ?')->execute([$at, $page]);
+        $this->forgetThePages();
+    }
+
+    protected function givenAnAccountNamed(string $firstName, string $lastName): int
+    {
+        return (int) (new FixtureFactory($this->getPropelConnection()))->admin(['firstname' => $firstName, 'lastname' => $lastName])->getId();
+    }
+
+    protected function pageLastChangedBy(int $page, int $account): void
+    {
+        $this->getPropelConnection()->prepare('UPDATE cms_page SET updated_by = ? WHERE id = ?')->execute([$account, $page]);
+        $this->forgetThePages();
+    }
+
+    protected function removeTheAccount(int $account): void
+    {
+        AdminQuery::create()->findPk($account)?->delete();
+    }
+
+    protected function pageTypeWriter(): PageTypeWriter
+    {
+        return $this->getService(PageTypeWriter::class);
+    }
+
+    protected function settingStore(): SettingStore
+    {
+        return $this->getService(ModuleConfigSettingStore::class);
+    }
+
+    protected function say(string $message, array $parameters = []): string
+    {
+        return $this->getService(TranslatorInterface::class)->trans($message, $parameters, TranslationDomain::NAME);
+    }
+
     protected function pageRows(): PageRows
     {
         return $this->getService(PropelPageRows::class);
@@ -167,5 +242,12 @@ final class PageScreenTest extends AdminScreenTestCase
     protected function documentFileExists(PageDocument $document): bool
     {
         return is_file(TheliaLocalFiles::documents()->path($document->file));
+    }
+
+    /** What was written in SQL behind the instance pool would be handed back as it was. */
+    private function forgetThePages(): void
+    {
+        CmsPageTableMap::clearInstancePool();
+        CmsPageContentTableMap::clearInstancePool();
     }
 }
