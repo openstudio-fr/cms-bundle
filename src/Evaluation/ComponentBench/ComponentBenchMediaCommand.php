@@ -32,22 +32,33 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 final class ComponentBenchMediaCommand extends Command
 {
+    private readonly string $defaultDirectory;
+
     public function __construct(
         private readonly BenchMediaImporter $importer,
+        ?string $defaultDirectory = null,
     ) {
+        $this->defaultDirectory = $defaultDirectory ?? BenchMediaImporter::defaultDirectory();
+
         parent::__construct();
     }
 
     protected function configure(): void
     {
         $this
-            ->addOption('dir', null, InputOption::VALUE_REQUIRED, 'The folder of the files and of its manifest.json.', BenchMediaImporter::defaultDirectory())
+            ->addOption('dir', null, InputOption::VALUE_REQUIRED, 'The folder of the files and of its manifest.json.', $this->defaultDirectory)
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Says what would be imported, and imports nothing.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $dryRun = (bool) $input->getOption('dry-run');
+
+        if ($this->defaultDirectory === $input->getOption('dir') && !is_dir($this->defaultDirectory)) {
+            $output->writeln('<error>The media of the bench are in the repository openstudio-fr/cms-bundle (a clone of it), not in the installed package: run this command from a clone, or give the folder of the media with --dir.</error>');
+
+            return Command::FAILURE;
+        }
 
         try {
             $report = $this->importer->import((string) $input->getOption('dir'), $dryRun);

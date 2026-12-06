@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Unit\Module;
 
-use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use PHPUnit\Framework\TestCase;
+use TheliaCMS\Tests\Support\RepositoryFiles;
 
 /**
  * The bundle is tested without the module, and its demonstration host compares the tables of the Symfony adapter to
@@ -25,7 +25,7 @@ final class SchemaReferenceTest extends TestCase
 {
     public function testTheCopyOfTheBundleIsTheFileOfTheModuleByteForByte(): void
     {
-        $reference = BundleFiles::path('Tests/Fixtures/storage/TheliaMain.sql');
+        $reference = RepositoryFiles::path('Tests/Fixtures/storage/TheliaMain.sql');
         $schema = \dirname(__DIR__, 3).'/Config/TheliaMain.sql';
 
         self::assertFileExists($reference);

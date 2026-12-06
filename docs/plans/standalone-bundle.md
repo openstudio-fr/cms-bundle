@@ -3343,8 +3343,13 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
 - Rule: a published tag is never moved nor set again; a mistake is fixed by the next version. A publication is checked on
   `repo.packagist.org/p2/openstudio/cms-bundle.json` (stable versions) and `cms-bundle~dev.json`: the package page and
   `packagist.org/packages/openstudio/cms-bundle.json` are cached by the CDN for up to 12 hours and list deleted versions.
-- Left to the lot: the demonstration host installs the tag from Packagist alone, a fresh Thelia host installs the module
-  over it, the Phoenix bridge requires the pre-release (a merge request the developer merges).
+- Results. (b) The demonstration host installs `^1.0@alpha` from Packagist alone (the archive of the tag, not a link:
+  `installation-source` `dist`): 2401 tests, 3 red, which compare the place of the bundle to the root of the repository
+  (`OpenStudioCmsBundleTest:50`, `ThemeLoaderTest:45`, `FrontThemeServiceTest:32`, through `demo/src/Kernel.php:277`):
+  expected. (c) A fresh Thelia host on `1.0.0-alpha.2` died at boot (Flex, lot 8D3); on `1.0.0-alpha.3` it boots with the
+  line Flex writes: unit 713, integration 3857, with the three reads of the repository that lot 8D4 corrects. (d) The
+  Phoenix bridge requires `openstudio/cms-bundle:^1.0@alpha` from Packagist (merge request merged on 2026-12-06, pipeline
+  green, the deploy key removed).
 
 ### The bundle with no configuration (lot 8D3, 2026-12-06)
 
@@ -3387,6 +3392,27 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
   the first one found wins: no effect. The catalogue: the same files, domain and locales; effect only if Thelia's translator
   reads the framework's resources, and then with identical messages. Not proven on a Thelia host (the core is not read).
 - The proof on a fresh Thelia host is left to the orchestrator after the tag `1.0.0-alpha.3`.
+
+### Reads of the repository (lot 8D4, 2026-12-06)
+
+- The defect, seen on a fresh Thelia host with `1.0.0-alpha.3` installed from Packagist (1 unit test and 2 integration
+  errors): `BundleFiles::path()` is the folder of the installed bundle, and the archive leaves out `Tests/Fixtures`, `docs/`
+  and `thelia-module/Tests` (`.gitattributes`). In the CI and on the working host the installed bundle is the clone (a `path`
+  repository), so the same tests were green.
+- Two test files, three failing cases (`SchemaReferenceTest`: `Tests/Fixtures/storage/TheliaMain.sql`;
+  `ComponentBenchReplayTest`: `docs/evaluation/components/seed.json`, two cases) now go through
+  `thelia-module/Tests/Support/RepositoryFiles` (`TheliaCMS\Tests\Support\`), which finds the clone from its own file. No test
+  skips when the file is missing: the clone always has it. The other reads of `BundleFiles` target shipped folders
+  (`templates/`, `skills/`, `translations/`, `composer.json`) and want the served file: they stay (`OpenStudioCmsNamespaceTest`
+  among them). Inventory by grep over `thelia-module/Tests`, `Tests/Contract` and `Tests/Support` (`BundleFiles::`, `__DIR__`,
+  `dirname(`, the excluded folder names): no other read of an excluded path outside the clone.
+- Third read, in the code: `BenchMediaImporter::defaultDirectory()` is `docs/evaluation/components/media`, also left out of
+  the archive. `thelia_cms:component-bench:media` now fails, when it runs with that default and the folder is absent, with a
+  message that says the media of the bench are in the repository `openstudio-fr/cms-bundle` (a clone), not in the installed
+  package, and no exception. Where it reads in a clone is unchanged. Test: `ComponentBenchMediaCommandGuardTest` (unit of the
+  bundle).
+- Proof: `tools/measure/sabotage-8d4.py` (a mutation of the helper to a wrong folder, one of the command that removes the
+  guard).
 
 ## Contract of the head of a page (step 5)
 

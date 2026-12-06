@@ -20,7 +20,6 @@ use OpenStudio\CmsBundle\Evaluation\ComponentBench\ComponentOracle;
 use OpenStudio\CmsBundle\Evaluation\ComponentBench\TrialFiles;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
-use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
@@ -34,6 +33,7 @@ use TheliaCMS\Generation\PropelGenerationLedger;
 use TheliaCMS\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 use TheliaCMS\Tests\Support\FakeAiGateway;
+use TheliaCMS\Tests\Support\RepositoryFiles;
 
 /**
  * Replays the answers a round of the bench recorded (`Tests/Fixtures/component-bench/<round>/`)
@@ -64,7 +64,7 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
         ConfigQuery::write('store_name', self::STORE_NAME);
 
         // The rounds start from the seed: an `existing` or a `copy` names its components.
-        $seed = BundleFiles::path('docs/evaluation/components/seed.json');
+        $seed = RepositoryFiles::path('docs/evaluation/components/seed.json');
         $this->getService(SiteImporter::class)->import(SiteDocument::fromJson((string) file_get_contents($seed)), new ImportOptions());
     }
 
