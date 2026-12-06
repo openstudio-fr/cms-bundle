@@ -335,6 +335,11 @@ Exit: a tagged pre-release of the bundle installs alone in the demonstration hos
 it in a Thelia host; both suites green; each feature the annex marks `same` has been seen working in the
 demonstration host, and each one marked for the Thelia adapter in a Thelia host.
 Split into lots 8M to 8F on 2026-12-05: see "Split into packages, lot by lot (step 8)".
+Done on 2026-12-06 (lots 8M to 8F, pull requests 108 to 126), closed on the developer's word with the proof as it stands.
+`1.0.0-alpha.4` installs alone in the demonstration host from Packagist, the module on top of it in a fresh Thelia host,
+both suites green (8D, 8E1). Of the 413 lines of the annex: 208 seen working in their host, 159 in part, 3 by a unit test
+only, 11 that the demonstration host cannot show, 32 not in a Symfony host; none failed in the browser (column `Proof (8E)`
+of the annex, "The features one by one (lot 8E)").
 
 **9. Cutover.** `openstudio/cms-bundle` 1.0.0 on Packagist, then the only change to the TheliaCMS repository:
 a major release that requires the bundle and holds the Thelia adapter.
@@ -3477,7 +3482,8 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
   above say `same`; 578 says that `main` and `footer` are created on Thelia only, 670 that the check modes are values of
   `openstudio_cms.site`. 320 lines are in a Symfony host, 93 are not (341 and 69 before; the text said 341 where the lines gave
   344). Column: 208 seen, 159 in part, 3 by a unit test only, 11 not seen, 32 listed.
-- Left open by 8E, the step that takes each to be decided:
+- Left open by 8E (the developer's decision of 2026-12-06: the 32 lines listed come after 1.0.0, in 1.x versions; step 9 is
+  unchanged):
   - The 32 lines listed: on a Symfony host a site is neither exported nor imported, the activation creates no page and no menu,
     and the commands above do not exist (`list thelia_cms` on the demonstration host: `compare-runs`, `component-bench:media`,
     `forms:purge`, `pages:purge-trash`). Some of them are needed before a Symfony site can be moved or published from a script.

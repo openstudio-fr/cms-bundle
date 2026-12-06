@@ -13,7 +13,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | 5 | Public output: pages, default theme, head of a page, sitemap, read API, forms | Done |
 | 6 | Back-office screens, lot by lot (6A to 6I) | Done |
 | 7 | AI: writing a page from a brief on a Symfony host | Done |
-| 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | In progress: the bundle class, the names, the physical split and the pre-release (`1.0.0-alpha.4` on Packagist) are done; the features one by one (8E): of the lines of the annex, 208 seen working in their host, 159 in part, 11 not seen, 32 not in a Symfony host (column `Proof (8E)` of `docs/plans/standalone-bundle-features.md`) |
+| 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | Done: the pre-release `1.0.0-alpha.4` is on Packagist; each feature of the annex checked in its host (column `Proof (8E)` of `docs/plans/standalone-bundle-features.md`: 208 seen, 159 in part, 11 not seen, 32 not in a Symfony host) |
 | 9 | `openstudio/cms-bundle` 1.0.0 (stable) on Packagist, then the Thelia module requires it; the pre-releases `1.0.0-alpha.*` come before | Planned |
 
 ## Installing
@@ -104,10 +104,10 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | Behaviour | Today on `main` | Comes with |
 |---|---|---|
 | Purges (`openstudio_cms:maintenance:purge`, `thelia_cms:forms:purge`, `thelia_cms:pages:purge-trash`) | Served: answers to forms, pages past their time in the bin, prompts of the AI ledger, throttle rows | |
-| Export and import of a site (`thelia_cms:export`, `thelia_cms:import`) | Thelia only | Not planned yet |
-| Pages and menus created at the first activation (home page, legal pages, `main` and `footer` menus) | Thelia only: a Symfony host starts with no page and no menu | Not planned yet |
-| Publishing and rendering from the command line (`thelia_cms:publish`, `thelia_cms:render`, `thelia_cms:render-published`) | Thelia only | Not planned yet |
-| Other commands (`thelia_cms:generate`, `thelia_cms:translations:follow`, `thelia_cms:components:site-heading`, `thelia_cms:component-bench:run` and `:check`) | Thelia only; `thelia_cms:compare-runs` and `thelia_cms:component-bench:media` are served | Not planned yet |
+| Export and import of a site (`thelia_cms:export`, `thelia_cms:import`) | Thelia only | After 1.0.0, in a 1.x version |
+| Pages and menus created at the first activation (home page, legal pages, `main` and `footer` menus) | Thelia only: a Symfony host starts with no page and no menu | After 1.0.0, in a 1.x version |
+| Publishing and rendering from the command line (`thelia_cms:publish`, `thelia_cms:render`, `thelia_cms:render-published`) | Thelia only | After 1.0.0, in a 1.x version |
+| Other commands (`thelia_cms:generate`, `thelia_cms:translations:follow`, `thelia_cms:components:site-heading`, `thelia_cms:component-bench:run` and `:check`) | Thelia only; `thelia_cms:compare-runs` and `thelia_cms:component-bench:media` are served | After 1.0.0, in a 1.x version |
 
 ## Database
 
