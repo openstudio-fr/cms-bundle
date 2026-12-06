@@ -3482,6 +3482,20 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
   above say `same`; 578 says that `main` and `footer` are created on Thelia only, 670 that the check modes are values of
   `openstudio_cms.site`. 320 lines are in a Symfony host, 93 are not (341 and 69 before; the text said 341 where the lines gave
   344). Column: 208 seen, 159 in part, 3 by a unit test only, 11 not seen, 32 listed.
+- **8G: screen tests of Thelia played by the demonstration host.** The developer's decision of 2026-12-06: bring down the
+  `in part` lines of the `Proof (8E)` column by playing, as contract cases of `Tests/Contract/**` that both hosts run, what only
+  Thelia tests prove; five groups of the inventory, 37 lines aimed at.
+  - **8G1: ten simple cases of the page screens** (the `PageScreenContract`, played by `PageScreenTest` of the module and of the
+    demonstration host; annex lines in brackets): the tree opens itself up to 40 live pages and folds above (122), a search
+    result names the pages it sits under (124), `?visibility=` keeps the pages online or offline asked (126), the selection is
+    offered on the flat list only and lands back on it (133), a bulk tag replaces the former one and `set_tag=none` takes it off
+    (136), the bulk bin asks again and counts the pages under the selection once (137), the bulk publication asks again with what
+    will be refused then reports page by page (138), the title band is saved and shown again (155), an editor hides and shows a
+    page by the POST of `/visibility` (176), binning a page by the screen bins every page under it (196). Tests only, no code of
+    the core touched; `givenPage()` gained an optional `visible`. Sabotage `tools/measure/sabotage-8g1.py` (13 mutations of the
+    covered code, each red on both hosts: 26 runs, 26 red). Suites on the final head: bundle 3199, unit of the module 713,
+    integration 3870 (7 skipped, 1 incomplete; 3860 before), demonstration host 2439 (6 skipped; 2429 before), the ten cases
+    being the difference.
 - Left open by 8E (the developer's decision of 2026-12-06: the 32 lines listed come after 1.0.0, in 1.x versions; step 9 is
   unchanged):
   - The 32 lines listed: on a Symfony host a site is neither exported nor imported, the activation creates no page and no menu,
