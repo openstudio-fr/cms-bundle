@@ -3452,9 +3452,42 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
     explained: the bin retention ignored, played on the Thelia suite of the bin, whose pages are all binned ten years ago (the
     demo, which keeps a page binned yesterday, is red). Two mutations left out as equivalent: the alias of `EditButtonLinks` in
     `SymfonyServices` and in `TheliaCMS::configureServices()` (one implementation each, aliased by the loader).
-  - Open: `OpenStudioCmsNamespaceTest::testEachNameServesItsOwnFilesOnly` names `edit-button.html.twig` as its sample of a template
-    of the module (lines 48, 52 and 54); the file now belongs to the core, so the test is red until its sample becomes another
-    file of `thelia-module/templates/front/` (`cms-item-preview.html.twig`). Not edited: the brief forbids touching an assertion.
+  - `OpenStudioCmsNamespaceTest::testEachNameServesItsOwnFilesOnly` named `edit-button.html.twig` as its sample of a template of
+    the module (lines 48, 52 and 54); the file now belongs to the core, so its sample is `cms-item-preview.html.twig`, the other file
+    of `thelia-module/templates/front/` (same assertions). Merged in pull request 124, CI on the final head: bundle 3199, module
+    unit 713, integration 3860, demonstration 2429.
+- Line numbers below are those of the annex before its column of proof (8E4 adds eight lines above the tables).
+- **8E2: the inventory.** Each of the 413 lines was matched to the test that plays it, by four readers of the code, one per part of
+  the annex. The rule: a line `same` needs a test of the demonstration host (or a contract it plays), a line of the Thelia adapter a
+  test of the module; a unit test of the bundle alone is not a proof. Result on `main` `bf8f6551`: 169 lines proved, 139 in part,
+  41 by a unit test only, 56 with no test, 8 lines `no: …` that a Symfony host serves today (177, 223, 227, 472, 585, 597, 665,
+  671). Two alarms of the readers were wrong and dropped (the legal pages are online with no published content, as the line says;
+  line 656 has its six cells).
+- **8E3: the browser.** The 61 lines served on Symfony with no test of the demonstration host, seen on 2026-12-06 on the
+  demonstration host (`APP_ENV=dev`, then `DEMO_AI=mock` for the generator): 35 seen, 11 in part, 4 proved by the tests of 8E1, 11
+  not checkable there, none failing. Not checkable: 247, 248, 583 (Twig functions the default theme does not call), 373, 412, 425
+  (no component of the site nor of a theme on the demonstration host), 657 (the scripts screen answers 404 by design), 134 (no
+  profiler, so no count of statements), 233, 462, 474 (the simulated platform answers the same text to every call and cannot be
+  scripted from a browser; the Thelia tests play them).
+- **8E4: the column of proof** (`Proof (8E)` in the annex) and the corrections of `Symfony host`. Thirty-two lines `same` are not
+  in a Symfony host: their code is in the Thelia adapter only, and they now say `no: …`: the export and the import of a site
+  (249, 316-323, 325-329), what the activation of the module creates (340-344), the commands `thelia_cms:publish`, `render`,
+  `render-published`, `generate`, `translations:follow`, `components:site-heading` and `component-bench:run`/`check` (350-356,
+  413, 452, 470, 523), and the browser and accessibility scripts, written for the sample site of Thelia (357, 358). The eight lines
+  above say `same`; 578 says that `main` and `footer` are created on Thelia only, 670 that the check modes are values of
+  `openstudio_cms.site`. 320 lines are in a Symfony host, 93 are not (341 and 69 before; the text said 341 where the lines gave
+  344). Column: 208 seen, 159 in part, 3 by a unit test only, 11 not seen, 32 listed.
+- Left open by 8E, the step that takes each to be decided:
+  - The 32 lines listed: on a Symfony host a site is neither exported nor imported, the activation creates no page and no menu,
+    and the commands above do not exist (`list thelia_cms` on the demonstration host: `compare-runs`, `component-bench:media`,
+    `forms:purge`, `pages:purge-trash`). Some of them are needed before a Symfony site can be moved or published from a script.
+  - The 159 lines in part: the column names the tests that play part of each line; what each misses (a cap, a duration, the
+    Thelia half of a screen) was written by the inventory and is not kept in the repository. Many Thelia screen tests could become
+    contract cases played by the demonstration host.
+  - Seen by the browser and to settle: a published `style` attribute keeps `position: fixed` (`CssAllowList` filters loads and
+    functions, not properties; the annex line 395 says "safe styles"); a file larger than the server accepts is refused with a
+    message that does not name the limit (the tab names it); the settings screen offers three of the six values of the generator,
+    the others are `openstudio_cms.ai`.
 
 ## Contract of the head of a page (step 5)
 
