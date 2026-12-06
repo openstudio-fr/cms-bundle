@@ -17,6 +17,7 @@ namespace App\Tests\Front;
 use Doctrine\DBAL\Connection;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Content\Document;
+use OpenStudio\CmsBundle\Http\PageCacheListener;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PageForm;
@@ -113,10 +114,15 @@ final class EditButtonTest extends WebTestCase
         $this->buttonAt('/atelier-'.$page);
         self::assertStringContainsString('public', (string) $this->client->getResponse()->headers->get('Cache-Control'), 'The page of a visitor is shared: the test can tell it from a page kept private.');
 
+        self::assertNull($this->client->getRequest()->attributes->get(PageCacheListener::PERSONAL_ATTRIBUTE), 'Nothing personal on the page of a visitor.');
+
         $this->signInAsAdministrator();
         self::assertCount(1, $this->buttonAt('/atelier-'.$page));
         $cacheControl = (string) $this->client->getResponse()->headers->get('Cache-Control');
 
+        // The session of the administrator already keeps the answer from a shared cache on this host: the mark
+        // of the button is what says it, whatever carries the session, and is read on the request.
+        self::assertTrue($this->client->getRequest()->attributes->get(PageCacheListener::PERSONAL_ATTRIBUTE));
         self::assertStringContainsString('private', $cacheControl);
         self::assertStringContainsString('no-store', $cacheControl);
         self::assertStringNotContainsString('public', $cacheControl);
@@ -132,15 +138,27 @@ final class EditButtonTest extends WebTestCase
     public function testAnAccountWhoMayOnlyReadThePagesSeesNoButton(): void
     {
         $page = $this->aPage();
-        $this->client->loginUser(new InMemoryUser('reader', 'reader', [CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::View))]), 'main');
+        // A user of the provider of the kernel (the access a request reads is the provider's): the view of the pages and nothing more.
+        $this->client->loginUser(new InMemoryUser('viewer', 'viewer', [CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::View))]), 'main');
 
         self::assertCount(0, $this->buttonAt('/atelier-'.$page));
     }
 
-    public function testASignedInAccountWithNoRightOnTheCmsSeesNoButton(): void
+    public function testAnAccountWhoMayChangePagesWithoutBeingAnAdministratorOfEverythingSeesTheButton(): void
     {
         $page = $this->aPage();
-        $this->client->loginUser(new InMemoryUser('customer', 'customer', ['ROLE_USER']), 'main');
+        $this->client->loginUser(new InMemoryUser('editor-pages', 'editor', [
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::View)),
+            CmsAttributes::role(CmsAttributes::of(CmsResources::PAGE, AccessLevel::Update)),
+        ]), 'main');
+
+        self::assertCount(1, $this->buttonAt('/atelier-'.$page));
+    }
+
+    public function testASignedInAccountWithARightOnAnotherSectionOnlySeesNoButton(): void
+    {
+        $page = $this->aPage();
+        $this->client->loginUser(new InMemoryUser('viewer-forms', 'viewer', [CmsAttributes::role(CmsAttributes::of(CmsResources::FORM, AccessLevel::View))]), 'main');
 
         self::assertCount(0, $this->buttonAt('/atelier-'.$page));
     }
