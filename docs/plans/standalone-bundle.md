@@ -3346,6 +3346,48 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
 - Left to the lot: the demonstration host installs the tag from Packagist alone, a fresh Thelia host installs the module
   over it, the Phoenix bridge requires the pre-release (a merge request the developer merges).
 
+### The bundle with no configuration (lot 8D3, 2026-12-06)
+
+- The defect, seen on 2026-12-06 on a fresh Thelia host (`var/measure/8d2-host-install.out` line 335, `8d2-host-prepare.out`):
+  installed from Packagist, `openstudio/cms-bundle` is registered by Symfony Flex in `config/bundles.php` ("auto-generated
+  recipe"). Flex registers any `<Name>Bundle` class that extends `AbstractBundle`, whatever the `type` of the package
+  (`SymfonyBundle::isBundleClass()`), so the `type: library` of 8A does not keep it out. The kernel then loaded the bundle
+  with no configuration and died (`The child config "sign_in_route" under "openstudio_cms" must be configured`, in
+  `bin/test-prepare`). A Symfony application ended on the same error at `cache:clear` after `composer require`. The README,
+  `getting-started.md` and the line "Hôte Thelia de test" of `.claude/CLAUDE.md` wrongly said that Flex does not register it.
+- Decision of the developer: the bundle is inert with no configuration.
+- The mechanism, read in `vendor/symfony/http-kernel`: the kernel's `MergeExtensionConfigurationPass::process()` calls
+  `loadFromExtension($alias, [])` for every registered bundle whose configuration is empty. `openstudio_cms: ~` is the same
+  call (`YamlFileLoader::loadFromExtensions()`), so `load()` receives `[[]]` in both cases and cannot tell them apart: no key
+  and `~` are both inert. The first plan, "`~` still requires the two keys", was dropped for that reason.
+- The choice: in the configuration tree (`configure()`), not in `loadExtension()` alone: the tree is processed before it and
+  refuses an empty configuration. A root `beforeNormalization()` marks each configuration that holds a key with a hidden node
+  `_written` (an empty one is left as it is, so the mark never touches a real value), and `sign_in_route` and
+  `media_directory` are `defaultNull()` (`cannotBeEmpty()` kept). A root validation, after the merge, lets the configuration
+  through when both keys are null and `_written` is false (nothing written: inert), and otherwise throws `The child config
+  "sign_in_route" under "openstudio_cms" must be configured.` (same for `media_directory`), the text of `isRequired()` the
+  cases of `OpenStudioCmsBundleTest` read. `loadExtension()` returns at once when `sign_in_route` is null (no service, no
+  parameter); `boot()` fills the media bridge only if the container has `SiteMediaLibraryFill`.
+- The first design gave an empty configuration a marker in the two keys themselves; merged after a full configuration (a
+  `when@test:` file with `~`) it replaced the real values and left the bundle inert with no message. It is gone: the mark is
+  a separate node that an empty configuration never sets, so a full configuration followed or preceded by `~` stays
+  configured, and a key written in one file asks for the two keys whatever the order of the files (tested both ways).
+- Tests (`demo/tests/Bundle/`): `InertBundleTest` on a kernel that registers the bundle and writes nothing (and `~`): it
+  starts, three witnesses (`BundleRoutes`, `SiteMediaLibraryFill`, `PageResponder`) are not registered, no
+  `openstudio_cms.media_directory`; the control with the two keys registers them; a key without the two is refused. In
+  `OpenStudioCmsBundleTest`: an empty load, a key without the two, a full and an empty configuration merged in both orders,
+  a key and an empty configuration merged in both orders. `tools/measure/sabotage-8d3.py`: twelve mutations, twelve red.
+- `UnknownCostTest` looked for `USD` and `0.000` in the whole page, random CSRF tokens included (a token held `USD`, once
+  in the first run of 8D3): the three assertions are word-bound regular expressions (`/\bUSD\b/`, `/\b0\.000/`), and three
+  mutations that print a real cost on the screens are red.
+- Thelia, read in the code: a registered and inert bundle still gets from TwigBundle the namespace `@OpenStudioCms` on its
+  `templates/` (`TwigExtension::getBundleTemplatePaths()`) and from FrameworkBundle its `translations/`
+  (`FrameworkExtension` line 1739). The module already does both itself (`thelia-module/Theme/OpenStudioCmsTemplatesCompiler.php`,
+  `thelia-module/Locale/CoreTranslationsCompiler.php`, listed in `TheliaCMS.php:532`). The Twig path is the same folder twice,
+  the first one found wins: no effect. The catalogue: the same files, domain and locales; effect only if Thelia's translator
+  reads the framework's resources, and then with identical messages. Not proven on a Thelia host (the core is not read).
+- The proof on a fresh Thelia host is left to the orchestrator after the tag `1.0.0-alpha.3`.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

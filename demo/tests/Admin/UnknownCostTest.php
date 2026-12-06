@@ -67,8 +67,9 @@ final class UnknownCostTest extends WebTestCase
         $message = $screen->filterXPath('//*[contains(text(), "The draft is written")]');
         self::assertGreaterThan(0, $message->count(), 'The outcome is said.');
         self::assertMatchesRegularExpression('/\(\d+ turn\(s\), [\d.]+ s\)/', $message->text(), 'The turns and the duration, no cost.');
-        self::assertStringNotContainsString('USD', $this->lastBody(), 'No cost anywhere on the screen.');
-        self::assertStringNotContainsString('0.000', $this->lastBody());
+        // Words, not substrings: the page holds random CSRF tokens, in which `USD` can come up by chance.
+        self::assertDoesNotMatchRegularExpression('/\bUSD\b/', $this->lastBody(), 'No cost anywhere on the screen.');
+        self::assertDoesNotMatchRegularExpression('/\b0\.000/', $this->lastBody());
 
         $cells = $screen->filterXPath('//*[@data-testid="cms-content-history"]//tbody/tr/td[last()]');
         self::assertSame(1, $cells->count(), 'The call is in the history.');
@@ -85,7 +86,7 @@ final class UnknownCostTest extends WebTestCase
         $outcome = $screen->filterXPath('//*[@data-testid="cms-site-component-outcome"]')->first();
 
         self::assertMatchesRegularExpression('/\d+ turn\(s\), [\d.]+ s$/', trim((string) preg_replace('/\s+/', ' ', $outcome->filterXPath('.//div[contains(@class, "text-muted")]')->text())));
-        self::assertStringNotContainsString('USD', $outcome->text());
+        self::assertDoesNotMatchRegularExpression('/\bUSD\b/', $outcome->text());
     }
 
     public function testTheTextWrittenFromABriefAnswersWithoutACost(): void

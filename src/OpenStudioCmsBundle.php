@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Symfony\Media\SiteMediaLibraryFill;
 use OpenStudio\CmsBundle\Symfony\Settings\SiteConfiguration;
 use OpenStudio\CmsBundle\Symfony\SymfonyServices;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
@@ -37,18 +38,28 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  */
 final class OpenStudioCmsBundle extends AbstractBundle
 {
+    private const string WRITTEN = '_written';
+
     protected string $extensionAlias = 'openstudio_cms';
 
     public function configure(DefinitionConfigurator $definition): void
     {
         $definition->rootNode()
+            // Symfony loads the extension of every registered bundle, with `[]` when the application wrote no key (as for
+            // `openstudio_cms: ~`). Each configuration that holds a key is marked `_written`, an empty one is left alone, so
+            // that after the merge the mark tells whether any file wrote a key, whatever the order of the files.
+            ->beforeNormalization()
+                ->ifArray()
+                ->then(static fn (array $written): array => [] === $written ? $written : $written + [self::WRITTEN => true])
+            ->end()
             ->children()
+                ->booleanNode(self::WRITTEN)->defaultFalse()->info('Internal: whether a key is written under `openstudio_cms:`. Leave it out.')->end()
                 ->scalarNode('sign_in_route')
-                    ->isRequired()->cannotBeEmpty()
+                    ->defaultNull()->cannotBeEmpty()
                     ->info('The name of the sign-in route of the application: an anonymous visitor of a screen is sent there, with `_target_path`.')
                 ->end()
                 ->scalarNode('media_directory')
-                    ->isRequired()->cannotBeEmpty()
+                    ->defaultNull()->cannotBeEmpty()
                     ->info('The directory that holds the files of the media library and its variants (parameter `openstudio_cms.media_directory`).')
                 ->end()
                 ->scalarNode('page_controller')
@@ -150,7 +161,21 @@ final class OpenStudioCmsBundle extends AbstractBundle
                         return $ai;
                     })->end()
                 ->end()
-            ->end();
+            ->end()
+            // Both required keys, as soon as a key is written; none and nothing written: the bundle is inert.
+            ->validate()->always(static function (array $config): array {
+                if (!$config[self::WRITTEN] && null === $config['sign_in_route'] && null === $config['media_directory']) {
+                    return $config;
+                }
+
+                foreach (['sign_in_route', 'media_directory'] as $required) {
+                    if (null === $config[$required]) {
+                        throw new InvalidConfigurationException(\sprintf('The child config "%s" under "openstudio_cms" must be configured.', $required));
+                    }
+                }
+
+                return $config;
+            })->end();
     }
 
     /**
@@ -158,6 +183,11 @@ final class OpenStudioCmsBundle extends AbstractBundle
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // Registered by Symfony Flex in a host that never configured it (a Thelia shop, which wires its own services): inert.
+        if (null === $config['sign_in_route']) {
+            return;
+        }
+
         $services = $container->services();
         $services->defaults()->autowire()->autoconfigure();
         CoreServices::configure($services);
@@ -195,7 +225,11 @@ final class OpenStudioCmsBundle extends AbstractBundle
     {
         parent::boot();
 
-        $fill = $this->container?->get(SiteMediaLibraryFill::class);
+        if (true !== $this->container?->has(SiteMediaLibraryFill::class)) {
+            return;
+        }
+
+        $fill = $this->container->get(SiteMediaLibraryFill::class);
         \assert($fill instanceof SiteMediaLibraryFill);
         $fill();
     }

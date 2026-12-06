@@ -263,6 +263,76 @@ final class OpenStudioCmsBundleTest extends TestCase
         self::assertTrue($builder->getDefinition(SiteMediaLibraryFill::class)->isPublic(), 'boot() takes the fill from the container.');
     }
 
+    public function testAnEmptyConfigurationLoadsNothingIntoTheContainer(): void
+    {
+        $builder = $this->load([]);
+
+        self::assertSame(['service_container'], array_keys($builder->getDefinitions()));
+        self::assertFalse($builder->hasParameter(SymfonyServices::MEDIA_DIRECTORY));
+    }
+
+    public function testAConfigurationThatWritesAKeyAsksForTheTwoRequiredOnes(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('"sign_in_route" under "openstudio_cms"');
+
+        $this->load(['site' => ['name' => 'x']]);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $configs the files of one application, in the order they are merged
+     */
+    #[DataProvider('aFullConfigurationAndAnEmptyOne')]
+    public function testAnEmptyConfigurationMergedWithAFullOneInEitherOrderLeavesTheBundleConfigured(array $configs): void
+    {
+        $builder = $this->loadAll($configs);
+
+        self::assertTrue($builder->hasDefinition(SiteMediaLibraryFill::class));
+        self::assertSame('/srv/media', $builder->getParameter(SymfonyServices::MEDIA_DIRECTORY));
+        self::assertSame('app_login', $builder->getDefinition(SymfonyAdministratorAccess::class)->getArgument('$signInRoute'));
+    }
+
+    /**
+     * @return iterable<string, array{list<array<string, mixed>>}>
+     */
+    public static function aFullConfigurationAndAnEmptyOne(): iterable
+    {
+        yield 'the full one, then `~` (a `when@test` file)' => [[self::MINIMAL, []]];
+        yield '`~`, then the full one' => [[[], self::MINIMAL]];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $configs
+     */
+    #[DataProvider('aKeyWrittenAndAnEmptyConfiguration')]
+    public function testAKeyWrittenInOneFileAsksForTheRequiredOnesWhateverTheOrderOfTheFiles(array $configs): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The child config "sign_in_route" under "openstudio_cms" must be configured.');
+
+        $this->loadAll($configs);
+    }
+
+    /**
+     * @return iterable<string, array{list<array<string, mixed>>}>
+     */
+    public static function aKeyWrittenAndAnEmptyConfiguration(): iterable
+    {
+        yield 'a key, then `~`' => [[['site' => ['name' => 'x']], []]];
+        yield '`~`, then a key' => [[[], ['site' => ['name' => 'x']]]];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $configs
+     */
+    private function loadAll(array $configs): ContainerBuilder
+    {
+        $builder = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.build_dir' => sys_get_temp_dir().'/openstudio-cms-demo/bundle-test', 'kernel.debug' => true]));
+        (new OpenStudioCmsBundle())->getContainerExtension()?->load($configs, $builder);
+
+        return $builder;
+    }
+
     /**
      * @param array<string, mixed> $config
      *
