@@ -37,11 +37,19 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  */
 final class OpenStudioCmsBundle extends AbstractBundle
 {
+    private const string NOT_CONFIGURED = 'openstudio_cms: nothing written';
+
     protected string $extensionAlias = 'openstudio_cms';
 
     public function configure(DefinitionConfigurator $definition): void
     {
         $definition->rootNode()
+            // Symfony loads the extension of every registered bundle, with `[]` when the application wrote no key (as for
+            // `openstudio_cms: ~`): the two required keys are then given a marker, which `loadExtension()` reads as "nothing written".
+            ->beforeNormalization()
+                ->ifTrue(static fn (mixed $written): bool => [] === $written)
+                ->then(static fn (): array => ['sign_in_route' => self::NOT_CONFIGURED, 'media_directory' => self::NOT_CONFIGURED])
+            ->end()
             ->children()
                 ->scalarNode('sign_in_route')
                     ->isRequired()->cannotBeEmpty()
@@ -158,6 +166,11 @@ final class OpenStudioCmsBundle extends AbstractBundle
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // Registered by Symfony Flex in a host that never configured it (a Thelia shop, which wires its own services): inert.
+        if (self::NOT_CONFIGURED === $config['sign_in_route']) {
+            return;
+        }
+
         $services = $container->services();
         $services->defaults()->autowire()->autoconfigure();
         CoreServices::configure($services);
@@ -195,7 +208,11 @@ final class OpenStudioCmsBundle extends AbstractBundle
     {
         parent::boot();
 
-        $fill = $this->container?->get(SiteMediaLibraryFill::class);
+        if (true !== $this->container?->has(SiteMediaLibraryFill::class)) {
+            return;
+        }
+
+        $fill = $this->container->get(SiteMediaLibraryFill::class);
         \assert($fill instanceof SiteMediaLibraryFill);
         $fill();
     }

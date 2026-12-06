@@ -263,6 +263,22 @@ final class OpenStudioCmsBundleTest extends TestCase
         self::assertTrue($builder->getDefinition(SiteMediaLibraryFill::class)->isPublic(), 'boot() takes the fill from the container.');
     }
 
+    public function testAnEmptyConfigurationLoadsNothingIntoTheContainer(): void
+    {
+        $builder = $this->load([]);
+
+        self::assertSame(['service_container'], array_keys($builder->getDefinitions()));
+        self::assertFalse($builder->hasParameter(SymfonyServices::MEDIA_DIRECTORY));
+    }
+
+    public function testAConfigurationThatWritesAKeyAsksForTheTwoRequiredOnes(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('"sign_in_route" under "openstudio_cms"');
+
+        $this->load(['site' => ['name' => 'x']]);
+    }
+
     /**
      * @param array<string, mixed> $config
      *

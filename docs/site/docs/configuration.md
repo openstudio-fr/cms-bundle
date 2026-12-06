@@ -2,6 +2,8 @@
 
 A Symfony host configures the bundle in two places: the `openstudio_cms:` tree of its configuration, which the bundle class [`OpenStudioCmsBundle`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/OpenStudioCmsBundle.php) reads, and a few settings stored in the `cms_setting` table. Everything below is read from the code of `main`. `php bin/console config:dump-reference openstudio_cms` prints the tree with a comment per key.
 
+Until a key is written under `openstudio_cms:` the bundle is inert: it registers no service and no `openstudio_cms.*` parameter, and does nothing at boot (`openstudio_cms: ~` is no key: Symfony loads the extension of every registered bundle with an empty configuration). As soon as one key is written, `sign_in_route` and `media_directory` are required.
+
 A value that is not valid is refused when the container is built, with the name of its key (`The value "maybe" is not allowed for path "openstudio_cms.site.heading_check_mode"`).
 
 ## The keys of `openstudio_cms`

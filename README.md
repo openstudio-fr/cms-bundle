@@ -28,7 +28,7 @@ composer require openstudio/cms-bundle:^1.0@alpha
 
 The package is on Packagist (the pre-release `1.0.0-alpha.2`, and `dev-main`, which follows the branch). To work on the bundle itself, check the repository out and declare it as a `path` repository: see [Getting the code](docs/site/docs/getting-started.md#getting-the-code).
 
-The package is of type `library`, so Symfony Flex does not register the bundle. Add it to `config/bundles.php`:
+Symfony Flex registers the bundle in `config/bundles.php` when it installs the package (an auto-generated recipe, whatever the type of the package); a hand-written kernel adds it itself:
 
 ```php
 return [
@@ -37,7 +37,7 @@ return [
 ];
 ```
 
-Two keys of `openstudio_cms:` are required, the route of your sign-in page and the directory of the media library. In `config/packages/openstudio_cms.yaml`:
+The bundle registers nothing, and does nothing at boot, until a key is written under `openstudio_cms:` (`openstudio_cms: ~` counts as none), so the application starts right after the install. Once a key is written, two of them are required, the route of your sign-in page and the directory of the media library. In `config/packages/openstudio_cms.yaml`:
 
 ```yaml
 openstudio_cms:

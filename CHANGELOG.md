@@ -8,6 +8,15 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- **The bundle is inert until `openstudio_cms:` is written.** Installed by Composer, the bundle is registered by Symfony
+  Flex in `config/bundles.php` (an auto-generated recipe, whatever the `type` of the package), and it used to refuse an
+  empty configuration: a fresh Thelia host died at boot, and a Symfony application at `cache:clear` after the install. It
+  now registers nothing (no service, no `openstudio_cms.*` parameter) and does nothing at boot until a key is written under
+  `openstudio_cms:`; `openstudio_cms: ~` counts as no key. Once a key is written, `sign_in_route` and `media_directory`
+  are required, with the same messages. The README and the docs no longer say that Flex does not register the bundle.
+
 ## [1.0.0-alpha.2] - 2026-12-06
 
 ### Changed

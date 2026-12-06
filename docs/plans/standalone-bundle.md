@@ -3346,6 +3346,40 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
 - Left to the lot: the demonstration host installs the tag from Packagist alone, a fresh Thelia host installs the module
   over it, the Phoenix bridge requires the pre-release (a merge request the developer merges).
 
+### The bundle with no configuration (lot 8D3, 2026-12-06)
+
+- The defect, seen on 2026-12-06 on a fresh Thelia host (`var/measure/8d2-host-install.out` line 335, `8d2-host-prepare.out`):
+  installed from Packagist, `openstudio/cms-bundle` is registered by Symfony Flex in `config/bundles.php` ("auto-generated
+  recipe"). Flex registers any `<Name>Bundle` class that extends `AbstractBundle`, whatever the `type` of the package
+  (`SymfonyBundle::isBundleClass()`), so the `type: library` of 8A does not keep it out. The kernel then loaded the bundle
+  with no configuration and died (`The child config "sign_in_route" under "openstudio_cms" must be configured`, in
+  `bin/test-prepare`). A Symfony application ended on the same error at `cache:clear` after `composer require`. The README,
+  `getting-started.md` and the line "Hôte Thelia de test" of `.claude/CLAUDE.md` wrongly said that Flex does not register it.
+- Decision of the developer: the bundle is inert with no configuration.
+- The mechanism, read in `vendor/symfony/http-kernel`: the kernel's `MergeExtensionConfigurationPass::process()` calls
+  `loadFromExtension($alias, [])` for every registered bundle whose configuration is empty. `openstudio_cms: ~` is the same
+  call (`YamlFileLoader::loadFromExtensions()`), so `load()` receives `[[]]` in both cases and cannot tell them apart: no key
+  and `~` are both inert. The first plan, "`~` still requires the two keys", was dropped for that reason.
+- The choice: in the configuration tree (`configure()`), a root `beforeNormalization()` gives an empty configuration a marker
+  in the two required keys, and `loadExtension()` returns at once when it reads the marker (no service, no parameter).
+  `boot()` fills the media bridge only if the container has `SiteMediaLibraryFill`. The two keys stay `isRequired()` in the
+  tree, so a key written without them is refused by the same messages as before (`"sign_in_route" under "openstudio_cms"`,
+  `"media_directory" under "openstudio_cms"`), and the cases of `OpenStudioCmsBundleTest` that process the tree are
+  untouched. Why not `loadExtension()` alone: the tree is processed before it and refuses an empty configuration. Known edge:
+  the marker is per configuration, so an empty one merged after a written one (`~` in a later file of the same environment)
+  would replace the required keys of the first with the marker.
+- Tests (`demo/tests/Bundle/`): `InertBundleTest` on a kernel that registers the bundle and writes nothing (and `~`): it
+  starts, three witnesses (`BundleRoutes`, `SiteMediaLibraryFill`, `PageResponder`) are not registered, no
+  `openstudio_cms.media_directory`; the control with the two keys registers them; a key without the two is refused. Two
+  cases in `OpenStudioCmsBundleTest`. `tools/measure/sabotage-8d3.py`: six mutations, six red.
+- Thelia, read in the code: a registered and inert bundle still gets from TwigBundle the namespace `@OpenStudioCms` on its
+  `templates/` (`TwigExtension::getBundleTemplatePaths()`) and from FrameworkBundle its `translations/`
+  (`FrameworkExtension` line 1739). The module already does both itself (`thelia-module/Theme/OpenStudioCmsTemplatesCompiler.php`,
+  `thelia-module/Locale/CoreTranslationsCompiler.php`, listed in `TheliaCMS.php:532`). The Twig path is the same folder twice,
+  the first one found wins: no effect. The catalogue: the same files, domain and locales; effect only if Thelia's translator
+  reads the framework's resources, and then with identical messages. Not proven on a Thelia host (the core is not read).
+- The proof on a fresh Thelia host is left to the orchestrator after the tag `1.0.0-alpha.3`.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

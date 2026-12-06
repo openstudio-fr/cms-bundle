@@ -85,9 +85,9 @@ A Symfony application must require `doctrine/orm` and `doctrine/doctrine-bundle`
 
 ## Bundles to register
 
-The package is of type `library`, so Symfony Flex does not register it for you: add it to `config/bundles.php` yourself, with the others.
+Symfony Flex registers the bundle in `config/bundles.php` when `composer require` installs it (an auto-generated recipe: Flex registers any `<Name>Bundle` class that extends `AbstractBundle`, whatever the `type` of the package). The bundle registers no service and no parameter, and does nothing at boot, until a key is written under `openstudio_cms:` (`openstudio_cms: ~` counts as none): the application starts right after the install, and the container fails only once you write a key without the two required ones.
 
-In `config/bundles.php`:
+In `config/bundles.php`, the bundles to have:
 
 ```php
 return [
