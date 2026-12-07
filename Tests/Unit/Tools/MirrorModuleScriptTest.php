@@ -72,6 +72,10 @@ final class MirrorModuleScriptTest extends TestCase
             self::assertSame($this->committed('thelia-module/'.$path), file_get_contents($this->theliaCms.'/'.$path), $path.' is the file of the commit.');
         }
 
+        // The execution bit is the one of the commit.
+        self::assertTrue(is_executable($this->theliaCms.'/Tests/Browser/sample-site/save.sh'), 'A script of the module stays executable.');
+        self::assertFalse(is_executable($this->theliaCms.'/composer.json'));
+
         // What TheliaCMS keeps.
         foreach (['LICENSE' => 'licence', 'LICENSE.GPL' => 'gpl', 'REVIEW.md' => 'review', '.claude/x' => 'x', '.github/autre.yml' => 'another'] as $path => $content) {
             self::assertSame($content, @file_get_contents($this->theliaCms.'/'.$path), $path.' is kept.');
