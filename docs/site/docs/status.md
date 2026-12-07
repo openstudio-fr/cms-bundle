@@ -14,13 +14,13 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | 6 | Back-office screens, lot by lot (6A to 6I) | Done |
 | 7 | AI: writing a page from a brief on a Symfony host | Done |
 | 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | Done: the pre-release `1.0.0-alpha.4` is on Packagist; each feature of the annex checked in its host (column `Proof (8E)` of `docs/plans/standalone-bundle-features.md`: 244 seen, 126 in part, 3 by a unit test only, 8 not seen, 32 not in a Symfony host) |
-| 9 | `openstudio/cms-bundle` 1.0.0 (stable) on Packagist, then the Thelia module requires it; the pre-releases `1.0.0-alpha.*` come before | Planned |
+| 9 | `openstudio/cms-bundle` 1.0.0 (stable) on Packagist, then the Thelia module requires it; the pre-releases `1.0.0-alpha.*` and the release candidates `1.0.0-rc.*` come before | In progress: split into lots 9R to 9G; the service tags have their final names and the release candidate `1.0.0-rc.1` is on Packagist |
 
 ## Installing
 
 | Behaviour | Today on `main` | Comes with |
 |---|---|---|
-| Install with Composer | On Packagist: `composer require openstudio/cms-bundle:^1.0@alpha` (pre-release `1.0.0-alpha.4`; `dev-main` follows the branch). The root `composer.json` is the manifest of the bundle (`openstudio/cms-bundle`); the Thelia module has its own, in `thelia-module/` (`thelia/cms-module`, which requires `thelia/core` and the bundle). To work on the bundle, a Symfony host requires the checkout as a `path` repository, as `demo/composer.json` does | Step 9 (stable 1.0.0) |
+| Install with Composer | On Packagist: `composer require openstudio/cms-bundle:^1.0@RC` (release candidate `1.0.0-rc.1`; `dev-main` follows the branch). The root `composer.json` is the manifest of the bundle (`openstudio/cms-bundle`); the Thelia module has its own, in `thelia-module/` (`thelia/cms-module`, which requires `thelia/core` and the bundle). To work on the bundle, a Symfony host requires the checkout as a `path` repository, as `demo/composer.json` does | Step 9 (stable 1.0.0) |
 | Bundle class | `OpenStudio\CmsBundle\OpenStudioCmsBundle`: registered in `bundles.php`, configured under `openstudio_cms:`, routes imported by the type `openstudio_cms`. `CoreServices::configure()`, `SymfonyServices::configure()` and `SymfonyRoutes::configure()` stay public and work as before until the pre-release. A process with no request and no command (a Messenger worker) has the media library from the boot of the kernel | |
 | Doctrine migrations | None shipped. The host generates them with `doctrine:migrations:diff` from the schema listeners of the bundle (35 tables) | Step 8 |
 | Translations of the bundle | Served: the domain is `openstudio_cms`, the catalogues are `translations/openstudio_cms.{en_US,fr_FR,de_DE}.php` of the bundle, read by Symfony from the bundle with nothing to configure (override them from `translations/` of the application). `de_DE` holds the three texts of the video facade | |
