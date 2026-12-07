@@ -6,7 +6,7 @@ The Composer package is `openstudio/cms-bundle`.
 
 ## Status
 
-Pre-release. Nothing is stable: the PHP API, the routes and the payloads may change until 1.0.0. The first pre-release on Packagist is `1.0.0-alpha.2` (`1.0.0-alpha.1`, the same code, is a GitHub release only).
+Release candidate. The names are final; the PHP API, the routes and the payloads change before 1.0.0 only to fix what the candidate shows. The first pre-release on Packagist is `1.0.0-alpha.2` (`1.0.0-alpha.1`, the same code, is a GitHub release only); the release candidate is `1.0.0-rc.1`.
 
 What works today, and what does not yet, is listed in [Status and roadmap](docs/site/docs/status.md).
 
@@ -23,10 +23,10 @@ The other packages a host needs are listed in [Getting started](docs/site/docs/g
 ## Installation
 
 ```shell
-composer require openstudio/cms-bundle:^1.0@alpha
+composer require openstudio/cms-bundle:^1.0@RC
 ```
 
-The package is on Packagist (the pre-release `1.0.0-alpha.4`, and `dev-main`, which follows the branch). To work on the bundle itself, check the repository out and declare it as a `path` repository: see [Getting the code](docs/site/docs/getting-started.md#getting-the-code).
+The package is on Packagist (the release candidate `1.0.0-rc.1`, and `dev-main`, which follows the branch). To work on the bundle itself, check the repository out and declare it as a `path` repository: see [Getting the code](docs/site/docs/getting-started.md#getting-the-code).
 
 Symfony Flex registers the bundle in `config/bundles.php` when it installs the package (an auto-generated recipe, whatever the type of the package); a hand-written kernel adds it itself:
 
