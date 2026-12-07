@@ -3741,13 +3741,22 @@ TheliaCMS 2.x theme or module names. Everything is in `thelia-module/`; `src/` d
   `upgrading.md` as it is; the two PHP cases are kept as the limit found.
 - Existing assertion changed with the dev's name-by-name consent: `CoreTranslationsTest::testEachDomainKeepsToItsOwnKeys`
   (line 48) expected `Add a tag` untranslated under `theliacms`, which the goal of the lot makes false by design; it now
-  expects the French text (2.x fallback), the line 49 unchanged.
+  expects the French text (2.x fallback), the line 49 unchanged. Same for `OpenStudioCmsNamespaceTest` (lot 8C1), lines 41
+  and 53, which said `@TheliaCMSModule` reads nothing of the bundle: they now expect the folder of the bundle among its paths
+  and `@TheliaCMSModule/front/consent.html.twig` served; the lines 40 and 54 (`@OpenStudioCms` reads nothing of the module)
+  unchanged. Both seen red under the mutation that removes the fallback (`var/measure/sabotage-9a.namespace.out`, baseline
+  green).
 - Sabotage `tools/measure/sabotage-9a.py`: 27 mutations (aliases, event pass, templates, translations, tags, exclusions, registry
   alias, classes pass and boot), 33 runs, 33 red, 0 green (journal `var/measure/sabotage-9a.out`); the mutation that removes the
   translation pass also reddens `CoreTranslationsTest::testEachDomainKeepsToItsOwnKeys` (run apart, 1 failure); `--check`: not
   applying 0, `.keep` left 0.
 - PHPStan of the module: `phpstan-bootstrap.php` makes the five aliases (PHPStan reads no `class_alias` of the files); no
   baseline entry, no `ignoreErrors`.
+- Suites on the head `25740e46` (`var/measure/*-9a-final.out`, 25 min): bundle 3218, unit of the module 748 (713 + 35),
+  integration 3940 (3897 + 43; 7 skipped, 1 incomplete), demo 2466 (6 skipped) and the same with `variables_order = GPCS`,
+  `lint:container` of the four variants, `lint:translations`, PHPStan and `composer cs` of the bundle and of the module,
+  `composer validate --strict`, audit, docs `--strict`: green. No byte fixture changed; `local/I18n/symfony/` of the host
+  left empty.
 - Not done: the `local/I18n` override of the texts the core translates in PHP (flash messages, form errors, e-mails): a small
   lot before 9G, either the adapter hands the override files to the translator of Thelia, or the core extends the overlay.
 
