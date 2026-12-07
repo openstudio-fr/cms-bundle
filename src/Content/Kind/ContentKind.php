@@ -30,7 +30,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag(self::TAG)]
 interface ContentKind
 {
-    public const string TAG = 'thelia_cms.content_kind';
+    public const string TAG = 'openstudio_cms.content_kind';
 
     /** Stored in `cms_page.content_kind`: lowercase letters, digits and `_`, 1 to 32 characters. */
     public function code(): string;

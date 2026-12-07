@@ -24,7 +24,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  * than doing nothing. A project running Varnish, Fastly or Cloudflare
  * implements this and the tag is picked up.
  */
-#[AutoconfigureTag('thelia_cms.cache_purger')]
+#[AutoconfigureTag('openstudio_cms.cache_purger')]
 interface CachePurgerInterface
 {
     /**

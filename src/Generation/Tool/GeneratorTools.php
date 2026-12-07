@@ -22,7 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
  */
 final class GeneratorTools
 {
-    public const string TAG = 'thelia_cms.generator_tool';
+    public const string TAG = 'openstudio_cms.generator_tool';
 
     /** @var array<string, GeneratorToolInterface>|null */
     private ?array $byName = null;

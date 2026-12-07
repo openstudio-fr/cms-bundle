@@ -23,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag(SvgOptimizationLevel::TAG)]
 interface SvgOptimizationLevel
 {
-    public const string TAG = 'theliacms.svg_optimization_level';
+    public const string TAG = 'openstudio_cms.svg_optimization_level';
 
     /**
      * Stable key, [a-z0-9-]+.

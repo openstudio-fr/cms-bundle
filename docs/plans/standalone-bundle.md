@@ -3631,10 +3631,11 @@ inventory is `var/measure/9-inventory.md`, outside the repository, and its alarm
   (`docs/site/docs/upgrading.md`). A theme overrides a template of the module by a file at its own root
   (`src/Twig/CmsExtension.php:266`), which still works. The log prefix of 13 files is `OpenStudioCMS:`; the constants
   `ThemeSections::FLEXY*` are gone.
-- The bundle still names 8 service tags `thelia_cms.*` (`content_kind`, `section`, `section_provider`, `partial`, `form`,
-  `place_writer`, `generator_tool`, `cache_purger`; `status.md`: "these names will change"), and its configuration tree has
-  two points left by 8F2 and 8D3 (`ai` read from `%env()%`, the hidden node `_written` shown by `config:dump-reference`).
-  Renamed after 1.0.0, any of them is a break.
+- The bundle still names 8 service tags with the old name (`thelia_cms.content_kind`, `.section`, `.section_provider`,
+  `.partial`, `.place_writer`, `.generator_tool`, `.cache_purger` and `theliacms.svg_optimization_level`; `status.md`:
+  "these names will change"). `ai` stays as it is (not read from `%env()%`, refused on purpose with its message since
+  8F2) and so does `_written` (an internal node, which can go after 1.0 without breaking anyone). Renamed after 1.0.0, a
+  tag is a break.
 - The suite of 2.43.1 (451 classes, 3 231 test methods) is all here: 281 classes in `thelia-module/Tests/`, 170 in
   `Tests/` of the bundle (168 at the same path), 2 replaced by equivalent tests. The matrix of `ci.yml` is the one of 2.43.1
   (Thelia `main` in PHP 8.3, 8.4 and 8.5, Thelia 3.4.0 and the 3.4 line in PHP 8.3); the local CI plays one host, Thelia
@@ -3652,7 +3653,7 @@ inventory is `var/measure/9-inventory.md`, outside the repository, and its alarm
 
 | Lot | Content | Needs | Exit of the lot |
 |---|---|---|---|
-| 9R | The bundle before its stable release: the 8 service tags `thelia_cms.*` renamed `openstudio_cms.*` (the adapter and the demonstration host follow); `ai` readable from `%env()%`; `_written` out of `config:dump-reference`; the entry of `docs/site/docs/upgrading.md`; the section `[1.0.0-rc.1]` of the root changelog; tag `1.0.0-rc.1` on the developer's word, the release by hand (`release-notes.sh`, `gh release create --prerelease`) | — | `1.0.0-rc.1` on Packagist (`repo.packagist.org/p2`), installed alone in the demonstration host, both suites green; no `thelia_cms.` tag in `src/` |
+| 9R | The bundle before its stable release: the 8 service tags (`thelia_cms.content_kind`, `.section`, `.section_provider`, `.partial`, `.place_writer`, `.generator_tool`, `.cache_purger` and `theliacms.svg_optimization_level`) renamed `openstudio_cms.*` (the adapter and the demonstration host follow); `ai` (`%env()%`, settled in 8F2) and `_written` (internal) stay as they are; the entry of `docs/site/docs/upgrading.md`; the section `[1.0.0-rc.1]` of the root changelog; tag `1.0.0-rc.1` on the developer's word, the release by hand (`release-notes.sh`, `gh release create --prerelease`) | — | `1.0.0-rc.1` on Packagist (`repo.packagist.org/p2`), installed alone in the demonstration host, both suites green; no service tag of the bundle outside `openstudio_cms.` |
 | 9A | What a theme or a module written for 2.x names, kept by the module: class aliases for the five documented classes, deprecated; `SubmissionCheckEvent` dispatched again under its old name; `@TheliaCMSModule/front/*` served from the templates of the bundle after the module's own; the keys of the core found in the domain `theliacms`; the old service tags accepted; an override of the shop in `local/I18n` for a text of the core, checked on Thelia `main` (a commit of the host reads the shop's own translations after every catalogue) and written in the docs; the section `[3.0.0]` of `thelia-module/CHANGELOG.md` started, with the upgrade note: what breaks, the list of renamed classes, the log prefix | 9R | A fixture theme written for 2.x (`extends '@TheliaCMSModule/front/cmspage.html.twig'`, a core key through `theliacms`) and a fixture module (implements the old `ContentKind`, listens to the old event) run on the Thelia host, each case seen red without the layer; every `*BytesTest` unchanged |
 | 9B | The module at the root of TheliaCMS: README (links to the docs of the bundle, current class names), its changelog without `../`, the tests that read the clone skipped outside it or moved to the bundle, the PHPStan rule of the module reachable from an installed bundle, its `.gitattributes`, `.gitignore`, `ci.yml` (the matrix, the bundle from Packagist) and `release.yml`, `^1.0`; `tools/release/mirror-module.sh` (copies `thelia-module/` over a TheliaCMS checkout, keeps what is TheliaCMS's own: `LICENSE*`, `.github/`, `.claude/`, `REVIEW.md`; prints the diff) | 9A | The script run on a local clone of TheliaCMS (nothing pushed); a fresh Thelia host installs the module from that clone and `1.0.0-rc.1` from Packagist; unit, integration and PHPStan of the module green |
 | 9D | The update from 2.43.1, proved: a fresh Thelia host with `thelia/cms-module:2.43.1` from Packagist, the sample site seeded and saved; then the module of 9B and the bundle; `module:refresh` runs no SQL (statement log, schema dump compared); a script compares before and after: rows and fingerprints of `cms_page*`, the rows `cmspage` of `rewriting_url`, status, `Location` and normalized HTML of every address, the sitemap. Then the same on the copy of a real site given by the developer, on the workstation | 9B; the copy of a real site (the developer) | Both comparisons empty; the script kept in `tools/`; the real site named in the plan by a neutral label, no data in the repository |
@@ -3671,6 +3672,31 @@ edited by hand, content migrated from Thelia 2) (+0.5 to 1); the floor Thelia 3.
 (+0.5); the override of a text of the core in `local/I18n` is not read for the domain `openstudio_cms` by Thelia (+0.25).
 Outside these days: the copy of a real site (the developer), the review of the mirror pull request by the maintainers of
 TheliaCMS.
+
+### The last names of the bundle (lot 9R, 2026-12-07)
+
+Lot 9R (branch `refactor/step9-final-tag-names`) gives the service tags of the bundle their final names before the stable
+release, after which a renamed tag is a break.
+
+- Renamed, on nine lines of `src/`: `thelia_cms.content_kind`, `thelia_cms.section`, `thelia_cms.section_provider`,
+  `thelia_cms.partial`, `thelia_cms.place_writer`, `thelia_cms.generator_tool`, `thelia_cms.cache_purger` and
+  `theliacms.svg_optimization_level` are now `openstudio_cms.*`, on the model of `openstudio_cms.maintenance_purge`. The
+  names of the constants do not change. No file of the adapter, of the demonstration host or of the tests wrote these values
+  (`git grep`, seen positive on `src/`), nor Flexy nor a module of the test host: they tag through the interfaces.
+- Left as they are: `thelia_cms.form` is the key of the flash of a submission in the session, not a tag; the cache tags
+  `thelia_cms_menu`, `thelia_cms_scheduled_changes`, `thelia_cms_partial` and `thelia_cms_sitemap` are data of a cache pool;
+  the commands `thelia_cms:*` keep their names; `ai` read from `%env()%` was settled in 8F2; `_written` is internal. The
+  Thelia adapter accepting the old tags is for 9A.
+- Held by `Tests/Unit/Tags/ServiceTagNamesTest` (19 cases): each tag starts with `openstudio_cms.`, each interface tags its
+  services under the name its collector reads (attributes read by reflection), `maintenance_purge` included. Sabotage
+  `tools/measure/sabotage-9r.py`: 17 mutations (a constant back to its old value; an interface and its collector on two names),
+  each red on the new test, and the ones on places, sections, providers and the purger red on the suites of both hosts too.
+  Seven runs of a host suite stayed green, the filter of the script not holding a test of that point: the levels of an SVG on
+  Thelia were then played by hand against `SvgPreparationScreenTest` (61 tests: red with the interface on another name, green
+  without); on the demonstration host no test reads the levels of an SVG, the kinds of content nor the partials: a gap of the
+  tests of the demonstration host, left open.
+- Docs: `CHANGELOG.md` (`[Unreleased]`, Changed), `upgrading.md`, `extending.md` (the table of the tags), `status.md` (row
+  "Final names").
 
 ## Contract of the head of a page (step 5)
 

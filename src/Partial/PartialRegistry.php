@@ -26,7 +26,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
  */
 final readonly class PartialRegistry
 {
-    public const string TAG = 'thelia_cms.partial';
+    public const string TAG = 'openstudio_cms.partial';
 
     /** @var array<string, PartialDefinitionInterface> */
     private array $definitions;

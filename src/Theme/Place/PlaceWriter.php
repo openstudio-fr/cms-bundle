@@ -27,7 +27,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag(PlaceWriter::TAG)]
 interface PlaceWriter
 {
-    public const string TAG = 'thelia_cms.place_writer';
+    public const string TAG = 'openstudio_cms.place_writer';
 
     /** Whether this writer writes into the place. */
     public function writes(string $place): bool;

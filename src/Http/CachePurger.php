@@ -31,7 +31,7 @@ final readonly class CachePurger
      * @param iterable<CachePurgerInterface> $purgers
      */
     public function __construct(
-        #[AutowireIterator('thelia_cms.cache_purger')]
+        #[AutowireIterator('openstudio_cms.cache_purger')]
         private iterable $purgers,
         private LoggerInterface $logger,
     ) {

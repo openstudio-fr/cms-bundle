@@ -111,14 +111,14 @@ These interfaces carry `#[AutoconfigureTag]`: an autoconfigured service of your 
 
 | Interface | Tag | Use |
 |---|---|---|
-| [`Theme\Place\PlaceWriter`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Theme/Place/PlaceWriter.php) | `thelia_cms.place_writer` | Write HTML in a place of the theme. See [Front output](front-output.md#places) |
+| [`Theme\Place\PlaceWriter`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Theme/Place/PlaceWriter.php) | `openstudio_cms.place_writer` | Write HTML in a place of the theme. See [Front output](front-output.md#places) |
 | [`Maintenance\MaintenancePurge`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Maintenance/MaintenancePurge.php) | `openstudio_cms.maintenance_purge` | Delete data kept for a while; run by `openstudio_cms:maintenance:purge` |
-| [`Http\CachePurgerInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Http/CachePurgerInterface.php) | `thelia_cms.cache_purger` | Tell your reverse proxy (Varnish, Fastly, Cloudflare) which cache tags are stale. The bundle ships none |
-| [`Content\SectionDefinitionInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/SectionDefinitionInterface.php), [`Content\SectionProviderInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/SectionProviderInterface.php) | `thelia_cms.section`, `thelia_cms.section_provider` | Add sections to the catalogue |
-| [`Partial\PartialDefinitionInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Partial/PartialDefinitionInterface.php) | `thelia_cms.partial` | Add a dynamic block (a list, a form) |
-| [`Content\Kind\ContentKind`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/Kind/ContentKind.php) | `thelia_cms.content_kind` | Declare a kind of content held in hidden pages |
+| [`Http\CachePurgerInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Http/CachePurgerInterface.php) | `openstudio_cms.cache_purger` | Tell your reverse proxy (Varnish, Fastly, Cloudflare) which cache tags are stale. The bundle ships none |
+| [`Content\SectionDefinitionInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/SectionDefinitionInterface.php), [`Content\SectionProviderInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/SectionProviderInterface.php) | `openstudio_cms.section`, `openstudio_cms.section_provider` | Add sections to the catalogue |
+| [`Partial\PartialDefinitionInterface`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Partial/PartialDefinitionInterface.php) | `openstudio_cms.partial` | Add a dynamic block (a list, a form) |
+| [`Content\Kind\ContentKind`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Content/Kind/ContentKind.php) | `openstudio_cms.content_kind` | Declare a kind of content held in hidden pages |
 
-The tag names starting with `thelia_cms.` will change at step 8.
+Every tag name of the bundle starts with `openstudio_cms.`. The generator tools (`openstudio_cms.generator_tool`) and the levels of the SVG optimiser (`openstudio_cms.svg_optimization_level`) are tagged the same way by their interfaces, `Generation\Tool\GeneratorToolInterface` and `Media\Svg\Optimization\SvgOptimizationLevel`. Tag a service through the interface rather than by the string.
 
 ### A kind of content
 
