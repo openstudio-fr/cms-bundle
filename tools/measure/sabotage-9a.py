@@ -84,7 +84,7 @@ m('T-fallback-before-module', TEMPLATES_PASS, '$after = $position + 1;', '$after
 
 # The core texts under the old domain.
 m('L-no-core-under-theliacms', MODULE_PHP, "            new LegacyTranslationDomainCompiler(),\n", '', 'the catalogues of the core are not given to the old domain',
-  [integration(MODULE + '::testAKeyOfTheCoreIsFound|' + THEME)])
+  [integration(MODULE + '::testAKeyOfTheCoreIsFound|' + THEME), integration('CoreTranslationsTest::testEachDomainKeepsToItsOwnKeys')])
 m('L-core-after-module', TRANSLATIONS_PASS, 'array_splice($calls, $before, 0, $added);', 'array_splice($calls, \\count($calls), 0, $added);',
   'the files of the core are added after the resources of the module (they win a key both own)', [unit('LegacyTranslationDomainCompilerTest')])
 

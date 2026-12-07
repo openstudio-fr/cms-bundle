@@ -3742,6 +3742,10 @@ TheliaCMS 2.x theme or module names. Everything is in `thelia-module/`; `src/` d
 - Existing assertion changed with the dev's name-by-name consent: `CoreTranslationsTest::testEachDomainKeepsToItsOwnKeys`
   (line 48) expected `Add a tag` untranslated under `theliacms`, which the goal of the lot makes false by design; it now
   expects the French text (2.x fallback), the line 49 unchanged.
+- Sabotage `tools/measure/sabotage-9a.py`: 27 mutations (aliases, event pass, templates, translations, tags, exclusions, registry
+  alias, classes pass and boot), 33 runs, 33 red, 0 green (journal `var/measure/sabotage-9a.out`); the mutation that removes the
+  translation pass also reddens `CoreTranslationsTest::testEachDomainKeepsToItsOwnKeys` (run apart, 1 failure); `--check`: not
+  applying 0, `.keep` left 0.
 - PHPStan of the module: `phpstan-bootstrap.php` makes the five aliases (PHPStan reads no `class_alias` of the files); no
   baseline entry, no `ignoreErrors`.
 - Not done: the `local/I18n` override of the texts the core translates in PHP (flash messages, form errors, e-mails): a small
