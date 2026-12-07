@@ -55,12 +55,15 @@ final class ThrottleRaceTest extends CmsIntegrationTestCase
     {
         $this->forgetTheCounter();
 
-        foreach (glob($this->results.'/*') ?: [] as $file) {
-            unlink($file);
-        }
+        // A test skipped in setUp() made no directory (the empty path would glob the root).
+        if ('' !== $this->results) {
+            foreach (glob($this->results.'/*') ?: [] as $file) {
+                unlink($file);
+            }
 
-        if (is_dir($this->results)) {
-            rmdir($this->results);
+            if (is_dir($this->results)) {
+                rmdir($this->results);
+            }
         }
 
         parent::tearDown();

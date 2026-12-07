@@ -80,8 +80,11 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
 
     protected function tearDown(): void
     {
-        $this->session->logOut();
-        $this->dispatcher()->removeSubscriber($this->session);
+        // A test skipped in setUp() never logged anyone in.
+        if (isset($this->session)) {
+            $this->session->logOut();
+            $this->dispatcher()->removeSubscriber($this->session);
+        }
 
         parent::tearDown();
 

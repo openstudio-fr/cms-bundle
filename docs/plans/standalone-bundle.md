@@ -3895,6 +3895,95 @@ applying. Adapter only: `src/`, `templates/`, `translations/` and `demo/` do not
 - Not done: a language fallback of an override (an override written for `fr` is not read for `fr_FR`); the Symfony host, where the
   framework translator already reads the overrides of the application; the removal of the `theliacms` read, planned for 4.0.
 
+### The update from 2.43.1 (lot 9D, 2026-12-07)
+
+First half of lot 9D (branch `feat/step9-update-from-2x`, from `6fa7bdfa`): the sample site of 2.43.1 moves to the module 3.0.0 and
+is compared before and after. The real site ("site réel A") comes later, in another host, with the same script.
+
+- Decisions of the developer (2026-12-07): a throwaway DDEV host; the module 3.0 arrives by a Composer `path` repository (a copy,
+  not a link) to a throwaway clone of TheliaCMS where `tools/release/mirror-module.sh` copied `thelia-module/` of `6fa7bdfa` and
+  where `Config/module.xml` was raised to `3.0.0` by a local commit (never pushed), then `composer require thelia/cms-module:3.0.0`;
+  the real site comes later. Decision after the first comparison: the change seen below is wanted, and the comparison is made as a
+  visitor.
+- Provenance: `thelia/thelia` `main` at `5faf9df6a4b3040657c372bb371d92332288b8cc`, no lock file; `thelia/cms-module` 2.43.1
+  (`38dfcc23`, Packagist); `thelia/flexy` `dev-main` (`761f2f37`). Sample site: the `seed.php` of the tag 2.43.1 (150 pages,
+  6 tags, 20 images, 9 components, 17 menu entries, 226 page addresses). 3.0.0 then required with `openstudio/cms-bundle`
+  `1.0.0-rc.1` (`5d2b7330`); Composer resolved without `--with-all-dependencies`.
+- The script `tools/release/update-snapshot.py` (Python 3, standard library only): `snapshot <host> <output> [--base-url]` writes the
+  row count and one md5 per row of every `cms_%` table, the rows of `rewriting_url` of the view `cmspage`, the schema (`SHOW CREATE
+  TABLE`, `AUTO_INCREMENT` removed), the row of `module` apart (its version must change), then, for every page address, `/`, the root
+  of each active language and the site map (and what it lists), the status, the `Location` header and the body, asked at the public
+  address of the site (`url_site` of `config` by default), redirects not followed; `compare <before> <after>` prints the differences,
+  exit 1 if any. Normalizations (written in its header): the debug toolbar of the dev environment (tokens and ids drawn at each
+  request) and the `nonce` of the content security policy; two snapshots taken one after the other are identical with them and
+  without any other. No normalization between before and after.
+- The update: `composer require` puts 3.0.0 in `vendor/` and the `module` row stays at 2.43.1; `cache:clear` leaves it; **`module:refresh`
+  moves it to 3.0.0**. Query log of the three gestures and two requests: 541 queries, **0 DDL**, **2 writes**: one `DELETE` on
+  `config` (`saved-module-hook-configuration`, during `cache:clear`) and one `UPDATE` on `module` (version, during `module:refresh`);
+  no `INSERT`, no `REPLACE`, so the bootstrap of the administration resources writes nothing on this site.
+- Result as a visitor: `before-visitor-1` and `before-visitor-2` identical, then `compare before-visitor-1 after-visitor`: no
+  difference (236 addresses: 218 in 200, 16 in 404 for drafts, 2 redirects; the 17 non-empty `cms_` tables, the schema, the site maps).
+- A first comparison, made at `127.0.0.1` from the container, found one difference: on 117 pages the two tags `og:image` and
+  `twitter:image` read `http://127.0.0.1/image-library/…` before and `https://cms-9d.ddev.site/image-library/…` after, nothing else.
+  Cause: 2.43.1 printed the image with `absolute_url()` (`templates/frontOffice/flexy/cmspage.html.twig:33` at the tag 2.43.1), so from
+  the host of the request; 3.0 builds it in the core with `SiteBase::absolute()` (`src/Page/Head/PageHeads.php:83`), so from the
+  configured address, like `canonical`, `og:url` and `hreflang`. The change is wanted; it shows only for a request that does not
+  carry the address of the site. Not normalized; the comparison is made as a visitor; the entry is in `[Unreleased]` of the changelog of
+  the module. The journal of that first comparison is kept (`var/measure/9d-compare.out`).
+- The script seen red (on the host after the update, one `UPDATE` each, the database put back each time; `compare after-visitor mut-n`,
+  exit 1 each): (1) `UPDATE cms_page_i18n SET title = '…MUT' WHERE id = 82 AND locale = 'fr_FR'`: row hash of `cms_page_i18n` and the
+  title, `og:title`, `twitter:title` of the page and the listings; (2) `UPDATE rewriting_url SET url = 'actualites/2022/mut-adresse' WHERE
+  view = 'cmspage' AND url = '…'`: the table of addresses, the old address gone and the new one present, hreflang of the English page and
+  the site map; (3) `UPDATE cms_page SET visible = 0 WHERE id = 82`: status 200 to 404 on the page and its English version, the
+  site map; (4) `UPDATE cms_page_content SET published_html = CONCAT(published_html, '<p>MUT contenu</p>')`: the body of the page (the
+  normalization hides nothing of it) and the row hash; (5) `UPDATE cms_page_i18n SET noindex = 1 …`: the page leaves the site map and
+  gets `robots` `noindex`. After the last put back, `after-restored` against `after-visitor`: no difference.
+- Not done: the real site ("site réel A"), to come with the same script; the comparison of a site whose pages are written with
+  blocks of Page or TheliaBlocks (the sample site disables both); a site served on several domains.
+
+### The suite on the supported cores (lot 9E, 2026-12-07)
+
+Lot 9E (same branch as 9D): the matrix of `thelia-module/.github/workflows/ci.yml` played on throwaway DDEV hosts, the module as it
+will be released (a clone of TheliaCMS in `local/modules/TheliaCMS`, filled by `tools/release/mirror-module.sh`, the bundle
+`1.0.0-rc.1` from Packagist), then the bundle alone in PHP 8.4 and 8.5.
+
+- Decisions of the developer (2026-12-07): two hosts, one on Thelia `main` (`5faf9df6`; Composer resolved once in PHP 8.4, the suites
+  run by the binaries `php8.4` then `php8.5` of the DDEV container, which has both, so no `ddev config`) and one on Thelia `3.4.0`
+  (`2059c1df`, PHP 8.3). The rule of `ci.yml` for "the 3.4 line" (newest tag `3.4.*`, else the branch `3.4`) gives `3.4.0` today: one
+  host stands for two rows of the matrix. On `3.4.0`, Composer (a Flex recipe) puts a `bin/console` in at the install, so the steps of
+  the CI that call it run there too. Assertions changed with the developer's name-by-name consent: below, point 2.
+- Found and fixed (each seen red without its fix, then green, on the host where it was red):
+  1. A test skipped in `setUp()` failed in `tearDown()`: `AdminScreenTestCase` logged out a session it had never set
+     (`$session must not be accessed before initialization`), 6 errors of `ShowcaseLibraryContractTest` on `3.4.0`, where the component
+     showcase is not installed. Guarded, and the same pattern in six other `tearDown()` (`ComponentBenchMediaCommandTest`, and the
+     empty folder path of `TwigFunctionsWrittenTest`, `DraftRaceTest`, `GenerationClaimRaceTest`, `ThrottleRaceTest`, `SenderBurstTest`,
+     which would `glob('/*')`); the four race tests skip only without `pcntl`, so those four guards were not seen red.
+  2. `LocalOverrideTest` on `3.4.0`: the overrides of the shop in `local/I18n/symfony` come with Thelia `main`
+     (`Thelia\Core\Translation\Overlay\TranslationOverlayWriter` does not exist in `3.4.0`): the 11 cases that write an override now
+     skip with that reason. The exact count of rewired services (69) became "at least one, and none left": `3.4.0` rewires 68, the
+     missing one being `CmsComponentLibrary`, a service only defined when the component showcase is installed.
+  3. The override under the old domain `theliacms` was not read by the PHP of the core on a fresh host of Thelia `main` (2 failures of
+     `LocalOverrideTest`, green on the working host). Cause, measured with `getCatalogue()->defines()`: a fresh host registers the bundle
+     in `config/bundles.php` (Flex does), so FrameworkBundle loads `translations/` of the bundle and the catalogue of the framework holds
+     every text of the core under `openstudio_cms`; `ShopOverridingTranslator` took that as an override of the shop and never reached
+     `theliacms`. The working host does not register the bundle, which is why the local CI did not see it. Fix in the adapter
+     (`thelia-module/Locale/ShopOverridingTranslator.php`): a text under `openstudio_cms` overrides only when it says something else
+     than the core. Limit: an override under `openstudio_cms` that repeats the text of the core word for word is ignored. Entry in
+     "Fixed" of the changelog of the module.
+  4. `TwigFunctionsWrittenTest::normalized()` replaced the identifier of a page inside a JSON escape (`ç` of "Français" holds a
+     `7`): red or green depending on the auto-increment of the test database. The identifier is no longer replaced inside `\uXXXX`.
+- Suites on the head `3fd06db2` (`var/measure/9e-final-*.out`, 18:45 to 19:38): unit of the module 759 (2 skipped) on `3.4.0`
+  (PHP 8.3.30), `main` in PHP 8.4.18 and in PHP 8.5.3; integration 3950 on each: 9 skipped on `main` (the 7 of the working host and
+  the two cases of `ComponentBenchReplayTest`, skipped outside this repository), 26 on `3.4.0` (plus the 11 of point 2 and the 6 of
+  `ShowcaseLibraryContractTest`); the bundle alone 3225 in PHP 8.4 and 8.5. All green. Then the local CI of the working host on the same
+  head (`var/measure/*-9d-final.out`): bundle 3225, unit of the module 759, integration 3950 (7 skipped, 1 incomplete), demo 2466 (6
+  skipped) and the same with `variables_order = GPCS`, `lint:container` of the four variants, `lint:translations`, PHPStan and
+  `composer cs` of the bundle and of the module, `composer validate --strict`, audit, docs `--strict`: green.
+- Fact for the local CI: the working host follows a Thelia `main` 84 commits behind `thelia/thelia` `main`, and does not register the
+  bundle in `config/bundles.php`; point 3 was only visible on a fresh host.
+- Not done: PHPStan on `3.4.0` and in PHP 8.4/8.5 (the CI runs it once, on `main` in PHP 8.3); the two mutations of
+  `tools/measure/sabotage-9l.py` that no longer apply to the code of point 3 (`C-no-fallback`, `C-placeholders-lost`).
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

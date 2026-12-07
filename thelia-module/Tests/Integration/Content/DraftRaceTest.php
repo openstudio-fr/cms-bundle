@@ -50,11 +50,14 @@ final class DraftRaceTest extends CmsIntegrationTestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->results.'/*') ?: [] as $file) {
-            unlink($file);
-        }
+        // A test skipped in setUp() made no directory (the empty path would glob the root).
+        if ('' !== $this->results) {
+            foreach (glob($this->results.'/*') ?: [] as $file) {
+                unlink($file);
+            }
 
-        rmdir($this->results);
+            rmdir($this->results);
+        }
 
         parent::tearDown();
     }

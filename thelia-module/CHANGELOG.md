@@ -72,10 +72,17 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
   `Tests/Fixtures/component-bench/`) lives there, not in the module alone. `SchemaReferenceTest` moved to the tests of the bundle.
 - The tests that read a file of the bundle (`translations/`, `templates/`) read it from the installed bundle, not from the folder
   above the module.
+- The image of a share (`og:image`, `twitter:image`) follows the configured address of the site, as the canonical address does,
+  instead of the host of the request. A site answered at its own address sees no change; a request that carries another host
+  (a local address, a proxy that rewrites it) now gets the configured address in these two tags.
 
 ### Removed
 
 ### Fixed
+
+- A text of the core a shop overrides under the old domain `theliacms` in `local/I18n/symfony/` is said again from the PHP of the
+  core on a host that registers the bundle in `config/bundles.php` (Flex does): the catalogue of the framework then holds the
+  core's own texts under `openstudio_cms`, and the new domain won over the override for every text.
 
 ### Security
 
