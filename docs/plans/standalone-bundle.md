@@ -345,6 +345,7 @@ Thelia as contract cases both hosts run: 244 seen, 126 in part, 3 by a unit test
 **9. Cutover.** `openstudio/cms-bundle` 1.0.0 on Packagist, then the only change to the TheliaCMS repository:
 a major release that requires the bundle and holds the Thelia adapter.
 Exit: every line of "Proof for installed Thelia sites, before the cutover".
+Split into lots 9R to 9G on 2026-12-07: see "Cutover, lot by lot (step 9)".
 
 **10. Content converters (optional, added on 2026-11-26).** A site that runs another tool is brought in by a command,
 `openstudio_cms:convert`. The core gets a source interface: pages with a source id, texts and address per locale, a
@@ -3589,6 +3590,87 @@ Lot 8D2 brings the pre-release to Packagist and installs it. Its first pull requ
     functions, not properties; the annex line 395 says "safe styles"); a file larger than the server accepts is refused with a
     message that does not name the limit (the tab names it); the settings screen offers three of the six values of the generator,
     the others are `openstudio_cms.ai`.
+
+## Cutover, lot by lot (step 9)
+
+### Split of step 9
+
+Decided on 2026-12-07, with the developer's choices of the same day. Read on main `b31aed99`, against the tag 2.43.1 of
+TheliaCMS. One pull request each in this repository; what is written in TheliaCMS is said per lot.
+
+The developer's choices of 2026-12-07:
+- This repository stays the source of the Thelia adapter. TheliaCMS becomes its mirror: at each release of the module, a
+  script copies `thelia-module/` to the root of a TheliaCMS checkout, the copy goes through a pull request there, and the
+  release is tagged there (Packagist reads `thelia/cms-module` from TheliaCMS). The contracts keep being played by both hosts
+  in one CI.
+- The major release keeps, as deprecated aliases until the next major, what the README of 2.43.1 documents and what a theme
+  names; every other renamed class is a break, listed in the upgrade note of the release.
+- The update is proved on the sample site first, then on the copy of a real site that the developer chooses and gives, kept
+  on the workstation.
+- The supported cores are played by local hosts (GitHub Actions stays blocked by billing).
+
+What the split stands on (`git diff`, `git grep` and `git ls-tree` on main and on `refs/theliacms/tags/2.43.1`; the
+inventory is `var/measure/9-inventory.md`, outside the repository, and its alarms were checked by hand):
+- The gap with TheliaCMS is nil: `.github/scripts/theliacms-gap.sh` finds no commit and no release to merge; the last 2.x is
+  2.43.1 (`38dfcc23`). Packagist publishes `thelia/cms-module` from `thelia-modules/TheliaCMS`, and `openstudio/cms-bundle`
+  `1.0.0-alpha.2` to `alpha.4` from this repository. Since `alpha.4`, 20 commits, none under `src/`, `templates/`,
+  `translations/`, `assets/`, `skills/` or `composer.json`.
+- Schema and updates: `schema.xml`, `TheliaMain.sql`, `module.xml` and the 35 files of `Config/update/` are identical to
+  2.43.1. `TheliaCMS::update()` (`thelia-module/TheliaCMS.php:362-384`) is unchanged; from 2.43.1 to 3.0.0 it runs no SQL,
+  only the seeding of the admin resources and `ShowcasePriceDisplay::follow()`, both idempotent.
+- Unchanged for a theme or a module: the 173 routes (names, paths, methods; one class attribute added), the 23 Twig functions
+  (11 added), the 16 commands `thelia_cms:*`, the codes of the hooks and places, the keys of `theliacms.yaml`, the keys of
+  `module_config`, the webhook names, the folder of the public assets.
+- Changed: 600 of the 774 PHP files of 2.43.1 moved from `TheliaCMS\` to `OpenStudio\CmsBundle\`, with no class alias, among
+  them the five classes the README of 2.43.1 documents (`ContentKind`, `KindContents`, `SubmissionCheckEvent`,
+  `PublishedPage`, `PageImage`). `SubmissionCheckEvent` is dispatched under its new class name
+  (`src/Form/Front/FormSubmission.php:92`): an alias alone does not reach a listener written for the old name. 10 of the 13
+  templates `@TheliaCMSModule/front/*` are now `@OpenStudioCms/front/*`, and 2 129 of the 2 145 keys of the domain
+  `theliacms` are now in `openstudio_cms` (`thelia-module/Locale/CoreTranslationsCompiler.php:38-43`), so a theme that calls
+  `trans({}, 'theliacms')` on them, or an override of the shop in `local/I18n` written for `theliacms`, finds nothing
+  (`docs/site/docs/upgrading.md`). A theme overrides a template of the module by a file at its own root
+  (`src/Twig/CmsExtension.php:266`), which still works. The log prefix of 13 files is `OpenStudioCMS:`; the constants
+  `ThemeSections::FLEXY*` are gone.
+- The bundle still names 8 service tags `thelia_cms.*` (`content_kind`, `section`, `section_provider`, `partial`, `form`,
+  `place_writer`, `generator_tool`, `cache_purger`; `status.md`: "these names will change"), and its configuration tree has
+  two points left by 8F2 and 8D3 (`ai` read from `%env()%`, the hidden node `_written` shown by `config:dump-reference`).
+  Renamed after 1.0.0, any of them is a break.
+- The suite of 2.43.1 (451 classes, 3 231 test methods) is all here: 281 classes in `thelia-module/Tests/`, 170 in
+  `Tests/` of the bundle (168 at the same path), 2 replaced by equivalent tests. The matrix of `ci.yml` is the one of 2.43.1
+  (Thelia `main` in PHP 8.3, 8.4 and 8.5, Thelia 3.4.0 and the 3.4 line in PHP 8.3); the local CI plays one host, Thelia
+  `main`, one PHP; the job of the bundle alone never ran in PHP 8.4 or 8.5.
+- What `thelia-module/` assumes of this repository: 24 links `../docs/` and 4 stale class names in its README; the sentence of
+  `[Unreleased]` of its changelog sends to `../CHANGELOG.md`; `Tests/Support/RepositoryFiles` and 11 tests that read
+  `BundleFiles` read files of the clone or of the root manifest; the PHPStan rule of the module is in `Tests/PHPStan/` of the
+  bundle, left out of its archive (`.gitattributes:18`); no `.gitattributes`, `.gitignore`, `ci.yml` nor `release.yml` of its
+  own; `openstudio/cms-bundle: ^1.0@dev`, a flag Composer ignores in a dependency.
+- TheliaCMS has no maintenance branch: only `main` and feature branches. `theliacms-gap.sh:31` keeps only the tags that are
+  ancestors of `main`: a release of a 2.x branch would not be reported.
+- The update on a site: `Tests/Browser/sample-site/` (`seed.php`, about 150 pages, tags, images, menus; `save.sh`,
+  `restore.sh`) and the twelve `*MigrationTest` exist. `seed.php` runs the code of today: seeded through 2.43.1, it gives rows
+  written by the last 2.x, which is what the update must read.
+
+| Lot | Content | Needs | Exit of the lot |
+|---|---|---|---|
+| 9R | The bundle before its stable release: the 8 service tags `thelia_cms.*` renamed `openstudio_cms.*` (the adapter and the demonstration host follow); `ai` readable from `%env()%`; `_written` out of `config:dump-reference`; the entry of `docs/site/docs/upgrading.md`; the section `[1.0.0-rc.1]` of the root changelog; tag `1.0.0-rc.1` on the developer's word, the release by hand (`release-notes.sh`, `gh release create --prerelease`) | — | `1.0.0-rc.1` on Packagist (`repo.packagist.org/p2`), installed alone in the demonstration host, both suites green; no `thelia_cms.` tag in `src/` |
+| 9A | What a theme or a module written for 2.x names, kept by the module: class aliases for the five documented classes, deprecated; `SubmissionCheckEvent` dispatched again under its old name; `@TheliaCMSModule/front/*` served from the templates of the bundle after the module's own; the keys of the core found in the domain `theliacms`; the old service tags accepted; an override of the shop in `local/I18n` for a text of the core, checked on Thelia `main` (a commit of the host reads the shop's own translations after every catalogue) and written in the docs; the section `[3.0.0]` of `thelia-module/CHANGELOG.md` started, with the upgrade note: what breaks, the list of renamed classes, the log prefix | 9R | A fixture theme written for 2.x (`extends '@TheliaCMSModule/front/cmspage.html.twig'`, a core key through `theliacms`) and a fixture module (implements the old `ContentKind`, listens to the old event) run on the Thelia host, each case seen red without the layer; every `*BytesTest` unchanged |
+| 9B | The module at the root of TheliaCMS: README (links to the docs of the bundle, current class names), its changelog without `../`, the tests that read the clone skipped outside it or moved to the bundle, the PHPStan rule of the module reachable from an installed bundle, its `.gitattributes`, `.gitignore`, `ci.yml` (the matrix, the bundle from Packagist) and `release.yml`, `^1.0`; `tools/release/mirror-module.sh` (copies `thelia-module/` over a TheliaCMS checkout, keeps what is TheliaCMS's own: `LICENSE*`, `.github/`, `.claude/`, `REVIEW.md`; prints the diff) | 9A | The script run on a local clone of TheliaCMS (nothing pushed); a fresh Thelia host installs the module from that clone and `1.0.0-rc.1` from Packagist; unit, integration and PHPStan of the module green |
+| 9D | The update from 2.43.1, proved: a fresh Thelia host with `thelia/cms-module:2.43.1` from Packagist, the sample site seeded and saved; then the module of 9B and the bundle; `module:refresh` runs no SQL (statement log, schema dump compared); a script compares before and after: rows and fingerprints of `cms_page*`, the rows `cmspage` of `rewriting_url`, status, `Location` and normalized HTML of every address, the sitemap. Then the same on the copy of a real site given by the developer, on the workstation | 9B; the copy of a real site (the developer) | Both comparisons empty; the script kept in `tools/`; the real site named in the plan by a neutral label, no data in the repository |
+| 9E | The suite on the supported cores, locally: throwaway hosts on Thelia 3.4.0 and on the 3.4 line (PHP 8.3), Thelia `main` in PHP 8.4 and 8.5; the bundle alone in PHP 8.4 and 8.5; what turns red fixed in the lot or listed | 9B (beside 9D) | The whole suite of the module green on the five cores of the matrix, the bundle alone on three PHP versions; journals under `var/measure/` |
+| 9S | The stable bundle: section `[1.0.0]`, tag `1.0.0` on the developer's word, the release; the Phoenix bridge requires `^1.0` (branch and merge request, merged by the developer) | 9D, 9E | `1.0.0` on Packagist; the demonstration host installs it alone, green |
+| 9F | The way back: a branch `2.x` of TheliaCMS from the tag 2.43.1, its `release.yml` listening to it (writes in TheliaCMS, each on the developer's word); `theliacms-gap.sh` and its daily job watch the tags of `2.x` after the cutover; a runbook in `.claude/CLAUDE.md`: a fix of 2.x carried here by hand | Beside 9R to 9S | A fix-only release of 2.x can be made from the branch (dry run of the workflow read, no tag); the gap job reports a tag of `2.x` (test on a local ref) |
+| 9G | The cutover: the mirror pull request on TheliaCMS `main` (the content of `thelia-module/` at the root), the release `3.0.0` by TheliaCMS's own process (`chore(release)` pull request, Auto Release), the developer's word at each write; Packagist shows `thelia/cms-module` 3.0.0 requiring `openstudio/cms-bundle ^1.0`; a fresh Thelia host installs both from Packagist. Here: `release.yml` removed, the rows "TheliaCMS during the work" of `.claude/CLAUDE.md` rewritten for the mirror, `status.md`, step 9 done in this plan | 9S, 9F | Every line of "Proof for installed Thelia sites, before the cutover", each with its proof |
+
+Order: 9R first (the names the module keeps in 9A are the final ones), then 9A, 9B, then 9D and 9E side by side (9D is
+mostly waiting on hosts, 9E on suites: one suite at a time on the workstation), then 9S, then 9G. 9F goes beside, before
+9G. A fix that 9D or 9E brings to the core goes in a `1.0.0-rc.2` before 9S.
+
+Pilot days: 9R 0.5, 9A 1, 9B 1, 9D 1 (sample site 0.5, real site 0.5), 9E 1, 9S 0.25, 9F 0.25, 9G 0.5: 5.5, and 1.5 of
+contingency for the step (about 25 %). Named risks: the copy of a real site holds a case the sample site does not (an address
+edited by hand, content migrated from Thelia 2) (+0.5 to 1); the floor Thelia 3.4.0 has not been played since the split
+(+0.5); the override of a text of the core in `local/I18n` is not read for the domain `openstudio_cms` by Thelia (+0.25).
+Outside these days: the copy of a real site (the developer), the review of the mirror pull request by the maintainers of
+TheliaCMS.
 
 ## Contract of the head of a page (step 5)
 
