@@ -27,8 +27,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Translation\Overlay\TranslationOverlayWriter;
 use Thelia\Model\Map\ProductTableMap;
+use TheliaCMS\Locale\ShopOverridingTranslator;
+use TheliaCMS\Locale\ShopTranslationsCompiler;
 use Twig\Environment;
 
 /**
@@ -47,6 +50,13 @@ final class LocalOverrideTest extends BootsItsOwnKernel
 
     /** The language of the visitor in the PHP case: the kernel of the tests has no request that says another. */
     private const string LOCALE = 'en_US';
+
+    /**
+     * The services of the core given the translator of the adapter (measured on the host, lot 9L): the 77 classes of `src/` that ask
+     * for the interface, less 7 that no service carries (two exceptions, a value object, two section helpers, the two classes of the
+     * Symfony adapter) and `SectionChoices`, which names the translator of Twig itself.
+     */
+    private const int REWIRED_SERVICES = 69;
 
     /** @var list<array{string, string}> the domain and the locale of each override written */
     private array $overridden = [];
@@ -98,20 +108,168 @@ final class LocalOverrideTest extends BootsItsOwnKernel
     }
 
     /**
-     * Measured, not wished: the `trans()` of the PHP of the core goes through the translator of Thelia, which the overlay of the
-     * shop does not reach (the changelog of Thelia says so), and asks the domain `openstudio_cms` only. A shop override of a text
-     * the core says from PHP (the refusals of a form, the messages of a flash) does not apply, in either domain. The case is kept
-     * so that the day Thelia changes it, this test goes red and the docs are corrected (`upgrading.md`).
+     * Lot 9L: the `trans()` of the PHP of the core goes through the translator of the adapter (`ShopOverridingTranslator`), which
+     * reads the override of the shop, under `openstudio_cms` and under `theliacms`, before the text of the core.
      */
     #[DataProvider('domains')]
-    public function testTheTransOfThePhpOfTheCoreDoesNotReadAnOverrideInEitherDomain(string $domain): void
+    public function testTheTransOfThePhpOfTheCoreReadsAnOverrideInEitherDomain(string $domain): void
     {
         $this->override($domain, self::LOCALE, 'Overridden for PHP under '.$domain);
 
-        self::assertSame(self::CLOSED, $this->closedFormMessage($domain));
+        self::assertSame('Overridden for PHP under '.$domain, $this->closedFormMessage($domain));
     }
 
-    private function override(string $domain, string $locale, string $text): void
+    public function testTheTwoDomainsWrittenForTheSameKeyLetOpenstudioCmsWin(): void
+    {
+        $this->override('theliacms', self::LOCALE, 'Overridden under the old domain');
+        $this->override('openstudio_cms', self::LOCALE, 'Overridden under the new domain');
+
+        self::assertSame('Overridden under the new domain', $this->closedFormMessage('both'));
+    }
+
+    public function testAnOverrideRemovedGivesTheTextOfTheCoreBack(): void
+    {
+        $this->override('openstudio_cms', self::LOCALE, 'Overridden, then removed');
+        self::assertSame('Overridden, then removed', $this->closedFormMessage('removal'));
+
+        $this->override('openstudio_cms', self::LOCALE, null);
+
+        self::assertSame(self::CLOSED, $this->closedFormMessage('removed'));
+    }
+
+    /** What the shop did not override stays what the core says, in each language the core ships. */
+    #[DataProvider('locales')]
+    public function testATextThatIsNotOverriddenStaysTheOneOfTheCore(string $locale): void
+    {
+        $core = require BundleFiles::path('translations/openstudio_cms.'.$locale.'.php');
+
+        self::assertSame($core[self::CLOSED] ?? self::CLOSED, $this->translatorOfTheAdapter()->trans(self::CLOSED, [], 'openstudio_cms', $locale));
+    }
+
+    /** The override of one locale is not said in the other. */
+    public function testAnOverrideOfOneLocaleIsNotSaidInTheOther(): void
+    {
+        $this->override('openstudio_cms', 'fr_FR', 'Surchargé pour le français');
+
+        self::assertSame('Surchargé pour le français', $this->translatorOfTheAdapter()->trans(self::CLOSED, [], 'openstudio_cms', 'fr_FR'));
+        self::assertSame(self::CLOSED, $this->translatorOfTheAdapter()->trans(self::CLOSED, [], 'openstudio_cms', 'en_US'));
+    }
+
+    /** The placeholders of the text of the core are filled in the override as they are in the original. */
+    public function testAnOverrideKeepsItsPlaceholders(): void
+    {
+        $this->override('openstudio_cms', self::LOCALE, 'Closed for %name%');
+
+        self::assertSame('Closed for Ada', $this->translatorOfTheAdapter()->trans(self::CLOSED, ['%name%' => 'Ada'], 'openstudio_cms', self::LOCALE));
+    }
+
+    /** The override is a text of the core under its domain: the same words asked under another domain are not touched. */
+    public function testAnOverrideDoesNotReachAnotherDomain(): void
+    {
+        $this->override('openstudio_cms', self::LOCALE, 'Overridden for the core only');
+
+        self::assertSame(self::CLOSED, $this->translatorOfTheAdapter()->trans(self::CLOSED, [], 'messages', self::LOCALE));
+        self::assertSame(self::CLOSED, $this->translatorOfTheAdapter()->trans(self::CLOSED, [], null, self::LOCALE));
+    }
+
+    /** With no locale given, the language is the one the translator of Thelia holds (the one of the visitor), as it was before. */
+    public function testWithNoLocaleGivenTheLanguageOfTheTranslatorIsUsed(): void
+    {
+        $this->override('openstudio_cms', 'fr_FR', 'Surchargé, sans langue donnée');
+        $adapter = $this->translatorOfTheAdapter();
+        $before = $adapter->getLocale();
+
+        try {
+            $adapter->setLocale('fr_FR');
+
+            self::assertSame('fr_FR', $adapter->getLocale());
+            self::assertSame('Surchargé, sans langue donnée', $adapter->trans(self::CLOSED, [], 'openstudio_cms'));
+        } finally {
+            $adapter->setLocale($before);
+        }
+    }
+
+    /** The old domain is deprecated where it applies, and only there. */
+    public function testOnlyTheOldDomainReportsADeprecation(): void
+    {
+        $this->override('openstudio_cms', self::LOCALE, 'Under the new domain');
+        $new = $this->deprecationsDuring(fn (): string => $this->closedFormMessage('new'));
+
+        self::assertSame([], $new['deprecations']);
+        self::assertSame('Under the new domain', $new['result']);
+
+        $this->override('openstudio_cms', self::LOCALE, null);
+        $this->override('theliacms', self::LOCALE, 'Under the old domain');
+        $old = $this->deprecationsDuring(fn (): string => $this->closedFormMessage('old'));
+
+        self::assertSame('Under the old domain', $old['result']);
+        self::assertCount(1, $old['deprecations']);
+        self::assertStringContainsString('"theliacms"', $old['deprecations'][0]);
+        self::assertStringContainsString('write it under "openstudio_cms"', $old['deprecations'][0]);
+    }
+
+    /** The services of the core hold the translator of the adapter, and none holds the one of Thelia. */
+    public function testEveryServiceOfTheCoreHoldsTheTranslatorOfTheAdapter(): void
+    {
+        $container = static::getContainer();
+
+        self::assertSame([], $container->getParameter(ShopTranslationsCompiler::LEFT), 'No service of the core keeps the translator of Thelia.');
+        // Counted on the services of src/ that ask for the interface: a service added or removed there changes it, and says so here.
+        self::assertCount(self::REWIRED_SERVICES, $container->getParameter(ShopTranslationsCompiler::REWIRED));
+
+        foreach ([FormSubmission::class] as $service) {
+            $held = (new \ReflectionProperty($container->get($service), 'translator'))->getValue($container->get($service));
+
+            self::assertInstanceOf(ShopOverridingTranslator::class, $held, $service);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function locales(): iterable
+    {
+        yield 'fr_FR' => ['fr_FR'];
+        yield 'en_US' => ['en_US'];
+    }
+
+    /** The translator the services of the core hold, built by hand from the two it stands on (the services are private). */
+    private function translatorOfTheAdapter(): ShopOverridingTranslator
+    {
+        $container = static::getContainer();
+
+        return new ShopOverridingTranslator($container->get(TranslatorInterface::class), $container->get('translator'));
+    }
+
+    /**
+     * @param \Closure(): string $call
+     *
+     * @return array{result: string, deprecations: list<string>}
+     */
+    private function deprecationsDuring(\Closure $call): array
+    {
+        $deprecations = [];
+        $previous = set_error_handler(static function (int $type, string $message) use (&$deprecations): bool {
+            if (\E_USER_DEPRECATED === $type && str_contains($message, 'thelia/cms-module')) {
+                $deprecations[] = $message;
+
+                return true;
+            }
+
+            return false;
+        });
+
+        try {
+            $result = $call();
+        } finally {
+            set_error_handler($previous);
+        }
+
+        return ['result' => $result, 'deprecations' => $deprecations];
+    }
+
+    /** A null text removes the override. */
+    private function override(string $domain, string $locale, ?string $text): void
     {
         static::getContainer()->get(TranslationOverlayWriter::class)->write($domain, $locale, [self::CLOSED => $text]);
         $this->overridden[] = [$domain, $locale];
