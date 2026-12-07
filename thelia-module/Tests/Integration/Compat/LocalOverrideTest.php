@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Form\Admin\FormSettings;
 use OpenStudio\CmsBundle\Form\FormCatalog;
 use OpenStudio\CmsBundle\Form\Front\FormSubmission;
 use OpenStudio\CmsBundle\Form\Front\SubmissionOutcomeKind;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunClassInSeparateProcess;
 use Propel\Runtime\Propel;
@@ -78,7 +79,7 @@ final class LocalOverrideTest extends BootsItsOwnKernel
     #[DataProvider('domains')]
     public function testWhatATwigTemplateReadsOfAnOverrideUnderTheDomain(string $domain): void
     {
-        $french = require \dirname(__DIR__, 4).'/translations/openstudio_cms.fr_FR.php';
+        $french = require BundleFiles::path('translations/openstudio_cms.fr_FR.php');
         self::assertNotSame(self::CLOSED, $french[self::CLOSED]);
 
         // Before the override: the text of the core in French, under the new domain and under the old one.

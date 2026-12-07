@@ -26,6 +26,16 @@ final class RepositoryFiles
         return \dirname(__DIR__, 3);
     }
 
+    /**
+     * Whether the module sits in the repository `openstudio-fr/cms-bundle` (the folder above it is the bundle): the
+     * module is also a repository of its own, mirrored at the root of TheliaCMS, where the folders the repository
+     * holds (`Tests/Fixtures/`, `docs/`, `demo/`) are not. A test that reads one of them skips itself there.
+     */
+    public static function available(): bool
+    {
+        return is_file(self::root().'/src/OpenStudioCmsBundle.php') && is_dir(self::root().'/thelia-module');
+    }
+
     public static function path(string $relative): string
     {
         return self::root().'/'.ltrim($relative, '/');

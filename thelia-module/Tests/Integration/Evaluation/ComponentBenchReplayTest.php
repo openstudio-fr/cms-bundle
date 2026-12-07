@@ -56,6 +56,10 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
 
     protected function setUp(): void
     {
+        if (!RepositoryFiles::available()) {
+            self::markTestSkipped('The bench (docs/evaluation/, its cases and its seed) lives in the repository openstudio-fr/cms-bundle, not in the module alone.');
+        }
+
         parent::setUp();
 
         $this->directory = THELIA_ROOT.'var/tests/component-bench-replay/'.bin2hex(random_bytes(4));
@@ -70,7 +74,9 @@ final class ComponentBenchReplayTest extends CmsIntegrationTestCase
 
     protected function tearDown(): void
     {
-        (new Filesystem())->remove($this->directory);
+        if (isset($this->directory)) {
+            (new Filesystem())->remove($this->directory);
+        }
 
         parent::tearDown();
     }

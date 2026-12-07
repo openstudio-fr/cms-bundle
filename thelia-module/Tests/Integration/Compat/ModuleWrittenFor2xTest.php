@@ -29,6 +29,7 @@ use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Media\Svg\Optimization\SvgOptimizationLevels;
 use OpenStudio\CmsBundle\Page\Kind\KindContents;
 use OpenStudio\CmsBundle\Partial\PartialRegistry;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriters;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunClassInSeparateProcess;
@@ -242,7 +243,7 @@ final class ModuleWrittenFor2xTest extends BootsItsOwnKernel
     public function testAKeyOfTheCoreIsFoundUnderTheOldDomainAndTheKeysOfTheModuleKeepTheirText(): void
     {
         $translator = static::getContainer()->get(TranslatorInterface::class);
-        $core = require \dirname(__DIR__, 4).'/translations/openstudio_cms.fr_FR.php';
+        $core = require BundleFiles::path('translations/openstudio_cms.fr_FR.php');
         $module = require \dirname(__DIR__, 3).'/I18n/fr_FR.php';
 
         self::assertNotSame($core['Add a tag'], 'Add a tag');
@@ -257,7 +258,7 @@ final class ModuleWrittenFor2xTest extends BootsItsOwnKernel
     {
         $loader = static::getContainer()->get(Environment::class)->getLoader();
         $module = \dirname(__DIR__, 3).'/templates/front';
-        $bundle = \dirname(__DIR__, 4).'/templates/front';
+        $bundle = BundleFiles::path('templates/front');
 
         foreach ($this->filesUnder($module) as $file) {
             self::assertSame(realpath($module.'/'.$file), realpath($loader->getSourceContext('@TheliaCMSModule/front/'.$file)->getPath()), 'The module keeps '.$file);
@@ -278,7 +279,7 @@ final class ModuleWrittenFor2xTest extends BootsItsOwnKernel
 
         $paths = array_map('realpath', $loader->getPaths(Legacy2x::TEMPLATE_NAMESPACE));
 
-        self::assertSame([realpath(\dirname(__DIR__, 3).'/templates'), realpath(\dirname(__DIR__, 4).'/templates')], $paths);
+        self::assertSame([realpath(\dirname(__DIR__, 3).'/templates'), realpath(BundleFiles::path('templates'))], $paths);
     }
 
     /**

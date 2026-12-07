@@ -17,6 +17,7 @@ namespace TheliaCMS\Tests\Integration\Compat;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Tests\Support\BundleFiles;
 use Propel\Runtime\Propel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -101,7 +102,7 @@ final class ThemeWrittenFor2xTest extends CmsIntegrationTestCase
 
     public function testAPageIsDrawnByTheTemplateTheThemeExtendsAndTheTextOfTheCoreIsWordedUnderTheOldDomain(): void
     {
-        $core = require \dirname(__DIR__, 4).'/translations/openstudio_cms.fr_FR.php';
+        $core = require BundleFiles::path('translations/openstudio_cms.fr_FR.php');
         self::assertNotSame('Add a tag', $core['Add a tag']);
 
         $response = $this->servePage('Words of 2.x '.bin2hex(random_bytes(3)));
