@@ -3797,7 +3797,7 @@ root `.gitattributes`, `.github/` and `Config/module.xml` do not change.
 - Fact found: `thelia/thelia` `main` requires `thelia/cms-module: ^2.6` in its `require-dev` (not `require`). The CI of
   TheliaCMS removes it before installing, and so does the fresh host. To say in 9D (the update from 2.43.1) and in 9G (what a
   Thelia install requires once the module is released).
-- Proof on a fresh host (`/home/damien/workzone/cms-9b-host`, thelia/thelia at `0c4d042d1`, `main`; TheliaCMS cloned in
+- Proof on a fresh host (a throwaway DDEV project, thelia/thelia at `0c4d042d1`, `main`; TheliaCMS cloned in
   `local/modules/TheliaCMS`, branch `mirror-9b`, push address neutralised): the script run on `797447f8` wrote 1007 files and
   removed 1054; the local commit has 366 added, 379 modified, 9 renamed, 1045 deleted; the second run changed nothing
   (`9b-mirror-again.out`). The archive of that commit (`9b-module-archive.out`, 399 entries) holds `Config/`, `templates/`, the
