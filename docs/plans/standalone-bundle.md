@@ -3760,6 +3760,72 @@ TheliaCMS 2.x theme or module names. Everything is in `thelia-module/`; `src/` d
 - Not done: the `local/I18n` override of the texts the core translates in PHP (flash messages, form errors, e-mails): a small
   lot before 9G, either the adapter hands the override files to the translator of Thelia, or the core extends the overlay.
 
+### The module at the root of TheliaCMS (lot 9B, 2026-12-07)
+
+Lot 9B (branch `feat/step9-module-at-theliacms-root`, from `56858791`) makes `thelia-module/` stand alone as a repository: this
+repository stays the source of the adapter, TheliaCMS is its mirror (a script copies `thelia-module/` over a checkout of
+TheliaCMS; the pull request and the tag over there are for 9G). Nothing is written to TheliaCMS; `src/`, `templates/`, the
+root `.gitattributes`, `.github/` and `Config/module.xml` do not change.
+
+- Decisions of the developer (2026-12-07): the fresh host and a fresh clone of TheliaCMS in its `local/modules/TheliaCMS` (as
+  the CI of TheliaCMS does) are removed by the developer at the end; the PHPStan rule is copied into the module
+  (`thelia-module/Tests/PHPStan/`, namespace `TheliaCMS\Tests\PHPStan`, the bootstrap maps it from `__DIR__`, a test of the bundle
+  keeps the two copies equal but for the `namespace` line); `SchemaReferenceTest` moved to the bundle (`Tests/Unit/Tools/`),
+  `ComponentBenchReplayTest` skips itself outside the clone (`RepositoryFiles::available()`, held true in the clone by
+  `RepositoryFilesTest`, which skips itself elsewhere).
+- Changed in the module: the README links to the docs of the bundle are absolute (`blob/main`, 24 of `../docs/` plus
+  `../LICENSE`), the 4 stale class names now `OpenStudio\CmsBundle\…`; the changelog has no `../` left (2 found: `../CHANGELOG.md`
+  and `../docs/site/…`) and its `[Unreleased]` lists this lot; `composer.json` requires `openstudio/cms-bundle` `^1.0`;
+  `.gitattributes`, `.gitignore`, `.github/workflows/ci.yml` (the CI of TheliaCMS `main`: same matrix, bundle from Packagist,
+  PHPStan with `--autoload-file`) and `release.yml` (byte for byte the one of TheliaCMS `main`) sit in the module.
+- `tools/release/mirror-module.sh <checkout> [<ref>]`: reads the tracked files of `thelia-module/` at `<ref>` with `git ls-tree`
+  and `git cat-file` (`git archive` would apply the `export-ignore` of `/thelia-module` and copy nothing), keeps the modes,
+  removes what the checkout tracks that is neither in the module nor `LICENSE*`, `REVIEW.md`, `.github/`, `.claude/`, refuses
+  a checkout that is not the top of a repository, is dirty, or is this repository or inside it, and an unknown ref; commits
+  nothing, prints `git status --short` and `git diff --stat`.
+- Reads that leave the folder of the module (inventory by grep over `thelia-module/`: `dirname(__DIR__, n)`, `__DIR__.'/../`,
+  `'../`, `packages/cms-bundle`, `BundleFiles`): the 11 readers of `BundleFiles` target `templates/`, `translations/`,
+  `skills/`, `src/` and `composer.json`, shipped by the bundle, and stay. Found and fixed: `dirname(__DIR__, 4)` read the bundle
+  in 5 places of 3 tests (`ModuleWrittenFor2xTest`, `ThemeWrittenFor2xTest`, `LocalOverrideTest`, lot 9A): from
+  `local/modules/TheliaCMS` it points at `local/modules`; they now use `BundleFiles`. `SchemaReferenceTest` and
+  `ComponentBenchReplayTest` (`RepositoryFiles`) are the two that read the repository. The comments of `phpunit*.xml.dist` and
+  `phpstan.dist.neon` still show the commands of the working host (comments only).
+- `.gitattributes` of the module against the lines `/thelia-module/…` of the root one: the 7 lines of the root (`Tests`,
+  `.php-cs-fixer.dist.php`, `phpstan-baseline.neon`, `phpstan-bootstrap.php`, `phpstan.dist.neon`, `phpunit.integration.xml.dist`,
+  `phpunit.xml.dist`) are all in it, plus 5 for what TheliaCMS keeps at its root or that make the module a repository
+  (`.claude`, `.github`, `.gitattributes`, `.gitignore`, `REVIEW.md`); `ModuleArchiveTest` holds both lists.
+- Fact found: `thelia/thelia` `main` requires `thelia/cms-module: ^2.6` in its `require-dev` (not `require`). The CI of
+  TheliaCMS removes it before installing, and so does the fresh host. To say in 9D (the update from 2.43.1) and in 9G (what a
+  Thelia install requires once the module is released).
+- Proof on a fresh host (a throwaway DDEV project, thelia/thelia at `0c4d042d1`, `main`; TheliaCMS cloned in
+  `local/modules/TheliaCMS`, branch `mirror-9b`, push address neutralised): the script run on `797447f8` wrote 1007 files and
+  removed 1054; the local commit has 366 added, 379 modified, 9 renamed, 1045 deleted; the second run changed nothing
+  (`9b-mirror-again.out`). The archive of that commit (`9b-module-archive.out`, 399 entries) holds `Config/`, `templates/`, the
+  code, `LICENSE*`, `README.md`, and no `Tests/`, `.github/`, `phpstan*`, `phpunit*`, `.claude/`. Composer took
+  `openstudio/cms-bundle` `1.0.0-rc.1` (`5d2b7330`) from Packagist with the plain constraint `^1.0` (no `@RC`: the host is at
+  `minimum-stability: beta`); `vendor/openstudio/cms-bundle` is a folder, `vendor/thelia/modules` has no `TheliaCMS`; the module
+  is active in the test database. Unit 752 (748 − 1 moved + 5 new; 2 skipped by design), integration 3940 with 9 skipped (the 7
+  of before and the two cases of `ComponentBenchReplayTest`, the incomplete one among them), PHPStan green, all on the fresh
+  host. The host and the clone are left to be stopped and removed by the developer.
+- Sabotage `tools/measure/sabotage-9b.py` (suites of departure played green first; journal `var/measure/sabotage-9b.out`): 17
+  mutations, 16 red, 1 green. Green: `B-no-mapping` (the bootstrap no longer maps the rule): on the working host the module's
+  `TheliaCMS\Tests\` is mapped by the `autoload-dev` of the host, so the rule loads anyway; equivalent there. On the fresh host
+  the unit suite loads `TheliaCMS\Tests\` too (so Thelia maps it), and the mutation was not played there (nothing is edited in
+  that host): this mapping is not proven red. Not mutated: the case "refuses a checkout that is this repository" is played on a
+  repository nested in `var/` (a refusal that failed would have rewritten the clone). A second run of one script mutation after
+  the sabotage tool was fixed to keep the mode of the file it restores (`var/measure/sabotage-9b.modecheck.out`).
+- Existing assertions changed: `ToolConfigurationsTest.php:37` (named by the brief: the expected rule class), and the one of
+  `ModuleWrittenFor2xTest::testTheBundleComesAfterTheModuleInThePathsOfTheNamespace` whose expected path is now `BundleFiles`
+  (same value in the clone).
+- Suites on the head `797447f8` (`var/measure/*-9b-final.out`, 22 min, 12:51 to 13:13): bundle 3225 (3218 + `SchemaReferenceTest`
+  moved in, `ModuleRuleCopyTest`, 5 of `MirrorModuleScriptTest`), unit of the module 752, integration 3940 (7 skipped, 1
+  incomplete), demo 2466 (6 skipped) and the same with `variables_order = GPCS`, `lint:container` of the four variants,
+  `lint:translations`, PHPStan and `composer cs` of the bundle and of the module, `composer validate --strict`, audit, docs
+  `--strict`: green.
+- Not done: the `local/I18n` lot (decision 4); the pull request and the tag on TheliaCMS (9G); the first run of the CI of
+  `thelia-module/.github/workflows/ci.yml` (inert here, GitHub reads `.github/` at the root only): its steps are those of the
+  CI of TheliaCMS and of the job `tests` here, run by hand on the fresh host, but the workflow itself never ran.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

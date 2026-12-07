@@ -34,7 +34,7 @@ final class ToolConfigurationsTest extends TestCase
     {
         $configuration = (string) file_get_contents(\dirname(__DIR__, 3).'/phpstan.dist.neon');
 
-        self::assertStringContainsString('OpenStudio\CmsBundle\Tests\PHPStan\ContentDoesNotDependOnGenerationRule', $configuration);
+        self::assertStringContainsString('TheliaCMS\Tests\PHPStan\ContentDoesNotDependOnGenerationRule', $configuration);
         self::assertStringNotContainsString('CoreNamesNoHostClassRule', $configuration, 'The adapter may name Thelia: the rule of the core is run by the analysis of the bundle.');
     }
 }

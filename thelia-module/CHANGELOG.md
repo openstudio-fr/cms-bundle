@@ -11,7 +11,7 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of TheliaCMS lives in the bundle, under
 `OpenStudio\CmsBundle\`. The list of every class of 2.43.1 and where it is now is in
-[UPGRADE-3.0.md](UPGRADE-3.0.md); the changes of the bundle itself are in `../CHANGELOG.md`.
+[UPGRADE-3.0.md](UPGRADE-3.0.md); the changes of the bundle itself are in [CHANGELOG.md of the bundle](https://github.com/openstudio-fr/cms-bundle/blob/main/CHANGELOG.md).
 
 **Still answered, deprecated, removed in 4.0** (each use reports a deprecation of `thelia/cms-module` 3.0):
 
@@ -44,11 +44,26 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 - `ThemeSections::FLEXY` and `ThemeSections::FLEXY_HEADING_STYLES` are gone: use `ThemeSections::HEADING_LOOKS`.
 - A text of the core a shop overrode in `local/I18n/symfony/<domain>.<locale>.yaml` applies to what Twig renders, under both
   domains, but not to the texts the core translates in PHP (flash messages, form errors, e-mails): see "A Thelia shop that
-  overrides a text of the module in `local/I18n`" in [Upgrading](../docs/site/docs/upgrading.md).
+  overrides a text of the module in `local/I18n`" in [Upgrading](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/site/docs/upgrading.md).
 
 ### Added
 
+- The files a repository of the module needs sit in the module: `.gitattributes` (what develops and checks the module is left
+  out of the archive Composer installs), `.gitignore`, `.github/workflows/ci.yml` (the module checked out in `local/modules/TheliaCMS`
+  of a Thelia install, the bundle from Packagist) and `.github/workflows/release.yml`.
+- `Tests/PHPStan/ContentDoesNotDependOnGenerationRule.php`: the rule of the architecture that spans the adapter (the content depends
+  on nothing of the generation) is a copy of the one of the bundle, read by the analysis of the module from its own folder.
+
 ### Changed
+
+- The bundle is required as `^1.0` (the flag `@dev` of a dependency was ignored by Composer): a Thelia install that accepts
+  `beta` stability gets `1.0.0-rc.1` and later.
+- `phpstan-bootstrap.php` maps the rule from the folder of the module, no longer from the installed bundle, whose archive does not
+  hold `Tests/PHPStan/`.
+- `ComponentBenchReplayTest` skips itself outside the repository `openstudio-fr/cms-bundle`: the bench (`docs/evaluation/`,
+  `Tests/Fixtures/component-bench/`) lives there, not in the module alone. `SchemaReferenceTest` moved to the tests of the bundle.
+- The tests that read a file of the bundle (`translations/`, `templates/`) read it from the installed bundle, not from the folder
+  above the module.
 
 ### Removed
 

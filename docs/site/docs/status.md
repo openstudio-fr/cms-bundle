@@ -14,7 +14,7 @@ What a Symfony host gets from `main` today, area by area, and the step that brin
 | 6 | Back-office screens, lot by lot (6A to 6I) | Done |
 | 7 | AI: writing a page from a brief on a Symfony host | Done |
 | 8 | Split into packages: final package names, translation domain, Twig namespace, bundle class, host guide | Done: the pre-release `1.0.0-alpha.4` is on Packagist; each feature of the annex checked in its host (column `Proof (8E)` of `docs/plans/standalone-bundle-features.md`: 244 seen, 126 in part, 3 by a unit test only, 8 not seen, 32 not in a Symfony host) |
-| 9 | `openstudio/cms-bundle` 1.0.0 (stable) on Packagist, then the Thelia module requires it; the pre-releases `1.0.0-alpha.*` and the release candidates `1.0.0-rc.*` come before | In progress: split into lots 9R to 9G; the service tags have their final names and the release candidate `1.0.0-rc.1` is on Packagist; the Thelia module keeps answering, deprecated until 4.0, to what a TheliaCMS 2.x theme or module names (lot 9A) |
+| 9 | `openstudio/cms-bundle` 1.0.0 (stable) on Packagist, then the Thelia module requires it; the pre-releases `1.0.0-alpha.*` and the release candidates `1.0.0-rc.*` come before | In progress: split into lots 9R to 9G; the service tags have their final names and the release candidate `1.0.0-rc.1` is on Packagist; the Thelia module keeps answering, deprecated until 4.0, to what a TheliaCMS 2.x theme or module names (lot 9A); the module holds what a repository of its own needs and requires `openstudio/cms-bundle` `^1.0`, a script mirrors it over a TheliaCMS checkout (lot 9B) |
 
 ## Installing
 

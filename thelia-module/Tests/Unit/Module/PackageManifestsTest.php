@@ -34,6 +34,14 @@ final class PackageManifestsTest extends TestCase
         self::assertSame(['TheliaCMS\\' => ''], $module['autoload']['psr-4'], 'The module maps itself only: the core is the autoload of the bundle.');
     }
 
+    public function testTheModuleRequiresTheBundleWithoutAStabilityFlag(): void
+    {
+        $module = $this->manifest(\dirname(__DIR__, 3).'/composer.json');
+
+        // Composer ignores the flag of a dependency: `^1.0@dev` says nothing `^1.0` does not.
+        self::assertSame('^1.0', $module['require']['openstudio/cms-bundle']);
+    }
+
     public function testTheBundleIsASymfonyBundleThatRequiresNoPackageOfThelia(): void
     {
         $bundle = $this->manifest(BundleFiles::path('composer.json'));
