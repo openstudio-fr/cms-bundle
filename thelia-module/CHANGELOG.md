@@ -72,6 +72,9 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
   `Tests/Fixtures/component-bench/`) lives there, not in the module alone. `SchemaReferenceTest` moved to the tests of the bundle.
 - The tests that read a file of the bundle (`translations/`, `templates/`) read it from the installed bundle, not from the folder
   above the module.
+- The image of a share (`og:image`, `twitter:image`) follows the configured address of the site, as the canonical address does,
+  instead of the host of the request. A site answered at its own address sees no change; a request that carries another host
+  (a local address, a proxy that rewrites it) now gets the configured address in these two tags.
 
 ### Removed
 
