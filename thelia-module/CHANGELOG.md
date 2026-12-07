@@ -80,6 +80,10 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 
 ### Fixed
 
+- A text of the core a shop overrides under the old domain `theliacms` in `local/I18n/symfony/` is said again from the PHP of the
+  core on a host that registers the bundle in `config/bundles.php` (Flex does): the catalogue of the framework then holds the
+  core's own texts under `openstudio_cms`, and the new domain won over the override for every text.
+
 ### Security
 
 ## [2.43.1] - 2026-12-04
