@@ -33,9 +33,9 @@ use OpenStudio\CmsBundle\Theme\Place\PlaceWriter;
 use OpenStudio\CmsBundle\Theme\Place\PlaceWriters;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 
 /**
  * Once 1.0.0 is out, renaming a service tag breaks every host or module that
