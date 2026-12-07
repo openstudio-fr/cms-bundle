@@ -3656,20 +3656,22 @@ inventory is `var/measure/9-inventory.md`, outside the repository, and its alarm
 | 9R | The bundle before its stable release: the 8 service tags (`thelia_cms.content_kind`, `.section`, `.section_provider`, `.partial`, `.place_writer`, `.generator_tool`, `.cache_purger` and `theliacms.svg_optimization_level`) renamed `openstudio_cms.*` (the adapter and the demonstration host follow); `ai` (`%env()%`, settled in 8F2) and `_written` (internal) stay as they are; the entry of `docs/site/docs/upgrading.md`; the section `[1.0.0-rc.1]` of the root changelog; tag `1.0.0-rc.1` on the developer's word, the release by hand (`release-notes.sh`, `gh release create --prerelease`) | — | `1.0.0-rc.1` on Packagist (`repo.packagist.org/p2`), installed alone in the demonstration host, both suites green; no service tag of the bundle outside `openstudio_cms.` |
 | 9A | What a theme or a module written for 2.x names, kept by the module: class aliases for the five documented classes, deprecated; `SubmissionCheckEvent` dispatched again under its old name; `@TheliaCMSModule/front/*` served from the templates of the bundle after the module's own; the keys of the core found in the domain `theliacms`; the old service tags accepted; an override of the shop in `local/I18n` for a text of the core, checked on Thelia `main` (a commit of the host reads the shop's own translations after every catalogue) and written in the docs; the section `[3.0.0]` of `thelia-module/CHANGELOG.md` started, with the upgrade note: what breaks, the list of renamed classes, the log prefix | 9R | A fixture theme written for 2.x (`extends '@TheliaCMSModule/front/cmspage.html.twig'`, a core key through `theliacms`) and a fixture module (implements the old `ContentKind`, listens to the old event) run on the Thelia host, each case seen red without the layer; every `*BytesTest` unchanged |
 | 9B | The module at the root of TheliaCMS: README (links to the docs of the bundle, current class names), its changelog without `../`, the tests that read the clone skipped outside it or moved to the bundle, the PHPStan rule of the module reachable from an installed bundle, its `.gitattributes`, `.gitignore`, `ci.yml` (the matrix, the bundle from Packagist) and `release.yml`, `^1.0`; `tools/release/mirror-module.sh` (copies `thelia-module/` over a TheliaCMS checkout, keeps what is TheliaCMS's own: `LICENSE*`, `.github/`, `.claude/`, `REVIEW.md`; prints the diff) | 9A | The script run on a local clone of TheliaCMS (nothing pushed); a fresh Thelia host installs the module from that clone and `1.0.0-rc.1` from Packagist; unit, integration and PHPStan of the module green |
+| 9L | The override of a text of the core in `local/I18n` reaches the texts the core translates in PHP (flash messages, form errors, e-mails), in the domains `openstudio_cms` then `theliacms` (deprecated), then the text of the core: a translator of the adapter (`TheliaCMS\Locale\ShopOverridingTranslator`) handed by a compiler pass to the services of the core in place of the translator of Thelia; nothing changes in `src/`; the entry of `upgrading.md` and of the changelog of the module | 9A | `LocalOverrideTest`: both domains in PHP, the two written for one key (`openstudio_cms` wins), an override removed, a text not overridden unchanged in `fr_FR` and `en_US`, the deprecation of `theliacms`; no service of the core holds the translator of Thelia; every `*BytesTest` unchanged |
 | 9D | The update from 2.43.1, proved: a fresh Thelia host with `thelia/cms-module:2.43.1` from Packagist, the sample site seeded and saved; then the module of 9B and the bundle; `module:refresh` runs no SQL (statement log, schema dump compared); a script compares before and after: rows and fingerprints of `cms_page*`, the rows `cmspage` of `rewriting_url`, status, `Location` and normalized HTML of every address, the sitemap. Then the same on the copy of a real site given by the developer, on the workstation | 9B; the copy of a real site (the developer) | Both comparisons empty; the script kept in `tools/`; the real site named in the plan by a neutral label, no data in the repository |
 | 9E | The suite on the supported cores, locally: throwaway hosts on Thelia 3.4.0 and on the 3.4 line (PHP 8.3), Thelia `main` in PHP 8.4 and 8.5; the bundle alone in PHP 8.4 and 8.5; what turns red fixed in the lot or listed | 9B (beside 9D) | The whole suite of the module green on the five cores of the matrix, the bundle alone on three PHP versions; journals under `var/measure/` |
 | 9S | The stable bundle: section `[1.0.0]`, tag `1.0.0` on the developer's word, the release; the Phoenix bridge requires `^1.0` (branch and merge request, merged by the developer) | 9D, 9E | `1.0.0` on Packagist; the demonstration host installs it alone, green |
 | 9F | The way back: a branch `2.x` of TheliaCMS from the tag 2.43.1, its `release.yml` listening to it (writes in TheliaCMS, each on the developer's word); `theliacms-gap.sh` and its daily job watch the tags of `2.x` after the cutover; a runbook in `.claude/CLAUDE.md`: a fix of 2.x carried here by hand | Beside 9R to 9S | A fix-only release of 2.x can be made from the branch (dry run of the workflow read, no tag); the gap job reports a tag of `2.x` (test on a local ref) |
 | 9G | The cutover: the mirror pull request on TheliaCMS `main` (the content of `thelia-module/` at the root), the release `3.0.0` by TheliaCMS's own process (`chore(release)` pull request, Auto Release), the developer's word at each write; Packagist shows `thelia/cms-module` 3.0.0 requiring `openstudio/cms-bundle ^1.0`; a fresh Thelia host installs both from Packagist. Here: `release.yml` removed, the rows "TheliaCMS during the work" of `.claude/CLAUDE.md` rewritten for the mirror, `status.md`, step 9 done in this plan | 9S, 9F | Every line of "Proof for installed Thelia sites, before the cutover", each with its proof |
 
-Order: 9R first (the names the module keeps in 9A are the final ones), then 9A, 9B, then 9D and 9E side by side (9D is
+Order: 9R first (the names the module keeps in 9A are the final ones), then 9A, 9B, 9L (between 9B and 9D/9E: the suites of
+9D and 9E should play the module as it will be released), then 9D and 9E side by side (9D is
 mostly waiting on hosts, 9E on suites: one suite at a time on the workstation), then 9S, then 9G. 9F goes beside, before
 9G. A fix that 9D or 9E brings to the core goes in a `1.0.0-rc.2` before 9S.
 
 Pilot days: 9R 0.5, 9A 1, 9B 1, 9D 1 (sample site 0.5, real site 0.5), 9E 1, 9S 0.25, 9F 0.25, 9G 0.5: 5.5, and 1.5 of
 contingency for the step (about 25 %). Named risks: the copy of a real site holds a case the sample site does not (an address
 edited by hand, content migrated from Thelia 2) (+0.5 to 1); the floor Thelia 3.4.0 has not been played since the split
-(+0.5); the override of a text of the core in `local/I18n` is not read for the domain `openstudio_cms` by Thelia (+0.25).
+(+0.5); the override of a text of the core in `local/I18n` is not read for the domain `openstudio_cms` by Thelia (+0.25) (taken by 9L).
 Outside these days: the copy of a real site (the developer), the review of the mirror pull request by the maintainers of
 TheliaCMS.
 
@@ -3759,6 +3761,7 @@ TheliaCMS 2.x theme or module names. Everything is in `thelia-module/`; `src/` d
   left empty.
 - Not done: the `local/I18n` override of the texts the core translates in PHP (flash messages, form errors, e-mails): a small
   lot before 9G, either the adapter hands the override files to the translator of Thelia, or the core extends the overlay.
+  Settled in 9L.
 
 ### The module at the root of TheliaCMS (lot 9B, 2026-12-07)
 
@@ -3825,6 +3828,72 @@ root `.gitattributes`, `.github/` and `Config/module.xml` do not change.
 - Not done: the `local/I18n` lot (decision 4); the pull request and the tag on TheliaCMS (9G); the first run of the CI of
   `thelia-module/.github/workflows/ci.yml` (inert here, GitHub reads `.github/` at the root only): its steps are those of the
   CI of TheliaCMS and of the job `tests` here, run by hand on the fresh host, but the workflow itself never ran.
+
+### The shop's translations reach the PHP of the core (lot 9L, 2026-12-07)
+
+Lot 9L (branch `feat/step9-shop-overrides-in-php`, from `2164de60`) makes an override of the shop in
+`local/I18n/symfony/<domain>.<locale>.yaml` apply to the texts the core translates in PHP, which 9A had measured as not
+applying. Adapter only: `src/`, `templates/`, `translations/` and `demo/` do not change (no rc.2).
+
+- Decisions of the developer (2026-12-07): the adapter alone; both domains, in the order `openstudio_cms`, `theliacms`
+  (deprecated, `trigger_deprecation('thelia/cms-module', '3.0', …)` when it applies, removed in 4.0), then the text of the core;
+  one existing assertion changed by name (`LocalOverrideTest`, the PHP case, now expects the override).
+- Measured first (a throwaway test on `CompatKernel`, `TranslationOverlayWriter::write()` then a kernel booted): the framework
+  translator (`translator`, the one Twig reads) holds no catalogue of `openstudio_cms` or `theliacms` but the overlay of the
+  shop. Before an override, `getCatalogue($locale)->defines($key, $domain)` is false for both domains and both locales; after
+  an override under one domain it is true for that domain and locale only, and `trans()` returns the override; after
+  `write(…, null)` it is false again. `TranslatorBagInterface::getCatalogue()` and `MessageCatalogue::defines()` are the whole
+  API used: no YAML read, no `TranslationLayerReader::read()` (about 1 s). The text of the core comes from the translator of
+  Thelia as before, so asking the framework translator for the key (which answers the key itself) and comparing is not the test.
+  Fallback locales are not followed: an override is read for the locale it is written for.
+- The adapter: `TheliaCMS\Locale\ShopOverridingTranslator` (`final readonly`, `TranslatorInterface` and `LocaleAwareInterface`:
+  the core tests `instanceof LocaleAwareInterface` in `ComponentPreviewController`, and calls only `trans()`, `getLocale()` and
+  `setLocale()` on its translator). For a text asked under `openstudio_cms` it says the override under `openstudio_cms`, then
+  under `theliacms` (deprecated), then the translator of Thelia unchanged; any other domain goes to the translator of Thelia.
+  With no locale given it uses the one of the translator of Thelia, as before. The class is excluded from the service scan of
+  the module and defined by the pass.
+- The pass: `TheliaCMS\Locale\ShopTranslationsCompiler`, in `TheliaCMS::getCompilers()`. It gives the translator of the adapter to
+  every definition of a class under `OpenStudio\CmsBundle\`: a reference already resolved to the translator of Thelia or to the
+  alias of the interface is replaced (arguments, method calls, properties, service closures), and a constructor parameter typed on
+  the interface with no argument given is given the adapter by name. Run on the host, the pass runs before the autowiring (the
+  second way does all the work there; the first is proved by the unit test). A parameter that names its translator
+  (`#[Autowire]`, `#[Target]`) keeps it: `SectionChoices`, which asks for `translator`.
+- The count: 69 services of the core rewired, out of the 77 classes of `src/` that ask for the interface; the 8 others are two
+  exceptions, a value object, two section helpers, the two classes of the Symfony adapter (no service on Thelia) and
+  `SectionChoices`. The parameter `thelia_cms.shop_translator.left` lists the services of the core that still hold the translator
+  of Thelia: empty, no whitelist needed. The test holds both (`testEveryServiceOfTheCoreHoldsTheTranslatorOfTheAdapter`, count 69).
+- `LocalOverrideTest`, before and after: before, 2 methods (4 cases: Twig in both domains, PHP in both domains, the PHP ones
+  expecting the text of the core); now 14 cases. The PHP case, in both domains, expects the override; added: the two domains
+  written for one key (`openstudio_cms` wins), an override removed (the text of the core again), a text not overridden unchanged in
+  `fr_FR` and `en_US`, an override of one locale not said in the other, the deprecation only for `theliacms`, the placeholders of
+  an overridden text, no effect under another domain, a call with no locale, and the count above. 7 unit cases of the pass
+  (`ShopTranslationsCompilerTest`, stubs in `Tests/Unit/Locale/Stub/`).
+- Nothing else changes: the 16 texts of the adapter and the texts asked under another domain keep the translator of Thelia; no
+  fixture of bytes changed (`git diff main --stat -- thelia-module/Tests/Fixtures Tests/Fixtures`: empty), every `*BytesTest` green.
+- Existing assertion changed with the developer's name-by-name consent: `LocalOverrideTest`, the PHP case
+  (`self::assertSame(self::CLOSED, …)` became the override text); the test is renamed
+  `testTheTransOfThePhpOfTheCoreReadsAnOverrideInEitherDomain`. No other assertion removed.
+- Docs: the entry of `docs/site/docs/upgrading.md` says what applies (four cases, order of the domains, deprecation, locale
+  scope, no `cache:clear`); `[Unreleased]` of the changelog of the module (the "does not apply" line corrected, one entry in
+  Added); the root changelog and `status.md` unchanged.
+- Sabotage `tools/measure/sabotage-9l.py` (suites of departure played green first; journals `var/measure/sabotage-9l.out` and
+  `.second.out`): 19 mutations; first journal 23 runs, 22 red, 1 green; second journal, 3 runs replayed after a fix, 3 red. Mutations: the pass out of `getCompilers()`; the pass that rewires
+  only a part (arguments, unfilled parameters, calls, properties, closures); the `#[Autowire]` parameter rewired; a service
+  outside the core rewired; the left list not reported; `openstudio_cms` not read; `theliacms` not read; the domains reversed;
+  no fallback on the translator of Thelia; every domain rewired; the deprecation removed, and made for both domains; the locale
+  fixed; `setLocale()` lost; the placeholders lost. Green: `B-arguments-not-replaced` on the integration suite, equivalent
+  there: the pass runs before the autowiring on the host, so the replaced references are never met (the unit suite is red on it).
+  One red on the integration suite is a boot error, not an assertion (`B-outside-the-core`: the adapter is handed to
+  itself; its unit run is red on three assertions). The first run of `A-pass-not-registered` was a boot error too (the adapter was scanned as a service and could not be
+  autowired); the class was excluded from the scan and the mutation replayed: three assertions red. `--check`: not applying 0,
+  `.keep` left 0.
+- Suites on the head `e6d9ed20` (`var/measure/*-9l-final.out`, 15:11 to 15:37, last code commit 15:11): bundle 3225 (as on
+  main), unit of the module 759 (752 + 7), integration 3950 (3940 + 10; 7 skipped, 1 incomplete), demo 2466 (6 skipped) and the
+  same with `variables_order = GPCS`, `lint:container` of the four variants, `lint:translations`, PHPStan and `composer cs` of the
+  bundle and of the module, `composer validate --strict`, audit, docs `--strict`: green. `local/I18n/symfony/` of the host is
+  empty after the CI.
+- Not done: a language fallback of an override (an override written for `fr` is not read for `fr_FR`); the Symfony host, where the
+  framework translator already reads the overrides of the application; the removal of the `theliacms` read, planned for 4.0.
 
 ## Contract of the head of a page (step 5)
 

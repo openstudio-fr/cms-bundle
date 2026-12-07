@@ -159,6 +159,7 @@ use TheliaCMS\Install\LegalPagesSeeder;
 use TheliaCMS\Install\MenuSeeder;
 use TheliaCMS\Locale\AlternateUrls;
 use TheliaCMS\Locale\CoreTranslationsCompiler;
+use TheliaCMS\Locale\ShopTranslationsCompiler;
 use TheliaCMS\Locale\TheliaLanguages;
 use TheliaCMS\Media\Icon\PropelIconNameRows;
 use TheliaCMS\Media\Library\TheliaMediaLibrary;
@@ -544,6 +545,8 @@ class TheliaCMS extends BaseModule
             new CmsAdminTemplatesCompiler(),
             new OpenStudioCmsTemplatesCompiler(),
             new CoreTranslationsCompiler(),
+            // The services of the core say the texts a shop overrode in local/I18n (lot 9L).
+            new ShopTranslationsCompiler(),
             // What a theme or a module written for 2.x names, deprecated until 4.0 (UPGRADE-3.0.md).
             new AddEventAliasesPass(Legacy2x::EVENTS),
             new LegacyServiceTagsCompiler(),
@@ -576,6 +579,8 @@ class TheliaCMS extends BaseModule
                 // Built by their providers, one per partial or per component
                 // of the theme, never wired by the container.
                 __DIR__.'/Generation/Admin/GenerationOutcome.php',
+                // Defined by ShopTranslationsCompiler, which hands it to the services of the core.
+                __DIR__.'/Locale/ShopOverridingTranslator.php',
                 // Registered below, guarded: it implements an interface of the
                 // Flexy theme.
                 __DIR__.'/Content/Section/SectionStories.php',

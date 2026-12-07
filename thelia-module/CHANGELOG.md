@@ -42,12 +42,20 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 - The prefix of the log messages the core writes is `OpenStudioCMS:` (13 files of the core); the adapter keeps `TheliaCMS:`. A
   log filter on the old prefix misses them.
 - `ThemeSections::FLEXY` and `ThemeSections::FLEXY_HEADING_STYLES` are gone: use `ThemeSections::HEADING_LOOKS`.
-- A text of the core a shop overrode in `local/I18n/symfony/<domain>.<locale>.yaml` applies to what Twig renders, under both
-  domains, but not to the texts the core translates in PHP (flash messages, form errors, e-mails): see "A Thelia shop that
-  overrides a text of the module in `local/I18n`" in [Upgrading](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/site/docs/upgrading.md).
+- Not a break, but worth a look: a text of the core a shop overrode in `local/I18n/symfony/<domain>.<locale>.yaml` applies to what
+  Twig renders and to the texts the core translates in PHP (flash messages, form errors, e-mails), under `openstudio_cms` first,
+  then under `theliacms` (deprecated, removed in 4.0): see "A Thelia shop that overrides a text of the module in `local/I18n`" in
+  [Upgrading](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/site/docs/upgrading.md).
 
 ### Added
 
+- The shop's overrides reach the PHP of the core (lot 9L): `Locale/ShopTranslationsCompiler` gives every service of the core (a class
+  of `OpenStudio\CmsBundle\`) `Locale/ShopOverridingTranslator` where it would receive the translator of Thelia (69 services; a
+  service that names its translator itself, `SectionChoices`, keeps it). For a text asked under `openstudio_cms`, the translator
+  says the override of `local/I18n` under `openstudio_cms`, then under `theliacms` (deprecated: `trigger_deprecation('thelia/cms-module', '3.0', …)`),
+  then the text of the core from the translator of Thelia. What counts as an override is what the framework translator holds for
+  those two domains (`getCatalogue($locale)->defines()`), which is the overlay of the shop alone. The sixteen texts of the module and
+  the texts asked under another domain are untouched.
 - The files a repository of the module needs sit in the module: `.gitattributes` (what develops and checks the module is left
   out of the archive Composer installs), `.gitignore`, `.github/workflows/ci.yml` (the module checked out in `local/modules/TheliaCMS`
   of a Thelia install, the bundle from Packagist) and `.github/workflows/release.yml`.
