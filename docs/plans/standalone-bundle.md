@@ -3941,6 +3941,49 @@ is compared before and after. The real site ("site réel A") comes later, in ano
 - Not done: the real site ("site réel A"), to come with the same script; the comparison of a site whose pages are written with
   blocks of Page or TheliaBlocks (the sample site disables both); a site served on several domains.
 
+### The suite on the supported cores (lot 9E, 2026-12-07)
+
+Lot 9E (same branch as 9D): the matrix of `thelia-module/.github/workflows/ci.yml` played on throwaway DDEV hosts, the module as it
+will be released (a clone of TheliaCMS in `local/modules/TheliaCMS`, filled by `tools/release/mirror-module.sh`, the bundle
+`1.0.0-rc.1` from Packagist), then the bundle alone in PHP 8.4 and 8.5.
+
+- Decisions of the developer (2026-12-07): two hosts, one on Thelia `main` (`5faf9df6`; Composer resolved once in PHP 8.4, the suites
+  run by the binaries `php8.4` then `php8.5` of the DDEV container, which has both, so no `ddev config`) and one on Thelia `3.4.0`
+  (`2059c1df`, PHP 8.3). The rule of `ci.yml` for "the 3.4 line" (newest tag `3.4.*`, else the branch `3.4`) gives `3.4.0` today: one
+  host stands for two rows of the matrix. On `3.4.0`, Composer (a Flex recipe) puts a `bin/console` in at the install, so the steps of
+  the CI that call it run there too. Assertions changed with the developer's name-by-name consent: below, point 2.
+- Found and fixed (each seen red without its fix, then green, on the host where it was red):
+  1. A test skipped in `setUp()` failed in `tearDown()`: `AdminScreenTestCase` logged out a session it had never set
+     (`$session must not be accessed before initialization`), 6 errors of `ShowcaseLibraryContractTest` on `3.4.0`, where the component
+     showcase is not installed. Guarded, and the same pattern in six other `tearDown()` (`ComponentBenchMediaCommandTest`, and the
+     empty folder path of `TwigFunctionsWrittenTest`, `DraftRaceTest`, `GenerationClaimRaceTest`, `ThrottleRaceTest`, `SenderBurstTest`,
+     which would `glob('/*')`); the four race tests skip only without `pcntl`, so those four guards were not seen red.
+  2. `LocalOverrideTest` on `3.4.0`: the overrides of the shop in `local/I18n/symfony` come with Thelia `main`
+     (`Thelia\Core\Translation\Overlay\TranslationOverlayWriter` does not exist in `3.4.0`): the 11 cases that write an override now
+     skip with that reason. The exact count of rewired services (69) became "at least one, and none left": `3.4.0` rewires 68, the
+     missing one being `CmsComponentLibrary`, a service only defined when the component showcase is installed.
+  3. The override under the old domain `theliacms` was not read by the PHP of the core on a fresh host of Thelia `main` (2 failures of
+     `LocalOverrideTest`, green on the working host). Cause, measured with `getCatalogue()->defines()`: a fresh host registers the bundle
+     in `config/bundles.php` (Flex does), so FrameworkBundle loads `translations/` of the bundle and the catalogue of the framework holds
+     every text of the core under `openstudio_cms`; `ShopOverridingTranslator` took that as an override of the shop and never reached
+     `theliacms`. The working host does not register the bundle, which is why the local CI did not see it. Fix in the adapter
+     (`thelia-module/Locale/ShopOverridingTranslator.php`): a text under `openstudio_cms` overrides only when it says something else
+     than the core. Limit: an override under `openstudio_cms` that repeats the text of the core word for word is ignored. Entry in
+     "Fixed" of the changelog of the module.
+  4. `TwigFunctionsWrittenTest::normalized()` replaced the identifier of a page inside a JSON escape (`ç` of "Français" holds a
+     `7`): red or green depending on the auto-increment of the test database. The identifier is no longer replaced inside `\uXXXX`.
+- Suites on the head `3fd06db2` (`var/measure/9e-final-*.out`, 18:45 to 19:38): unit of the module 759 (2 skipped) on `3.4.0`
+  (PHP 8.3.30), `main` in PHP 8.4.18 and in PHP 8.5.3; integration 3950 on each: 9 skipped on `main` (the 7 of the working host and
+  the two cases of `ComponentBenchReplayTest`, skipped outside this repository), 26 on `3.4.0` (plus the 11 of point 2 and the 6 of
+  `ShowcaseLibraryContractTest`); the bundle alone 3225 in PHP 8.4 and 8.5. All green. Then the local CI of the working host on the same
+  head (`var/measure/*-9d-final.out`): bundle 3225, unit of the module 759, integration 3950 (7 skipped, 1 incomplete), demo 2466 (6
+  skipped) and the same with `variables_order = GPCS`, `lint:container` of the four variants, `lint:translations`, PHPStan and
+  `composer cs` of the bundle and of the module, `composer validate --strict`, audit, docs `--strict`: green.
+- Fact for the local CI: the working host follows a Thelia `main` 84 commits behind `thelia/thelia` `main`, and does not register the
+  bundle in `config/bundles.php`; point 3 was only visible on a fresh host.
+- Not done: PHPStan on `3.4.0` and in PHP 8.4/8.5 (the CI runs it once, on `main` in PHP 8.3); the two mutations of
+  `tools/measure/sabotage-9l.py` that no longer apply to the code of point 3 (`C-no-fallback`, `C-placeholders-lost`).
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
