@@ -38,7 +38,7 @@ final class OpenStudioCmsNamespaceTest extends IntegrationTestCase
         self::assertContains($bundle, $this->folders('OpenStudioCms'), '`@OpenStudioCms` is on the templates folder of the bundle.');
         self::assertContains($module, $this->folders('TheliaCMSModule'), '`@TheliaCMSModule` is on the templates folder of the module.');
         self::assertNotContains($module, $this->folders('OpenStudioCms'), '`@OpenStudioCms` does not read the module.');
-        self::assertNotContains($bundle, $this->folders('TheliaCMSModule'), '`@TheliaCMSModule` does not read the bundle.');
+        self::assertContains($bundle, $this->folders('TheliaCMSModule'), '`@TheliaCMSModule` reads the bundle after the module: 2.x fallback, deprecated until 4.0.');
     }
 
     public function testEachNameServesItsOwnFilesOnly(): void
@@ -50,7 +50,7 @@ final class OpenStudioCmsNamespaceTest extends IntegrationTestCase
         self::assertSame(realpath(BundleFiles::path('templates/front/consent.html.twig')), realpath($core->getPath()));
         self::assertStringEndsWith('/templates/front/consent.html.twig', $core->getPath());
         self::assertSame(realpath(\dirname(__DIR__, 3).'/templates/front/cms-item-preview.html.twig'), realpath($module->getPath()));
-        self::assertFalse($loader->exists('@TheliaCMSModule/front/consent.html.twig'), 'A template of the bundle is not served by the name of the module.');
+        self::assertTrue($loader->exists('@TheliaCMSModule/front/consent.html.twig'), 'A template of the bundle is served by the name of the module: 2.x fallback, deprecated until 4.0.');
         self::assertFalse($loader->exists('@OpenStudioCms/front/cms-item-preview.html.twig'), 'A template of the module is not served by the name of the bundle.');
     }
 

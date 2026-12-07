@@ -78,7 +78,7 @@ m('E-wrong-event-alias', LEGACY, "public const array EVENTS = [\n        'Thelia
 
 # The templates under the old namespace.
 m('T-no-fallback-path', MODULE_PHP, "            new LegacyModuleTemplatesCompiler(),\n", '', 'the path of the bundle is not added under @TheliaCMSModule',
-  [integration(MODULE + '::testTheTemplatesThatMoved|' + MODULE + '::testTheBundleComesAfter|' + THEME)])
+  [integration(MODULE + '::testTheTemplatesThatMoved|' + MODULE + '::testTheBundleComesAfter|' + THEME + '|OpenStudioCmsNamespaceTest')])
 m('T-fallback-before-module', TEMPLATES_PASS, '$after = $position + 1;', '$after = $position;', 'the path of the bundle is added before the last path of the module',
   [unit('LegacyModuleTemplatesCompilerTest'), integration(MODULE + '::testTheTemplatesThatMoved|' + MODULE + '::testTheBundleComesAfter')])
 
