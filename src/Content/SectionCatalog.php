@@ -33,9 +33,9 @@ use Symfony\Contracts\Service\ResetInterface;
  */
 final class SectionCatalog implements ResetInterface
 {
-    public const string TAG = 'thelia_cms.section';
+    public const string TAG = 'openstudio_cms.section';
 
-    public const string PROVIDER_TAG = 'thelia_cms.section_provider';
+    public const string PROVIDER_TAG = 'openstudio_cms.section_provider';
 
     /** @var array<string, SectionDefinitionInterface>|null */
     private ?array $byName = null;

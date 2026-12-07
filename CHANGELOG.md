@@ -8,6 +8,17 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Changed
+
+- **The service tags of the bundle all start with `openstudio_cms.`.** `thelia_cms.content_kind`, `thelia_cms.section`,
+  `thelia_cms.section_provider`, `thelia_cms.partial`, `thelia_cms.place_writer`, `thelia_cms.generator_tool` and
+  `thelia_cms.cache_purger` are now `openstudio_cms.content_kind`, `openstudio_cms.section`,
+  `openstudio_cms.section_provider`, `openstudio_cms.partial`, `openstudio_cms.place_writer`,
+  `openstudio_cms.generator_tool` and `openstudio_cms.cache_purger`; `theliacms.svg_optimization_level` is now
+  `openstudio_cms.svg_optimization_level`. A host or a module that tags a service through the interface is not touched;
+  one that writes the old string (in a `services.yaml`, an `#[AutoconfigureTag('…')]`, an `#[AutowireIterator('…')]`) must
+  write the new one. The names of the constants do not change.
+
 ## [1.0.0-alpha.4] - 2026-12-06
 
 ### Added
