@@ -186,7 +186,8 @@ final class TwigFunctionsWrittenTest extends CmsIntegrationTestCase
         rsort($ids);
 
         foreach ($ids as $id) {
-            $text = preg_replace('/(?<![0-9])'.$id.'(?![0-9])/', 'ID', $text) ?? $text;
+            // Not inside a JSON escape (`ç` of "Français" holds a 7).
+            $text = preg_replace('/(?<![0-9])(?<!\\\\u)(?<!\\\\u[0-9a-fA-F])(?<!\\\\u[0-9a-fA-F]{2})(?<!\\\\u[0-9a-fA-F]{3})'.$id.'(?![0-9])/', 'ID', $text) ?? $text;
         }
 
         return preg_replace('#/cms/documents/\d+/notice-[0-9a-f]+\.pdf#', '/cms/documents/DOCUMENT.pdf', $text) ?? $text;
