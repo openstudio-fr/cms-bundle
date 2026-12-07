@@ -132,11 +132,11 @@ def apply(mutation):
         raise RuntimeError(keep + ' already exists')
     with open(keep, 'w', encoding='utf-8') as handle:
         handle.write(text)
+    # The mode of a script is kept on the copy, so that putting it back restores it.
+    os.chmod(keep, os.stat(file).st_mode)
     APPLIED.append(file)
     with open(file, 'w', encoding='utf-8') as handle:
         handle.write(text.replace(old, new))
-    # The mode of a script is kept: the copy is made by replacing the content only.
-    os.chmod(file, os.stat(keep).st_mode)
 
 
 def check():
