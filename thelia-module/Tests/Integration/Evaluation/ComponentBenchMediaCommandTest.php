@@ -70,7 +70,10 @@ final class ComponentBenchMediaCommandTest extends CmsIntegrationTestCase
             }
         }
 
-        (new Filesystem())->remove($this->directory);
+        // A test skipped in setUp() drew no directory.
+        if (isset($this->directory)) {
+            (new Filesystem())->remove($this->directory);
+        }
 
         parent::tearDown();
     }

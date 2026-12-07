@@ -78,11 +78,14 @@ final class TwigFunctionsWrittenTest extends CmsIntegrationTestCase
     {
         $this->getService(ModuleConfigSettingStore::class)->set(GeneratorSettings::AI_LABEL, $this->previousLabel ?? '0');
 
-        foreach (glob($this->probes.'/*') ?: [] as $file) {
-            unlink($file);
-        }
+        // A test skipped in setUp() made no probes directory (the empty path would glob the root).
+        if ('' !== $this->probes) {
+            foreach (glob($this->probes.'/*') ?: [] as $file) {
+                unlink($file);
+            }
 
-        rmdir($this->probes);
+            rmdir($this->probes);
+        }
 
         $storage = TheliaLocalFiles::documents();
 

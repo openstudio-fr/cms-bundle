@@ -56,12 +56,15 @@ final class GenerationClaimRaceTest extends CmsIntegrationTestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->results.'/*') ?: [] as $file) {
-            unlink($file);
-        }
+        // A test skipped in setUp() made no directory and read no row (the empty path would glob the root).
+        if ('' !== $this->results) {
+            foreach (glob($this->results.'/*') ?: [] as $file) {
+                unlink($file);
+            }
 
-        rmdir($this->results);
-        $this->getPropelConnection()->exec('DELETE FROM cms_page_generation WHERE id > '.$this->lastRowBefore);
+            rmdir($this->results);
+            $this->getPropelConnection()->exec('DELETE FROM cms_page_generation WHERE id > '.$this->lastRowBefore);
+        }
 
         parent::tearDown();
     }
