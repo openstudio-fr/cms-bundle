@@ -7,8 +7,44 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
-The changes of the work on the bundle and its Thelia adapter are in `../CHANGELOG.md`, the changelog of
-`openstudio/cms-bundle`, until the major version of this module (step 9).
+### 3.0.0, what a theme or a module written for 2.x meets
+
+The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of TheliaCMS lives in the bundle, under
+`OpenStudio\CmsBundle\`. The list of every class of 2.43.1 and where it is now is in
+[UPGRADE-3.0.md](UPGRADE-3.0.md); the changes of the bundle itself are in `../CHANGELOG.md`.
+
+**Still answered, deprecated, removed in 4.0** (each use reports a deprecation of `thelia/cms-module` 3.0):
+
+- The five classes the README of 2.43.1 documents, under their old names, aliased to the bundle: `TheliaCMS\Content\Kind\ContentKind`,
+  `TheliaCMS\Page\Kind\KindContents`, `TheliaCMS\Form\SubmissionCheckEvent`, `TheliaCMS\Page\PublishedPage` and
+  `TheliaCMS\Page\PageImage`. The service `TheliaCMS\Page\Kind\KindContents` is a public, deprecated alias of the registry of the
+  bundle, so a constructor that types it by that name is wired. A host that names none of them reads none of the alias files.
+  PHP never autoloads a class to check a type, so the module lists the aliases the wired services mention
+  (`LegacyClassesCompiler`) and loads them at every boot (`LegacyClassesBoot`); a type hint alone in code no service uses loads
+  nothing. `composer dump-autoload --classmap-authoritative` breaks the aliases.
+- The event of the form check under its old name: a listener (`#[AsEventListener]`) typed on `TheliaCMS\Form\SubmissionCheckEvent`
+  and a subscriber that names that class are called, and their refusal refuses the message. A listener added at run time
+  (`addListener('TheliaCMS\Form\SubmissionCheckEvent', …)`) is not: write the new name.
+- `@TheliaCMSModule/front/<template>.html.twig` for the templates that moved to the bundle (`cmspage`, `consent`, `maintenance`,
+  `edit-button`, `cms-search`, `cms-page-documents`, `cms-page-content-preview`, `component-preview-refusal`, `partials/*`): the
+  module's own three keep being read from the module.
+- The domain `theliacms` for the texts of the core (`'…'|trans({}, 'theliacms')`): the catalogues of the bundle are read under it
+  too, behind the sixteen texts the module owns.
+- The eight old service tags (`thelia_cms.content_kind`, `thelia_cms.section`, `thelia_cms.section_provider`, `thelia_cms.partial`,
+  `thelia_cms.place_writer`, `thelia_cms.generator_tool`, `thelia_cms.cache_purger`, `theliacms.svg_optimization_level`): a service
+  that carries one is collected under the new name, attributes included.
+
+**Breaks** (change the code, nothing answers to the old name):
+
+- The other classes renamed to `OpenStudio\CmsBundle\…` (578 files of the 774 of 2.43.1, see [UPGRADE-3.0.md](UPGRADE-3.0.md)): the
+  `use` lines, `Resource` classes of a service definition, and the identifier of every service of a class that moved (a service
+  is now registered under the new class name).
+- The prefix of the log messages the core writes is `OpenStudioCMS:` (13 files of the core); the adapter keeps `TheliaCMS:`. A
+  log filter on the old prefix misses them.
+- `ThemeSections::FLEXY` and `ThemeSections::FLEXY_HEADING_STYLES` are gone: use `ThemeSections::HEADING_LOOKS`.
+- A text of the core a shop overrode in `local/I18n/symfony/<domain>.<locale>.yaml` applies to what Twig renders, under both
+  domains, but not to the texts the core translates in PHP (flash messages, form errors, e-mails): see "A Thelia shop that
+  overrides a text of the module in `local/I18n`" in [Upgrading](../docs/site/docs/upgrading.md).
 
 ### Added
 
