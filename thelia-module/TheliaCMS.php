@@ -102,6 +102,7 @@ use SEOne\Service\SeoDefaultModels\SeoElementInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\EventDispatcher\DependencyInjection\AddEventAliasesPass;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\UX\Icons\IconRegistryInterface;
 use Thelia\Core\Install\Database;
@@ -120,6 +121,12 @@ use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Catalogue\PropelItemRevisionRows;
 use TheliaCMS\Catalogue\TheliaCatalogueItemTitles;
 use TheliaCMS\Catalogue\TheliaCatalogueRecords;
+use TheliaCMS\Compat\Legacy2x;
+use TheliaCMS\Compat\LegacyClassesBoot;
+use TheliaCMS\Compat\LegacyClassesCompiler;
+use TheliaCMS\Compat\LegacyModuleTemplatesCompiler;
+use TheliaCMS\Compat\LegacyServiceTagsCompiler;
+use TheliaCMS\Compat\LegacyTranslationDomainCompiler;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
 use TheliaCMS\Content\Section\SectionStories;
 use TheliaCMS\Content\Site\PropelComponentRows;
@@ -531,7 +538,19 @@ class TheliaCMS extends BaseModule
 
     public static function getCompilers(): array
     {
-        return [new CmsAdminResourcesCompiler(), new WebhookEventsCompiler(), new CmsAdminTemplatesCompiler(), new OpenStudioCmsTemplatesCompiler(), new CoreTranslationsCompiler()];
+        return [
+            new CmsAdminResourcesCompiler(),
+            new WebhookEventsCompiler(),
+            new CmsAdminTemplatesCompiler(),
+            new OpenStudioCmsTemplatesCompiler(),
+            new CoreTranslationsCompiler(),
+            // What a theme or a module written for 2.x names, deprecated until 4.0 (UPGRADE-3.0.md).
+            new AddEventAliasesPass(Legacy2x::EVENTS),
+            new LegacyServiceTagsCompiler(),
+            new LegacyClassesCompiler(),
+            new LegacyModuleTemplatesCompiler(),
+            new LegacyTranslationDomainCompiler(),
+        ];
     }
 
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void
@@ -572,6 +591,16 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/Http/SharedCache/*',
                 // Registered below, as a decorator of the route loader.
                 __DIR__.'/Search/ShowcaseSearchRoutes.php',
+                // The compiler passes and the table of what 2.x named: never services.
+                __DIR__.'/Compat/*',
+                // The aliases of the five classes 2.x documented (files at their old paths, each a class_alias() and a deprecation,
+                // read only when something names the old class): loaded as services they would register the classes of the bundle a
+                // second time, and every host would see the deprecations.
+                __DIR__.'/Content/Kind/ContentKind.php',
+                __DIR__.'/Page/Kind/KindContents.php',
+                __DIR__.'/Form/SubmissionCheckEvent.php',
+                __DIR__.'/Page/PublishedPage.php',
+                __DIR__.'/Page/PageImage.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
@@ -618,6 +647,15 @@ class TheliaCMS extends BaseModule
             ->autowire(true)
             ->autoconfigure(true)
             ->public();
+        // Loads at every boot the alias files of the old class names the wired services mention (compiled by LegacyClassesCompiler).
+        $servicesConfigurator->set(LegacyClassesBoot::class)
+            ->autowire(true)
+            ->autoconfigure(true);
+
+        // A module of 2.x asks for it by its old name (a type written in a constructor is looked up under that name).
+        $servicesConfigurator->alias('TheliaCMS\Page\Kind\KindContents', KindContents::class)
+            ->public()
+            ->deprecate('thelia/cms-module', '3.0', 'The "%alias_id%" service is deprecated, use "'.KindContents::class.'" instead. The alias is removed in 4.0.');
         $servicesConfigurator->set(ContentKinds::class)
             ->autowire(true)
             ->autoconfigure(true)

@@ -45,7 +45,8 @@ final class CoreTranslationsTest extends IntegrationTestCase
 
     public function testEachDomainKeepsToItsOwnKeys(): void
     {
-        self::assertSame('Add a tag', $this->translator()->trans('Add a tag', [], TheliaCMS::DOMAIN_NAME, 'fr_FR'), 'A key of the core is not in the catalogue of the adapter.');
+        $french = $this->catalogue('translations/openstudio_cms.fr_FR.php');
+        self::assertSame($french['Add a tag'], $this->translator()->trans('Add a tag', [], TheliaCMS::DOMAIN_NAME, 'fr_FR'), 'A key of the core is read under the domain of the adapter too: the 2.x fallback, deprecated until 4.0 (LegacyTranslationDomainCompiler).');
         self::assertSame('Folders', $this->translator()->trans('Folders', [], TranslationDomain::NAME, 'fr_FR'), 'A key of the adapter is not in the catalogue of the core.');
     }
 

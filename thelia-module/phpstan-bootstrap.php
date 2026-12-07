@@ -25,6 +25,11 @@ $loader->addPsr4(
     dirname((new ReflectionClass(OpenStudio\CmsBundle\OpenStudioCmsBundle::class))->getFileName(), 2).'/Tests/PHPStan/',
 );
 
+// PHPStan does not read the class_alias of the alias files (Compat/Legacy2x): the fixtures and tests naming an old class need it here.
+foreach (TheliaCMS\Compat\Legacy2x::CLASSES as $old => $new) {
+    class_alias($new, $old);
+}
+
 foreach (['test', 'dev'] as $environment) {
     $propelDirectory = $theliaRoot.'/var/propel/'.$environment;
 
