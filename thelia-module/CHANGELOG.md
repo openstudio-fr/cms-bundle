@@ -49,6 +49,14 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 
 ### Added
 
+- A Flexy theme without its toolkit (`FlexyBundle\Controller\ToolkitController` no longer exists) with the component showcase 0.5 or later:
+  the module gives its two pages of sections ("All sections", "CMS icons", same slugs, status ready, "All sections" marked as
+  needing data) to the library `flexy` of the showcase (`Content/Section/SectionShowcasePages`, `Example::$library`) and no longer
+  registers `SectionStories`, so the registry of the showcase does not see a slug twice. With the toolkit, or with a showcase older
+  than 0.5, nothing changes; without the showcase, no page is given and no link is drawn.
+- The links "See it in the showcase" of the list of components, of a component and of the content editor open the showcase in that
+  case: the page `cms-all-sections` for the general link, the bare preview of that page at its section for a component (new tab).
+  They follow the access rule of the showcase (debug, or a back-office administrator), no longer `THEME_TOOLKIT`.
 - The shop's overrides reach the PHP of the core (lot 9L): `Locale/ShopTranslationsCompiler` gives every service of the core (a class
   of `OpenStudio\CmsBundle\`) `Locale/ShopOverridingTranslator` where it would receive the translator of Thelia (69 services; a
   service that names its translator itself, `SectionChoices`, keeps it). For a text asked under `openstudio_cms`, the translator
@@ -64,6 +72,9 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 
 ### Changed
 
+- The links of the list of components and of a component read "See how they render in the showcase" and "See it in the showcase"
+  (`openstudio_cms` catalogue, `en_US` and `fr_FR`): they open the component showcase, which is also where the toolkit of the Flexy theme
+  leads its pages.
 - The bundle is required as `^1.0` (the flag `@dev` of a dependency was ignored by Composer): a Thelia install that accepts
   `beta` stability gets `1.0.0-rc.1` and later.
 - `phpstan-bootstrap.php` maps the rule from the folder of the module, no longer from the installed bundle, whose archive does not

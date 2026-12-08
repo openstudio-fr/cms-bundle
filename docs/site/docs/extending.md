@@ -138,4 +138,16 @@ With `openstudio/ux-showcase-bundle` installed, the bundle registers (`Showcase\
 | `Showcase\ShowcaseTwigExtension`, `Showcase\ShowcaseFrameRuntime` | `cms_component_preview(name)`, the address of the signed preview |
 | [`Symfony\Component\ShowcaseToolkitAddresses`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Component/ShowcaseToolkitAddresses.php) | The `ToolkitAddresses` of a Symfony host with the showcase installed: the links of the component screens. Null while its bundle is not registered, its routes are not imported or its access rule refuses the request |
 
+### On Thelia: the Flexy theme and its toolkit
+
+The Thelia module (`thelia/cms-module`) gives the showcase two documentation pages, "All sections" and "CMS icons" (slugs `cms-all-sections` and `cms-cms-icons`, group `CMS`), and its three screens that say "See it in the showcase" (the list of the components, a component, the content editor) link to the first. Who lists them and where the links go depend on the Flexy theme:
+
+| Host | Pages | Links of the screens |
+|---|---|---|
+| Flexy that still has its toolkit (the class `FlexyBundle\Controller\ToolkitController` exists) | Given to the toolkit (`SectionStories`), which hands them to the showcase | The toolkit, where the kernel runs in debug or `THEME_TOOLKIT` opens it: as before |
+| Flexy without its toolkit, showcase 0.5 or later (`Example::$library`) | Given by the module to the library `flexy` (`SectionShowcasePages`: same slugs, status ready, "All sections" marked as needing data); `SectionStories` is not registered, the registry of the showcase refuses a slug given twice | The showcase, by its access rule (debug, or a back-office administrator), whatever `THEME_TOOLKIT` says: the general link opens the page `cms-all-sections` with the menu of the showcase, the link of a component opens the bare preview of that page (`/_showcase/flexy/_docs/cms-all-sections/preview#<section>`, in a new tab), since an anchor on the framed page would not scroll |
+| Flexy without its toolkit, showcase 0.4 or none | None given by the module (0.4 still reads `SectionStories` from the theme while the theme keeps its deprecated contract) | None, and no error |
+
+One rule decides, at the build of the container (which provider to register) and for the links: `TheliaCMS\Content\Section\FlexyShowcase::givesPagesToShowcase()`. The Symfony adapter is not concerned: `NoToolkitAddresses` and `ShowcaseToolkitAddresses` stand as above.
+
 See [Component showcase](component-showcase.md).
