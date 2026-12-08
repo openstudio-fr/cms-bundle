@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Symfony\Security;
 
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 
@@ -63,7 +64,8 @@ final class CmsRoleVoter extends Voter
         return $this->supportsAttribute($attribute);
     }
 
-    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
+    // `$vote`: declared by `Voter` from symfony/security-core 8.0 (a comment before): a voter without it does not load there.
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         $held = $this->roles->getReachableRoleNames($token->getRoleNames());
 
