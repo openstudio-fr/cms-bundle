@@ -41,7 +41,7 @@ final class ToolkitAddressesTest extends TestCase
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturn('/toolkit/cms-all-sections');
 
-        return new ToolkitLink($urls, true, storiesAvailable: true);
+        return new ToolkitLink($urls, true, storiesAvailable: true, showcasePages: false);
     }
 
     protected function expectedUrl(): string
