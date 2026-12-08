@@ -27,7 +27,7 @@
                theme opens it (THEME_TOOLKIT), where ToolkitLink gives an address. #}
             {% if toolkit_url %}
                 <a class="btn btn-sm btn-outline-primary me-1" href="{{ toolkit_url }}" target="_blank" rel="noopener" data-testid="cms-components-toolkit">
-                    <i class="bi bi-grid-3x3-gap me-1" aria-hidden="true"></i>{{ 'See how they render in the toolkit'|trans({}, 'openstudio_cms') }}
+                    <i class="bi bi-grid-3x3-gap me-1" aria-hidden="true"></i>{{ 'See how they render in the showcase'|trans({}, 'openstudio_cms') }}
                 </a>
             {% endif %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.skills.list') }}">

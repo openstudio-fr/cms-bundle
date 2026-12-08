@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace TheliaCMS;
 
-use FlexyBundle\Toolkit\StoryProviderInterface;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
@@ -128,7 +127,7 @@ use TheliaCMS\Compat\LegacyModuleTemplatesCompiler;
 use TheliaCMS\Compat\LegacyServiceTagsCompiler;
 use TheliaCMS\Compat\LegacyTranslationDomainCompiler;
 use TheliaCMS\Content\Editing\PropelContentStepRows;
-use TheliaCMS\Content\Section\SectionStories;
+use TheliaCMS\Content\Section\FlexyShowcase;
 use TheliaCMS\Content\Site\PropelComponentRows;
 use TheliaCMS\Form\PropelFormRows;
 use TheliaCMS\Form\PropelSubmissionRows;
@@ -584,6 +583,8 @@ class TheliaCMS extends BaseModule
                 // Registered below, guarded: it implements an interface of the
                 // Flexy theme.
                 __DIR__.'/Content/Section/SectionStories.php',
+                // Same, for the pages given to the component showcase: it implements one of its interfaces.
+                __DIR__.'/Content/Section/SectionShowcasePages.php',
                 // Value objects and messages of the video conversion, built by the code that sends them.
                 __DIR__.'/Media/Video/ConvertVideo.php',
                 // Registered below, guarded: it implements a SEOne interface.
@@ -818,13 +819,8 @@ class TheliaCMS extends BaseModule
                 ->tag('ux_icons.registry', ['priority' => 0]);
         }
 
-        // The toolkit of the Flexy theme lists the sections of the module when
-        // the theme is there; another theme has no toolkit to list them in.
-        if (interface_exists(StoryProviderInterface::class)) {
-            $servicesConfigurator->set(SectionStories::class)
-                ->autowire(true)
-                ->autoconfigure(true);
-        }
+        // The two pages of sections: to the component showcase itself or to the toolkit of the Flexy theme, never both.
+        FlexyShowcase::registerPages($servicesConfigurator);
 
         // TntSearch is the other soft dependency. Its compiler pass collects
         // the `tntsearch.index` tag, so declaring the service is all it takes;
