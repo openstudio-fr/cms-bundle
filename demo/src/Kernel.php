@@ -383,6 +383,11 @@ final class Kernel extends BaseKernel
         if (self::hasShowcase()) {
             // The screen of the showcase is open to the administrators of the demonstration (outside debug it answers 404 to anyone else).
             $container->extension('ux_showcase', ['access' => ['role' => 'ROLE_CMS_ADMIN']]);
+            // What the recipe of symfony/ux-twig-component writes: optional on UX 2, required from UX 3.
+            $container->extension('twig_component', [
+                'anonymous_template_directory' => 'components/',
+                'defaults' => ['App\\Twig\\Components\\' => 'components/'],
+            ]);
         }
 
         $services = $container->services();

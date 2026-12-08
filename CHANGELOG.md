@@ -8,6 +8,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Changed
+
+- `symfony/ux-icons` and `symfony/ux-twig-component` are accepted in 3.x as well as 2.36 or later: a host on Symfony UX 3 (PHP 8.4) installs the bundle.
+
+### Fixed
+
+- The role voter of a Symfony host (`CmsRoleVoter`) declares the `?Vote $vote` parameter of `Voter::voteOnAttribute()`: on `symfony/security-core` 8.x, which the bundle accepts, its class no longer fails to load.
+
 ## [1.0.0-rc.1] - 2026-12-07
 
 ### Changed
