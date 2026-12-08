@@ -8,6 +8,7 @@ This page wires the bundle into a Symfony 7.4 application, the way the demonstra
 |---|---|---|
 | PHP | 8.3 or later | `demo/composer.json`, root `composer.json` |
 | Symfony | 7.4 | `demo/composer.json` (every `symfony/*` package at `7.4.*`) |
+| Symfony UX | `symfony/ux-icons` and `symfony/ux-twig-component` 2.36 or later, or 3.x (UX 3 needs PHP 8.4). On UX 3, a host that registers `TwigComponentBundle` sets `twig_component.defaults` and `twig_component.anonymous_template_directory`, as the recipe of the package writes them | Root `composer.json`, `demo/src/Kernel.php` |
 | Database | MySQL or MariaDB | The storage uses `INSERT ... ON DUPLICATE KEY UPDATE`; the demo runs on MariaDB 10.11 |
 | Doctrine | `doctrine/dbal` ^4.5, `doctrine/orm` ^3.6.8, `doctrine/doctrine-bundle` ^2.13 | `demo/composer.json` |
 | PHP extensions | `intl` for the country list of the forms (empty without it); GD or Imagick for the image variants | [`ConfiguredCountries`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Form/ConfiguredCountries.php), `liip_imagine.driver` |

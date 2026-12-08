@@ -8,11 +8,43 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Changed
+
+- `symfony/ux-icons` and `symfony/ux-twig-component` are accepted in 3.x as well as 2.36 or later: a host on Symfony UX 3 (PHP 8.4) installs the bundle.
+
 ### Fixed
 
 - The role voter of a Symfony host (`CmsRoleVoter`) declares the `?Vote $vote` parameter of `Voter::voteOnAttribute()`: on `symfony/security-core` 8.x, which the bundle accepts, its class no longer fails to load.
 
 ## [1.0.0-rc.1] - 2026-12-07
+
+### Changed
+
+- **The service tags of the bundle all start with `openstudio_cms.`.** `thelia_cms.content_kind`, `thelia_cms.section`,
+  `thelia_cms.section_provider`, `thelia_cms.partial`, `thelia_cms.place_writer`, `thelia_cms.generator_tool` and
+  `thelia_cms.cache_purger` are now `openstudio_cms.content_kind`, `openstudio_cms.section`,
+  `openstudio_cms.section_provider`, `openstudio_cms.partial`, `openstudio_cms.place_writer`,
+  `openstudio_cms.generator_tool` and `openstudio_cms.cache_purger`; `theliacms.svg_optimization_level` is now
+  `openstudio_cms.svg_optimization_level`. A host or a module that tags a service through the interface is not touched;
+  one that writes the old string (in a `services.yaml`, an `#[AutoconfigureTag('…')]`, an `#[AutowireIterator('…')]`) must
+  write the new one. The names of the constants do not change.
+
+## [1.0.0-alpha.4] - 2026-12-06
+
+### Added
+
+- **The edit button on a Symfony host.** An account that may change pages (`Update` on `admin.cms.page`) sees a button
+  in `layout.body.bottom` on a page the bundle serves, on the home page and on the page shown at an unknown address. It
+  opens the content screen of the page in the language served (`edit_locale`). The answer that carries it is
+  `private, no-store`; the signed preview of a page does not show it. The writer of the place, its template and its
+  texts are now in the core; a new port, `Front\EditButtonLinks`, says where the button leads (Thelia: the language by
+  its id, as before, and the document of a catalogue item; Symfony: the language by its locale, no item). On Thelia the
+  button and its link are unchanged.
+- **The purge of the bin on a Symfony host.** `openstudio_cms:maintenance:purge` now deletes for good the pages left in
+  the bin longer than `trash_retention_days` (30 by default), with their addresses, their steps of undo and their
+  documents, whose files go once the deletion is committed; `--dry-run` counts and deletes nothing. Until now nothing
+  deleted a binned page outside Thelia. `thelia_cms:pages:purge-trash` (and its `--dry-run`) runs it on demand on both
+  hosts, under the same name.
 
 ### Fixed
 
@@ -36,6 +68,260 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   are required, with the same messages. The README and the docs no longer say that Flex does not register the bundle.
 
 ## [1.0.0-alpha.2] - 2026-12-06
+
+### Changed
+
+- **The first pre-release on Packagist.** The code is the one of `1.0.0-alpha.1`; only the changelog and the docs
+  change. `1.0.0-alpha.1` stays a GitHub release only: Packagist had indexed a version of that name from an old tag of
+  the Thelia module, and it never publishes again a version name that a maintainer has deleted.
+  `composer require openstudio/cms-bundle:^1.0@alpha` installs this version.
+
+## [1.0.0-alpha.1] - 2026-12-06
+
+### Added
+
+- **A release of the bundle on a tag.** A tag `X.Y.Z` or `X.Y.Z-pre` pushed to the repository runs
+  `.github/workflows/bundle-release.yml`, which creates the GitHub release with the notes of its section of this file
+  (`.github/scripts/release-notes.sh <tag>`; a tag with a `-` is a pre-release). The two changelogs are separate: this one
+  is the bundle's, `thelia-module/CHANGELOG.md` is the Thelia module's.
+- **The README at the root is the one of the bundle.** It says what the bundle is, its state (pre-release), what it
+  requires, how to install and register it, the two required keys of `openstudio_cms:` and the import of the routes, and
+  points to `docs/site/docs/`. The README of TheliaCMS moved to `thelia-module/README.md` (its relative links now go up
+  one level to `docs/` and `LICENSE`).
+
+- **The bundle class `OpenStudio\CmsBundle\OpenStudioCmsBundle`.** A Symfony host registers it in `bundles.php`, writes
+  its configuration under `openstudio_cms:` (`sign_in_route` and `media_directory` required; `page_controller`,
+  `page_document_directory`, `font_directory`, `site_icon_file`, `countries`, `admin_form_themes`, `theme`, `site`
+  and `ai` optional, with the defaults the hosts had) and imports the routes by the type `openstudio_cms`
+  (`Symfony/Routing/BundleRoutes`, which runs `SymfonyRoutes::configure()`). A value that is not valid is refused when
+  the container is built, with the name of its key. `boot()` hands the media library to the sections, so a process with no
+  request and no command (a Messenger worker) draws images. The Thelia module registers no bundle and is unchanged. See
+  `docs/site/docs/getting-started.md`, `configuration.md` and `upgrading.md`.
+
+- **Two variants of the AI of the demonstration application.** `DEMO_AI=demo` runs a platform that answers what the
+  request asks, with no key and no network (a page written from a brief, a change, a section, a text, a component; the
+  judge of a joined file answers `reference`), so that a page can be written from a brief in a browser. `DEMO_AI=anthropic`
+  runs the bridge of Anthropic on the key of the environment variable `ANTHROPIC_API_KEY` (read when the platform is
+  made, written in no file); without it the demonstration starts without the generator and the log says so. `DEMO_AI=mock`
+  is unchanged. See `docs/site/docs/ai.md`.
+- **`CallCosts::known()` and `AiSettingsWording::documentation()`.** A host that keeps no price for its calls says so, and
+  the help pages of the back office name the AI of the host (`cms_ai_documentation()`, `Generation\AiDocumentationPhrase`).
+  A host that implements either port itself adds the method (see `docs/site/docs/upgrading.md`).
+
+- **The generation screens on a Symfony host that runs the AI.** The four routes of the generator of the content editor
+  of a page (`admin.cms.pages.content.{generate,revise,section,translate}`), the prototype of a component on a page
+  (`admin.cms.pages.content.component.{generate,keep}`), the component of the site asked to the generator
+  (`admin.cms.components.site.generate`) and the text written from a brief beside a field
+  (`admin.cms.text.{generate,outcome}`) are in the core. `SymfonyRoutes::configure()` imports them through the route
+  loader `openstudio_cms_generation`, which serves them only where `openstudio_cms.ai` is given: without the AI none of
+  the nine exists and no screen draws them. The button that writes a text from a brief is drawn beside the summary and
+  description of the settings of a page by `@CmsAdmin/_editor_scripts.html.twig` (`cms_text_brief()`). The sentences
+  that say where the AI is set up (the settings card, the refusals of the generator) go through the port
+  `AiSettingsWording`: unchanged on Thelia, they name `openstudio_cms.ai` on Symfony (`cms_ai_settings_sentence()`).
+  The four routes of the editor of an item of the shop stay on the Thelia adapter (`ItemContentGenerationController`).
+  Contracts `GenerationScreensContract`, `AiSettingsWordingContract`, `CatalogueSamplesContract`, and
+  `FrontThemeContract` now plays `servesView()`; `JudgedGateway` plays `GatewayContract` on the demonstration host.
+- **The AI port on a Symfony host, on `symfony/ai-platform`.** `Symfony\Ai\PlatformGateway` implements the port over the
+  `PlatformInterface` service the application names (a suggestion of the bundle, not a requirement), with a model for each
+  range of usages (`fast`, `standard`, `advanced`) and optionally one for a usage: `openstudio_cms.ai`
+  (`platform`, `models`, `usages`, `prompt_retention_days`, `effort`), given as the new `$ai` argument of
+  `SymfonyServices::configure()` through `AiConfiguration::fromArray()`. Every call writes one line of the new table
+  `cms_ai_usage_log` (tokens, how it ended, the prompt, the system actor, no price: `CallCosts::of()` answers null); the prompts are emptied
+  after `prompt_retention_days` (30 by default) by `openstudio_cms:maintenance:purge`. Untrusted texts go to the model as
+  messages of their own, in an envelope with a token drawn for each call. A stream gives a tool call or a thought as
+  `StreamProgress`, and a stream that stops before its end is a refusal marked `withoutItsEnd`, as on Thelia. The generator is available where a usage or its
+  range has a model, and the settings screen draws its card; without the package or the configuration the host has no
+  generator, as before. `effort: anthropic` sends the effort of a request as `output_config.effort`. See `docs/site/docs/ai.md`.
+- **The AI port of the core, and its catalogue of usages.** `Gateway` (`complete()`, `stream()`) with its request, messages,
+  tool calls, output schema, untrusted texts, response (text, finish reason, four token counts, cost or unknown, model, log
+  id, provenance), stream events and `GatewayRefusal`, the cost of a call by the id of its log line (`CallCosts`), and the
+  catalogue of the five usages (`GeneratorUsages`), all in `OpenStudio\CmsBundle\Generation\Ai\Gateway\`. The Thelia
+  adapter (`TheliaGateway`, `TheliaCallCosts`) answers them from the AI layer of the core; nothing calls the port yet.
+- **Two extension points of the screens on a Symfony host.** The parameter `openstudio_cms.admin_form_themes`
+  (`SymfonyServices::ADMIN_FORM_THEMES`, a non-empty list of template names) sets `cms_admin_form_themes`, the form
+  themes the screens apply; unset, it stays `['bootstrap_5_layout.html.twig']`, and an invalid value raises an exception
+  naming the parameter at the first render. Each entry of `cms_admin_navigation()` now carries `route`, the name of its
+  Symfony route (`NavigationEntry::$route`).
+- **The header zone screen is served on a Symfony host.** `admin.cms.zones.header` (`GET` and `POST`, same address,
+  same rights: viewing the pages to look, changing them to make the zone) is served in the core, on Thelia as on
+  Symfony; the "Header zone" entry shows in the navigation of a Symfony host and the link of the settings screen
+  appears. `CompetingHeaderNotice` (`note(): ?string`) is the port for a module of the host that draws where the zone
+  draws: Thelia says it of HeaderHighlights while it is active, as before, a Symfony host (`NoCompetingHeaderNotice`)
+  says nothing.
+- **The component screens are served on a Symfony host, with their signed preview.** Twelve routes
+  (`admin.cms.components.{list,availability,show,add_to_page}` and
+  `admin.cms.components.site.{new,candidate,keep,show,promote,sample,copy,delete}`) and the public
+  `cms.component.preview` (`/cms-component-preview/…`, signed from `framework.secret`, valid one hour) are served
+  in the core, on Thelia as on Symfony; the route names and addresses are unchanged. A POST to the preview, which
+  draws the component with typed props, needs a signed-in administrator and the token of the back office. The
+  "Components" entry shows in the navigation of a Symfony host. Asking the generator for a component
+  (`admin.cms.components.site.generate`) stays a Thelia screen until step 7: the forms, links and notices that call
+  it are drawn only where that route exists. The default layout of a Symfony host loads a script of its own,
+  `cms-admin.js`, to open the "add to the page" dialog.
+- **The content editor of a page is served on a Symfony host.** Eleven routes
+  (`admin.cms.pages.content.{edit,update,remove,move,duplicate,add,restore,translation,undo,redo,publish}`)
+  edit and publish the draft of a page in the core, on Thelia as on Symfony; the route names are unchanged. The
+  forms that ask the generator are absent where their route is, and the editor of a shop item stays a Thelia
+  screen.
+- **The sections of the catalogue are a library of the component showcase.** With `openstudio/ux-showcase-bundle`
+  (`^0.4 || ^0.5`, a `suggest`: the bundle `conflict`s with other versions) installed, every component of the
+  catalogue is listed in the showcase under the library `cms`, grouped by origin, each with a frame on its signed
+  preview (`cms_component_preview()` gives its address); components put away in CMS > Components and prototypes are
+  hidden. On a Symfony host the component screens link to the showcase where its routes are imported and its access
+  rule lets the request through. Without the showcase nothing is registered. The demonstration host installs it
+  (`ux_showcase.access.role`).
+
+### Changed
+
+- **The documentation says the package is on Packagist.** `composer require openstudio/cms-bundle:^1.0@alpha` installs the
+  pre-release; the `path` repository stays described for whoever works on the bundle.
+- **The search route of the core has no condition.** `CmsSearchController` declares `cms.search` without the expression
+  that read the site mode, and `SymfonyRoutes` no longer clears anything. The Thelia adapter puts the condition back
+  (`Search/ShowcaseSearchRoutes`, a decorator of the route loader): a shop keeps `/search` for its product search, a
+  showcase site hands it to the pages, as before. The bundle needs no `symfony/expression-language`.
+- **A variant of the demonstration with a domain for English.** `DEMO_ENGLISH_DOMAIN` (an address) gives `en_US` that
+  domain; the menu of the read API asked with no `locale` on that host is read in English
+  (`demo/tests/Front/ReadApiLanguageDomainTest`). The default configuration of the demonstration is unchanged.
+- **The list keys of `openstudio_cms:` may be given by an environment variable.** `countries`, `admin_form_themes` and
+  `theme.directories` take `%env(json:NAME)%` or `%env(csv:NAME)%`; the readers of the three parameters
+  (`Symfony/Settings/ListParameter`) check the value when it is first read and refuse one that is not valid, or a variable
+  that is missing or cannot be decoded, with the name of the parameter. A parameter set by hand is now checked the same way
+  (`openstudio_cms.countries` that is not a list of strings, a theme folder that is not a non-empty string used to be
+  cast or ignored). `ai` cannot be given by a variable, except the name of one model; its keys answer so with their name.
+  The host guide gives the three duties the plan left to it: the page that holds a form and a shared cache, the mails
+  without `symfony/mailer`, `framework.disallow_search_engine_index` in debug. See `docs/site/docs/configuration.md`,
+  `forms.md` and `getting-started.md`.
+- **The messages the core writes to the log begin with `OpenStudioCMS:`.** Twenty-five messages (the generators of pages,
+  components and texts, the Content-Security-Policy listener and its report, the components of the site and of the theme)
+  began with `TheliaCMS:`; they now take the one constant `OpenStudio\CmsBundle\Log\LogPrefix::CORE`. A Thelia log
+  that filtered on `TheliaCMS:` sees the messages of the core under `OpenStudioCMS:`; the messages of the Thelia adapter
+  keep `TheliaCMS:`.
+
+- **The bundle is tested, analysed and styled on its own.** Its package is of type `library` (Symfony Flex no longer
+  writes it into `config/bundles.php`: a Symfony host registers it itself, a Thelia install never does), with a
+  `require-dev` and the scripts `composer test`, `stan` and `cs`; `composer install` at the root runs the unit suite
+  with no package of Thelia. Its tests are under `OpenStudio\CmsBundle\Tests\`. The contracts
+  (`Tests\Contract\`) and the doubles (`Tests\Support\`) are in its `autoload` and in the archive, so an adapter
+  plays them by requiring the bundle; the rest of the tests are `autoload-dev` and stay out of the archive. What names
+  Thelia (about forty test classes and doubles) moved to `thelia-module/Tests/`, namespace `TheliaCMS\Tests\`. The
+  bundle has its own PHPStan configuration and baseline, the module its own (the bundle entries left it), and each
+  package its own code style configuration. The reference of the storage schema is kept in the bundle
+  (`Tests/Fixtures/storage/TheliaMain.sql`), and a module test holds it byte for byte equal to
+  `thelia-module/Config/TheliaMain.sql`.
+
+- **The repository holds two Composer packages.** The root is the bundle (`openstudio/cms-bundle`, type
+  `library`, `OpenStudio\CmsBundle\` in `src/`, no package of Thelia in its `require`; `doctrine/orm` and
+  `doctrine/doctrine-bundle` are `suggest` entries, since a Thelia install cannot take them). The Thelia adapter, its
+  integration tests, its `Config/`, its Flexy theme and the templates only it uses moved to `thelia-module/`
+  (`thelia/cms-module`, type `thelia-module`, which requires the bundle). The module finds the folders of the bundle
+  by the file of `OpenStudioCmsBundle`, never by a path relative to itself. A Thelia install mounts the repository as
+  two `path` repositories and requires both packages; `demo/composer.json` requires the bundle by a `path` repository
+  on `..` instead of mapping `../src/`. The two PHPUnit configurations and `phpstan.dist.neon` moved to
+  `thelia-module/` (the unit suite plays the tests of both folders), `.php-cs-fixer.dist.php` stays at the root.
+- **The texts of the core are translated in the domain `openstudio_cms`.** `TranslationDomain::NAME`, the templates
+  and the forms of the core write it, and its catalogues are `translations/openstudio_cms.{en_US,fr_FR,de_DE}.php`
+  (2 171 keys, `de_DE` holds the three texts of the video facade). A Symfony host reads them from the bundle with
+  nothing to configure, and the demonstration's own catalogue is gone. On Thelia the module hands them to the translator
+  (`Locale/CoreTranslationsCompiler`); the 16 texts only the Thelia adapter writes stay under `theliacms`
+  (`I18n/en_US.php`, `I18n/fr_FR.php`, `TheliaCMS::DOMAIN_NAME`). A Symfony host that translated under `theliacms`
+  moves its texts to `openstudio_cms`, and so does a Thelia 3.5 shop that overrides a text of the core in `local/I18n`.
+  Three keys the code asked for were missing from the catalogues and are added (`Content generated by an AI (%model%)
+  on %date%.`, `Live content, rendered on every visit: …`, `Back-office`). See `docs/site/docs/upgrading.md`.
+
+- **The templates of the core are named `@OpenStudioCms/…`.** Screens, front templates, partials and the default theme
+  of the bundle read each other by that Twig namespace where they used `@TheliaCMSModule/…`. On Thelia both names serve
+  the same `templates/` folder (`@TheliaCMSModule` stays for the templates of the module itself); on a Symfony host the
+  bundle gives `@OpenStudioCms`, and a template of the same path under `templates/bundles/OpenStudioCmsBundle/` of the
+  application replaces the one of the bundle. A Symfony host whose templates name `@TheliaCMSModule/…` changes them.
+- **The demonstration host runs on the bundle class alone.** Its kernel registers `OpenStudioCmsBundle`, gives the
+  configuration `openstudio_cms` and imports the routes of the bundle, where it called `CoreServices::configure()`,
+  `SymfonyServices::configure()` and `SymfonyRoutes::configure()` and set nine parameters. The three methods stay public and
+  work as before: a test boots a kernel that still calls them by hand (`demo/tests/Bundle/HandWiredKernelTest`).
+- **The generators of pages and components are in the core, and a Symfony host judges joined files.** `PageGenerator`,
+  `PromptBuilder`, `DocumentChecker`, `ComponentGenerator`, `ComponentPrompt`, `ComponentResult`, `SampleRecords` and
+  the tool `make_component` (`MakeComponentTool`) moved from `TheliaCMS\` to `OpenStudio\CmsBundle\`; the usages
+  `theliacms.page_generation`, `theliacms.page_translation` and `theliacms.component` are declared to Thelia by
+  `PageGeneratorUsage` and `ComponentGeneratorUsage`. The judge of a file joined to a brief or to a component is in the
+  core (`Generation\Guardrail\ReferenceFileJudge`: same usage `theliacms.guardrail_reference`, same instructions, same
+  slices of 20 000 characters overlapping by 1 000); on Thelia `ReferenceFileGuardrail` plugs it into the guardrails
+  of the AI layer as before, on a Symfony host `JudgedGateway` runs it before the call on the usages that declare it in
+  `block` mode, and refuses the call before it is paid for when the file reads as instructions or the judge gives no
+  verdict. A new key of `openstudio_cms.ai`, `reference_file_judge` (`block` by default, or `off`), turns it off. Three
+  ports are new or grow: `Generation\Component\CatalogueSamples` (the shop records a sample may name; none on a
+  Symfony host), `Generation\Guardrail\ReferenceFileJudging` (whether the judge is left out) and
+  `Theme\FrontTheme::servesView()` (a view of the theme served at an address of its name; false on a Symfony host).
+  The bench of components records its calls on the AI port. On Thelia the requests handed to the AI layer are
+  unchanged. On a Symfony host the generators and the runner of the screens are wired; no screen calls them yet.
+- **The plumbing of a generation is in the core.** The runner of the generation screens
+  (`Generation\Admin\GenerationRunner`), the write side of the ledger (`GenerationLog`, `Usage`, `GenerationResult`,
+  `ShopContext`), the failures of a call (`GatewayFailures`, `ObservedStream`, `SentBackAnswer`, `StreamCutException`),
+  the tools of the generator that reach no shop (`search_pages`, `search_forms`, `search_media`, `read_section`,
+  `read_skill`, `import_image`, `read_url`, with `GeneratorTools` and `GeneratorToolDefinitions`), the generator of the
+  texts (`Generation\Text\TextGenerator`), the purge of the prompts of the ledger (`PromptPurger`) and
+  `Content\ProvenanceMark` moved from `TheliaCMS\` to `OpenStudio\CmsBundle\`. Four ports are new:
+  `Generation\PageGeneration` (the generator of pages the runner calls), `Generation\ShopCurrency` (the currency told to
+  the model), `Generation\Tool\PublicWebClient` (the guarded client `read_url` and `import_image` read the web with) and
+  `Generation\Ai\Gateway\KeptPrompts` (whether the usage log of the host still keeps the prompt of a call, and for how
+  many days); `GenerationLedger` gains `keptPrompts()` and `emptyPrompts()`. `GatewayFailures` takes the cost of a call
+  from `CallCosts`, injected. The usage `theliacms.text` is declared to Thelia by `TextGeneratorUsage`. On Thelia the
+  requests handed to the AI layer are unchanged. On a Symfony host without the AI, `Generation\NoGateway` refuses every
+  call as a usage turned off; the prompts of the ledger follow `cms_ai_usage_log` and are emptied by
+  `openstudio_cms:maintenance:purge`; `read_url` reads through the `http_client` of the application, guarded. The
+  generator of pages and the generation screens stay with Thelia for now.
+- **The skills `catalogue` and `page-structure` of the bundle no longer speak of a shop.** On a Symfony host they carry
+  the text of the core: no product, no category, no `search_products`. A host can ship its own skills
+  (`SkillFiles`, argument `$hostSkillsDirectories`): they replace those of the core at the same code, keep its rank,
+  and the theme still replaces both. The Thelia adapter ships today's text of the two skills (`Skill/skills/`): nothing
+  changes on Thelia, to the byte and to the rank.
+- **The form that adds a component to a page posts the language as a locale.** The `language` field holds `fr_FR`
+  where it held a language identifier; a post with an identifier is refused as an unknown language.
+- **The content editor of a page links with `edit_locale`.** The links, the redirects and the forms of the editor
+  (including the redirect after a component is added to a page) carry `edit_locale=fr_FR` where they carried
+  `edit_language_id=<id>`; the former parameter is still read.
+- **`ContentScreenTarget::language()` replaces `lang()`, and `ContentSubject::languageId` is gone.** The language
+  of the content screen is a `Language` of the core. `ContentTargetResolver` is an interface of the core
+  (`OpenStudio\CmsBundle\Generation\Admin`) that a host implements to say what the screen is about; the
+  language switcher of the screen is `@CmsAdmin/_language_switcher.html.twig`.
+- **`ComponentCandidate` and `ComponentCandidates` moved to `OpenStudio\CmsBundle\Generation\Component`.** The
+  classes of the module that named them take the new namespace; the constants of `ComponentResult`,
+  `GenerationRunner` and `CmsPageComponentController` that held their values are kept as aliases.
+- **The form theme of the section forms is `@CmsAdmin/_form_theme_base.html.twig`.** On Thelia it is the form
+  theme of the back office, as before; a host overrides the file for its own.
+- **The pickers of products, categories and folders of the section forms are offered only where their source
+  route exists.** Without it the field is a plain number field.
+- **`ContentKind::backUrl()` takes the locale being edited.** The signature is `backUrl(int $contentId, string $locale)`
+  where it was `backUrl(int $contentId, int $languageId)`: a module that declares a kind of content changes its
+  signature and writes the language into its link with the `edit_locale` parameter, the one every screen of the core reads.
+- **A fixed address keeps its accents, in lowercase.** A page given the fixed
+  address `Ancien-Site/Café-Crème.html` now answers on
+  `ancien-site/café-crème.html`. Until now the sanitizer of Thelia rewrote
+  every new address (`ancien-site/cafe-creme.html`), and prefixed the id of the
+  page when the result was already taken, so the page answered somewhere other
+  than the address typed. A fixed address imported or saved with capitals is
+  written in lowercase the next time the page is saved, moved or rebuilt, and
+  its former address answers with a 301.
+- **In a shop that serves one domain per language, the links to a page use the
+  domain of its language**: sitemap, menus, search results, canonical link,
+  lists of pages and the privacy page of a form. They used the domain the shop
+  was browsed on.
+- **`HeaderZoneKind` moved to `OpenStudio\CmsBundle\Zone`** (`TheliaCMS\Zone\` before), and `ZoneScreenNotes` and
+  `HeaderZoneController` to `OpenStudio\CmsBundle\Zone\Admin` (`TheliaCMS\Zone\Admin\` before).
+  The kind is declared by the core on both hosts. `ZoneScreenNotes` takes a `CompetingHeaderNotice` as its fourth
+  argument. The entry of the header zone links with `edit_locale`.
+- **The generators call the AI port of the core, not the gateway of Thelia.** `PageGenerator`, `TextGenerator`,
+  `ComponentGenerator` and `ReferenceFileGuardrail` take a `Gateway`, and the Thelia adapter hands it the gateway of the
+  AI layer (`TheliaGateway`): the requests that reach Thelia are the same. `GenerationResult::$provenance` and
+  `ComponentResult::$provenance` are an `OpenStudio\CmsBundle\Generation\Ai\Gateway\Provenance`, `ProvenanceMark::encode()`
+  takes the array of its `toArray()`, `Usage::plusTokens()` reads a `GatewayResponse`, and `FinishReason` carries the
+  string the ledger keeps as the stop reason. `GatewayFailures`, `ObservedStream`, `SentBackAnswer` and
+  `StreamCutException` speak `GatewayRefusal`, `StreamText` and `StreamEnd`. A stream may also give `StreamProgress`
+  (an event of the host that is neither text nor the end, with nothing in it), and a stream that closes without its end
+  raises `GatewayRefusal::endedWithoutItsEnd()` (provider down, retryable, `withoutItsEnd` true).
+
+### Removed
+
+- **`Twig/AiAvailabilityExtension.php` and `Twig/AiAvailabilityRuntime.php` of the Thelia adapter.** Dead since the
+  function `cms_ai_available()` became the core's (lot 6F1): they were left out of the loading and nothing read them.
 
 ### Fixed
 
