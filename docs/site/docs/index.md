@@ -2,8 +2,8 @@
 
 OpenStudioCMS is a CMS you plug into a PHP application: a page tree, pages built from sections and components, menus, forms with their answers, a media library, a front output and a JSON read API. It runs inside a Symfony application or inside a Thelia 3 shop.
 
-!!! warning "Release candidate"
-    The bundle has no stable version yet. It is on Packagist as a release candidate (`1.0.0-rc.1`, and `dev-main`): its names are final, and its PHP API, routes and payloads change before 1.0.0 only to fix what the candidate shows. This site describes the `main` branch as it is today. What is not there yet is marked as such, with the step that brings it: see [Status and roadmap](status.md).
+!!! note "Stable"
+    The bundle is on Packagist as `1.0.0`, its first stable version, and `dev-main`: its names, PHP API, routes and payloads follow Semantic Versioning. This site describes the `main` branch as it is today. What is not there yet is marked as such, with the step that brings it: see [Status and roadmap](status.md).
 
 ## Who this site is for
 

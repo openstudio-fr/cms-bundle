@@ -8,9 +8,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-09
+
+The first stable version: the names, the PHP API, the routes and the payloads follow Semantic Versioning from this release on.
+
 ### Changed
 
 - `symfony/ux-icons` and `symfony/ux-twig-component` are accepted in 3.x as well as 2.36 or later: a host on Symfony UX 3 (PHP 8.4) installs the bundle.
+- The links of the list of components and of a component in the back office read "See how they render in the showcase" and "See it in the showcase" (`openstudio_cms` catalogue, `en_US` and `fr_FR`), no longer "toolkit": they open the component showcase when the host gives an address for it.
 
 ### Fixed
 
@@ -373,7 +378,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0
 [1.0.0-rc.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-rc.1
 [1.0.0-alpha.4]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.4
 [1.0.0-alpha.3]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.3
