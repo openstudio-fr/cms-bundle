@@ -3660,7 +3660,7 @@ inventory is `var/measure/9-inventory.md`, outside the repository, and its alarm
 | 9E | The suite on the supported cores, locally: throwaway hosts on Thelia 3.4.0 and on the 3.4 line (PHP 8.3), Thelia `main` in PHP 8.4 and 8.5; the bundle alone in PHP 8.4 and 8.5; what turns red fixed in the lot or listed | 9B (beside 9D) | The whole suite of the module green on the five cores of the matrix, the bundle alone on three PHP versions; journals under `var/measure/` |
 | 9S | The stable bundle: section `[1.0.0]`, tag `1.0.0` on the developer's word, the release; the Phoenix bridge requires `^1.0` (branch and merge request, merged by the developer) | 9E; the sample site of 9D | `1.0.0` on Packagist; the demonstration host installs it alone, green |
 | 9F | The way back: a branch `2.x` of TheliaCMS from the last 2.x tag (2.43.4 on 2026-12-09), its `release.yml` listening to it (writes in TheliaCMS, each on the developer's word); `theliacms-gap.sh` and its daily job watch the tags of `2.x` after the cutover; a runbook in `.claude/CLAUDE.md`: a fix of 2.x carried here by hand | Beside 9R to 9S | A fix-only release of 2.x can be made from the branch (dry run of the workflow read, no tag); the gap job reports a tag of `2.x` (test on a local ref) |
-| 9G | The cutover: the mirror pull request on TheliaCMS `main` (the content of `thelia-module/` at the root), the release `3.0.0` by TheliaCMS's own process (`chore(release)` pull request, Auto Release), the developer's word at each write; Packagist shows `thelia/cms-module` 3.0.0 requiring `openstudio/cms-bundle ^1.0`; a fresh Thelia host installs both from Packagist. Here: `release.yml` removed, the rows "TheliaCMS during the work" of `.claude/CLAUDE.md` rewritten for the mirror, `status.md`, step 9 done in this plan | 9S, 9F | Every line of "Proof for installed Thelia sites, before the cutover", each with its proof |
+| 9G | The cutover: one mirror pull request on TheliaCMS `main`, `chore(release): 3.0.0` (the content of `thelia-module/` at the root, its version raised here first; decided on 2026-12-09), released by TheliaCMS's own Auto Release, the developer's word at each write; Packagist shows `thelia/cms-module` 3.0.0 requiring `openstudio/cms-bundle ^1.0`; a fresh Thelia host installs both from Packagist. Here: `release.yml` removed, the rows "TheliaCMS during the work" of `.claude/CLAUDE.md` rewritten for the mirror, `status.md`, step 9 done in this plan | 9S, 9F | Every line of "Proof for installed Thelia sites, before the cutover", each with its proof |
 
 Order: 9R first (the names the module keeps in 9A are the final ones), then 9A, 9B, 9L (between 9B and 9D/9E: the suites of
 9D and 9E should play the module as it will be released), then 9D and 9E side by side (9D is
@@ -4041,6 +4041,21 @@ there, and watched from here.
   (1). Played on TheliaCMS itself from this branch: `main` nothing to merge, `2.x` absent.
 - The runbook is a row of `.claude/CLAUDE.md` ("Ligne 2.x de TheliaCMS"): a fix of 2.x released over there is merged here by
   hand, like a release of TheliaCMS today; a fix from here that 2.x needs goes by hand in a pull request to `2.x`.
+- On TheliaCMS, on the developer's word: the branch `2.x` pushed at 2.43.4 (`56a78c05`), and the workflow of the line in
+  thelia-modules/TheliaCMS#266 (base `2.x`, CI of TheliaCMS green on its five rows), whose merge is left to the maintainers.
+
+### The cutover (lot 9G, 2026-12-09)
+
+- Decisions of the developer (2026-12-09): one pull request on TheliaCMS, not two: the release commit is made here first
+  (`thelia-module/Config/module.xml` at `3.0.0`, `[3.0.0]` of `thelia-module/CHANGELOG.md`), then mirrored over a branch of
+  TheliaCMS `main` as `chore(release): 3.0.0, …`, so `main` of TheliaCMS never serves the code of 3.0 under the version 2.43.4,
+  and every later release of the module goes the same way. The module requires `openstudio/cms-bundle` `^1.0.2`, the first
+  release of the bundle that holds the fixes of 2.43.2 to 2.43.4 (the assertion of `PackageManifestsTest` follows). The
+  root `.github/workflows/release.yml`, off since step 8, is removed: the module is released on TheliaCMS by the copy of it in
+  `thelia-module/.github/`.
+- The release commit here also regenerates the table of `thelia-module/UPGRADE-3.0.md` from 2.43.4, the last 2.x release
+  (`tools/release/renamed-classes.py`: 579 of 775 files moved, `MarkupDepth` added), and rewrites the rows of `.claude/CLAUDE.md`
+  that described TheliaCMS during the work for the mirror.
 
 ## Contract of the head of a page (step 5)
 
