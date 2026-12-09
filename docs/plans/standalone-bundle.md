@@ -4008,7 +4008,8 @@ of 9F and the mirror of 9G start from 2.43.4, not 2.43.1.
   placed by rename detection, the two new cases of `ReadUrlToolTest` built on `FixedWebClient` like the others,
   `SectionImageKeptTest` passing ids to `CmsPageWriter::saveContent()` and `CmsMediaLibrary::tag()`, and the log line of
   `PageGenerator` under `LogPrefix::CORE`. The section `[2.43.2]` is in `thelia-module/CHANGELOG.md` (2.43.3 and 2.43.4 have
-  none upstream); the root changelog lists the three fixes for the bundle, to be released as `1.0.2` (a name no tag of TheliaCMS holds).
+  none upstream); the root changelog lists the three fixes for the bundle, released as `1.0.2` (a name no tag of TheliaCMS holds): pull requests #148 and #149, tag
+  on `1287913c`, GitHub release by hand, `repo.packagist.org/p2` serving `1.0.2` on that commit.
 - Each fix seen red by sabotage on the working host: the depth check removed (2 cases of `PublishedContentSanitizerTest`), the
   status no longer kept as the detail (`ReadUrlToolTest`), the held ids no longer kept in `imageFrom()` (`SectionImageKeptTest`).
 
@@ -4034,7 +4035,10 @@ there, and watched from here.
   a watched branch, a missing branch is reported absent, the trial merge and its conflicts are given per branch.
   `Tests/Unit/Tools/TheliaCmsGapScriptTest` plays it on a throwaway TheliaCMS (a `2.x` with a tag 2.0.1, a `main` with 3.0.0):
   after the cutover the tag of `2.x` is reported and fails the job after a week, the one of the mirror is not; before it both
-  are; an absent branch; a fix merged here no longer reported; conflicts named with their branch, the clone left clean.
+  are; an absent branch; a fix merged here no longer reported; conflicts named with their branch, the clone left clean. Seen
+  red by four mutations of the script, one at a time: the branches of the environment ignored (`main` only: 4 failures, 1
+  error), every tag counted whatever its branch (2), the row of an absent branch dropped (1), the branch left out of a conflict
+  (1). Played on TheliaCMS itself from this branch: `main` nothing to merge, `2.x` absent.
 - The runbook is a row of `.claude/CLAUDE.md` ("Ligne 2.x de TheliaCMS"): a fix of 2.x released over there is merged here by
   hand, like a release of TheliaCMS today; a fix from here that 2.x needs goes by hand in a pull request to `2.x`.
 
