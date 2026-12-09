@@ -3986,6 +3986,15 @@ will be released (a clone of TheliaCMS in `local/modules/TheliaCMS`, filled by `
 - Not done: PHPStan on `3.4.0` and in PHP 8.4/8.5 (the CI runs it once, on `main` in PHP 8.3); the two mutations of
   `tools/measure/sabotage-9l.py` that no longer apply to the code of point 3 (`C-no-fallback`, `C-placeholders-lost`).
 
+### The stable release (lot 9S, 2026-12-09)
+
+- `1.0.0`: section of the root `CHANGELOG.md` (PR #145, with the entry of the showcase links that #144 had written only in the
+  module's changelog), the local CI green on its head, tag on `main` `8309fd3a` on the developer's word, GitHub release made by hand.
+- Packagist served `1.0.0` on the commit of the tag `1.0.0` of TheliaCMS (2026-10-02, a Thelia module), indexed on 2026-12-05 with the
+  other inherited tags and served again when the tag was pushed. A stable version stays on its first commit and a removed one is never
+  indexed again, so the name is lost: `1.0.0` removed from Packagist (the developer), `1.0.1` released with the same code. The names of
+  the tags of TheliaCMS are listed in `.claude/CLAUDE.md`, to be skipped by every later version.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and

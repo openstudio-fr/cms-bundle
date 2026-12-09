@@ -8,9 +8,20 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-09
+
+The first stable version on Packagist: the same code as `1.0.0`. Require `^1.0`.
+
+### Fixed
+
+- `1.0.0` is a GitHub release only. Under that name Packagist had kept a tag of TheliaCMS, the history this repository comes from (a
+  Thelia module, namespace `TheliaCMS\`), and a version name Packagist has indexed once is never indexed again on another commit.
+  The version `1.0.0` is removed from Packagist; `1.0.1` carries the code of the stable release.
+
 ## [1.0.0] - 2026-12-09
 
 The first stable version: the names, the PHP API, the routes and the payloads follow Semantic Versioning from this release on.
+Not on Packagist: install `1.0.1`.
 
 ### Changed
 
@@ -378,7 +389,8 @@ The first stable version: the names, the PHP API, the routes and the payloads fo
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.1...HEAD
+[1.0.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.1
 [1.0.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0
 [1.0.0-rc.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-rc.1
 [1.0.0-alpha.4]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.4
