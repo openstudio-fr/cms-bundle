@@ -3994,6 +3994,24 @@ will be released (a clone of TheliaCMS in `local/modules/TheliaCMS`, filled by `
   indexed again, so the name is lost: `1.0.0` removed from Packagist (the developer), `1.0.1` released with the same code. The names of
   the tags of TheliaCMS are listed in `.claude/CLAUDE.md`, to be skipped by every later version.
 
+### TheliaCMS 2.43.2 to 2.43.4 merged (2026-12-09)
+
+TheliaCMS released three fixes on 2026-12-08, merged here before 9F (branch `chore/merge-theliacms-2.43.4`, merge of
+`refs/remotes/theliacms/main` at `56a78c05`). No SQL and no schema: only `Config/module.xml` moves, to `2.43.4`. The way back
+of 9F and the mirror of 9G start from 2.43.4, not 2.43.1.
+
+- 2.43.2 (`21a80b92`, #263): a section saved by its manual form keeps the pictures it holds (`SectionFormBuilder`); the
+  history of a brief says why a web page could not be read (`FetchedPage`, `WebPageRead`, `ReadUrlTool`: an optional
+  `detail`). 2.43.3 (`f9a5acd5`, #265): a check PHPStan sees as always true, dropped. 2.43.4 (`56a78c05`, #217/#264):
+  `PublishedContentSanitizer::html()` refuses markup nested more than 512 levels deep (`MarkupDepth`, new in the core).
+- Six conflicts, all of names: the imports of the core (`OpenStudio\CmsBundle\…`), `MarkupDepth` and `SectionImageKeptTest`
+  placed by rename detection, the two new cases of `ReadUrlToolTest` built on `FixedWebClient` like the others,
+  `SectionImageKeptTest` passing ids to `CmsPageWriter::saveContent()` and `CmsMediaLibrary::tag()`, and the log line of
+  `PageGenerator` under `LogPrefix::CORE`. The section `[2.43.2]` is in `thelia-module/CHANGELOG.md` (2.43.3 and 2.43.4 have
+  none upstream); the root changelog lists the three fixes for the bundle, to be released as `1.0.2` (a name no tag of TheliaCMS holds).
+- Each fix seen red by sabotage on the working host: the depth check removed (2 cases of `PublishedContentSanitizerTest`), the
+  status no longer kept as the detail (`ReadUrlToolTest`), the held ids no longer kept in `imageFrom()` (`SectionImageKeptTest`).
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
