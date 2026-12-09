@@ -38,8 +38,8 @@ final class PackageManifestsTest extends TestCase
     {
         $module = $this->manifest(\dirname(__DIR__, 3).'/composer.json');
 
-        // Composer ignores the flag of a dependency: `^1.0@dev` says nothing `^1.0` does not.
-        self::assertSame('^1.0', $module['require']['openstudio/cms-bundle']);
+        // Composer ignores the flag of a dependency: `^1.0@dev` says nothing `^1.0` does not. 1.0.2 holds the fixes of 2.43.4.
+        self::assertSame('^1.0.2', $module['require']['openstudio/cms-bundle']);
     }
 
     public function testTheBundleIsASymfonyBundleThatRequiresNoPackageOfThelia(): void

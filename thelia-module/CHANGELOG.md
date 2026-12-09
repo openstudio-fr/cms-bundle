@@ -7,10 +7,12 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
-### 3.0.0, what a theme or a module written for 2.x meets
+## [3.0.0] - 2026-12-09
+
+### What a theme or a module written for 2.x meets
 
 The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of TheliaCMS lives in the bundle, under
-`OpenStudio\CmsBundle\`. The list of every class of 2.43.1 and where it is now is in
+`OpenStudio\CmsBundle\`. It holds every fix of 2.43.4. The list of every class of 2.43.4, the last 2.x release, and where it is now is in
 [UPGRADE-3.0.md](UPGRADE-3.0.md); the changes of the bundle itself are in [CHANGELOG.md of the bundle](https://github.com/openstudio-fr/cms-bundle/blob/main/CHANGELOG.md).
 
 **Still answered, deprecated, removed in 4.0** (each use reports a deprecation of `thelia/cms-module` 3.0):
@@ -36,7 +38,7 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 
 **Breaks** (change the code, nothing answers to the old name):
 
-- The other classes renamed to `OpenStudio\CmsBundle\…` (578 files of the 774 of 2.43.1, see [UPGRADE-3.0.md](UPGRADE-3.0.md)): the
+- The other classes renamed to `OpenStudio\CmsBundle\…` (579 files of the 775 of 2.43.4, see [UPGRADE-3.0.md](UPGRADE-3.0.md)): the
   `use` lines, `Resource` classes of a service definition, and the identifier of every service of a class that moved (a service
   is now registered under the new class name).
 - The prefix of the log messages the core writes is `OpenStudioCMS:` (13 files of the core); the adapter keeps `TheliaCMS:`. A
@@ -75,8 +77,8 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 - The links of the list of components and of a component read "See how they render in the showcase" and "See it in the showcase"
   (`openstudio_cms` catalogue, `en_US` and `fr_FR`): they open the component showcase, which is also where the toolkit of the Flexy theme
   leads its pages.
-- The bundle is required as `^1.0` (the flag `@dev` of a dependency was ignored by Composer): a Thelia install that accepts
-  `beta` stability gets `1.0.0-rc.1` and later.
+- The bundle is required as `^1.0.2` (the flag `@dev` of a dependency was ignored by Composer): `1.0.2` is the first release of
+  the bundle that holds the fixes of 2.43.2 to 2.43.4, so a site moving from 2.43.4 keeps them.
 - `phpstan-bootstrap.php` maps the rule from the folder of the module, no longer from the installed bundle, whose archive does not
   hold `Tests/PHPStan/`.
 - `ComponentBenchReplayTest` skips itself outside the repository `openstudio-fr/cms-bundle`: the bench (`docs/evaluation/`,
@@ -87,15 +89,11 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
   instead of the host of the request. A site answered at its own address sees no change; a request that carries another host
   (a local address, a proxy that rewrites it) now gets the configured address in these two tags.
 
-### Removed
-
 ### Fixed
 
 - A text of the core a shop overrides under the old domain `theliacms` in `local/I18n/symfony/` is said again from the PHP of the
   core on a host that registers the bundle in `config/bundles.php` (Flex does): the catalogue of the framework then holds the
   core's own texts under `openstudio_cms`, and the new domain won over the override for every text.
-
-### Security
 
 ## [2.43.2] - 2026-12-08
 

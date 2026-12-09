@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The classes of TheliaCMS 2.43.1 and where each one is now: a Markdown table on stdout (nothing is written by the script).
+"""The classes of TheliaCMS 2.43.4, the last 2.x release, and where each one is now: a Markdown table on stdout (nothing is written by the script).
 
     python3 tools/release/renamed-classes.py > thelia-module/UPGRADE-3.0.md
 
-Reads `git ls-tree -r --name-only refs/theliacms/tags/2.43.1` (the `*.php` files outside `Tests/`), takes the class each one
+Reads `git ls-tree -r --name-only refs/theliacms/tags/2.43.4` (the `*.php` files outside `Tests/`), takes the class each one
 declares (namespace and name, read from the file of the tag) and looks for it in this clone:
 
   1. the same path under `src/` (the class went to the bundle): `OpenStudio\\CmsBundle\\...`;
@@ -22,7 +22,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TAG = 'refs/theliacms/tags/2.43.1'
+TAG = 'refs/theliacms/tags/2.43.4'
 NAMESPACE = re.compile(r'^namespace\s+([^;{\s]+)\s*;', re.M)
 DECLARATION = re.compile(r'^(?:(?:final|abstract|readonly)\s+)*(?:class|interface|trait|enum)\s+(\w+)', re.M)
 
@@ -121,7 +121,7 @@ def main():
         print('| %s | %d |' % (name, count))
     print('| Total of the `*.php` files outside `Tests/` | %d |' % len(old))
     print()
-    print('| Class of 2.43.1 | Now | Status |')
+    print('| Class of %s | Now | Status |' % TAG.rsplit('/', 1)[1])
     print('|---|---|---|')
     for old_name, new_name, status in sorted(rows):
         print('| `%s` | %s | %s |' % (old_name, new_name, status))
