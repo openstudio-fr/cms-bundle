@@ -3659,7 +3659,7 @@ inventory is `var/measure/9-inventory.md`, outside the repository, and its alarm
 | 9D | The update from 2.43.1, proved: a fresh Thelia host with `thelia/cms-module:2.43.1` from Packagist, the sample site seeded and saved; then the module of 9B and the bundle; `module:refresh` runs no SQL (statement log, schema dump compared); a script compares before and after: rows and fingerprints of `cms_page*`, the rows `cmspage` of `rewriting_url`, status, `Location` and normalized HTML of every address, the sitemap. The copy of a real site, planned after the sample site, was dropped on 2026-12-09 | 9B | The comparison empty; the script kept in `tools/` |
 | 9E | The suite on the supported cores, locally: throwaway hosts on Thelia 3.4.0 and on the 3.4 line (PHP 8.3), Thelia `main` in PHP 8.4 and 8.5; the bundle alone in PHP 8.4 and 8.5; what turns red fixed in the lot or listed | 9B (beside 9D) | The whole suite of the module green on the five cores of the matrix, the bundle alone on three PHP versions; journals under `var/measure/` |
 | 9S | The stable bundle: section `[1.0.0]`, tag `1.0.0` on the developer's word, the release; the Phoenix bridge requires `^1.0` (branch and merge request, merged by the developer) | 9E; the sample site of 9D | `1.0.0` on Packagist; the demonstration host installs it alone, green |
-| 9F | The way back: a branch `2.x` of TheliaCMS from the tag 2.43.1, its `release.yml` listening to it (writes in TheliaCMS, each on the developer's word); `theliacms-gap.sh` and its daily job watch the tags of `2.x` after the cutover; a runbook in `.claude/CLAUDE.md`: a fix of 2.x carried here by hand | Beside 9R to 9S | A fix-only release of 2.x can be made from the branch (dry run of the workflow read, no tag); the gap job reports a tag of `2.x` (test on a local ref) |
+| 9F | The way back: a branch `2.x` of TheliaCMS from the last 2.x tag (2.43.4 on 2026-12-09), its `release.yml` listening to it (writes in TheliaCMS, each on the developer's word); `theliacms-gap.sh` and its daily job watch the tags of `2.x` after the cutover; a runbook in `.claude/CLAUDE.md`: a fix of 2.x carried here by hand | Beside 9R to 9S | A fix-only release of 2.x can be made from the branch (dry run of the workflow read, no tag); the gap job reports a tag of `2.x` (test on a local ref) |
 | 9G | The cutover: the mirror pull request on TheliaCMS `main` (the content of `thelia-module/` at the root), the release `3.0.0` by TheliaCMS's own process (`chore(release)` pull request, Auto Release), the developer's word at each write; Packagist shows `thelia/cms-module` 3.0.0 requiring `openstudio/cms-bundle ^1.0`; a fresh Thelia host installs both from Packagist. Here: `release.yml` removed, the rows "TheliaCMS during the work" of `.claude/CLAUDE.md` rewritten for the mirror, `status.md`, step 9 done in this plan | 9S, 9F | Every line of "Proof for installed Thelia sites, before the cutover", each with its proof |
 
 Order: 9R first (the names the module keeps in 9A are the final ones), then 9A, 9B, 9L (between 9B and 9D/9E: the suites of
@@ -4011,6 +4011,32 @@ of 9F and the mirror of 9G start from 2.43.4, not 2.43.1.
   none upstream); the root changelog lists the three fixes for the bundle, to be released as `1.0.2` (a name no tag of TheliaCMS holds).
 - Each fix seen red by sabotage on the working host: the depth check removed (2 cases of `PublishedContentSanitizerTest`), the
   status no longer kept as the detail (`ReadUrlToolTest`), the held ids no longer kept in `imageFrom()` (`SectionImageKeptTest`).
+
+### The way back (lot 9F, 2026-12-09)
+
+The 2.x line stays installable and gets fixes after 3.0.0: a branch `2.x` of TheliaCMS from the tag 2.43.4, released from
+there, and watched from here.
+
+- Found by reading the shared workflow TheliaCMS calls (`thelia-modules/ReusableWorkflow`, `auto_release.yml` at `7a1e1ac`, used
+  by the modules of the organisation): a version must be strictly greater than the greatest semantic-version tag of the
+  repository. Once 3.0.0 is tagged, a 2.43.5 pushed on `2.x` would be refused ("not strictly greater than the existing tag
+  3.0.0"), played on the tags of TheliaCMS plus 3.0.0.
+- Decisions of the developer (2026-12-09): the branch `2.x` gets a workflow of its own rather than a change to the shared one
+  (another maintainer, every module) or releases by hand; each write to TheliaCMS is made on the developer's word, one by one.
+- On `2.x` (prepared in a checkout of TheliaCMS, one commit over 2.43.4): `release.yml` listens to `2.x` and calls
+  `.github/workflows/auto_release_line.yml`, a copy of the shared workflow at the pinned commit with one rule changed: the
+  version must be of the major version the branch names (`2.x`: `2.*`) and above the greatest tag of that major version.
+  Dry run of that step on the tags of TheliaCMS plus 3.0.0: 2.43.5 and 2.44.0-beta1 pass, 2.43.4 (already tagged), 3.0.1 (another
+  major version) and any branch not named `N.x` are refused. Its other steps are the shared ones: a push that finds 2.43.4
+  tagged with only `.github/` changed since ships nothing, so it publishes nothing and stays green.
+- Here: `.github/scripts/theliacms-gap.sh` watches the branches of `THELIACMS_BRANCHES` (`main 2.x` until the cutover, `2.x`
+  alone after it, when `main` of TheliaCMS is the mirror of this repository); a release counts when its tag is in the history of
+  a watched branch, a missing branch is reported absent, the trial merge and its conflicts are given per branch.
+  `Tests/Unit/Tools/TheliaCmsGapScriptTest` plays it on a throwaway TheliaCMS (a `2.x` with a tag 2.0.1, a `main` with 3.0.0):
+  after the cutover the tag of `2.x` is reported and fails the job after a week, the one of the mirror is not; before it both
+  are; an absent branch; a fix merged here no longer reported; conflicts named with their branch, the clone left clean.
+- The runbook is a row of `.claude/CLAUDE.md` ("Ligne 2.x de TheliaCMS"): a fix of 2.x released over there is merged here by
+  hand, like a release of TheliaCMS today; a fix from here that 2.x needs goes by hand in a pull request to `2.x`.
 
 ## Contract of the head of a page (step 5)
 
