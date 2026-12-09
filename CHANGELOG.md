@@ -8,6 +8,21 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+The fixes of TheliaCMS 2.43.2 to 2.43.4, merged.
+
+### Fixed
+
+- `PublishedContentSanitizer::html()` refuses markup nested more than 512 levels deep (`MAX_DEPTH`) with an
+  `InvalidDocumentException` ("The markup is nested more than %d levels deep.", `openstudio_cms` catalogue), read in one pass
+  before the parser runs. Inside the length limit, a deep nest cost the parser more than the square of its depth and could crash
+  PHP; browsers stop building a tree at 512 levels, so no page written by hand or by a block comes near it.
+- A section saved by its manual form keeps the pictures it already holds. An image or a video that was not tagged for the CMS
+  (loaded by an import or another tool) was set to empty on every save, though nothing had changed; an id the section already
+  holds is kept, only a new id is checked against the library of the CMS.
+- The history of a brief says why a web page could not be read: the HTTP status or the message of the network error, cut to
+  200 characters, follows the label, and the failure is written to the log as a warning. `FetchedPage` and `WebPageRead` take an
+  optional `detail` (last argument of their constructors), and `WebPageRead::toArray()` writes it only when there is one.
+
 ## [1.0.1] - 2026-12-09
 
 The first stable version on Packagist: the same code as `1.0.0`. Require `^1.0`.

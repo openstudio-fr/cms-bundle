@@ -476,7 +476,7 @@ final class PageGeneratorTest extends CmsIntegrationTestCase
         $row = CmsPageGenerationQuery::create()->findPk($result->logId);
         self::assertNotNull($row);
         self::assertSame([
-            ['url' => 'https://example.com/prive', 'error' => 'url_not_accessible', 'tokens' => null],
+            ['url' => 'https://example.com/prive', 'error' => 'url_not_accessible', 'tokens' => null, 'detail' => 'HTTP 404'],
             ['url' => 'https://elsewhere.example.org/exfiltrate?x=1', 'error' => 'url_not_allowed', 'tokens' => null],
         ], array_map(static fn ($page) => $page->toArray(), GenerationLog::webPagesOf($this->ledgerEntry($result->logId))));
         self::assertSame(GenerationLog::STATUS_DONE, $row->getStatus());

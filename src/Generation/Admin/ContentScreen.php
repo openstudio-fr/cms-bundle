@@ -439,7 +439,7 @@ final readonly class ContentScreen
             'pages' => array_map(fn (WebPageRead $page): array => [
                 'url' => $page->url,
                 'read' => $page->wasRead(),
-                'error' => null === $page->errorCode ? null : $this->readFailureLabel($page->errorCode),
+                'error' => null === $page->errorCode ? null : $this->readFailureLabel($page->errorCode).(null === $page->detail ? '' : ': '.$page->detail),
                 'tokens' => $page->tokens,
             ], GenerationHistory::webPagesOf($row)),
             'left_out' => GenerationHistory::leftOutOf($row),
