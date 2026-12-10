@@ -120,6 +120,31 @@ trait GenerationScreensContract
         self::assertStringContainsString('<p>Courte.</p>', (string) $this->draftHtml($id));
     }
 
+    public function testTheInputOfTheThreadAimedAtASectionWritesThatSectionAloneAgain(): void
+    {
+        $id = $this->givenAPage('Visée', [self::content('<h2>Visée</h2><p>Longue.</p>'), new Section('other', 'cms:richtext', ['html' => '<p>Autre.</p>'])]);
+        $this->modelAnswers(json_encode(['id' => 'content', 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Visée</h2><p>Courte.</p>'], \JSON_THROW_ON_ERROR)], \JSON_THROW_ON_ERROR));
+
+        $node = $this->openScreen($this->contentUrl($id))->filterXPath('//*[@data-testid="cms-content-change"]//form');
+        self::assertSame('disabled', $node->filterXPath('.//input[@name="cms_change[section]"]')->attr('disabled'), 'Until a section is aimed at, the input asks for a change of the whole draft.');
+        self::assertStringEndsWith('/revise', (string) parse_url((string) $node->attr('action'), \PHP_URL_PATH));
+        $aimed = (string) $node->attr('data-cms-section-action');
+        self::assertStringEndsWith('/section', (string) parse_url($aimed, \PHP_URL_PATH), 'The input knows the route of a section.');
+
+        // What the script does once a section is aimed at: the field goes
+        // with the form, which posts to the route of a section.
+        $form = $node->form();
+        $form['cms_change[text]'] = 'Plus court.';
+        $parameters = $form->getPhpValues();
+        self::assertIsArray($parameters['cms_change']);
+        $parameters['cms_change']['section'] = 'content';
+
+        self::assertSame(302, $this->sendRequest('POST', $aimed, $parameters));
+        self::assertSame(1, $this->callsToTheModel());
+        self::assertStringContainsString('<p>Courte.</p>', (string) $this->draftHtml($id));
+        self::assertStringContainsString('<p>Autre.</p>', (string) $this->draftHtml($id), 'The other section is kept as it was.');
+    }
+
     public function testALanguageWithoutContentIsWrittenFromAnother(): void
     {
         [$source, $target] = $this->twoLocales();

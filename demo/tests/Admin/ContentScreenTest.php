@@ -16,6 +16,7 @@ namespace App\Tests\Admin;
 
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -271,6 +272,14 @@ final class ContentScreenTest extends WebTestCase
     {
         $service = self::getContainer()->get(GenerationTargets::class);
         self::assertInstanceOf(GenerationTargets::class, $service);
+
+        return $service;
+    }
+
+    protected function generationLedger(): GenerationLedger
+    {
+        $service = self::getContainer()->get(GenerationLedger::class);
+        self::assertInstanceOf(GenerationLedger::class, $service);
 
         return $service;
     }

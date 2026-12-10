@@ -1,0 +1,134 @@
+{#
+    The thread of the page in this language (ADR 23): the brief, the
+    requests that followed it and what came of each, the changes by hand in
+    between, oldest first. Read from the ledger by ThreadView.
+#}
+{% set may_brief = brief_form is not null and ai_page and sections is not empty %}
+{% if thread.turns is empty and brief_at_foot %}
+    <div class="cms-thread__empty" data-testid="cms-thread-empty">
+        <h2 class="cms-thread__empty-title">{{ 'Describe the page to write'|trans({}, 'openstudio_cms') }}</h2>
+        <p class="mb-0">{{ 'Your first message is the brief: the generator writes the whole draft from it. Then each message asks for a change, and the generator answers here.'|trans({}, 'openstudio_cms') }}</p>
+        <ul>
+            <li>{{ 'What the page has to say, and to whom.'|trans({}, 'openstudio_cms') }}</li>
+            <li>{{ 'The facts to take up: dates, prices, contacts.'|trans({}, 'openstudio_cms') }}</li>
+            <li>{{ 'What the visitor should do: book, write, call.'|trans({}, 'openstudio_cms') }}</li>
+        </ul>
+        {% if subject.target.typeBrief %}
+            {# The brief of the type is read first, whatever is written below:
+               said here so nobody copies it in. #}
+            <p class="text-muted small mb-0" data-testid="cms-content-type-brief">
+                <i class="bi bi-files" aria-hidden="true"></i>
+                {{ 'The generator reads the brief of the type %type% first: write here what is particular to this page.'|trans({ '%type%': subject.target.typeTitle }, 'openstudio_cms') }}
+            </p>
+        {% endif %}
+        {% if toolkit_url %}
+            <p class="text-muted small mb-0">
+                <a href="{{ toolkit_url }}" target="_blank" rel="noopener" data-testid="cms-content-toolkit">
+                    <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> {{ 'See every section the generator can use'|trans({}, 'openstudio_cms') }}
+                </a>
+                {{ 'Name one in the brief to ask for it.'|trans({}, 'openstudio_cms') }}
+            </p>
+        {% endif %}
+    </div>
+{% else %}
+    <ol class="cms-thread" data-cms-thread>
+        {% if may_brief or thread.starts_earlier or not thread.opened_by_brief %}
+            <li class="cms-thread__start" data-testid="cms-thread-start">
+                <span>
+                    {%- if thread.starts_earlier -%}
+                        {{ 'The earlier turns of this thread are not shown.'|trans({}, 'openstudio_cms') }}
+                    {%- elseif thread.opened_by_brief -%}
+                        {{ 'The thread starts at the latest brief. A new brief starts a new thread.'|trans({}, 'openstudio_cms') }}
+                    {%- else -%}
+                        {{ 'This draft was not written from a brief: a brief writes it again and starts a thread.'|trans({}, 'openstudio_cms') }}
+                    {%- endif -%}
+                </span>
+                {% if may_brief %}
+                    <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" command="show-modal" commandfor="cms-content-brief-dialog" data-cms-dialog-open data-testid="cms-content-brief-open">
+                        <i class="bi bi-stars" aria-hidden="true"></i> {{ 'New brief'|trans({}, 'openstudio_cms') }}
+                    </button>
+                {% endif %}
+            </li>
+        {% endif %}
+        {% for turn in thread.turns %}
+            {% if turn.by_hand %}
+                <li class="cms-thread__note" data-testid="cms-thread-turn-{{ turn.id }}">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                    <span>
+                        {{ (turn.author ? '%author% changed by hand:' : 'Changed by hand:')|trans({ '%author%': turn.author }, 'openstudio_cms') }}
+                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_thread_sections.html.twig', { named: turn.changed }) }}
+                        · <time datetime="{{ turn.date|date('c') }}">{{ turn.date|date('d/m/Y H:i') }}</time>
+                    </span>
+                </li>
+            {% else %}
+                {% set opening = loop.first and thread.opened_by_brief %}
+                <li class="cms-thread__ask{% if turn.kind == 'brief' %} cms-thread__ask--brief{% endif %}" data-testid="cms-thread-turn-{{ turn.id }}">
+                    <div class="cms-thread__meta">
+                        {% if turn.kind == 'brief' %}<span class="cms-thread__label">{{ 'Brief'|trans({}, 'openstudio_cms') }}</span>{% endif %}
+                        {% if turn.author %}<strong>{{ turn.author }}</strong>{% endif %}
+                        <time datetime="{{ turn.date|date('c') }}">{{ turn.date|date('d/m/Y H:i') }}</time>
+                        {% if turn.section %}
+                            <span class="cms-thread__chip"><i class="bi bi-bullseye" aria-hidden="true"></i> {{ 'Section: %section%'|trans({ '%section%': turn.section.name }, 'openstudio_cms') }}</span>
+                        {% endif %}
+                    </div>
+                    {% if turn.request is not null %}
+                        <p class="cms-thread__text"{% if opening %} data-testid="cms-content-brief-recall"{% endif %}>{{ turn.request }}</p>
+                    {% else %}
+                        <p class="cms-thread__text text-muted">{{ 'The text of this request is no longer kept.'|trans({}, 'openstudio_cms') }}</p>
+                    {% endif %}
+                    {% if turn.tone or turn.audience or turn.file %}
+                        <div class="cms-thread__meta mt-1">
+                            {% if turn.tone %}<span>{{ 'Tone: %tone%'|trans({ '%tone%': turn.tone }, 'openstudio_cms') }}</span>{% endif %}
+                            {% if turn.audience %}<span>{{ 'Audience: %audience%'|trans({ '%audience%': turn.audience }, 'openstudio_cms') }}</span>{% endif %}
+                            {% if turn.file %}<span{% if opening %} data-testid="cms-content-brief-reference-recall"{% endif %}>{{ 'With the file %name% (%length% characters), not kept: join it again to write from it again.'|trans({ '%name%': turn.file.name, '%length%': turn.file.length|number_format(0, '.', ' ') }, 'openstudio_cms') }}</span>{% endif %}
+                        </div>
+                    {% endif %}
+                </li>
+                {% if turn.running %}
+                    <li class="cms-thread__reply text-secondary" role="status" data-testid="cms-thread-reply-{{ turn.id }}">
+                        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                        {{ 'Still being written: come back to this page in a moment.'|trans({}, 'openstudio_cms') }}
+                    </li>
+                {% elseif turn.done %}
+                    <li class="cms-thread__reply" data-testid="cms-thread-reply-{{ turn.id }}">
+                        <p>{{ turn.reply ?? 'The draft was written as asked.'|trans({}, 'openstudio_cms') }}</p>
+                        {% if turn.changed is not empty %}
+                            <div class="cms-thread__changed" data-testid="cms-thread-changed-{{ turn.id }}">
+                                <span>{{ 'Sections changed:'|trans({}, 'openstudio_cms') }}</span>
+                                {{ include('@OpenStudioCms/backOffice/default-twig/content/_thread_sections.html.twig', { named: turn.changed }) }}
+                            </div>
+                        {% endif %}
+                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_thread_figures.html.twig') }}
+                    </li>
+                {% else %}
+                    <li class="cms-thread__refused" role="note" data-testid="cms-thread-reply-{{ turn.id }}">
+                        <p class="mb-0"><i class="bi bi-x-circle" aria-hidden="true"></i> {{ turn.outcome }}</p>
+                        {% if turn.error %}
+                            <details class="small"><summary>{{ 'Details'|trans({}, 'openstudio_cms') }}</summary><p class="mb-0 cms-thread__break">{{ turn.error }}</p></details>
+                        {% endif %}
+                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_thread_figures.html.twig') }}
+                    </li>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+        {% if thread.turns is empty %}
+            <li class="text-muted small">{{ 'Nothing was asked of the generator for this language yet.'|trans({}, 'openstudio_cms') }}</li>
+        {% endif %}
+    </ol>
+{% endif %}
+
+{% if may_brief %}
+    {# Writing from a brief again: in a dialog, the draft and its thread
+       being replaced. #}
+    <div data-testid="cms-content-brief">
+    <dialog class="cms-content__edit" id="cms-content-brief-dialog" aria-labelledby="cms-content-brief-title" data-testid="cms-content-brief-dialog">
+        <div class="cms-content__add-head">
+            <h2 class="cms-content__heading mb-0" id="cms-content-brief-title">{{ brief_heading }}</h2>
+            <form method="dialog">
+                <button type="submit" class="btn-close" aria-label="{{ 'Close'|trans({}, 'openstudio_cms') }}"></button>
+            </form>
+        </div>
+        {{ brief_body }}
+    </dialog>
+    </div>
+{% endif %}

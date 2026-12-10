@@ -30,8 +30,6 @@ use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
-use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
-use OpenStudio\CmsBundle\Generation\WebPageRead;
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
@@ -61,6 +59,9 @@ final readonly class ContentScreen
     /** The query parameter that names the component prototyped from the screen (a row of the ledger). */
     public const string CANDIDATE = 'component';
 
+    /** The name of the input of the thread; the route of a section reads it as well as the forms named after a section. */
+    public const string THREAD_FORM = 'cms_change';
+
     private const string TEMPLATE = '@OpenStudioCms/backOffice/default-twig/content/edit.html.twig';
 
     /** How much of a section is quoted in the list of sections. */
@@ -85,6 +86,7 @@ final readonly class ContentScreen
         private ContentSteps $steps,
         private DraftNotice $notice,
         private CostWording $costs,
+        private ThreadView $thread,
     ) {
     }
 
@@ -95,6 +97,7 @@ final readonly class ContentScreen
         $mayPublish = $this->access->isGranted(CmsResources::PAGE_PUBLISH, AccessLevel::Update);
         $document = $subject->document;
         $lastBrief = $this->lastBrief($subject);
+        $sections = null === $document ? [] : $this->sections($document, $subject, $mayChange);
 
         return $this->twig->render(self::TEMPLATE, [
             'subject' => $subject,
@@ -104,11 +107,14 @@ final readonly class ContentScreen
             'last_brief_reference' => null === $lastBrief ? null : $this->history->latestBriefReference($subject->target, $subject->locale),
             // The forms that ask the generator, where the host serves their route (step 7 brings them to every host).
             'brief_form' => null === $subject->offered('generate') ? null : $this->forms->create(BriefType::class, $lastBrief, ['action' => $subject->offered('generate')])->createView(),
-            'change_form' => null === $subject->offered('revise') ? null : $this->forms->create(ChangeType::class, null, ['action' => $subject->offered('revise')])->createView(),
+            // The input of the thread: a change on the whole draft, or on one
+            // section when the editor picks it (the script then posts it to
+            // the route of a section, with the field `section` it enables).
+            'change_form' => null === $subject->offered('revise') ? null : $this->forms->createNamed(self::THREAD_FORM, ChangeType::class, null, ['action' => $subject->offered('revise'), 'section' => null !== $subject->offered('section')])->createView(),
             'translate_form' => $this->translateForm($subject),
             'translation' => $this->translation($subject),
-            'sections' => null === $document ? [] : $this->sections($document, $subject, $mayChange),
-            'history' => array_map($this->row(...), $this->history->history($subject->target, $subject->locale, 20)),
+            'sections' => $sections,
+            'thread' => $this->thread->of($subject->target, $subject->locale, array_column($sections, 'name', 'id')),
             'outcome' => $this->outcome($request, $subject),
             'header_outcome' => $this->headerOutcome($request, $subject),
             'may_generate' => $mayGenerate,
@@ -329,7 +335,7 @@ final readonly class ContentScreen
     /**
      * @param bool $mayEdit whether the form to change the props by hand is offered
      *
-     * @return list<array{id: string, rank: int, component: string, label: string, excerpt: string, duplicable: bool, form: FormView|null, edit: FormView|null}>
+     * @return list<array{id: string, rank: int, component: string, label: string, excerpt: string, name: string, duplicable: bool, form: FormView|null, edit: FormView|null}>
      */
     private function sections(Document $document, ContentSubject $subject, bool $mayEdit): array
     {
@@ -344,6 +350,8 @@ final readonly class ContentScreen
                 'component' => $section->component,
                 'label' => $this->sectionChoices->label($section->component, $definition?->label() ?? $section->component),
                 'excerpt' => self::excerpt($section),
+                // How the thread names the section: its first words, else its kind.
+                'name' => '' !== self::excerpt($section) ? self::excerpt($section) : $this->sectionChoices->label($section->component, $definition?->label() ?? $section->component),
                 'duplicable' => $this->catalog->canBeDuplicated($section->component),
                 // Changing a word by hand costs nothing: the right to change
                 // the page is enough, where the generator takes its own.
@@ -372,7 +380,7 @@ final readonly class ContentScreen
     public static function postedSectionForm(Request $request): string
     {
         foreach (array_keys($request->request->all()) as $name) {
-            if (\is_string($name) && str_starts_with($name, 'cms_change_')) {
+            if (\is_string($name) && (self::THREAD_FORM === $name || str_starts_with($name, self::THREAD_FORM.'_'))) {
                 return $name;
             }
         }
@@ -409,41 +417,11 @@ final readonly class ContentScreen
 
     private static function shorten(string $html): string
     {
-        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), \ENT_QUOTES | \ENT_HTML5)));
+        // A title and the paragraph after it are two blocks: their words are not run together.
+        $blocks = (string) preg_replace('#<br\s*/?>|</(?:h[1-6]|p|li|div|blockquote|figcaption|td|th)>#i', '$0 ', $html);
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($blocks), \ENT_QUOTES | \ENT_HTML5)));
 
         return mb_strlen($text) > self::EXCERPT_LENGTH ? rtrim(mb_substr($text, 0, self::EXCERPT_LENGTH)).'…' : $text;
-    }
-
-    /**
-     * @return array{id: int, date: \DateTimeInterface|null, kind: string, status: string, status_class: string, cost: string, duration: string, turns: int, details: string, error: string|null, pages: list<array{url: string, read: bool, error: string|null, tokens: int|null}>, left_out: list<string>}
-     */
-    private function row(LedgerEntry $row): array
-    {
-        return [
-            'id' => (int) $row->id,
-            'date' => $row->createdAt,
-            'kind' => $this->kindLabel((string) $row->values->kind),
-            'status' => $this->statusLabel((string) $row->values->status),
-            'status_class' => match ($row->values->status) {
-                GenerationHistory::STATUS_DONE => 'text-bg-success',
-                GenerationHistory::STATUS_REFUSED, GenerationHistory::STATUS_INVALID => 'text-bg-warning',
-                GenerationHistory::STATUS_RUNNING => 'text-bg-info',
-                GenerationHistory::STATUS_INTERRUPTED => 'text-bg-secondary',
-                default => 'text-bg-danger',
-            },
-            'cost' => $this->costs->amount((float) $row->values->costUsd),
-            'duration' => number_format(((int) $row->values->durationMs) / 1000, 1, '.', ''),
-            'turns' => (int) $row->values->turns,
-            'details' => $this->detailsLabel($row),
-            'error' => $row->values->error,
-            'pages' => array_map(fn (WebPageRead $page): array => [
-                'url' => $page->url,
-                'read' => $page->wasRead(),
-                'error' => null === $page->errorCode ? null : $this->readFailureLabel($page->errorCode).(null === $page->detail ? '' : ': '.$page->detail),
-                'tokens' => $page->tokens,
-            ], GenerationHistory::webPagesOf($row)),
-            'left_out' => GenerationHistory::leftOutOf($row),
-        ];
     }
 
     /**
@@ -555,76 +533,5 @@ final readonly class ContentScreen
             'message' => $this->translator->trans('Header written in this language: %columns%.', ['%columns%' => $columns($written)], TranslationDomain::NAME),
             'details' => null === $kept ? $details : [$kept, ...$details],
         ];
-    }
-
-    private function kindLabel(string $kind): string
-    {
-        return $this->translator->trans(match ($kind) {
-            GenerationRequest::KIND_BRIEF => 'Brief',
-            GenerationRequest::KIND_REVISION => 'Change',
-            GenerationRequest::KIND_SECTION => 'Section',
-            GenerationRequest::KIND_TRANSLATION => 'Translation',
-            GenerationRequest::KIND_TEXT => 'Text of a field',
-            GenerationHistory::KIND_MANUAL => 'By hand',
-            default => $kind,
-        }, [], TranslationDomain::NAME);
-    }
-
-    /**
-     * Why a web page was not read, in words: the code is for the ledger and the model.
-     */
-    private function readFailureLabel(string $code): string
-    {
-        return $this->translator->trans(match ($code) {
-            'invalid_url' => 'The address is not valid',
-            'url_not_allowed' => 'The address is not allowed',
-            'blocked_address' => 'The address points to a private network',
-            'url_not_accessible' => 'The page could not be reached',
-            'unsupported_content_type' => 'This type of file cannot be read',
-            'empty_page' => 'The page has no text',
-            'too_many_redirects' => 'Too many redirects',
-            'unreadable_pdf' => 'The PDF could not be read (damaged, protected or too large)',
-            default => $code,
-        }, [], TranslationDomain::NAME);
-    }
-
-    /**
-     * What a call needed, on one line: "2 corrections, 1 retry, read_url ×2,
-     * effort high" (the effort only when the call asked for one). Empty for a call that needed nothing of the kind.
-     */
-    private function detailsLabel(LedgerEntry $row): string
-    {
-        $parts = [];
-
-        if ((int) $row->values->corrections > 0) {
-            $parts[] = $this->translator->trans('%count% correction(s)', ['%count%' => (int) $row->values->corrections], TranslationDomain::NAME);
-        }
-
-        if ((int) $row->values->retries > 0) {
-            $parts[] = $this->translator->trans('%count% retry(ies)', ['%count%' => (int) $row->values->retries], TranslationDomain::NAME);
-        }
-
-        foreach (GenerationHistory::toolsOf($row) as $name => $count) {
-            $parts[] = $count > 1 ? $name.' ×'.$count : $name;
-        }
-
-        if (null !== $row->values->effort && '' !== $row->values->effort) {
-            $parts[] = $this->translator->trans('effort %effort%', ['%effort%' => $row->values->effort], TranslationDomain::NAME);
-        }
-
-        return implode(', ', $parts);
-    }
-
-    private function statusLabel(string $status): string
-    {
-        return $this->translator->trans(match ($status) {
-            GenerationHistory::STATUS_DONE => 'Written',
-            GenerationHistory::STATUS_REFUSED => 'Declined',
-            GenerationHistory::STATUS_INVALID => 'Refused by the site',
-            GenerationHistory::STATUS_FAILED => 'Failed',
-            GenerationHistory::STATUS_RUNNING => 'Running',
-            GenerationHistory::STATUS_INTERRUPTED => 'Interrupted',
-            default => $status,
-        }, [], TranslationDomain::NAME);
     }
 }
