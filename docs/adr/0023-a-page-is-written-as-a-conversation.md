@@ -26,7 +26,10 @@ The brief and the requests that follow it are one thread, shown on the
 content screen in place of the change form and of the history table. Each
 turn is still a `revision` or a `section` request of today
 (`Generation\GenerationRequest`): a chip on the input, set by picking a
-section, makes the turn a `section` request. The draft lock
+section, makes the turn a `section` request. The panel of the screen gets
+three tabs: the thread, with the input fixed at its foot; the sections of
+the draft; the previous drafts. A page with no brief yet opens on an empty
+thread, where the first message is the brief. The draft lock
 (`draft_version`) and its checks before the call and before the write are
 unchanged.
 
