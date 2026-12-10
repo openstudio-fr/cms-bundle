@@ -8,6 +8,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- The ledger of the generator keeps what the model told the editor for a turn of the thread of a page (ADR 23): a nullable
+  column `reply` on `cms_page_generation`, after `running_claim`, read and written as `LedgerValues::reply` (last argument of
+  its constructor, null by default). Nothing writes it yet. A Symfony host generates a migration for the column; a host that
+  replaces `GenerationLedger` stores and gives back the reply, which `GenerationLedgerContract` checks on every write, the
+  touch of a running call, its interruption, a retarget and the purge of a prompt.
+
 ## [1.0.2] - 2026-12-09
 
 The fixes of TheliaCMS 2.43.2 to 2.43.4, merged.

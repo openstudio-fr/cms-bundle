@@ -58,6 +58,7 @@ final class LedgerColumns
             'retries' => $values->retries,
             'tools' => $values->tools,
             'created_by' => $values->createdBy,
+            'reply' => $values->reply,
         ];
     }
 
@@ -96,6 +97,7 @@ final class LedgerColumns
             retries: (int) $row['retries'],
             tools: null === $row['tools'] ? null : (string) $row['tools'],
             createdBy: null === $row['created_by'] ? null : (int) $row['created_by'],
+            reply: null === $row['reply'] ? null : (string) $row['reply'],
         );
     }
 }

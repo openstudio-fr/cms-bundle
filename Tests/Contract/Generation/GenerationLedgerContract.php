@@ -68,6 +68,7 @@ trait GenerationLedgerContract
             retries: 1,
             tools: '{"search_pages":2}',
             createdBy: 5,
+            reply: 'J’ai raccourci l’introduction.',
         );
         $id = $this->ledger()->add($values);
         $now = new \DateTimeImmutable('2026-06-01 10:00:00');
@@ -218,6 +219,52 @@ trait GenerationLedgerContract
 
         self::assertEquals(new LedgerEntry($id, $values, new \DateTimeImmutable('2026-06-01 10:00:00'), new \DateTimeImmutable('2026-06-01 10:05:00')), $this->ledger()->find($id));
         self::assertNull($this->ledger()->find($id + 1000), 'An unknown row is not added.');
+    }
+
+    public function testAReplyOfSixHundredCharactersReadsBackToTheByteAndNoReplyStaysNull(): void
+    {
+        $reply = str_repeat('é', 280).str_repeat('🙂', 20).str_repeat('a', 300);
+        $said = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'done', costUsd: '0.000000', reply: $reply));
+        $silent = $this->ledger()->claim(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'running', costUsd: '0.000000'));
+
+        self::assertSame(600, mb_strlen($reply));
+        self::assertSame($reply, $this->ledger()->find($said)?->values->reply);
+        self::assertNotNull($silent);
+        self::assertNull($this->ledger()->find($silent)?->values->reply);
+    }
+
+    public function testOverwritingWritesTheReplyAndCanTakeItAway(): void
+    {
+        $target = $this->aTarget();
+        $id = $this->ledger()->claim(new LedgerValues('page', $target, 'fr_FR', 'section', 'running', costUsd: '0.000000'));
+        self::assertNotNull($id);
+
+        $this->ledger()->overwrite($id, new LedgerValues('page', $target, 'fr_FR', 'section', 'done', costUsd: '0.010000', reply: 'Section réécrite.'));
+        self::assertSame('Section réécrite.', $this->ledger()->find($id)?->values->reply);
+
+        $this->ledger()->overwrite($id, new LedgerValues('page', $target, 'fr_FR', 'section', 'done', costUsd: '0.010000'));
+        self::assertNull($this->ledger()->find($id)?->values->reply);
+    }
+
+    public function testTouchingInterruptingRetargetingAndEmptyingThePromptKeepTheReply(): void
+    {
+        self::mockTime('2026-06-01 10:00:00');
+        $running = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'running', costUsd: '0.000000', reply: 'Gardée pendant le tour.'));
+        $silent = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'running', costUsd: '0.000000', reply: 'Gardée après l’interruption.'));
+        $moved = $this->ledger()->add(new LedgerValues('component', 0, 'fr_FR', 'brief', 'done', costUsd: '0.000000', reply: 'Gardée après le déplacement.'));
+        $purged = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'done', prompt: 'Le prompt', costUsd: '0.000000', reply: 'Gardée après la purge.'));
+        $component = $this->aTarget();
+        self::mockTime('2026-06-01 10:30:00');
+
+        $this->ledger()->touch($running, new LedgerProgress(model: 'm1', inputTokens: 10, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0, turns: 2, durationMs: 100, costUsd: '0.010000', logId: null));
+        $this->ledger()->interruptSilentSince(new \DateTimeImmutable('2026-06-01 10:10:00'), 'page', $this->ledger()->find($silent)?->values->targetId);
+        $this->ledger()->retarget([$moved], 'component', 0, $component);
+        $this->ledger()->emptyPrompts([$purged]);
+
+        self::assertSame('Gardée pendant le tour.', $this->ledger()->find($running)?->values->reply);
+        self::assertSame(['interrupted', 'Gardée après l’interruption.'], [$this->ledger()->find($silent)?->values->status, $this->ledger()->find($silent)?->values->reply]);
+        self::assertSame([$component, 'Gardée après le déplacement.'], [$this->ledger()->find($moved)?->values->targetId, $this->ledger()->find($moved)?->values->reply]);
+        self::assertSame('Gardée après la purge.', $this->ledger()->find($purged)?->values->reply);
     }
 
     public function testTouchingWritesTheProgressOfARunningRowOnly(): void

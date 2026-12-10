@@ -7,6 +7,12 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- The update to 3.1.0 adds the nullable column `reply` to `cms_page_generation`, after `running_claim`: what the model told
+  the editor for a turn of the thread of a page (ADR 23 of the bundle). The rows written before have none. The update file
+  can be played twice.
+
 ## [3.0.0] - 2026-12-09
 
 ### What a theme or a module written for 2.x meets
