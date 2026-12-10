@@ -7,6 +7,10 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-10
+
+The content screen written as a conversation, with `openstudio/cms-bundle` 1.1.0.
+
 ### Added
 
 - The update to 3.1.0 adds the nullable column `reply` to `cms_page_generation`, after `running_claim`: what the model told
@@ -22,6 +26,9 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   user's: the earlier turns of the thread of a page, sent before a change asked (ADR 23 of the bundle), no longer read as an
   answer of the model that would skip the judge. A correction of a generation already judged finds its verdict without a
   new call.
+- Requires `openstudio/cms-bundle` `^1.1.0`: the thread of a page, a back office that no longer waits for a call to the
+  model, and a brief answered without a section sent back to the model (see the CHANGELOG of the bundle). The bundle 1.1.0
+  refuses a module before 3.1.0, whose ledger lacks the two columns.
 
 ## [3.0.0] - 2026-12-09
 
