@@ -62,7 +62,8 @@
         "openstudio/ux-showcase-bundle": "Lists the sections of the catalogue as a library of the component showcase (^0.4 or ^0.5), each drawn in the theme of the site by the signed preview of the bundle."
     },
     "conflict": {
-        "openstudio/ux-showcase-bundle": "<0.4 || >=0.6"
+        "openstudio/ux-showcase-bundle": "<0.4 || >=0.6",
+        "thelia/cms-module": "<3.1.0"
     },
     "autoload": {
         "psr-4": {
@@ -83,7 +84,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "1.0.x-dev"
+            "dev-main": "1.1.x-dev"
         }
     },
     "scripts": {

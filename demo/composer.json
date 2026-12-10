@@ -9,7 +9,7 @@
             "url": "..",
             "options": {
                 "versions": {
-                    "openstudio/cms-bundle": "1.0.x-dev"
+                    "openstudio/cms-bundle": "1.1.x-dev"
                 }
             }
         }
@@ -21,7 +21,7 @@
         "doctrine/orm": "^3.6.8",
         "liip/imagine-bundle": "^2.13",
         "mathiasreker/php-svg-optimizer": "^10.0",
-        "openstudio/cms-bundle": "1.0.x-dev",
+        "openstudio/cms-bundle": "1.1.x-dev",
         "openstudio/ux-showcase-bundle": "^0.5",
         "smalot/pdfparser": "^2.13",
         "symfony/ai-anthropic-platform": "^0.15",

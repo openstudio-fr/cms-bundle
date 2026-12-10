@@ -69,7 +69,7 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: thelia-module
         run: |
-          composer config --no-plugins --json repositories.cms-bundle '{"type":"path","url":"..","options":{"versions":{"openstudio/cms-bundle":"1.0.x-dev"}}}'
+          composer config --no-plugins --json repositories.cms-bundle '{"type":"path","url":"..","options":{"versions":{"openstudio/cms-bundle":"1.1.x-dev"}}}'
           composer update --no-install --no-scripts --no-plugins --no-interaction --no-progress
           composer audit --locked --abandoned=report
 
@@ -216,7 +216,7 @@ jobs:
         # and the doubles of the bundle are in its own autoload.
         run: |
           composer config --no-plugins --json repositories.cms-module '{"type":"path","url":"packages/cms-bundle/thelia-module"}'
-          composer config --no-plugins --json repositories.cms-bundle '{"type":"path","url":"packages/cms-bundle","options":{"versions":{"openstudio/cms-bundle":"1.0.x-dev"}}}'
+          composer config --no-plugins --json repositories.cms-bundle '{"type":"path","url":"packages/cms-bundle","options":{"versions":{"openstudio/cms-bundle":"1.1.x-dev"}}}'
           # shellcheck disable=SC2016
           php -r '
             $composer = json_decode(file_get_contents("composer.json"), false, 512, JSON_THROW_ON_ERROR);
