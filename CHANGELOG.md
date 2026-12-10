@@ -47,6 +47,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   call (by correlation id and files) and makes no call. `ReferenceFileJudge::judge()` names its second argument
   `$awaitsTheModel`; `ReferenceFileJudge::awaitsTheModel()` says it from the roles of the messages.
 
+### Fixed
+
+- The back office no longer waits for a call to the model. While a brief, a change of a page, a component or the text of a
+  field was being written, every other screen the editor opened waited for the end of the call, minutes long with a slow
+  model: the call opened the session again, and a session kept in files stays locked until the script ends. The call now
+  reads a copy of the session (`Generation\Admin\DetachedSession`, of the class of the host's session), and the session
+  itself is closed before the model is called.
+
 ## [1.0.2] - 2026-12-09
 
 The fixes of TheliaCMS 2.43.2 to 2.43.4, merged.
