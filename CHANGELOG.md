@@ -47,6 +47,13 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   call (by correlation id and files) and makes no call. `ReferenceFileJudge::judge()` names its second argument
   `$awaitsTheModel`; `ReferenceFileJudge::awaitsTheModel()` says it from the roles of the messages.
 
+### Fixed
+
+- A brief answered without a section is no longer a page written. The model could answer a brief with a document holding
+  no section: the history said "Written" and the page stayed empty. The answer is now sent back like any document that
+  cannot be stored (`PageGenerator::EMPTY_DOCUMENT`), and the brief fails if the model still writes no section after the
+  corrections.
+
 ## [1.0.2] - 2026-12-09
 
 The fixes of TheliaCMS 2.43.2 to 2.43.4, merged.

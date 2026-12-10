@@ -70,6 +70,9 @@ final readonly class PageGenerator implements PageGeneration
 
     public const string TRANSLATION_USAGE = 'theliacms.page_translation';
 
+    /** What sends back a document that answers a brief without a section. */
+    public const string EMPTY_DOCUMENT = 'The document holds no section: write the page the brief asks for, in sections of the catalogue.';
+
     /** How many times a refused document is sent back for correction. */
     private const int CORRECTIONS = 2;
 
@@ -403,6 +406,12 @@ final readonly class PageGenerator implements PageGeneration
      */
     private function shaped(GenerationRequest $request, Document $answer): Document
     {
+        // A brief asks for a page: a document without a section answers
+        // nothing, and stored it would read as a page written.
+        if (GenerationRequest::KIND_BRIEF === $request->kind && $answer->isEmpty()) {
+            throw InvalidDocumentException::because([self::EMPTY_DOCUMENT]);
+        }
+
         if (null === $request->current) {
             return $answer;
         }
