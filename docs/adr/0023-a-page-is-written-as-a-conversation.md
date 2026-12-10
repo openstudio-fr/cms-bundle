@@ -1,6 +1,6 @@
 # 23. A page is written as a conversation
 
-Date: 2026-12-10. Status: accepted, amended on 2026-12-10, not built yet. Amends ADR 3.
+Date: 2026-12-10. Status: accepted, amended on 2026-12-10, built on 2026-12-10 (#155 to #160). Amends ADR 3.
 
 ## Context
 
@@ -76,6 +76,9 @@ unchanged.
 - Each turn costs what a request costs today, plus the history, which stays
   small next to the document. A chat invites more turns than a form: the
   tokens by turn are measured on a real thread before the bounds are kept.
+  Measured on 2026-12-10, on a thread of eight turns: a change read 17,000 to
+  18,000 tokens, of which the history was 800 to 3,100 characters, and after
+  seven turns the history used half of its bound. The bounds are kept.
 - Two editors on the same page see their turns mixed in one thread. The
   second call while one runs is refused, as today, and a write on a draft
   that moved is refused by the lock.
