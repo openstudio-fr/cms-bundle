@@ -54,6 +54,10 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   model: the call opened the session again, and a session kept in files stays locked until the script ends. The call now
   reads a copy of the session (`Generation\Admin\DetachedSession`, of the class of the host's session), and the session
   itself is closed before the model is called.
+- A brief answered without a section is no longer a page written. The model could answer a brief with a document holding
+  no section: the history said "Written" and the page stayed empty. The answer is now sent back like any document that
+  cannot be stored (`PageGenerator::EMPTY_DOCUMENT`), and the brief fails if the model still writes no section after the
+  corrections.
 
 ## [1.0.2] - 2026-12-09
 
