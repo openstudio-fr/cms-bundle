@@ -15,6 +15,12 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   its constructor, null by default). Nothing writes it yet. A Symfony host generates a migration for the column; a host that
   replaces `GenerationLedger` stores and gives back the reply, which `GenerationLedgerContract` checks on every write, the
   touch of a running call, its interruption, a retarget and the purge of a prompt.
+- The ledger also keeps the ids of the sections a turn changed: a nullable column `changed_sections` (a JSON list), after
+  `reply`, read and written as `LedgerValues::changedSections` (last argument of its constructor). Nothing writes it yet.
+- `GenerationHistory::thread($target, $locale)` reads the thread of a page in a language (ADR 23): a
+  `Generation\Thread\GenerationThread` of `ThreadTurn`s since the latest brief that wrote a draft, oldest first, each with
+  what was asked, the section it was about, the reply, what was left out and the sections changed; a change by hand is a
+  turn with its note. Translations and texts of a field are not turns. `GenerationHistoryContract` plays it.
 
 ## [1.0.2] - 2026-12-09
 

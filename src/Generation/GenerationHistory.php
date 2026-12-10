@@ -17,6 +17,8 @@ namespace OpenStudio\CmsBundle\Generation;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
+use OpenStudio\CmsBundle\Generation\Thread\GenerationThread;
+use OpenStudio\CmsBundle\Generation\Thread\ThreadTurn;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use Symfony\Component\Clock\Clock;
 
@@ -45,6 +47,12 @@ final readonly class GenerationHistory
 
     /** A change made by hand, recorded with the calls so the history reads in order. */
     public const string KIND_MANUAL = 'manual';
+
+    /** The rows read for a thread at most: a longer thread shows its latest turns and says it starts earlier. */
+    public const int THREAD_ROWS = 200;
+
+    /** The kinds of row a thread is made of: translations and texts of a field are not turns. */
+    private const array THREAD_KINDS = [GenerationRequest::KIND_BRIEF, GenerationRequest::KIND_REVISION, GenerationRequest::KIND_SECTION, self::KIND_MANUAL];
 
     public function __construct(
         private AdministratorAccess $access,
@@ -96,6 +104,29 @@ final readonly class GenerationHistory
         }
 
         return \is_array($sentences) ? array_values(array_filter($sentences, 'is_string')) : [];
+    }
+
+    /**
+     * The ids of the sections a turn changed, as the server worked them out
+     * when it wrote the row. A row written before the column holds none.
+     *
+     * @return list<string>
+     */
+    public static function changedSectionsOf(LedgerEntry $row): array
+    {
+        $json = (string) $row->values->changedSections;
+
+        if ('' === $json) {
+            return [];
+        }
+
+        try {
+            $ids = json_decode($json, true, 2, \JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return [];
+        }
+
+        return \is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
     }
 
     /**
@@ -190,6 +221,35 @@ final readonly class GenerationHistory
     }
 
     /**
+     * The thread of the target in a language (ADR 23): its turns since the
+     * latest brief that wrote a draft, oldest first. A brief that wrote
+     * nothing is a turn of the thread it was asked in; without a brief that
+     * wrote, every turn read is in the thread. At most $rows rows are read.
+     */
+    public function thread(GenerationTarget $target, string $locale, int $rows = self::THREAD_ROWS): GenerationThread
+    {
+        $read = $this->history($target, $locale, $rows);
+        $turns = [];
+        $opened = false;
+
+        foreach ($read as $row) {
+            if (!\in_array($row->values->kind, self::THREAD_KINDS, true)) {
+                continue;
+            }
+
+            $turns[] = self::turnOf($row);
+
+            if (GenerationRequest::KIND_BRIEF === $row->values->kind && self::STATUS_DONE === $row->values->status) {
+                $opened = true;
+
+                break;
+            }
+        }
+
+        return new GenerationThread(array_reverse($turns), !$opened && \count($read) >= $rows);
+    }
+
+    /**
      * One row of the ledger, if it belongs to the target: a screen shows the
      * outcome of the call it just made from its id, and an id of another
      * page's call says nothing here.
@@ -223,6 +283,15 @@ final readonly class GenerationHistory
             $targetId,
             $locale,
         );
+    }
+
+    private static function turnOf(LedgerEntry $row): ThreadTurn
+    {
+        $asked = self::KIND_MANUAL === $row->values->kind || null === $row->values->brief ? null : json_decode($row->values->brief, true);
+        $request = \is_array($asked) && \is_string($asked['text'] ?? null) ? $asked['text'] : null;
+        $section = \is_array($asked) && \is_string($asked['section'] ?? null) && '' !== $asked['section'] ? $asked['section'] : null;
+
+        return new ThreadTurn($row, $request, $section, self::changedSectionsOf($row), self::leftOutOf($row));
     }
 
     /**

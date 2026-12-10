@@ -1,6 +1,6 @@
 # 23. A page is written as a conversation
 
-Date: 2026-12-10. Status: accepted, not built yet. Amends ADR 3.
+Date: 2026-12-10. Status: accepted, amended on 2026-12-10, not built yet. Amends ADR 3.
 
 ## Context
 
@@ -83,3 +83,21 @@ unchanged.
   writing), a model that edits by operations on sections (it would replace
   ADR 3 and ADR 7), a reply streamed as it is written, going back before a
   turn, and a summary of long threads.
+
+## Amendment of 2026-12-10
+
+- **The changed sections are stored.** Undo, Redo and putting a previous
+  draft back write nothing to the ledger, so the document of the row before
+  a turn is not always the draft the turn started from: compared with it,
+  the list would name sections the turn did not touch. The generator works
+  the list out when it writes the row, from the draft it was given, and the
+  ledger keeps it in a second column, `changed_sections` (a JSON list of
+  section ids). The port `GenerationLedger` gains two fields, not one.
+- **A brief that wrote nothing opens no thread.** A refused, failed or
+  running brief is a turn of the thread it was asked in; the thread opens at
+  the latest brief that wrote a draft. Without one, every turn read is in
+  the thread, the latest 200 rows at most, and the thread says when it
+  starts earlier.
+- **The section a request was about** is kept with the text of the request
+  (key `section` of the JSON of the brief), so a section turn that changed
+  nothing still names its section.

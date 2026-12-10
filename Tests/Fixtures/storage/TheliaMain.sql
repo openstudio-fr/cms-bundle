@@ -665,6 +665,7 @@ CREATE TABLE `cms_page_generation`
     `created_by` INTEGER,
     `running_claim` TINYINT,
     `reply` TEXT,
+    `changed_sections` LONGTEXT,
     `created_at` TIMESTAMP NULL,
     `updated_at` TIMESTAMP NULL,
     PRIMARY KEY (`id`),

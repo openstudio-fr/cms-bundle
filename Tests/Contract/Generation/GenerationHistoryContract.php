@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerProgress;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
+use OpenStudio\CmsBundle\Generation\Thread\ThreadTurn;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryAdministratorAccess;
 
 /**
@@ -231,6 +232,119 @@ trait GenerationHistoryContract
             self::assertSame([], GenerationHistory::leftOutOf($row));
             self::assertSame([], GenerationHistory::toolsOf($row));
         }
+    }
+
+    public function testTheThreadIsTheTurnsSinceTheLatestBriefThatWroteOldestFirst(): void
+    {
+        $target = $this->aTarget();
+        $other = $this->aTarget();
+        self::mockTime('2026-06-01 09:00:00');
+        $this->ledger()->add($this->turn($target, 'fr_FR', 'brief', 'done', 'An older brief'));
+        $this->ledger()->add($this->turn($target, 'fr_FR', 'revision', 'done', 'A change of the older thread'));
+        self::mockTime('2026-06-01 10:00:00');
+        $brief = $this->ledger()->add($this->turn($target, 'fr_FR', 'brief', 'done', 'The brief'));
+        $this->ledger()->add($this->turn($target, 'en_US', 'revision', 'done', 'Another language'));
+        $this->ledger()->add($this->turn($other, 'fr_FR', 'revision', 'done', 'Another target'));
+        $this->ledger()->add($this->turn($this->ofType(GenerationTarget::TYPE_COMPONENT, $target), 'fr_FR', 'revision', 'done', 'Another type'));
+        self::mockTime('2026-06-01 10:05:00');
+        $change = $this->ledger()->add($this->turn($target, 'fr_FR', 'revision', 'done', 'Shorter'));
+        $sameSecond = $this->history()->recordManual($target, 'fr_FR', '{"sections":[]}', 'Section "faq" edited by hand.');
+        self::mockTime('2026-06-01 10:06:00');
+        $this->ledger()->add($this->turn($target, 'fr_FR', GenerationRequest::KIND_TRANSLATION, 'done', null));
+        $this->ledger()->add($this->turn($target, 'fr_FR', GenerationRequest::KIND_TEXT, 'done', 'A text of a field'));
+        $section = $this->ledger()->add($this->turn($target, 'fr_FR', 'section', 'refused', 'Three workshops'));
+        $failedBrief = $this->ledger()->add($this->turn($target, 'fr_FR', 'brief', 'failed', 'A brief that wrote nothing'));
+        $running = $this->ledger()->add($this->turn($target, 'fr_FR', 'brief', 'running', 'A brief still running'));
+
+        $thread = $this->history()->thread($target, 'fr_FR');
+
+        self::assertSame([$brief, $change, $sameSecond, $section, $failedBrief, $running], $this->ids($thread->turns), 'Oldest first, a tie by the id; a brief that wrote nothing opens no thread; translations, texts, other languages, targets and types left out.');
+        self::assertFalse($thread->startsEarlier);
+        self::assertSame([], $this->history()->thread($this->aTarget(), 'fr_FR')->turns);
+        self::assertTrue($this->history()->thread($this->aTarget(), 'fr_FR')->isEmpty());
+    }
+
+    public function testATurnSaysWhatWasAskedRepliedLeftOutAndChanged(): void
+    {
+        $target = $this->aTarget();
+        self::mockTime('2026-06-01 10:00:00');
+        $brief = $this->ledger()->add($this->turn($target, 'fr_FR', 'brief', 'done', 'Présenter l’atelier', reply: 'J’ai écrit six sections.', changedSections: '["intro","courses"]', leftOut: '["Les horaires"]'));
+        $section = $this->ledger()->add($this->turn($target, 'fr_FR', 'section', 'done', 'Trois stages', askedSection: 'workshops', changedSections: '["workshops"]'));
+        $silent = $this->ledger()->add($this->turn($target, 'fr_FR', 'revision', 'failed', 'Des tarifs en tableau'));
+        $byHand = $this->history()->recordManual($target, 'fr_FR', '{"sections":[]}', 'Section "prices" edited by hand.');
+
+        $turns = $this->byId($this->history()->thread($target, 'fr_FR')->turns);
+
+        self::assertSame(['Présenter l’atelier', null, 'J’ai écrit six sections.', ['intro', 'courses'], ['Les horaires'], false, null], $this->said($turns[$brief]));
+        self::assertSame(['Trois stages', 'workshops', null, ['workshops'], [], false, null], $this->said($turns[$section]));
+        self::assertSame(['Des tarifs en tableau', null, null, [], [], false, null], $this->said($turns[$silent]), 'A call that wrote nothing has no reply and changed nothing.');
+        self::assertSame([null, null, null, [], [], true, 'Section "prices" edited by hand.'], $this->said($turns[$byHand]), 'A change by hand asked nothing: its note says what was done.');
+        self::assertSame(self::ADMINISTRATOR, $turns[$byHand]->entry->values->createdBy, 'A turn is signed.');
+    }
+
+    public function testWithoutABriefThatWroteTheThreadIsEveryTurnReadAndSaysWhenItStartsEarlier(): void
+    {
+        $target = $this->aTarget();
+        self::mockTime('2026-06-01 10:00:00');
+        $first = $this->ledger()->add($this->turn($target, 'fr_FR', 'revision', 'done', 'First'));
+        $second = $this->ledger()->add($this->turn($target, 'fr_FR', 'brief', 'refused', 'A brief refused'));
+        $third = $this->ledger()->add($this->turn($target, 'fr_FR', 'section', 'done', 'Third', askedSection: 'faq'));
+
+        $whole = $this->history()->thread($target, 'fr_FR');
+        $bounded = $this->history()->thread($target, 'fr_FR', 2);
+
+        self::assertSame([$first, $second, $third], $this->ids($whole->turns));
+        self::assertFalse($whole->startsEarlier, 'Every row was read.');
+        self::assertSame([$second, $third], $this->ids($bounded->turns), 'The bound keeps the latest turns.');
+        self::assertTrue($bounded->startsEarlier);
+    }
+
+    public function testAThreadReadFindsACallSilentForTooLong(): void
+    {
+        $target = $this->aTarget();
+        self::mockTime('2026-06-01 10:00:00');
+        $running = $this->ledger()->add($this->turn($target, 'fr_FR', 'revision', 'running', 'Long'));
+        self::mockTime('2026-06-01 10:31:00');
+
+        $turns = $this->history()->thread($target, 'fr_FR')->turns;
+
+        self::assertSame([GenerationHistory::STATUS_INTERRUPTED], array_map(static fn (ThreadTurn $turn): string => $turn->entry->values->status, $turns));
+        self::assertSame(GenerationHistory::STATUS_INTERRUPTED, $this->storedStatus($running));
+    }
+
+    private function turn(GenerationTarget $target, string $locale, string $kind, string $status, ?string $asked, ?string $askedSection = null, ?string $reply = null, ?string $changedSections = null, ?string $leftOut = null): LedgerValues
+    {
+        $brief = null === $asked ? null : json_encode(array_filter(['text' => $asked, 'tone' => null, 'audience' => null, 'section' => $askedSection], static fn (?string $value): bool => null !== $value), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE);
+
+        return new LedgerValues($target->type, $target->id, $locale, $kind, $status, prompt: 'The prompt', brief: $brief, costUsd: '0.000000', leftOut: $leftOut, createdBy: self::ADMINISTRATOR, reply: $reply, changedSections: $changedSections);
+    }
+
+    /**
+     * @param list<ThreadTurn> $turns
+     *
+     * @return list<int>
+     */
+    private function ids(array $turns): array
+    {
+        return array_map(static fn (ThreadTurn $turn): int => $turn->entry->id, $turns);
+    }
+
+    /**
+     * @param list<ThreadTurn> $turns
+     *
+     * @return array<int, ThreadTurn>
+     */
+    private function byId(array $turns): array
+    {
+        return array_combine($this->ids($turns), $turns);
+    }
+
+    /**
+     * @return array{string|null, string|null, string|null, list<string>, list<string>, bool, string|null}
+     */
+    private function said(ThreadTurn $turn): array
+    {
+        return [$turn->request, $turn->askedSection, $turn->reply(), $turn->changedSections, $turn->leftOut, $turn->isByHand(), $turn->note()];
     }
 
     private function history(): GenerationHistory
