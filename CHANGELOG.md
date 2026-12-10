@@ -32,6 +32,15 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- The content screen of a page is written as a conversation (ADR 23): its panel has three tabs, the thread, the sections
+  of the draft and the previous drafts. The thread shows the brief, each request with its author, what the model replied,
+  the sections the turn changed (each shows itself in the preview), what was left out, the figures of the call and why a
+  turn wrote nothing, with the changes by hand as notes in between, oldest first. Its input, fixed at the foot of the
+  panel, is the brief on a draft with no section, then a change of the whole draft, or of one section aimed at from the
+  preview ("Ask about it"), which posts to the route of a section; Ctrl+Enter sends. "New brief" opens the brief in a
+  dialog. The change form and the history table are gone. The route of a section also reads the form of the thread,
+  `cms_change` (`ContentScreen::THREAD_FORM`), as well as the forms named after a section. A section is quoted with its
+  blocks apart ("Title Text", no longer "TitleText").
 - The judge of a joined file reads the request as the last message of the user, and judges every request whose last message
   is the user's: an earlier turn of a thread before the request is no longer read as a turn the model answered, which
   would have let a file joined to a change go unjudged. A correction of a generation already judged finds the verdict of its

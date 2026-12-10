@@ -72,6 +72,8 @@
              iconEmpty: 'No icon matches.'|trans({}, 'openstudio_cms'),
              emptyImage: 'No picture chosen yet'|trans({}, 'openstudio_cms'),
              emptySection: 'Nothing to show yet'|trans({}, 'openstudio_cms'),
+             ask: 'Ask about it'|trans({}, 'openstudio_cms'),
+             aimed: 'Section: %section%'|trans({}, 'openstudio_cms'),
          }|json_encode }}">
         <header class="cms-content__bar">
             <a class="btn btn-sm btn-outline-secondary" href="{{ subject.backUrl }}" data-testid="cms-content-back">
@@ -172,452 +174,363 @@
         {{ include('@OpenStudioCms/backOffice/default-twig/_toasts.html.twig', { extra: [outcome, header_outcome]|filter(notice => notice) }) }}
 
         <div class="cms-content__stage">
-            <aside class="cms-content__panel" aria-label="{{ 'Writing the content'|trans({}, 'openstudio_cms') }}">
-                {# The link every other screen gets above its content, which this
-                   screen replaces; in a new tab, so the draft stays on show
-                   while the help is read. #}
-                <div class="cms-content__panel-top mb-2">
-                    {% if help_url %}
-                        <p class="small mb-0 ms-auto">
-                            <a href="{{ help_url }}" class="link-secondary" target="_blank" rel="noopener" data-testid="cms-documentation-link">
-                                <i class="bi bi-question-circle me-1" aria-hidden="true"></i>{{ 'Help on this screen'|trans({}, 'openstudio_cms') }}
-                            </a>
-                        </p>
-                    {% endif %}
-                </div>
-                {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_notice.html.twig') }}
-                {% if not may_generate and brief_form %}
-                    <div class="alert alert-secondary small" role="status" data-testid="cms-content-no-right">
-                        {% if may_publish %}{{ 'Your profile may read this screen and publish, not ask the generator to write.'|trans({}, 'openstudio_cms') }}{% else %}{{ 'Your profile may read this screen, not ask the generator to write.'|trans({}, 'openstudio_cms') }}{% endif %}
-                    </div>
-                {% endif %}
-
-                {# A language written from another: whether the words of the draft
-                   it was written from changed since, which sections, and the two
-                   ways out of it. The draft is what is compared, not what is online. #}
-                {% if translation %}
-                    <section class="cms-content__section" data-testid="cms-content-translation">
-                        {% if translation.stale %}
-                            <div class="alert alert-warning small" role="status" data-testid="cms-content-translation-stale">
-                                <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
-                                <strong>{{ 'To be translated again.'|trans({}, 'openstudio_cms') }}</strong>
-                                {{ 'The %language% version changed since this language was written from it.'|trans({ '%language%': translation.label }, 'openstudio_cms') }}
-                                {% if translation.changed is not empty or translation.header %}
-                                    <span class="d-block mt-2">{{ 'Changed or added in the %language% version:'|trans({ '%language%': translation.label }, 'openstudio_cms') }}</span>
-                                    <ul class="mb-0" data-testid="cms-content-translation-changed">
-                                        {% if translation.header %}
-                                            <li data-testid="cms-content-translation-header">{{ 'The header of the page (title, summary, description, sharing texts)'|trans({}, 'openstudio_cms') }}</li>
-                                        {% endif %}
-                                        {% for section in translation.changed %}
-                                            <li>
-                                                {% if section.rank %}
-                                                    {{ 'Section %d: %s'|trans({ '%d': section.rank, '%s': section.excerpt ?: section.id }, 'openstudio_cms') }}
-                                                {% else %}
-                                                    {{ 'A section added to the %language% version: %id%'|trans({ '%language%': translation.label, '%id%': section.id }, 'openstudio_cms') }}
-                                                {% endif %}
-                                            </li>
-                                        {% endfor %}
-                                    </ul>
-                                {% endif %}
-                                {% if translation.removed is not empty %}
-                                    <span class="d-block mt-2">{{ 'No longer in the %language% version:'|trans({ '%language%': translation.label }, 'openstudio_cms') }}</span>
-                                    <ul class="mb-0" data-testid="cms-content-translation-removed">
-                                        {% for section in translation.removed %}
-                                            <li>
-                                                {% if section.rank %}
-                                                    {{ 'Section %d: %s'|trans({ '%d': section.rank, '%s': section.excerpt ?: section.id }, 'openstudio_cms') }}
-                                                {% else %}
-                                                    {{ section.id }}
-                                                {% endif %}
-                                            </li>
-                                        {% endfor %}
-                                    </ul>
-                                {% endif %}
-                                <span class="d-block mt-2 text-muted">{{ 'The draft of the %language% version is compared, not the one that is online.'|trans({ '%language%': translation.label }, 'openstudio_cms') }}</span>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                {% if translation.retranslate_form and ai_translation %}
-                                    <div data-testid="cms-content-retranslate">
-                                        {% form_theme translation.retranslate_form with cms_admin_form_themes only %}
-                                        {{ form_start(translation.retranslate_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate', 'data-cms-confirm': 'Write this language again from the %language% version? The current draft is kept with the previous drafts.'|trans({ '%language%': translation.label }, 'openstudio_cms') } }) }}
-                                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                            {{ form_widget(translation.retranslate_form.source, { attr: { hidden: 'hidden' } }) }}
-                                            {% do translation.retranslate_form.source.setRendered %}
-                                            <button type="submit" class="btn btn-sm btn-primary"{% if not may_generate %} disabled{% endif %}>
-                                                <i class="bi bi-translate" aria-hidden="true"></i>
-                                                {{ 'Write it again from the %language% version'|trans({ '%language%': translation.label }, 'openstudio_cms') }}
-                                            </button>
-                                        {{ form_end(translation.retranslate_form) }}
-                                    </div>
-                                {% endif %}
-                                {% if may_change %}
-                                    <div data-testid="cms-content-translation-current">
-                                        <form method="post" action="{{ subject.url('translation') }}">
-                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                            <input type="hidden" name="source" value="{{ translation.source }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                                <i class="bi bi-check2" aria-hidden="true"></i> {{ 'Mark it up to date'|trans({}, 'openstudio_cms') }}
-                                            </button>
-                                        </form>
-                                    </div>
-                                {% endif %}
-                            </div>
-                        {% else %}
-                            <p class="text-muted small mb-0" data-testid="cms-content-translation-ok">
-                                <i class="bi bi-check2 me-1" aria-hidden="true"></i>{{ 'Written from the %language% version, which has not changed since.'|trans({ '%language%': translation.label }, 'openstudio_cms') }}
+            {# The panel (ADR 23): the thread of the page, the sections of the
+               draft and the drafts the generator replaced, one tab each. The
+               three are drawn; the script shows one at a time, and keeps the
+               one shown when the screen is drawn again. Without the generator,
+               the screen opens on the sections. #}
+            {% set brief_at_foot = brief_form is not null and ai_page and sections is empty %}
+            {% set change_at_foot = change_form is not null and may_generate and ai_page and sections is not empty %}
+            {% set opened_tab = brief_form is not null or thread.turns is not empty ? 'thread' : 'sections' %}
+            <aside class="cms-content__panel cms-content__panel--split" aria-label="{{ 'Writing the content'|trans({}, 'openstudio_cms') }}" data-cms-panel>
+                <div class="cms-content__panel-head">
+                    {# The link every other screen gets above its content, which this
+                       screen replaces; in a new tab, so the draft stays on show
+                       while the help is read. #}
+                    <div class="cms-content__panel-top mb-2">
+                        {% if help_url %}
+                            <p class="small mb-0 ms-auto">
+                                <a href="{{ help_url }}" class="link-secondary" target="_blank" rel="noopener" data-testid="cms-documentation-link">
+                                    <i class="bi bi-question-circle me-1" aria-hidden="true"></i>{{ 'Help on this screen'|trans({}, 'openstudio_cms') }}
+                                </a>
                             </p>
                         {% endif %}
-                    </section>
-                {% endif %}
+                    </div>
+                    <div class="cms-content__tabs" role="tablist" aria-label="{{ 'The panel'|trans({}, 'openstudio_cms') }}">
+                        {% for tab in [
+                            { name: 'thread', icon: 'chat-left-text', label: 'Writing'|trans({}, 'openstudio_cms'), count: thread.asks },
+                            { name: 'sections', icon: 'list-ol', label: 'Sections'|trans({}, 'openstudio_cms'), count: sections|length },
+                            { name: 'drafts', icon: 'clock-history', label: 'Drafts'|trans({}, 'openstudio_cms'), count: may_change ? subject.previousDrafts|length : 0 },
+                        ] %}
+                            <button type="button" class="cms-content__tab" role="tab" id="cms-content-tab-{{ tab.name }}" aria-controls="cms-content-pane-{{ tab.name }}" aria-selected="{{ tab.name == opened_tab ? 'true' : 'false' }}"{% if tab.name != opened_tab %} tabindex="-1"{% endif %} data-cms-tab="{{ tab.name }}" data-testid="cms-content-tab-{{ tab.name }}">
+                                <i class="bi bi-{{ tab.icon }}" aria-hidden="true"></i> {{ tab.label }}{% if tab.count > 0 %} <span class="cms-content__tab-count">{{ tab.count }}</span>{% endif %}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </div>
 
-                {% set brief_heading = (not subject.hasContent ? 'Write it from a brief' : 'Write it again from a brief')|trans({}, 'openstudio_cms') %}
-                {% set brief_body %}{% if brief_form %}{# No brief form where the host does not serve its route: the generator is the adapter's until step 7. #}
-                    {% set replaces_draft = subject.hasContent %}
-                    {% if replaces_draft %}
-                        {# Writing from a brief throws the draft away: said where
-                           nobody misses it, and asked again before it happens. #}
-                        <div class="alert alert-warning small" role="note" data-testid="cms-content-brief-replaces">
-                            <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
-                            <strong>{{ 'The draft and its %count% section(s) will be replaced.'|trans({ '%count%': subject.document.sections|length }, 'openstudio_cms') }}</strong>
-                            {{ 'Writing from a brief starts the page over: nothing of the current draft is kept. To change parts of it, ask for a change or edit its sections.'|trans({}, 'openstudio_cms') }}
+                <div class="cms-content__panel-body" data-cms-panel-body>
+                    {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_notice.html.twig') }}
+                    {% if not may_generate and brief_form %}
+                        <div class="alert alert-secondary small" role="status" data-testid="cms-content-no-right">
+                            {% if may_publish %}{{ 'Your profile may read this screen and publish, not ask the generator to write.'|trans({}, 'openstudio_cms') }}{% else %}{{ 'Your profile may read this screen, not ask the generator to write.'|trans({}, 'openstudio_cms') }}{% endif %}
                         </div>
                     {% endif %}
-                    {% if toolkit_url %}
-                        <p class="text-muted small">
-                            <a href="{{ toolkit_url }}" target="_blank" rel="noopener" data-testid="cms-content-toolkit">
-                                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> {{ 'See every section the generator can use'|trans({}, 'openstudio_cms') }}
-                            </a>
-                            {{ 'Name one in the brief to ask for it.'|trans({}, 'openstudio_cms') }}
-                        </p>
-                    {% endif %}
-                    {% if subject.target.typeBrief %}
-                        {# The brief of the type is read first, whatever is
-                           written below: said here so nobody copies it in. #}
-                        <p class="text-muted small" data-testid="cms-content-type-brief">
-                            <i class="bi bi-files" aria-hidden="true"></i>
-                            {{ 'The generator reads the brief of the type %type% first: write here what is particular to this page.'|trans({ '%type%': subject.target.typeTitle }, 'openstudio_cms') }}
-                        </p>
-                    {% endif %}
-                    {% form_theme brief_form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
-                    {{ form_start(brief_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' }|merge(replaces_draft ? { 'data-cms-confirm': 'Replace the whole draft? Its %count% section(s) will be lost.'|trans({ '%count%': subject.document.sections|length }, 'openstudio_cms') } : {}) }) }}
-                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
-                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                        {{ form_row(brief_form.text) }}
-                        <div class="row g-2">
-                            <div class="col-6">{{ form_row(brief_form.tone) }}</div>
-                            <div class="col-6">{{ form_row(brief_form.audience) }}</div>
-                        </div>
-                        {{ form_row(brief_form.reference, { attr: { 'data-testid': 'cms-content-brief-reference' } }) }}
-                        <button type="submit" class="btn btn-primary" data-testid="cms-content-generate"{% if not may_generate %} disabled{% endif %}>
-                            <i class="bi bi-stars" aria-hidden="true"></i> {{ (replaces_draft ? 'Replace the draft' : 'Write the draft')|trans({}, 'openstudio_cms') }}
-                        </button>
-                    {{ form_end(brief_form) }}{% endif %}
 
-                {% endset %}
-
-                {# Once the page has a brief, the screen recalls it in a few lines
-                   and the form opens in a dialog: the room goes to the sections.
-                   A page written by hand, with no brief, is edited the same way:
-                   writing it from a brief is a button away, never the first
-                   thing shown. Without content nor brief, the form is the first
-                   thing to fill. #}
-                {% if brief_form and (ai_page or last_brief) %}
-                <section class="cms-content__section" data-testid="cms-content-brief">
-                    {% if last_brief or subject.hasContent %}
-                        {% if last_brief %}
-                            <h2 class="cms-content__heading">{{ 'The brief'|trans({}, 'openstudio_cms') }}</h2>
-                            <p class="cms-content__brief-recall" data-testid="cms-content-brief-recall">{{ last_brief.text }}</p>
-                            {% if last_brief.tone or last_brief.audience or last_brief_reference %}
-                                <p class="cms-content__brief-meta">
-                                    {% if last_brief.tone %}<span>{{ 'Tone: %tone%'|trans({ '%tone%': last_brief.tone }, 'openstudio_cms') }}</span>{% endif %}
-                                    {% if last_brief.audience %}<span>{{ 'Audience: %audience%'|trans({ '%audience%': last_brief.audience }, 'openstudio_cms') }}</span>{% endif %}
-                                    {% if last_brief_reference %}<span data-testid="cms-content-brief-reference-recall">{{ 'With the file %name% (%length% characters), not kept: join it again to write from it again.'|trans({ '%name%': last_brief_reference.name, '%length%': last_brief_reference.length|number_format(0, '.', ' ') }, 'openstudio_cms') }}</span>{% endif %}
+                    {# A language written from another: whether the words of the draft
+                       it was written from changed since, which sections, and the two
+                       ways out of it. The draft is what is compared, not what is online. #}
+                    {% if translation %}
+                        <section class="cms-content__section" data-testid="cms-content-translation">
+                            {% if translation.stale %}
+                                <div class="alert alert-warning small" role="status" data-testid="cms-content-translation-stale">
+                                    <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+                                    <strong>{{ 'To be translated again.'|trans({}, 'openstudio_cms') }}</strong>
+                                    {{ 'The %language% version changed since this language was written from it.'|trans({ '%language%': translation.label }, 'openstudio_cms') }}
+                                    {% if translation.changed is not empty or translation.header %}
+                                        <span class="d-block mt-2">{{ 'Changed or added in the %language% version:'|trans({ '%language%': translation.label }, 'openstudio_cms') }}</span>
+                                        <ul class="mb-0" data-testid="cms-content-translation-changed">
+                                            {% if translation.header %}
+                                                <li data-testid="cms-content-translation-header">{{ 'The header of the page (title, summary, description, sharing texts)'|trans({}, 'openstudio_cms') }}</li>
+                                            {% endif %}
+                                            {% for section in translation.changed %}
+                                                <li>
+                                                    {% if section.rank %}
+                                                        {{ 'Section %d: %s'|trans({ '%d': section.rank, '%s': section.excerpt ?: section.id }, 'openstudio_cms') }}
+                                                    {% else %}
+                                                        {{ 'A section added to the %language% version: %id%'|trans({ '%language%': translation.label, '%id%': section.id }, 'openstudio_cms') }}
+                                                    {% endif %}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                    {% if translation.removed is not empty %}
+                                        <span class="d-block mt-2">{{ 'No longer in the %language% version:'|trans({ '%language%': translation.label }, 'openstudio_cms') }}</span>
+                                        <ul class="mb-0" data-testid="cms-content-translation-removed">
+                                            {% for section in translation.removed %}
+                                                <li>
+                                                    {% if section.rank %}
+                                                        {{ 'Section %d: %s'|trans({ '%d': section.rank, '%s': section.excerpt ?: section.id }, 'openstudio_cms') }}
+                                                    {% else %}
+                                                        {{ section.id }}
+                                                    {% endif %}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                    <span class="d-block mt-2 text-muted">{{ 'The draft of the %language% version is compared, not the one that is online.'|trans({ '%language%': translation.label }, 'openstudio_cms') }}</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% if translation.retranslate_form and ai_translation %}
+                                        <div data-testid="cms-content-retranslate">
+                                            {% form_theme translation.retranslate_form with cms_admin_form_themes only %}
+                                            {{ form_start(translation.retranslate_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate', 'data-cms-confirm': 'Write this language again from the %language% version? The current draft is kept with the previous drafts.'|trans({ '%language%': translation.label }, 'openstudio_cms') } }) }}
+                                                {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                                {{ form_widget(translation.retranslate_form.source, { attr: { hidden: 'hidden' } }) }}
+                                                {% do translation.retranslate_form.source.setRendered %}
+                                                <button type="submit" class="btn btn-sm btn-primary"{% if not may_generate %} disabled{% endif %}>
+                                                    <i class="bi bi-translate" aria-hidden="true"></i>
+                                                    {{ 'Write it again from the %language% version'|trans({ '%language%': translation.label }, 'openstudio_cms') }}
+                                                </button>
+                                            {{ form_end(translation.retranslate_form) }}
+                                        </div>
+                                    {% endif %}
+                                    {% if may_change %}
+                                        <div data-testid="cms-content-translation-current">
+                                            <form method="post" action="{{ subject.url('translation') }}">
+                                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                                <input type="hidden" name="source" value="{{ translation.source }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-check2" aria-hidden="true"></i> {{ 'Mark it up to date'|trans({}, 'openstudio_cms') }}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted small mb-0" data-testid="cms-content-translation-ok">
+                                    <i class="bi bi-check2 me-1" aria-hidden="true"></i>{{ 'Written from the %language% version, which has not changed since.'|trans({ '%language%': translation.label }, 'openstudio_cms') }}
                                 </p>
                             {% endif %}
-                            {% if ai_page %}
-                            <button type="button" class="btn btn-sm btn-outline-primary" command="show-modal" commandfor="cms-content-brief-dialog" data-cms-dialog-open data-testid="cms-content-brief-open">
-                                <i class="bi bi-pencil" aria-hidden="true"></i> {{ 'Change the brief'|trans({}, 'openstudio_cms') }}
-                            </button>
-                            {% endif %}
-                        {% elseif ai_page %}
-                            <button type="button" class="btn btn-sm btn-outline-primary" command="show-modal" commandfor="cms-content-brief-dialog" data-cms-dialog-open data-testid="cms-content-brief-open">
-                                <i class="bi bi-stars" aria-hidden="true"></i> {{ brief_heading }}
-                            </button>
-                        {% endif %}
-                        {% if ai_page %}
-                        <dialog class="cms-content__edit" id="cms-content-brief-dialog" aria-labelledby="cms-content-brief-title" data-testid="cms-content-brief-dialog">
-                            <div class="cms-content__add-head">
-                                <h2 class="cms-content__heading mb-0" id="cms-content-brief-title">{{ brief_heading }}</h2>
-                                <form method="dialog">
-                                    <button type="submit" class="btn-close" aria-label="{{ 'Close'|trans({}, 'openstudio_cms') }}"></button>
-                                </form>
-                            </div>
-                            {{ brief_body }}
-                        </dialog>
-                        {% endif %}
-                    {% else %}
-                        <h2 class="cms-content__heading">{{ brief_heading }}</h2>
-                        {{ brief_body }}
-                    {% endif %}
-                </section>
-                {% endif %}
-
-                {% if sections is not empty %}
-                    {% if may_generate and ai_page and change_form %}
-                        <section class="cms-content__section" data-testid="cms-content-change">
-                            <h2 class="cms-content__heading">{{ 'Ask for a change'|trans({}, 'openstudio_cms') }}</h2>
-                            <p class="text-muted small">{{ 'On the whole draft: the sections the change does not concern are kept as they are.'|trans({}, 'openstudio_cms') }}</p>
-                            {% form_theme change_form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
-                            {{ form_start(change_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' } }) }}
-                                {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                {{ form_row(change_form.text, { label: false }) }}
-                                {{ form_row(change_form.reference, { attr: { 'data-testid': 'cms-content-change-reference' } }) }}
-                                <button type="submit" class="btn btn-outline-primary" data-testid="cms-content-revise">
-                                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i> {{ 'Apply the change'|trans({}, 'openstudio_cms') }}
-                                </button>
-                            {{ form_end(change_form) }}
                         </section>
                     {% endif %}
 
-                    {% if prototype %}
+                    {% set brief_heading = (not subject.hasContent ? 'Write it from a brief' : 'Write it again from a brief')|trans({}, 'openstudio_cms') %}
+                    {% set brief_body %}{% if brief_form and not brief_at_foot %}{# No brief form where the host does not serve its route; at the foot of an empty thread, the form is the input of the thread. #}
+                        {% set replaces_draft = subject.hasContent %}
+                        {% if replaces_draft %}
+                            {# Writing from a brief throws the draft away: said where
+                               nobody misses it, and asked again before it happens. #}
+                            <div class="alert alert-warning small" role="note" data-testid="cms-content-brief-replaces">
+                                <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+                                <strong>{{ 'The draft and its %count% section(s) will be replaced.'|trans({ '%count%': subject.document.sections|length }, 'openstudio_cms') }}</strong>
+                                {{ 'Writing from a brief starts the page over: nothing of the current draft is kept. To change parts of it, ask for a change or edit its sections.'|trans({}, 'openstudio_cms') }}
+                            </div>
+                        {% endif %}
+                        {% if toolkit_url %}
+                            <p class="text-muted small">
+                                <a href="{{ toolkit_url }}" target="_blank" rel="noopener" data-testid="cms-content-toolkit">
+                                    <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> {{ 'See every section the generator can use'|trans({}, 'openstudio_cms') }}
+                                </a>
+                                {{ 'Name one in the brief to ask for it.'|trans({}, 'openstudio_cms') }}
+                            </p>
+                        {% endif %}
+                        {% if subject.target.typeBrief %}
+                            {# The brief of the type is read first, whatever is
+                               written below: said here so nobody copies it in. #}
+                            <p class="text-muted small" data-testid="cms-content-type-brief">
+                                <i class="bi bi-files" aria-hidden="true"></i>
+                                {{ 'The generator reads the brief of the type %type% first: write here what is particular to this page.'|trans({ '%type%': subject.target.typeTitle }, 'openstudio_cms') }}
+                            </p>
+                        {% endif %}
+                        {% form_theme brief_form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                        {{ form_start(brief_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' }|merge(replaces_draft ? { 'data-cms-confirm': 'Replace the whole draft? Its %count% section(s) will be lost.'|trans({ '%count%': subject.document.sections|length }, 'openstudio_cms') } : {}) }) }}
+                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                            {{ form_row(brief_form.text) }}
+                            <div class="row g-2">
+                                <div class="col-6">{{ form_row(brief_form.tone) }}</div>
+                                <div class="col-6">{{ form_row(brief_form.audience) }}</div>
+                            </div>
+                            {{ form_row(brief_form.reference, { attr: { 'data-testid': 'cms-content-brief-reference' } }) }}
+                            <button type="submit" class="btn btn-primary" data-testid="cms-content-generate"{% if not may_generate %} disabled{% endif %}>
+                                <i class="bi bi-stars" aria-hidden="true"></i> {{ (replaces_draft ? 'Replace the draft' : 'Write the draft')|trans({}, 'openstudio_cms') }}
+                            </button>
+                        {{ form_end(brief_form) }}{% endif %}
+
+                    {% endset %}
+
+                    {% if prototype and sections is not empty %}
                         {{ include('@OpenStudioCms/backOffice/default-twig/content/_prototype.html.twig') }}
                     {% endif %}
 
-                    <section class="cms-content__section" data-testid="cms-content-sections">
-                        <h2 class="cms-content__heading">{{ 'The sections of the draft'|trans({}, 'openstudio_cms') }}</h2>
-                        {% set reorderable = may_change and sections|length > 1 %}
-                        {# Dragged by its handle, dropped elsewhere in the list: the script
-                           posts the new rank to the address the arrows post to. The token
-                           travels in the body, never in a URL. #}
-                        <ol class="cms-content__sections"{% if reorderable %} data-cms-reorder="{{ subject.url('move') }}" data-cms-reorder-token="{{ cms_admin_token() }}"{% endif %}>
-                            {% for section in sections %}
-                                <li class="cms-content__item" data-section="{{ section.id }}" data-component="{{ section.component }}" data-cms-section-item>
-                                    <div class="cms-content__item-head">
-                                        {% if reorderable %}
-                                            <span class="cms-content__item-grip" data-cms-grip title="{{ 'Drag to move this section'|trans({}, 'openstudio_cms') }}" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-thread" aria-labelledby="cms-content-tab-thread" data-cms-pane="thread" data-testid="cms-content-thread"{% if opened_tab != 'thread' %} hidden{% endif %}>
+                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_thread.html.twig') }}
+                    </div>
+
+                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-sections" aria-labelledby="cms-content-tab-sections" data-cms-pane="sections"{% if opened_tab != 'sections' %} hidden{% endif %}>
+                        {% if sections is not empty %}
+                        <section class="cms-content__section" data-testid="cms-content-sections">
+                            <h2 class="cms-content__heading">{{ 'The sections of the draft'|trans({}, 'openstudio_cms') }}</h2>
+                            {% set reorderable = may_change and sections|length > 1 %}
+                            {# Dragged by its handle, dropped elsewhere in the list: the script
+                               posts the new rank to the address the arrows post to. The token
+                               travels in the body, never in a URL. #}
+                            <ol class="cms-content__sections"{% if reorderable %} data-cms-reorder="{{ subject.url('move') }}" data-cms-reorder-token="{{ cms_admin_token() }}"{% endif %}>
+                                {% for section in sections %}
+                                    <li class="cms-content__item" data-section="{{ section.id }}" data-component="{{ section.component }}" data-cms-section-name="{{ section.name }}" data-cms-section-item>
+                                        <div class="cms-content__item-head">
+                                            {% if reorderable %}
+                                                <span class="cms-content__item-grip" data-cms-grip title="{{ 'Drag to move this section'|trans({}, 'openstudio_cms') }}" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+                                            {% endif %}
+                                            <button type="button" class="cms-content__item-locate" data-cms-locate
+                                                    title="{{ 'Show this section in the preview'|trans({}, 'openstudio_cms') }}"
+                                                    aria-label="{{ 'Show section %rank% in the preview'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
+                                                <span class="cms-content__item-rank" aria-hidden="true">{{ section.rank }}</span>
+                                                <span class="cms-content__item-label" title="{{ section.component }}">{{ section.label }}</span>
+                                            </button>
+                                            {% if may_change %}
+                                                <div class="cms-content__item-actions">
+                                                    {# The first section has nowhere to go up to, the last nowhere down to. #}
+                                                    {% if not loop.first %}
+                                                        <form method="post" action="{{ subject.url('move') }}" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-up-{{ section.id }}">
+                                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                            <input type="hidden" name="section" value="{{ section.id }}">
+                                                            <input type="hidden" name="direction" value="up">
+                                                            <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Move this section up'|trans({}, 'openstudio_cms') }}" aria-label="{{ 'Move section %rank% up'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
+                                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                    {% if not loop.last %}
+                                                        <form method="post" action="{{ subject.url('move') }}" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-down-{{ section.id }}">
+                                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                            <input type="hidden" name="section" value="{{ section.id }}">
+                                                            <input type="hidden" name="direction" value="down">
+                                                            <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Move this section down'|trans({}, 'openstudio_cms') }}" aria-label="{{ 'Move section %rank% down'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
+                                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                    {# A component the site put away is not copied, as it is not added. #}
+                                                    {% if section.duplicable %}
+                                                        <form method="post" action="{{ subject.url('duplicate') }}" class="cms-content__item-move-form" data-cms-duplicate data-testid="cms-section-duplicate-{{ section.id }}">
+                                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                            <input type="hidden" name="section" value="{{ section.id }}">
+                                                            <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Duplicate this section'|trans({}, 'openstudio_cms') }}" aria-label="{{ 'Duplicate section %rank%'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
+                                                                <i class="bi bi-copy" aria-hidden="true"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                    <form method="post" action="{{ subject.url('remove') }}" class="cms-content__item-remove-form" data-cms-remove data-testid="cms-section-remove-{{ section.id }}">
+                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                                        <input type="hidden" name="section" value="{{ section.id }}">
+                                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="{{ 'Remove this section'|trans({}, 'openstudio_cms') }}" aria-label="{{ 'Remove section %rank%'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
+                                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        {% if section.excerpt %}
+                                            <p class="cms-content__item-excerpt">{{ section.excerpt }}</p>
                                         {% endif %}
-                                        <button type="button" class="cms-content__item-locate" data-cms-locate
-                                                title="{{ 'Show this section in the preview'|trans({}, 'openstudio_cms') }}"
-                                                aria-label="{{ 'Show section %rank% in the preview'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
-                                            <span class="cms-content__item-rank" aria-hidden="true">{{ section.rank }}</span>
-                                            <span class="cms-content__item-label" title="{{ section.component }}">{{ section.label }}</span>
-                                        </button>
-                                        {% if may_change %}
-                                            <div class="cms-content__item-actions">
-                                                {# The first section has nowhere to go up to, the last nowhere down to. #}
-                                                {% if not loop.first %}
-                                                    <form method="post" action="{{ subject.url('move') }}" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-up-{{ section.id }}">
-                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                                        <input type="hidden" name="section" value="{{ section.id }}">
-                                                        <input type="hidden" name="direction" value="up">
-                                                        <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Move this section up'|trans({}, 'openstudio_cms') }}" aria-label="{{ 'Move section %rank% up'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
-                                                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
-                                                        </button>
+                                        {# The form of a section by hand, in a dialog the button opens
+                                           by itself; the script opens it too from the preview. #}
+                                        {% if section.edit is not null %}
+                                            <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-edit-{{ section.id }}" data-cms-edit-open data-testid="cms-section-edit-open-{{ section.id }}">
+                                                {{ 'Edit by hand'|trans({}, 'openstudio_cms') }}
+                                            </button>
+                                            <dialog class="cms-content__edit" id="cms-section-edit-{{ section.id }}" aria-labelledby="cms-section-edit-title-{{ section.id }}" data-cms-edit data-testid="cms-section-edit-{{ section.id }}">
+                                                <div class="cms-content__add-head">
+                                                    <h2 class="cms-content__heading mb-0" id="cms-section-edit-title-{{ section.id }}">
+                                                        {{ section.rank }}. {{ section.label }}
+                                                    </h2>
+                                                    <form method="dialog">
+                                                        <button type="submit" class="btn-close" aria-label="{{ 'Close'|trans({}, 'openstudio_cms') }}"></button>
                                                     </form>
-                                                {% endif %}
-                                                {% if not loop.last %}
-                                                    <form method="post" action="{{ subject.url('move') }}" class="cms-content__item-move-form" data-cms-move data-testid="cms-section-move-down-{{ section.id }}">
-                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                                        <input type="hidden" name="section" value="{{ section.id }}">
-                                                        <input type="hidden" name="direction" value="down">
-                                                        <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Move this section down'|trans({}, 'openstudio_cms') }}" aria-label="{{ 'Move section %rank% down'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
-                                                            <i class="bi bi-arrow-down" aria-hidden="true"></i>
-                                                        </button>
+                                                </div>
+                                                {{ include('@OpenStudioCms/backOffice/default-twig/content/_section_form.html.twig', { form: section.edit, component: section.component }) }}
+                                            </dialog>
+                                        {% endif %}
+                                        {% if may_generate and ai_page and section.form %}
+                                            <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-rewrite-{{ section.id }}" data-cms-dialog-open data-testid="cms-section-rewrite-open-{{ section.id }}">
+                                                {{ 'Rewrite this section'|trans({}, 'openstudio_cms') }}
+                                            </button>
+                                            <dialog class="cms-content__edit" id="cms-section-rewrite-{{ section.id }}" aria-labelledby="cms-section-rewrite-title-{{ section.id }}" data-cms-rewrite data-testid="cms-section-rewrite-{{ section.id }}">
+                                                <div class="cms-content__add-head">
+                                                    <h2 class="cms-content__heading mb-0" id="cms-section-rewrite-title-{{ section.id }}">
+                                                        {{ section.rank }}. {{ section.label }}
+                                                    </h2>
+                                                    <form method="dialog">
+                                                        <button type="submit" class="btn-close" aria-label="{{ 'Close'|trans({}, 'openstudio_cms') }}"></button>
                                                     </form>
-                                                {% endif %}
-                                                {# A component the site put away is not copied, as it is not added. #}
-                                                {% if section.duplicable %}
-                                                    <form method="post" action="{{ subject.url('duplicate') }}" class="cms-content__item-move-form" data-cms-duplicate data-testid="cms-section-duplicate-{{ section.id }}">
-                                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                                        <input type="hidden" name="section" value="{{ section.id }}">
-                                                        <button type="submit" class="btn btn-sm btn-link text-secondary p-0" title="{{ 'Duplicate this section'|trans({}, 'openstudio_cms') }}" aria-label="{{ 'Duplicate section %rank%'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
-                                                            <i class="bi bi-copy" aria-hidden="true"></i>
-                                                        </button>
-                                                    </form>
-                                                {% endif %}
-                                                <form method="post" action="{{ subject.url('remove') }}" class="cms-content__item-remove-form" data-cms-remove data-testid="cms-section-remove-{{ section.id }}">
-                                                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                                </div>
+                                                <p class="cms-content__add-hint">{{ 'Rewrite this section'|trans({}, 'openstudio_cms') }}</p>
+                                                {% form_theme section.form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+                                                {{ form_start(section.form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' } }) }}
                                                     {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                                    <input type="hidden" name="section" value="{{ section.id }}">
-                                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="{{ 'Remove this section'|trans({}, 'openstudio_cms') }}" aria-label="{{ 'Remove section %rank%'|trans({ '%rank%': section.rank }, 'openstudio_cms') }}">
-                                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                                    {{ form_widget(section.form.section) }}
+                                                    {{ form_row(section.form.text, { label: false }) }}
+                                                    {{ form_row(section.form.reference, { attr: { 'data-testid': 'cms-section-rewrite-reference-' ~ section.id } }) }}
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                        {{ 'Rewrite'|trans({}, 'openstudio_cms') }}
                                                     </button>
-                                                </form>
-                                            </div>
+                                                {{ form_end(section.form) }}
+                                            </dialog>
                                         {% endif %}
-                                    </div>
-                                    {% if section.excerpt %}
-                                        <p class="cms-content__item-excerpt">{{ section.excerpt }}</p>
-                                    {% endif %}
-                                    {# The form of a section by hand, in a dialog the button opens
-                                       by itself; the script opens it too from the preview. #}
-                                    {% if section.edit is not null %}
-                                        <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-edit-{{ section.id }}" data-cms-edit-open data-testid="cms-section-edit-open-{{ section.id }}">
-                                            {{ 'Edit by hand'|trans({}, 'openstudio_cms') }}
-                                        </button>
-                                        <dialog class="cms-content__edit" id="cms-section-edit-{{ section.id }}" aria-labelledby="cms-section-edit-title-{{ section.id }}" data-cms-edit data-testid="cms-section-edit-{{ section.id }}">
-                                            <div class="cms-content__add-head">
-                                                <h2 class="cms-content__heading mb-0" id="cms-section-edit-title-{{ section.id }}">
-                                                    {{ section.rank }}. {{ section.label }}
-                                                </h2>
-                                                <form method="dialog">
-                                                    <button type="submit" class="btn-close" aria-label="{{ 'Close'|trans({}, 'openstudio_cms') }}"></button>
-                                                </form>
-                                            </div>
-                                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_section_form.html.twig', { form: section.edit, component: section.component }) }}
-                                        </dialog>
-                                    {% endif %}
-                                    {% if may_generate and ai_page and section.form %}
-                                        <button type="button" class="cms-content__edit-open" command="show-modal" commandfor="cms-section-rewrite-{{ section.id }}" data-cms-dialog-open data-testid="cms-section-rewrite-open-{{ section.id }}">
-                                            {{ 'Rewrite this section'|trans({}, 'openstudio_cms') }}
-                                        </button>
-                                        <dialog class="cms-content__edit" id="cms-section-rewrite-{{ section.id }}" aria-labelledby="cms-section-rewrite-title-{{ section.id }}" data-cms-rewrite data-testid="cms-section-rewrite-{{ section.id }}">
-                                            <div class="cms-content__add-head">
-                                                <h2 class="cms-content__heading mb-0" id="cms-section-rewrite-title-{{ section.id }}">
-                                                    {{ section.rank }}. {{ section.label }}
-                                                </h2>
-                                                <form method="dialog">
-                                                    <button type="submit" class="btn-close" aria-label="{{ 'Close'|trans({}, 'openstudio_cms') }}"></button>
-                                                </form>
-                                            </div>
-                                            <p class="cms-content__add-hint">{{ 'Rewrite this section'|trans({}, 'openstudio_cms') }}</p>
-                                            {% form_theme section.form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
-                                            {{ form_start(section.form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate' } }) }}
-                                                {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                                {{ form_widget(section.form.section) }}
-                                                {{ form_row(section.form.text, { label: false }) }}
-                                                {{ form_row(section.form.reference, { attr: { 'data-testid': 'cms-section-rewrite-reference-' ~ section.id } }) }}
-                                                <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                    {{ 'Rewrite'|trans({}, 'openstudio_cms') }}
-                                                </button>
-                                            {{ form_end(section.form) }}
-                                        </dialog>
-                                    {% endif %}
-                                </li>
-                            {% endfor %}
-                        </ol>
-                    </section>
-                {% endif %}
-
-                {# A language written by hand is followed once tied to the
-                   language it translates. #}
-                {% if not translation and subject.hasContent and subject.translationSources is not empty and may_change %}
-                    <section class="cms-content__section" data-testid="cms-content-translation-attach">
-                        <h2 class="cms-content__heading">{{ 'Translation'|trans({}, 'openstudio_cms') }}</h2>
-                        <p class="text-muted small">{{ 'If this language translates another one, say which, to be told when that one changes.'|trans({}, 'openstudio_cms') }}</p>
-                        <form method="post" action="{{ subject.url('translation') }}" class="d-flex flex-wrap gap-2 align-items-end">
-                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                            <div>
-                                <label class="form-label small" for="cms-content-translation-source">{{ 'Translates'|trans({}, 'openstudio_cms') }}</label>
-                                <select class="form-select form-select-sm" id="cms-content-translation-source" name="source">
-                                    {% for source in subject.translationSources %}
-                                        <option value="{{ source.locale }}">{{ source.label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Follow its changes'|trans({}, 'openstudio_cms') }}</button>
-                        </form>
-                    </section>
-                {% endif %}
-
-                {# The drafts a generation replaced: one is put back from here,
-                   the current draft kept in its place. #}
-                {% if subject.previousDrafts is not empty and may_change %}
-                    <section class="cms-content__section" data-testid="cms-content-previous-drafts">
-                        <h2 class="cms-content__heading">{{ 'Previous drafts'|trans({}, 'openstudio_cms') }}</h2>
-                        <p class="text-muted small">{{ 'The drafts the generator replaced, the latest first. Putting one back keeps the current draft here in turn.'|trans({}, 'openstudio_cms') }}</p>
-                        <ul class="list-unstyled mb-0 cms-content__drafts">
-                            {% for draft in subject.previousDrafts %}
-                                <li class="cms-content__draft">
-                                    <time datetime="{{ draft.date|date('c') }}">{{ draft.date|date('d/m/Y H:i') }}</time>
-                                    <span class="text-muted">{{ '%count% section(s)'|trans({ '%count%': draft.sections }, 'openstudio_cms') }}</span>
-                                    <form method="post" action="{{ subject.url('restore') }}" data-cms-restore data-testid="cms-content-restore-{{ draft.id }}">
-                                        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
-                                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
-                                        <input type="hidden" name="revision" value="{{ draft.id }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{ 'Put it back'|trans({}, 'openstudio_cms') }}
-                                        </button>
-                                    </form>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </section>
-                {% endif %}
-
-                <section class="cms-content__section" data-testid="cms-content-history">
-                    <h2 class="cms-content__heading">{{ 'History'|trans({}, 'openstudio_cms') }}</h2>
-                    {% if history is empty %}
-                        <p class="text-muted small mb-0">{{ 'Nothing was asked of the generator for this language yet.'|trans({}, 'openstudio_cms') }}</p>
-                    {% else %}
-                        <table class="table table-sm bo-table-wrap cms-content__history">
-                            <caption class="visually-hidden">{{ 'The calls made to the generator, the latest first.'|trans({}, 'openstudio_cms') }}</caption>
-                            <thead>
-                                <tr>
-                                    <th scope="col">{{ 'Date'|trans({}, 'openstudio_cms') }}</th>
-                                    <th scope="col">{{ 'Request'|trans({}, 'openstudio_cms') }}</th>
-                                    <th scope="col">{{ 'Outcome'|trans({}, 'openstudio_cms') }}</th>
-                                    <th scope="col" class="text-end">{{ 'Cost'|trans({}, 'openstudio_cms') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for row in history %}
-                                    <tr>
-                                        <td><time datetime="{{ row.date|date('c') }}">{{ row.date|date('d/m/Y H:i') }}</time></td>
-                                        <td>{{ row.kind }}</td>
-                                        <td>
-                                            <span class="badge {{ row.status_class }}">{{ row.status }}</span>
-                                            <span class="text-muted">{{ '%turns% turn(s), %duration% s'|trans({ '%turns%': row.turns, '%duration%': row.duration }, 'openstudio_cms') }}</span>
-                                            {% if row.details %}
-                                                <span class="text-muted small d-block" data-testid="cms-content-history-details">{{ row.details }}</span>
-                                            {% endif %}
-                                            {% if row.error %}
-                                                <details class="small"><summary>{{ 'Details'|trans({}, 'openstudio_cms') }}</summary><p class="mb-0 cms-content__history-break">{{ row.error }}</p></details>
-                                            {% endif %}
-                                            {% if row.left_out is not empty %}
-                                                <details class="small" data-testid="cms-content-history-left-out">
-                                                    <summary class="text-warning-emphasis">{{ '%count% thing(s) of the brief left out'|trans({ '%count%': row.left_out|length }, 'openstudio_cms') }}</summary>
-                                                    <ul class="mb-0">
-                                                        {% for sentence in row.left_out %}
-                                                            <li class="cms-content__history-break">{{ sentence }}</li>
-                                                        {% endfor %}
-                                                    </ul>
-                                                </details>
-                                            {% endif %}
-                                            {% if row.pages is not empty %}
-                                                <details class="small" data-testid="cms-content-history-pages">
-                                                    <summary>{{ '%count% web page(s) read'|trans({ '%count%': row.pages|length }, 'openstudio_cms') }}</summary>
-                                                    <ul class="list-unstyled mb-0">
-                                                        {% for page in row.pages %}
-                                                            <li>
-                                                                <span class="cms-content__history-break">{{ page.url }}</span>
-                                                                {% if not page.read %}
-                                                                    <span class="text-danger">{{ 'not read (%error%)'|trans({ '%error%': page.error }, 'openstudio_cms') }}</span>
-                                                                {% elseif page.tokens is null %}
-                                                                    <span class="text-muted">{{ 'not counted'|trans({}, 'openstudio_cms') }}</span>
-                                                                {% else %}
-                                                                    <span class="text-muted">{{ '%tokens% tokens a reading'|trans({ '%tokens%': page.tokens|number_format(0, '.', ' ') }, 'openstudio_cms') }}</span>
-                                                                {% endif %}
-                                                            </li>
-                                                        {% endfor %}
-                                                    </ul>
-                                                    <p class="text-muted mb-0">{{ 'Included in the tokens and the cost of the call. The text of a page read stays in the conversation and is sent again at each following turn.'|trans({}, 'openstudio_cms') }}</p>
-                                                </details>
-                                            {% endif %}
-                                        </td>
-                                        <td class="text-end text-nowrap">{% if row.cost is not null %}{{ row.cost }} USD{% endif %}</td>
-                                    </tr>
+                                    </li>
                                 {% endfor %}
-                            </tbody>
-                        </table>
+                            </ol>
+                        </section>
+                        {% else %}
+                            <p class="text-muted small mt-2 mb-0" data-testid="cms-content-sections-none">{{ 'The draft has no section yet.'|trans({}, 'openstudio_cms') }}</p>
+                        {% endif %}
+
+                    {# A language written by hand is followed once tied to the
+                       language it translates. #}
+                    {% if not translation and subject.hasContent and subject.translationSources is not empty and may_change %}
+                        <section class="cms-content__section" data-testid="cms-content-translation-attach">
+                            <h2 class="cms-content__heading">{{ 'Translation'|trans({}, 'openstudio_cms') }}</h2>
+                            <p class="text-muted small">{{ 'If this language translates another one, say which, to be told when that one changes.'|trans({}, 'openstudio_cms') }}</p>
+                            <form method="post" action="{{ subject.url('translation') }}" class="d-flex flex-wrap gap-2 align-items-end">
+                                <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                <div>
+                                    <label class="form-label small" for="cms-content-translation-source">{{ 'Translates'|trans({}, 'openstudio_cms') }}</label>
+                                    <select class="form-select form-select-sm" id="cms-content-translation-source" name="source">
+                                        {% for source in subject.translationSources %}
+                                            <option value="{{ source.locale }}">{{ source.label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Follow its changes'|trans({}, 'openstudio_cms') }}</button>
+                            </form>
+                        </section>
                     {% endif %}
-                </section>
+                    </div>
+
+                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-drafts" aria-labelledby="cms-content-tab-drafts" data-cms-pane="drafts" hidden>
+                    {# The drafts a generation replaced: one is put back from here,
+                       the current draft kept in its place. #}
+                    {% if subject.previousDrafts is not empty and may_change %}
+                        <section class="cms-content__section" data-testid="cms-content-previous-drafts">
+                            <h2 class="cms-content__heading">{{ 'Previous drafts'|trans({}, 'openstudio_cms') }}</h2>
+                            <p class="text-muted small">{{ 'The drafts the generator replaced, the latest first. Putting one back keeps the current draft here in turn.'|trans({}, 'openstudio_cms') }}</p>
+                            <ul class="list-unstyled mb-0 cms-content__drafts">
+                                {% for draft in subject.previousDrafts %}
+                                    <li class="cms-content__draft">
+                                        <time datetime="{{ draft.date|date('c') }}">{{ draft.date|date('d/m/Y H:i') }}</time>
+                                        <span class="text-muted">{{ '%count% section(s)'|trans({ '%count%': draft.sections }, 'openstudio_cms') }}</span>
+                                        <form method="post" action="{{ subject.url('restore') }}" data-cms-restore data-testid="cms-content-restore-{{ draft.id }}">
+                                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+                                            <input type="hidden" name="revision" value="{{ draft.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{ 'Put it back'|trans({}, 'openstudio_cms') }}
+                                            </button>
+                                        </form>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    {% endif %}
+                        {% if subject.previousDrafts is empty or not may_change %}
+                            <p class="text-muted small mt-2 mb-0" data-testid="cms-content-drafts-none">{{ 'No draft was replaced yet: each request to the generator keeps the draft it replaces here.'|trans({}, 'openstudio_cms') }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if brief_at_foot or change_at_foot %}
+                    <div class="cms-content__panel-foot cms-thread__foot" data-cms-pane-foot="thread" data-testid="{{ brief_at_foot ? 'cms-content-brief' : 'cms-content-change' }}"{% if opened_tab != 'thread' %} hidden{% endif %}>
+                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_thread_input.html.twig') }}
+                    </div>
+                {% endif %}
             </aside>
 
             <div class="cms-content__preview">

@@ -15,6 +15,9 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- The content screen of a page and of a catalogue item shows the thread of its writing in place of the change form and of
+  the history table (ADR 23 of the bundle): the brief, the requests and what the model replied, in three tabs with the
+  sections and the previous drafts, and an input at the foot that asks for a change of the whole draft or of one section.
 - The guardrail of a joined file judges the request as the last message of the user, whenever the last message is the
   user's: the earlier turns of the thread of a page, sent before a change asked (ADR 23 of the bundle), no longer read as an
   answer of the model that would skip the judge. A correction of a generation already judged finds its verdict without a

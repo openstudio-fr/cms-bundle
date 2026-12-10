@@ -17,7 +17,10 @@ namespace OpenStudio\CmsBundle\Tests\Contract\Admin;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
@@ -74,6 +77,8 @@ trait ContentScreenContract
     abstract protected function generationHistory(): GenerationHistory;
 
     abstract protected function generationTargets(): GenerationTargets;
+
+    abstract protected function generationLedger(): GenerationLedger;
 
     /** The HTML the page holds online in the language of the editor, none when nothing was published. */
     abstract protected function publishedHtml(int $pageId): ?string;
@@ -491,6 +496,52 @@ trait ContentScreenContract
 
         self::assertNotSame(['intro', 'end'], $this->draftSectionIds($id, $other));
         self::assertSame(['intro', 'end'], $this->draftSectionIds($id, $first));
+    }
+
+    public function testThePanelShowsTheThreadSinceTheLatestBriefThenTheSectionsThenTheDrafts(): void
+    {
+        $id = $this->givenContentPage('Fil', [$this->intro('Un texte.'), new Section('contact', 'cms:richtext', ['html' => '<h2>Contact</h2><p>Écrire.</p>'])]);
+        $target = $this->generationTargets()->forPage($id, $this->locale());
+        $turn = fn (string $kind, string $status, ?array $brief, ?string $reply = null, array $changed = [], ?string $stopReason = null): int => $this->generationLedger()->add(new LedgerValues(
+            targetType: $target->type,
+            targetId: $target->id,
+            locale: $this->locale(),
+            kind: $kind,
+            status: $status,
+            prompt: GenerationHistory::KIND_MANUAL === $kind ? 'Section "contact" edited by hand.' : 'prompt',
+            brief: null === $brief ? null : json_encode($brief, \JSON_THROW_ON_ERROR),
+            stopReason: $stopReason,
+            reply: $reply,
+            changedSections: [] === $changed ? null : json_encode($changed, \JSON_THROW_ON_ERROR),
+        ));
+        $turn(GenerationRequest::KIND_BRIEF, GenerationHistory::STATUS_DONE, ['text' => 'Un ancien brief.']);
+        $brief = $turn(GenerationRequest::KIND_BRIEF, GenerationHistory::STATUS_DONE, ['text' => 'Une page qui présente l’atelier.', 'tone' => 'chaleureux', 'audience' => null], 'J’ai écrit la page en deux sections.', ['intro', 'contact']);
+        $byHand = $turn(GenerationHistory::KIND_MANUAL, GenerationHistory::STATUS_DONE, null, null, ['contact']);
+        $section = $turn(GenerationRequest::KIND_SECTION, GenerationHistory::STATUS_DONE, ['text' => 'Plus court.', 'section' => 'intro'], null, ['intro']);
+        $refused = $turn(GenerationRequest::KIND_REVISION, GenerationHistory::STATUS_REFUSED, ['text' => 'Mets les tarifs en tableau.'], stopReason: 'refusal');
+
+        $screen = $this->openScreen($this->contentUrl($id));
+        $thread = $screen->filterXPath('//*[@data-testid="cms-content-thread"]');
+
+        self::assertSame(
+            [$brief, $byHand, $section, $refused],
+            $thread->filterXPath('.//li[starts-with(@data-testid, "cms-thread-turn-")]')->each(static fn (Crawler $turn): int => (int) substr((string) $turn->attr('data-testid'), \strlen('cms-thread-turn-'))),
+            'The turns since the latest brief that wrote a draft, oldest first: the brief before it is not shown.',
+        );
+        self::assertSame('Une page qui présente l’atelier.', $thread->filterXPath('.//*[@data-testid="cms-content-brief-recall"]')->text(), 'The thread opens on the brief.');
+        self::assertStringContainsString('chaleureux', $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-turn-%d"]', $brief))->text(), 'with its tone.');
+        self::assertSame('J’ai écrit la page en deux sections.', trim($thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-reply-%d"]/p', $brief))->text()), 'What the model told the editor follows.');
+        self::assertSame(['intro', 'contact'], $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-changed-%d"]//button', $brief))->each(static fn (Crawler $button): string => (string) $button->attr('data-cms-show-section')), 'with the sections the turn changed, each shown in the preview from there.');
+        self::assertSame(['contact'], $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-turn-%d"]//button', $byHand))->each(static fn (Crawler $button): string => (string) $button->attr('data-cms-show-section')), 'A change by hand is a note that names its section.');
+        self::assertStringContainsString('Intro', $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-turn-%d"]//*[contains(@class, "cms-thread__chip")]', $section))->text(), 'A request on a section names it.');
+        self::assertNotSame('', trim($thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-reply-%d"]/p', $section))->text()), 'A turn done without a reply still says it was done.');
+        self::assertStringContainsString('declined', $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-reply-%d"]', $refused))->text(), 'A turn that wrote nothing says why.');
+
+        self::assertSame(['thread', 'sections', 'drafts'], $screen->filterXPath('//*[@role="tablist"]/*[@role="tab"]')->each(static fn (Crawler $tab): string => (string) $tab->attr('data-cms-tab')), 'The panel has three tabs.');
+        self::assertSame('3', $screen->filterXPath('//*[@data-testid="cms-content-tab-thread"]/span')->text(''), 'The thread counts the requests, not the changes by hand.');
+        self::assertSame('2', $screen->filterXPath('//*[@data-testid="cms-content-tab-sections"]/span')->text(''));
+        self::assertSame(1, $screen->filterXPath('//*[@data-cms-pane="sections"]//*[@data-testid="cms-content-sections"]')->count(), 'The sections are a tab of their own.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-cms-pane="drafts"][@hidden]')->count(), 'Only one tab is shown at a time.');
     }
 
     public function testAPageThatDoesNotExistHasNoEditor(): void

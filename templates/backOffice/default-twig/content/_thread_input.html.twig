@@ -1,0 +1,56 @@
+{#
+    The input of the thread, fixed at the foot of the panel (ADR 23). On a
+    draft with no section, the message is the brief that writes it; then each
+    message is a change of the whole draft, or of one section once the editor
+    aims at it (the script enables the field `section` and posts to the route
+    of a section). Ctrl+Enter sends.
+#}
+{% if brief_at_foot %}
+    {% form_theme brief_form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+    {{ form_start(brief_form, { attr: { 'data-cms-generate': '', 'data-cms-thread-form': '', novalidate: 'novalidate', class: 'cms-thread__form' } }) }}
+        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+        {{ form_row(brief_form.text, { label: 'The brief'|trans({}, 'openstudio_cms'), label_attr: { class: 'cms-thread__label' }, row_attr: { class: 'mb-0' }, attr: { rows: 5, placeholder: 'Who it is for, what it has to say, what the visitor should do next. Facts, figures and names you want in it: the generator invents none.', 'data-cms-thread-text': '' } }) }}
+        <div class="cms-thread__pair">
+            {{ form_row(brief_form.tone, { row_attr: { class: 'mb-0' } }) }}
+            {{ form_row(brief_form.audience, { row_attr: { class: 'mb-0' } }) }}
+        </div>
+        <details class="cms-thread__file">
+            <summary><i class="bi bi-paperclip" aria-hidden="true"></i> {{ 'Join a file'|trans({}, 'openstudio_cms') }}</summary>
+            {{ form_row(brief_form.reference, { row_attr: { class: 'mb-0' }, attr: { 'data-testid': 'cms-content-brief-reference' } }) }}
+        </details>
+        <div class="cms-thread__actions">
+            <span class="cms-thread__hint">{{ 'Ctrl+Enter sends'|trans({}, 'openstudio_cms') }}</span>
+            <button type="submit" class="btn btn-sm btn-primary" data-testid="cms-content-generate"{% if not may_generate %} disabled{% endif %}>
+                <i class="bi bi-stars" aria-hidden="true"></i> {{ 'Write the draft'|trans({}, 'openstudio_cms') }}
+            </button>
+        </div>
+    {{ form_end(brief_form) }}
+{% else %}
+    {% form_theme change_form with cms_admin_form_themes|merge(['@OpenStudioCms/backOffice/default-twig/content/_reference_file_theme.html.twig']) only %}
+    {{ form_start(change_form, { attr: { 'data-cms-generate': '', 'data-cms-thread-form': '', novalidate: 'novalidate', class: 'cms-thread__form'}|merge(change_form.section is defined ? { 'data-cms-section-action': subject.offered('section') } : {}) }) }}
+        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+        {% if change_form.section is defined %}
+            <p class="cms-thread__aim" data-cms-aim hidden>
+                <span class="cms-thread__chip">
+                    <i class="bi bi-bullseye" aria-hidden="true"></i>
+                    <span data-cms-aim-name></span>
+                    <button type="button" class="btn-close" data-cms-aim-clear aria-label="{{ 'Aim at the whole page'|trans({}, 'openstudio_cms') }}"></button>
+                </span>
+            </p>
+            {{ form_widget(change_form.section, { attr: { disabled: 'disabled', 'data-cms-aim-section': '' } }) }}
+        {% endif %}
+        {{ form_row(change_form.text, { label: 'Your request'|trans({}, 'openstudio_cms'), label_attr: { class: 'visually-hidden' }, row_attr: { class: 'mb-0' }, attr: { rows: 3, placeholder: 'Make the opening shorter, add a question about delivery, swap the figures for…', 'data-cms-thread-text': '' } }) }}
+        <details class="cms-thread__file">
+            <summary><i class="bi bi-paperclip" aria-hidden="true"></i> {{ 'Join a file'|trans({}, 'openstudio_cms') }}</summary>
+            {{ form_row(change_form.reference, { row_attr: { class: 'mb-0' }, attr: { 'data-testid': 'cms-content-change-reference' } }) }}
+        </details>
+        <div class="cms-thread__actions">
+            <span class="cms-thread__hint">{{ (change_form.section is defined ? 'Aim at a section from the preview · Ctrl+Enter sends' : 'Ctrl+Enter sends')|trans({}, 'openstudio_cms') }}</span>
+            <button type="submit" class="btn btn-sm btn-primary" data-testid="cms-content-revise">
+                <i class="bi bi-send" aria-hidden="true"></i> {{ 'Send'|trans({}, 'openstudio_cms') }}
+            </button>
+        </div>
+    {{ form_end(change_form) }}
+{% endif %}
