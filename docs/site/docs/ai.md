@@ -162,6 +162,16 @@ The generators are in the core and wired on a Symfony host: the generator of the
 - **The tools of a page** are the tools of the core above: `search_products` and `search_categories` belong to a shop. The checker of a generated document finds no view of the theme served at an address of its own name (`FrontTheme::servesView()` is false): a link to such an address is a broken link.
 - **The sample of a component** names no product, category nor folder (`Generation\Component\CatalogueSamples` is `NoCatalogueSamples`): only the forms and the menus of the site.
 
+## The thread of a page
+
+A page is written as a conversation ([ADR 23](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/adr/0023-a-page-is-written-as-a-conversation.md)): the brief and the requests that follow it are one thread per page and language, shown on the content editor (see [Back office](back-office.md)). Each turn is one call, a change of the whole draft or of one section.
+
+- **What a turn sends.** Before the prompt of a change, the earlier requests of the thread and the replies of the model, as user and assistant messages: the 10 most recent turns and 6,000 characters at most (`Generation\Thread\ThreadHistory::TURNS` and `CHARACTERS`). An older turn that does not fit whole ends the history; the most recent one is cut to fit rather than left out. Changes made by hand are not sent, and past documents never are: the current draft is the state. A turn with no reply, or one that wrote nothing, is sent with a short stand-in, because a provider refuses an empty assistant message.
+- **What the model answers.** The output schemas `cms_page` and `cms_section` take an optional `reply`, what the model did and what it could not do, cut to 600 characters (`Content\DocumentSchema::REPLY_LENGTH`). A platform of your own that writes pages may leave it out.
+- **What the server works out.** The sections a turn changed, between the draft before it and the draft after it, whatever the reply says, and for the changes made by hand too.
+- **Where it is kept.** The ledger `cms_page_generation`, in the nullable columns `reply` and `changed_sections` (see [Upgrading](upgrading.md)). The thread is read by `Generation\GenerationHistory::thread()`: the rows since the latest brief that wrote a draft, 200 rows at most.
+- **What a turn costs.** Measured on a thread of eight turns written with `claude-opus-5-5` (a brief, five changes of the whole draft, two of a section): a change read 17,000 to 18,000 tokens, most of them the instructions and the draft; the history was 800 to 3,100 characters, under a thousand tokens. A turn that calls tools (a brief, a change that reads the site) makes two or three calls and reads about three times as much. After seven turns the history used half of its 6,000 characters.
+
 ## Try it without a key
 
 The demonstration application takes its AI from the variable `DEMO_AI`. Without it the demonstration has no generator.
