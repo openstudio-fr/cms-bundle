@@ -69,7 +69,7 @@ final class TheliaCmsGapScriptTest extends TestCase
 
     public function testAfterTheCutoverATagOfTheMaintenanceBranchIsReportedAndOneOfTheMirrorIsNot(): void
     {
-        $gap = $this->gap(['THELIACMS_BRANCHES' => '2.x']);
+        $gap = $this->gap(['THELIACMS_BRANCHES' => false]);
 
         self::assertSame(1, $gap->getExitCode(), 'A release of 2.x older than a week fails the job.');
         self::assertStringContainsString('not merged after 7 days: 2.0.1.', $gap->getOutput());
@@ -80,7 +80,7 @@ final class TheliaCmsGapScriptTest extends TestCase
 
     public function testBeforeTheCutoverMainAndTheMaintenanceBranchAreBothWatched(): void
     {
-        $gap = $this->gap(['THELIACMS_BRANCHES' => false, 'MAX_AGE_DAYS' => '100000']);
+        $gap = $this->gap(['THELIACMS_BRANCHES' => 'main 2.x', 'MAX_AGE_DAYS' => '100000']);
 
         self::assertSame(0, $gap->getExitCode(), $gap->getErrorOutput().$gap->getOutput());
         self::assertStringContainsString('| `main` | 1 | 1 | clean |', $this->summary());

@@ -5,18 +5,18 @@
 # within the week (docs/plans/standalone-bundle.md, "While the work lasts"). The real merge is done by hand, with the
 # test suites, never by this script.
 #
-# The branches watched are THELIACMS_BRANCHES: `main` until the cutover of step 9, then the maintenance branch `2.x`
-# alone (after the cutover, `main` of TheliaCMS is the mirror of this repository, and a fix of 2.x released over there
-# is merged here by hand like any release before it). A release counts when its tag is in the history of a watched
-# branch; a watched branch TheliaCMS does not have is reported as absent.
+# The branches watched are THELIACMS_BRANCHES: the maintenance branch `2.x` since the cutover of step 9 (`main` too
+# before it; since the cutover, `main` of TheliaCMS is the mirror of this repository, and a fix of 2.x released over
+# there is merged here by hand like any release before it). A release counts when its tag is in the history of a
+# watched branch; a watched branch TheliaCMS does not have is reported as absent.
 #
 # Usage: .github/scripts/theliacms-gap.sh [<ref of this repository, HEAD by default>]
-# Environment: THELIACMS_URL, THELIACMS_BRANCHES ("main 2.x"), MAX_AGE_DAYS (7), GITHUB_STEP_SUMMARY (stdout when unset).
+# Environment: THELIACMS_URL, THELIACMS_BRANCHES ("2.x"), MAX_AGE_DAYS (7), GITHUB_STEP_SUMMARY (stdout when unset).
 set -euo pipefail
 
 ref="${1:-HEAD}"
 url="${THELIACMS_URL:-https://github.com/thelia-modules/TheliaCMS.git}"
-branches="${THELIACMS_BRANCHES:-main 2.x}"
+branches="${THELIACMS_BRANCHES:-2.x}"
 max_age_days="${MAX_AGE_DAYS:-7}"
 summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 
