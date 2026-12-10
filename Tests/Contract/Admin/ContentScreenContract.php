@@ -16,6 +16,8 @@ namespace OpenStudio\CmsBundle\Tests\Contract\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
@@ -68,6 +70,10 @@ trait ContentScreenContract
     abstract protected function pageWriter(): CmsPageWriter;
 
     abstract protected function adminPages(): CmsPageAdminRepository;
+
+    abstract protected function generationHistory(): GenerationHistory;
+
+    abstract protected function generationTargets(): GenerationTargets;
 
     /** The HTML the page holds online in the language of the editor, none when nothing was published. */
     abstract protected function publishedHtml(int $pageId): ?string;
@@ -124,6 +130,7 @@ trait ContentScreenContract
         self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-content-add-cms:richtext'));
 
         self::assertSame(['intro', 'richtext'], $this->draftSectionIds($id));
+        self::assertSame(['richtext'], $this->changedByTheLatestTurn($id), 'The turn by hand names the section it added.');
         self::assertStringContainsString('<h2>', (string) $this->draftSection($id, 'richtext')?->props['html'], 'The section holds the example of its component.');
         self::assertStringContainsString('data-cms-section="richtext"', (string) $this->draftHtml($id), 'The draft is drawn again with it.');
         self::assertSame($this->contentUrl($id), $this->lastLocation(), 'The editor comes back to its screen, in the language edited.');
@@ -149,6 +156,7 @@ trait ContentScreenContract
 
         self::assertSame('<h2>Après</h2><p>Un texte <strong>corrigé</strong>.</p>', $this->draftSection($id, 'intro')?->props['html']);
         self::assertSame('<p>Contact</p>', $this->draftSection($id, 'contact')?->props['html'], 'The other sections are kept.');
+        self::assertSame(['intro'], $this->changedByTheLatestTurn($id), 'The turn by hand names the section it changed.');
         self::assertStringContainsString('Après', (string) $this->draftHtml($id), 'The draft is drawn again.');
         self::assertSame($this->contentUrl($id), $this->lastLocation());
         self::assertStringContainsString('Après', $this->followTheRedirect()->filterXPath('//*[@data-testid="cms-content-sections"]//li[@data-section="intro"]')->text(''));
@@ -163,6 +171,7 @@ trait ContentScreenContract
         self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-section-move-down-end"]')->count(), 'The last has nowhere to go down to.');
         self::assertSame(302, $this->postForm($screen, 'cms-section-move-down-intro'));
         self::assertSame(['faq', 'intro', 'end'], $this->draftSectionIds($id));
+        self::assertSame([], $this->changedByTheLatestTurn($id), 'A section moved is not a section changed.');
 
         self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-section-move-up-end'));
         self::assertSame(['faq', 'end', 'intro'], $this->draftSectionIds($id));
@@ -178,6 +187,7 @@ trait ContentScreenContract
         self::assertCount(3, $ids);
         self::assertSame('intro', $ids[0]);
         self::assertSame('end', $ids[2], 'The copy comes right after the original.');
+        self::assertSame([$ids[1]], $this->changedByTheLatestTurn($id), 'The turn by hand names the copy.');
         self::assertSame($this->draftSection($id, 'intro')?->props, $this->draftSection($id, $ids[1])?->props, 'It holds the same props.');
     }
 
@@ -188,6 +198,7 @@ trait ContentScreenContract
         self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-section-remove-intro'));
 
         self::assertSame(['end'], $this->draftSectionIds($id));
+        self::assertSame(['intro'], $this->changedByTheLatestTurn($id), 'The turn by hand names the section it removed.');
         self::assertStringNotContainsString('Un texte', (string) $this->draftHtml($id));
         self::assertSame(0, $this->followTheRedirect()->filterXPath('//*[@data-testid="cms-content-sections"]//li[@data-section="intro"]')->count());
     }
@@ -742,6 +753,19 @@ trait ContentScreenContract
         self::assertNotNull($page);
 
         return $this->adminPages()->draftDocument($page, $locale ?? $this->locale())?->section($section);
+    }
+
+    /**
+     * The sections the latest turn of the thread of the page changed.
+     *
+     * @return list<string>
+     */
+    private function changedByTheLatestTurn(int $id): array
+    {
+        $turns = $this->generationHistory()->thread($this->generationTargets()->forPage($id, $this->locale()), $this->locale())->turns;
+        self::assertNotSame([], $turns, 'The change by hand is a turn of the thread.');
+
+        return $turns[\count($turns) - 1]->changedSections;
     }
 
     /** @return list<string> */

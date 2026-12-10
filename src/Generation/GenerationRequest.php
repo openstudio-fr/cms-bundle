@@ -135,6 +135,25 @@ final readonly class GenerationRequest
     }
 
     /**
+     * Whether the call is a turn of the thread of the page (ADR 23): a brief,
+     * a change on the whole document or on one section. The answer may then
+     * say to the editor what it did.
+     */
+    public function isTurn(): bool
+    {
+        return \in_array($this->kind, [self::KIND_BRIEF, self::KIND_REVISION, self::KIND_SECTION], true);
+    }
+
+    /**
+     * Whether the past turns of the thread go to the model before the
+     * request: for a change asked, not for a brief, which opens a new thread.
+     */
+    public function followsTheThread(): bool
+    {
+        return \in_array($this->kind, [self::KIND_REVISION, self::KIND_SECTION], true);
+    }
+
+    /**
      * Whether the answer may propose the title and the description search
      * engines show: for a page written from a brief or a page translated, not
      * for an item of the catalogue, whose meta fields belong to the core.
