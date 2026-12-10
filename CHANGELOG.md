@@ -21,6 +21,22 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   `Generation\Thread\GenerationThread` of `ThreadTurn`s since the latest brief that wrote a draft, oldest first, each with
   what was asked, the section it was about, the reply, what was left out and the sections changed; a change by hand is a
   turn with its note. Translations and texts of a field are not turns. `GenerationHistoryContract` plays it.
+- A page is written as a conversation, on the server side (ADR 23): a brief, a change on the whole draft and a change on one
+  section ask the model for an optional `reply` (600 characters at most, cut past it), kept in the ledger with the ids of the
+  sections the call changed, worked out against the draft it was given (`Generation\Thread\ChangedSections`); a change by
+  hand keeps the sections it changed too (`GenerationHistory::recordManual()` takes them as its last argument). A change
+  asked sends the earlier requests and replies of the thread before its prompt, as messages of the user and of the
+  assistant, 10 turns and 6 000 characters at most, the most recent kept (`Generation\Thread\ThreadHistory`); the prompt
+  says the draft prevails over them, and that a file joined belongs to this request alone. The request of a section names
+  its section in the JSON of the brief (`section`). The screens show none of it yet.
+
+### Changed
+
+- The judge of a joined file reads the request as the last message of the user, and judges every request whose last message
+  is the user's: an earlier turn of a thread before the request is no longer read as a turn the model answered, which
+  would have let a file joined to a change go unjudged. A correction of a generation already judged finds the verdict of its
+  call (by correlation id and files) and makes no call. `ReferenceFileJudge::judge()` names its second argument
+  `$awaitsTheModel`; `ReferenceFileJudge::awaitsTheModel()` says it from the roles of the messages.
 
 ## [1.0.2] - 2026-12-09
 

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Admin;
 
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -255,6 +257,22 @@ final class ContentScreenTest extends WebTestCase
         putenv('DEMO_AI=mock');
         $this->startScreenHost();
         $this->clean();
+    }
+
+    protected function generationHistory(): GenerationHistory
+    {
+        $service = self::getContainer()->get(GenerationHistory::class);
+        self::assertInstanceOf(GenerationHistory::class, $service);
+
+        return $service;
+    }
+
+    protected function generationTargets(): GenerationTargets
+    {
+        $service = self::getContainer()->get(GenerationTargets::class);
+        self::assertInstanceOf(GenerationTargets::class, $service);
+
+        return $service;
     }
 
     protected function pageWriter(): CmsPageWriter

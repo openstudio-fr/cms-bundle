@@ -84,7 +84,7 @@ final class DemonstrationPlatform implements PlatformInterface
      */
     private function answer(array|string|object $input, array $options): ResultInterface
     {
-        $text = self::firstUserText($input);
+        $text = self::promptText($input);
         $schema = $options['response_format']['json_schema']['name'] ?? null;
         $json = $options['response_format']['json_schema']['schema'] ?? [];
 
@@ -111,11 +111,12 @@ final class DemonstrationPlatform implements PlatformInterface
     }
 
     /**
-     * The first message of the user that is not an untrusted text wrapped by the port: the prompt of the generator.
+     * The last message of the user that is not an untrusted text wrapped by the port: the prompt of the generator,
+     * which follows the earlier turns of the thread of a page when there are some.
      *
      * @param array<mixed>|string|object $input
      */
-    private static function firstUserText(array|string|object $input): string
+    private static function promptText(array|string|object $input): string
     {
         if (\is_string($input)) {
             return $input;
@@ -125,13 +126,15 @@ final class DemonstrationPlatform implements PlatformInterface
             return '';
         }
 
+        $prompt = '';
+
         foreach ($input->getMessages() as $message) {
             if ($message instanceof UserMessage && !$message->getMetadata()->has(UntrustedEnvelope::MESSAGE_MARK)) {
-                return (string) $message->asText();
+                $prompt = (string) $message->asText();
             }
         }
 
-        return '';
+        return $prompt;
     }
 
     /**
@@ -286,6 +289,7 @@ final class DemonstrationPlatform implements PlatformInterface
             'og_title' => $subject,
             'og_description' => self::shortened(self::sentence($brief), 150),
             'fields' => '{}',
+            'reply' => $english ? 'This is the demonstration platform: the page is written from the request, word for word.' : 'Ceci est la plateforme de démonstration : la page est écrite à partir de la demande, mot pour mot.',
         ];
 
         foreach ($asked as $key => $value) {
@@ -293,8 +297,6 @@ final class DemonstrationPlatform implements PlatformInterface
                 $document[$key] = $value;
             }
         }
-
-        unset($english);
 
         return $document;
     }

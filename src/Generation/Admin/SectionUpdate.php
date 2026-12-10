@@ -20,6 +20,7 @@ use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionAppearance;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\Thread\ChangedSections;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -95,7 +96,7 @@ final readonly class SectionUpdate
             return $exception->translated($this->translator);
         }
 
-        $this->history->recordManual($subject->target, $subject->locale, $document->toJson(), \sprintf('Section "%s" edited by hand.', $section->id));
+        $this->history->recordManual($subject->target, $subject->locale, $document->toJson(), \sprintf('Section "%s" edited by hand.', $section->id), ChangedSections::between($current, $document));
 
         return [];
     }
@@ -124,7 +125,7 @@ final readonly class SectionUpdate
             return $exception->translated($this->translator);
         }
 
-        $this->history->recordManual($subject->target, $subject->locale, $document->toJson(), \sprintf('Section "%s" removed by hand.', $section->id));
+        $this->history->recordManual($subject->target, $subject->locale, $document->toJson(), \sprintf('Section "%s" removed by hand.', $section->id), ChangedSections::between($current, $document));
 
         return [];
     }
@@ -163,7 +164,7 @@ final readonly class SectionUpdate
 
         $this->history->recordManual($subject->target, $subject->locale, $document->toJson(), $dropped
             ? \sprintf('Section "%s" moved to rank %d by hand.', $section->id, (int) $position + 1)
-            : \sprintf('Section "%s" moved %s by hand.', $section->id, $direction));
+            : \sprintf('Section "%s" moved %s by hand.', $section->id, $direction), ChangedSections::between($current, $document));
 
         return [];
     }
@@ -210,7 +211,7 @@ final readonly class SectionUpdate
             return $exception->translated($this->translator);
         }
 
-        $this->history->recordManual($subject->target, $subject->locale, $document->toJson(), \sprintf('Section "%s" added by hand (%s).', $section->id, $name));
+        $this->history->recordManual($subject->target, $subject->locale, $document->toJson(), \sprintf('Section "%s" added by hand (%s).', $section->id, $name), ChangedSections::between($current, $document));
 
         return [];
     }
@@ -245,7 +246,7 @@ final readonly class SectionUpdate
             return $exception->translated($this->translator);
         }
 
-        $this->history->recordManual($subject->target, $subject->locale, $document->toJson(), \sprintf('Section "%s" duplicated by hand as "%s".', $section->id, $copy->id));
+        $this->history->recordManual($subject->target, $subject->locale, $document->toJson(), \sprintf('Section "%s" duplicated by hand as "%s".', $section->id, $copy->id), ChangedSections::between($current, $document));
 
         return [];
     }

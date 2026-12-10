@@ -101,3 +101,15 @@ unchanged.
 - **The section a request was about** is kept with the text of the request
   (key `section` of the JSON of the brief), so a section turn that changed
   nothing still names its section.
+- **What counts as a change of a section.** A section is changed when it is
+  new, when its component, props or appearance differ (the keys of an
+  object in any order), or when it is gone; the ids of the sections gone
+  come after the others. A section moved and otherwise kept is not changed.
+  A brief changes every section it writes.
+- **The judge of a joined file reads the last request.** It ran on a
+  request with no assistant message, and read the first message of the
+  user. With the history, a change asked with a file would have gone
+  unjudged, and the judge would have read the oldest turn. The judge now
+  runs on every request whose last message is the user's and reads that
+  message; a correction of a call already judged (same correlation id,
+  same files) takes the verdict given on its first turn and makes no call.

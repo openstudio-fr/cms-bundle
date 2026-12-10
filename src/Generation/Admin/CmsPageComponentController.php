@@ -35,6 +35,7 @@ use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudging;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
+use OpenStudio\CmsBundle\Generation\Thread\ChangedSections;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
 use OpenStudio\CmsBundle\Locale\EditedLocale;
@@ -209,7 +210,7 @@ final readonly class CmsPageComponentController
             return new RedirectResponse($screen);
         }
 
-        $this->log->recordManual($this->targets->forPage($page->id, $locale), $locale, $document->toJson(), \sprintf('Section "%s" added from the component prototyped on this page (%s).', $section->id, $component->name()));
+        $this->log->recordManual($this->targets->forPage($page->id, $locale), $locale, $document->toJson(), \sprintf('Section "%s" added from the component prototyped on this page (%s).', $section->id, $component->name()), ChangedSections::between($current, $document));
         $this->support->flash($request, 'success', $this->support->translate('"%label%" is a prototype of this site, added at the end of the draft with example text: edit it by hand. CMS > Components keeps it for the whole site.', ['%label%' => $component->label]));
 
         return new RedirectResponse($screen);

@@ -39,6 +39,9 @@ final readonly class DocumentSchema
     /** How long the title of a translated page and its sharing title may be (the width of their columns): past it, a generated one is ignored. */
     public const int HEADER_TITLE_LENGTH = 255;
 
+    /** How long what the model tells the editor of a turn may be (ADR 23): past it, it is cut. */
+    public const int REPLY_LENGTH = 600;
+
     public function __construct(
         private SectionCatalog $catalog,
     ) {
@@ -89,10 +92,12 @@ final readonly class DocumentSchema
      * @param bool         $withHeader whether the answer may also carry the header of
      *                                 the page in its language: title, summary,
      *                                 description and the two texts of a sharing card
+     * @param bool         $withReply  whether the answer may say to the editor what it did, for a turn of the
+     *                                 thread of a page (ADR 23)
      *
      * @return array<string, mixed>
      */
-    public function strict(array $kept = [], bool $withFields = false, bool $withSeo = false, bool $withHeader = false): array
+    public function strict(array $kept = [], bool $withFields = false, bool $withSeo = false, bool $withHeader = false, bool $withReply = false): array
     {
         $names = $this->namesWith($kept);
 
@@ -117,6 +122,10 @@ final readonly class DocumentSchema
             'items' => ['type' => 'string'],
             'description' => 'Only when the page leaves out something the brief asked for: one short sentence each, in the language of the page, saying what is missing and why — an image the media library does not hold and the brief gives no https address of, a product the search does not find, a page that could not be read.',
         ];
+
+        if ($withReply) {
+            $schema['properties']['reply'] = self::reply();
+        }
 
         if ($withSeo) {
             $schema['properties']['meta_title'] = [
@@ -177,13 +186,33 @@ final readonly class DocumentSchema
      * `sections`, nothing around it. What a request to write one section again
      * is constrained with, the rest of the document staying what it is.
      *
-     * @param list<string> $kept components the site no longer offers that the document uses
+     * @param list<string> $kept      components the site no longer offers that the document uses
+     * @param bool         $withReply whether the answer may say to the editor what it did, beside the section
      *
      * @return array<string, mixed>
      */
-    public function strictSection(array $kept = []): array
+    public function strictSection(array $kept = [], bool $withReply = false): array
     {
-        return self::sectionItem($this->namesWith($kept));
+        $schema = self::sectionItem($this->namesWith($kept));
+
+        if ($withReply) {
+            $schema['properties']['reply'] = self::reply();
+        }
+
+        return $schema;
+    }
+
+    /**
+     * Optional, like `left_out`: a turn that has nothing to say says nothing.
+     *
+     * @return array<string, string>
+     */
+    private static function reply(): array
+    {
+        return [
+            'type' => 'string',
+            'description' => \sprintf('Optional: what you tell the editor about this request, in the language of the page, plain text of %d characters at most: what you did and what you could not do, in a few sentences. Never the content of the page again.', self::REPLY_LENGTH),
+        ];
     }
 
     /**

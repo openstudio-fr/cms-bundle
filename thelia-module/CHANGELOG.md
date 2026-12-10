@@ -13,6 +13,13 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   the editor for a turn of the thread of a page (ADR 23 of the bundle), and after it `changed_sections`, the ids of the
   sections the turn changed. The rows written before have neither. The update file can be played twice.
 
+### Changed
+
+- The guardrail of a joined file judges the request as the last message of the user, whenever the last message is the
+  user's: the earlier turns of the thread of a page, sent before a change asked (ADR 23 of the bundle), no longer read as an
+  answer of the model that would skip the judge. A correction of a generation already judged finds its verdict without a
+  new call.
+
 ## [3.0.0] - 2026-12-09
 
 ### What a theme or a module written for 2.x meets

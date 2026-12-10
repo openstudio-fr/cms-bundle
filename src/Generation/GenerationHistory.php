@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Generation;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
+use OpenStudio\CmsBundle\Generation\Thread\ChangedSections;
 use OpenStudio\CmsBundle\Generation\Thread\GenerationThread;
 use OpenStudio\CmsBundle\Generation\Thread\ThreadTurn;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -156,8 +157,10 @@ final readonly class GenerationHistory
      * A change made by hand on the document: no call, no cost, and a row all
      * the same, so the history reads in order and the next request starts
      * from the corrected text.
+     *
+     * @param list<string> $changedSections the ids of the sections the change touched (Thread\ChangedSections)
      */
-    public function recordManual(GenerationTarget $target, string $locale, string $document, string $note): int
+    public function recordManual(GenerationTarget $target, string $locale, string $document, string $note, array $changedSections = []): int
     {
         return $this->ledger->add(new LedgerValues(
             targetType: $target->type,
@@ -169,6 +172,7 @@ final readonly class GenerationHistory
             costUsd: '0.000000',
             document: $document,
             createdBy: $this->access->administratorId(),
+            changedSections: ChangedSections::json($changedSections),
         ));
     }
 

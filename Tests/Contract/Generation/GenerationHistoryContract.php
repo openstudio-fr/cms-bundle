@@ -271,14 +271,14 @@ trait GenerationHistoryContract
         $brief = $this->ledger()->add($this->turn($target, 'fr_FR', 'brief', 'done', 'Présenter l’atelier', reply: 'J’ai écrit six sections.', changedSections: '["intro","courses"]', leftOut: '["Les horaires"]'));
         $section = $this->ledger()->add($this->turn($target, 'fr_FR', 'section', 'done', 'Trois stages', askedSection: 'workshops', changedSections: '["workshops"]'));
         $silent = $this->ledger()->add($this->turn($target, 'fr_FR', 'revision', 'failed', 'Des tarifs en tableau'));
-        $byHand = $this->history()->recordManual($target, 'fr_FR', '{"sections":[]}', 'Section "prices" edited by hand.');
+        $byHand = $this->history()->recordManual($target, 'fr_FR', '{"sections":[]}', 'Section "prices" edited by hand.', ['prices']);
 
         $turns = $this->byId($this->history()->thread($target, 'fr_FR')->turns);
 
         self::assertSame(['Présenter l’atelier', null, 'J’ai écrit six sections.', ['intro', 'courses'], ['Les horaires'], false, null], $this->said($turns[$brief]));
         self::assertSame(['Trois stages', 'workshops', null, ['workshops'], [], false, null], $this->said($turns[$section]));
         self::assertSame(['Des tarifs en tableau', null, null, [], [], false, null], $this->said($turns[$silent]), 'A call that wrote nothing has no reply and changed nothing.');
-        self::assertSame([null, null, null, [], [], true, 'Section "prices" edited by hand.'], $this->said($turns[$byHand]), 'A change by hand asked nothing: its note says what was done.');
+        self::assertSame([null, null, null, ['prices'], [], true, 'Section "prices" edited by hand.'], $this->said($turns[$byHand]), 'A change by hand asked nothing: its note says what was done, and the section it changed.');
         self::assertSame(self::ADMINISTRATOR, $turns[$byHand]->entry->values->createdBy, 'A turn is signed.');
     }
 

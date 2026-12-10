@@ -21,6 +21,8 @@ use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerEntry;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerProgress;
 use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
+use OpenStudio\CmsBundle\Generation\Thread\ChangedSections;
+use OpenStudio\CmsBundle\Generation\Thread\GenerationThread;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\AdministratorNames;
 
@@ -53,11 +55,13 @@ final readonly class GenerationLog
     }
 
     /**
-     * @param float             $costUsd  what the requests of the call cost, as the core logged them
-     * @param int|null          $logId    the row of the usage log of the core written for the last request of the call, null when none was
-     * @param list<WebPageRead> $webPages the pages the call read, counted
-     * @param list<string>      $leftOut  what the answer says the page leaves out of the brief
-     * @param int|null          $rowId    the row begin() wrote for the call, completed here; a new row when null
+     * @param float             $costUsd         what the requests of the call cost, as the core logged them
+     * @param int|null          $logId           the row of the usage log of the core written for the last request of the call, null when none was
+     * @param list<WebPageRead> $webPages        the pages the call read, counted
+     * @param list<string>      $leftOut         what the answer says the page leaves out of the brief
+     * @param int|null          $rowId           the row begin() wrote for the call, completed here; a new row when null
+     * @param string|null       $reply           what the model told the editor (ADR 23)
+     * @param list<string>      $changedSections the ids of the sections the call changed in the draft it was given
      */
     public function record(
         GenerationRequest $request,
@@ -79,6 +83,8 @@ final readonly class GenerationLog
         ?Provenance $provenance = null,
         ?int $rowId = null,
         RunDetails $details = new RunDetails(),
+        ?string $reply = null,
+        array $changedSections = [],
     ): int {
         return $this->write($rowId, new LedgerValues(
             targetType: $request->target->type,
@@ -87,7 +93,7 @@ final readonly class GenerationLog
             kind: $request->kind,
             status: $status,
             prompt: $prompt,
-            brief: self::briefJson($request->brief),
+            brief: self::briefJson($request),
             model: $model,
             requestId: $requestId,
             logId: $logId,
@@ -110,6 +116,8 @@ final readonly class GenerationLog
             retries: $details->retries,
             tools: self::toolsJson($details),
             createdBy: $this->access->administratorId(),
+            reply: $reply,
+            changedSections: ChangedSections::json($changedSections),
         ));
     }
 
@@ -184,7 +192,7 @@ final readonly class GenerationLog
             kind: $request->kind,
             status: self::STATUS_RUNNING,
             prompt: $prompt,
-            brief: self::briefJson($request->brief),
+            brief: self::briefJson($request),
             costUsd: self::cost(0.0),
             createdBy: $this->access->administratorId(),
         ));
@@ -216,7 +224,7 @@ final readonly class GenerationLog
             kind: $request->kind,
             status: self::STATUS_RUNNING,
             prompt: $prompt,
-            brief: self::briefJson($request->brief),
+            brief: self::briefJson($request),
             costUsd: self::cost(0.0),
             createdBy: $this->access->administratorId(),
         ));
@@ -319,9 +327,17 @@ final readonly class GenerationLog
         return GenerationHistory::webPagesOf($row);
     }
 
-    public function recordManual(GenerationTarget $target, string $locale, string $document, string $note): int
+    /**
+     * @param list<string> $changedSections
+     */
+    public function recordManual(GenerationTarget $target, string $locale, string $document, string $note, array $changedSections = []): int
     {
-        return $this->history->recordManual($target, $locale, $document, $note);
+        return $this->history->recordManual($target, $locale, $document, $note, $changedSections);
+    }
+
+    public function thread(GenerationTarget $target, string $locale): GenerationThread
+    {
+        return $this->history->thread($target, $locale);
     }
 
     public function latestBrief(GenerationTarget $target, string $locale): ?Brief
@@ -383,10 +399,17 @@ final readonly class GenerationLog
      * The brief as the ledger keeps it. Of a file joined to it: its name, its
      * length and a fingerprint, never its text, which the core keeps with the
      * prompt when the merchant keeps prompts, for as long as it keeps them.
+     * A request on one section names it, so the turn names its section
+     * whatever came of it (ADR 23).
      */
-    private static function briefJson(Brief $brief): string
+    private static function briefJson(GenerationRequest $request): string
     {
+        $brief = $request->brief;
         $json = ['text' => $brief->text, 'tone' => $brief->tone, 'audience' => $brief->audience];
+
+        if (null !== $request->sectionId) {
+            $json['section'] = $request->sectionId;
+        }
 
         if (null !== $brief->reference) {
             $json['reference'] = self::referenceJson($brief->reference);
