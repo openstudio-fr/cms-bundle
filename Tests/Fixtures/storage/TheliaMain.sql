@@ -664,6 +664,7 @@ CREATE TABLE `cms_page_generation`
     `tools` LONGTEXT,
     `created_by` INTEGER,
     `running_claim` TINYINT,
+    `reply` TEXT,
     `created_at` TIMESTAMP NULL,
     `updated_at` TIMESTAMP NULL,
     PRIMARY KEY (`id`),
