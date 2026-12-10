@@ -66,13 +66,13 @@ To work on the bundle itself, check the repository out next to your application,
             "url": "../cms-bundle",
             "options": {
                 "versions": {
-                    "openstudio/cms-bundle": "1.0.x-dev"
+                    "openstudio/cms-bundle": "1.1.x-dev"
                 }
             }
         }
     ],
     "require": {
-        "openstudio/cms-bundle": "1.0.x-dev"
+        "openstudio/cms-bundle": "1.1.x-dev"
     }
 }
 ```

@@ -8,6 +8,11 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
+A page is written as a conversation (ADR 23). A Thelia site needs `thelia/cms-module` 3.1.0, which adds the two columns
+of the ledger: the bundle conflicts with the versions before it, and Composer keeps 1.0.x on a site that has not moved.
+
 ### Added
 
 - The ledger of the generator keeps what the model told the editor for a turn of the thread of a page (ADR 23): a nullable
@@ -457,7 +462,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.2...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.0
 [1.0.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.2
 [1.0.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.1
 [1.0.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0
