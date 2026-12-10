@@ -96,6 +96,7 @@ final class InMemoryGenerationLedger implements GenerationLedger
             $values->tools,
             $values->createdBy,
             $values->reply,
+            $values->changedSections,
         );
         $this->rows[$id]['dates'][1] = StoredTime::now();
     }
@@ -195,6 +196,7 @@ final class InMemoryGenerationLedger implements GenerationLedger
                 $values->tools,
                 $values->createdBy,
                 $values->reply,
+                $values->changedSections,
             );
         }
     }
@@ -269,6 +271,7 @@ final class InMemoryGenerationLedger implements GenerationLedger
                 $values->tools,
                 $values->createdBy,
                 $values->reply,
+                $values->changedSections,
             );
             ++$emptied;
         }
@@ -334,6 +337,7 @@ final class InMemoryGenerationLedger implements GenerationLedger
             $values->tools,
             $values->createdBy,
             $values->reply,
+            $values->changedSections,
         );
     }
 

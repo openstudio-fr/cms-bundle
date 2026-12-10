@@ -267,6 +267,7 @@ final readonly class DbalGenerationLedger implements GenerationLedger
                 // The hold of the target: 1 on the row that holds it, NULL on every other (NULLs never collide in a unique index).
                 Column::editor()->setUnquotedName('running_claim')->setTypeName(Types::BOOLEAN)->setColumnDefinition('TINYINT(4) DEFAULT NULL')->setNotNull(false)->create(),
                 Column::editor()->setUnquotedName('reply')->setTypeName(Types::TEXT)->setLength(65535)->setNotNull(false)->create(),
+                $longText('changed_sections'),
                 CmsTables::timestamp('created_at'),
                 CmsTables::timestamp('updated_at'),
             )

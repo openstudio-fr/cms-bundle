@@ -69,6 +69,7 @@ trait GenerationLedgerContract
             tools: '{"search_pages":2}',
             createdBy: 5,
             reply: 'J’ai raccourci l’introduction.',
+            changedSections: '["intro","faq"]',
         );
         $id = $this->ledger()->add($values);
         $now = new \DateTimeImmutable('2026-06-01 10:00:00');
@@ -233,26 +234,26 @@ trait GenerationLedgerContract
         self::assertNull($this->ledger()->find($silent)?->values->reply);
     }
 
-    public function testOverwritingWritesTheReplyAndCanTakeItAway(): void
+    public function testOverwritingWritesTheReplyAndTheChangedSectionsAndCanTakeThemAway(): void
     {
         $target = $this->aTarget();
         $id = $this->ledger()->claim(new LedgerValues('page', $target, 'fr_FR', 'section', 'running', costUsd: '0.000000'));
         self::assertNotNull($id);
 
-        $this->ledger()->overwrite($id, new LedgerValues('page', $target, 'fr_FR', 'section', 'done', costUsd: '0.010000', reply: 'Section réécrite.'));
-        self::assertSame('Section réécrite.', $this->ledger()->find($id)?->values->reply);
+        $this->ledger()->overwrite($id, new LedgerValues('page', $target, 'fr_FR', 'section', 'done', costUsd: '0.010000', reply: 'Section réécrite.', changedSections: '["workshops"]'));
+        self::assertSame(['Section réécrite.', '["workshops"]'], [$this->ledger()->find($id)?->values->reply, $this->ledger()->find($id)?->values->changedSections]);
 
         $this->ledger()->overwrite($id, new LedgerValues('page', $target, 'fr_FR', 'section', 'done', costUsd: '0.010000'));
-        self::assertNull($this->ledger()->find($id)?->values->reply);
+        self::assertSame([null, null], [$this->ledger()->find($id)?->values->reply, $this->ledger()->find($id)?->values->changedSections]);
     }
 
-    public function testTouchingInterruptingRetargetingAndEmptyingThePromptKeepTheReply(): void
+    public function testTouchingInterruptingRetargetingAndEmptyingThePromptKeepTheReplyAndTheChangedSections(): void
     {
         self::mockTime('2026-06-01 10:00:00');
-        $running = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'running', costUsd: '0.000000', reply: 'Gardée pendant le tour.'));
-        $silent = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'running', costUsd: '0.000000', reply: 'Gardée après l’interruption.'));
-        $moved = $this->ledger()->add(new LedgerValues('component', 0, 'fr_FR', 'brief', 'done', costUsd: '0.000000', reply: 'Gardée après le déplacement.'));
-        $purged = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'done', prompt: 'Le prompt', costUsd: '0.000000', reply: 'Gardée après la purge.'));
+        $running = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'running', costUsd: '0.000000', reply: 'Gardée pendant le tour.', changedSections: '["s1"]'));
+        $silent = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'running', costUsd: '0.000000', reply: 'Gardée après l’interruption.', changedSections: '["s1"]'));
+        $moved = $this->ledger()->add(new LedgerValues('component', 0, 'fr_FR', 'brief', 'done', costUsd: '0.000000', reply: 'Gardée après le déplacement.', changedSections: '["s1"]'));
+        $purged = $this->ledger()->add(new LedgerValues('page', $this->aTarget(), 'fr_FR', 'revision', 'done', prompt: 'Le prompt', costUsd: '0.000000', reply: 'Gardée après la purge.', changedSections: '["s1"]'));
         $component = $this->aTarget();
         self::mockTime('2026-06-01 10:30:00');
 
@@ -261,10 +262,10 @@ trait GenerationLedgerContract
         $this->ledger()->retarget([$moved], 'component', 0, $component);
         $this->ledger()->emptyPrompts([$purged]);
 
-        self::assertSame('Gardée pendant le tour.', $this->ledger()->find($running)?->values->reply);
-        self::assertSame(['interrupted', 'Gardée après l’interruption.'], [$this->ledger()->find($silent)?->values->status, $this->ledger()->find($silent)?->values->reply]);
-        self::assertSame([$component, 'Gardée après le déplacement.'], [$this->ledger()->find($moved)?->values->targetId, $this->ledger()->find($moved)?->values->reply]);
-        self::assertSame('Gardée après la purge.', $this->ledger()->find($purged)?->values->reply);
+        self::assertSame(['Gardée pendant le tour.', '["s1"]'], [$this->ledger()->find($running)?->values->reply, $this->ledger()->find($running)?->values->changedSections]);
+        self::assertSame(['interrupted', 'Gardée après l’interruption.', '["s1"]'], [$this->ledger()->find($silent)?->values->status, $this->ledger()->find($silent)?->values->reply, $this->ledger()->find($silent)?->values->changedSections]);
+        self::assertSame([$component, 'Gardée après le déplacement.', '["s1"]'], [$this->ledger()->find($moved)?->values->targetId, $this->ledger()->find($moved)?->values->reply, $this->ledger()->find($moved)?->values->changedSections]);
+        self::assertSame(['Gardée après la purge.', '["s1"]'], [$this->ledger()->find($purged)?->values->reply, $this->ledger()->find($purged)?->values->changedSections]);
     }
 
     public function testTouchingWritesTheProgressOfARunningRowOnly(): void
