@@ -132,10 +132,15 @@ final readonly class GenerationRunner
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
 
-            $events->start($this->translator->trans('The generator is reading the brief.', [], TranslationDomain::NAME));
-
             try {
-                $result = DetachedSession::run($request, fn () => $this->generator->generate($generation, $events));
+                // The session is copied before the first event: once the
+                // stream has written, the headers are gone and a closed
+                // session can no longer be opened to be read.
+                $result = DetachedSession::run($request, function () use ($events, $generation) {
+                    $events->start($this->translator->trans('The generator is reading the brief.', [], TranslationDomain::NAME));
+
+                    return $this->generator->generate($generation, $events);
+                });
                 $header = $save($result->document, $result->provenance, $result->alongside());
             } catch (GenerationException $exception) {
                 $events->error($exception->getMessage(), null === $exception->logId ? null : self::withOutcome($screenUrl, $exception->logId));

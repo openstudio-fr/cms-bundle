@@ -8,6 +8,13 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- A streamed generation (a brief or a change on the content screen, a component of a page, a component of the site) ended
+  on « an unexpected error » before any call to the model, seen on the demo served by `php -S`: the stream sent its first
+  event, then opened the session Symfony had closed to read it, once the headers were gone. The session is now read before
+  the first event. The tests run on the command line, where the stream sends nothing until it ends, and never saw it.
+
 ## [1.1.0] - 2026-12-10
 
 A page is written as a conversation (ADR 23). A Thelia site needs `thelia/cms-module` 3.1.0, which adds the two columns
