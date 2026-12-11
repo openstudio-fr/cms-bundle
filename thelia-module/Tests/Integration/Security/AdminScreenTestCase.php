@@ -187,6 +187,16 @@ abstract class AdminScreenTestCase extends WebIntegrationTestCase
         return (string) preg_replace('/[ \t]*(<div class="dropdown" data-testid="bo-language-switcher">)/', '$1', $html);
     }
 
+    /**
+     * A detail of the layout of the Thelia back office (thelia-templates/default-twig) that moves with its version, not
+     * with the module: since December 2026 its `<main>` carries `id="bo-main-content" tabindex="-1"`, the target of the
+     * skip link. A bytes test applies this to the screen AND to the recorded bytes.
+     */
+    protected static function withoutTheSkipLinkTargetOfTheMain(string $html): string
+    {
+        return (string) preg_replace('/(<main\b[^>]*?) id="bo-main-content" tabindex="-1"/', '$1', $html);
+    }
+
     protected function locale(): string
     {
         return Lang::getDefaultLanguage()->getLocale();

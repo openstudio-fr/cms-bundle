@@ -120,6 +120,6 @@ final class TagScreenBytesTest extends AdminScreenTestCase
             self::markTestSkipped('recorded');
         }
 
-        self::assertSame((string) file_get_contents($file), $actual);
+        self::assertSame(self::withoutTheSkipLinkTargetOfTheMain((string) file_get_contents($file)), self::withoutTheSkipLinkTargetOfTheMain($actual));
     }
 }
