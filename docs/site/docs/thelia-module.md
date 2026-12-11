@@ -10,7 +10,7 @@ Nothing changes for it before the cutover:
 - This repository publishes no release of the module before step 8.
 - At the cutover (step 9), `openstudio/cms-bundle` 1.0.0 is published, then a major release of TheliaCMS requires it and holds the Thelia adapter. The module keeps its name, its module code, its tables and `theliacms.yaml`.
 
-A Thelia shop needs `thelia/core` ^3.4 and PHP 8.3 or later ([`thelia-module/composer.json`](https://github.com/openstudio-fr/cms-bundle/blob/main/thelia-module/composer.json)).
+A Thelia shop needs `thelia/core` ^3.4.2 and PHP 8.3 or later ([`thelia-module/composer.json`](https://github.com/openstudio-fr/cms-bundle/blob/main/thelia-module/composer.json)).
 
 ## Documentation of the module
 
