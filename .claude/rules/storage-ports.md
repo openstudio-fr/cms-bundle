@@ -10,6 +10,9 @@ paths:
   - "src/Symfony/Storage/**"
   - "thelia-module/Storage/**"
   - "demo/tests/Storage/**"
+  - "src/Page/**"
+  - "thelia-module/Page/**"
+  - "thelia-module/Content/Editing/**"
 ---
 
 # Ports de stockage (étape 4) : pièges des adaptateurs et des contrats
@@ -26,3 +29,12 @@ paths:
 ## Stockage (étape 4)
 
 Une unité de travail par hôte : `Storage/Transactions` du cœur (`run()`, `afterCommit()` pour purge, journal, fichier), sur `PropelTransactionBoundary` (Thelia) ou `DbalTransactionBoundary` (Symfony) ; un dépôt par agrégat, interface dans `src/`, objets `final readonly`, gestes nommés ; adaptateur Thelia `Propel*` à la racine (seul fichier qui nomme les modèles de l'agrégat), adaptateur Symfony `Dbal*` dans `src/Symfony/`, tables de `TheliaMain.sql` déclarées par `Symfony/Storage/StorageTableListener` avec `CmsTables` (options, TIMESTAMP) ; dates par `StoredTime` (horloge du cœur, fuseau PHP, jamais `NOW()`) ; textes par locale sans repli ; `demo/tests/Storage/StorageSchemaTest` compare chaque table à `TheliaMain.sql` (ajouter les tables du lot à `COMPARED`) ; décisions du 2026-11-22 dans « Decided » du plan
+
+## Pièges
+
+Déplacés des tableaux de pièges de `.claude/CLAUDE.md`.
+
+- CI sous MySQL 8 : une table `TEMPORARY` ne s'ouvre qu'une fois par requête (1137 « Can't reopen table »), MariaDB l'accepte ; une expression récursive relit `lang` à chaque usage → Parade : Un cas qui doit remplacer une table du core la convertit pour de bon, hors transaction, et la remet (`PropelPageReportRowsLangTableTest`) ; jamais de `TEMPORARY` pour une table lue plusieurs fois
+- Une date posée par le code avant `save()` (`published_at`) et `updated_at` posé ensuite par le timestampable de Propel : une seconde qui tourne entre les deux date la modification après la publication (page vue « modifiée depuis la publication », test rouge au hasard en CI) → Parade : Poser les deux colonnes au même instant (`Clock::get()->now()`) ; le prouver par `ClockSensitiveTrait::mockTime()` à un instant fixe (`PageStatusSqlTest::testAPageJustPublishedIsNotModifiedSincePublication`)
+- `fetchColumn()` sur une requête préparée par la connexion Propel (`Propel::getConnection()->prepare()`) rend `null`, pas `false`, quand il n'y a aucune ligne : une boucle `while (false !== $id = $statement->fetchColumn())` tourne une fois de trop avec un id nul → Parade : Tester l'id lu (`0 < (int) $statement->fetchColumn()`) ; `Tests/Browser/sample-site/seed.php`
+- La version d'un brouillon lue sur le modèle Propel peut être celle du début de la requête (pool d'instances) ; et une course entre lecture et écriture ne se montre pas dans un seul processus → Parade : Comparer sous verrou en SQL (`DraftLock::claim()`, `SELECT … FOR UPDATE`) ; prouver une course par deux processus (`DraftRaceTest`, modèle de `SenderBurstTest`)
