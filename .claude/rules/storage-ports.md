@@ -6,6 +6,10 @@ paths:
   - "Tests/Contract/**/*.php"
   - "Tests/Support/InMemory*.php"
   - "src/**/Storage/*Sql.php"
+  - "src/Storage/**"
+  - "src/Symfony/Storage/**"
+  - "thelia-module/Storage/**"
+  - "demo/tests/Storage/**"
 ---
 
 # Ports de stockage (étape 4) : pièges des adaptateurs et des contrats
@@ -18,3 +22,7 @@ paths:
 - Une lecture de liste est une seule instruction, quel que soit le nombre d'ids (`IN (…)`), et son ordre est un `ORDER BY` en SQL sur les deux adaptateurs : un tri en PHP n'a pas l'ordre de la collation (accents, casse). Relever le nombre d'instructions sur `main` avant de toucher une lecture (`CountsStatements`) et le garder égal ou plus bas ; le double trie par `Tests/Support/GeneralCollation` (`utf8mb4_general_ci`).
 - Une table que le module ne possède pas (`admin`, `lang`, `module_config_i18n`…) peut être restée en utf8mb3 sur un site venu de Thelia 2 : `COLLATE utf8mb4_…` y est refusé (erreur 1253), et la base de test, en utf8mb4, ne le montre pas. Passer par `CONVERT(col USING utf8mb4)` avant tout `COLLATE` ; le prouver sur une `CREATE TEMPORARY TABLE … CHARACTER SET utf8mb3` (`PropelPageListRowsTest::testTheAuthorsAreReadFromATableOfAccountsKeptInUtf8mb3`).
 - Un cas de contrat avec une seule page ou une seule langue ne prouve ni un tri, ni un filtre, ni un regroupement : au moins deux pages et deux langues, écrites dans l'ordre inverse de celui attendu, pour que le mauvais résultat diffère du bon.
+
+## Stockage (étape 4)
+
+Une unité de travail par hôte : `Storage/Transactions` du cœur (`run()`, `afterCommit()` pour purge, journal, fichier), sur `PropelTransactionBoundary` (Thelia) ou `DbalTransactionBoundary` (Symfony) ; un dépôt par agrégat, interface dans `src/`, objets `final readonly`, gestes nommés ; adaptateur Thelia `Propel*` à la racine (seul fichier qui nomme les modèles de l'agrégat), adaptateur Symfony `Dbal*` dans `src/Symfony/`, tables de `TheliaMain.sql` déclarées par `Symfony/Storage/StorageTableListener` avec `CmsTables` (options, TIMESTAMP) ; dates par `StoredTime` (horloge du cœur, fuseau PHP, jamais `NOW()`) ; textes par locale sans repli ; `demo/tests/Storage/StorageSchemaTest` compare chaque table à `TheliaMain.sql` (ajouter les tables du lot à `COMPARED`) ; décisions du 2026-11-22 dans « Decided » du plan
