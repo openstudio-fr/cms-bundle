@@ -241,10 +241,14 @@ final readonly class CmsPageComponentController
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
 
-            $events->start($this->support->translate('The generator is reading the request.'));
-
             try {
-                $result = DetachedSession::run($request, fn () => $this->generator->generate($generation, $events));
+                // The session is copied before the first event: once the
+                // stream has written, a closed session cannot be opened again.
+                $result = DetachedSession::run($request, function () use ($events, $generation) {
+                    $events->start($this->support->translate('The generator is reading the request.'));
+
+                    return $this->generator->generate($generation, $events);
+                });
             } catch (GenerationException $exception) {
                 $events->error($exception->getMessage(), null === $exception->logId ? null : self::withCandidate($screen, $exception->logId));
 
