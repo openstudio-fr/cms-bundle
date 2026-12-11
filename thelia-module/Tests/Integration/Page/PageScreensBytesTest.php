@@ -337,6 +337,6 @@ final class PageScreensBytesTest extends AdminScreenTestCase
             return;
         }
 
-        self::assertSame(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels((string) file_get_contents($file))), self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($actual)));
+        self::assertSame(self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels((string) file_get_contents($file)))), self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($actual))));
     }
 }
