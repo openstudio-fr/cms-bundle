@@ -7,6 +7,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [2.43.5] - 2026-12-15
+
 ### Fixed
 
 - **The back office no longer waits for a call to the model.** While a brief,
@@ -4151,7 +4153,8 @@ the published pages.
 - The breadcrumb of a page filed under a draft one offered a link to that page,
   which answers 404, both to the reader and in the `BreadcrumbList`.
 
-[Unreleased]: https://github.com/thelia-modules/TheliaCMS/compare/2.42.1...HEAD
+[Unreleased]: https://github.com/thelia-modules/TheliaCMS/compare/2.43.5...HEAD
+[2.43.5]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.43.5
 [2.42.1]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.42.1
 [2.42.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.42.0
 [2.41.0]: https://github.com/thelia-modules/TheliaCMS/releases/tag/2.41.0
