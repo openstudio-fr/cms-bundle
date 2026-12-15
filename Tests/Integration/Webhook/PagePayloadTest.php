@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Webhook;
 
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Thelia\Api\Bridge\Propel\Service\ApiResourcePropelTransformerService;
+use Thelia\Api\Security\PurchasePriceVoter;
 use Thelia\Domain\Webhook\WebhookEventCatalog;
 use Thelia\Domain\Webhook\WebhookPayloadBuilder;
 use Thelia\Domain\Webhook\WebhookStatus;
@@ -84,10 +85,18 @@ final class PagePayloadTest extends CmsIntegrationTestCase
         /** @var NormalizerInterface $normalizer */
         $normalizer = static::getContainer()->get('serializer');
 
-        return new WebhookPayloadBuilder(
+        $arguments = [
             new WebhookEventCatalog([self::EVENT => ['resource' => PagePayload::class, 'groups' => [PagePayload::GROUP]]]),
             $transformer,
             $normalizer,
-        );
+        ];
+
+        // Thelia 3.5 adds the purchase price voter as a fourth argument; 3.4 has three.
+        $reflection = new \ReflectionClass(WebhookPayloadBuilder::class);
+        if ($reflection->getConstructor()?->getNumberOfParameters() > 3) {
+            $arguments[] = static::getContainer()->get(PurchasePriceVoter::class);
+        }
+
+        return $reflection->newInstanceArgs($arguments);
     }
 }
