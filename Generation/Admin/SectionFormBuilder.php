@@ -437,15 +437,16 @@ final readonly class SectionFormBuilder
     /**
      * @param list<Prop> $props
      * @param bool       $files whether a picture or a video may be sent as a file, for whoever may add to the library
+     * @param int        $depth how many lists hold these props: a list in a list names the rows of its prototype apart
      */
-    public function addProps(FormBuilderInterface $builder, array $props, bool $files = true): void
+    public function addProps(FormBuilderInterface $builder, array $props, bool $files = true, int $depth = 0): void
     {
         foreach ($props as $prop) {
-            $this->addProp($builder, $prop, $files);
+            $this->addProp($builder, $prop, $files, $depth);
         }
     }
 
-    private function addProp(FormBuilderInterface $builder, Prop $prop, bool $files): void
+    private function addProp(FormBuilderInterface $builder, Prop $prop, bool $files, int $depth): void
     {
         $common = [
             'label' => $prop->label,
@@ -522,10 +523,13 @@ final readonly class SectionFormBuilder
             // bounds are its own, read by the script and the schema.
             PropType::Items => $builder->add($prop->name, CollectionType::class, ['required' => true] + $common + [
                 'entry_type' => SectionItemType::class,
-                'entry_options' => ['props' => $prop->items, 'builder' => $this, 'label' => false, 'files' => $files],
+                'entry_options' => ['props' => $prop->items, 'builder' => $this, 'label' => false, 'files' => $files, 'depth' => $depth + 1],
                 'allow_add' => true,
                 'allow_delete' => true,
                 'prototype' => true,
+                // The script numbers a new row by this name: a list in a list keeps its own, or the rows of
+                // the outer list would number the prototype of the inner one too.
+                'prototype_name' => 0 === $depth ? '__name__' : '__name'.$depth.'__',
                 'attr' => ['data-cms-items' => '', 'data-cms-items-min' => $prop->minItems ?? 0, 'data-cms-items-max' => $prop->maxItems ?? 12],
             ]),
             PropType::Json => $builder->add(

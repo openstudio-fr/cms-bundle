@@ -20,6 +20,15 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   "Written" and the page stayed empty. The answer is now sent back like any
   document that cannot be stored, and the brief fails if the model still
   writes no section after the corrections.
+- **A list in a row of another list can be edited in the manual form of a
+  section.** With a list nested in the rows of another one (the pictures of
+  each slideshow), the outer list showed no "Add a row" button, and the first
+  button of the inner list added a row to both; a row added during the edit
+  could not take rows of its own, rows added in a nested list shared one
+  index, and moving a row of a nested list near its end sent it to the outer
+  list. Each list now reads its own buttons, a nested list names the rows of
+  its prototype apart (`__name1__`, …) and follows its row when the rows of
+  the outer list are moved.
 
 ## [2.43.2] - 2026-12-08
 
