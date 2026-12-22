@@ -941,8 +941,12 @@ button.cms-thread__section:focus-visible {
     text-decoration: line-through;
 }
 
+/* In a note the section is in the line of the text: a block of its own there,
+   its name is cut at the width of the note. */
 .cms-thread__note .cms-thread__section {
+    display: inline-block;
     font-size: 0.75rem;
+    vertical-align: bottom;
 }
 
 .cms-thread__left-out summary {
@@ -971,8 +975,13 @@ button.cms-thread__section:focus-visible {
     align-items: center;
     align-self: center;
     gap: 0.35rem;
+    max-width: 100%;
     font-size: 0.78rem;
     color: #495057;
+}
+
+.cms-thread__note > span {
+    min-width: 0;
 }
 
 .cms-thread__note::before,
