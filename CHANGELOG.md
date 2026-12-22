@@ -15,6 +15,10 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - "Edit" on a section of the preview opens its form from every tab of the panel. From the thread or the previous drafts,
   the form opened inside the hidden tab of the sections: nothing showed and the screen no longer answered. The panel now
   moves to the sections first.
+- A streamed generation (a brief or a change on the content screen, a component of a page, a component of the site) could
+  still break once the model had answered, behind a web server: the draft was not saved, or the answer stopped without its
+  last event. 1.1.1 kept the session readable up to the end of the call; saving the document and the last message, which
+  read the administrator and their language, came after it. The session now stays readable to the last event.
 
 ## [1.1.1] - 2026-12-11
 

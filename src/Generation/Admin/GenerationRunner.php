@@ -132,28 +132,28 @@ final readonly class GenerationRunner
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
 
-            try {
-                // The session is copied before the first event: once the
-                // stream has written, the headers are gone and a closed
-                // session can no longer be opened to be read.
-                $result = DetachedSession::run($request, function () use ($events, $generation) {
+            // The session is copied before the first event, and the copy
+            // stays to the last one: once the stream has written, the headers
+            // are gone and a closed session can no longer be opened, neither
+            // by what saves the answer nor by the translator.
+            DetachedSession::run($request, function () use ($events, $generation, $save, $screenUrl): void {
+                try {
                     $events->start($this->translator->trans('The generator is reading the brief.', [], TranslationDomain::NAME));
+                    $result = $this->generator->generate($generation, $events);
+                    $header = $save($result->document, $result->provenance, $result->alongside());
+                } catch (GenerationException $exception) {
+                    $events->error($exception->getMessage(), null === $exception->logId ? null : self::withOutcome($screenUrl, $exception->logId));
 
-                    return $this->generator->generate($generation, $events);
-                });
-                $header = $save($result->document, $result->provenance, $result->alongside());
-            } catch (GenerationException $exception) {
-                $events->error($exception->getMessage(), null === $exception->logId ? null : self::withOutcome($screenUrl, $exception->logId));
+                    return;
+                } catch (\Throwable $exception) {
+                    $this->logger->error(LogPrefix::CORE.'the generation ended on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
+                    $events->error($this->unexpected());
 
-                return;
-            } catch (\Throwable $exception) {
-                $this->logger->error(LogPrefix::CORE.'the generation ended on an unexpected error: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
-                $events->error($this->unexpected());
+                    return;
+                }
 
-                return;
-            }
-
-            $events->done(self::withOutcome($screenUrl, (int) $result->logId, $header instanceof HeaderOutcome ? $header : null), $this->translator->trans('The document is written.', [], TranslationDomain::NAME));
+                $events->done(self::withOutcome($screenUrl, (int) $result->logId, $header instanceof HeaderOutcome ? $header : null), $this->translator->trans('The document is written.', [], TranslationDomain::NAME));
+            });
         }, Response::HTTP_OK, self::STREAM_HEADERS);
 
         return $response;
