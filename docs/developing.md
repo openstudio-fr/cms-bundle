@@ -296,6 +296,10 @@ no console error. It reads only: nothing is saved and no form is sent but the
 login. The held drag is simulated with dispatched `dragstart` and `dragend`
 events, as native drag and drop is not reliable in headless Chromium.
 
+`Tests/Browser/edit-section-from-every-tab.mjs` checks that "Edit" on a section
+of the preview opens its form, drawn and focused, from each tab of the panel.
+Same variables; the page needs one section. It saves nothing.
+
 `Tests/Browser/page-actions-stay-in-view.mjs` checks the action bar of the
 settings screen of a page and the Publish button of the content screen. Same
 shape, same variables (`CMS_PAGE_ID` is a saved page that is not a model, with
