@@ -1215,11 +1215,14 @@
         }
 
         // The form of a section opened from the preview: its dialog opens and
-        // its first field takes the focus.
+        // its first field takes the focus. The dialog lives in the pane of the
+        // sections: opened while that pane is hidden, it would block the
+        // screen without being drawn.
         function editSection(item) {
             var dialog = item.querySelector("[data-cms-edit]");
 
             if (dialog) {
+                showTab("sections", false);
                 openEditDialog(dialog);
             }
         }

@@ -8,6 +8,12 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- "Edit" on a section of the preview opens its form from every tab of the panel. From the thread or the previous drafts,
+  the form opened inside the hidden tab of the sections: nothing showed and the screen no longer answered. The panel now
+  moves to the sections first.
+
 ## [1.1.1] - 2026-12-11
 
 ### Fixed
