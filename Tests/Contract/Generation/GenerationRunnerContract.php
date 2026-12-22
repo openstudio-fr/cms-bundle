@@ -123,6 +123,28 @@ trait GenerationRunnerContract
         self::assertSame([], $this->errorsLogged());
     }
 
+    public function testAStreamSavesTheDocumentWithTheSessionStillReadable(): void
+    {
+        $session = new Session(new SessionClosedOnceStreamed());
+        $session->set('administrator', 'admin-7');
+        $session->save();
+        $request = $this->request(stream: true);
+        $request->setSession($session);
+        $administrator = null;
+        $save = static function () use ($request, &$administrator): null {
+            $administrator = $request->getSession()->get('administrator');
+
+            return null;
+        };
+
+        $output = $this->sent($this->runner(new ScriptedPageGeneration(logId: 7))->respond($request, $this->generation(), $save, '/screen'));
+
+        self::assertSame(['start', 'turn', 'done'], $this->events($output), 'What saves the document reads the administrator after the events of the generation.');
+        self::assertSame('admin-7', $administrator);
+        self::assertSame([], $this->errorsLogged());
+        self::assertSame($session, $request->getSession(), 'The request has its own session back.');
+    }
+
     public function testAFailureInAStreamIsAnErrorEventWithItsOutcome(): void
     {
         $logged = GenerationException::because('The model gave up.');

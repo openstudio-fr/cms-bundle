@@ -241,24 +241,25 @@ final readonly class CmsPageComponentController
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
 
-            try {
-                // The session is copied before the first event: once the
-                // stream has written, a closed session cannot be opened again.
-                $result = DetachedSession::run($request, function () use ($events, $generation) {
+            // The session is copied before the first event, and the copy
+            // stays to the last one: once the stream has written, the headers
+            // are gone and a closed session can no longer be opened, neither
+            // by what saves the answer nor by the translator.
+            DetachedSession::run($request, function () use ($events, $generation, $screen): void {
+                try {
                     $events->start($this->support->translate('The generator is reading the request.'));
+                    $result = $this->generator->generate($generation, $events);
+                } catch (GenerationException $exception) {
+                    $events->error($exception->getMessage(), null === $exception->logId ? null : self::withCandidate($screen, $exception->logId));
 
-                    return $this->generator->generate($generation, $events);
-                });
-            } catch (GenerationException $exception) {
-                $events->error($exception->getMessage(), null === $exception->logId ? null : self::withCandidate($screen, $exception->logId));
+                    return;
+                }
 
-                return;
-            }
-
-            $events->done(
-                self::withCandidate($screen, $result->logId),
-                $this->support->translate(null === $result->component ? 'The site already has a component that does this.' : 'The component is written.'),
-            );
+                $events->done(
+                    self::withCandidate($screen, $result->logId),
+                    $this->support->translate(null === $result->component ? 'The site already has a component that does this.' : 'The component is written.'),
+                );
+            });
         }, Response::HTTP_OK, [
             'Content-Type' => 'text/event-stream; charset=UTF-8',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
