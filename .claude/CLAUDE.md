@@ -48,11 +48,11 @@ Ce clone est le futur `openstudio-fr/cms-bundle` : TheliaCMS devient un cœur (`
 
 | Composant | Version |
 |-----------|---------|
-| Framework | Thelia 3 (`thelia/core ^3.4.2`, `<thelia>3.4.2</thelia>` dans `Config/module.xml`) |
+| Framework | Thelia 3 (`thelia/core ^3.4.5`, `<thelia>3.4.5</thelia>` dans `Config/module.xml`) |
 | PHP | ≥ 8.3 (CI : 8.3, 8.4, 8.5) |
 | ORM / front | Propel (`Config/schema.xml`) ; front Flexy/Twig (`templates/frontOffice/flexy`, `templates/front`) ; back-office Twig (`templates/backOffice/default-twig`) |
 | Environnement | Aucun dans le dépôt : testé dans un hôte Thelia 3 sous DDEV, dépôt cloné dans `packages/cms-bundle` et monté par Composer (deux dépôts `path`) |
-| CI | GitHub Actions : `ci.yml` au push de toute branche (style, `composer validate`, audit, tests sur `thelia/thelia@main` en PHP 8.3 à 8.5, sur Thelia 3.4.2 (plancher) et sur la ligne 3.4, PHPStan), `bundle-release.yml` (release du bundle au push d'un tag), `docs.yml`, `theliacms-gap.yml` ; le module a ses `ci.yml` et `release.yml` dans `thelia-module/.github/`, lus seulement sur TheliaCMS |
+| CI | GitHub Actions : `ci.yml` au push de toute branche (style, `composer validate`, audit, tests sur `thelia/thelia@main` en PHP 8.3 à 8.5, sur Thelia 3.4.5 (plancher) et sur la ligne 3.4, PHPStan), `bundle-release.yml` (release du bundle au push d'un tag), `docs.yml`, `theliacms-gap.yml` ; le module a ses `ci.yml` et `release.yml` dans `thelia-module/.github/`, lus seulement sur TheliaCMS |
 
 ## Namespace et fichiers clés
 
