@@ -281,8 +281,21 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
     private static function clean(string $html): string
     {
         $html = self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($html)));
+        $html = self::withoutTheTiptap12Settings($html);
 
         return (string) preg_replace('#(/TheliaCMS/assets/[^"]*"[^>]*></script>)\s*(?:<script\b(?![^>]*TheliaCMS).*?</script>\s*)*(</body>)#s', "$1\n    $2", $html);
+    }
+
+    /**
+     * The texts of its buttons and the upload of images, which the Tiptap module writes in its settings since 1.2.
+     */
+    private static function withoutTheTiptap12Settings(string $html): string
+    {
+        return (string) preg_replace_callback(
+            '#<script id="tiptap-editor-config"[^>]*>.*?</script>#s',
+            static fn (array $script): string => (string) preg_replace(['#,"labels":\{[^{}]*\}#', '#,"imageUpload":\{[^{}]*\}#'], '', $script[0]),
+            $html,
+        );
     }
 
     private function check(string $name, string $actual): void

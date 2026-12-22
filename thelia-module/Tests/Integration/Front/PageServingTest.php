@@ -143,9 +143,10 @@ final class PageServingTest extends CmsIntegrationTestCase
         }
     }
 
+    /** Since 3.4.5, Thelia opens the session on the first write, not for every visitor. */
     protected function sharesAVisitorWithNoSession(): bool
     {
-        return false;
+        return true;
     }
 
     protected function sessionCookie(): string
