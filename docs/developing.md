@@ -300,6 +300,11 @@ events, as native drag and drop is not reliable in headless Chromium.
 of the preview opens its form, drawn and focused, from each tab of the panel.
 Same variables; the page needs one section. It saves nothing.
 
+`Tests/Browser/thread-note-stays-inside.mjs` checks that a change by hand on a
+section with a long name stays inside the thread. Same variables, with
+`CMS_EDITOR_STYLE` (a local `content-editor.css`) in place of
+`CMS_EDITOR_SCRIPT`. It saves nothing.
+
 `Tests/Browser/page-actions-stay-in-view.mjs` checks the action bar of the
 settings screen of a page and the Publish button of the content screen. Same
 shape, same variables (`CMS_PAGE_ID` is a saved page that is not a model, with

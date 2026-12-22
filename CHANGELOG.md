@@ -19,6 +19,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   still break once the model had answered, behind a web server: the draft was not saved, or the answer stopped without its
   last event. 1.1.1 kept the session readable up to the end of the call; saving the document and the last message, which
   read the administrator and their language, came after it. The session now stays readable to the last event.
+- In the thread of a page, a change by hand on a section with a long name no longer runs out of the panel: the name is cut
+  at the width of the note, and shown whole on hover.
 
 ## [1.1.1] - 2026-12-11
 
