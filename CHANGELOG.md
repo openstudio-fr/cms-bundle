@@ -13,6 +13,13 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - "Help on this screen" of the content screen is an icon at the end of the toolbar, after "Preview". It had a row of its own
   at the top of the panel, which goes to the thread and the list of sections (#181).
 
+### Fixed
+
+- The dialog that adds a section names six more components of Flexy in the language of the back office, each in its family
+  and with its icon: the latest contents, the contents of a folder, the content card, the product card, the reassurance line
+  and the rating. They were listed under "Other components" with the English words of the theme
+  (thelia-modules/TheliaCMS#272).
+
 ## [1.1.2] - 2026-12-22
 
 ### Fixed

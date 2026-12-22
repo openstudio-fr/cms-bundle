@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
 use OpenStudio\CmsBundle\Content\SectionCatalog;
+use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Content\Theme\ThemeSections;
 use OpenStudio\CmsBundle\Generation\Admin\SectionChoices;
 use OpenStudio\CmsBundle\Tests\Support\FakeSection;
 use PHPUnit\Framework\TestCase;
@@ -61,6 +63,35 @@ final class SectionChoicesTest extends TestCase
         self::assertSame('Texte libre', $this->choices(['Free text' => 'Texte libre'])->label('cms:richtext', 'RichText'));
     }
 
+    public function testEveryComponentFlexyOpensIsWordedInFrench(): void
+    {
+        $names = ThemeSections::declaredIn([\dirname(__DIR__, 2).'/Fixtures/theme-components'])->components;
+        $definitions = array_map($this->componentNamed(...), $names);
+        /** @var array<string, string> $french */
+        $french = require \dirname(__DIR__, 3).'/translations/openstudio_cms.fr_FR.php';
+        $translator = new Translator('fr_FR');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', $french, 'fr_FR', 'openstudio_cms');
+
+        $unworded = [];
+        $listed = 0;
+
+        foreach ((new SectionChoices(new SectionCatalog($definitions), $translator))->groups() as $group) {
+            foreach ($group['choices'] as $choice) {
+                ++$listed;
+
+                // Words the module does not have leave those of the component, untranslated.
+                if (!\in_array($choice['label'], $french, true) || !\in_array($choice['summary'], $french, true)) {
+                    $unworded[] = $choice['name'];
+                }
+            }
+        }
+
+        self::assertNotSame([], $names);
+        self::assertSame(\count($names), $listed);
+        self::assertSame([], $unworded);
+    }
+
     public function testItIsTheTranslatorServiceThatIsInjected(): void
     {
         $parameter = (new \ReflectionMethod(SectionChoices::class, '__construct'))->getParameters()[1];
@@ -69,6 +100,16 @@ final class SectionChoicesTest extends TestCase
         self::assertSame('translator', $parameter->getName());
         self::assertCount(1, $attributes);
         self::assertSame('translator', (string) $attributes[0]->newInstance()->value);
+    }
+
+    private function componentNamed(string $name): SectionDefinitionInterface
+    {
+        $component = $this->createStub(SectionDefinitionInterface::class);
+        $component->method('name')->willReturn($name);
+        $component->method('label')->willReturn($name.' (label of the theme)');
+        $component->method('description')->willReturn($name.' (description of the theme)');
+
+        return $component;
     }
 
     /**
