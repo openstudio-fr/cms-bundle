@@ -151,7 +151,8 @@ final class PageServingTest extends CmsIntegrationTestCase
 
     protected function sessionCookie(): string
     {
-        return 'PHPSESSID=abc';
+        // The name of the session in the test environment (mock_file storage): under another name, the cookie is no session.
+        return 'MOCKSESSID=abc';
     }
 
     protected function settingStore(): SettingStore
@@ -192,7 +193,14 @@ final class PageServingTest extends CmsIntegrationTestCase
      */
     private function handle(string $method, string $uri, array $server = []): Response
     {
-        $request = Request::create('http://localhost'.$uri, $method, [], isset($server['HTTP_COOKIE']) ? ['PHPSESSID' => 'abc'] : [], [], $server);
+        $cookies = [];
+
+        if (isset($server['HTTP_COOKIE'])) {
+            [$name, $value] = explode('=', $server['HTTP_COOKIE'], 2);
+            $cookies[$name] = $value;
+        }
+
+        $request = Request::create('http://localhost'.$uri, $method, [], $cookies, [], $server);
 
         return self::$kernel->handle($request, HttpKernelInterface::MAIN_REQUEST, true);
     }
