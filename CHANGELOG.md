@@ -8,6 +8,11 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Changed
+
+- "Help on this screen" of the content screen is an icon at the end of the toolbar, after "Preview". It had a row of its own
+  at the top of the panel, which goes to the thread and the list of sections (#181).
+
 ## [1.1.2] - 2026-12-22
 
 ### Fixed

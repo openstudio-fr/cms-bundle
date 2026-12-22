@@ -79,14 +79,6 @@ body:has(.cms-content) {
     cursor: not-allowed;
 }
 
-/* The top of the side panel: the help, on the right. */
-.cms-content__panel-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-}
-
 /* Undo and Redo, icons only, in the bar before Publish. */
 .cms-content__undo-redo {
     display: inline-flex;

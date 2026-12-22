@@ -158,6 +158,17 @@
                         <i class="bi bi-eye" aria-hidden="true"></i> {{ 'Preview'|trans({}, 'openstudio_cms') }}
                     </a>
                 {% endif %}
+                {# The link every other screen gets above its content, which this
+                   screen replaces: an icon here, so it takes no row of the
+                   panel; in a new tab, so the draft stays on show while the
+                   help is read. #}
+                {% if help_url %}
+                    {% set help_name = 'Help on this screen'|trans({}, 'openstudio_cms') %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ help_url }}" target="_blank" rel="noopener"
+                       title="{{ help_name }}" aria-label="{{ help_name }}" data-testid="cms-documentation-link">
+                        <i class="bi bi-question-circle" aria-hidden="true"></i>
+                    </a>
+                {% endif %}
             </div>
         </header>
 
@@ -184,18 +195,6 @@
             {% set opened_tab = brief_form is not null or thread.turns is not empty ? 'thread' : 'sections' %}
             <aside class="cms-content__panel cms-content__panel--split" aria-label="{{ 'Writing the content'|trans({}, 'openstudio_cms') }}" data-cms-panel>
                 <div class="cms-content__panel-head">
-                    {# The link every other screen gets above its content, which this
-                       screen replaces; in a new tab, so the draft stays on show
-                       while the help is read. #}
-                    <div class="cms-content__panel-top mb-2">
-                        {% if help_url %}
-                            <p class="small mb-0 ms-auto">
-                                <a href="{{ help_url }}" class="link-secondary" target="_blank" rel="noopener" data-testid="cms-documentation-link">
-                                    <i class="bi bi-question-circle me-1" aria-hidden="true"></i>{{ 'Help on this screen'|trans({}, 'openstudio_cms') }}
-                                </a>
-                            </p>
-                        {% endif %}
-                    </div>
                     <div class="cms-content__tabs" role="tablist" aria-label="{{ 'The panel'|trans({}, 'openstudio_cms') }}">
                         {% for tab in [
                             { name: 'thread', icon: 'chat-left-text', label: 'Writing'|trans({}, 'openstudio_cms'), count: thread.asks },
