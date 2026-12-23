@@ -16,6 +16,9 @@ values of the fields of the template, filled in by the editor or by the generato
 - The link is stored (2026-12-23, by the maintainer), rather than the model being copied once and forgotten.
 - The templates that exist today apply to pages only, until someone ticks another kind of item (2026-12-23).
 - The fields of a template are open on items (2026-12-23), where the first version of this plan left them out.
+- The values of an item go online when its content is published, not when they are saved (2026-12-23). A page
+  keeps its own rule: online once saved.
+- A required field left empty blocks the publication of the item, not the saving of a draft (2026-12-23).
 
 ## Proposed, to confirm in review
 
@@ -25,8 +28,9 @@ values of the fields of the template, filled in by the editor or by the generato
 | Which templates are offered | Each template says what it applies to | A recipe template has no place on a product |
 | Changing or removing the template | Never rewrites the content of the item | Only an explicit gesture replaces a draft |
 | Where the fields are filled in | A "Fields" panel on the content screen of the item | An item has no settings screen in the CMS |
-| When a value shows on the site | As soon as it is saved, like on a page, and not with the draft | One rule for both. A brief on an item already online therefore changes its values before the document is published |
-| Required fields | Block the publication of the document of the item, not the saving of a draft | Same rule as a page |
+| A value shared by the languages | Goes online in every language when one language is published, and the screen says so | It is stored once for the item |
+| Undo and previous drafts | Cover the sections only, not the values | Same limit as on a page |
+| An item with values and no section | Can be published | A template may be there for its fields alone |
 | Printing the values | By the theme, with a new Twig function; nothing shows until a theme calls it | The theme decides where they go next to the features of a product |
 | The default type | Not offered: "no template" says it | It is a bare code |
 
@@ -39,8 +43,8 @@ values of the fields of the template, filled in by the editor or by the generato
 3. Clicks "Start from the model" to fill the draft with the sections of the model page, in the language being
    edited. On a draft that already has sections, the replacement is confirmed first, the replaced draft goes
    to the previous drafts, and Undo brings it back.
-4. Fills in the fields of the template in the "Fields" panel of the same screen. The panel says that the values
-   are online once saved.
+4. Fills in the fields of the template in the "Fields" panel of the same screen. The panel says that the
+   values go online with the next publication.
 5. Writes a brief, or asks for a change: the generator follows the template and fills in the fields.
 
 ## What is there today
@@ -62,19 +66,23 @@ values of the fields of the template, filled in by the editor or by the generato
 ## Design
 
 **Storage.** A table of the Thelia adapter, `cms_item_template`: `item_type`, `item_id`, `page_type`,
-`fields`, unique on the item, no foreign key (four core tables can own an item, as in ADR 11). A table
-`cms_item_template_i18n` holds `translated_fields` per language: a value can exist in a language where the
-item has no document. A nullable column `applies_to` on `cms_page_type`, a JSON list; null reads as pages
-only. The core reads the link through a port next to `ItemContentRows`; a Symfony host answers none, as it
-does for the documents of items, and never offers the item kinds. The column exists on both hosts: a Symfony
-host generates a migration for it.
+`draft_fields`, `fields`, unique on the item, no foreign key (four core tables can own an item, as in ADR
+11). A table `cms_item_template_i18n` holds `draft_translated_fields` and `translated_fields` per language:
+a value can exist in a language where the item has no document. A nullable column `applies_to` on
+`cms_page_type`, a JSON list; null reads as pages only. The core reads the link through a port next to
+`ItemContentRows`; a Symfony host answers none, as it does for the documents of items, and never offers the
+item kinds. The column exists on both hosts: a Symfony host generates a migration for it.
 
 **Fields.** The values are read and written through the definition of the template, by the service of the
-pages (`PageFields`), so a value its field no longer takes reads as none. Saving them purges the cached
-pages of the item, as a publication does. The publication of an item asks for the required fields as
-`PageContentTarget` does, with the same message. The panel is the one the content screen of a page gets
-first (`content-screen-follow-ups.md`, lot 2). A theme reads the values with `cms_item_fields(type, id)`,
-which answers what `cms_page_fields(page)` does: code, label, raw value, and text for a visitor.
+pages (`PageFields`), so a value its field no longer takes reads as none. Saving writes the draft values.
+Publishing a language copies to the published ones, in the same transaction as the document, the translated
+values of that language and the shared values, and purges the cached pages of the item. Unpublishing a
+language hides its values there with the document. The publication of an item asks for the required fields
+as `PageContentTarget` does, with the same message. The panel is the one the content screen of a page gets
+first (`content-screen-follow-ups.md`, lot 2), saving to the draft here. A theme reads the values with
+`cms_item_fields(type, id)`, which answers what `cms_page_fields(page)` does: code, label, raw value, and
+text for a visitor. It reads the published values, and the draft ones on the page opened from the signed
+link to the draft, as `cms_item_content()` does.
 
 **Generator.** The target of an item carries the details of its template and the draft of the model in the
 language written. `GenerationRequest::fieldsAsked()` then works as for a page: every field for a brief or a
@@ -93,9 +101,10 @@ values of the codes it also defines, and drops the others at the next save, as o
 an item cannot be deleted: the refusal counts pages and items. A template that no longer applies to a kind
 of item stays on the items that have it, and is not offered to others.
 
-**Export and import.** The entry of an item gains the code of its template and the values of its fields, and
-an item with a template and no document is exported too. On import, a link already set is replaced only with
-the option that replaces contents. A code the site does not have is left out and reported.
+**Export and import.** The entry of an item gains the code of its template and the draft and published
+values of its fields, and an item with a template and no document is exported too. On import, a link already
+set is replaced only with the option that replaces contents. A code the site does not have is left out and
+reported.
 
 **Rights.** Picking a template and starting from the model take `admin.cms.page` in UPDATE, like any change
 of the draft. No right is added.
@@ -107,9 +116,9 @@ of the draft. No right is added.
 | 1 | Table, column and update file; port and its two adapters; deletion of an item and of a template; export and import | 0.5 |
 | 2 | "Applies to" on the template; choice of the template and "Start from the model" on the content screen of an item | 0.5 |
 | 3 | The template in the target and the prompt of an item | 0.25 |
-| 4 | Fields: values and languages, the panel of the pages used on an item, required fields at publication, generator, Twig function, export and import | 0.75 |
+| 4 | Fields: draft and published values, languages, the panel of the pages used on an item, required fields at publication, generator, Twig function, export and import | 1.25 |
 | 5 | ADR, integrator docs, back-office help, changelogs, release of the bundle and of the module | 0.25 |
-| | Total | 2.25 |
+| | Total | 2.75 |
 | | Contingency | 0.5 |
 
 The contingency covers models written for a whole page: an item already shows its name, pictures and
@@ -126,7 +135,8 @@ For the editor:
 - Changing or removing the template leaves the draft and the published content as they were.
 - A brief on an item with a template gives a document that follows the sections of the model and the writing
   instructions, and repeats neither the name nor the description of the item.
-- A field filled in on a product shows where the theme prints it, in the language it was written in.
+- A value saved, or written by a brief, on a product online changes nothing on the site before the publication.
+- A field published on a product shows where the theme prints it, in the language it was written in.
 - Publishing with a required field left empty is refused, and the message names the field.
 - Deleting a template held by an item is refused, with the number of pages and items.
 

@@ -16,6 +16,9 @@ how it is built.
 - The variant wraps the component of the theme and does not copy it (2026-12-23, by the maintainer).
 - The props of the variant are those of the theme component, copied when it is made: a prop the theme adds
   later does not reach it (2026-12-23).
+- A component with a prop that cannot be carried whole gets no variant, whether the prop is required or not
+  (2026-12-23). Read on Flexy: 13 of the 14 components offered can have one, and `Layouts:Subheader:Base`
+  cannot, for its breadcrumb.
 
 A copy cannot work today. The templates of the 14 components Flexy offers all use what the sandbox of the site
 components refuses: at least `attributes`, and for most of them functions, filters or other components of the
@@ -26,7 +29,7 @@ theme.
 | Point | Proposal | Why |
 |---|---|---|
 | Making the variant | No call to the generator: it is ready at once, as a prototype | Same gesture and same cost as for a component of the site |
-| A prop that cannot be carried | Left out and named on the screen; the variant is refused when that prop is required | A silent loss would be found on a published page |
+| A component refused | The button is shown disabled, with the prop that prevents it | The editor knows why before typing a name |
 
 ## What the editor does
 
@@ -76,9 +79,10 @@ new route takes the name of the theme component; rights, code, label and message
 
 **Props.** Each prop of the theme becomes a prop of the site of the same type, under the name the catalogue
 already gives it. An object (the button of `Layouts:Review:Base`) stays a list of one row, as the theme
-schema stores it. A JSON prop is left out (the `breadcrumb` of `Layouts:Subheader:Base`). A longer list is
-cut to 24 rows. A list of ids becomes a list with one reference per row, as the theme schema already stores
-it. A picture of the theme shown in an example is not carried: `sample()` already leaves it empty.
+schema stores it. A component is refused when one of its props is a JSON value, a list of plain texts, or a
+list that may hold more than 24 rows. A list of ids becomes a list with one reference per row, as the theme
+schema already stores it. A picture of the theme shown in an example is not carried: `sample()` already
+leaves it empty.
 
 **Asking for a change.** When the component being changed draws one of the theme, the request to the generator
 carries the example of that component as HTML, bounded in size and marked as data, not instructions. It says
@@ -120,12 +124,12 @@ For the editor:
 - Before any change, the variant looks like the original with the same values, on desktop and on mobile.
 - A change of colour or spacing shows on the variant and leaves the original as it was.
 - A request the variant cannot meet is answered with the reason, not with a component that ignores it.
-- Props left out are named when the variant is made.
+- On `Layouts:Subheader:Base` the button is disabled and names the breadcrumb.
 
 For the developer:
 
-- Each of the 14 components offered by Flexy either gives a variant that validates and draws the same markup
-  inside its wrapper, or is refused with a message that names the prop.
+- 13 of the 14 components offered by Flexy give a variant that validates and draws the same markup inside its
+  wrapper; the last one is refused, on the server too.
 - The request for a component that draws nothing of the theme is unchanged to the byte.
 - Making a variant makes no call to the model.
 - Tests played on both hosts; each new test seen red once.

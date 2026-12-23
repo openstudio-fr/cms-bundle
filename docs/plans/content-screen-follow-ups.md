@@ -34,9 +34,10 @@ known (`AiAvailability::reason()`), but only the settings screen shows it.
 publication refused for an empty required field sends the editor there.
 
 **Change.** A "Fields" panel on the content screen, for a page whose template has fields: same form, same
-checks, saved by `CmsPageWriter::saveFields()`, which already writes the fields alone. The panel says that the
-values are online once saved. The refusal to publish opens it on the first empty required field. The tab of the
-settings screen stays. The panel is then used for the items of the shop (`item-page-template.md`, lot 4).
+checks, saved by `CmsPageWriter::saveFields()`, which already writes the fields alone. The panel says that
+the values are online once saved, which is the rule of a page; those of an item wait for its publication.
+The refusal to publish opens it on the first empty required field. The tab of the settings screen stays. The
+panel is then used for the items of the shop (`item-page-template.md`, lot 4).
 
 ## 3. The conversation in the language of the editor
 
@@ -66,7 +67,7 @@ before any code.
 
 | Lot | Content | Days |
 |---|---|---|
-| 1 | The reason and the way out without the AI, on both hosts | 0.25 |
+| 1 | The reason and the way out without the AI, on both hosts; then a corrective release of the bundle | 0.25 |
 | 2 | The fields panel on the content screen of a page | 0.5 |
 | 3 | The language of the conversation | 0.25 |
 | 4 | The input: mockup, then the change and its check in a browser | 0.5 |
@@ -74,7 +75,8 @@ before any code.
 | | Total | 1.75 |
 | | Contingency | 0.25 |
 
-Lot 1 comes first: it is the only one where the editor is stuck. The contingency covers a second round on the
+Lot 1 comes first: it is the only one where the editor is stuck. Its release also carries the fix of
+TheliaCMS 2.43.5 (#190), which waits for it (2026-12-23). The contingency covers a second round on the
 mockup.
 
 ## Acceptance
