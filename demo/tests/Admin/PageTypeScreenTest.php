@@ -109,6 +109,13 @@ final class PageTypeScreenTest extends WebTestCase
         self::assertSame('cms-language-'.$other, $screen->filterXPath('//*[@data-testid="cms-language-switcher"]//a[@aria-current]')->attr('data-testid'));
     }
 
+    public function testAHostWithNoItemAsksNothingOfWhatATemplateAppliesTo(): void
+    {
+        $this->typeWriter()->add('recipe');
+
+        self::assertSame(0, $this->openScreen(self::TYPES.'/recipe')->filterXPath('//input[contains(@name, "appliesTo")]')->count());
+    }
+
     public function testOnlyWhoMayOpenTheSettingsSeesPageTemplatesInTheNavigation(): void
     {
         self::assertSame(1, $this->openScreen('/admin/cms/pages')->filterXPath('//*[@data-testid="bo-nav-cms"]//a[@href="'.self::TYPES.'"]')->count());

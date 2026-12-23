@@ -14,17 +14,21 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\Settings;
 
+use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeTargets;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\PageTypeScreenContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Form;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
+use TheliaCMS\Catalogue\DealerStores;
 use TheliaCMS\Catalogue\PropelItemTemplateRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Form\ReadsTheAdminLog;
@@ -97,6 +101,78 @@ final class PageTypeScreenTest extends AdminScreenTestCase
         $alert = $this->followTheRedirect()->filterXPath('//*[@role="alert"]')->text('');
         self::assertStringContainsString('0 page(s)', $alert);
         self::assertStringContainsString('2 item(s) of the shop', $alert);
+    }
+
+    /** Only a shop has items a template can be opened to. */
+    public function testATemplateIsOpenedToTheItemsOfTheShop(): void
+    {
+        $this->typeWriter()->add('recipe');
+        $form = $this->settingsOf('recipe');
+        self::assertSame(['page'], $form->getPhpValues()['page_type_edit']['appliesTo'] ?? null, 'Pages only until someone ticks another.');
+
+        self::assertSame(302, $this->submitKinds('recipe', ['page', 'product', 'folder']));
+        self::assertSame(['page', 'product', 'folder'], $this->typeRepository()->details('recipe')->targets()->toArray());
+        self::assertSame(['page', 'product', 'folder'], array_values($this->settingsOf('recipe')->getPhpValues()['page_type_edit']['appliesTo'] ?? []));
+
+        self::assertSame(200, $this->submitKinds('recipe', []), 'Nothing ticked is refused.');
+        self::assertStringContainsString('Tick at least one', $this->lastScreen()->filterXPath('//*[@data-testid="cms-page-type-applies-to"]')->text(''));
+        self::assertSame(['page', 'product', 'folder'], $this->typeRepository()->details('recipe')->targets()->toArray());
+
+        $this->openScreen(self::TYPES.'/default');
+        self::assertSame(0, $this->lastScreen()->filterXPath('//*[@data-testid="cms-page-type-applies-to"]')->count(), 'The default type is opened to nothing else.');
+    }
+
+    public function testTheStoresAreOfferedWithTheirModuleOnlyAndStayTickedWithoutIt(): void
+    {
+        self::assertFalse(DealerStores::available(), 'The shop of the tests has no store.');
+        $this->typeWriter()->add('recipe');
+        $this->typeWriter()->applyTo('recipe', PageTypeTargets::fromArray(['page', 'dealer']));
+
+        $offered = $this->openScreen(self::TYPES.'/recipe')->filterXPath('//*[@data-testid="cms-page-type-applies-to"]//input[@type="checkbox"]')->extract(['value']);
+        self::assertSame(['page', 'product', 'category', 'content', 'folder'], $offered);
+
+        self::assertSame(302, $this->submitKinds('recipe', ['product']));
+        self::assertSame(['product', 'dealer'], $this->typeRepository()->details('recipe')->targets()->toArray());
+    }
+
+    public function testATemplateThatDoesNotApplyToPagesIsNotOfferedToANewPage(): void
+    {
+        $this->typeWriter()->add('sheet');
+        $this->typeWriter()->describe('sheet', $this->twoLocales()[0], 'Fiche', null, new Brief('Une fiche.'));
+        $this->typeWriter()->add('recipe');
+        $held = $this->createPage('Garde son gabarit');
+        $held->setPageType('sheet')->save();
+        $from = '//*[@data-testid="cms-pages-from-type"]//option[@value="sheet"]';
+        $choice = '//select[contains(@name, "[pageType]")]//option[@value="sheet"]';
+        self::assertSame(1, $this->openScreen('/admin/cms/pages')->filterXPath($from)->count());
+        self::assertSame(1, $this->openScreen('/admin/cms/pages/new')->filterXPath($choice)->count());
+
+        $this->typeWriter()->applyTo('sheet', PageTypeTargets::fromArray(['product']));
+
+        $list = $this->openScreen('/admin/cms/pages');
+        self::assertSame(0, $list->filterXPath($from)->count());
+        self::assertSame(0, $this->openScreen('/admin/cms/pages/new?page_type=sheet')->filterXPath($choice)->count());
+        self::assertSame(404, $this->sendRequest('POST', '/admin/cms/pages/from-type', ['_token' => $this->tokenOfTheScripts($list), 'page_type' => 'sheet', 'title' => 'Une fiche']));
+        self::assertSame(1, $this->openScreen('/admin/cms/pages/'.$held->getId())->filterXPath($choice.'[@selected]')->count(), 'The page that has it keeps it.');
+    }
+
+    private function settingsOf(string $code): Form
+    {
+        return $this->openScreen(self::TYPES.'/'.$code)->filterXPath('//*[@data-testid="cms-page-type-save"]')->form();
+    }
+
+    /** @param list<string> $kinds */
+    private function submitKinds(string $code, array $kinds): int
+    {
+        $form = $this->settingsOf($code);
+        $values = $form->getPhpValues();
+        unset($values['page_type_edit']['appliesTo']);
+
+        if ([] !== $kinds) {
+            $values['page_type_edit']['appliesTo'] = $kinds;
+        }
+
+        return $this->sendRequest('POST', $form->getUri(), $values);
     }
 
     protected function openScreen(string $url): Crawler

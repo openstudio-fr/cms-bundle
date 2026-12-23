@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Settings\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\OfferedItemTypes;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Locale\EditedLocale;
@@ -27,6 +29,7 @@ use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeDetails;
 use OpenStudio\CmsBundle\Page\PageTypeInUseException;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\PageTypeTargets;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -69,6 +72,7 @@ final readonly class PageTypeAdminController
         private PageTemplateResolver $templates,
         private Languages $languages,
         private CmsPageWriter $pages,
+        private OfferedItemTypes $itemTypes,
     ) {
     }
 
@@ -176,6 +180,10 @@ final readonly class PageTypeAdminController
                 '' === $text ? null : new Brief($text, self::blankToNull($data['briefTone'] ?? null), self::blankToNull($data['briefAudience'] ?? null)),
                 instructions: $data['instructions'] ?? null,
             );
+
+            if ($form->has('appliesTo')) {
+                $this->applyTo($details, array_values((array) $data['appliesTo']));
+            }
             $this->support->flash($request, 'success', $this->support->translate('The page template is saved.'));
 
             return $this->backToEdit($code, $lang);
@@ -296,6 +304,23 @@ final readonly class PageTypeAdminController
         ]));
     }
 
+    /**
+     * A kind of item the template applies to and this site does not offer today (the stores while their module is off) is
+     * not on the form: it stays.
+     *
+     * @param list<string> $ticked
+     */
+    private function applyTo(PageTypeDetails $details, array $ticked): void
+    {
+        $asked = [PageTypeTargets::PAGE, ...array_map(static fn (CatalogueItemType $type): string => $type->value, $this->itemTypes->all())];
+        $held = $details->targets()->toArray();
+        $targets = PageTypeTargets::fromArray([...$ticked, ...array_diff($held, $asked)]);
+
+        if ($targets->toArray() !== $held) {
+            $this->writer->applyTo($details->code, $targets);
+        }
+    }
+
     private function settingsForm(PageTypeDetails $details, Language $lang): FormInterface
     {
         $locale = $lang->locale;
@@ -307,7 +332,10 @@ final readonly class PageTypeAdminController
             'briefTone' => $details->briefTone,
             'briefAudience' => $details->briefAudience,
             'instructions' => $details->instructions,
+            'appliesTo' => $details->targets()->toArray(),
         ], [
+            // The default type is a bare code every page falls back to: it is not opened to anything else.
+            'item_types' => PageTypeCode::DEFAULT === $details->code ? [] : $this->itemTypes->all(),
             'action' => $this->urls->generate('admin.cms.settings.page_types.edit', ['code' => $details->code, EditedLocale::PARAMETER => $lang->locale]),
         ]);
     }

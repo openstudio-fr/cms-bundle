@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
 use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
+use OpenStudio\CmsBundle\Page\ModelDraft;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use Symfony\Component\Form\FormError;
@@ -127,6 +128,38 @@ final readonly class ContentScreenActions
             return $this->stale($request, $target, $stale);
         } catch (\InvalidArgumentException|InvalidDocumentException) {
             $this->support->flash($request, 'danger', $this->support->translate('This draft is no longer available.'));
+        }
+
+        return $this->back($target);
+    }
+
+    /**
+     * The draft replaced by the sections of the model of the template the content follows, as one step Undo takes back;
+     * the draft it replaces is kept with the previous ones.
+     *
+     * @param ModelDraft|null $model null when there is nothing to start from in this language
+     */
+    public function startFromModel(Request $request, ContentScreenTarget $target, ?ModelDraft $model): Response
+    {
+        $this->denyUnlessMayChange();
+
+        if (null === $model) {
+            $this->support->flash($request, 'danger', $this->support->translate('There is no model to start from in this language: nothing was changed.'));
+
+            return $this->back($target);
+        }
+
+        try {
+            $this->steps->record($target->contentTarget(), 'model', null, fn () => $this->writer->replaceDraft($target->contentTarget(), $model->document, $model->provenance, DraftNotice::posted($request)));
+            $this->support->flash($request, 'success', $this->support->translate('The draft holds the sections of the model.'));
+        } catch (StaleDraftException $stale) {
+            return $this->stale($request, $target, $stale);
+        } catch (InvalidDocumentException $exception) {
+            foreach ($exception->translated($this->translator) as $problem) {
+                $this->support->flash($request, 'danger', $problem);
+            }
+
+            $this->support->flash($request, 'danger', $this->support->translate('The model no longer fits the sections the site offers: nothing was changed.'));
         }
 
         return $this->back($target);

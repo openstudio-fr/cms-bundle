@@ -150,13 +150,28 @@ final readonly class ContentWriter
             throw $target->notAKeptDraft($revisionId);
         }
 
-        $this->transactions->run(function () use ($target, $restorable, $readVersion): void {
-            // Refused before the current draft is kept: a stale restore keeps nothing.
+        $this->replaceDraft($target, $restorable->document, $restorable->provenance, $readVersion);
+    }
+
+    /**
+     * Makes a document written elsewhere the draft, the current one kept
+     * among the previous drafts: a kept draft put back, the model of a
+     * template.
+     *
+     * @param string|null $provenance  the mark the document comes with; null takes off the one of the draft it replaces
+     * @param int|null    $readVersion the version of the draft the replacement was asked on
+     *
+     * @throws InvalidDocumentException when the document cannot be stored
+     * @throws StaleDraftException      when the draft moved since the version read
+     */
+    public function replaceDraft(ContentTarget $target, Document $document, ?string $provenance, ?int $readVersion = null): void
+    {
+        $this->transactions->run(function () use ($target, $document, $provenance, $readVersion): void {
+            // Refused before the current draft is kept: a stale replacement keeps nothing.
             $target->row()->claimDraft($readVersion);
             $this->keepDraft($target);
-            $this->saveContent($target, $restorable->document, null, $readVersion);
-            // The draft put back brings its own mark, or none.
-            $target->row()->replaceDraftProvenance($restorable->provenance);
+            $this->saveContent($target, $document, null, $readVersion);
+            $target->row()->replaceDraftProvenance($provenance);
         });
     }
 

@@ -299,7 +299,7 @@
                                 </p>
                             {% endif %}
                         </section>
-                    {% endif %}{% if rewrite_form and ai_translation %}{{ include('@OpenStudioCms/backOffice/default-twig/content/_rewrite.html.twig') }}{% endif %}
+                    {% endif %}{% if rewrite_form and ai_translation %}{{ include('@OpenStudioCms/backOffice/default-twig/content/_rewrite.html.twig') }}{% endif %}{% if may_change and subject.templateChoice %}{{ include('@OpenStudioCms/backOffice/default-twig/content/_template_choice.html.twig') }}{% endif %}
 
                     {% set brief_heading = (not subject.hasContent ? 'Write it from a brief' : 'Write it again from a brief')|trans({}, 'openstudio_cms') %}
                     {% set brief_body %}{% if brief_form and not brief_at_foot %}{# No brief form where the host does not serve its route; at the foot of an empty thread, the form is the input of the thread. #}

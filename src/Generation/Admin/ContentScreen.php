@@ -235,6 +235,7 @@ final readonly class ContentScreen
             GenerationRequest::KIND_SECTION => $this->translator->trans('section "%section%" rewritten by the generator', $parameters, TranslationDomain::NAME),
             GenerationRequest::KIND_TRANSLATION => $this->translator->trans('content translated by the generator', [], TranslationDomain::NAME),
             'restore' => $this->translator->trans('previous draft put back', [], TranslationDomain::NAME),
+            'model' => $this->translator->trans('content started from the model', [], TranslationDomain::NAME),
             default => $this->translator->trans('change of the draft', [], TranslationDomain::NAME),
         };
 

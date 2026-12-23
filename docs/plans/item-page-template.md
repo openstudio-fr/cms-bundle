@@ -1,6 +1,7 @@
 # Plan: a page template on a catalogue item
 
-Status: written 2026-12-23, lot 1 (storage, deletion, export and import of the link) done, the others not started. Read on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
+Status: written 2026-12-23, lots 1 (storage, deletion, export and import of the link) and 2 ("Applies to", choice of the
+template, start from the model) done, the others not started. Read on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
 Will be recorded as an ADR that amends ADR 9 (a page type is a template of pages) and ADR 11 (a catalogue
 item carries a document).
 

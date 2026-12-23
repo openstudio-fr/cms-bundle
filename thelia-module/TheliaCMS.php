@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
+use OpenStudio\CmsBundle\Catalogue\OfferedItemTypes;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
@@ -122,6 +123,7 @@ use TheliaCMS\Catalogue\PropelItemRevisionRows;
 use TheliaCMS\Catalogue\PropelItemTemplateRows;
 use TheliaCMS\Catalogue\TheliaCatalogueItemTitles;
 use TheliaCMS\Catalogue\TheliaCatalogueRecords;
+use TheliaCMS\Catalogue\TheliaItemTypes;
 use TheliaCMS\Compat\Legacy2x;
 use TheliaCMS\Compat\LegacyClassesBoot;
 use TheliaCMS\Compat\LegacyClassesCompiler;
@@ -766,6 +768,7 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(ItemContentRows::class, PropelItemContentRows::class);
         $servicesConfigurator->alias(ItemRevisionRows::class, PropelItemRevisionRows::class);
         $servicesConfigurator->alias(ItemTemplateRows::class, PropelItemTemplateRows::class);
+        $servicesConfigurator->alias(OfferedItemTypes::class, TheliaItemTypes::class);
 
         // The front theme: the active template of Thelia, its parents and its parser.
         $servicesConfigurator->alias(FrontTheme::class, TheliaFrontTheme::class);

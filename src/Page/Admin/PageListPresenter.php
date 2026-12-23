@@ -134,8 +134,8 @@ final readonly class PageListPresenter
     }
 
     /**
-     * The types a page can be started from: the ones with a model, a brief
-     * or fields. A type that is only a code is picked in the form of a page.
+     * The types a page can be started from: the ones that apply to pages, with
+     * a model, a brief or fields. A type that is only a code is picked in the form of a page.
      *
      * @param array<string, PageTypeDetails> $types by code
      *
@@ -147,7 +147,7 @@ final readonly class PageListPresenter
         $templates = [];
 
         foreach ($types as $code => $details) {
-            if (!isset($models[$code]) && !$details->isTemplate()) {
+            if (!$details->appliesToPages() || (!isset($models[$code]) && !$details->isTemplate())) {
                 continue;
             }
 

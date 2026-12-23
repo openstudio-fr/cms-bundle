@@ -10,11 +10,16 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
-- The storage of the page template of a catalogue item, not offered on any screen yet: the port
-  `Catalogue\Storage\ItemTemplateRows`, answered empty on a Symfony host, and what a template applies to
-  (`Page\PageTypeTargets`, column `applies_to` of `cms_page_type`), pages only for every template that exists. A Symfony
-  host generates a migration for the column (`doctrine:migrations:diff`). An implementation of `PageTypeRows` of your own
-  has a method to add, `writeAppliesTo()`.
+- What a page template applies to is ticked on its settings screen, on a host that has catalogue items: pages, and the
+  types of items the host names (`Catalogue\OfferedItemTypes`, none on a Symfony host, where nothing is asked). A
+  template that does not apply to pages is no longer offered to a new page; the pages that have it keep it.
+- The content screen offers a content that picks its template there (`ContentSubject::$templateChoice`) the templates that
+  apply to it, and "Start from the model": the draft takes the sections of the model page in the language edited, the one it
+  replaces is kept with the previous drafts, and Undo brings it back.
+- The storage of the page template of a catalogue item: the port `Catalogue\Storage\ItemTemplateRows`, answered empty
+  on a Symfony host, and what a template applies to (`Page\PageTypeTargets`, column `applies_to` of `cms_page_type`),
+  pages only for every template that exists. A Symfony host generates a migration for the column
+  (`doctrine:migrations:diff`). An implementation of `PageTypeRows` of your own has a method to add, `writeAppliesTo()`.
 
 ## [1.3.0] - 2026-12-23
 
