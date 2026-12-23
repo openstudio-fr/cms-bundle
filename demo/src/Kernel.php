@@ -207,7 +207,8 @@ final class Kernel extends BaseKernel
 
     /**
      * `openstudio_cms.ai` of the demonstration host: none by default (no generator, as before the AI port), and with
-     * `DEMO_AI=mock` the simulated platform of `symfony/ai-platform` with a made-up model for each range, so that no key is needed.
+     * `DEMO_AI=mock` the simulated platform of `symfony/ai-platform` with a made-up model for each range, so that no key is needed
+     * (`mock-no-page`: the same without the range that writes pages).
      * `DEMO_REFERENCE_FILE_JUDGE` gives `reference_file_judge` (`off`: a host that turns the judge of joined files off).
      *
      * @return array<string, mixed>|null
@@ -226,6 +227,8 @@ final class Kernel extends BaseKernel
 
         return match (self::variable('DEMO_AI')) {
             'mock' => ['platform' => SimulatedPlatform::class, 'models' => ['fast' => 'mock-fast', 'standard' => 'mock-standard', 'advanced' => 'mock-advanced']] + $values,
+            // No model for the range that writes pages: a generator that is there and cannot write a page.
+            'mock-no-page' => ['platform' => SimulatedPlatform::class, 'models' => ['fast' => 'mock-fast', 'standard' => 'mock-standard']] + $values,
             'demo' => ['platform' => DemonstrationPlatform::class, 'models' => ['fast' => 'demo-fast', 'standard' => 'demo-standard', 'advanced' => 'demo-advanced']] + $values,
             // Without the key the host starts without generator, as without `DEMO_AI` (a warning of the log says why, `boot()`).
             'anthropic' => AnthropicPlatformFactory::hasKey()
@@ -394,7 +397,7 @@ final class Kernel extends BaseKernel
         $services->defaults()->autowire()->autoconfigure();
         $services->set(SignInController::class)->tag('controller.service_arguments');
 
-        if ('mock' === self::variable('DEMO_AI')) {
+        if (\in_array(self::variable('DEMO_AI'), ['mock', 'mock-no-page'], true)) {
             // The platform of `openstudio_cms.ai`: the simulated one of the package, which the tests of the gateway script and read.
             $services->set(SimulatedPlatform::class)->public();
         }

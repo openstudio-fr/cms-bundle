@@ -499,6 +499,14 @@
             });
         });
 
+        // A link to another tab, from inside a pane.
+        root.querySelectorAll("[data-cms-tab-open]").forEach(function (link) {
+            link.addEventListener("click", function (event) {
+                event.preventDefault();
+                openTab(link.getAttribute("data-cms-tab-open"), true);
+            });
+        });
+
         if (openedTab) {
             showTab(openedTab, false);
         }

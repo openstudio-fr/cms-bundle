@@ -7,6 +7,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- The link to the AI settings, on the settings screen of the CMS and on the content screen where the AI cannot write, is
+  shown only to an administrator who may open them. It led the others to a refusal.
+
 ## [3.1.3] - 2026-12-23
 
 ### Changed

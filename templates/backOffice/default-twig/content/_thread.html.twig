@@ -1,9 +1,10 @@
 {#
     The thread of the page in this language (ADR 23): the brief, the
     requests that followed it and what came of each, the changes by hand in
-    between, oldest first. Read from the ledger by ThreadView.
+    between, oldest first. Read from the ledger by ThreadView. A draft that no
+    brief opened is said to take one only where one can be written.
 #}
-{% set may_brief = brief_form is not null and ai_page and sections is not empty %}
+{% set may_brief = brief_form is not null and may_ask and sections is not empty %}
 {% if thread.turns is empty and brief_at_foot %}
     <div class="cms-thread__empty" data-testid="cms-thread-empty">
         <h2 class="cms-thread__empty-title">{{ 'Describe the page to write'|trans({}, 'openstudio_cms') }}</h2>
@@ -30,9 +31,10 @@
             </p>
         {% endif %}
     </div>
-{% else %}
+{% else %}{% if not may_ask %}{{ include('@OpenStudioCms/backOffice/default-twig/content/_thread_closed.html.twig') }}{% endif %}
+{% if may_ask or thread.turns is not empty %}
     <ol class="cms-thread" data-cms-thread>
-        {% if may_brief or thread.starts_earlier or not thread.opened_by_brief %}
+        {% if may_brief or thread.starts_earlier or (brief_at_foot and not thread.opened_by_brief) %}
             <li class="cms-thread__start" data-testid="cms-thread-start">
                 <span>
                     {%- if thread.starts_earlier -%}
@@ -115,7 +117,7 @@
             <li class="text-muted small">{{ 'Nothing was asked of the generator for this language yet.'|trans({}, 'openstudio_cms') }}</li>
         {% endif %}
     </ol>
-{% endif %}
+{% endif %}{% endif %}
 
 {% if may_brief %}
     {# Writing from a brief again: in a dialog, the draft and its thread

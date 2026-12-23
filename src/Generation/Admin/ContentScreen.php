@@ -37,6 +37,7 @@ use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
@@ -87,6 +88,7 @@ final readonly class ContentScreen
         private DraftNotice $notice,
         private CostWording $costs,
         private ThreadView $thread,
+        private GeneratorSettingsHost $generatorHost,
     ) {
     }
 
@@ -121,6 +123,7 @@ final readonly class ContentScreen
             'outcome' => $this->outcome($request, $subject),
             'header_outcome' => $this->headerOutcome($request, $subject),
             'may_generate' => $mayGenerate,
+            'generator' => $this->generator(),
             'may_change' => $mayChange,
             'may_publish' => $mayPublish,
             // Posted back by every form that writes the draft or publishes it.
@@ -146,6 +149,25 @@ final readonly class ContentScreen
             'steps' => $mayChange && isset($subject->routes['undo']) ? $this->steps($subject) : null,
             'assets_version' => self::assetsVersion(),
         ]);
+    }
+
+    /**
+     * What the thread says when the AI cannot serve: why, and where it is set up, for who may change the settings.
+     * The host gives no address to who may not open its AI settings.
+     *
+     * @return array{exists: bool, reasons: list<string>, may_set_up: bool, settings_url: string|null}
+     */
+    private function generator(): array
+    {
+        $exists = $this->generatorHost->hasGenerator();
+        $settingsUrl = $exists ? $this->generatorHost->settingsAddress() : null;
+
+        return [
+            'exists' => $exists,
+            'reasons' => $exists ? $this->generatorHost->unavailableReasons() : [],
+            'may_set_up' => null !== $settingsUrl || $this->access->isGranted(CmsResources::SETTINGS, AccessLevel::Update),
+            'settings_url' => $settingsUrl,
+        ];
     }
 
     /**

@@ -10,6 +10,12 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Fixed
 
+- Where the AI cannot write a page (no connection or model, a usage turned off, a key that cannot be read), the content
+  screen says so in the "Writing" tab, with the reason the settings give and, for who may open them, a link to the AI
+  settings. It opens on the "Sections" tab, and a button of the "Writing" tab leads there. It showed an empty thread that
+  promised a brief, with no button to write one and no way out.
+- A profile without the right to use the generator gets the same way out, below its own notice. The "New brief" button, whose
+  dialog could not be sent, is no longer drawn for it, and a page without content no longer tells it to write a brief.
 - A list in a row of another list can be edited in the form of a section, as TheliaCMS 2.43.5 fixed it. With a list
   nested in the rows of another one (the pictures of each slideshow), the outer list showed no "Add a row" button, and the
   first button of the inner list added a row to both; a row added during the edit could not take rows of its own, rows
