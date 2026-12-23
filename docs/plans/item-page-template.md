@@ -72,9 +72,9 @@ host generates a migration for it.
 **Fields.** The values are read and written through the definition of the template, by the service of the
 pages (`PageFields`), so a value its field no longer takes reads as none. Saving them purges the cached
 pages of the item, as a publication does. The publication of an item asks for the required fields as
-`PageContentTarget` does, with the same message. The panel is written for a content target, not for an item,
-so that the content screen of a page can show it later. A theme reads the values with `cms_item_fields(type,
-id)`, which answers what `cms_page_fields(page)` does: code, label, raw value, and text for a visitor.
+`PageContentTarget` does, with the same message. The panel is the one the content screen of a page gets
+first (`content-screen-follow-ups.md`, lot 2). A theme reads the values with `cms_item_fields(type, id)`,
+which answers what `cms_page_fields(page)` does: code, label, raw value, and text for a visitor.
 
 **Generator.** The target of an item carries the details of its template and the draft of the model in the
 language written. `GenerationRequest::fieldsAsked()` then works as for a page: every field for a brief or a
@@ -107,9 +107,9 @@ of the draft. No right is added.
 | 1 | Table, column and update file; port and its two adapters; deletion of an item and of a template; export and import | 0.5 |
 | 2 | "Applies to" on the template; choice of the template and "Start from the model" on the content screen of an item | 0.5 |
 | 3 | The template in the target and the prompt of an item | 0.25 |
-| 4 | Fields: values and languages, panel, required fields at publication, generator, Twig function, export and import | 1 |
+| 4 | Fields: values and languages, the panel of the pages used on an item, required fields at publication, generator, Twig function, export and import | 0.75 |
 | 5 | ADR, integrator docs, back-office help, changelogs, release of the bundle and of the module | 0.25 |
-| | Total | 2.5 |
+| | Total | 2.25 |
 | | Contingency | 0.5 |
 
 The contingency covers models written for a whole page: an item already shows its name, pictures and
