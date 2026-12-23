@@ -162,6 +162,59 @@ trait GenerationScreensContract
         self::assertStringContainsString('<p>Le texte source.</p>', (string) $this->draftHtml($id, $source), 'The source is untouched.');
     }
 
+    public function testALanguageWrittenByHandIsWrittenAgainFromAnotherAndItsDraftIsKept(): void
+    {
+        [$source, $target] = $this->twoLocales();
+        $id = $this->givenAPage('Réécriture', [self::content('<h2>Réécriture</h2><p>Le texte source.</p>')]);
+        $this->pageWriter()->saveDraft($id, $target, new PageDraft(title: 'Rewriting'));
+        $this->pageWriter()->saveContent($id, $target, new Document([self::content('<h2>Rewriting</h2><p>Written by hand.</p>')]));
+        $this->modelAnswers(self::document('<h2>Rewriting</h2><p>The source text.</p>'));
+
+        $screen = $this->openScreen($this->contentUrl($id, $target));
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-content-previous-drafts"]')->count());
+        $node = $screen->filterXPath('//*[@data-testid="cms-content-rewrite"]//form');
+        self::assertSame(1, $node->count(), 'A language that holds a draft and follows no other can be written again.');
+        self::assertNotSame('', (string) $node->attr('data-cms-confirm'), 'Replacing the draft is confirmed first.');
+        $form = $node->form();
+
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+        self::assertSame(1, $this->callsToTheModel());
+        self::assertStringContainsString('<p>The source text.</p>', (string) $this->draftHtml($id, $target), 'The language edited holds the new draft.');
+        self::assertStringContainsString('<p>Le texte source.</p>', (string) $this->draftHtml($id, $source), 'The source is untouched.');
+
+        $restore = $this->openScreen($this->contentUrl($id, $target))->filterXPath('//*[@data-testid="cms-content-previous-drafts"]//form');
+        self::assertSame(1, $restore->count(), 'The draft replaced is kept.');
+        $restore = $restore->form();
+        self::assertSame(302, $this->sendRequest('POST', $restore->getUri(), $restore->getPhpValues()));
+        self::assertStringContainsString('<p>Written by hand.</p>', (string) $this->draftHtml($id, $target), 'And can be put back.');
+    }
+
+    public function testALanguageUpToDateWithItsSourceCanStillBeWrittenAgain(): void
+    {
+        [, $target] = $this->twoLocales();
+        $id = $this->givenAPage('À jour', [self::content('<h2>À jour</h2><p>Le texte source.</p>')]);
+        $this->pageWriter()->saveDraft($id, $target, new PageDraft(title: 'Up to date'));
+
+        $empty = $this->openScreen($this->contentUrl($id, $target));
+        self::assertSame(0, $empty->filterXPath('//*[@data-testid="cms-content-rewrite"]')->count(), 'A language without content has its own form.');
+        $this->modelAnswers(self::document('<h2>Up to date</h2><p>First.</p>'), self::document('<h2>Up to date</h2><p>Second.</p>'));
+        $form = $empty->filterXPath('//*[@data-testid="cms-content-translate"]//form')->form();
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        $screen = $this->openScreen($this->contentUrl($id, $target));
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-content-translation-ok"]')->count(), 'Nothing changed in the source.');
+        $form = $screen->filterXPath('//*[@data-testid="cms-content-rewrite"]//form')->form();
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+        self::assertStringContainsString('<p>Second.</p>', (string) $this->draftHtml($id, $target));
+    }
+
+    public function testALanguageAloneToHoldContentHasNothingToBeWrittenAgainFrom(): void
+    {
+        $id = $this->givenAPage('Seule', [self::content('<h2>Seule</h2>')]);
+
+        self::assertSame(0, $this->openScreen($this->contentUrl($id))->filterXPath('//*[@data-testid="cms-content-rewrite"]')->count());
+    }
+
     public function testAComponentAskedOnThePageIsDrawnThenKeptAtTheEndOfTheDraft(): void
     {
         $id = $this->givenAPage('Nos formules', [self::content('<h2>Nos formules</h2>')]);
