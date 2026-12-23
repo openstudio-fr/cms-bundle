@@ -7,6 +7,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Changed
+
+- `thelia_cms:generate` prints what the page leaves out in the default language of the shop, no longer in the language of the
+  page written, with the version of the bundle that carries this change.
+
 ## [3.1.4] - 2026-12-23
 
 ### Fixed

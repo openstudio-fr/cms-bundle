@@ -120,7 +120,7 @@ final readonly class DocumentSchema
         $schema['properties']['left_out'] = [
             'type' => 'array',
             'items' => ['type' => 'string'],
-            'description' => 'Only when the page leaves out something the brief asked for: one short sentence each, in the language of the page, saying what is missing and why — an image the media library does not hold and the brief gives no https address of, a product the search does not find, a page that could not be read.',
+            'description' => 'Only when the page leaves out something the brief asked for: one short sentence each, in the language of the editor, saying what is missing and why — an image the media library does not hold and the brief gives no https address of, a product the search does not find, a page that could not be read.',
         ];
 
         if ($withReply) {
@@ -211,7 +211,7 @@ final readonly class DocumentSchema
     {
         return [
             'type' => 'string',
-            'description' => \sprintf('Optional: what you tell the editor about this request, in the language of the page, plain text of %d characters at most: what you did and what you could not do, in a few sentences. Never the content of the page again.', self::REPLY_LENGTH),
+            'description' => \sprintf('Optional: what you tell the editor about this request, in the language of the editor, plain text of %d characters at most: what you did and what you could not do, in a few sentences. Never the content of the page again.', self::REPLY_LENGTH),
         ];
     }
 

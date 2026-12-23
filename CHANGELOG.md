@@ -15,6 +15,13 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   A publication refused for an empty required field opens the tab on that field. A value its field refuses comes back in the
   form with what was typed, and fields typed and not saved stay while a section is changed.
 
+### Changed
+
+- The generator writes the page in the language edited and speaks to the editor in the language of their back office: the
+  reply of the thread, and the list of what was left out, by the model or by the site. Both came in the language of the
+  page, or in one the model chose. The language the editor writes in changes neither, and the past replies are not
+  translated. A command that asks for a page is answered in the default language of the site.
+
 ## [1.2.1] - 2026-12-23
 
 ### Fixed

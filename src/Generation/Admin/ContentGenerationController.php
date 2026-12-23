@@ -247,7 +247,8 @@ final readonly class ContentGenerationController
 
         return $this->runner->respond(
             $request,
-            $target->prepare($generation),
+            // Read here: the answer is streamed once the request is over.
+            $target->prepare($generation)->withEditorLocale($this->support->screenLocale()),
             function (Document $document, ?Provenance $provenance, Alongside $alongside) use ($target, $generation, $source, $read): ?HeaderOutcome {
                 $content = $target->contentTarget();
 

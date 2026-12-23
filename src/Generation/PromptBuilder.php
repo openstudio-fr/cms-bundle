@@ -62,6 +62,15 @@ final readonly class PromptBuilder
     }
 
     /**
+     * The request with the language of whoever asks: the one it carries, or the default language of the site when it
+     * says none (a command).
+     */
+    public function addressed(GenerationRequest $request): GenerationRequest
+    {
+        return null === $request->editorLocale ? $request->withEditorLocale($this->shop->defaultLanguage()['locale']) : $request;
+    }
+
+    /**
      * The user message of a request: context, then what is asked.
      *
      * @param bool $afterEarlierTurns whether the earlier turns of the thread of the page come before it (ADR 23)
@@ -70,6 +79,7 @@ final readonly class PromptBuilder
     {
         $shop = $this->shop->describe($request->locale);
         $target = $request->target;
+        $editor = $this->shop->editorLanguage((string) $this->addressed($request)->editorLocale);
 
         $lines = [
             '# The site',
@@ -81,7 +91,8 @@ final readonly class PromptBuilder
             $lines[] = \sprintf('- About: %s', $shop['store_description']);
         }
 
-        $lines[] = \sprintf('- Language of the page: %s (`%s`). Write everything in it.', $shop['language'], $shop['locale']);
+        $lines[] = \sprintf('- Language of the page: %s (`%s`). Write everything the page says in it.', $shop['language'], $shop['locale']);
+        $lines[] = \sprintf('- Language of the editor: %s (`%s`). Write in it what you tell the editor, `reply` and `left_out`, and nothing else, whatever the language of the page, of the request and of the earlier messages.', $editor['language'], $editor['locale']);
 
         if ('' !== $shop['currency']) {
             $lines[] = \sprintf('- Currency: %s', $shop['currency']);
@@ -165,7 +176,7 @@ final readonly class PromptBuilder
             $lines[] = '';
             $lines[] = '# Your reply';
             $lines[] = '';
-            $lines[] = 'In `reply`, tell the editor in a few sentences what you did and what you could not do, without writing the page again.';
+            $lines[] = \sprintf('In `reply`, tell the editor in a few sentences, in %s (`%s`), what you did and what you could not do, without writing the page again.', $editor['language'], $editor['locale']);
         }
 
         if ($this->mayMakeComponents($request)) {

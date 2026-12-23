@@ -47,6 +47,27 @@ final readonly class ShopContext
     }
 
     /**
+     * The language an editor reads the back office in, which the site may not offer to its visitors, or write without
+     * a country (`fr`): named after the language of the site it is the same as, by its code otherwise.
+     *
+     * @return array{language: string, locale: string}
+     */
+    public function editorLanguage(string $locale): array
+    {
+        $language = $this->languages->find($locale);
+
+        foreach (null === $language ? $this->languages->active() : [] as $active) {
+            if (self::languageCode($active->locale) === self::languageCode($locale)) {
+                $language = $active;
+
+                break;
+            }
+        }
+
+        return ['language' => $language->title ?? $locale, 'locale' => $locale];
+    }
+
+    /**
      * The default language of the shop, the one of its back office: what a
      * label an editor reads in a form is written in.
      *
@@ -57,5 +78,10 @@ final readonly class ShopContext
         $default = $this->languages->default();
 
         return ['language' => $default->title, 'locale' => $default->locale];
+    }
+
+    private static function languageCode(string $locale): string
+    {
+        return strtolower(preg_split('/[_-]/', $locale)[0] ?? $locale);
     }
 }
