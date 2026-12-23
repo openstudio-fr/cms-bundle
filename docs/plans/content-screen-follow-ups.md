@@ -1,6 +1,7 @@
 # Plan: follow-ups on the content screen
 
-Status: written 2026-12-23, not started. Read on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
+Status: done on 2026-12-23. Lot 1 is released in the bundle 1.2.1 and the module 3.1.4 (#192); lots 2 (#195), 3 (#196)
+and 4 (#197) come with the bundle 1.3.0. Written on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
 
 ## In short
 

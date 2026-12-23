@@ -88,24 +88,35 @@
 
 <section id="content">
     <h2>Le contenu d’une page</h2>
-    <p>Le contenu se modifie sur son propre écran : <em>Modifier le contenu</em>, depuis la page. Il est fait de <strong>sections</strong> posées les unes sous les autres, chacune étant un composant (un bandeau, un texte, une liste de produits, un formulaire…). À gauche, le brief et la liste des sections ; à droite, l’aperçu montre le brouillon tel que le site l’affichera.</p>
+    <p>Le contenu se modifie sur son propre écran : <em>Modifier le contenu</em>, depuis la page. Il est fait de <strong>sections</strong> posées les unes sous les autres, chacune étant un composant (un bandeau, un texte, une liste de produits, un formulaire…). À droite, l’aperçu montre le brouillon tel que le site l’affichera. À gauche, un panneau à onglets :</p>
+    <ul>
+        <li><em>Rédaction</em> : le fil des échanges avec le générateur, et le cadre où vous lui écrivez.</li>
+        <li><em>Sections</em> : la liste des sections du brouillon, à modifier à la main.</li>
+        <li><em>Champs</em>, pour une page dont le gabarit en a : voir <a href="#content-fields">Remplir les champs du gabarit</a>.</li>
+        <li><em>Brouillons</em> : ceux que le générateur a remplacés.</li>
+    </ul>
     <figure class="figure d-block my-3">
-        <img class="figure-img img-fluid rounded border" src="{{ cms_asset('assets/documentation/content-screen.fr_FR.png') }}" alt="L’écran de contenu : la liste des sections à gauche, l’aperçu de la page à droite." width="1440" height="900" loading="lazy">
-        <figcaption class="figure-caption">Les sections se règlent à gauche, l’aperçu du brouillon se lit à droite.</figcaption>
+        <img class="figure-img img-fluid rounded border" src="{{ cms_asset('assets/documentation/content-screen.fr_FR.png') }}" alt="L’écran de contenu : le fil de la page et le cadre de saisie à gauche, l’aperçu de la page à droite." width="1440" height="900" loading="lazy">
+        <figcaption class="figure-caption">Le fil et les sections sont à gauche, l’aperçu du brouillon se lit à droite. Une section survolée propose de la modifier, de la viser ou de la supprimer.</figcaption>
     </figure>
 
     <h3 id="generator">Écrire avec le générateur</h3>
-    <p>Sur une page vide, le brief demande ce que la page doit dire, son ton et son public. <em>Écrire le brouillon</em> envoie le brief au générateur, qui répond par une page entière. Pour écrire, il suit les skills du site, choisit parmi les composants proposés et peut chercher dans les produits, catégories, pages et images du site. Si les réglages l’autorisent, il lit aussi les pages web que le brief cite par leur adresse. Sur une page déjà écrite, <em>Remplacer le brouillon</em> recommence la page à zéro, après une confirmation.</p>
-    <p>Pour retoucher plutôt que recommencer, utilisez <em>Demander une modification</em> puis <em>Appliquer la modification</em> : toute la page est retouchée, les sections qui ne sont pas concernées restent telles quelles. <em>Réécrire cette section</em>, sur une section de la liste, retouche cette seule section.</p>
-    <p>Le brief, <em>Demander une modification</em> et <em>Réécrire cette section</em> acceptent un fichier <code>.md</code>, <code>.txt</code> ou <code>.pdf</code> de 5 Mo et 100 000 caractères de texte au plus : une fiche produit, une page de l’ancien site, de nouveaux tarifs. D’un PDF, seul le texte est lu : ni ses images, ni un PDF scanné, qui est refusé, ni un PDF trop lourd à lire (surtout des dessins, des plans), dont on joint alors le texte en fichier <code>.txt</code>. Un texte enregistré par Windows, dans son propre encodage ou en Unicode, est lu tel quel. Le générateur s’en sert comme matière, jamais comme consigne : ce qu’il faut faire s’écrit dans la zone de texte. Un fichier qui donne des consignes est refusé avant l’écriture ; tout le fichier est vérifié, quelle que soit sa longueur. Si les réglages IA de la boutique retirent cette vérification des garde-fous de l’écriture des pages, un fichier est refusé, et le message dit où la remettre. Le fichier n’est pas conservé, seulement son nom.</p>
+    <p>Sur une page vide, votre premier message, dans l’onglet <em>Rédaction</em>, est le brief : ce que la page doit dire, et si vous le souhaitez son ton et son public. <em>Écrire le brouillon</em> envoie le brief au générateur, qui répond par une page entière. Pour écrire, il suit les skills du site, choisit parmi les composants proposés et peut chercher dans les produits, catégories, pages et images du site. Si les réglages l’autorisent, il lit aussi les pages web que le brief cite par leur adresse. Sur une page déjà écrite, <em>Nouveau brief</em>, en haut du fil, puis <em>Remplacer le brouillon</em> recommencent la page à zéro, après une confirmation, et ouvrent un nouveau fil.</p>
+    <p>Pour retoucher plutôt que recommencer, écrivez la suite dans le cadre au bas du fil, puis cliquez sur <em>Envoyer</em> (ou Ctrl+Entrée). Son titre dit ce que le message va changer :</p>
     <ul>
-        <li>L’<em>Historique</em> de l’écran liste chaque demande, avec son résultat, sa durée et son coût.</li>
-        <li>Le brouillon qu’une demande remplace est gardé : <em>Brouillons précédents</em> en liste les cinq derniers, et <em>Rétablir</em> en remet un à la place du brouillon actuel, lui-même gardé à son tour.</li>
+        <li><em>Modifier toute la page</em> : le générateur reprend la page, et les sections qui ne sont pas concernées restent telles quelles.</li>
+        <li><em>Modifier la section</em>, suivi de son nom : survolez une section dans l’aperçu et cliquez sur <em>La viser</em>. <em>Toute la page</em>, dans le cadre, revient à la page entière. <em>Réécrire cette section</em>, dans l’onglet <em>Sections</em>, fait la même demande depuis la liste.</li>
+    </ul>
+    <p>Le générateur répond dans le fil : ce qu’il a fait, les sections modifiées, et ce qu’il a laissé de côté. Il vous répond dans la langue de votre back-office, et écrit la page dans la langue que vous modifiez, quelle que soit celle de votre message. Pendant qu’il répond, vous pouvez préparer le message suivant ; vous l’enverrez une fois la réponse arrivée. Si une demande n’est pas prise, votre message vous est rendu, avec son fichier et sa section. Le fil est propre à chaque langue de la page et partagé entre les éditeurs ; les modifications faites à la main y sont notées.</p>
+    <p><em>Joindre un fichier</em> ajoute au brief ou à une demande un fichier <code>.md</code>, <code>.txt</code> ou <code>.pdf</code> de 5 Mo et 100 000 caractères de texte au plus : une fiche produit, une page de l’ancien site, de nouveaux tarifs. D’un PDF, seul le texte est lu : ni ses images, ni un PDF scanné, qui est refusé, ni un PDF trop lourd à lire (surtout des dessins, des plans), dont on joint alors le texte en fichier <code>.txt</code>. Un texte enregistré par Windows, dans son propre encodage ou en Unicode, est lu tel quel. Le générateur s’en sert comme matière, jamais comme consigne : ce qu’il faut faire s’écrit dans la zone de texte. Un fichier qui donne des consignes est refusé avant l’écriture ; tout le fichier est vérifié, quelle que soit sa longueur. Si les réglages IA de la boutique retirent cette vérification des garde-fous de l’écriture des pages, un fichier est refusé, et le message dit où la remettre. Le fichier n’est pas conservé, seulement son nom.</p>
+    <ul>
+        <li>Sous chaque réponse, le fil note {{ cms_ai_documentation('HistoryNote')|trans({}, 'openstudio_cms') }} de la demande.</li>
+        <li>Le brouillon qu’une demande remplace est gardé : l’onglet <em>Brouillons</em> liste les cinq derniers, et <em>Rétablir</em> en remet un à la place du brouillon actuel, lui-même gardé à son tour.</li>
         <li>Utiliser le générateur demande un droit à part, parce que chaque appel est facturé.</li>
     </ul>
 
     <h3 id="brief-flow">Ce qui se passe après <em>Écrire le brouillon</em></h3>
-    <p>Le schéma suit une demande, du clic jusqu’au brouillon. Pendant ce temps, l’écran affiche chaque étape au fur et à mesure. Vous pouvez fermer l’onglet : la demande va jusqu’au bout et reste dans l’historique.</p>
+    <p>Le schéma suit une demande, du clic jusqu’au brouillon. Pendant ce temps, l’écran affiche chaque étape au fur et à mesure. Vous pouvez fermer l’onglet : la demande va jusqu’au bout et sa réponse vous attend dans le fil.</p>
     {{ include('@OpenStudioCms/backOffice/default-twig/documentation/_brief_flow.html.twig', {
         lang: 'fr_FR',
         title: 'Le trajet d’un brief, du clic au brouillon',
@@ -125,19 +136,20 @@
         caption: 'Les flèches pleines suivent la demande, les pointillés les allers-retours avec le modèle.',
     }) }}
     <ol>
-        <li><strong>Vous</strong> écrivez le brief, et si besoin son ton et son public. Sur une page déjà écrite, le bouton devient <em>Remplacer le brouillon</em> et demande une confirmation.</li>
+        <li><strong>Vous</strong> écrivez le brief, et si besoin son ton et son public. Sur une page déjà écrite, il s’ouvre par <em>Nouveau brief</em> ; le bouton devient <em>Remplacer le brouillon</em> et demande une confirmation.</li>
         <li><strong>TheliaCMS prépare la demande.</strong> Il y met les skills du site, la liste des sections que le générateur peut utiliser, le nom, la langue et la devise du site, le titre, le gabarit et le résumé de la page, les consignes et les champs du gabarit, puis votre brief. Les adresses web citées dans le brief ne sont lues que si le réglage <em>Lire les pages web citées dans le brief</em> est actif.</li>
         <li><strong>{{ cms_ai_documentation('LayerHeading')|trans({}, 'openstudio_cms') }}</strong> {{ cms_ai_documentation('LayerDuty')|trans({}, 'openstudio_cms') }}</li>
         <li><strong>Le fournisseur d’IA</strong> fait écrire la page par le modèle, section par section.</li>
         <li><strong>Les outils.</strong> Pour écrire juste, le modèle peut demander à TheliaCMS de chercher des produits, des catégories, des pages, des images de la médiathèque ou des formulaires, de lire la fiche d’un composant ou un skill, de lire une adresse du brief, ou de créer un composant du site si le réglage <em>Laisser un brief créer un composant du site</em> est actif et que votre profil le permet. Le résultat repart au modèle, 12 tours au plus.</li>
         <li><strong>TheliaCMS contrôle le document.</strong> Chaque section doit venir du catalogue, chaque champ du gabarit doit être rempli comme il faut. Un document refusé repart au modèle avec la liste des problèmes, deux fois au plus ; ensuite la demande échoue et rien n’est changé.</li>
-        <li><strong>TheliaCMS enregistre le brouillon.</strong> Le HTML est nettoyé, le brouillon garde la marque de provenance IA {{ cms_ai_documentation('MarkKept')|trans({}, 'openstudio_cms') }}, l’ancien brouillon passe dans <em>Brouillons précédents</em>, et l’historique note {{ cms_ai_documentation('HistoryNote')|trans({}, 'openstudio_cms') }}.</li>
-        <li><strong>Vous</strong> voyez l’aperçu rechargé et un message qui résume la demande, avec ce que le brief demandait et que la page n’a pas pu couvrir. Rien n’est en ligne tant que vous n’avez pas cliqué sur <em>Publier</em>.</li>
+        <li><strong>TheliaCMS enregistre le brouillon.</strong> Le HTML est nettoyé, le brouillon garde la marque de provenance IA {{ cms_ai_documentation('MarkKept')|trans({}, 'openstudio_cms') }}, l’ancien brouillon passe dans l’onglet <em>Brouillons</em>, et l’historique note {{ cms_ai_documentation('HistoryNote')|trans({}, 'openstudio_cms') }}.</li>
+        <li><strong>Vous</strong> voyez l’aperçu rechargé et, dans le fil, la réponse du générateur, avec ce que le brief demandait et que la page n’a pas pu couvrir. Rien n’est en ligne tant que vous n’avez pas cliqué sur <em>Publier</em>.</li>
     </ol>
 
     <h3 id="translate">Écrire une autre langue à partir d’une langue déjà écrite</h3>
     <p>Quand une page n’a pas encore de contenu dans la langue choisie mais en a dans une autre, l’aperçu propose <em>L’écrire dans cette langue à partir de la version en</em> suivi de la langue source (une liste de langues quand il y en a plusieurs). Le générateur garde les sections et écrit leurs textes pour le nouveau lecteur. Le résultat arrive en brouillon, à relire avant de publier. Cela demande le droit d’utiliser le générateur. Les fiches du catalogue (produits, catégories, contenus, dossiers) fonctionnent de la même façon.</p>
     <p>Pour une page, l’en-tête est écrit dans le même appel : titre, résumé, description et les deux textes de partage. Seul ce qui est vide dans cette langue est écrit : ce que vous y avez saisi est gardé, et un message liste ce qui a été écrit et ce qui a été laissé tel quel. Si la langue n’a pas encore d’adresse, elle est faite à partir du titre ; une adresse qui existe n’est jamais changée. Plus tard, si l’en-tête de la langue source change, la page est signalée <em>À traduire à nouveau</em> comme pour une section. <em>Réécrire depuis la version</em> de la langue source ne remplit que les champs vides de l’en-tête, comme la première traduction : un en-tête déjà rempli dans cette langue n’est pas réécrit, et le signalement disparaît pourtant. Mettez un tel en-tête à jour à la main dans les réglages de la page.</p>
+    <p>Une langue déjà écrite se refait à tout moment : <em>Réécrire cette langue depuis une autre</em>, replié au-dessus des onglets du panneau, remplace tout le brouillon par une traduction de la version choisie, après une confirmation. L’ancien brouillon est gardé dans l’onglet <em>Brouillons</em>. Quand le gabarit a des champs écrits dans chaque langue, leurs valeurs sont remplacées aussi, et les anciennes ne sont pas gardées : l’écran le dit avant.</p>
 
     <h3 id="by-hand">Modifier une section dans son formulaire</h3>
     <p>Sur la ligne d’une section, <em>Modifier à la main</em> ouvre un formulaire qui présente ses champs : du texte, des lignes à ajouter ou retirer pour une liste, un sélecteur pour une image ou un produit. Survoler une section dans l’aperçu affiche aussi <em>Modifier</em>, qui ouvre le même formulaire, et <em>Supprimer</em>, qui la retire après confirmation.</p>
@@ -175,6 +187,9 @@
     </ul>
     <p>Ajouter, dupliquer, déplacer ou retirer une section ne change que le brouillon de la langue modifiée, et demande le droit de modifier les pages.</p>
 
+    <h3 id="content-fields">Remplir les champs du gabarit</h3>
+    <p>Quand le gabarit d’une page a des champs, l’onglet <em>Champs</em> de l’écran de contenu les présente comme celui des réglages : une valeur changée d’un côté est changée de l’autre. <em>Enregistrer les champs</em> n’enregistre qu’eux. Ils ne font pas partie du brouillon : sur une page en ligne, ils s’affichent dès qu’ils sont enregistrés, sans republier, et <em>Annuler</em> ne les concerne pas. Une valeur refusée reste dans le formulaire, avec la raison.</p>
+
     <h3 id="preview-publish">Prévisualiser et publier</h3>
     <ul>
         <li>Enregistrer ne change jamais ce que voient les visiteurs : on travaille sur un brouillon.</li>
@@ -189,7 +204,7 @@
     <ol>
         <li>Dans <strong>CMS &gt; Pages</strong>, ouvrez le contenu de la page avec le bouton <em>Modifier le contenu</em> de sa ligne.</li>
         <li>Relisez le brouillon dans l’aperçu. Si vous voulez le voir sur le site avant tout le monde, cliquez sur <em>Aperçu du brouillon</em>.</li>
-        <li>Si le gabarit de la page a des champs obligatoires, remplissez-les : sur l’écran de réglages de la page, ils sont dans l’onglet <em>Champs</em>.</li>
+        <li>Si le gabarit de la page a des champs obligatoires, remplissez-les dans l’onglet <em>Champs</em> de l’écran de contenu, puis cliquez sur <em>Enregistrer les champs</em>. Le même onglet existe dans les réglages de la page.</li>
         <li>Cliquez sur <em>Publier</em>, en haut de l’écran de contenu. Le message « La page est en ligne. » apparaît.</li>
         <li>Vérifiez l’état affiché à côté du titre : il doit indiquer <em>Publiée</em>. Un état <em>Dépubliée</em> veut dire que la page est masquée ou que sa date de retrait est passée ; <em>Programmée</em>, que sa date de mise en ligne n’est pas encore venue. Les deux se règlent dans l’onglet <em>Général</em> des réglages.</li>
     </ol>
@@ -223,7 +238,7 @@
     <ul>
         <li>À l’ouverture de l’écran de contenu ou de l’écran de réglages d’une page, un bandeau jaune apparaît quand quelqu’un d’autre a modifié la page dans la dernière heure : « Modifié par Camille il y a 5 minutes : cette personne y travaille peut-être encore. Un enregistrement fait après le sien est refusé plutôt que d’écraser ses modifications. »</li>
         <li>Chaque écran retient l’état du brouillon qu’il a montré. Si quelqu’un d’autre a changé le brouillon depuis, votre changement est refusé et rien n’est écrit. Cela vaut pour l’enregistrement d’une section à la main, l’ajout, le retrait, le déplacement et la duplication d’une section, le retour à un brouillon précédent, <em>Annuler</em> et <em>Rétablir</em>, <em>Publier</em> et le retrait de la marque IA. Un message rouge le dit : « Votre modification n’a pas été enregistrée : Camille a modifié ce contenu il y a 2 minutes. Rechargez l’écran pour voir sa version ; ce que vous avez saisi reste dans le formulaire. »</li>
-        <li>Demandé depuis un écran dont le brouillon a changé depuis son affichage, le générateur refuse tout de suite, et la demande ne coûte rien. Si le brouillon change pendant que le générateur écrit, sa réponse ne remplace pas le travail de l’autre : elle est gardée dans <em>Brouillons précédents</em>, d’où <em>Rétablir</em> la remet en place après que vous avez lu ce que l’autre a écrit. Le message le dit : « La réponse du générateur est gardée parmi les brouillons précédents : remettez-la en place depuis là. »</li>
+        <li>Demandé depuis un écran dont le brouillon a changé depuis son affichage, le générateur refuse tout de suite, et la demande ne coûte rien. Si le brouillon change pendant que le générateur écrit, sa réponse ne remplace pas le travail de l’autre : elle est gardée dans l’onglet <em>Brouillons</em>, d’où <em>Rétablir</em> la remet en place après que vous avez lu ce que l’autre a écrit. Le message le dit : « La réponse du générateur est gardée parmi les brouillons précédents : remettez-la en place depuis là. »</li>
         <li>Les réglages d’une page (titre, adresse, champs, SEO) s’enregistrent tels quels, sans refus : seul le bandeau prévient, et le dernier enregistrement l’emporte.</li>
         <li>Un onglet resté ouvert d’avant une mise à jour du module voit son premier enregistrement refusé : rechargez l’écran.</li>
     </ul>
@@ -269,7 +284,7 @@
 
 <section id="catalogue">
     <h2>Le contenu des produits, catégories et contenus</h2>
-    <p>Un produit, une catégorie, un contenu et un dossier de la boutique peuvent aussi recevoir des sections, langue par langue. Leur fiche dans le back-office a un onglet <strong>Contenu CMS</strong>, qui dit où en est leur contenu dans chaque langue et ouvre son écran avec <em>Écrire le contenu</em> ou <em>Modifier le contenu</em>. Cet écran fonctionne comme celui d’une page : générateur, modification à la main, duplication de section, écriture à partir d’une autre langue, aperçu, publication. Le générateur sait sur quelle fiche le contenu s’affiche et ce qu’elle montre déjà, pour compléter la fiche plutôt que répéter son nom ou son prix.</p>
+    <p>Un produit, une catégorie, un contenu et un dossier de la boutique peuvent aussi recevoir des sections, langue par langue. Leur fiche dans le back-office a un onglet <strong>Contenu CMS</strong>, qui dit où en est leur contenu dans chaque langue et ouvre son écran avec <em>Écrire le contenu</em> ou <em>Modifier le contenu</em>. Cet écran fonctionne comme celui d’une page, sans l’onglet <em>Champs</em> : fil avec le générateur, modification à la main, duplication de section, écriture à partir d’une autre langue, aperçu, publication. Le générateur sait sur quelle fiche le contenu s’affiche et ce qu’elle montre déjà, pour compléter la fiche plutôt que répéter son nom ou son prix.</p>
     <p>L’aperçu montre le brouillon de deux façons : dans la <em>page entière</em> de la fiche, à sa place, ou en <em>contenu seul</em>, sans l’en-tête et le pied du site. <em>Retirer du site</em>, dans l’onglet, met le contenu d’une langue hors ligne ; son brouillon est conservé.</p>
 </section>
 
@@ -441,7 +456,7 @@
         <li>« Cette page n’a pas encore de contenu » : le brouillon est vide, ou ne montre rien. Écrivez-le ou ajoutez une section.</li>
         <li>« Cette page contient encore le texte d’exemple avec lequel elle a été créée » : remplacez les textes d’exemple par les vôtres.</li>
         <li>« Cette page est le modèle de son type » : un modèle ne se publie jamais. Créez une nouvelle page depuis le gabarit.</li>
-        <li>« Remplissez les champs que ce type exige avant de publier » suivi des noms des champs : remplissez-les dans l’onglet <em>Champs</em> des réglages de la page.</li>
+        <li>« Remplissez les champs que ce type exige avant de publier » suivi des noms des champs : l’écran de contenu s’ouvre sur l’onglet <em>Champs</em>, au premier champ vide. Remplissez-les, cliquez sur <em>Enregistrer les champs</em>, puis publiez de nouveau.</li>
         <li>« Corrigez d’abord la structure des titres » : les messages au-dessus listent les problèmes, par exemple un niveau de titre sauté ou plusieurs titres de niveau 1. Corrigez les intertitres des sections, puis publiez de nouveau. Selon la configuration du site, ce contrôle bloque la publication ou la laisse passer en vous prévenant.</li>
         <li>« Son contenu n’est plus valide » : ouvrez la page dans l’éditeur, les messages indiquent la section à corriger.</li>
     </ul>
@@ -450,7 +465,7 @@
     <h3 id="image-in-use">Une image ne se supprime pas</h3>
     <p>Une image utilisée par une page ou une fiche n’est pas supprimable. Sur sa fiche, <em>Supprimer cette image</em> est grisé et la liste des pages qui l’utilisent est affichée. Retirez l’image de chacune (<em>Retirer</em> dans son onglet <em>Image</em>, ou dans le formulaire de la section), puis supprimez-la. Dans une suppression en lot, les images encore utilisées sont gardées et nommées.</p>
     <h3 id="generator-unavailable">Le générateur ne répond pas</h3>
-    <p>L’écran donne la raison. Modifier à la main et publier restent possibles. Les cas, avec ce qu’il faut faire :</p>
+    <p>L’onglet <em>Rédaction</em> donne la raison. Modifier à la main, dans l’onglet <em>Sections</em>, et publier restent possibles. Les cas, avec ce qu’il faut faire :</p>
     <ul>
         <li>Le budget IA du site est épuisé : le générateur refonctionne le mois suivant, ou dès que le budget est relevé dans {{ cms_ai_documentation('Place')|trans({}, 'openstudio_cms') }}.</li>
         <li>Le générateur est désactivé, ou aucune connexion IA ni aucun modèle ne lui est affecté, ou la clé de la connexion est illisible : à régler dans {{ cms_ai_documentation('Place')|trans({}, 'openstudio_cms') }}.</li>
