@@ -135,9 +135,9 @@ jobs:
         php: [ '8.3', '8.4', '8.5' ]
         thelia: [ 'main' ]
         include:
-          # The floor of "thelia/core": "^3.4.5" in thelia-module/composer.json.
+          # The floor of "thelia/core": "^3.4.6" in thelia-module/composer.json.
           - php: '8.3'
-            thelia: '3.4.5'
+            thelia: '3.4.6'
           # The newest release line: its newest tag once it has one, else its
           # maintenance branch, else main, which carries it until it is cut.
           # Move it to the next line when main moves on.
