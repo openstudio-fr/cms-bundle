@@ -9,10 +9,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
-- Requires `thelia/core` `^3.4.5`: Composer refuses the earlier versions of the 3.4 line, named by the advisories
+- Requires `thelia/core` `^3.4.6`: Composer refuses the earlier versions of the 3.4 line, named by the advisories
   `PKSA-nc9z-648j-dtr1` (reset of an administrator password without being logged in, on a shop first installed before 2.3.0,
-  fixed in 3.4.3) and `PKSA-4x64-ms9r-hsp7` (the lost-password form of the back office tells which accounts exist, fixed in
-  3.4.5). Update Thelia before the module.
+  fixed in 3.4.3), `PKSA-4x64-ms9r-hsp7` (the lost-password form of the back office tells which accounts exist, fixed in
+  3.4.5) and `PKSA-ysnt-hyvv-rf4h` (a back-office profile with the right on modules in general switches any module and
+  rewrites its settings without the access on that module, fixed in 3.4.6). Update Thelia before the module.
 
 ## [3.1.0] - 2026-12-10
 
