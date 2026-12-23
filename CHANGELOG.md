@@ -8,6 +8,13 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- The fields of the template of a page are filled in on its content screen, in a "Fields" tab with the same form as the one
+  of its settings, which stays. They are saved apart from the draft and are online at once on a published page, as they were.
+  A publication refused for an empty required field opens the tab on that field. A value its field refuses comes back in the
+  form with what was typed, and fields typed and not saved stay while a section is changed.
+
 ## [1.2.1] - 2026-12-23
 
 ### Fixed

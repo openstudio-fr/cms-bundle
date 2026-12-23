@@ -24,7 +24,9 @@ use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\Admin\PageForm;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -75,6 +77,8 @@ trait ContentScreenContract
     abstract protected function startWithAGeneratorThatCannotWriteAPage(): void;
 
     abstract protected function pageWriter(): CmsPageWriter;
+
+    abstract protected function pageTypeWriter(): PageTypeWriter;
 
     abstract protected function adminPages(): CmsPageAdminRepository;
 
@@ -733,6 +737,83 @@ trait ContentScreenContract
         self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-closed"]')->count(), 'Nothing says the AI is missing.');
     }
 
+    public function testTheFieldsOfTheTemplateAreSavedFromTheContentScreen(): void
+    {
+        $id = $this->givenAPageWithFields();
+        [$locale, $other] = $this->twoLocales();
+
+        $screen = $this->openScreen($this->contentUrl($id));
+        self::assertSame(1, $screen->filterXPath('//*[@data-cms-tab="fields"]')->count(), 'The fields have their tab.');
+        self::assertNotSame('fields', $this->openedTab($screen), 'It is not the one the screen opens on.');
+
+        self::assertSame(302, $this->saveFieldsOf($screen, ['servings' => '4', 'hint' => 'Au four']));
+
+        $values = $this->fieldsShown($this->followTheRedirect());
+        self::assertSame(['servings' => '4', 'hint' => 'Au four'], $values, 'The screen shows what was saved.');
+        self::assertSame(1, $this->lastScreen()->filterXPath('//*[@data-testid="cms-builder-flash-success"]')->count());
+        self::assertSame('4', $this->openScreen(\sprintf('/admin/cms/pages/%d?edit_locale=%s', $id, $locale))->filterXPath('//input[@name="cms_page[fields][servings]"]')->attr('value'), 'The settings of the page hold the same value.');
+        self::assertSame(['intro'], $this->draftSectionIds($id), 'The draft is untouched.');
+
+        $this->pageWriter()->saveDraft($id, $other, new PageDraft(title: 'Recipe'));
+        self::assertSame(['servings' => '4', 'hint' => ''], $this->fieldsShown($this->openScreen($this->contentUrl($id, $other))), 'A value written for a language stays in it, the others are shared.');
+    }
+
+    public function testAValueItsFieldRefusesComesBackInTheFormAndIsNotSaved(): void
+    {
+        $id = $this->givenAPageWithFields();
+
+        self::assertSame(422, $this->saveFieldsOf($this->openScreen($this->contentUrl($id)), ['servings' => '0', 'hint' => 'Tapé']));
+
+        $refused = $this->lastScreen();
+        self::assertSame('fields', $this->openedTab($refused));
+        self::assertSame(['servings' => '0', 'hint' => 'Tapé'], $this->fieldsShown($refused), 'What was typed is kept.');
+        self::assertStringContainsString('Personnes', $refused->filterXPath('//*[@data-testid="cms-content-fields"]//*[contains(@class, "alert") or contains(@class, "invalid-feedback") or self::ul]')->text(''), 'The field to correct is named.');
+        self::assertSame(['servings' => '', 'hint' => ''], $this->fieldsShown($this->openScreen($this->contentUrl($id))), 'Nothing was saved.');
+    }
+
+    public function testAPublicationRefusedForAnEmptyFieldOpensTheFieldsOnIt(): void
+    {
+        $id = $this->givenAPageWithFields();
+
+        self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-content-publish'));
+        $screen = $this->followTheRedirect();
+
+        self::assertNull($this->publishedHtml($id));
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-builder-flash-danger"]')->count(), 'The refusal is told.');
+        self::assertSame('fields', $this->openedTab($screen));
+        self::assertSame(['cms_page_fields[servings]'], $screen->filterXPath('//*[@autofocus]')->each(static fn (Crawler $field): string => (string) $field->attr('name')), 'The empty field takes the focus.');
+
+        self::assertSame(302, $this->saveFieldsOf($screen, ['servings' => '2']));
+        self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-content-publish'));
+        self::assertNotNull($this->publishedHtml($id), 'Filled in, the page goes online.');
+    }
+
+    public function testAPageWhoseTemplateHasNoFieldHasNoTabForThem(): void
+    {
+        $id = $this->givenContentPage('Sans champ', [$this->intro('Un')]);
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame(0, $screen->filterXPath('//*[@data-cms-tab="fields"] | //*[@data-testid="cms-content-fields"]')->count());
+        self::assertSame(404, $this->sendRequest('POST', $this->actionUrl($id, 'fields'), ['_token' => $this->tokenOfThePage($screen), 'cms_page_fields' => ['servings' => '4']]));
+    }
+
+    public function testTheFieldsAreReadButNotChangedWithoutTheRightToChangePages(): void
+    {
+        $id = $this->givenAPageWithFields();
+        self::assertSame(302, $this->saveFieldsOf($this->openScreen($this->contentUrl($id)), ['servings' => '4']));
+        $token = $this->tokenOfThePage($this->openScreen($this->contentUrl($id)));
+        self::assertSame(403, $this->sendRequest('POST', $this->actionUrl($id, 'fields'), ['cms_page_fields' => ['servings' => '5']], ['HTTP_SEC_FETCH_SITE' => 'same-origin']), 'Without the token.');
+
+        $this->signInAsViewerOfPages();
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('4', $this->fieldsShown($screen)['servings']);
+        self::assertSame(2, $screen->filterXPath('//*[starts-with(@name, "cms_page_fields[")][@disabled]')->count());
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-content-fields-save"]')->count());
+        self::assertSame(403, $this->sendRequest('POST', $this->actionUrl($id, 'fields'), ['_token' => $token, 'cms_page_fields' => ['servings' => '5']]));
+        self::assertSame('4', $this->fieldsShown($this->openScreen($this->contentUrl($id)))['servings']);
+    }
+
     public function testEveryWriteWithoutTheTokenOfTheScreensIsRefused(): void
     {
         $id = $this->givenContentPage('Sans jeton', [$this->intro('Un'), new Section('end', 'cms:richtext', ['html' => '<h2>Fin</h2>'])]);
@@ -800,6 +881,46 @@ trait ContentScreenContract
         }
 
         return $id;
+    }
+
+    /** A page of a template with a number every publication needs and a text of each language. */
+    private function givenAPageWithFields(): int
+    {
+        $this->pageTypeWriter()->add('recipe-content');
+        $this->pageTypeWriter()->saveField('recipe-content', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes', 'required' => true, 'min' => 1]);
+        $this->pageTypeWriter()->saveField('recipe-content', null, $this->locale(), ['code' => 'hint', 'kind' => 'text', 'label' => 'Astuce', 'translated' => true]);
+        $id = $this->pageWriter()->saveDraft(null, $this->locale(), new PageDraft(title: 'Recette'), new PageForm(pageType: 'recipe-content'));
+        $this->pageWriter()->saveContent($id, $this->locale(), new Document([$this->intro('Un')]));
+
+        return $id;
+    }
+
+    /**
+     * @param array<string, string> $values
+     */
+    private function saveFieldsOf(Crawler $screen, array $values): int
+    {
+        $form = $screen->filterXPath('//*[@data-testid="cms-content-fields-save"]')->form();
+
+        foreach ($values as $code => $value) {
+            $form[\sprintf('cms_page_fields[%s]', $code)] = $value;
+        }
+
+        return $this->sendRequest('POST', $form->getUri(), $form->getPhpValues());
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function fieldsShown(Crawler $screen): array
+    {
+        $values = [];
+
+        foreach (['servings', 'hint'] as $code) {
+            $values[$code] = (string) $screen->filterXPath(\sprintf('//input[@name="cms_page_fields[%s]"]', $code))->attr('value');
+        }
+
+        return $values;
     }
 
     private function openedTab(Crawler $screen): ?string
