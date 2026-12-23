@@ -15,6 +15,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   A publication refused for an empty required field opens the tab on that field. A value its field refuses comes back in the
   form with what was typed, and fields typed and not saved stay while a section is changed.
 
+## [1.2.1] - 2026-12-23
+
 ### Fixed
 
 - Where the AI cannot write a page (no connection or model, a usage turned off, a key that cannot be read), the content
@@ -529,7 +531,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.2.0...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.2.1...HEAD
+[1.2.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.1
 [1.2.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.0
 [1.1.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.2
 [1.1.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.1
