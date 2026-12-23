@@ -3,12 +3,18 @@
     its help, too long for the label, is a tooltip on a "?" beside it, the way
     the section forms show theirs (_section_form_theme.html.twig): shown on
     hover and on focus by the stylesheet, held open by a click by the script.
+    In the input of the thread the label is an action (`action_label`), which
+    the theme of the host does not complete with "optional".
 #}
 {%- block cms_reference_file_row -%}
     {%- set help_text = help is empty ? '' : (translation_domain is same as(false) ? help : help|trans(help_translation_parameters, translation_domain)) -%}
-    <div{% with { attr: row_attr|merge({class: (row_attr.class|default('') ~ ' mb-3 cms-content__field')|trim}) } %}{{ block('attributes', 'form_div_layout.html.twig') }}{% endwith %}>
+    <div{% with { attr: row_attr|merge({class: (row_attr.class|default('') ~ (action_label is defined ? '' : ' mb-3') ~ ' cms-content__field')|trim}) } %}{{ block('attributes', 'form_div_layout.html.twig') }}{% endwith %}>
         <div class="cms-content__field-head">
-            {{- form_label(form, null, { help: null }) -}}
+            {%- if action_label is defined -%}
+                <label class="form-label" for="{{ id }}"><i class="bi bi-paperclip" aria-hidden="true"></i> {{ action_label }}</label>
+            {%- else -%}
+                {{- form_label(form, null, { help: null }) -}}
+            {%- endif -%}
             {%- if help_text is not empty -%}
                 <button type="button" class="cms-content__help-toggle" data-cms-help-toggle aria-expanded="false" aria-describedby="{{ id }}_help"
                         aria-label="{{ 'About this field'|trans({}, 'openstudio_cms') }}">?</button>

@@ -35,7 +35,7 @@
     // opens on it rather than on the one the server picked.
     var openedTab = null;
     // Set when the input of the thread was sent: the screen drawn next shows
-    // the new turn at the foot of the thread, and an empty input.
+    // the new turn at the foot of the thread.
     var threadSent = false;
 
     // The colour of the back office, for what the screen writes into the
@@ -143,13 +143,9 @@
         });
         var side = current.querySelector("[data-cms-panel-body]") || current.querySelector(".cms-content__panel");
         var scrolled = side ? side.scrollTop : 0;
-        var typed = current.querySelector("[data-cms-thread-text]");
-        var nextTyped = next.querySelector("[data-cms-thread-text]");
-
-        // What the editor was typing in the thread stays, unless it was sent.
-        if (typed && nextTyped && !threadSent) {
-            nextTyped.value = typed.value;
-        }
+        // What the editor is writing in the thread stays: what was sent left
+        // the input as it was sent.
+        var writing = current.cmsThreadInput ? current.cmsThreadInput.read() : null;
 
         applyPreviewChoices(next);
 
@@ -177,6 +173,10 @@
         inlineChanged = null;
         enhance(next);
 
+        if (writing && next.cmsThreadInput) {
+            next.cmsThreadInput.write(writing);
+        }
+
         next.querySelectorAll("details").forEach(function (panel) {
             if (opened.indexOf(panelKey(panel)) !== -1) {
                 panel.open = true;
@@ -194,6 +194,12 @@
 
         if (outcome) {
             outcome.setAttribute("tabindex", "-1");
+        }
+
+        // The caret is not taken from an editor in the middle of a sentence.
+        if (writing && writing.focused && writing.text !== "" && next.cmsThreadInput) {
+            next.cmsThreadInput.focus(writing);
+        } else if (outcome) {
             outcome.focus();
         }
     }
@@ -555,33 +561,71 @@
 
         var threadForm = root.querySelector("form[data-cms-thread-form]");
         var threadText = threadForm ? threadForm.querySelector("[data-cms-thread-text]") : null;
-        var aimBox = threadForm ? threadForm.querySelector("[data-cms-aim]") : null;
+        var threadTitle = threadForm ? threadForm.querySelector("[data-cms-thread-title]") : null;
+        var threadSend = threadForm ? threadForm.querySelector("button[type=submit]") : null;
+        var aimMark = threadForm ? threadForm.querySelector("[data-cms-aim]") : null;
+        var aimHint = threadForm ? threadForm.querySelector("[data-cms-aim-hint]") : null;
+        var aimClear = threadForm ? threadForm.querySelector("[data-cms-aim-clear]") : null;
         var aimField = threadForm ? threadForm.querySelector("[data-cms-aim-section]") : null;
+        var joinField = threadForm ? threadForm.querySelector("[data-cms-join]") : null;
+        var joinedBox = threadForm ? threadForm.querySelector("[data-cms-joined]") : null;
         var wholePageAction = threadForm ? threadForm.getAttribute("action") : null;
+        var wholePageTitle = threadTitle ? threadTitle.textContent : "";
+        var threadPlaceholder = threadText ? threadText.placeholder : "";
+        var aimedName = "";
 
-        if (threadText) {
-            // Ctrl+Enter (Cmd+Enter) sends, as the hint under the input says.
-            threadText.addEventListener("keydown", function (event) {
-                if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !running) {
-                    event.preventDefault();
-                    threadForm.requestSubmit();
-                }
-            });
+        function aimedAt() {
+            return aimField && !aimField.disabled ? aimField.value : null;
+        }
+
+        // The title of the input names what is sent: the section aimed at,
+        // the whole page, or the message kept for when the answer is there.
+        function drawInput() {
+            var aimed = aimedAt() !== null;
+
+            threadTitle.textContent = aimed
+                ? (labels.aimTitle || 'Change the section "%section%"').replace("%section%", function () { return aimedName; })
+                : (running && labels.nextTitle ? labels.nextTitle : wholePageTitle);
+            threadTitle.title = aimed ? aimedName : "";
+            threadText.placeholder = running && labels.nextHint ? labels.nextHint : threadPlaceholder;
+
+            if (aimField) {
+                aimMark.hidden = !aimed;
+                aimClear.hidden = !aimed;
+                aimHint.hidden = aimed || running;
+            }
+
+            // Greyed rather than disabled while an answer is awaited: it
+            // stays in the tab order, and the submission is refused.
+            if (!threadSend.hasAttribute("data-cms-disabled")) {
+                threadSend.setAttribute("aria-disabled", running ? "true" : "false");
+            }
+        }
+
+        function drawJoined() {
+            var file = joinField && joinField.files ? joinField.files[0] : null;
+
+            joinedBox.hidden = !file;
+            joinedBox.querySelector("[data-cms-joined-name]").textContent = file ? file.name : "";
         }
 
         // Aiming at a section makes the next message a request on it alone:
         // the form posts to the route of a section, with its id.
-        function aim(id, name) {
-            if (!aimBox || !aimField) {
+        function setAim(id, name) {
+            if (!aimField) {
                 return;
             }
 
-            aimField.disabled = false;
-            aimField.value = id;
-            aimBox.querySelector("[data-cms-aim-name]").textContent = (labels.aimed || "Section: %section%").replace("%section%", name);
-            aimBox.hidden = false;
-            threadForm.setAttribute("action", threadForm.getAttribute("data-cms-section-action"));
+            aimField.disabled = id === null;
+            aimField.value = id === null ? "" : id;
+            aimedName = name || "";
+            threadForm.setAttribute("action", id === null ? wholePageAction : threadForm.getAttribute("data-cms-section-action"));
             markAimed(id);
+            drawInput();
+        }
+
+        function aim(id, name) {
+            setAim(id, name);
 
             if (openedTab !== "thread") {
                 openTab("thread", false);
@@ -590,21 +634,115 @@
             threadText.focus();
         }
 
-        function aimAtThePage() {
-            if (!aimBox || !aimField) {
-                return;
-            }
-
-            aimField.disabled = true;
-            aimField.value = "";
-            aimBox.hidden = true;
-            threadForm.setAttribute("action", wholePageAction);
-            markAimed(null);
-            threadText.focus();
+        // The fields of the brief beside its text: the tone and the audience.
+        function threadFields() {
+            return Array.prototype.slice.call(threadForm.querySelectorAll("input[type=text]"));
         }
 
-        if (aimBox) {
-            aimBox.querySelector("[data-cms-aim-clear]").addEventListener("click", aimAtThePage);
+        function readInput() {
+            var fields = {};
+
+            threadFields().forEach(function (field) { fields[field.name] = field.value; });
+
+            return {
+                text: threadText.value,
+                start: threadText.selectionStart,
+                end: threadText.selectionEnd,
+                focused: document.activeElement === threadText,
+                section: aimedAt(),
+                sectionName: aimedName,
+                file: joinField && joinField.files ? joinField.files[0] || null : null,
+                fields: fields
+            };
+        }
+
+        function writeInput(message) {
+            threadText.value = message.text;
+            threadFields().forEach(function (field) {
+                if (message.fields[field.name] !== undefined) {
+                    field.value = message.fields[field.name];
+                }
+            });
+
+            if (joinField) {
+                var files = new DataTransfer();
+
+                if (message.file) {
+                    files.items.add(message.file);
+                }
+
+                joinField.files = files.files;
+                drawJoined();
+            }
+
+            // A section taken out meanwhile is no longer aimed at.
+            var item = message.section === null ? null : Array.prototype.find.call(root.querySelectorAll("[data-cms-section-item]"), function (candidate) {
+                return candidate.getAttribute("data-section") === message.section;
+            });
+
+            setAim(item ? message.section : null, item ? item.getAttribute("data-cms-section-name") || message.section : "");
+        }
+
+        function emptyInput() {
+            var fields = {};
+
+            threadFields().forEach(function (field) { fields[field.name] = ""; });
+            writeInput({ text: "", section: null, file: null, fields: fields });
+        }
+
+        // A message that was not taken comes back, before what was written
+        // since: neither is lost.
+        function giveBack(sent) {
+            var since = readInput();
+            var fields = {};
+
+            Object.keys(sent.fields).forEach(function (name) { fields[name] = since.fields[name] || sent.fields[name]; });
+            writeInput({
+                text: since.text === "" ? sent.text : sent.text + "\n\n" + since.text,
+                section: sent.section,
+                file: since.file || sent.file,
+                fields: fields
+            });
+        }
+
+        if (threadForm) {
+            root.cmsThreadInput = {
+                read: readInput,
+                write: writeInput,
+                focus: function (message) {
+                    threadText.focus({ preventScroll: true });
+                    threadText.setSelectionRange(message.start, message.end);
+                }
+            };
+
+            // Ctrl+Enter (Cmd+Enter) sends, as the hint of the input says.
+            threadText.addEventListener("keydown", function (event) {
+                if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+                    event.preventDefault();
+
+                    if (!running) {
+                        threadForm.requestSubmit();
+                    }
+                }
+            });
+
+            if (aimClear) {
+                aimClear.addEventListener("click", function () {
+                    setAim(null, "");
+                    threadText.focus();
+                });
+            }
+
+            if (joinField) {
+                joinField.addEventListener("change", drawJoined);
+                joinedBox.querySelector("[data-cms-joined-remove]").addEventListener("click", function () {
+                    joinField.value = "";
+                    drawJoined();
+                    joinField.focus();
+                });
+                // Kept by the browser through a reload.
+                drawJoined();
+            }
         }
 
         /* ---- Generation ------------------------------------------------ */
@@ -619,26 +757,31 @@
 
             steps.appendChild(item);
 
-            if (pendingReply) {
-                pendingReply.textContent = message;
-            }
+            sayPending(message);
         }
 
         function setBusy(busy) {
             running = busy;
 
-            if (!busy && pendingReply) {
+            if (!busy && pending) {
                 // The call ended without drawing the screen again: the turn
-                // shown was never taken, the input still holds its text.
-                pendingReply.previousElementSibling.remove();
-                pendingReply.remove();
-                pendingReply = null;
+                // shown was never taken, its message goes back to the input.
+                pending.undo();
+                giveBack(pending.sent);
+                pending = null;
                 threadSent = false;
             }
 
             root.querySelectorAll("form[data-cms-generate] button[type=submit]").forEach(function (button) {
-                button.disabled = busy || button.hasAttribute("data-cms-disabled");
+                if (button !== threadSend) {
+                    button.disabled = busy || button.hasAttribute("data-cms-disabled");
+                }
             });
+
+            if (threadForm) {
+                drawInput();
+            }
+
             progress.hidden = !busy;
 
             if (busy) {
@@ -652,42 +795,110 @@
 
         // The message just sent, at the foot of the thread, and under it the
         // progress of the call, until the screen is drawn again with the turn.
-        var pendingReply = null;
+        var pending = null;
 
-        function showPending(form) {
-            var thread = root.querySelector("[data-cms-thread]");
-            var text = form.querySelector("[data-cms-thread-text]");
-
-            if (!thread || !text) {
-                return;
-            }
-
-            var ask = document.createElement("li");
-            ask.className = "cms-thread__ask";
-            ask.textContent = text.value;
-            pendingReply = document.createElement("li");
-            pendingReply.className = "cms-thread__reply text-secondary";
-            pendingReply.setAttribute("role", "status");
-            pendingReply.textContent = labels.working || "Writing…";
-            thread.append(ask, pendingReply);
-
-            if (panelBody) {
-                panelBody.scrollTop = panelBody.scrollHeight;
+        function sayPending(message) {
+            if (pending) {
+                pending.progress.textContent = message;
             }
         }
 
-        function generate(form) {
-            setBusy(true);
-            var finished = false;
+        function element(tag, className, text) {
+            var made = document.createElement(tag);
+            made.className = className;
 
-            if (form.hasAttribute("data-cms-thread-form")) {
-                threadSent = true;
-                showPending(form);
+            if (text !== undefined) {
+                made.textContent = text;
             }
 
-            fetch(form.action, {
+            return made;
+        }
+
+        function pendingChip(icon, text) {
+            var chip = element("span", "cms-thread__chip");
+            var mark = element("i", "bi bi-" + icon);
+            mark.setAttribute("aria-hidden", "true");
+            chip.append(mark, element("span", "cms-thread__joined-name", text));
+
+            return chip;
+        }
+
+        function showPending(sent) {
+            var thread = root.querySelector("[data-cms-thread]");
+            var empty = root.querySelector(".cms-thread__empty");
+            var brief = threadFields().length > 0;
+            var opened = null;
+
+            // The first message of a thread takes the place of its advice.
+            if (!thread) {
+                thread = opened = element("ol", "cms-thread");
+                empty.after(thread);
+                empty.hidden = true;
+            }
+
+            var ask = element("li", "cms-thread__ask" + (brief ? " cms-thread__ask--brief" : ""));
+            var meta = element("div", "cms-thread__meta");
+
+            if (labels.author) {
+                meta.append(element("strong", "", labels.author));
+            }
+
+            meta.append(element("span", "", labels.now || "just now"));
+
+            if (sent.section !== null) {
+                meta.append(pendingChip("bullseye", (labels.aimed || "Section: %section%").replace("%section%", function () { return sent.sectionName; })));
+            }
+
+            if (sent.file) {
+                meta.append(pendingChip("paperclip", sent.file.name));
+            }
+
+            ask.append(meta, element("p", "cms-thread__text", sent.text));
+
+            var reply = element("li", "cms-thread__reply cms-thread__reply--pending");
+            var spinner = element("span", "cms-thread__spinner");
+            var progressText = element("span", "", labels.reading || "The generator is reading the request.");
+            spinner.setAttribute("aria-hidden", "true");
+            reply.setAttribute("role", "status");
+            reply.append(spinner, progressText);
+            thread.append(ask, reply);
+
+            pending = {
+                sent: sent,
+                progress: progressText,
+                undo: function () {
+                    ask.remove();
+                    reply.remove();
+
+                    if (opened) {
+                        opened.remove();
+                        empty.hidden = false;
+                    }
+                }
+            };
+        }
+
+        function generate(form) {
+            // Read before the input is emptied for the message that follows.
+            var address = form.action;
+            var body = new FormData(form);
+            var finished = false;
+
+            if (form === threadForm) {
+                threadSent = true;
+                showPending(readInput());
+                emptyInput();
+            }
+
+            setBusy(true);
+
+            if (form === threadForm && panelBody) {
+                panelBody.scrollTop = panelBody.scrollHeight;
+            }
+
+            fetch(address, {
                 method: "POST",
-                body: new FormData(form),
+                body: body,
                 credentials: "same-origin",
                 headers: {
                     "Accept": "text/event-stream",
@@ -709,9 +920,7 @@
                         if (last && last.hasAttribute("data-cms-delta")) {
                             last.textContent = event.message;
 
-                            if (pendingReply) {
-                                pendingReply.textContent = event.message;
-                            }
+                            sayPending(event.message);
                         } else {
                             addStep(event.message, false);
                             steps.lastElementChild.setAttribute("data-cms-delta", "");
@@ -762,11 +971,18 @@
 
         root.querySelectorAll("form[data-cms-generate]").forEach(function (form) {
             form.addEventListener("submit", function (event) {
+                // One answer at a time: the message waits in its input.
+                if (running) {
+                    event.preventDefault();
+
+                    return;
+                }
+
                 // A brief that replaces a draft holding sections asks first,
                 // with or without the script's own sending.
                 var warning = form.getAttribute("data-cms-confirm");
 
-                if (warning && !running && !window.confirm(warning)) {
+                if (warning && !window.confirm(warning)) {
                     event.preventDefault();
 
                     return;
@@ -783,7 +999,7 @@
                     return;
                 }
 
-                if (!window.fetch || !window.ReadableStream || running) {
+                if (!window.fetch || !window.ReadableStream) {
                     return;
                 }
 
@@ -1477,6 +1693,7 @@
             frame.addEventListener("load", followPreview);
             frame.addEventListener("load", addSlot);
             frame.addEventListener("load", revealLastSection);
+            frame.addEventListener("load", function () { markAimed(aimedAt()); });
             frame.addEventListener("load", function () {
                 var position = keptPosition;
                 keptPosition = null;

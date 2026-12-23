@@ -44,7 +44,12 @@
     {# The records a section picks are named in the language being edited. #}
     <div class="cms-content" data-cms-content data-cms-draft-version="{{ draft_version }}" data-cms-picker-locale="{{ subject.locale }}"
          data-cms-content-labels="{{ {
-             working: 'Writing…'|trans({}, 'openstudio_cms'),
+             reading: (sections is empty ? 'The generator is reading the brief.' : 'The generator is reading the request.')|trans({}, 'openstudio_cms'),
+             author: editor_name,
+             now: 'just now'|trans({}, 'openstudio_cms'),
+             aimTitle: 'Change the section "%section%"'|trans({}, 'openstudio_cms'),
+             nextTitle: 'Your next request'|trans({}, 'openstudio_cms'),
+             nextHint: 'The generator is answering. You can already write what comes next: you will send it once its answer is there.'|trans({}, 'openstudio_cms'),
              failed: 'The request failed (%status%). Nothing was changed.'|trans({}, 'openstudio_cms'),
              network: 'The generator could not be reached. Check the connection and try again.'|trans({}, 'openstudio_cms'),
              leaving: 'A generation is running. Leaving the screen does not stop it, but you will not see it finish.'|trans({}, 'openstudio_cms'),
@@ -524,13 +529,14 @@
                             <p class="text-muted small mt-2 mb-0" data-testid="cms-content-drafts-none">{{ 'No draft was replaced yet: each request to the generator keeps the draft it replaces here.'|trans({}, 'openstudio_cms') }}</p>
                         {% endif %}
                     </div>
-                </div>
 
-                {% if brief_at_foot or change_at_foot %}
-                    <div class="cms-content__panel-foot cms-thread__foot" data-cms-pane-foot="thread" data-testid="{{ brief_at_foot ? 'cms-content-brief' : 'cms-content-change' }}"{% if opened_tab != 'thread' %} hidden{% endif %}>
-                        {{ include('@OpenStudioCms/backOffice/default-twig/content/_thread_input.html.twig') }}
-                    </div>
-                {% endif %}
+                    {# Right under the last answer, held at the foot of the panel while the thread is longer than it. #}
+                    {% if brief_at_foot or change_at_foot %}
+                        <div class="cms-thread__foot{{ brief_at_foot ? ' cms-thread__foot--brief' }}" data-cms-pane-foot="thread" data-testid="{{ brief_at_foot ? 'cms-content-brief' : 'cms-content-change' }}"{% if opened_tab != 'thread' %} hidden{% endif %}>
+                            {{ include('@OpenStudioCms/backOffice/default-twig/content/_thread_input.html.twig') }}
+                        </div>
+                    {% endif %}
+                </div>
             </aside>
 
             <div class="cms-content__preview">
