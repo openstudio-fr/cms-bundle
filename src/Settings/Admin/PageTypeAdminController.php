@@ -134,8 +134,10 @@ final readonly class PageTypeAdminController
             $this->writer->delete($code);
         } catch (PageTypeInUseException $exception) {
             $this->support->flash($request, 'danger', $this->support->translate(
-                'The type "%code%" is still used by %count% page(s), the bin included. Give them another type first.',
-                ['%code%' => $code, '%count%' => $exception->pages],
+                0 < $exception->items
+                    ? 'The type "%code%" is still used by %count% page(s), the bin included, and by %items% item(s) of the shop. Give them another type first.'
+                    : 'The type "%code%" is still used by %count% page(s), the bin included. Give them another type first.',
+                ['%code%' => $code, '%count%' => $exception->pages, '%items%' => $exception->items],
             ));
 
             return $this->backToList();

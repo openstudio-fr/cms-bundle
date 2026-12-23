@@ -62,6 +62,12 @@ interface PageTypeRows
     /** Writes the fields of the type (null: it has none), the type created when the code is not held. Gives the id of the type. */
     public function writeFields(string $code, ?string $fields): int;
 
+    /**
+     * Writes what the type applies to (null: pages only), the type created when the code is not held. Gives the id of the
+     * type.
+     */
+    public function writeAppliesTo(string $code, ?string $appliesTo): int;
+
     /** Deletes the type with its texts. A code not held is no error. */
     public function delete(string $code): void;
 }

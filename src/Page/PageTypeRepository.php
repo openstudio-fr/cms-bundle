@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Page;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Storage\PageListRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
@@ -35,6 +36,7 @@ final readonly class PageTypeRepository
         private PageTypeRows $rows,
         private PageRows $pages,
         private PageListRows $listing,
+        private ItemTemplateRows $itemTemplates,
     ) {
     }
 
@@ -92,6 +94,16 @@ final readonly class PageTypeRepository
     public function pageCountsByType(): array
     {
         return $this->listing->countsByType();
+    }
+
+    /**
+     * The items of the shop that follow each template, by code.
+     *
+     * @return array<string, int>
+     */
+    public function itemCountsByType(): array
+    {
+        return $this->itemTemplates->countsByPageType();
     }
 
     /**
@@ -192,6 +204,7 @@ final readonly class PageTypeRepository
             briefAudience: $type->briefAudience,
             fields: FieldDefinitions::fromJson($type->fields),
             instructions: $type->instructions,
+            targets: PageTypeTargets::fromJson($type->appliesTo),
         );
     }
 }

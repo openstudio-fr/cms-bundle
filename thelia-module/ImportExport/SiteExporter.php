@@ -17,6 +17,7 @@ namespace TheliaCMS\ImportExport;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
@@ -30,6 +31,7 @@ use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
+use OpenStudio\CmsBundle\Page\PageTypeTargets;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageReportRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
@@ -72,6 +74,7 @@ final readonly class SiteExporter
         private PageContentRows $pageContentRows,
         private PageReportRows $pageReports,
         private ItemContentRows $itemContents,
+        private ItemTemplateRows $itemTemplates,
         private PageTypeRows $pageTypes,
         private PageTagRows $tags,
         private MenuRows $menus,
@@ -243,7 +246,8 @@ final readonly class SiteExporter
     /**
      * The documents of the catalogue items, one entry per item: its type,
      * the key another site finds it by (CatalogueItemKeys) and its contents
-     * by locale, in the shape of the contents of a page.
+     * by locale, in the shape of the contents of a page, with the code of the
+     * page template the item follows, null for none.
      *
      * @return list<array<string, mixed>>
      */
@@ -262,6 +266,7 @@ final readonly class SiteExporter
             $items[$index] ??= [
                 'type' => $type->value,
                 'key' => $this->itemKeys->keyOf($type, $content->itemId),
+                'template' => null,
                 'contents' => [],
             ];
 
@@ -275,6 +280,24 @@ final readonly class SiteExporter
                 'published_at' => $this->date($content->publishedAt),
                 'updated_at' => $this->date($content->updatedAt),
             ];
+        }
+
+        // An item may follow a template and hold no document yet: it travels as well, after the others.
+        foreach ($this->itemTemplates->all() as $link) {
+            $type = CatalogueItemType::tryFrom($link->itemType);
+
+            if (null === $type) {
+                continue;
+            }
+
+            $index = $type->value.'-'.$link->itemId;
+            $items[$index] ??= [
+                'type' => $type->value,
+                'key' => $this->itemKeys->keyOf($type, $link->itemId),
+                'template' => null,
+                'contents' => [],
+            ];
+            $items[$index]['template'] = $link->pageType;
         }
 
         return array_values($items);
@@ -296,7 +319,9 @@ final readonly class SiteExporter
             $fields = FieldDefinitions::fromJson($type->fields);
             $translations = $this->translationsOf($locales, static fn (string $locale): array => ['title' => $type->titleIn($locale), 'description' => $type->descriptionIn($locale)]);
 
-            if ($fields->isEmpty() && null === $type->brief && null === $type->instructions && [] === $translations) {
+            $targets = PageTypeTargets::fromJson($type->appliesTo);
+
+            if ($targets->isPagesOnly() && $fields->isEmpty() && null === $type->brief && null === $type->instructions && [] === $translations) {
                 continue;
             }
 
@@ -307,6 +332,7 @@ final readonly class SiteExporter
                 'brief_audience' => $type->briefAudience,
                 'instructions' => $type->instructions,
                 'fields' => $fields->toArray(),
+                'applies_to' => $targets->toArray(),
                 'translations' => $translations,
             ];
         }

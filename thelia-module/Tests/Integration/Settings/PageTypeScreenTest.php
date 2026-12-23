@@ -25,6 +25,7 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
+use TheliaCMS\Catalogue\PropelItemTemplateRows;
 use TheliaCMS\Page\PropelPageRows;
 use TheliaCMS\Tests\Integration\Form\ReadsTheAdminLog;
 use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
@@ -80,6 +81,22 @@ final class PageTypeScreenTest extends AdminScreenTestCase
 
         self::assertStringContainsString('edit_locale='.$other, (string) $screen->filterXPath('//a[contains(@href, "/settings/page-types")][contains(., "Back")]|//main//a[contains(@href, "page-types?edit_locale")]')->first()->attr('href'));
         self::assertSame(1, $screen->filterXPath('//*[@data-testid="bo-language-switcher"]')->count(), 'The switcher of the back office.');
+    }
+
+    /** Only a shop has items: the contract knows the refusal for the pages alone. */
+    public function testATypeAnItemOfTheShopFollowsIsKeptAndTheItemsAreCounted(): void
+    {
+        $this->typeWriter()->add('recipe');
+        $templates = new PropelItemTemplateRows();
+        $templates->assign('product', 900001, 'recipe');
+        $templates->assign('category', 900001, 'recipe');
+
+        self::assertSame(302, $this->deleteType('recipe'));
+
+        self::assertTrue($this->typeRepository()->exists('recipe'));
+        $alert = $this->followTheRedirect()->filterXPath('//*[@role="alert"]')->text('');
+        self::assertStringContainsString('0 page(s)', $alert);
+        self::assertStringContainsString('2 item(s) of the shop', $alert);
     }
 
     protected function openScreen(string $url): Crawler

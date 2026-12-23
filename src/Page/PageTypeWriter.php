@@ -67,7 +67,7 @@ final readonly class PageTypeWriter
 
     /**
      * @throws \LogicException        for a type the site always keeps, or a code that is not one
-     * @throws PageTypeInUseException when a page, binned or not, still has the type
+     * @throws PageTypeInUseException when a page, binned or not, or an item of the shop still has the type
      */
     public function delete(string $code): void
     {
@@ -77,8 +77,10 @@ final readonly class PageTypeWriter
 
         $pages = $this->types->countPagesOfType($code);
 
-        if (0 < $pages) {
-            throw new PageTypeInUseException($code, $pages);
+        $items = $this->types->itemCountsByType()[$code] ?? 0;
+
+        if (0 < $pages || 0 < $items) {
+            throw new PageTypeInUseException($code, $pages, $items);
         }
 
         $this->transactions->run(function () use ($code): void {
@@ -137,6 +139,19 @@ final readonly class PageTypeWriter
         );
 
         $this->activityLog->record('UPDATE', $id, \sprintf('Page type "%s" described', $code), CmsResources::SETTINGS);
+    }
+
+    /**
+     * @throws \InvalidArgumentException when the code is not a valid one
+     */
+    public function applyTo(string $code, PageTypeTargets $targets): void
+    {
+        if (!PageTypeCode::isValid($code)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" is not a valid page type code.', $code));
+        }
+
+        $id = $this->rows->writeAppliesTo($code, $targets->toJson());
+        $this->activityLog->record('UPDATE', $id, \sprintf('Page type "%s" applies to: %s', $code, implode(', ', $targets->toArray())), CmsResources::SETTINGS);
     }
 
     /**

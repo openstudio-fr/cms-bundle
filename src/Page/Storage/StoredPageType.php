@@ -36,6 +36,8 @@ final readonly class StoredPageType
         public array $descriptions,
         public ?\DateTimeImmutable $createdAt,
         public ?\DateTimeImmutable $updatedAt,
+        /** The JSON list of what the template applies to, null for pages only (PageTypeTargets). */
+        public ?string $appliesTo = null,
     ) {
     }
 
