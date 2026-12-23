@@ -4066,6 +4066,20 @@ there, and watched from here.
   CI green on its six jobs, the pull request was merged (`4835ead`), the Auto Release of TheliaCMS tagged `3.0.0`, and
   Packagist serves it requiring `^1.0.2`. Here the gap job now watches the branch `2.x` alone (`THELIACMS_BRANCHES`).
 
+### TheliaCMS 2.43.5 merged (2026-12-23)
+
+TheliaCMS released 2.43.5 on 2026-12-15, merged here on the branch `chore/merge-theliacms-2.43.5`, merge of
+`refs/remotes/theliacms/2.x` at `1021fc3b`. No SQL and no schema.
+
+- New here: a list nested in the rows of another list can be edited in the form of a section (`SectionFormBuilder`,
+  `SectionItemType`, `section-form.js`, `_section_form.html.twig`).
+- Already here, the version of this repository kept: the call to the model that reads a copy of the session
+  (`DetachedSession`) and the brief answered without a section (`PageGenerator`).
+- Left out, of the 2.x line only: `auto_release_line.yml`, the line's `release.yml`, `Config/module.xml` at `2.43.5`, and the
+  advisories of API Platform 4.3 passed over in `ci.yml` and `composer.json`.
+- The fix seen red: `SectionFormItemsTest` on the former builder, and the same form in Chromium with the former script, where
+  the outer list had no button and gained no row.
+
 ## Contract of the head of a page (step 5)
 
 What the SEO of a page is today, read on TheliaCMS `main` at `d6c936f`, with the Flexy theme (`7f17e43`) and
