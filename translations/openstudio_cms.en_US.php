@@ -2280,4 +2280,5 @@ return [
     'The draft holds the sections of the model.' => 'The draft holds the sections of the model.',
     'The model no longer fits the sections the site offers: nothing was changed.' => 'The model no longer fits the sections the site offers: nothing was changed.',
     'content started from the model' => 'content started from the model',
+    'The generator reads the brief of the template %type% first: write here what is particular to this content.' => 'The generator reads the brief of the template %type% first: write here what is particular to this content.',
 ];

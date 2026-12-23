@@ -2280,4 +2280,5 @@ return [
     'The draft holds the sections of the model.' => 'Le brouillon contient les sections du modèle.',
     'The model no longer fits the sections the site offers: nothing was changed.' => 'Le modèle ne correspond plus aux sections que le site propose : rien n’a changé.',
     'content started from the model' => 'contenu parti du modèle',
+    'The generator reads the brief of the template %type% first: write here what is particular to this content.' => 'Le générateur lit d’abord le brief du gabarit %type% : écrivez ici ce qui est propre à ce contenu.',
 ];
