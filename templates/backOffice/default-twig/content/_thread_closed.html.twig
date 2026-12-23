@@ -1,0 +1,28 @@
+{#
+    In place of the input of the thread, when nothing can be asked from here:
+    why the AI cannot serve, for who may ask it (a profile without that right
+    is told so above the panes), and the way out, the sections by hand. A host
+    with no generator is told of the sections alone.
+#}
+<div class="cms-thread__closed" data-testid="cms-thread-closed">
+    {% if may_generate and generator.exists and not ai_page %}
+        <p class="mb-0" role="note" data-testid="cms-thread-closed-reason">
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i><strong>{{ 'The AI cannot write this content for now.'|trans({}, 'openstudio_cms') }}</strong>
+            {{ generator.reasons|join(' ') }}
+            {% if generator.may_set_up %}
+                {{ cms_ai_settings_sentence('SetItUp')|trans({}, 'openstudio_cms') }}
+                {% if generator.settings_url %}<a href="{{ generator.settings_url }}" data-testid="cms-thread-closed-settings">{{ 'Open the AI settings'|trans({}, 'openstudio_cms') }}</a>{% endif %}
+            {% else %}
+                {{ 'An administrator of the site can set it up.'|trans({}, 'openstudio_cms') }}
+            {% endif %}
+        </p>
+    {% endif %}
+    {% if sections is not empty %}
+        {% if may_change %}<p class="mb-0">{{ 'You can change the sections of the draft by hand, or add some.'|trans({}, 'openstudio_cms') }}</p>{% endif %}
+        <a class="btn btn-sm btn-outline-primary" href="#cms-content-pane-sections" data-cms-tab-open="sections" data-testid="cms-thread-closed-sections">
+            <i class="bi bi-list-ol" aria-hidden="true"></i> {{ 'Go to the sections'|trans({}, 'openstudio_cms') }}
+        </a>
+    {% elseif may_change %}
+        <p class="mb-0">{{ 'Add the sections one by one and write them by hand.'|trans({}, 'openstudio_cms') }}</p>
+    {% endif %}
+</div>

@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -70,11 +71,16 @@ trait ContentScreenContract
      */
     abstract protected function startWithTheGeneratorServed(): void;
 
+    /** The host has a generator, its routes served, and its AI cannot write a page. Called before the page of the case is written. */
+    abstract protected function startWithAGeneratorThatCannotWriteAPage(): void;
+
     abstract protected function pageWriter(): CmsPageWriter;
 
     abstract protected function adminPages(): CmsPageAdminRepository;
 
     abstract protected function generationHistory(): GenerationHistory;
+
+    abstract protected function generatorSettingsHost(): GeneratorSettingsHost;
 
     abstract protected function generationTargets(): GenerationTargets;
 
@@ -662,6 +668,71 @@ trait ContentScreenContract
         self::assertNotSame($withoutPublication, trim($notice->text('')), 'The two sentences differ.');
     }
 
+    public function testWhereTheAiCannotWriteTheThreadSaysWhyAndLeadsToTheSections(): void
+    {
+        $this->startWithAGeneratorThatCannotWriteAPage();
+        $id = $this->givenContentPage('Sans modèle', [$this->intro('Un')]);
+
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('sections', $this->openedTab($screen), 'The screen opens on what can be done.');
+        $reason = $screen->filterXPath('//*[@data-cms-pane="thread"]//*[@data-testid="cms-thread-closed-reason"]');
+        self::assertSame(1, $reason->count(), 'The thread says the AI cannot write.');
+        $reasons = $this->generatorSettingsHost()->unavailableReasons();
+        self::assertNotSame([], $reasons);
+        self::assertStringContainsString($reasons[0], $reason->text(), 'With the reason the settings give.');
+        self::assertSame('sections', $screen->filterXPath('//*[@data-testid="cms-thread-closed-sections"]')->attr('data-cms-tab-open'), 'A button leads to the sections.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-start"]')->count(), 'No brief is promised without its button.');
+
+        self::assertSame(302, $this->postForm($screen, 'cms-section-duplicate-intro'), 'The draft is changed by hand.');
+        $screen = $this->openScreen($this->contentUrl($id));
+        self::assertGreaterThan(0, $screen->filterXPath('//li[starts-with(@data-testid, "cms-thread-turn-")]')->count(), 'The thread keeps the change.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-start"]')->count(), 'And still promises no brief.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-thread-closed"]')->count());
+    }
+
+    public function testAPageWithoutContentPromisesNoBriefWhereTheAiCannotWrite(): void
+    {
+        $this->startWithAGeneratorThatCannotWriteAPage();
+        $id = $this->givenContentPage('Vide sans modèle', []);
+
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('thread', $this->openedTab($screen), 'No section to go to: the thread says what to do.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-thread-closed-reason"]')->count());
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-closed-sections"]')->count());
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-content-add-open"]')->count(), 'A section is added by hand.');
+    }
+
+    public function testAProfileWithoutTheGeneratorIsLedToTheSectionsAndPromisedNoBrief(): void
+    {
+        $this->startWithTheGeneratorServed();
+        $id = $this->givenContentPage('Sans droit', [$this->intro('Un')]);
+        $empty = $this->givenContentPage('Sans droit ni contenu', []);
+        $this->signInAsEditorOfPagesWithPublicationButNotTheGenerator();
+
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('sections', $this->openedTab($screen));
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-thread-closed-sections"]')->count(), 'The same way out.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-closed-reason"]')->count(), 'The AI is not what is missing: the notice of the profile says it.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-start"] | //*[@data-testid="cms-content-brief-open"]')->count(), 'No brief is promised, nor its button drawn.');
+        self::assertStringNotContainsStringIgnoringCase('brief', $this->openScreen($this->contentUrl($empty))->filterXPath('//*[@data-testid="cms-content-empty"]')->text(), 'Nor on a page without content.');
+    }
+
+    public function testWhereTheAiCanWriteTheScreenOpensOnTheThreadAndItsBrief(): void
+    {
+        $this->startWithTheGeneratorServed();
+        $id = $this->givenContentPage('Avec modèle', [$this->intro('Un')]);
+
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('thread', $this->openedTab($screen));
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-thread-start"]//*[@data-testid="cms-content-brief-open"]')->count(), 'The brief and its button.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-content-change"]')->count(), 'The input of the thread.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-closed"]')->count(), 'Nothing says the AI is missing.');
+    }
+
     public function testEveryWriteWithoutTheTokenOfTheScreensIsRefused(): void
     {
         $id = $this->givenContentPage('Sans jeton', [$this->intro('Un'), new Section('end', 'cms:richtext', ['html' => '<h2>Fin</h2>'])]);
@@ -729,6 +800,11 @@ trait ContentScreenContract
         }
 
         return $id;
+    }
+
+    private function openedTab(Crawler $screen): ?string
+    {
+        return $screen->filterXPath('//*[@data-cms-tab][@aria-selected="true"]')->attr('data-cms-tab');
     }
 
     private function intro(string $text): Section

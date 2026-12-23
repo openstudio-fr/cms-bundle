@@ -188,11 +188,11 @@
             {# The panel (ADR 23): the thread of the page, the sections of the
                draft and the drafts the generator replaced, one tab each. The
                three are drawn; the script shows one at a time, and keeps the
-               one shown when the screen is drawn again. Without the generator,
-               the screen opens on the sections. #}
-            {% set brief_at_foot = brief_form is not null and ai_page and sections is empty %}
-            {% set change_at_foot = change_form is not null and may_generate and ai_page and sections is not empty %}
-            {% set opened_tab = brief_form is not null or thread.turns is not empty ? 'thread' : 'sections' %}
+               one shown when the screen is drawn again. When nothing can be
+               asked of the generator, the screen opens on the sections. #}
+            {% set may_ask = may_generate and ai_page and (brief_form is not null or change_form is not null) %}{% set brief_at_foot = brief_form is not null and may_ask and sections is empty %}
+            {% set change_at_foot = change_form is not null and may_ask and sections is not empty %}
+            {% set opened_tab = may_ask or sections is empty ? 'thread' : 'sections' %}
             <aside class="cms-content__panel cms-content__panel--split" aria-label="{{ 'Writing the content'|trans({}, 'openstudio_cms') }}" data-cms-panel>
                 <div class="cms-content__panel-head">
                     <div class="cms-content__tabs" role="tablist" aria-label="{{ 'The panel'|trans({}, 'openstudio_cms') }}">
@@ -544,7 +544,7 @@
                 {% elseif translate_form is not null and ai_translation %}
                     <div class="cms-content__empty" data-testid="cms-content-translate">
                         <p class="cms-content__empty-title">{{ 'This page is written in %languages%, not in this language yet'|trans({ '%languages%': subject.translationSources|map(source => source.label)|join(', ') }, 'openstudio_cms') }}</p>
-                        <p class="cms-content__empty-hint">{{ 'The generator can write this language from one of them: the same sections, their texts written for the new reader. Or write it from a brief of its own on the left.'|trans({}, 'openstudio_cms') }}</p>
+                        <p class="cms-content__empty-hint">{{ (brief_at_foot ? 'The generator can write this language from one of them: the same sections, their texts written for the new reader. Or write it from a brief of its own on the left.' : 'The generator can write this language from one of them: the same sections, their texts written for the new reader.')|trans({}, 'openstudio_cms') }}</p>
                         {% form_theme translate_form with cms_admin_form_themes only %}
                         {{ form_start(translate_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate', class: 'cms-content__translate' } }) }}
                             {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
@@ -564,7 +564,7 @@
                 {% else %}
                     <div class="cms-content__empty" data-testid="cms-content-empty">
                         <p class="cms-content__empty-title">{{ 'This page has no content yet'|trans({}, 'openstudio_cms') }}</p>
-                        {% if ai_page %}
+                        {% if brief_at_foot %}
                             <p class="cms-content__empty-hint">{{ 'Say what it should hold in the brief on the left, and the generator writes a first draft from the components of the theme. Nothing goes online until you publish it.'|trans({}, 'openstudio_cms') }}</p>
                         {% else %}
                             <p class="cms-content__empty-hint">{{ 'Add the sections one by one and write them by hand.'|trans({}, 'openstudio_cms') }}</p>

@@ -8,6 +8,15 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- Where the AI cannot write a page (no connection or model, a usage turned off, a key that cannot be read), the content
+  screen says so in the "Writing" tab, with the reason the settings give and, for who may open them, a link to the AI
+  settings. It opens on the "Sections" tab, and a button of the "Writing" tab leads there. It showed an empty thread that
+  promised a brief, with no button to write one and no way out.
+- A profile without the right to use the generator gets the same way out, below its own notice. The "New brief" button, whose
+  dialog could not be sent, is no longer drawn for it, and a page without content no longer tells it to write a brief.
+
 ## [1.2.0] - 2026-12-23
 
 ### Added
