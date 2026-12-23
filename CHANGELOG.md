@@ -8,6 +8,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - The content screen writes a language that already holds a draft again from another one, whenever the editor asks: "Write
@@ -505,7 +507,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.1.2...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.0
 [1.1.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.2
 [1.1.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.1
 [1.1.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.0
