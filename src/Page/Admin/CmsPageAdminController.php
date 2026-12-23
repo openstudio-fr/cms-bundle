@@ -136,7 +136,7 @@ final readonly class CmsPageAdminController
         $parent = $this->pages->findLive($request->query->getInt('parent'));
 
         return $this->handleForm($request, $this->unsaved(
-            $this->pageTypes->exists($type) ? $type : PageTypeCode::DEFAULT,
+            $this->pageTypes->exists($type) && $this->pageTypes->details($type)->appliesToPages() ? $type : PageTypeCode::DEFAULT,
             null !== $parent && 0 === $parent->model ? $parent->id : 0,
         ));
     }
@@ -152,7 +152,7 @@ final readonly class CmsPageAdminController
         $lang = $this->editLang($request);
         $code = (string) $request->request->get('page_type', '');
 
-        if (!$this->pageTypes->exists($code)) {
+        if (!$this->pageTypes->exists($code) || !$this->pageTypes->details($code)->appliesToPages()) {
             throw new NotFoundHttpException();
         }
 
@@ -585,6 +585,11 @@ final readonly class CmsPageAdminController
         $uploadUrl = $this->routeOrNull('admin.cms.media.add');
 
         foreach ($this->pageTypes->allDetails() as $code => $details) {
+            // The page keeps a type that no longer applies to pages; no other page is offered it.
+            if (!$details->appliesToPages() && $code !== $page->pageType) {
+                continue;
+            }
+
             $title = $details->title($locale);
             $typeLabels[$code] = $title === $code ? $code : \sprintf('%s (%s)', $title, $code);
         }

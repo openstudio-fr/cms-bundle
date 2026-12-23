@@ -1,0 +1,33 @@
+{# The page template a catalogue item follows, and its draft started from the model of that template. Folded once the draft has sections. #}
+{% set choice = subject.templateChoice %}
+<details class="cms-content__more" data-testid="cms-content-template-choice"{% if not subject.hasContent %} open{% endif %}>
+    <summary>{{ 'Page template'|trans({}, 'openstudio_cms') }}</summary>
+    <form method="post" action="{{ subject.url('template') }}" class="mb-3" data-cms-template data-testid="cms-content-template-form">
+        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+        <label class="form-label small" for="cms-content-template-select">{{ 'Template this content follows'|trans({}, 'openstudio_cms') }}</label>
+        <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" id="cms-content-template-select" name="template" aria-describedby="cms-content-template-help">
+                <option value="">{{ 'No template'|trans({}, 'openstudio_cms') }}</option>
+                {% for code, title in choice.offered %}
+                    <option value="{{ code }}"{% if code == choice.followed %} selected{% endif %}>{{ title }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Apply'|trans({}, 'openstudio_cms') }}</button>
+        </div>
+        <div class="form-text" id="cms-content-template-help">{{ 'The same in every language. Picking one changes no section.'|trans({}, 'openstudio_cms') }}</div>
+    </form>
+    {% if choice.modelReady %}
+        <form method="post" action="{{ subject.url('model') }}" class="mb-3" data-cms-model data-testid="cms-content-model-form"
+              {%- if subject.hasContent %} data-cms-confirm="{{ 'Replace the whole draft with the sections of the model? The current draft is kept with the previous drafts.'|trans({}, 'openstudio_cms') }}"{% endif %}>
+            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+            {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+            <button type="submit" class="btn btn-sm btn-primary">
+                <i class="bi bi-files" aria-hidden="true"></i> {{ 'Start from the model'|trans({}, 'openstudio_cms') }}
+            </button>
+        </form>
+    {% elseif choice.followed %}
+        <p class="text-muted small" data-testid="cms-content-model-missing">
+            {{ (choice.hasModel ? 'The model of this template has no section in this language: write it there to start from it.' : 'This template has no model to start from.')|trans({}, 'openstudio_cms') }}
+        </p>
+    {% endif %}
+</details>

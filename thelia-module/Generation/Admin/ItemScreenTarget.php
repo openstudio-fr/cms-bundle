@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Catalogue\Admin\ItemContentStatus;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemContentRepository;
+use OpenStudio\CmsBundle\Catalogue\ItemTemplates;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
@@ -26,6 +27,7 @@ use OpenStudio\CmsBundle\Content\Editing\TranslationLink;
 use OpenStudio\CmsBundle\Content\Editing\TranslationSource;
 use OpenStudio\CmsBundle\Generation\Admin\ContentScreenTarget;
 use OpenStudio\CmsBundle\Generation\Admin\ContentSubject;
+use OpenStudio\CmsBundle\Generation\Admin\TemplateChoice;
 use OpenStudio\CmsBundle\Generation\Admin\TranslationSources;
 use OpenStudio\CmsBundle\Generation\Alongside;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
@@ -35,6 +37,7 @@ use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Generation\PageHeader;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Locale\Language;
+use OpenStudio\CmsBundle\Page\PageTypeDetails;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Model\Lang;
 use TheliaCMS\Catalogue\Admin\ContentTargets;
@@ -68,6 +71,8 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
         'publish' => 'admin.cms.catalogue.content.publish',
         'undo' => 'admin.cms.catalogue.content.undo',
         'redo' => 'admin.cms.catalogue.content.redo',
+        'template' => 'admin.cms.catalogue.content.template',
+        'model' => 'admin.cms.catalogue.content.model',
     ];
 
     public function __construct(
@@ -82,6 +87,7 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
         private ItemPreviewLink $previewLinks,
         private TranslationSources $translationSources,
         private TranslationFreshness $freshness,
+        private ItemTemplates $templates,
     ) {
     }
 
@@ -112,6 +118,7 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
         }
 
         $row = $this->contentTarget()->row();
+        $template = $this->templates->of($item->type, $item->id);
 
         return new ContentSubject(
             target: $this->generationTarget(),
@@ -128,11 +135,16 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
             testId: 'cms-item-content',
             translationSources: $this->translationSources(),
             draftPagePreviewUrl: $this->previewLinks->pageUrlFor($item),
+            template: null === $template ? null : [
+                'label' => $template->title($item->locale),
+                'url' => $this->urls->generate('admin.cms.settings.page_types.edit', ['code' => $template->code]),
+            ],
             previousDrafts: $this->writer->previousDrafts($this->contentTarget()),
             translationLink: $this->translationLink(),
             draftVersion: $row->draftVersion(),
             draftAuthor: $row->draftAuthor(),
             draftChangedAt: $row->updatedAt(),
+            templateChoice: $this->templateChoice($template),
         );
     }
 
@@ -225,6 +237,23 @@ final readonly class ItemScreenTarget implements ContentScreenTarget
             $refusal instanceof EmptyItemContentException => [$this->support->translate('This content is empty: write it before publishing it.')],
             default => null,
         };
+    }
+
+    private function templateChoice(?PageTypeDetails $followed): ?TemplateChoice
+    {
+        $item = $this->item;
+        $offered = array_map(static fn (PageTypeDetails $details): string => $details->title($item->locale), $this->templates->offeredTo($item->type, $item->id));
+
+        if ([] === $offered) {
+            return null;
+        }
+
+        return null === $followed ? new TemplateChoice($offered) : new TemplateChoice(
+            $offered,
+            $followed->code,
+            $this->templates->hasModel($followed),
+            null !== $this->templates->modelDraft($followed, $item->locale),
+        );
     }
 
     /**
