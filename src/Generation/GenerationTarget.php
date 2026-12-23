@@ -76,8 +76,11 @@ final readonly class GenerationTarget
      * The document of an item of the catalogue: its type (`product`,
      * `category`, `content`, `folder`) is the type of the target, so the
      * ledger of the generations keeps the calls of each item apart.
+     *
+     * @param PageTypeDetails|null $template      the page template the item follows
+     * @param Document|null        $modelDocument the draft of the model of that template in the language of the item
      */
-    public static function item(CatalogueItem $item): self
+    public static function item(CatalogueItem $item, ?PageTypeDetails $template = null, ?Document $modelDocument = null): self
     {
         return new self(
             $item->type->value,
@@ -85,7 +88,9 @@ final readonly class GenerationTarget
             $item->title,
             null,
             $item->summary,
+            $template,
             locale: $item->locale,
+            modelDocument: $modelDocument,
             item: $item,
         );
     }
@@ -116,9 +121,12 @@ final readonly class GenerationTarget
         return $this->typeDetails?->instructions();
     }
 
+    /**
+     * The fields the generator may write. An item has none: nothing stores the values of its template yet.
+     */
     public function fields(): FieldDefinitions
     {
-        return $this->typeDetails?->fields() ?? FieldDefinitions::none();
+        return null === $this->item ? $this->typeDetails?->fields() ?? FieldDefinitions::none() : FieldDefinitions::none();
     }
 
     /**

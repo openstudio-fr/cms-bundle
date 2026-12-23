@@ -12,7 +12,10 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - In CMS > Page templates, a template is ticked for what it applies to: pages, products, categories, contents, folders, and
   stores while the Dealer module is active. The content screen of an item then offers it. Picking, changing or removing the
   template of an item changes none of its sections; "Start from the model" fills its draft with those of the model page, in
-  the language edited, and Undo brings the previous draft back. The generator does not follow the template of an item yet.
+  the language edited, and Undo brings the previous draft back.
+- The generator follows the template of an item: its brief before the one typed, its writing instructions as rules, and the
+  sections of its model for a content written from a brief. `thelia_cms:generate --item` follows it too, with no option
+  to add. The fields of the template are not filled in on an item yet, and are not asked of the generator.
 - The page template of a product, a category, a content, a folder or a store is stored, exported and imported, and goes
   when the shop deletes the item. The update of the database adds the tables `cms_item_template` and
   `cms_item_template_i18n`, and the column `applies_to` of `cms_page_type`; every template that exists keeps applying to

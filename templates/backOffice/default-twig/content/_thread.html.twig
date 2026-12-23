@@ -19,7 +19,7 @@
                said here so nobody copies it in. #}
             <p class="text-muted small mb-0" data-testid="cms-content-type-brief">
                 <i class="bi bi-files" aria-hidden="true"></i>
-                {{ 'The generator reads the brief of the type %type% first: write here what is particular to this page.'|trans({ '%type%': subject.target.typeTitle }, 'openstudio_cms') }}
+                {{ (subject.target.item ? 'The generator reads the brief of the template %type% first: write here what is particular to this content.' : 'The generator reads the brief of the type %type% first: write here what is particular to this page.')|trans({ '%type%': subject.target.typeTitle }, 'openstudio_cms') }}
             </p>
         {% endif %}
         {% if toolkit_url %}

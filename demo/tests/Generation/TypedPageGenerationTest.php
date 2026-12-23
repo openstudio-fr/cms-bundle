@@ -15,17 +15,20 @@ declare(strict_types=1);
 namespace App\Tests\Generation;
 
 use App\Tests\Ai\RunsOnTheSimulatedPlatform;
+use OpenStudio\CmsBundle\Catalogue\ItemTemplates;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationResult;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\PageGeneration;
+use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemTemplateRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
@@ -86,7 +89,9 @@ final class TypedPageGenerationTest extends KernelTestCase
     protected function generateThePage(int $pageId, Brief $brief): GenerationResult
     {
         $types = $this->testService(PageTypeRepository::class);
-        $targets = new GenerationTargets($types, new PageFields($types), $this->testService(PageRows::class), $this->testService(PageContentRows::class));
+        $contents = $this->testService(PageContentRows::class);
+        $itemTemplates = new ItemTemplates(new NoItemTemplateRows(), $types, $contents, self::createStub(ActivityLog::class));
+        $targets = new GenerationTargets($types, new PageFields($types), $this->testService(PageRows::class), $contents, $itemTemplates);
 
         return $this->testService(PageGeneration::class)->generate(GenerationRequest::fromBrief($targets->forPage($pageId, $this->locale()), $this->locale(), $brief));
     }

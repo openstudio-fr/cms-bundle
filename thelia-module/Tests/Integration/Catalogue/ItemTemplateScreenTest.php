@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentTarget;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
 use OpenStudio\CmsBundle\Page\PageTypeTargets;
@@ -215,6 +216,18 @@ final class ItemTemplateScreenTest extends AdminScreenTestCase
 
         self::assertSame('sheet', $this->followed($content));
         self::assertNull($this->row($content));
+    }
+
+    public function testTheScreenSaysTheGeneratorReadsTheBriefOfTheTemplate(): void
+    {
+        $content = $this->content();
+        $this->template('sheet', ['content']);
+        $this->types()->describe('sheet', $this->locale(), 'Fiche', null, new Brief('Une fiche technique.'));
+        self::assertCount(0, $this->screen($this->url($content))->filter('[data-testid="cms-content-type-brief"]'));
+
+        $this->pick($content, 'sheet');
+
+        self::assertStringContainsString('the brief of the template Fiche first', $this->screen($this->url($content))->filter('[data-testid="cms-content-type-brief"]')->text());
     }
 
     /** @param list<string> $kinds */

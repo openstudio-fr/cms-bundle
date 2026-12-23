@@ -16,6 +16,9 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - The content screen offers a content that picks its template there (`ContentSubject::$templateChoice`) the templates that
   apply to it, and "Start from the model": the draft takes the sections of the model page in the language edited, the one it
   replaces is kept with the previous drafts, and Undo brings it back.
+- The generator follows the page template of a catalogue item: `GenerationTargets::forItem()` gives its details and the
+  draft of its model, and the request names the item where that of a page names the page. The request of a page, and of an
+  item without a template, is the same to the byte.
 - The storage of the page template of a catalogue item: the port `Catalogue\Storage\ItemTemplateRows`, answered empty
   on a Symfony host, and what a template applies to (`Page\PageTypeTargets`, column `applies_to` of `cms_page_type`),
   pages only for every template that exists. A Symfony host generates a migration for the column
