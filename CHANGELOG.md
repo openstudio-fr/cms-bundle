@@ -16,6 +16,12 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   promised a brief, with no button to write one and no way out.
 - A profile without the right to use the generator gets the same way out, below its own notice. The "New brief" button, whose
   dialog could not be sent, is no longer drawn for it, and a page without content no longer tells it to write a brief.
+- A list in a row of another list can be edited in the form of a section, as TheliaCMS 2.43.5 fixed it. With a list
+  nested in the rows of another one (the pictures of each slideshow), the outer list showed no "Add a row" button, and the
+  first button of the inner list added a row to both; a row added during the edit could not take rows of its own, rows
+  added in a nested list shared one index, and moving a row of a nested list near its end sent it to the outer list. Each
+  list now reads its own buttons, a nested list names the rows of its prototype apart (`__name1__`, …) and follows its row
+  when the rows of the outer list are moved.
 
 ## [1.2.0] - 2026-12-23
 

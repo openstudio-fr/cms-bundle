@@ -553,19 +553,37 @@
     });
     }
 
-    // Rows of a list prop, from the prototype of the collection.
+    function escapeRegExp(text) {
+        return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // Rows of a list prop, from the prototype of the collection. A list may sit in a row of another
+    // one (the pictures of each slideshow): each list reads its own parts only, never those of the
+    // lists in its rows, and its rows are numbered by the placeholder of its own prototype.
     function bindItemLists(root) {
-    root.querySelectorAll("[data-cms-items]").forEach(function (list) {
-        var rows = list.querySelector("[data-cms-items-list]");
-        var add = list.querySelector("[data-cms-items-add]");
-        var prototype = list.getAttribute("data-prototype");
+    var lists = Array.prototype.slice.call(root.querySelectorAll("[data-cms-items]"));
+
+    if (root.matches && root.matches("[data-cms-items]")) {
+        lists.unshift(root);
+    }
+
+    lists.forEach(function (list) {
+        if (list.hasAttribute("data-cms-items-bound")) {
+            return;
+        }
+
+        list.setAttribute("data-cms-items-bound", "");
+
+        var rows = list.querySelector(":scope > [data-cms-items-list]");
+        var add = list.querySelector(":scope > [data-cms-items-add]");
         var max = parseInt(list.getAttribute("data-cms-items-max"), 10) || 12;
         var min = parseInt(list.getAttribute("data-cms-items-min"), 10) || 0;
         var counter = rows.children.length;
+        var placeholder = new RegExp(escapeRegExp(list.getAttribute("data-cms-items-placeholder") || "__name__"), "g");
+        var count = list.querySelector(":scope > legend [data-cms-items-count]");
+        var status = list.querySelector(":scope > [data-cms-items-status]");
+        // Read when used: the rows of an outer list moved, its index in the name changes.
         var name = list.getAttribute("data-cms-items-name") || "";
-        var count = list.querySelector("[data-cms-items-count]");
-        var status = list.querySelector("[data-cms-items-status]");
-        var head = new RegExp("^" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\[[^\\]]*\\]");
 
         // A form sent back with an error keeps the indexes of the rows that were removed: a new row
         // takes an index above every one in place.
@@ -579,15 +597,28 @@
 
         // The form keeps the rows in the order of their indexes, whatever the order they are sent in:
         // the fields are renamed to the order the rows are in. The ids stay, the editor, the picker
-        // and the framing hold on to them.
+        // and the framing hold on to them. A list in a row takes the new index too, in its name and
+        // in the prototype of the rows it adds.
         function renumber() {
+            name = list.getAttribute("data-cms-items-name") || "";
+
             if (!name) {
                 return;
             }
 
+            var head = new RegExp("^" + escapeRegExp(name) + "\\[[^\\]]*\\]");
+            var within = new RegExp(escapeRegExp(name) + "\\[[^\\]]*\\]", "g");
+
             Array.prototype.forEach.call(rows.children, function (row, index) {
+                var renamed = name + "[" + index + "]";
+
                 row.querySelectorAll("[name]").forEach(function (field) {
-                    field.name = field.name.replace(head, name + "[" + index + "]");
+                    field.name = field.name.replace(head, renamed);
+                });
+
+                row.querySelectorAll("[data-cms-items]").forEach(function (inner) {
+                    inner.setAttribute("data-cms-items-name", (inner.getAttribute("data-cms-items-name") || "").replace(head, renamed));
+                    inner.setAttribute("data-prototype", (inner.getAttribute("data-prototype") || "").replace(within, renamed));
                 });
             });
         }
@@ -746,11 +777,13 @@
 
         add.addEventListener("click", function () {
             var holder = document.createElement("template");
-            holder.innerHTML = prototype.replace(/__name__/g, String(counter++)).trim();
+            holder.innerHTML = list.getAttribute("data-prototype").replace(placeholder, String(counter++)).trim();
             var row = holder.content.firstElementChild;
             rows.appendChild(row);
             retitle(row);
             refresh();
+            // The lists of the new row, empty, add rows of their own.
+            bindItemLists(row);
 
             // What the form binds on the rows it was loaded with: the picker of an image and, for a
             // list of pictures, the part of them that is kept.
@@ -772,6 +805,11 @@
         rows.addEventListener("click", function (event) {
             var remove = event.target.closest("[data-cms-item-remove]");
             var move = event.target.closest("[data-cms-item-up], [data-cms-item-down]");
+
+            // The tools of a row of a list in a row are that list's own: it handled them already.
+            if ((remove || move) && (remove || move).closest("[data-cms-item]").parentNode !== rows) {
+                return;
+            }
 
             if (remove) {
                 remove.closest("[data-cms-item]").remove();
