@@ -168,7 +168,8 @@ Past it the generation still succeeds, because the page is paid for: an image, a
 reference or an address is emptied, a row of a list that cannot do without it is
 dropped, a section that cannot do without it is left out (a section written alone
 is kept as it was), and one sentence per problem is added to what the page leaves
-out, in the language of the page. A heading problem changes nothing in the
+out, in the language of the back office of whoever asked (the default language of
+the site for a command). A heading problem changes nothing in the
 document: it is said, and the editor mends it where it shows. A problem of shape
 keeps failing the generation after the corrections, as before.
 
@@ -595,7 +596,8 @@ the signed preview link of the draft.
   (with the header of the copy of the source, whose title is not the original's).
   The export and the import do not: a site restored from an export starts with
   nothing followed.
-- **History**: the calls of the ledger for this page and language, with their
+- **Writing** ([ADR 23](adr/0023-a-page-is-written-as-a-conversation.md)): the
+  thread of this page and language, the calls of the ledger with their
   outcome, turns, duration and cost, what each one left out of the brief, and
   what it needed ("2 corrections, 1 retry, read_url ×2", and the effort when the call asked for one with `--effort`). A call
   that runs or that died shows `Running` or `Interrupted`.

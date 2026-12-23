@@ -8,6 +8,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
 ### Added
 
 - The fields of the template of a page are filled in on its content screen, in a "Fields" tab with the same form as the one
@@ -27,6 +29,9 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - The message sent shows in the thread at once, and the input is free for the next one, which is sent once the answer is
   there. A request that is not taken gives the message back with its file and its section. What is being written stays,
   with its file and its section, when the screen is drawn again.
+- The help of the back office describes the content screen as it is: the tabs of its panel, the thread, the section aimed at,
+  the fields of the template and the language written again from another. It still named buttons and a history that 1.1.0
+  replaced.
 
 ## [1.2.1] - 2026-12-23
 
@@ -544,7 +549,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.2.1...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.3.0...HEAD
+[1.3.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.3.0
 [1.2.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.1
 [1.2.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.0
 [1.1.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.2
