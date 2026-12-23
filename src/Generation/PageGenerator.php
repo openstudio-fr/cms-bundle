@@ -120,6 +120,7 @@ final readonly class PageGenerator implements PageGeneration
     {
         $started = hrtime(true);
         $model = '';
+        $request = $this->prompts->addressed($request);
         // The past turns of the thread, read before this call holds the page:
         // its own row is not one of them.
         $history = $request->followsTheThread() ? ThreadHistory::messages($this->log->thread($request->target, $request->locale)) : [];

@@ -122,7 +122,7 @@ final readonly class DocumentChecker
 
     /**
      * The document with every value the problems name emptied, and one
-     * sentence for the page to leave out for each, in the language of the page.
+     * sentence for the page to leave out for each, in the language of the editor.
      * A section that cannot do without what it named loses the row that held it,
      * then goes (a section written alone is kept as it was). A heading problem
      * changes nothing: it is said, and the editor mends it where it shows.
@@ -134,6 +134,7 @@ final readonly class DocumentChecker
     public function settle(Document $document, array $problems, GenerationRequest $request): array
     {
         $sentences = [];
+        $locale = $request->editorLocale ?? $request->locale;
         $sections = [];
 
         foreach ($document->sections as $section) {
@@ -146,7 +147,7 @@ final readonly class DocumentChecker
             }
 
             foreach ($own as $problem) {
-                $sentences[] = $this->sentence($problem, $section->id, $request->locale);
+                $sentences[] = $this->sentence($problem, $section->id, $locale);
             }
 
             $settled = $this->emptied($section, $own);
@@ -161,17 +162,17 @@ final readonly class DocumentChecker
 
             if (GenerationRequest::KIND_SECTION === $request->kind && null !== $original) {
                 $sections[] = $original;
-                $sentences[] = $this->translator->trans('The section "%section%" is unchanged: what it named is not on the site.', ['%section%' => $section->id], TranslationDomain::NAME, $request->locale);
+                $sentences[] = $this->translator->trans('The section "%section%" is unchanged: what it named is not on the site.', ['%section%' => $section->id], TranslationDomain::NAME, $locale);
 
                 continue;
             }
 
-            $sentences[] = $this->translator->trans('The section "%section%" is left out: what it named is not on the site.', ['%section%' => $section->id], TranslationDomain::NAME, $request->locale);
+            $sentences[] = $this->translator->trans('The section "%section%" is left out: what it named is not on the site.', ['%section%' => $section->id], TranslationDomain::NAME, $locale);
         }
 
         foreach ($problems as $problem) {
             if (DocumentProblem::HEADINGS === $problem->kind) {
-                $sentences[] = $this->translator->trans('The headings of the page need a look before it is published: %problem%', ['%problem%' => $problem->message], TranslationDomain::NAME, $request->locale);
+                $sentences[] = $this->translator->trans('The headings of the page need a look before it is published: %problem%', ['%problem%' => $problem->message], TranslationDomain::NAME, $locale);
             }
         }
 

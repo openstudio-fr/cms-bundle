@@ -62,6 +62,12 @@ trait GenerationScreensContract
     /** How many calls reached the model since the test began. */
     abstract protected function callsToTheModel(): int;
 
+    /** The last message of the user the model was sent by the latest call: the prompt of the request. */
+    abstract protected function latestPromptToTheModel(): string;
+
+    /** The back office of the administrator signed in is shown in this language from here on. */
+    abstract protected function readTheBackOfficeIn(string $locale): void;
+
     abstract protected function pageWriter(): CmsPageWriter;
 
     abstract protected function adminPages(): CmsPageAdminRepository;
@@ -105,6 +111,26 @@ trait GenerationScreensContract
         self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
         self::assertSame(1, $this->callsToTheModel());
         self::assertStringContainsString('<p>Après.</p>', (string) $this->draftHtml($id));
+    }
+
+    public function testTheEditorIsAnsweredInTheLanguageOfTheBackOfficeAndThePageWrittenInItsOwn(): void
+    {
+        [$first, $second] = $this->twoLocales();
+        $id = $this->givenAPage('Langues', [self::content('<h2>Langues</h2><p>Avant.</p>')]);
+        $this->pageWriter()->saveContent($id, $second, new Document([self::content('<h2>Languages</h2><p>Before.</p>')]));
+
+        foreach ([[$first, $second], [$second, $first]] as [$backOffice, $edited]) {
+            $this->readTheBackOfficeIn($backOffice);
+            $this->modelAnswers(self::document('<h2>Langues</h2><p>Après.</p>'));
+            $form = $this->openScreen($this->contentUrl($id, $edited))->filterXPath('//*[@data-testid="cms-content-change"]//form')->form();
+            $form['cms_change[text]'] = 'Dire Après.';
+
+            self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+            $prompt = $this->latestPromptToTheModel();
+            self::assertMatchesRegularExpression('/^- Language of the page: .*\(`'.$edited.'`\)/m', $prompt, 'The page is written in the language edited.');
+            self::assertMatchesRegularExpression('/^- Language of the editor: .*\(`'.$backOffice.'`\)/m', $prompt, 'The editor is answered in the language of the back office.');
+        }
     }
 
     public function testOneSectionIsWrittenAgainByItsOwnForm(): void

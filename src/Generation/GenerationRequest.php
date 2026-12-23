@@ -52,17 +52,26 @@ final readonly class GenerationRequest
         // The header of the page in the language a translation is written
         // from: what the answer carries a header for the new language from.
         public ?PageHeader $sourceHeader = null,
+        // The language of whoever asks, the one of their back office: what the
+        // model tells them is written in it, the document in `$locale`. Null for
+        // the default language of the site (a command).
+        public ?string $editorLocale = null,
     ) {
     }
 
     public function withEffort(string $effort): self
     {
-        return new self($this->target, $this->locale, $this->kind, $this->brief, $this->current, $this->sectionId, $this->sourceLocale, $effort, $this->mayMakeComponents, $this->sourceHeader);
+        return new self($this->target, $this->locale, $this->kind, $this->brief, $this->current, $this->sectionId, $this->sourceLocale, $effort, $this->mayMakeComponents, $this->sourceHeader, $this->editorLocale);
     }
 
     public function withComponentMaking(bool $mayMakeComponents): self
     {
-        return new self($this->target, $this->locale, $this->kind, $this->brief, $this->current, $this->sectionId, $this->sourceLocale, $this->effort, $mayMakeComponents, $this->sourceHeader);
+        return new self($this->target, $this->locale, $this->kind, $this->brief, $this->current, $this->sectionId, $this->sourceLocale, $this->effort, $mayMakeComponents, $this->sourceHeader, $this->editorLocale);
+    }
+
+    public function withEditorLocale(string $editorLocale): self
+    {
+        return new self($this->target, $this->locale, $this->kind, $this->brief, $this->current, $this->sectionId, $this->sourceLocale, $this->effort, $this->mayMakeComponents, $this->sourceHeader, $editorLocale);
     }
 
     public static function fromBrief(GenerationTarget $target, string $locale, Brief $brief): self

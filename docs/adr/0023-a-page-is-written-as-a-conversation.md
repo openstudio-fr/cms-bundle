@@ -48,6 +48,8 @@ unchanged.
   did and what it could not do. The server works out which sections changed
   between the draft before the turn and the draft after it, and shows that
   list next to the reply. The list is true whatever the reply says.
+  Since 2026-12-23 the reply and `left_out` are in the language of the back
+  office of whoever asks, the document in the language edited.
 - **A bounded history.** The past requests and replies of the thread go to
   the model as user and assistant messages before the current prompt:
   10 turns and 6,000 characters at most, the most recent kept. Past

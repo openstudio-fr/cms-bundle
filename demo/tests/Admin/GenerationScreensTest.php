@@ -25,8 +25,12 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\GenerationScreensContract;
+use Symfony\AI\Platform\Message\MessageBag;
 use Symfony\AI\Platform\Result\TextResult;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
@@ -38,6 +42,8 @@ final class GenerationScreensTest extends WebTestCase
 {
     use GenerationScreensContract;
     use ScreenHost;
+
+    private string $backOfficeLocale = '';
 
     protected function setUp(): void
     {
@@ -95,6 +101,26 @@ final class GenerationScreensTest extends WebTestCase
     protected function callsToTheModel(): int
     {
         return \count($this->platform()->calls());
+    }
+
+    protected function latestPromptToTheModel(): string
+    {
+        $calls = $this->platform()->calls();
+        $input = $calls[array_key_last($calls)]['input'];
+        self::assertInstanceOf(MessageBag::class, $input);
+
+        return (string) $input->getUserMessage()?->asText();
+    }
+
+    protected function readTheBackOfficeIn(string $locale): void
+    {
+        // What an application does for the language of its back office: the locale of the request, before the translator reads it.
+        $this->backOfficeLocale = $locale;
+        $dispatcher = $this->service('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+        $dispatcher->addListener(KernelEvents::REQUEST, function (RequestEvent $event): void {
+            $event->getRequest()->setLocale($this->backOfficeLocale);
+        }, 50);
     }
 
     protected function pageWriter(): CmsPageWriter

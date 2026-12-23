@@ -142,18 +142,20 @@ final class DemonstrationPlatform implements PlatformInterface
      */
     private static function page(string $prompt, array $schema): string
     {
-        $english = !str_contains($prompt, '(`fr') && !str_contains($prompt, '(`de');
+        $english = self::isEnglish($prompt, 'page');
+        $toldInEnglish = self::isEnglish($prompt, 'editor');
+
         if (str_contains($prompt, "# The change asked\n\nAnswer with the whole document again")) {
             $document = self::heldDocument($prompt);
             $change = self::textAfter($prompt, "again, changed as asked and nothing else: keep every section the change does not concern exactly as it is, ids included.\n\n");
             $document['sections'] = array_values(array_filter($document['sections'], static fn (array $section): bool => 'demo-revision' !== $section['id']));
             $document['sections'][] = self::richtext('demo-revision', '<p>'.self::escape(($english ? 'Changed as asked: ' : 'Modifié comme demandé : ').self::sentence($change)).'</p>');
 
-            return self::encode(self::withAsked($document, $schema, $change, $english));
+            return self::encode(self::withAsked($document, $schema, $change, $toldInEnglish));
         }
 
         if (str_contains($prompt, "# The task\n\nWrite this document in")) {
-            return self::encode(self::withAsked(self::heldDocument($prompt), $schema, '', $english));
+            return self::encode(self::withAsked(self::heldDocument($prompt), $schema, '', $toldInEnglish));
         }
 
         $brief = self::textAfter($prompt, "Write the whole page from this brief:\n\n");
@@ -169,7 +171,13 @@ final class DemonstrationPlatform implements PlatformInterface
             self::richtext('points', $list),
         ]];
 
-        return self::encode(self::withAsked($document, $schema, $brief, $english));
+        return self::encode(self::withAsked($document, $schema, $brief, $toldInEnglish));
+    }
+
+    /** Whether the prompt names English, or no language it knows, as the language of the page or of the editor. */
+    private static function isEnglish(string $prompt, string $of): bool
+    {
+        return 1 !== preg_match('/^- Language of the '.$of.': [^\n]*?\(`(?:fr|de)/m', $prompt);
     }
 
     /**
@@ -276,7 +284,7 @@ final class DemonstrationPlatform implements PlatformInterface
      *
      * @return array<string, mixed>
      */
-    private static function withAsked(array $document, array $schema, string $brief, bool $english): array
+    private static function withAsked(array $document, array $schema, string $brief, bool $toldInEnglish): array
     {
         $properties = \is_array($schema['properties'] ?? null) ? $schema['properties'] : [];
         $subject = self::capitalized(self::shortened(self::sentence($brief), 60));
@@ -289,7 +297,7 @@ final class DemonstrationPlatform implements PlatformInterface
             'og_title' => $subject,
             'og_description' => self::shortened(self::sentence($brief), 150),
             'fields' => '{}',
-            'reply' => $english ? 'This is the demonstration platform: the page is written from the request, word for word.' : 'Ceci est la plateforme de démonstration : la page est écrite à partir de la demande, mot pour mot.',
+            'reply' => $toldInEnglish ? 'This is the demonstration platform: the page is written from the request, word for word.' : 'Ceci est la plateforme de démonstration : la page est écrite à partir de la demande, mot pour mot.',
         ];
 
         foreach ($asked as $key => $value) {
