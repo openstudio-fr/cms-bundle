@@ -599,6 +599,7 @@ return [
     'The tag has been deleted.' => 'L’étiquette a été supprimée.',
     'The tag has been deleted; %count% page(s) no longer carry one.' => 'L’étiquette a été supprimée ; %count% page(s) n’en portent plus.',
     'The type "%code%" is still used by %count% page(s), the bin included. Give them another type first.' => 'Le type « %code% » est encore utilisé par %count% page(s), corbeille comprise. Donnez-leur d’abord un autre type.',
+    'The type "%code%" is still used by %count% page(s), the bin included, and by %items% item(s) of the shop. Give them another type first.' => 'Le type « %code% » est encore utilisé par %count% page(s), corbeille comprise, et par %items% fiche(s) de la boutique. Donnez-leur d’abord un autre type.',
     'The type of a page picks the template it is displayed with: cmspage-{code}.html.twig in the theme, otherwise the usual page template.' => 'Le type d’une page choisit son template d’affichage : cmspage-{code}.html.twig dans le thème, sinon le template d’affichage habituel des pages.',
     'Their name, their company' => 'Son nom, son entreprise',
     'The name of the configuration to load, if you use more than one.' => 'Le nom de la configuration à charger, si vous en utilisez plusieurs.',

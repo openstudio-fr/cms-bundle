@@ -27,6 +27,7 @@ use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
 use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\DocumentRenderer;
@@ -489,6 +490,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PageDocumentStorage::class, PageDocumentStorage::class)->public();
             $services->alias('test.'.AdvertisedLanguages::class, AdvertisedLanguages::class)->public();
             $services->alias('test.'.ItemContentRows::class, ItemContentRows::class)->public();
+            $services->alias('test.'.ItemTemplateRows::class, ItemTemplateRows::class)->public();
             $services->alias('test.'.CatalogueItemTitles::class, CatalogueItemTitles::class)->public();
             $services->alias('test.'.AdministratorNames::class, AdministratorNames::class)->public();
             $services->alias('test.'.AdministratorIdentifiers::class, AdministratorIdentifiers::class)->public();

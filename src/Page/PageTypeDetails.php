@@ -37,6 +37,7 @@ final readonly class PageTypeDetails
         public ?string $briefAudience = null,
         public ?FieldDefinitions $fields = null,
         public ?string $instructions = null,
+        public ?PageTypeTargets $targets = null,
     ) {
     }
 
@@ -84,6 +85,14 @@ final readonly class PageTypeDetails
     public function fields(): FieldDefinitions
     {
         return $this->fields ?? FieldDefinitions::none();
+    }
+
+    /**
+     * What the template applies to: pages only until it is opened to the items of a shop.
+     */
+    public function targets(): PageTypeTargets
+    {
+        return $this->targets ?? PageTypeTargets::pagesOnly();
     }
 
     /**

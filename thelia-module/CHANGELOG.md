@@ -7,6 +7,17 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- The page template of a product, a category, a content, a folder or a store is stored, exported and imported, and goes
+  when the shop deletes the item. No screen offers it yet. The update of the database adds the tables `cms_item_template`
+  and `cms_item_template_i18n`, and the column `applies_to` of `cms_page_type`; every template that exists keeps applying to
+  pages only.
+
+### Changed
+
+- A page template that an item of the shop follows cannot be deleted: the refusal counts the pages and the items.
+
 ## [3.2.0] - 2026-12-23
 
 ### Changed

@@ -19,7 +19,8 @@ final class PageTypeInUseException extends \RuntimeException
     public function __construct(
         public readonly string $pageType,
         public readonly int $pages,
+        public readonly int $items = 0,
     ) {
-        parent::__construct(\sprintf('The page type "%s" is still used by %d page(s).', $pageType, $pages));
+        parent::__construct(\sprintf('The page type "%s" is still used by %d page(s) and %d item(s) of the shop.', $pageType, $pages, $items));
     }
 }

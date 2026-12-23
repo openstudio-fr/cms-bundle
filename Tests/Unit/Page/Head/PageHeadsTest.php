@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Tests\Contract\Page\PageHeadContract;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryHostValues;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryItemTemplateRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryLanguages;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageAddresses;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
@@ -73,7 +74,7 @@ final class PageHeadsTest extends TestCase
     {
         // Only the reading of a page's reach is asked of it: the library is never opened.
         $library = (new \ReflectionClass(CmsMediaLibrary::class))->newInstanceWithoutConstructor();
-        $fields = new PageFields(new PageTypeRepository(new InMemoryPageTypeRows(), $this->rows, new InMemoryPageListRows($this->rows, $this->contents)));
+        $fields = new PageFields(new PageTypeRepository(new InMemoryPageTypeRows(), $this->rows, new InMemoryPageListRows($this->rows, $this->contents), new InMemoryItemTemplateRows()));
 
         return new PublishedPageRepository($library, $fields, $this->pageUrlsFor(new InMemoryLanguages(), new InMemoryHostValues()), new InMemoryPageTagRows(), $this->rows, $this->contents);
     }

@@ -8,6 +8,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- The storage of the page template of a catalogue item, not offered on any screen yet: the port
+  `Catalogue\Storage\ItemTemplateRows`, answered empty on a Symfony host, and what a template applies to
+  (`Page\PageTypeTargets`, column `applies_to` of `cms_page_type`), pages only for every template that exists. A Symfony
+  host generates a migration for the column (`doctrine:migrations:diff`). An implementation of `PageTypeRows` of your own
+  has a method to add, `writeAppliesTo()`.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

@@ -17,6 +17,7 @@ namespace TheliaCMS\ImportExport\Step;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ImportedItemContent;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
@@ -25,6 +26,8 @@ use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\ImportExport\Step\ImportedContent;
 use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
+use OpenStudio\CmsBundle\Page\PageTypeCode;
+use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Clock;
 use TheliaCMS\Catalogue\CatalogueItemKeys;
@@ -37,6 +40,8 @@ final readonly class CatalogueContentsStep
     public function __construct(
         private ImportedContent $content,
         private ItemContentRows $itemContents,
+        private ItemTemplateRows $itemTemplates,
+        private PageTypeRepository $pageTypes,
         private CatalogueItemKeys $itemKeys = new CatalogueItemKeys(),
     ) {
     }
@@ -63,6 +68,13 @@ final readonly class CatalogueContentsStep
                 ));
                 $report->skipped('catalogue contents');
 
+                continue;
+            }
+
+            $this->importTemplate($entry['template'] ?? null, $type, $id, $key, $options, $report);
+
+            // An item that only follows a template has nothing more to bring.
+            if ([] === ($entry['contents'] ?? null) && null !== ($entry['template'] ?? null)) {
                 continue;
             }
 
@@ -104,6 +116,42 @@ final readonly class CatalogueContentsStep
 
             $existing ? $report->replaced('catalogue contents') : $report->created('catalogue contents');
         }
+    }
+
+    /**
+     * The template the item follows. The one it has here is replaced as its document is, when the import replaces; a
+     * template this site does not have is said, not created: a code alone would follow nothing.
+     *
+     * @param array<string, mixed> $key
+     */
+    private function importTemplate(mixed $template, CatalogueItemType $type, int $id, array $key, ImportOptions $options, ImportReport $report): void
+    {
+        if (null === $template) {
+            return;
+        }
+
+        if (!\is_string($template) || PageTypeCode::DEFAULT === $template || !$this->pageTypes->exists($template)) {
+            $report->warn(\sprintf(
+                'The page template "%s" of the %s %s was left out: this site has no such template.',
+                \is_string($template) ? $template : '?',
+                $type->value,
+                self::describeKey($key),
+            ));
+            $report->skipped('catalogue templates');
+
+            return;
+        }
+
+        $current = $this->itemTemplates->pageTypeOf($type->value, $id);
+
+        if (null !== $current && !$options->replace) {
+            $report->skipped('catalogue templates');
+
+            return;
+        }
+
+        $this->itemTemplates->assign($type->value, $id, $template);
+        null === $current ? $report->created('catalogue templates') : $report->replaced('catalogue templates');
     }
 
     /**

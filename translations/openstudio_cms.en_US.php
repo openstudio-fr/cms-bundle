@@ -599,6 +599,7 @@ return [
     'The tag has been deleted.' => 'The tag has been deleted.',
     'The tag has been deleted; %count% page(s) no longer carry one.' => 'The tag has been deleted; %count% page(s) no longer carry one.',
     'The type "%code%" is still used by %count% page(s), the bin included. Give them another type first.' => 'The type "%code%" is still used by %count% page(s), the bin included. Give them another type first.',
+    'The type "%code%" is still used by %count% page(s), the bin included, and by %items% item(s) of the shop. Give them another type first.' => 'The type "%code%" is still used by %count% page(s), the bin included, and by %items% item(s) of the shop. Give them another type first.',
     'The type of a page picks the template it is displayed with: cmspage-{code}.html.twig in the theme, otherwise the usual page template.' => 'The type of a page picks the template it is displayed with: cmspage-{code}.html.twig in the theme, otherwise the usual page template.',
     'Their name, their company' => 'Their name, their company',
     'The name of the configuration to load, if you use more than one.' => 'The name of the configuration to load, if you use more than one.',

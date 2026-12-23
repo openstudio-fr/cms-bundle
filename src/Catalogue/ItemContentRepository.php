@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemRevisionRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
@@ -30,6 +31,7 @@ final readonly class ItemContentRepository
         private ContentStepRows $steps,
         private ItemContentRows $contents,
         private ItemRevisionRows $revisions,
+        private ItemTemplateRows $templates,
     ) {
     }
 
@@ -71,5 +73,6 @@ final readonly class ItemContentRepository
         $this->contents->removeOfItem($type->value, $id);
         $this->revisions->removeOfItem($type->value, $id);
         $this->steps->removeOfContent($type->value, $id);
+        $this->templates->removeOfItem($type->value, $id);
     }
 }
