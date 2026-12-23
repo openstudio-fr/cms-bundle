@@ -9,16 +9,29 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
-- Requires `thelia/core` `^3.4.5`: Composer refuses the earlier versions of the 3.4 line, named by the advisories
+- Requires `thelia/core` `^3.4.6`: Composer refuses the earlier versions of the 3.4 line, named by the advisories
   `PKSA-nc9z-648j-dtr1` (reset of an administrator password without being logged in, on a shop first installed before 2.3.0,
-  fixed in 3.4.3) and `PKSA-4x64-ms9r-hsp7` (the lost-password form of the back office tells which accounts exist, fixed in
-  3.4.5). Update Thelia before the module.
+  fixed in 3.4.3), `PKSA-4x64-ms9r-hsp7` (the lost-password form of the back office tells which accounts exist, fixed in
+  3.4.5) and `PKSA-ysnt-hyvv-rf4h` (a back-office profile with the right on modules in general switches any module and
+  rewrites its settings without the access on that module, fixed in 3.4.6). Update Thelia before the module.
 
 ### Fixed
 
 - The language switcher of the screens of the CMS opens the language chosen when the address already names one by
   `edit_locale`, as the links of the CMS do since 3.0.0. It wrote `edit_language_id` beside `edit_locale`, which is read
   first: the screen stayed in the same language. Its links now name the language by `edit_locale` alone.
+
+## [3.1.2] - 2026-12-22
+
+### Fixed
+
+- The writes a script of a CMS screen sends (address proposal of a page, media picker, menu editor, page drag, rich text brief) are no longer refused with a 403: `cms_admin_token()` gives the token of the session instead of drawing a new one, which up to Thelia 3.4 revoked the token of `<meta name="bo-token">`. Broken since 3.0.0.
+
+## [3.1.1] - 2026-12-14
+
+### Fixed
+
+- The CMS section of the back-office menu opens with a button, like the sections of the theme: a screen reader announces it as a control that expands a list, not as a link.
 
 ## [3.1.0] - 2026-12-10
 
