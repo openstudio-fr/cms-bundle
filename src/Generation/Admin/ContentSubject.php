@@ -59,6 +59,8 @@ final readonly class ContentSubject
         public int $draftVersion = 0,
         public ?int $draftAuthor = null,
         public ?\DateTimeInterface $draftChangedAt = null,
+        // Null when the template of the content has no field, or for a content that has none of its own.
+        public ?ContentFields $fields = null,
     ) {
     }
 

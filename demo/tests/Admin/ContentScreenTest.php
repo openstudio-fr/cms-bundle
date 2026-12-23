@@ -19,11 +19,13 @@ use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\ContentScreenContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -319,6 +321,11 @@ final class ContentScreenTest extends WebTestCase
         return $this->testService(CmsPageWriter::class);
     }
 
+    protected function pageTypeWriter(): PageTypeWriter
+    {
+        return $this->testService(PageTypeWriter::class);
+    }
+
     protected function adminPages(): CmsPageAdminRepository
     {
         return $this->testService(CmsPageAdminRepository::class);
@@ -363,7 +370,7 @@ final class ContentScreenTest extends WebTestCase
 
     private function clean(): void
     {
-        foreach (['cms_content_step', 'cms_page_revision', DbalPageContentRows::TABLE, DbalPageRows::TEXTS, DbalPageRows::TABLE, 'cms_address'] as $table) {
+        foreach (['cms_content_step', 'cms_page_revision', DbalPageContentRows::TABLE, DbalPageRows::TEXTS, DbalPageRows::TABLE, DbalPageTypeRows::TEXTS, DbalPageTypeRows::TABLE, 'cms_address'] as $table) {
             $this->connection()->executeStatement('DELETE FROM '.$table);
         }
     }

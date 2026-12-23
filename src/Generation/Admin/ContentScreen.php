@@ -32,6 +32,7 @@ use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Page\Admin\PageFieldsType;
 use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
@@ -39,6 +40,7 @@ use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -59,6 +61,9 @@ final readonly class ContentScreen
 
     /** The query parameter that names the component prototyped from the screen (a row of the ledger). */
     public const string CANDIDATE = 'component';
+
+    /** The query parameter of a screen opened on the field a publication was refused for. */
+    public const string MISSING_FIELDS = 'missing_fields';
 
     /** The name of the input of the thread; the route of a section reads it as well as the forms named after a section. */
     public const string THREAD_FORM = 'cms_change';
@@ -92,7 +97,28 @@ final readonly class ContentScreen
     ) {
     }
 
-    public function render(Request $request, ContentSubject $subject): string
+    /**
+     * The fields of the template of the content, with the values it holds; null when it has none. Read only for who may
+     * not change the content.
+     */
+    public function fieldsForm(ContentSubject $subject): ?FormInterface
+    {
+        if (null === $subject->fields) {
+            return null;
+        }
+
+        return $this->forms->createNamed('cms_page_fields', PageFieldsType::class, $subject->fields->values, [
+            'action' => $subject->url('fields'),
+            'definitions' => $subject->fields->definitions,
+            'locale' => $subject->locale,
+            'disabled' => !$this->access->isGranted(CmsResources::PAGE, AccessLevel::Update),
+        ]);
+    }
+
+    /**
+     * @param FormInterface|null $refusedFields the form of the fields as it was sent, when a field refused its value
+     */
+    public function render(Request $request, ContentSubject $subject, ?FormInterface $refusedFields = null): string
     {
         $mayGenerate = $this->access->isGranted(CmsResources::GENERATE, AccessLevel::Update);
         $mayChange = $this->access->isGranted(CmsResources::PAGE, AccessLevel::Update);
@@ -119,6 +145,10 @@ final readonly class ContentScreen
             'rewrite_replaces_fields' => !$subject->target->fields()->filter(translated: true)->isEmpty(),
             'translation' => $this->translation($subject),
             'sections' => $sections,
+            'fields_form' => ($refusedFields ?? $this->fieldsForm($subject))?->createView(),
+            'fields_refused' => null !== $refusedFields,
+            // The field a publication was refused for takes the focus.
+            'missing_field' => $request->query->has(self::MISSING_FIELDS) ? $subject->fields?->firstMissing() : null,
             'thread' => $this->thread->of($subject->target, $subject->locale, array_column($sections, 'name', 'id')),
             'outcome' => $this->outcome($request, $subject),
             'header_outcome' => $this->headerOutcome($request, $subject),

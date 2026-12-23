@@ -1,0 +1,25 @@
+{#
+    The values the page holds for the fields of its template: the form of the
+    "Fields" tab of its settings, saved from here on its own. They are no part
+    of the draft: nothing here goes through Undo or waits for the publication.
+#}
+<div class="cms-content__pane" role="tabpanel" id="cms-content-pane-fields" aria-labelledby="cms-content-tab-fields" data-cms-pane="fields" data-testid="cms-content-fields"{% if opened_tab != 'fields' %} hidden{% endif %}>
+    <section class="cms-content__section">
+        <h2 class="cms-content__heading">{{ (subject.template ? 'Fields of %type%' : 'Fields')|trans({ '%type%': subject.template.label|default('') }, 'openstudio_cms') }}</h2>
+        <p class="text-muted small" data-testid="cms-content-fields-live">{{ 'These values are not part of the draft: on a page that is online, they show as soon as they are saved.'|trans({}, 'openstudio_cms') }}</p>
+        {% form_theme fields_form with cms_admin_form_themes only %}
+        {{ form_start(fields_form, { attr: { 'data-cms-fields': fields_refused ? 'refused' : '', novalidate: 'novalidate' } }) }}
+            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+            {{ form_errors(fields_form) }}
+            {% for field in fields_form %}
+                {{ form_row(field, missing_field == field.vars.name ? { attr: field.vars.attr|merge({ autofocus: 'autofocus' }) } : {}) }}
+            {% endfor %}
+            {% if may_change %}
+                <button type="submit" class="btn btn-sm btn-primary" data-testid="cms-content-fields-save">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i> {{ 'Save the fields'|trans({}, 'openstudio_cms') }}
+                </button>
+            {% endif %}
+        {{ form_end(fields_form) }}
+    </section>
+</div>
+

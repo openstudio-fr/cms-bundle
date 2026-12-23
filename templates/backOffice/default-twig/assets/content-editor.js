@@ -152,6 +152,25 @@
         }
 
         applyPreviewChoices(next);
+
+        // Fields typed and not saved stay through a change made elsewhere on
+        // the screen; the values they are compared with are the new ones.
+        var typedFields = current.querySelector("form[data-cms-fields]");
+        var nextFields = next.querySelector("form[data-cms-fields]");
+
+        if (nextFields && fieldsChanged(typedFields)) {
+            nextFields.cmsBaseline = fieldsState(nextFields);
+            typedFields.querySelectorAll("input:not([type=hidden]), select, textarea").forEach(function (input) {
+                var same = nextFields.elements[input.name];
+
+                if (same && input.type === "checkbox") {
+                    same.checked = input.checked;
+                } else if (same) {
+                    same.value = input.value;
+                }
+            });
+        }
+
         current.replaceWith(next);
         syncDraftVersion(next);
         running = false;
@@ -342,8 +361,21 @@
         return dialog.cmsBaseline !== undefined && !dialog.cmsSent && formState(dialog) !== dialog.cmsBaseline;
     }
 
+    function fieldsState(form) {
+        return JSON.stringify(Array.from(new FormData(form).entries()));
+    }
+
+    // The fields of the template, typed and not saved yet.
+    function fieldsChanged(form) {
+        return !!form && form.cmsBaseline !== undefined && !form.cmsSent && fieldsState(form) !== form.cmsBaseline;
+    }
+
     function unsent() {
         if (inlineChanged && inlineChanged()) {
+            return true;
+        }
+
+        if (fieldsChanged(document.querySelector("[data-cms-content] form[data-cms-fields]"))) {
             return true;
         }
 
@@ -1659,7 +1691,7 @@
         // A section saved by hand comes back with the screen the server
         // redirects to, drawn in place like the end of a generation. When
         // the answer cannot be read, the form is sent the plain way.
-        root.querySelectorAll("form[data-cms-section-form], form[data-cms-remove], form[data-cms-restore], form[data-cms-move], form[data-cms-duplicate], form[data-cms-add], form[data-cms-keep], form[data-cms-step]").forEach(function (form) {
+        root.querySelectorAll("form[data-cms-section-form], form[data-cms-remove], form[data-cms-restore], form[data-cms-move], form[data-cms-duplicate], form[data-cms-add], form[data-cms-keep], form[data-cms-step], form[data-cms-fields]").forEach(function (form) {
             form.addEventListener("submit", function (event) {
                 if (form.hasAttribute("data-cms-remove") && !window.confirm(labels.remove)) {
                     event.preventDefault();
@@ -1693,6 +1725,10 @@
 
                 if (dialog) {
                     dialog.cmsSent = true;
+                }
+
+                if (form.hasAttribute("data-cms-fields")) {
+                    form.cmsSent = true;
                 }
 
                 var button = form.querySelector("button[type=submit]");
@@ -1737,7 +1773,11 @@
                         });
                     }
 
-                    if (!response.ok) {
+                    // A field refused its value: the answer is the screen, with
+                    // the form as it was sent and what to correct in it.
+                    var refused = response.status === 422 && form.hasAttribute("data-cms-fields");
+
+                    if (!response.ok && !refused) {
                         throw new Error(String(response.status));
                     }
 
@@ -1753,10 +1793,25 @@
                     var item = form.closest("[data-cms-section-item]");
 
                     swap(html, item ? item.getAttribute("data-section") : form.getAttribute("data-cms-step-section"));
+
+                    // What a field refused is read out, and shown above the form.
+                    var problem = document.querySelector("form[data-cms-fields=refused] .alert, form[data-cms-fields=refused] .invalid-feedback");
+
+                    if (problem) {
+                        problem.setAttribute("tabindex", "-1");
+                        problem.focus();
+                    }
                 }).catch(function () {
                     form.submit();
                 });
             });
+        });
+
+        root.querySelectorAll("form[data-cms-fields]").forEach(function (form) {
+            if (form.cmsBaseline === undefined) {
+                // What a field refused is not saved: it is still to send.
+                form.cmsBaseline = form.getAttribute("data-cms-fields") === "refused" ? null : fieldsState(form);
+            }
         });
 
         // The form of a section by hand opens in its dialog. The button opens

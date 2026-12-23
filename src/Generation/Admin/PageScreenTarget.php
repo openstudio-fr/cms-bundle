@@ -41,8 +41,11 @@ use OpenStudio\CmsBundle\Page\Admin\ModelPagePublicationException;
 use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
 use OpenStudio\CmsBundle\Page\Admin\PageOnlineMessage;
 use OpenStudio\CmsBundle\Page\Admin\PlaceholderPageContentException;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
+use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
@@ -75,6 +78,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
         'translate' => 'admin.cms.pages.content.translate',
         'translation' => 'admin.cms.pages.content.translation',
         'publish' => 'admin.cms.pages.content.publish',
+        'fields' => 'admin.cms.pages.content.fields',
         'undo' => 'admin.cms.pages.content.undo',
         'redo' => 'admin.cms.pages.content.redo',
         'component_generate' => 'admin.cms.pages.content.component.generate',
@@ -103,6 +107,8 @@ final readonly class PageScreenTarget implements ContentScreenTarget
         private SiteComponentPermission $componentPermission,
         private PageOnlineMessage $onlineMessage,
         private ContentKinds $kinds,
+        private PageRows $rows,
+        private PageFields $fields,
         private array $returnQuery = [],
     ) {
     }
@@ -175,6 +181,7 @@ final readonly class PageScreenTarget implements ContentScreenTarget
             draftVersion: $row->draftVersion(),
             draftAuthor: $row->draftAuthor(),
             draftChangedAt: $row->updatedAt(),
+            fields: $this->fields($locale),
         );
     }
 
@@ -255,6 +262,18 @@ final readonly class PageScreenTarget implements ContentScreenTarget
         return null === $alongside->header ? null : $this->pageWriter->saveTranslatedHeader($this->page->id, $locale, $alongside->header);
     }
 
+    /**
+     * The values of the fields typed on the screen: like the other settings of a page, live as soon as they are saved.
+     *
+     * @param array<string, mixed> $values
+     *
+     * @throws InvalidFieldsException when a value is not one its field takes
+     */
+    public function saveFields(array $values): void
+    {
+        $this->pageWriter->saveFields($this->page->id, $this->locale(), $values);
+    }
+
     public function nothingToChange(): string
     {
         return $this->support->translate('This page holds nothing to change yet: write it from a brief first.');
@@ -295,6 +314,13 @@ final readonly class PageScreenTarget implements ContentScreenTarget
     private function parameters(): array
     {
         return ['id' => $this->page->id, EditedLocale::PARAMETER => $this->language->locale, ...$this->returnQuery];
+    }
+
+    private function fields(string $locale): ?ContentFields
+    {
+        $definitions = $this->fields->definitionsOfStored($this->page);
+
+        return $definitions->isEmpty() ? null : new ContentFields($definitions, $this->fields->valuesFrom($this->page, $this->rows->textsIn($this->page->id, $locale), $definitions));
     }
 
     /**

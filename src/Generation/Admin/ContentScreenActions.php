@@ -22,12 +22,16 @@ use OpenStudio\CmsBundle\Content\Editing\StepOutcome;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -182,6 +186,38 @@ final readonly class ContentScreenActions
         return $this->back($target);
     }
 
+    /**
+     * The fields of the template of a page. No version of the draft is read: they are settings, apart from it. What a
+     * field refuses comes back in the form, with what was typed.
+     */
+    public function saveFields(Request $request, PageScreenTarget $target): Response
+    {
+        $this->denyUnlessMayChange();
+
+        $subject = $target->subject();
+        $form = $this->screen->fieldsForm($subject) ?? throw new NotFoundHttpException();
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted()) {
+            return $this->backWithErrors($request, $form, $target);
+        }
+
+        if ($form->isValid()) {
+            try {
+                $target->saveFields((array) $form->getData());
+                $this->support->flash($request, 'success', $this->support->translate('The fields are saved.'));
+
+                return $this->back($target);
+            } catch (InvalidFieldsException $exception) {
+                foreach ($exception->translated($this->translator) as $problem) {
+                    $form->addError(new FormError($problem));
+                }
+            }
+        }
+
+        return new Response($this->screen->render($request, $subject, $form), Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
     public function publish(Request $request, ContentScreenTarget $target): Response
     {
         $this->support->denyUnlessMayPublish();
@@ -204,6 +240,12 @@ final readonly class ContentScreenActions
 
             foreach ($messages as $message) {
                 $this->support->flash($request, 'danger', $message);
+            }
+
+            if ($refusal instanceof MissingPageFieldsException) {
+                $address = $target->screenUrl();
+
+                return new RedirectResponse($address.(str_contains($address, '?') ? '&' : '?').ContentScreen::MISSING_FIELDS.'=1');
             }
 
             return $this->back($target);

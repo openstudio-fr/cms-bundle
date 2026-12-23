@@ -192,15 +192,16 @@
                asked of the generator, the screen opens on the sections. #}
             {% set may_ask = may_generate and ai_page and (brief_form is not null or change_form is not null) %}{% set brief_at_foot = brief_form is not null and may_ask and sections is empty %}
             {% set change_at_foot = change_form is not null and may_ask and sections is not empty %}
-            {% set opened_tab = may_ask or sections is empty ? 'thread' : 'sections' %}
+            {% set opened_tab = fields_refused or missing_field ? 'fields' : (may_ask or sections is empty ? 'thread' : 'sections') %}
             <aside class="cms-content__panel cms-content__panel--split" aria-label="{{ 'Writing the content'|trans({}, 'openstudio_cms') }}" data-cms-panel>
                 <div class="cms-content__panel-head">
                     <div class="cms-content__tabs" role="tablist" aria-label="{{ 'The panel'|trans({}, 'openstudio_cms') }}">
                         {% for tab in [
                             { name: 'thread', icon: 'chat-left-text', label: 'Writing'|trans({}, 'openstudio_cms'), count: thread.asks },
                             { name: 'sections', icon: 'list-ol', label: 'Sections'|trans({}, 'openstudio_cms'), count: sections|length },
+                            { name: 'fields', icon: 'input-cursor-text', label: 'Fields'|trans({}, 'openstudio_cms'), count: 0 },
                             { name: 'drafts', icon: 'clock-history', label: 'Drafts'|trans({}, 'openstudio_cms'), count: may_change ? subject.previousDrafts|length : 0 },
-                        ] %}
+                        ]|filter(tab => tab.name != 'fields' or fields_form) %}
                             <button type="button" class="cms-content__tab" role="tab" id="cms-content-tab-{{ tab.name }}" aria-controls="cms-content-pane-{{ tab.name }}" aria-selected="{{ tab.name == opened_tab ? 'true' : 'false' }}"{% if tab.name != opened_tab %} tabindex="-1"{% endif %} data-cms-tab="{{ tab.name }}" data-testid="cms-content-tab-{{ tab.name }}">
                                 <i class="bi bi-{{ tab.icon }}" aria-hidden="true"></i> {{ tab.label }}{% if tab.count > 0 %} <span class="cms-content__tab-count">{{ tab.count }}</span>{% endif %}
                             </button>
@@ -494,7 +495,7 @@
                     {% endif %}
                     </div>
 
-                    <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-drafts" aria-labelledby="cms-content-tab-drafts" data-cms-pane="drafts" hidden>
+                    {% if fields_form %}{{ include('@OpenStudioCms/backOffice/default-twig/content/_fields.html.twig') }}{% endif %}<div class="cms-content__pane" role="tabpanel" id="cms-content-pane-drafts" aria-labelledby="cms-content-tab-drafts" data-cms-pane="drafts" hidden>
                     {# The drafts a generation replaced: one is put back from here,
                        the current draft kept in its place. #}
                     {% if subject.previousDrafts is not empty and may_change %}
