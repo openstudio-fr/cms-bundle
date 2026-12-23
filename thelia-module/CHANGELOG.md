@@ -7,6 +7,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.1.3] - 2026-12-23
+
 ### Changed
 
 - Requires `thelia/core` `^3.4.6`: Composer refuses the earlier versions of the 3.4 line, named by the advisories
