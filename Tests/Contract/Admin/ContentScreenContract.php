@@ -755,7 +755,7 @@ trait ContentScreenContract
     private function screenAddresses(Crawler $screen): array
     {
         $addresses = [
-            ...$screen->filterXPath('//a[starts-with(@href, "/admin/cms/")][not(ancestor::*[@data-testid="cms-language-switcher"])]')->each(static fn (Crawler $link): string => (string) $link->attr('href')),
+            ...$screen->filterXPath('//a[starts-with(@href, "/admin/cms/")][not(ancestor::*[@data-testid="cms-language-switcher" or @data-testid="bo-language-switcher"])]')->each(static fn (Crawler $link): string => (string) $link->attr('href')),
             ...$screen->filterXPath('//form[starts-with(@action, "/admin/cms/")]')->each(static fn (Crawler $form): string => (string) $form->attr('action')),
         ];
 

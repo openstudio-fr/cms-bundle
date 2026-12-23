@@ -203,15 +203,14 @@ final class FormScreensBytesTest extends AdminScreenTestCase
 
     /**
      * The one difference the move to the core makes: the links name the language by its locale (`edit_locale=en_US`)
-     * where `main` named it by its id (`edit_language_id=2`), except the links of the switcher of the back office, which
-     * is its own component and names the language by id as before. The recording is read with the parameter renamed, so any
-     * other byte that changed fails.
+     * where `main` named it by its id (`edit_language_id=2`), the links of the language switcher included. The recording
+     * is read with the parameter renamed, so any other byte that changed fails.
      */
     private function withTheLocaleParameter(string $recorded): string
     {
         $locale = static fn (string $id): string => (string) LangQuery::create()->findPk((int) $id)?->getLocale();
         $recorded = (string) preg_replace_callback('/name="edit_language_id" value="(\d+)"/', static fn (array $found): string => 'name="edit_locale" value="'.$locale($found[1]).'"', $recorded);
 
-        return (string) preg_replace_callback('/edit_language_id=(\d+)(?!"\n\s+title="Edit information)/', static fn (array $found): string => 'edit_locale='.$locale($found[1]), $recorded);
+        return (string) preg_replace_callback('/edit_language_id=(\d+)/', static fn (array $found): string => 'edit_locale='.$locale($found[1]), $recorded);
     }
 }
