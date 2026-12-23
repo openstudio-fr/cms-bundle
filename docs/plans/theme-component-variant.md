@@ -14,6 +14,8 @@ how it is built.
 ## Decided
 
 - The variant wraps the component of the theme and does not copy it (2026-12-23, by the maintainer).
+- The props of the variant are those of the theme component, copied when it is made: a prop the theme adds
+  later does not reach it (2026-12-23).
 
 A copy cannot work today. The templates of the 14 components Flexy offers all use what the sandbox of the site
 components refuses: at least `attributes`, and for most of them functions, filters or other components of the
@@ -24,9 +26,7 @@ theme.
 | Point | Proposal | Why |
 |---|---|---|
 | Making the variant | No call to the generator: it is ready at once, as a prototype | Same gesture and same cost as for a component of the site |
-| Props of the variant | Those of the theme component, copied when the variant is made | The editor finds the same form; a prop can then be fixed or removed by a change |
 | A prop that cannot be carried | Left out and named on the screen; the variant is refused when that prop is required | A silent loss would be found on a published page |
-| Later changes of the theme | Its markup follows by itself, its new props do not | The props of the variant are stored on the site |
 
 ## What the editor does
 
