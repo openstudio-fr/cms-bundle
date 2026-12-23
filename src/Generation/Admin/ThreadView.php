@@ -58,6 +58,12 @@ final readonly class ThreadView
         ];
     }
 
+    /** The name a turn of this administrator is signed with. */
+    public function nameOf(?int $administratorId): ?string
+    {
+        return $this->names->displayName($administratorId);
+    }
+
     /**
      * @param array<string, string> $sectionNames
      *

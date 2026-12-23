@@ -21,6 +21,12 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   reply of the thread, and the list of what was left out, by the model or by the site. Both came in the language of the
   page, or in one the model chose. The language the editor writes in changes neither, and the past replies are not
   translated. A command that asks for a page is answered in the default language of the site.
+- The input of the thread is one frame under the last answer, drawn as the next message: a title that says what is sent (the
+  brief, a change of the whole page, or of the section aimed at), the text, the file joined, named and taken off in a
+  click, and the button. It is held at the foot of the panel when the thread is longer than it.
+- The message sent shows in the thread at once, and the input is free for the next one, which is sent once the answer is
+  there. A request that is not taken gives the message back with its file and its section. What is being written stays,
+  with its file and its section, when the screen is drawn again.
 
 ## [1.2.1] - 2026-12-23
 

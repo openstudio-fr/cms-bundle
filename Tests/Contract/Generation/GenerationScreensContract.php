@@ -100,6 +100,35 @@ trait GenerationScreensContract
         self::assertStringContainsString('<p>Ce que nous faisons.</p>', (string) $this->draftHtml($id), 'The draft is what the model wrote.');
     }
 
+    public function testTheInputOfTheThreadIsOneFrameThatNamesWhatIsSent(): void
+    {
+        $empty = $this->givenAPage('Cadre vide', []);
+        $written = $this->givenAPage('Cadre', [self::content('<h2>Cadre</h2><p>Avant.</p>')]);
+
+        foreach ([[$empty, 'cms-content-brief', 'cms_brief', 'Your brief'], [$written, 'cms-content-change', 'cms_change', 'Change the whole page']] as [$id, $testId, $name, $title]) {
+            $screen = $this->openScreen($this->contentUrl($id));
+            $frame = $screen->filterXPath(\sprintf('//*[@data-cms-panel-body]/*[@data-testid="%s"]/form[@data-cms-thread-form]', $testId));
+            self::assertSame(1, $frame->count(), 'The input scrolls with the thread, right under its last answer.');
+
+            $text = $frame->filterXPath(\sprintf('.//textarea[@name="%s[text]"]', $name));
+            $label = $frame->filterXPath(\sprintf('.//label[@for="%s"]', $text->attr('id')));
+            self::assertSame($title, trim($label->text()), 'The label of the text says what is sent.');
+            self::assertStringNotContainsString('visually-hidden', (string) $label->attr('class'), 'and is on screen.');
+
+            $file = $frame->filterXPath(\sprintf('.//input[@type="file"][@name="%s[reference]"]', $name));
+            self::assertSame(1, $file->count(), 'The file is joined from the frame.');
+            self::assertSame('Join a file', trim($frame->filterXPath(\sprintf('.//label[@for="%s"]', $file->attr('id')))->text()), 'by an action that names it,');
+            self::assertSame(0, $frame->filterXPath('.//details')->count(), 'with nothing to unfold first.');
+            self::assertNotNull($frame->filterXPath('.//*[@data-cms-joined]')->attr('hidden'), 'No file is named before one is joined.');
+            self::assertSame(1, $frame->filterXPath('.//button[@type="submit"]')->count(), 'It is sent from the frame.');
+        }
+
+        $labels = json_decode((string) $screen->filterXPath('//*[@data-cms-content-labels]')->attr('data-cms-content-labels'), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($labels);
+        self::assertNotSame('', trim((string) ($labels['author'] ?? '')), 'The message just sent is signed as its turn will be.');
+        self::assertStringContainsString('%section%', (string) ($labels['aimTitle'] ?? ''), 'The title names the section once one is aimed at.');
+    }
+
     public function testAChangeWritesTheDraftAgain(): void
     {
         $id = $this->givenAPage('Révision', [self::content('<h2>Révision</h2><p>Avant.</p>')]);
@@ -313,7 +342,8 @@ trait GenerationScreensContract
     {
         $id = $this->givenAPage('Atelier', [self::content('<h2>Atelier</h2>')]);
         $server = $this->scriptHeaders($this->openScreen($this->contentUrl($id)));
-        $call = 'a1b2c3d4-e5f6-4789-8abc-def012345678';
+        // A new one each time: the answer outlives the run in the cache of the host.
+        $call = 'a1b2c3d4-e5f6-4789-8abc-'.bin2hex(random_bytes(6));
         $this->modelAnswers('{"html":"<p>Un atelier <strong>ouvert</strong> le samedi.</p>"}');
 
         self::assertSame(404, $this->sendRequest('POST', '/admin/cms/text/outcome', ['request' => $call], $server), 'Nothing is kept before the call.');

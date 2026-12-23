@@ -305,6 +305,17 @@ section with a long name stays inside the thread. Same variables, with
 `CMS_EDITOR_STYLE` (a local `content-editor.css`) in place of
 `CMS_EDITOR_SCRIPT`. It saves nothing.
 
+`Tests/Browser/thread-input.mjs` checks the input of the thread on the
+demonstration host, served with `DEMO_AI=demo`: its title is the accessible name
+of the text, it is held at the foot of a long thread, a file is joined and taken
+off, a section is aimed at, Ctrl+Enter sends, what is written during an answer
+stays, a request that is not taken gives the message back, and it fits a window
+480 px wide. Variables: `CMS_BASE_URL`, `CMS_ADMIN_USER`, `CMS_ADMIN_PASSWORD`,
+`CMS_PAGE_ID` (a page whose draft holds sections), `CMS_EMPTY_PAGE_ID` (a page with
+no content and an empty thread), `CMS_LOCALE` (`en_US` by default) and
+`CMS_SCREENSHOT_DIR` (optional). It answers the requests itself: nothing is saved
+and no model is called.
+
 `Tests/Browser/page-actions-stay-in-view.mjs` checks the action bar of the
 settings screen of a page and the Publish button of the content screen. Same
 shape, same variables (`CMS_PAGE_ID` is a saved page that is not a model, with

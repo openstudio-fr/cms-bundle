@@ -150,6 +150,8 @@ final readonly class ContentScreen
             // The field a publication was refused for takes the focus.
             'missing_field' => $request->query->has(self::MISSING_FIELDS) ? $subject->fields?->firstMissing() : null,
             'thread' => $this->thread->of($subject->target, $subject->locale, array_column($sections, 'name', 'id')),
+            // Signs the message just sent, until the ledger draws its turn.
+            'editor_name' => $this->thread->nameOf($this->access->administratorId()),
             'outcome' => $this->outcome($request, $subject),
             'header_outcome' => $this->headerOutcome($request, $subject),
             'may_generate' => $mayGenerate,
