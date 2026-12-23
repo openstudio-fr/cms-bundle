@@ -112,6 +112,9 @@ final readonly class ContentScreen
             // the route of a section, with the field `section` it enables).
             'change_form' => null === $subject->offered('revise') ? null : $this->forms->createNamed(self::THREAD_FORM, ChangeType::class, null, ['action' => $subject->offered('revise'), 'section' => null !== $subject->offered('section')])->createView(),
             'translate_form' => $this->translateForm($subject),
+            'rewrite_form' => $this->rewriteForm($subject),
+            // Written again with the draft, and kept by no previous draft: said before it happens.
+            'rewrite_replaces_fields' => !$subject->target->fields()->filter(translated: true)->isEmpty(),
             'translation' => $this->translation($subject),
             'sections' => $sections,
             'thread' => $this->thread->of($subject->target, $subject->locale, array_column($sections, 'name', 'id')),
@@ -267,6 +270,33 @@ final readonly class ContentScreen
                 'action' => $action,
                 'sources' => array_column($subject->translationSources, 'locale', 'label'),
             ])
+            ->createView();
+    }
+
+    /**
+     * The form that writes this language again from another while it holds a
+     * draft, whether it follows one or not: the language it follows is picked
+     * by default. Left out when the notice of a source that changed already
+     * offers the only language there is.
+     */
+    private function rewriteForm(ContentSubject $subject): ?FormView
+    {
+        $action = $subject->offered('translate');
+        $sources = array_column($subject->translationSources, 'locale', 'label');
+
+        if (null === $action || !$subject->hasContent() || [] === $sources) {
+            return null;
+        }
+
+        $link = $subject->translationLink;
+        $followed = null !== $link && \in_array($link->sourceLocale, $sources, true) ? $link->sourceLocale : null;
+
+        if (null !== $followed && $link->isStale() && 1 === \count($sources)) {
+            return null;
+        }
+
+        return $this->forms
+            ->create(TranslateType::class, ['source' => $followed ?? array_values($sources)[0]], ['action' => $action, 'sources' => $sources])
             ->createView();
     }
 

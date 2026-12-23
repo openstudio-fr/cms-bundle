@@ -24,7 +24,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Which language to write the document from, when the target holds one in
- * another language and nothing in this one.
+ * another language: into a language that holds nothing, or over its draft.
  *
  * The messages of the constraints are translated here: the validator looks
  * them up in the `validators` domain, where the module has no catalogue.

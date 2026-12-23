@@ -15,6 +15,12 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   3.4.5) and `PKSA-ysnt-hyvv-rf4h` (a back-office profile with the right on modules in general switches any module and
   rewrites its settings without the access on that module, fixed in 3.4.6). Update Thelia before the module.
 
+### Fixed
+
+- The language switcher of the screens of the CMS opens the language chosen when the address already names one by
+  `edit_locale`, as the links of the CMS do since 3.0.0. It wrote `edit_language_id` beside `edit_locale`, which is read
+  first: the screen stayed in the same language. Its links now name the language by `edit_locale` alone.
+
 ## [3.1.2] - 2026-12-22
 
 ### Fixed

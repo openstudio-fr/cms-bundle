@@ -8,6 +8,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- The content screen writes a language that already holds a draft again from another one, whenever the editor asks: "Write
+  this language again from another", with the language to write from, folded above the tabs of the panel. It was offered only
+  once the language followed another whose draft had changed since. The replacement is confirmed first, and the draft
+  replaced is kept with the previous drafts. Where the type of the page has translated fields, the screen says that their
+  values are replaced and not kept.
+
 ### Changed
 
 - "Help on this screen" of the content screen is an icon at the end of the toolbar, after "Preview". It had a row of its own

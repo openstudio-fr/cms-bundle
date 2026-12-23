@@ -348,6 +348,11 @@ body:has(.cms-content) {
     margin: -0.5rem 0 1rem;
 }
 
+/* Straight under the tabs, not under a field. */
+.cms-content__panel-body > .cms-content__more {
+    margin-top: 0.75rem;
+}
+
 .cms-content__more > summary {
     width: fit-content;
     font-size: 0.8125rem;
