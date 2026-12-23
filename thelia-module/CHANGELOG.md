@@ -15,6 +15,18 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   3.4.5) and `PKSA-ysnt-hyvv-rf4h` (a back-office profile with the right on modules in general switches any module and
   rewrites its settings without the access on that module, fixed in 3.4.6). Update Thelia before the module.
 
+## [3.1.2] - 2026-12-22
+
+### Fixed
+
+- The writes a script of a CMS screen sends (address proposal of a page, media picker, menu editor, page drag, rich text brief) are no longer refused with a 403: `cms_admin_token()` gives the token of the session instead of drawing a new one, which up to Thelia 3.4 revoked the token of `<meta name="bo-token">`. Broken since 3.0.0.
+
+## [3.1.1] - 2026-12-14
+
+### Fixed
+
+- The CMS section of the back-office menu opens with a button, like the sections of the theme: a screen reader announces it as a control that expands a list, not as a link.
+
 ## [3.1.0] - 2026-12-10
 
 The content screen written as a conversation, with `openstudio/cms-bundle` 1.1.0.
