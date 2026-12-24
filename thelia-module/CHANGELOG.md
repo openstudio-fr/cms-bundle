@@ -12,6 +12,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - In CMS > Components, a component of the theme can have a variant ("Make a variant"): a component of the site that looks like
   it, to be given its own styles. With Flexy, 13 of the 14 components offered can have one; `Layouts:Subheader:Base` cannot,
   for its breadcrumb.
+- A change asked to the generator on a variant follows the markup of the theme. When the change cannot be made because the theme
+  keeps what is inside, the screen says why instead of proposing a component that leaves it out.
 
 ## [3.3.0] - 2026-12-24
 

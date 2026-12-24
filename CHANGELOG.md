@@ -17,6 +17,10 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - A component of the site names the components it draws, and one of the theme the components that draw it, on their screens and
   in the list. Putting a component away names, before and after, the ones that will draw nothing in its place.
 
+- A change asked of a component that draws one of the theme sends the generator the markup of that one, so its styles target
+  classes that exist. The generator may answer that the change cannot be made, and says why: what is inside belongs to the
+  theme. An answer whose example leaves the place of the theme empty is sent back for correction.
+
 ### Fixed
 
 - A picture a component of the site hands to another with `cms_component()` keeps the framing its editor chose.
