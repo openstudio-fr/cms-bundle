@@ -14,6 +14,7 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   for its breadcrumb.
 - A change asked to the generator on a variant follows the markup of the theme. When the change cannot be made because the theme
   keeps what is inside, the screen says why instead of proposing a component that leaves it out.
+- The help of the back office explains how to make a variant, and what it can change.
 
 ## [3.3.0] - 2026-12-24
 

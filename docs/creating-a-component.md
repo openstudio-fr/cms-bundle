@@ -420,6 +420,12 @@ What the generator writes, and what the site checks
   props.title_level, style: props.title_style}`. A level or a style the
   heading does not offer, written in the call or offered by a `choice` prop
   of the caller, is refused.
+- **A variant of a component of the theme** (ADR 25) is such a component, made
+  from the screen of the one of the theme (`Content\Site\ThemeComponentVariants`):
+  one call that hands on every prop, and no stylesheet. A component of the
+  theme can have one when each of its props fits a component of the site: 20
+  props at most, no JSON value, no list of plain texts, no list of more than
+  24 rows. Keep to that when you write one for a theme.
 
 Making, changing and keeping a component take the settings and the custom
 code permissions. A new version of a kept component is refused while a page
