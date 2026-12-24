@@ -2284,7 +2284,7 @@ return [
     'The fields are saved. They go online with the next publication.' => 'Les champs sont enregistrés. Ils passeront en ligne à la prochaine publication.',
     'These values go online with the next publication. The ones that are the same in every language then change in every language that is online.' => 'Ces valeurs passent en ligne à la prochaine publication. Celles qui sont communes à toutes les langues changent alors dans chaque langue en ligne.',
     'Another template keeps the values of the fields it also has; "No template" deletes them all.' => 'Un autre gabarit garde les valeurs des champs qu’il a aussi ; « Aucun gabarit » les supprime toutes.',
-    'This component cannot have a variant: a component of the site cannot hold the value of %s.' => 'Ce composant ne peut pas avoir de variante : un composant du site ne peut pas contenir la valeur de %s.',
+    'This component cannot have a variant: a component of the site cannot hold %s.' => 'Ce composant ne peut pas avoir de variante : un composant du site ne peut pas contenir %s.',
     'This component cannot have a variant: a component of the site has from 1 to 20 props.' => 'Ce composant ne peut pas avoir de variante : un composant du site a de 1 à 20 propriétés.',
     'This component is no longer offered: a variant would draw nothing. Offer it again to make one.' => 'Ce composant n’est plus proposé : une variante ne dessinerait rien. Proposez-le de nouveau pour en créer une.',
     '"%label%" is a variant of "%source%", kept as a prototype: ask it a change, then keep it for the whole site.' => '« %label% » est une variante de « %source% », gardée en prototype : demandez-lui un changement, puis gardez-la pour tout le site.',
@@ -2293,4 +2293,8 @@ return [
     'Draws' => 'Dessine',
     'not offered: nothing is drawn in its place' => 'non proposé : rien n’est dessiné à sa place',
     'A new component that draws this one, with the same props, to give it styles of its own or something around it. The theme keeps what is inside. It is a prototype until you keep it for the whole site; this one does not change.' => 'Un nouveau composant qui dessine celui-ci, avec les mêmes propriétés, pour lui donner ses propres styles ou l’entourer d’autre chose. Le thème garde la main sur l’intérieur. Il reste un prototype tant que vous ne le gardez pas pour tout le site ; celui-ci ne change pas.',
+    'The code "%s" is already the one of a component of the site.' => 'Le code « %s » est déjà celui d’un composant du site.',
+    '"%label%" is drawn by %components%, which now draws nothing in its place.' => '« %label% » est dessiné par %components%, qui ne dessine plus rien à sa place.',
+    '"%s"' => '« %s »',
+    '"%label%" is drawn by one component, %components%, which will draw nothing in its place. Put it away?' => '« %label% » est dessiné par %components%, qui ne dessinera plus rien à sa place. Le désactiver ?',
 ];

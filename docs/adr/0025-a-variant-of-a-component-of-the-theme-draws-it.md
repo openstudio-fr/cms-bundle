@@ -28,7 +28,13 @@ markup around the call if asked. The theme keeps what is inside.
   does not reach it.
 - **All the props or no variant.** A component with a prop a component of the site
   cannot hold (a JSON value, a list of plain texts, a list of more than 24 rows)
-  gets none, whether that prop is required or not. The screen names the prop.
+  gets none, whether that prop is required or not. The screen names the prop, by
+  the label its form shows.
+- **A variant takes the place of the original.** While its template is the call
+  and nothing else, its element also carries `cms-site-bare`: it gives up the
+  width of the components of the site, and a page that holds only components of
+  the theme keeps the layout it has with the original. Once something is written
+  around the call, the variant is as wide as the other components of the site.
 - **The generator is shown what the theme draws** when it changes a variant: the
   markup of the example, bounded, given as data and not as instructions. It could
   not write a rule for classes it has never seen.

@@ -7,6 +7,10 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- The README names the panel of a variant as the screen does: "Make it change".
+
 ## [3.4.0] - 2026-12-24
 
 ### Added

@@ -334,7 +334,7 @@ price table next to the light one). On the screen of a component,
 **Copy into a new component** takes a code and a label: the copy holds the
 template, the stylesheet, the props, the sample and the mark of provenance
 of its source, and nothing calls the generator. It is a prototype, offered to
-nobody until it is changed by **Ask a change** and kept, or kept for the
+nobody until it is changed by **Make it change** and kept, or kept for the
 whole site. Its stylesheet is scoped to the class of its own code
 (`cms-site--price-table-dark`), so changing one never changes the other. Its
 history starts empty. Copying takes the same rights as making a component.
@@ -398,7 +398,9 @@ What the generator writes, and what the site checks
   other expression is refused. A component of the site is drawn inside its
   own `cms-site--<code>` element; a component of the theme is drawn by the
   theme once the caller's markup is filtered, so the attributes its
-  controllers read are kept. The validator refuses a prototype, a name the
+  controllers read are kept. A template that is one call to a component of the
+  theme and nothing else takes the place of that component, at its width (the
+  class `cms-site-bare`, ADR 25). The validator refuses a prototype, a name the
   catalogue does not offer, the component itself, a component of the site
   that draws others (one level only), a key the called one does not declare,
   and a prop of the caller that does not read as the prop it fills. A

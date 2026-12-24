@@ -8,6 +8,17 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- A variant of a component of the theme takes the place of the original on a page, at the same width and with the same space
+  around it. It was as wide as the components of the site, and changed the layout of a page that holds only components of the
+  theme. A variant with something written around the component keeps the width of the components of the site. A page already
+  online takes the correction when it is published again, or with a new rendering of the pages.
+- The screen of a component of the theme that can have no variant names the prop by the label of its form, not by its code.
+- A code already taken by another component of the site is said in the language of the back office.
+- Putting away a component that a single other one draws is said in the singular.
+- The help named "Ask a change" a panel called "Make it change" on the screen of a component of the site.
+
 ## [1.5.1] - 2026-12-24
 
 The same code as `1.5.0`, under a number Packagist can serve. A site on `^1.4` or `^1.5` takes it with

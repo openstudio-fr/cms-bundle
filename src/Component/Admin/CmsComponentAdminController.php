@@ -85,6 +85,7 @@ final readonly class CmsComponentAdminController
                 'pages' => $pageCounts[$name] ?? 0,
                 // Named before the switch is used: they draw nothing in its place once it is off.
                 'callers' => self::labels($callers[$name] ?? []),
+                'caller_count' => \count($callers[$name] ?? []),
                 'offered' => !$prototype && ($this->availability->isOffered($name) || !$this->availability->canBeDisabled($name)),
                 'may_disable' => !$prototype && $this->availability->canBeDisabled($name),
                 'show_url' => $this->urls->generate('admin.cms.components.show', ['name' => $name]),
@@ -145,7 +146,10 @@ final readonly class CmsComponentAdminController
         ));
 
         if (!$offered && [] !== $callers = $this->callers->byDrawnName()[$name] ?? []) {
-            $this->support->flash($request, 'warning', $this->support->translate('"%label%" is drawn by %components%, which now draw nothing in its place.', ['%label%' => $definition->label(), '%components%' => self::labels($callers)]));
+            $this->support->flash($request, 'warning', $this->support->translate(
+                1 === \count($callers) ? '"%label%" is drawn by %components%, which now draws nothing in its place.' : '"%label%" is drawn by %components%, which now draw nothing in its place.',
+                ['%label%' => $definition->label(), '%components%' => self::labels($callers)],
+            ));
         }
 
         return $this->support->redirect('admin.cms.components.list');

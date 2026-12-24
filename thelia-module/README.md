@@ -622,8 +622,8 @@ page of a component offered links to its section of the toolkit page.
 On the page of a component of the theme, **Make a variant** makes a component of
 the site that draws it, with the same props and the same example, without a call
 to the generator (the settings and custom code rights). It is a prototype, to be
-given its own styles or something around it with **Ask a change**; the theme keeps
-what is inside. With Flexy, 13 of the 14 components offered can have one. The
+given its own styles or something around it with **Make it change**; the theme
+keeps what is inside. With Flexy, 13 of the 14 components offered can have one. The
 decision and its limits are in
 [ADR 25](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/adr/0025-a-variant-of-a-component-of-the-theme-draws-it.md).
 

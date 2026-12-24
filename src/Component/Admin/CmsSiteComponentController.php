@@ -167,7 +167,7 @@ final readonly class CmsSiteComponentController
             // request: the drafts are drawn again with the version kept.
             $this->catalog->reset();
         } catch (InvalidSiteComponentException $exception) {
-            $this->support->flash($request, 'danger', implode(' ', $exception->problems));
+            $this->support->flash($request, 'danger', implode(' ', $exception->translated($this->translator)));
 
             return $screen;
         }
@@ -247,7 +247,7 @@ final readonly class CmsSiteComponentController
             // The same version with another example: the call it came from stays marked.
             $this->components->save($changed, $status, $kept->code, $this->components->generationOf($kept->code));
         } catch (InvalidDocumentException|InvalidSiteComponentException $exception) {
-            $problems = $exception instanceof InvalidDocumentException ? $exception->translated($this->translator) : $exception->problems;
+            $problems = $exception->translated($this->translator);
             $this->support->flash($request, 'danger', implode(' ', $problems));
 
             return $this->support->redirect('admin.cms.components.show', ['name' => $kept->name()]);
@@ -279,7 +279,7 @@ final readonly class CmsSiteComponentController
             $copy = $this->validator->validate(new SiteComponent($code, $label, $source->description, $source->props, $source->sample, $source->template, $source->css, $source->provenance));
             $this->components->save($copy, SiteComponentRepository::STATUS_DRAFT);
         } catch (InvalidSiteComponentException $exception) {
-            $this->support->flash($request, 'danger', implode(' ', $exception->problems));
+            $this->support->flash($request, 'danger', implode(' ', $exception->translated($this->translator)));
 
             return $this->support->redirect('admin.cms.components.show', ['name' => 'Site:'.$source->code]);
         }
@@ -320,7 +320,7 @@ final readonly class CmsSiteComponentController
             $variant = $this->validator->validate($this->variants->of($source, trim((string) $request->request->get('code', '')), trim((string) $request->request->get('label', ''))));
             $this->components->save($variant, SiteComponentRepository::STATUS_DRAFT);
         } catch (InvalidSiteComponentException $exception) {
-            $this->support->flash($request, 'danger', implode(' ', $exception->problems));
+            $this->support->flash($request, 'danger', implode(' ', $exception->translated($this->translator)));
 
             return $screen;
         }

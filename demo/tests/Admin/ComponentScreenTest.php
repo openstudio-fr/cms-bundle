@@ -192,7 +192,7 @@ final class ComponentScreenTest extends WebTestCase
     {
         $this->startWithAThemeThatOpensComponents();
 
-        return ['Layouts:Trail:Base', 'links'];
+        return ['Layouts:Trail:Base', 'Links'];
     }
 
     private function startWithAThemeThatOpensComponents(): void

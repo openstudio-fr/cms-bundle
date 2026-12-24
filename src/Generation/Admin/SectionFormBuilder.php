@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Generation\Admin;
 use OpenStudio\CmsBundle\Content\EmbedAddress;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropLabel;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Section;
@@ -88,27 +89,6 @@ final readonly class SectionFormBuilder
 
     /** The room button that shows the four precise fields, a value the appearance never stores. */
     public const string PRECISE_ROOM = 'precise';
-
-    /** Names of props whose plain reading would mislead an editor. */
-    private const array LABELS = [
-        'href' => 'Link',
-        'alt' => 'Text of the picture',
-        'note' => 'Score',
-        'max_note' => 'Highest score',
-        'embed_url' => 'Address of the video',
-        'file_url' => 'Address of the file',
-        'thumbnail_image_id' => 'Poster image',
-        'tag' => 'Heading level',
-        'title_tag' => 'Level of the heading',
-        'title_style' => 'Appearance of the heading',
-        'container' => 'Width',
-        'strong_text' => 'Text in bold',
-        'link_label' => 'Text of the link',
-        'img_width' => 'Width of the picture',
-        'img_height' => 'Height of the picture',
-        'wish_button' => 'Wishlist button',
-        'in_wishlist' => 'Drawn as in the wishlist',
-    ];
 
     public function __construct(
         private FormFactoryInterface $forms,
@@ -455,11 +435,8 @@ final readonly class SectionFormBuilder
             'translation_domain' => false,
         ];
 
-        // A prop of the theme labelled by its bare name gets words of its
-        // own, translated like the rest of the screen; the `id` of a row
-        // that names a record reads as the kind of record.
-        if ($prop->label === $prop->name || '' === $prop->label) {
-            $common['label'] = self::humanize('id' === $prop->name && null !== $prop->record ? $prop->record : $prop->name);
+        if (PropLabel::isBare($prop)) {
+            $common['label'] = PropLabel::words($prop);
             $common['label_translation_parameters'] = [];
             $common['translation_domain'] = 'openstudio_cms';
         }
@@ -578,30 +555,6 @@ final readonly class SectionFormBuilder
             'choice_attr' => static fn (mixed $choice, mixed $key, mixed $value): array => ['data-cms-icon' => $icons[(string) $value] ?? ''],
             'attr' => ['data-cms-choice-buttons' => ''],
         ];
-    }
-
-    /**
-     * `max_note` reads "Highest score", `product_ids` "Products": the name of
-     * a prop, said the way an editor would.
-     */
-    public static function humanize(string $name): string
-    {
-        $words = array_values(array_filter(explode(' ', strtolower((string) preg_replace(['/([a-z])([A-Z])/', '/[_\-]+/'], ['$1 $2', ' '], $name)))));
-        $key = implode('_', $words);
-
-        if (isset(self::LABELS[$key])) {
-            return self::LABELS[$key];
-        }
-
-        $last = array_pop($words);
-
-        if ('ids' === $last && [] !== $words) {
-            $words[\count($words) - 1] .= 's';
-        } elseif ('id' !== $last || [] === $words) {
-            $words[] = $last;
-        }
-
-        return ucfirst(implode(' ', $words));
     }
 
     /**
