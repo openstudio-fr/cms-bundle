@@ -8,6 +8,12 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-24
+
+A catalogue item follows a page template, as a page does (ADR 24). A Thelia site needs `thelia/cms-module` 3.3.0, which
+stores the template of an item and implements the method added to `PageTypeRows`: the bundle conflicts with the versions
+before it, and Composer keeps 1.3.0 on a site that has not moved.
+
 ### Added
 
 - The help of the back office explains how to give a page template to a sheet of the shop, and what differs from a page.
@@ -574,7 +580,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.3.0...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.4.0...HEAD
+[1.4.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.4.0
 [1.3.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.3.0
 [1.2.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.1
 [1.2.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.0
