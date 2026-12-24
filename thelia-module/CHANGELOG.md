@@ -7,6 +7,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-24
+
 ### Added
 
 - In CMS > Page templates, a template is ticked for what it applies to: pages, products, categories, contents, folders, and
@@ -29,6 +31,9 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- Requires `openstudio/cms-bundle` `^1.4.0`, which holds the page template of a catalogue item, its fields and the help that
+  explains them. Update both packages together: `composer update thelia/cms-module openstudio/cms-bundle`, then let Thelia
+  update the database of the module. The bundle 1.4.0 refuses the versions of the module before this one.
 - A page template that an item of the shop follows cannot be deleted: the refusal counts the pages and the items.
 
 ## [3.2.0] - 2026-12-23
