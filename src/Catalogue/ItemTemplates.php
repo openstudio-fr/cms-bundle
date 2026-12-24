@@ -17,14 +17,18 @@ namespace OpenStudio\CmsBundle\Catalogue;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
+use OpenStudio\CmsBundle\Http\CachePurger;
+use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\ModelDraft;
 use OpenStudio\CmsBundle\Page\PageTypeDetails;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 
 /**
  * The page template an item of the catalogue follows, the ones it may be given, and the model it can start from.
- * Giving an item a template, another one or none never touches its content.
+ * Giving an item a template, another one or none never touches its sections. Another template keeps the values of the
+ * fields it also has; no template at all forgets them, online ones included.
  */
 final readonly class ItemTemplates
 {
@@ -32,7 +36,10 @@ final readonly class ItemTemplates
         private ItemTemplateRows $rows,
         private PageTypeRepository $pageTypes,
         private PageContentRows $pageContents,
+        private PageRows $pages,
+        private PageFields $fields,
         private ActivityLog $activityLog,
+        private CachePurger $httpCache,
     ) {
     }
 
@@ -73,6 +80,8 @@ final readonly class ItemTemplates
         }
 
         $this->rows->assign($type->value, $id, $code);
+        // The values online are read through the template: its pages print others from now on.
+        $this->httpCache->purge([$type->cacheKey($id)]);
         $this->activityLog->record('UPDATE', $id, \sprintf('The %s #%d follows the page template "%s"', $type->value, $id, $code));
     }
 
@@ -83,6 +92,7 @@ final readonly class ItemTemplates
         }
 
         $this->rows->removeOfItem($type->value, $id);
+        $this->httpCache->purge([$type->cacheKey($id)]);
         $this->activityLog->record('UPDATE', $id, \sprintf('The %s #%d follows no page template any more', $type->value, $id));
     }
 
@@ -91,13 +101,17 @@ final readonly class ItemTemplates
         return null !== $this->pageTypes->modelOf($template->code);
     }
 
-    /** The sections of the model of the template in this language; null when it has none there. */
+    /** The sections of the model of the template in this language, with the values of its fields; null when it has no section there. */
     public function modelDraft(PageTypeDetails $template, string $locale): ?ModelDraft
     {
         $model = $this->pageTypes->modelOf($template->code);
         $content = null === $model ? null : $this->pageContents->find($model->id, $locale);
         $document = Document::fromJson($content?->draftDocument);
 
-        return null === $document || $document->isEmpty() ? null : new ModelDraft($document, $content?->draftProvenance);
+        if (null === $model || null === $document || $document->isEmpty()) {
+            return null;
+        }
+
+        return new ModelDraft($document, $content?->draftProvenance, $this->fields->valuesFrom($model, $this->pages->textsIn($model->id, $locale)));
     }
 }

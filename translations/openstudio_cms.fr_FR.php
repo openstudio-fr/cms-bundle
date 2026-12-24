@@ -2281,4 +2281,7 @@ return [
     'The model no longer fits the sections the site offers: nothing was changed.' => 'Le modèle ne correspond plus aux sections que le site propose : rien n’a changé.',
     'content started from the model' => 'contenu parti du modèle',
     'The generator reads the brief of the template %type% first: write here what is particular to this content.' => 'Le générateur lit d’abord le brief du gabarit %type% : écrivez ici ce qui est propre à ce contenu.',
+    'The fields are saved. They go online with the next publication.' => 'Les champs sont enregistrés. Ils passeront en ligne à la prochaine publication.',
+    'These values go online with the next publication. The ones that are the same in every language then change in every language that is online.' => 'Ces valeurs passent en ligne à la prochaine publication. Celles qui sont communes à toutes les langues changent alors dans chaque langue en ligne.',
+    'Another template keeps the values of the fields it also has; "No template" deletes them all.' => 'Un autre gabarit garde les valeurs des champs qu’il a aussi ; « Aucun gabarit » les supprime toutes.',
 ];

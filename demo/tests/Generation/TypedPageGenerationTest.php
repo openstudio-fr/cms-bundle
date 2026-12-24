@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace App\Tests\Generation;
 
 use App\Tests\Ai\RunsOnTheSimulatedPlatform;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
 use OpenStudio\CmsBundle\Catalogue\ItemTemplates;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationRequest;
@@ -22,17 +23,22 @@ use OpenStudio\CmsBundle\Generation\GenerationResult;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\PageGeneration;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
+use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Page\Storage\PageContentRows;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
+use OpenStudio\CmsBundle\Storage\TransactionBoundary;
+use OpenStudio\CmsBundle\Storage\Transactions;
+use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemContentRows;
 use OpenStudio\CmsBundle\Symfony\Catalogue\NoItemTemplateRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Tests\Contract\Generation\PageGenerationContract;
+use Psr\Log\NullLogger;
 use Symfony\AI\Platform\Message\UserMessage;
 use Symfony\AI\Platform\Result\TextResult;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -90,8 +96,12 @@ final class TypedPageGenerationTest extends KernelTestCase
     {
         $types = $this->testService(PageTypeRepository::class);
         $contents = $this->testService(PageContentRows::class);
-        $itemTemplates = new ItemTemplates(new NoItemTemplateRows(), $types, $contents, self::createStub(ActivityLog::class));
-        $targets = new GenerationTargets($types, new PageFields($types), $this->testService(PageRows::class), $contents, $itemTemplates);
+        $pages = $this->testService(PageRows::class);
+        $fields = new PageFields($types);
+        $activityLog = self::createStub(ActivityLog::class);
+        $itemTemplates = new ItemTemplates(new NoItemTemplateRows(), $types, $contents, $pages, $fields, $activityLog, new CachePurger([], new NullLogger()));
+        $itemFields = new ItemFields($itemTemplates, new NoItemTemplateRows(), new NoItemContentRows(), $fields, new Transactions(self::createStub(TransactionBoundary::class)), $activityLog);
+        $targets = new GenerationTargets($types, $fields, $pages, $contents, $itemTemplates, $itemFields);
 
         return $this->testService(PageGeneration::class)->generate(GenerationRequest::fromBrief($targets->forPage($pageId, $this->locale()), $this->locale(), $brief));
     }

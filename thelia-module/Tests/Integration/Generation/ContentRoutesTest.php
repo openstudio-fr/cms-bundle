@@ -62,6 +62,7 @@ final class ContentRoutesTest extends CmsIntegrationTestCase
             'admin.cms.catalogue.content.add' => [$item.'/add', ['POST'], $requirements],
             'admin.cms.catalogue.content.duplicate' => [$item.'/duplicate', ['POST'], $requirements],
             'admin.cms.catalogue.content.edit' => [$item, ['GET'], $requirements],
+            'admin.cms.catalogue.content.fields' => [$item.'/fields', ['POST'], $requirements],
             'admin.cms.catalogue.content.generate' => [$item.'/generate', ['POST'], $requirements],
             'admin.cms.catalogue.content.model' => [$item.'/model', ['POST'], $requirements],
             'admin.cms.catalogue.content.move' => [$item.'/move', ['POST'], $requirements],

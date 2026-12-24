@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Symfony\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemFields;
+use OpenStudio\CmsBundle\Page\Field\WrittenFields;
 
 /**
  * A Symfony application has no catalogue items, so no item follows a page template: every read answers empty. A
@@ -38,6 +40,31 @@ final readonly class NoItemTemplateRows implements ItemTemplateRows
     }
 
     public function assign(string $itemType, int $itemId, string $pageType): void
+    {
+        throw self::refused();
+    }
+
+    public function fieldsOf(string $itemType, int $itemId, string $locale): ?StoredItemFields
+    {
+        return null;
+    }
+
+    public function fieldLocales(string $itemType, int $itemId): array
+    {
+        return [];
+    }
+
+    public function saveDraftFields(string $itemType, int $itemId, string $locale, WrittenFields $fields): void
+    {
+        throw self::refused();
+    }
+
+    public function publishFields(string $itemType, int $itemId, string $locale): void
+    {
+        throw self::refused();
+    }
+
+    public function overwriteFields(string $itemType, int $itemId, string $locale, StoredItemFields $fields): void
     {
         throw self::refused();
     }

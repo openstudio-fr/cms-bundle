@@ -34,7 +34,7 @@ final readonly class GenerationTarget
     public const string TYPE_COMPONENT = 'component';
 
     /**
-     * @param array<string, int|float|string|bool|null> $fieldValues   the values the page holds, by field code
+     * @param array<string, int|float|string|bool|null> $fieldValues   the values the page or the item holds, by field code
      * @param Document|null                             $modelDocument the draft of the model of the type in this language, when the page is not that model
      * @param CatalogueItem|null                        $item          the product, category, content or folder the document belongs to, for a document of the catalogue
      */
@@ -77,10 +77,11 @@ final readonly class GenerationTarget
      * `category`, `content`, `folder`) is the type of the target, so the
      * ledger of the generations keeps the calls of each item apart.
      *
-     * @param PageTypeDetails|null $template      the page template the item follows
-     * @param Document|null        $modelDocument the draft of the model of that template in the language of the item
+     * @param PageTypeDetails|null                      $template      the page template the item follows
+     * @param Document|null                             $modelDocument the draft of the model of that template in the language of the item
+     * @param array<string, int|float|string|bool|null> $fieldValues   the values of its draft for the fields of that template, by code
      */
-    public static function item(CatalogueItem $item, ?PageTypeDetails $template = null, ?Document $modelDocument = null): self
+    public static function item(CatalogueItem $item, ?PageTypeDetails $template = null, ?Document $modelDocument = null, array $fieldValues = []): self
     {
         return new self(
             $item->type->value,
@@ -89,6 +90,7 @@ final readonly class GenerationTarget
             null,
             $item->summary,
             $template,
+            $fieldValues,
             locale: $item->locale,
             modelDocument: $modelDocument,
             item: $item,
@@ -122,11 +124,11 @@ final readonly class GenerationTarget
     }
 
     /**
-     * The fields the generator may write. An item has none: nothing stores the values of its template yet.
+     * The fields the generator may write: the ones of the type of the page, or of the template the item follows.
      */
     public function fields(): FieldDefinitions
     {
-        return null === $this->item ? $this->typeDetails?->fields() ?? FieldDefinitions::none() : FieldDefinitions::none();
+        return $this->typeDetails?->fields() ?? FieldDefinitions::none();
     }
 
     /**

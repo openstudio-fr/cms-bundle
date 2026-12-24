@@ -57,7 +57,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * the generator writes along with the document, the component it may make
  * for the page, the model of a type that is never published.
  */
-final readonly class PageScreenTarget implements ContentScreenTarget
+final readonly class PageScreenTarget implements FieldsScreenTarget
 {
     /**
      * The routes of the screen, by the name the templates ask for. Those of the generator (`generate`, `revise`,

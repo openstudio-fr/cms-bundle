@@ -27,7 +27,15 @@ final readonly class ContentFields
     public function __construct(
         public FieldDefinitions $definitions,
         public array $values,
+        // False for a page, whose values are online as soon as they are saved.
+        public bool $waitForPublication = false,
     ) {
+    }
+
+    /** Whether publishing has values to put online, sections or not. */
+    public function areToPublish(): bool
+    {
+        return $this->waitForPublication && [] !== array_filter($this->values, static fn (mixed $value): bool => null !== $value);
     }
 
     /** The first field a publication would be refused for, null when there is none. */

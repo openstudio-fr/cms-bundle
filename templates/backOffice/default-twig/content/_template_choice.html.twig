@@ -14,7 +14,7 @@
             </select>
             <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Apply'|trans({}, 'openstudio_cms') }}</button>
         </div>
-        <div class="form-text" id="cms-content-template-help">{{ 'The same in every language. Picking one changes no section.'|trans({}, 'openstudio_cms') }}</div>
+        <div class="form-text" id="cms-content-template-help">{{ 'The same in every language. Picking one changes no section.'|trans({}, 'openstudio_cms') }}{% if subject.fields %} {{ 'Another template keeps the values of the fields it also has; "No template" deletes them all.'|trans({}, 'openstudio_cms') }}{% endif %}</div>
     </form>
     {% if choice.modelReady %}
         <form method="post" action="{{ subject.url('model') }}" class="mb-3" data-cms-model data-testid="cms-content-model-form"

@@ -127,10 +127,10 @@
                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
                         {# Not `disabled`: a disabled button leaves the tab order and says nothing. The script and the server refuse the click. #}
-                        <button type="submit" class="btn btn-sm btn-success" title="{{ subject.publishHint }}" aria-describedby="cms-content-publish-hint"{% if not subject.hasContent %} aria-disabled="true"{% endif %}>
+                        <button type="submit" class="btn btn-sm btn-success" title="{{ subject.publishHint }}" aria-describedby="cms-content-publish-hint"{% if not subject.hasSomethingToPublish %} aria-disabled="true"{% endif %}>
                             {{ 'Publish'|trans({}, 'openstudio_cms') }}
                         </button>
-                        <span class="visually-hidden" id="cms-content-publish-hint">{{ subject.hasContent ? subject.publishHint : 'Nothing to publish yet: write the content first.'|trans({}, 'openstudio_cms') }}</span>
+                        <span class="visually-hidden" id="cms-content-publish-hint">{{ subject.hasSomethingToPublish ? subject.publishHint : 'Nothing to publish yet: write the content first.'|trans({}, 'openstudio_cms') }}</span>
                     </form>
                 {% endif %}
                 {% if may_publish and subject.routes.unpublish is defined %}
