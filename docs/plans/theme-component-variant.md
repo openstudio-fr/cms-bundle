@@ -1,6 +1,6 @@
 # Plan: a variant of a component of the theme
 
-Status: lot 1 done on 2026-12-24, lots 2 and 3 to do. Written 2026-12-23 on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
+Status: lots 1 and 2 done on 2026-12-24, lot 3 to do. Written 2026-12-23 on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
 Will be recorded as an ADR that builds on ADR 15 (a component of the site draws another by its code) and
 ADR 16 (a called component reads the stored values of its caller).
 
@@ -91,6 +91,14 @@ cannot meet is to be answered by saying so. The request for any other component 
 
 **On the screen.** The variant names the component it comes from, with a link. The screen of the theme
 component lists its variants, from the callers already known (`callers`).
+
+**Tried with a real model** (2026-12-24, `claude-opus-5-5`, three changes in French, USD 0.07 to 0.13 each, no correction):
+
+- Review card and reviews, dark background: every selector names a class of the markup, the texts, the dates and the stars are
+  given a colour that reads, and the page does not scroll sideways at 390 px.
+- Rating, a button between the stars and the score: made with markup around the component and `display: contents`, which the
+  table above did not foresee. Its example wrote `4,5`, which left the rating empty: such an answer is now sent back.
+- The answer that a change cannot be made is covered by tests; no real request has led to it yet.
 
 **Styles.** Flexy puts most of its component styles in `@layer components`, and rules outside any layer win
 over them. Confirmed in Chromium on 2026-12-24 at 1440 and 390 px, on the review card, the reviews and the rating: a variant

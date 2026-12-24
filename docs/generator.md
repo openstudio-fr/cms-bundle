@@ -768,10 +768,23 @@ The `outcome` says what the model made of the request, and with `existing` or
   must be a `component`. The result carries `basedOn`, the screens show the
   candidate as usual with "Based on `Site:…`", and the row of the ledger keeps
   `based_on` and `reason` in its `document`.
+- `impossible`: only for a change of a component that draws one of the theme
+  (a variant), whose schema offers `component` and `impossible` alone. What
+  the theme draws inside cannot be changed: `reason` says what, and what can be
+  done instead. It is kept as a refused call (`GenerationRefusedException`), the
+  screen shows the reason, and nothing is made.
+
+A change of such a component also sends the markup of what the theme draws
+(`Generation\Component\DrawnThemeMarkup`), with the example of the theme: 8,000
+characters at most for each component, without scripts, comments nor the
+outlines of the icons. The model writes its styles on the classes it reads there.
+An answer whose sample leaves the place of the theme empty (`4,5` where it reads
+`4.5`) goes back like any refused component. The request for a component that
+draws nothing of the theme is unchanged.
 
 A name the catalogue does not hold, a `copy` of a component that is not a
 `Site:` one, an `existing` or a `copy` for a change (`ComponentRequest::$current`
-set: only `component` is accepted) or after a copy, is sent back like any
+set: only `component` is accepted, and `impossible` as said above) or after a copy, is sent back like any
 refused component. The call that follows a `copy` is a turn, not a correction.
 A row of the ledger whose `document` says `existing` is never a candidate
 (`ComponentCandidates::componentOf()` gives null), so no screen offers to keep

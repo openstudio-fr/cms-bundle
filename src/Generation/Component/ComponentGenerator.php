@@ -56,6 +56,10 @@ use Psr\Log\LoggerInterface;
  * is then sent in the same conversation, and the variant comes back as a
  * component under a new code, which records what it is based on.
  *
+ * A change of a component that draws one of the theme may be answered with
+ * `impossible`: what the theme draws is not the site's to change. The reason
+ * reaches the editor as a refusal, and nothing is made.
+ *
  * One conversation per request, without tools: the request, the component,
  * and the corrections it needs. A component the site refuses goes back with
  * every problem listed, twice at most. A row of the ledger, beside the calls
@@ -87,6 +91,7 @@ final readonly class ComponentGenerator
         private SitePropReader $props = new SitePropReader(),
         private ObservedStream $streams = new ObservedStream(),
         private ?SampleRecords $records = null,
+        private ?DrawnThemeMarkup $drawn = null,
     ) {
     }
 
@@ -97,6 +102,7 @@ final readonly class ComponentGenerator
     {
         $started = hrtime(true);
         $model = '';
+        $mayDecline = $this->prompts->mayDecline($request);
         $conversation = new GatewayRequest(
             self::USAGE,
             [GatewayMessage::user($this->prompts->userMessage($request))],
@@ -104,7 +110,7 @@ final readonly class ComponentGenerator
             // The file joined to the request travels as data the gateway wraps,
             // never in the message: whatever it asks, the request is the request.
             untrusted: null === $request->reference ? [] : [new UntrustedText(UntrustedSource::Document, $request->reference->text, $request->reference->name)],
-            schema: new OutputSchema('site_component', ComponentPrompt::schema()),
+            schema: new OutputSchema('site_component', ComponentPrompt::schema($mayDecline)),
             maxOutputTokens: $this->settings->maxTokens(),
             correlationId: CorrelationId::new('theliacms', 'component', $request->componentId ?? 0),
         );
@@ -187,7 +193,11 @@ final readonly class ComponentGenerator
 
                 try {
                     $answer = self::decode(trim($response->text));
-                    $outcome = $this->outcomeOf($answer, $request, null !== $copying);
+                    $outcome = $this->outcomeOf($answer, $request, null !== $copying, $mayDecline);
+
+                    if (ComponentResult::IMPOSSIBLE === $outcome) {
+                        throw GenerationRefusedException::because(self::reasonOf($answer));
+                    }
 
                     if (ComponentResult::EXISTING === $outcome) {
                         $name = $this->existingNamed($answer);
@@ -219,6 +229,10 @@ final readonly class ComponentGenerator
                     // draws nothing, the editor sees an empty example.
                     if (null !== $this->records && [] !== $unknown = $this->records->unknown($this->props->read($component->props), $component->sample)) {
                         throw InvalidSiteComponentException::because($unknown);
+                    }
+
+                    if (null !== $this->drawn && [] !== $emptied = $this->drawn->emptiedBySample($component, $request->locale)) {
+                        throw InvalidSiteComponentException::because($emptied);
                     }
                 } catch (InvalidSiteComponentException $exception) {
                     if (++$corrections > self::CORRECTIONS) {
@@ -308,9 +322,13 @@ final readonly class ComponentGenerator
      *
      * @throws InvalidSiteComponentException
      */
-    private function outcomeOf(array $answer, ComponentRequest $request, bool $afterCopy): string
+    private function outcomeOf(array $answer, ComponentRequest $request, bool $afterCopy, bool $mayDecline): string
     {
         $outcome = $answer['outcome'] ?? ComponentResult::COMPONENT;
+
+        if ($mayDecline && ComponentResult::IMPOSSIBLE === $outcome) {
+            return $outcome;
+        }
 
         if (!\is_string($outcome) || !\in_array($outcome, ComponentResult::OUTCOMES_ASKED, true)) {
             throw InvalidSiteComponentException::because([\sprintf('"outcome" is one of: %s.', implode(', ', ComponentResult::OUTCOMES_ASKED))]);
@@ -325,6 +343,25 @@ final readonly class ComponentGenerator
         }
 
         return $outcome;
+    }
+
+    /**
+     * Why the change cannot be made, in the words of the answer: what the
+     * editor reads.
+     *
+     * @param array<mixed> $answer
+     *
+     * @throws InvalidSiteComponentException
+     */
+    private static function reasonOf(array $answer): string
+    {
+        $reason = \is_string($answer['reason'] ?? null) ? trim($answer['reason']) : '';
+
+        if ('' === $reason) {
+            throw InvalidSiteComponentException::because(['With the outcome "impossible", "reason" says in one or two sentences what cannot be changed and what can be done instead.']);
+        }
+
+        return mb_substr($reason, 0, 1000);
     }
 
     /**
