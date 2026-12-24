@@ -8,6 +8,10 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-24
+
+Corrections of the variants of the components of the theme. Nothing to migrate: `composer update openstudio/cms-bundle`.
+
 ### Fixed
 
 - A variant of a component of the theme takes the place of the original on a page, at the same width and with the same space
@@ -625,7 +629,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.5.1...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.5.2...HEAD
+[1.5.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.2
 [1.5.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.1
 [1.5.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.0
 [1.4.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.4.0
