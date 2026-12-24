@@ -20,8 +20,9 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
-- Requires `openstudio/cms-bundle` `^1.5.0`, which holds the variants and the help that explains them. Update both packages
-  together: `composer update thelia/cms-module openstudio/cms-bundle`. The database does not change.
+- Requires `openstudio/cms-bundle` `^1.5.1`, which holds the variants and the help that explains them. Update both packages
+  together: `composer update thelia/cms-module openstudio/cms-bundle`. The database does not change. The version 1.5.0 of the
+  bundle on Packagist is an old Thelia module: do not install it.
 
 ## [3.3.0] - 2026-12-24
 
