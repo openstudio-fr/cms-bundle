@@ -8,7 +8,19 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-24
+
+The same code as `1.5.0`, under a number Packagist can serve. A site on `^1.4` or `^1.5` takes it with
+`composer update openstudio/cms-bundle`.
+
+### Fixed
+
+- `1.5.0` on Packagist is not this bundle: under that name Packagist had kept a tag of TheliaCMS, an old Thelia module, as it
+  had for `1.0.0`. Do not install it. A test now refuses the numbers Packagist keeps for those tags.
+
 ## [1.5.0] - 2026-12-24
+
+Do not install `1.5.0` from Packagist: take `1.5.1`, the same code.
 
 A component of the theme can have a variant, a component of the site that draws it and has its own styles (ADR 25). Nothing
 to migrate, on a Thelia shop as on a Symfony host.
@@ -602,7 +614,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.5.0...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.5.1...HEAD
+[1.5.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.1
 [1.5.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.0
 [1.4.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.4.0
 [1.3.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.3.0
