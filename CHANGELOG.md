@@ -10,6 +10,7 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Added
 
+- The help of the back office explains how to give a page template to a sheet of the shop, and what differs from a page.
 - What a page template applies to is ticked on its settings screen, on a host that has catalogue items: pages, and the
   types of items the host names (`Catalogue\OfferedItemTypes`, none on a Symfony host, where nothing is asked). A
   template that does not apply to pages is no longer offered to a new page; the pages that have it keep it.

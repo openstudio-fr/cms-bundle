@@ -527,6 +527,13 @@ served. The preview of the content screen shows the draft two ways:
   header and the footer of the theme. A theme draws that page its own way with
   a `cms-item-preview.html.twig` at its root.
 
+An item can follow a page template, picked on its content screen among those
+that apply to it
+([ADR 24](https://github.com/openstudio-fr/cms-bundle/blob/main/docs/adr/0024-a-catalogue-item-follows-a-page-template.md)).
+Picking one changes no section. **Start from the model** replaces the draft with
+the sections of the model page, and the generator follows the brief, the writing
+instructions and the model of the template.
+
 An item that follows a page template holds values for the fields of that
 template (see "Templates of pages"). They go online with the publication of the
 content, not when they are saved, and the theme prints them where it wants:
@@ -1656,6 +1663,9 @@ studies, events), described on its screen under **CMS > Page templates**
   never changes, a label in each language, and may take a unit, bounds, be
   written again for each language (texts only), or be required: a page cannot
   be published while it is empty;
+- **what it applies to**: pages, products, categories, contents, folders and,
+  while the Dealer module is active, stores. Pages only until another box is
+  ticked;
 - a **model page**, the demo content new pages of the type are copied from.
   It is written like any page, from a brief or by hand, is never published,
   and is not listed with the other pages.

@@ -29,3 +29,4 @@ decision supersedes it with a new file.
 | [21](0021-a-level-of-optimization-keeps-every-point-within-a-share-of-the-drawing.md) | A level of optimization keeps every point within a share of the drawing |
 | [22](0022-the-module-tells-other-tools-through-the-webhooks-of-the-core.md) | The module tells other tools through the webhooks of the core |
 | [23](0023-a-page-is-written-as-a-conversation.md) | A page is written as a conversation |
+| [24](0024-a-catalogue-item-follows-a-page-template.md) | A catalogue item follows a page template |

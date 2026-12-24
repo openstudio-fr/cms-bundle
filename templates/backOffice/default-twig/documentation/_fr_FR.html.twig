@@ -188,7 +188,7 @@
     <p>Ajouter, dupliquer, déplacer ou retirer une section ne change que le brouillon de la langue modifiée, et demande le droit de modifier les pages.</p>
 
     <h3 id="content-fields">Remplir les champs du gabarit</h3>
-    <p>Quand le gabarit d’une page a des champs, l’onglet <em>Champs</em> de l’écran de contenu les présente comme celui des réglages : une valeur changée d’un côté est changée de l’autre. <em>Enregistrer les champs</em> n’enregistre qu’eux. Ils ne font pas partie du brouillon : sur une page en ligne, ils s’affichent dès qu’ils sont enregistrés, sans republier, et <em>Annuler</em> ne les concerne pas. Une valeur refusée reste dans le formulaire, avec la raison.</p>
+    <p>Quand le gabarit d’une page a des champs, l’onglet <em>Champs</em> de l’écran de contenu les présente comme celui des réglages : une valeur changée d’un côté est changée de l’autre. <em>Enregistrer les champs</em> n’enregistre qu’eux. Ils ne font pas partie du brouillon : sur une page en ligne, ils s’affichent dès qu’ils sont enregistrés, sans republier, et <em>Annuler</em> ne les concerne pas. Sur un produit, une catégorie, un contenu ou un dossier, la règle est différente : voir <a href="#catalogue-template">Donner un gabarit à une fiche de la boutique</a>. Une valeur refusée reste dans le formulaire, avec la raison.</p>
 
     <h3 id="preview-publish">Prévisualiser et publier</h3>
     <ul>
@@ -261,12 +261,13 @@
         <li><strong>Un brief</strong>, avec un ton et un public, que le générateur lit avant celui de chaque page du gabarit : il dit de quoi parlent ses pages.</li>
         <li><strong>Des consignes de rédaction</strong>, en markdown : comment s’écrivent toutes les pages du gabarit (ton, longueur, sections attendues, mentions obligatoires). Le générateur les lit pour chaque page du gabarit, comme une skill réservée à ce gabarit, et elles l’emportent sur un brief qui dirait autre chose.</li>
         <li><strong>Des champs</strong> : les informations que porte chaque page du gabarit, comme un temps de préparation ou une ville. Un champ est un nombre entier ou décimal, une durée en minutes, un texte court ou long, un oui ou non, un mot pris dans une liste, ou une date. Il peut avoir une unité, des bornes, être écrit dans chaque langue (pour les textes) ou être obligatoire : une page ne se publie pas tant qu’il est vide. Les valeurs se remplissent dans l’onglet <em>Champs</em> des réglages de la page, et le générateur les écrit avec le contenu.</li>
+        <li><strong>À quoi il s’applique</strong> : pages, produits, catégories, contenus, dossiers. Un gabarit ne s’applique qu’aux pages tant que vous n’avez pas coché une autre case.</li>
         <li><strong>Une page modèle</strong>, le contenu d’exemple dont partent les nouvelles pages du gabarit. Elle n’est jamais publiée ni en ligne, et elle est supprimée avec son gabarit, jamais mise à la corbeille.</li>
     </ul>
     <p><em>Créer depuis le gabarit</em>, dans le cadre <em>Créer une page depuis un gabarit</em> de la liste des pages, copie la page modèle (contenu dans toutes les langues et valeurs des champs) sous le titre saisi.</p>
     <h3 id="template-lists">Lister les pages d’un gabarit</h3>
     <p>La section <em>Liste de pages</em>, ajoutée dans le contenu d’une page, affiche les pages en ligne d’un gabarit : les dernières actualités, toutes les réalisations. Elle peut aussi afficher les pages sous une page, choisie par son titre : juste en dessous (les articles d’une rubrique) ou à toute profondeur (les actualités rangées sous une page par année) ; choisir <em>Tous les gabarits</em> pour les lister quel que soit leur gabarit. Elle se règle avec un titre, un ordre (les plus récentes, par titre, par position dans l’arbre, par un champ) et un nombre de pages. La liste se lit à chaque visite : une page publiée demain y apparaît sans republier la page qui la contient.</p>
-    <p>Un gabarit utilisé par une page, même dans la corbeille, ne peut pas être supprimé.</p>
+    <p>Un gabarit utilisé par une page, même dans la corbeille, ou par une fiche de la boutique, ne peut pas être supprimé.</p>
 </section>
 
 <section id="tags">
@@ -284,8 +285,23 @@
 
 <section id="catalogue">
     <h2>Le contenu des produits, catégories et contenus</h2>
-    <p>Un produit, une catégorie, un contenu et un dossier de la boutique peuvent aussi recevoir des sections, langue par langue. Leur fiche dans le back-office a un onglet <strong>Contenu CMS</strong>, qui dit où en est leur contenu dans chaque langue et ouvre son écran avec <em>Écrire le contenu</em> ou <em>Modifier le contenu</em>. Cet écran fonctionne comme celui d’une page, sans l’onglet <em>Champs</em> : fil avec le générateur, modification à la main, duplication de section, écriture à partir d’une autre langue, aperçu, publication. Le générateur sait sur quelle fiche le contenu s’affiche et ce qu’elle montre déjà, pour compléter la fiche plutôt que répéter son nom ou son prix.</p>
+    <p>Un produit, une catégorie, un contenu et un dossier de la boutique peuvent aussi recevoir des sections, langue par langue. Leur fiche dans le back-office a un onglet <strong>Contenu CMS</strong>, qui dit où en est leur contenu dans chaque langue et ouvre son écran avec <em>Écrire le contenu</em> ou <em>Modifier le contenu</em>. Cet écran fonctionne comme celui d’une page : fil avec le générateur, modification à la main, duplication de section, écriture à partir d’une autre langue, aperçu, publication. Le générateur sait sur quelle fiche le contenu s’affiche et ce qu’elle montre déjà, pour compléter la fiche plutôt que répéter son nom ou son prix.</p>
     <p>L’aperçu montre le brouillon de deux façons : dans la <em>page entière</em> de la fiche, à sa place, ou en <em>contenu seul</em>, sans l’en-tête et le pied du site. <em>Retirer du site</em>, dans l’onglet, met le contenu d’une langue hors ligne ; son brouillon est conservé.</p>
+    <h3 id="catalogue-template">Donner un gabarit à une fiche de la boutique</h3>
+    <ol>
+        <li>Dans <strong>CMS &gt; Gabarits</strong>, ouvrez le gabarit et cochez ce à quoi il s’applique, les produits par exemple.</li>
+        <li>Sur l’écran de contenu de la fiche, dépliez <em>Gabarit</em>, choisissez le gabarit et cliquez sur <em>Appliquer</em>. Les sections ne changent pas.</li>
+        <li>Pour partir du contenu d’exemple, cliquez sur <em>Partir du modèle</em>. Le brouillon remplacé est conservé dans l’onglet <em>Brouillons</em>, et <em>Annuler</em> le ramène.</li>
+        <li>Si le gabarit a des champs, remplissez-les dans l’onglet <em>Champs</em>, puis cliquez sur <em>Enregistrer les champs</em>.</li>
+        <li>Cliquez sur <em>Publier</em> : les sections et les valeurs passent en ligne ensemble.</li>
+    </ol>
+    <p>Trois différences avec une page :</p>
+    <ul>
+        <li>Les valeurs attendent la publication, même sur une fiche déjà en ligne.</li>
+        <li>Une valeur commune à toutes les langues change dans chaque langue en ligne dès que vous en publiez une.</li>
+        <li>Les valeurs ne s’affichent sur le site que là où le thème les écrit.</li>
+    </ul>
+    <p>Avec un autre gabarit, la fiche garde les valeurs des champs que les deux ont en commun. <em>Aucun gabarit</em> supprime toutes ses valeurs, sur le site aussi, sans attendre de publication.</p>
 </section>
 
 <section id="components">
@@ -445,7 +461,7 @@
     <h2>Si ça ne marche pas</h2>
     <h3 id="greyed-button">Un bouton est grisé ou absent</h3>
     <ul>
-        <li><em>Publier</em> est grisé : la page n’a pas encore de contenu. Écrivez-le ou ajoutez une section. Le bouton est absent pour la page modèle d’un gabarit, qui ne se publie jamais, et pour un profil sans le droit de modifier les pages.</li>
+        <li><em>Publier</em> est grisé : la page n’a pas encore de contenu. Écrivez-le ou ajoutez une section. Une fiche de la boutique peut aussi se publier avec les seules valeurs de ses champs. Le bouton est absent pour la page modèle d’un gabarit, qui ne se publie jamais, et pour un profil sans le droit de modifier les pages.</li>
         <li><em>Écrire le brouillon</em>, <em>Remplacer le brouillon</em> ou <em>L’écrire dans cette langue à partir de…</em> est grisé : l’écran dit « Votre profil peut lire cet écran et publier, pas demander au générateur d’écrire ». Demandez le droit sur le générateur à la personne qui gère les profils.</li>
         <li>L’onglet <em>Documents</em> est grisé : la page n’est pas encore enregistrée. Enregistrez-la d’abord.</li>
         <li><em>Supprimer cette image</em> est grisé : voir plus bas.</li>

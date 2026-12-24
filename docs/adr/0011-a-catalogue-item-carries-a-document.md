@@ -96,3 +96,9 @@ The rights, as the code applies them:
 The sentence of the decision above that gives "the right to change pages for
 the screen" is read this way: changing pages is the right of the writes, not of
 opening the screen.
+
+## Amendment of 2026-12-24
+
+An item can follow a page template, with values for its fields
+([ADR 24](0024-a-catalogue-item-follows-a-page-template.md)). It can then be
+published with values and no section.
