@@ -58,7 +58,7 @@ final class PackageManifestsTest extends TestCase
             ],
             $mappings,
         );
-        self::assertSame('1.4.x-dev', $bundle['extra']['branch-alias']['dev-main']);
+        self::assertSame('1.5.x-dev', $bundle['extra']['branch-alias']['dev-main']);
 
         // The modules before 3.3.0 lack `PageTypeRows::writeAppliesTo()`: with this bundle their class would not load.
         self::assertSame('<3.3.0', $bundle['conflict']['thelia/cms-module']);

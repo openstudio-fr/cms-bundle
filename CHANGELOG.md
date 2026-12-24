@@ -8,6 +8,11 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-24
+
+A component of the theme can have a variant, a component of the site that draws it and has its own styles (ADR 25). Nothing
+to migrate, on a Thelia shop as on a Symfony host.
+
 ### Added
 
 - "Make a variant" on the screen of a component of the theme: a component of the site that draws it, with the same props and
@@ -597,7 +602,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.4.0...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.5.0...HEAD
+[1.5.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.0
 [1.4.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.4.0
 [1.3.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.3.0
 [1.2.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.1
