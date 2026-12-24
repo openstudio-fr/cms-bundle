@@ -1,7 +1,7 @@
 # Plan: a variant of a component of the theme
 
-Status: lots 1 and 2 done on 2026-12-24, lot 3 to do. Written 2026-12-23 on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
-Will be recorded as an ADR that builds on ADR 15 (a component of the site draws another by its code) and
+Status: done on 2026-12-24, in three lots, recorded as [ADR 25](../adr/0025-a-variant-of-a-component-of-the-theme-draws-it.md). Written 2026-12-23 on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
+The ADR builds on ADR 15 (a component of the site draws another by its code) and
 ADR 16 (a called component reads the stored values of its caller).
 
 ## In short

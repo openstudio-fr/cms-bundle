@@ -16,10 +16,10 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   list of plain texts, a list of more than 24 rows) has none, and its screen names the prop.
 - A component of the site names the components it draws, and one of the theme the components that draw it, on their screens and
   in the list. Putting a component away names, before and after, the ones that will draw nothing in its place.
-
 - A change asked of a component that draws one of the theme sends the generator the markup of that one, so its styles target
   classes that exist. The generator may answer that the change cannot be made, and says why: what is inside belongs to the
   theme. An answer whose example leaves the place of the theme empty is sent back for correction.
+- The help of the back office explains how to make a variant of a component of the theme, and what it can change.
 
 ### Fixed
 
