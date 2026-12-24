@@ -325,6 +325,10 @@ final readonly class ContentWriter
 
         $document = Document::fromJson($row->draftDocument());
 
+        if ((null === $document || $document->isEmpty()) && $target instanceof PublishedWithoutSections && $target->hasMoreThanSections()) {
+            return ['html' => '', 'warnings' => []];
+        }
+
         if (null === $document) {
             throw $target->emptyContent();
         }

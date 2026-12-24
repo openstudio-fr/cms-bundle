@@ -19,6 +19,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - The generator follows the page template of a catalogue item: `GenerationTargets::forItem()` gives its details and the
   draft of its model, and the request names the item where that of a page names the page. The request of a page, and of an
   item without a template, is the same to the byte.
+- A catalogue item holds values for the fields of its page template (`Catalogue\ItemFields`), filled in on its content
+  screen in the "Fields" tab of a page, or by the generator. They wait for the publication, where the ones of a page are
+  online once saved: publishing a language puts online its values and the ones shared by the languages, and is refused
+  while a required field is empty. An item with values and no section can be published. "Start from the model" fills the
+  fields left empty.
+- A content screen of your own saves the fields of its template by implementing `Generation\Admin\FieldsScreenTarget`, and
+  a content that may go online with no section answers `Content\Editing\PublishedWithoutSections`. Neither changes the
+  interfaces they stand next to.
 - The storage of the page template of a catalogue item: the port `Catalogue\Storage\ItemTemplateRows`, answered empty
   on a Symfony host, and what a template applies to (`Page\PageTypeTargets`, column `applies_to` of `cms_page_type`),
   pages only for every template that exists. A Symfony host generates a migration for the column

@@ -323,7 +323,7 @@ final readonly class PromptBuilder
         }
 
         if (!$fields->isEmpty()) {
-            $lines[] = 'Pages of this type carry these fields. Write their values in `fields`, a JSON object by code written as a string; a value the brief gives no ground for is left out, never invented. A list of the pages of the type sorts and filters on them.';
+            $lines[] = $wording['fields'];
             $lines[] = '';
 
             foreach ($fields as $field) {
@@ -340,7 +340,7 @@ final readonly class PromptBuilder
      * How the lines of the type name what is written: a page of the type, or the document of an item that follows it as
      * its template. A model is written for a whole page, and the page of an item shows part of it already.
      *
-     * @return array{heading: string, brief: string, rules: string, model: string}
+     * @return array{heading: string, brief: string, rules: string, model: string, fields: string}
      */
     private static function typeWording(?CatalogueItem $item): array
     {
@@ -350,6 +350,7 @@ final readonly class PromptBuilder
                 'brief' => 'Every page of this type is written from this brief, before the brief of the page itself:',
                 'rules' => 'Rules for every page of this type, read as a skill: follow them in everything you write for this page, and where a brief says otherwise, these rules win.',
                 'model' => 'The model of the type, the demo every page of it starts from. Follow its structure — the kinds of sections and their order — and write everything in it again for this page: its texts, images and references are examples, not content of this page.',
+                'fields' => 'Pages of this type carry these fields. Write their values in `fields`, a JSON object by code written as a string; a value the brief gives no ground for is left out, never invented. A list of the pages of the type sorts and filters on them.',
             ];
         }
 
@@ -360,6 +361,7 @@ final readonly class PromptBuilder
             'brief' => \sprintf('Every document of this template is written from this brief, before the brief of this %s itself:', $name),
             'rules' => \sprintf('Rules for every document of this template, read as a skill: follow them in everything you write for this %s, and where a brief says otherwise, these rules win.', $name),
             'model' => \sprintf('The model of the template, the demo its documents start from. Follow its structure — the kinds of sections and their order — and write everything in it again for this %1$s: its texts, images and references are examples, not content of this %1$s. Leave out a section that would only repeat what the page of this %1$s already shows.', $name),
+            'fields' => \sprintf('The template carries these fields, shown apart from the document of this %1$s. Write their values in `fields`, a JSON object by code written as a string; a value that neither the brief nor what is said of this %1$s gives ground for is left out, never invented.', $name),
         ];
     }
 

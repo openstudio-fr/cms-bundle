@@ -16,6 +16,7 @@ namespace TheliaCMS\Tests\Integration\Generation;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Generation\Brief;
@@ -23,6 +24,7 @@ use OpenStudio\CmsBundle\Generation\GenerationRequest;
 use OpenStudio\CmsBundle\Generation\GenerationTarget;
 use OpenStudio\CmsBundle\Generation\GenerationTargets;
 use OpenStudio\CmsBundle\Generation\PromptBuilder;
+use OpenStudio\CmsBundle\Page\Field\FieldDefinition;
 use OpenStudio\CmsBundle\Page\PageTypeTargets;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use TheliaCMS\Catalogue\PropelItemTemplateRows;
@@ -74,8 +76,26 @@ final class ItemTemplateGenerationTest extends CmsIntegrationTestCase
         self::assertStringContainsString('Tone asked for: posé', $message);
         self::assertStringContainsString('Audience: artisans', $message);
         self::assertStringContainsString('# The product this document is shown on', $message, 'The item is still described.');
-        self::assertStringNotContainsString('`fields`', $message, 'Nothing stores the values of an item yet: none is asked for.');
-        self::assertTrue($this->brief()->fieldsAsked()->isEmpty());
+        self::assertStringContainsString('The template carries these fields, shown apart from the document of this product.', $message);
+        self::assertStringContainsString('- `weight`: Poids', $message);
+        self::assertStringNotContainsString('Pages of this type', $message);
+    }
+
+    public function testTheFieldsAreAskedAsForAPageWithTheValuesOfTheDraft(): void
+    {
+        $this->getService(PageTypeWriter::class)->saveField(self::TYPE, null, $this->locale(), ['code' => 'tip', 'kind' => 'text', 'label' => 'Conseil', 'translated' => true]);
+        $this->follow();
+        $this->getService(ItemFields::class)->saveDraft(CatalogueItemType::Product, self::ITEM, $this->locale(), ['weight' => 12]);
+        $target = $this->targets()->forItem($this->item());
+        $draft = Document::richText('<h2>Avant</h2>');
+        $codes = static fn (GenerationRequest $request): array => array_map(static fn (FieldDefinition $field): string => $field->code, $request->fieldsAsked()->fields);
+
+        self::assertSame(['weight' => 12, 'tip' => null], $target->fieldValues);
+        self::assertSame(['weight', 'tip'], $codes(GenerationRequest::fromBrief($target, $this->locale(), new Brief('Présente.'))));
+        self::assertSame(['weight', 'tip'], $codes(GenerationRequest::revision($target, $this->locale(), $draft, new Brief('Plus court.'))));
+        self::assertSame(['tip'], $codes(GenerationRequest::translation($target, $this->locale(), $draft, 'xx_XX')));
+        self::assertSame([], $codes(GenerationRequest::section($target, $this->locale(), $draft, $draft->sections[0]->id, new Brief('Plus court.'))));
+        self::assertMatchesRegularExpression('/`weight`: Poids.*12/', $this->message($this->brief()));
     }
 
     public function testAChangeFollowsTheRulesWithoutTheModel(): void

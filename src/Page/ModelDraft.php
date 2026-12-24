@@ -21,9 +21,13 @@ use OpenStudio\CmsBundle\Content\Document;
  */
 final readonly class ModelDraft
 {
+    /**
+     * @param array<string, int|float|string|bool|null> $fields the values of the fields of the type, by code
+     */
     public function __construct(
         public Document $document,
         public ?string $provenance,
+        public array $fields = [],
     ) {
     }
 }

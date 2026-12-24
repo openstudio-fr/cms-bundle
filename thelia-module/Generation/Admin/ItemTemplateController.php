@@ -18,14 +18,17 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\ItemTemplates;
 use OpenStudio\CmsBundle\Generation\Admin\ContentScreenActions;
 use OpenStudio\CmsBundle\Generation\Admin\ContentTargetResolver;
+use OpenStudio\CmsBundle\Generation\Admin\FieldsScreenTarget;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The page template of a catalogue item, picked on its content screen, and its draft started from the model of that
- * template. Both take the right to change the content, and neither puts anything online.
+ * The page template of a catalogue item, picked on its content screen, the values of its fields, and the draft started
+ * from the model of that template. All take the right to change the content. None puts anything online; no template any
+ * more takes the values of its fields off.
  */
 #[Route('/admin/cms/catalogue/{type}/{id}/content', name: 'admin.cms.catalogue.content.', requirements: ['type' => CatalogueItemType::ROUTE_REQUIREMENT, 'id' => '\d+'], methods: ['POST'])]
 final readonly class ItemTemplateController
@@ -61,6 +64,14 @@ final readonly class ItemTemplateController
         }
 
         return $this->actions->back($target);
+    }
+
+    #[Route('/fields', name: 'fields')]
+    public function saveFields(Request $request, int $id, string $type): Response
+    {
+        $target = $this->resolver->resolve($request, $id, $type);
+
+        return $target instanceof FieldsScreenTarget ? $this->actions->saveFields($request, $target) : throw new NotFoundHttpException();
     }
 
     #[Route('/model', name: 'model')]

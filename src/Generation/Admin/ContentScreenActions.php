@@ -135,7 +135,8 @@ final readonly class ContentScreenActions
 
     /**
      * The draft replaced by the sections of the model of the template the content follows, as one step Undo takes back;
-     * the draft it replaces is kept with the previous ones.
+     * the draft it replaces is kept with the previous ones. The fields left empty take the values of the model, which no
+     * step takes back, like any value saved.
      *
      * @param ModelDraft|null $model null when there is nothing to start from in this language
      */
@@ -151,6 +152,7 @@ final readonly class ContentScreenActions
 
         try {
             $this->steps->record($target->contentTarget(), 'model', null, fn () => $this->writer->replaceDraft($target->contentTarget(), $model->document, $model->provenance, DraftNotice::posted($request)));
+            $this->fillEmptyFields($target, $model->fields);
             $this->support->flash($request, 'success', $this->support->translate('The draft holds the sections of the model.'));
         } catch (StaleDraftException $stale) {
             return $this->stale($request, $target, $stale);
@@ -220,10 +222,10 @@ final readonly class ContentScreenActions
     }
 
     /**
-     * The fields of the template of a page. No version of the draft is read: they are settings, apart from it. What a
-     * field refuses comes back in the form, with what was typed.
+     * The fields of the template of a content. No version of the draft is read: they are kept apart from its sections.
+     * What a field refuses comes back in the form, with what was typed.
      */
-    public function saveFields(Request $request, PageScreenTarget $target): Response
+    public function saveFields(Request $request, FieldsScreenTarget $target): Response
     {
         $this->denyUnlessMayChange();
 
@@ -238,7 +240,7 @@ final readonly class ContentScreenActions
         if ($form->isValid()) {
             try {
                 $target->saveFields((array) $form->getData());
-                $this->support->flash($request, 'success', $this->support->translate('The fields are saved.'));
+                $this->support->flash($request, 'success', $this->support->translate(true === $subject->fields?->waitForPublication ? 'The fields are saved. They go online with the next publication.' : 'The fields are saved.'));
 
                 return $this->back($target);
             } catch (InvalidFieldsException $exception) {
@@ -357,6 +359,23 @@ final readonly class ContentScreenActions
     public function denyUnlessMayChange(): void
     {
         $this->support->denyUnless(CmsResources::PAGE, AccessLevel::Update, 'You are not allowed to change CMS pages.');
+    }
+
+    /**
+     * @param array<string, int|float|string|bool|null> $values
+     */
+    private function fillEmptyFields(ContentScreenTarget $target, array $values): void
+    {
+        if (!$target instanceof FieldsScreenTarget) {
+            return;
+        }
+
+        $held = $target->subject()->fields->values ?? [];
+        $missing = array_filter($values, static fn (mixed $value, string $code): bool => null !== $value && null === ($held[$code] ?? null), \ARRAY_FILTER_USE_BOTH);
+
+        if ([] !== $missing) {
+            $target->saveFields($missing);
+        }
     }
 
     /**

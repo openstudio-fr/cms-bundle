@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemTemplate;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
@@ -298,9 +299,36 @@ final readonly class SiteExporter
                 'contents' => [],
             ];
             $items[$index]['template'] = $link->pageType;
+            $items[$index]['fields'] = $this->itemFields($link);
         }
 
         return array_values($items);
+    }
+
+    /**
+     * The values of the fields of the template of an item, the shared ones once and the others by language, as stored.
+     *
+     * @return array{draft: array<string, mixed>, published: array<string, mixed>, translations: array<string, array{draft: array<string, mixed>, published: array<string, mixed>}>}
+     */
+    private function itemFields(StoredItemTemplate $link): array
+    {
+        // The shared values are the same seen from any language, the one with no value of its own included.
+        $shared = $this->itemTemplates->fieldsOf($link->itemType, $link->itemId, '');
+        $translations = [];
+
+        foreach ($this->itemTemplates->fieldLocales($link->itemType, $link->itemId) as $locale) {
+            $texts = $this->itemTemplates->fieldsOf($link->itemType, $link->itemId, $locale);
+            $translations[$locale] = [
+                'draft' => PageFields::decode($texts?->draftTranslatedFields),
+                'published' => PageFields::decode($texts?->translatedFields),
+            ];
+        }
+
+        return [
+            'draft' => PageFields::decode($shared?->draftFields),
+            'published' => PageFields::decode($shared?->fields),
+            'translations' => $translations,
+        ];
     }
 
     /**

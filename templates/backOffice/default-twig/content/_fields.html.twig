@@ -1,12 +1,13 @@
 {#
-    The values the page holds for the fields of its template: the form of the
-    "Fields" tab of its settings, saved from here on its own. They are no part
-    of the draft: nothing here goes through Undo or waits for the publication.
+    The values the content holds for the fields of its template, saved on their
+    own: no step of Undo covers them. The ones of a page, also in the "Fields"
+    tab of its settings, are online once saved; the ones of a catalogue item
+    wait for its publication.
 #}
 <div class="cms-content__pane" role="tabpanel" id="cms-content-pane-fields" aria-labelledby="cms-content-tab-fields" data-cms-pane="fields" data-testid="cms-content-fields"{% if opened_tab != 'fields' %} hidden{% endif %}>
     <section class="cms-content__section">
         <h2 class="cms-content__heading">{{ (subject.template ? 'Fields of %type%' : 'Fields')|trans({ '%type%': subject.template.label|default('') }, 'openstudio_cms') }}</h2>
-        <p class="text-muted small" data-testid="cms-content-fields-live">{{ 'These values are not part of the draft: on a page that is online, they show as soon as they are saved.'|trans({}, 'openstudio_cms') }}</p>
+        <p class="text-muted small" data-testid="cms-content-fields-live">{{ (subject.fields.waitForPublication ? 'These values go online with the next publication. The ones that are the same in every language then change in every language that is online.' : 'These values are not part of the draft: on a page that is online, they show as soon as they are saved.')|trans({}, 'openstudio_cms') }}</p>
         {% form_theme fields_form with cms_admin_form_themes only %}
         {{ form_start(fields_form, { attr: { 'data-cms-fields': fields_refused ? 'refused' : '', novalidate: 'novalidate' } }) }}
             <input type="hidden" name="_token" value="{{ cms_admin_token() }}">

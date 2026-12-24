@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ImportedItemContent;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemFields;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentKey;
 use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
@@ -71,7 +72,7 @@ final readonly class CatalogueContentsStep
                 continue;
             }
 
-            $this->importTemplate($entry['template'] ?? null, $type, $id, $key, $options, $report);
+            $this->importTemplate($entry['template'] ?? null, $entry['fields'] ?? null, $type, $id, $key, $options, $report);
 
             // An item that only follows a template has nothing more to bring.
             if ([] === ($entry['contents'] ?? null) && null !== ($entry['template'] ?? null)) {
@@ -120,11 +121,12 @@ final readonly class CatalogueContentsStep
 
     /**
      * The template the item follows. The one it has here is replaced as its document is, when the import replaces; a
-     * template this site does not have is said, not created: a code alone would follow nothing.
+     * template this site does not have is said, not created: a code alone would follow nothing. The values of its fields
+     * come with it; a file that says nothing of them, written before they existed, leaves the ones of the item.
      *
      * @param array<string, mixed> $key
      */
-    private function importTemplate(mixed $template, CatalogueItemType $type, int $id, array $key, ImportOptions $options, ImportReport $report): void
+    private function importTemplate(mixed $template, mixed $fields, CatalogueItemType $type, int $id, array $key, ImportOptions $options, ImportReport $report): void
     {
         if (null === $template) {
             return;
@@ -151,7 +153,34 @@ final readonly class CatalogueContentsStep
         }
 
         $this->itemTemplates->assign($type->value, $id, $template);
+
+        if (\is_array($fields)) {
+            $this->importFields($fields, $type, $id);
+        }
+
         null === $current ? $report->created('catalogue templates') : $report->replaced('catalogue templates');
+    }
+
+    /**
+     * @param array<mixed> $fields the values shared by the languages, and the ones of each under `translations`
+     */
+    private function importFields(array $fields, CatalogueItemType $type, int $id): void
+    {
+        $draft = ImportedFields::json($fields['draft'] ?? null);
+        $published = ImportedFields::json($fields['published'] ?? null);
+        // No language: the shared values alone, for an item that has no other.
+        $this->itemTemplates->overwriteFields($type->value, $id, '', new StoredItemFields($draft, null, $published));
+
+        foreach (\is_array($fields['translations'] ?? null) ? $fields['translations'] : [] as $locale => $values) {
+            if (\is_array($values)) {
+                $this->itemTemplates->overwriteFields($type->value, $id, (string) $locale, new StoredItemFields(
+                    $draft,
+                    ImportedFields::json($values['draft'] ?? null),
+                    $published,
+                    ImportedFields::json($values['published'] ?? null),
+                ));
+            }
+        }
     }
 
     /**

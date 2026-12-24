@@ -75,6 +75,12 @@ final readonly class ContentSubject
         return $this->document instanceof Document && !$this->document->isEmpty();
     }
 
+    /** Whether there is something to put online: a section, or the values of its fields where they wait for it. */
+    public function hasSomethingToPublish(): bool
+    {
+        return $this->hasContent() || true === $this->fields?->areToPublish();
+    }
+
     public function url(string $action): string
     {
         return $this->routes[$action] ?? throw new \LogicException(\sprintf('The content screen has no "%s" route.', $action));

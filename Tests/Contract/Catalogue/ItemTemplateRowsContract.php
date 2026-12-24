@@ -15,7 +15,9 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Contract\Catalogue;
 
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemFields;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemTemplate;
+use OpenStudio\CmsBundle\Page\Field\WrittenFields;
 
 /**
  * The contract of the storage of the page template of each catalogue item, written once and run with each adapter that
@@ -115,6 +117,100 @@ trait ItemTemplateRowsContract
         $this->templateRows()->assign('product', 900001, 'landing');
 
         self::assertSame(['2026-06-01 10:00:00', '2026-06-02 11:30:00'], $this->storedLinkDates('product', 900001));
+    }
+
+    public function testAnItemHoldsNoValueUntilItsDraftIsGivenSome(): void
+    {
+        $rows = $this->templateRows();
+
+        self::assertNull($rows->fieldsOf('product', 900001, 'fr_FR'), 'No template, no value to speak of.');
+
+        $rows->assign('product', 900001, 'recipe');
+
+        self::assertEquals(new StoredItemFields(), $rows->fieldsOf('product', 900001, 'fr_FR'));
+
+        $rows->saveDraftFields('product', 900001, 'fr_FR', new WrittenFields('{"serves":4}', '{"tip":"Chaud"}'));
+
+        self::assertEquals(new StoredItemFields('{"serves":4}', '{"tip":"Chaud"}'), $rows->fieldsOf('product', 900001, 'fr_FR'));
+        self::assertEquals(new StoredItemFields('{"serves":4}'), $rows->fieldsOf('product', 900001, 'en_US'), 'The shared values are the ones of every language.');
+        self::assertNull($rows->fieldsOf('category', 900001, 'fr_FR'));
+    }
+
+    public function testPublishingALanguagePutsOnlineItsValuesAndTheSharedOnes(): void
+    {
+        $rows = $this->templateRows();
+        $rows->assign('product', 900001, 'recipe');
+        $rows->saveDraftFields('product', 900001, 'fr_FR', new WrittenFields('{"serves":4}', '{"tip":"Chaud"}'));
+        $rows->saveDraftFields('product', 900001, 'en_US', new WrittenFields('{"serves":4}', '{"tip":"Hot"}'));
+
+        $rows->publishFields('product', 900001, 'fr_FR');
+        $rows->saveDraftFields('product', 900001, 'fr_FR', new WrittenFields('{"serves":6}', null));
+
+        self::assertEquals(new StoredItemFields('{"serves":6}', null, '{"serves":4}', '{"tip":"Chaud"}'), $rows->fieldsOf('product', 900001, 'fr_FR'), 'A draft saved since stays a draft.');
+        self::assertEquals(new StoredItemFields('{"serves":6}', '{"tip":"Hot"}', '{"serves":4}', null), $rows->fieldsOf('product', 900001, 'en_US'));
+
+        $rows->publishFields('product', 900001, 'fr_FR');
+
+        self::assertEquals(new StoredItemFields('{"serves":6}', null, '{"serves":6}', null), $rows->fieldsOf('product', 900001, 'fr_FR'), 'A value emptied goes offline.');
+    }
+
+    public function testEveryValueIsWrittenAtOnceByAnImportAndTheLanguagesAreNamed(): void
+    {
+        $rows = $this->templateRows();
+        $rows->assign('product', 900001, 'recipe');
+        self::assertSame([], $rows->fieldLocales('product', 900001));
+
+        $rows->overwriteFields('product', 900001, 'xx_XX', new StoredItemFields('{"serves":1}'));
+        self::assertSame([], $rows->fieldLocales('product', 900001), 'No value of its own, no language.');
+
+        $all = new StoredItemFields('{"serves":4}', '{"tip":"Chaud"}', '{"serves":2}', '{"tip":"Froid"}');
+        $rows->overwriteFields('product', 900001, 'fr_FR', $all);
+        $rows->overwriteFields('product', 900001, 'en_US', new StoredItemFields('{"serves":4}', null, '{"serves":2}', '{"tip":"Cold"}'));
+
+        self::assertEquals($all, $rows->fieldsOf('product', 900001, 'fr_FR'));
+        self::assertSame(['en_US', 'fr_FR'], $rows->fieldLocales('product', 900001));
+    }
+
+    public function testTheValuesStayUnderAnotherTemplateAndGoWithTheLink(): void
+    {
+        $rows = $this->templateRows();
+        $rows->assign('product', 900001, 'recipe');
+        $rows->assign('product', 900002, 'recipe');
+        $values = new StoredItemFields('{"serves":4}', '{"tip":"Chaud"}', '{"serves":2}', '{"tip":"Froid"}');
+        $rows->overwriteFields('product', 900001, 'fr_FR', $values);
+        $rows->overwriteFields('product', 900002, 'fr_FR', $values);
+
+        $rows->assign('product', 900001, 'landing');
+        self::assertEquals($values, $rows->fieldsOf('product', 900001, 'fr_FR'));
+
+        $rows->removeOfItem('product', 900001);
+        $rows->assign('product', 900001, 'recipe');
+        self::assertEquals(new StoredItemFields(), $rows->fieldsOf('product', 900001, 'fr_FR'));
+        self::assertSame([], $rows->fieldLocales('product', 900001));
+        self::assertEquals($values, $rows->fieldsOf('product', 900002, 'fr_FR'));
+    }
+
+    public function testAnItemWithoutATemplateIsRefusedValuesAndHasNoneToPublish(): void
+    {
+        $this->templateRows()->publishFields('product', 900001, 'fr_FR');
+        self::assertNull($this->templateRows()->pageTypeOf('product', 900001));
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('follows no page template');
+
+        $this->templateRows()->saveDraftFields('product', 900001, 'fr_FR', new WrittenFields('{"serves":4}', null));
+    }
+
+    public function testTheValuesMoveNoDateOfTheLink(): void
+    {
+        self::mockTime('2026-06-01 10:00:00');
+        $this->templateRows()->assign('product', 900001, 'recipe');
+
+        self::mockTime('2026-06-02 11:30:00');
+        $this->templateRows()->saveDraftFields('product', 900001, 'fr_FR', new WrittenFields('{"serves":4}', '{"tip":"Chaud"}'));
+        $this->templateRows()->publishFields('product', 900001, 'fr_FR');
+
+        self::assertSame(['2026-06-01 10:00:00', '2026-06-01 10:00:00'], $this->storedLinkDates('product', 900001));
     }
 
     /**

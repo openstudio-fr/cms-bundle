@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Catalogue\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\ItemFieldValues;
 use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemContent;
 use OpenStudio\CmsBundle\Content\Document;
 
@@ -28,17 +29,17 @@ enum ItemContentStatus: string
     case Published = 'published';
     case ModifiedSincePublish = 'modified';
 
-    public static function resolve(?StoredItemContent $content): self
+    public static function resolve(?StoredItemContent $content, ?ItemFieldValues $fields = null): self
     {
         if (null === $content?->publishedAt) {
             $draft = Document::fromJson($content?->draftDocument);
 
-            return null === $draft || $draft->isEmpty() ? self::Empty : self::Draft;
+            return (null === $draft || $draft->isEmpty()) && true !== $fields?->isFilled() ? self::Empty : self::Draft;
         }
 
         $draftUpdatedAt = $content->updatedAt;
 
-        if (null !== $draftUpdatedAt && $draftUpdatedAt > $content->publishedAt) {
+        if (true === $fields?->isModified() || (null !== $draftUpdatedAt && $draftUpdatedAt > $content->publishedAt)) {
             return self::ModifiedSincePublish;
         }
 

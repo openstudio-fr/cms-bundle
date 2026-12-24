@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\Tests\Integration\ImportExport;
 
+use OpenStudio\CmsBundle\Catalogue\Storage\StoredItemFields;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
@@ -91,6 +92,55 @@ final class ItemTemplateRoundTripTest extends CmsIntegrationTestCase
         $this->import($this->file('TEMPLATE-TRIP-C', null), new ImportOptions(replace: true));
 
         self::assertSame(self::TYPE, $this->templates()->pageTypeOf('product', $id), 'A file that names no template takes none away.');
+    }
+
+    public function testTheValuesOfTheFieldsComeBackDraftAndOnlineInEveryLanguage(): void
+    {
+        $id = $this->product('TEMPLATE-TRIP-E');
+        $this->typeWriter()->add(self::TYPE);
+        $this->templates()->assign('product', $id, self::TYPE);
+        $french = new StoredItemFields('{"serves":4}', '{"tip":"Chaud"}', '{"serves":2.0}', '{"tip":"Froid"}');
+        $english = new StoredItemFields('{"serves":4}', '{"tip":"Hot"}', '{"serves":2.0}', null);
+        $this->templates()->overwriteFields('product', $id, 'fr_FR', $french);
+        $this->templates()->overwriteFields('product', $id, 'en_US', $english);
+
+        $entry = $this->entryOf($this->getService(SiteExporter::class)->export(), 'TEMPLATE-TRIP-E');
+        // As the file is read back: through JSON.
+        $entry = json_decode(json_encode($entry, \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR), true, 512, \JSON_THROW_ON_ERROR);
+        $this->templates()->removeOfItem('product', $id);
+        $file = ['catalogue_contents' => [$entry]] + $this->file('TEMPLATE-TRIP-E', self::TYPE);
+
+        $this->import($file);
+
+        self::assertEquals($french, $this->templates()->fieldsOf('product', $id, 'fr_FR'));
+        self::assertEquals($english, $this->templates()->fieldsOf('product', $id, 'en_US'));
+
+        $this->templates()->overwriteFields('product', $id, 'fr_FR', $mine = new StoredItemFields('{"serves":9}', null, null, null));
+        $this->import($file);
+        self::assertEquals($mine, $this->templates()->fieldsOf('product', $id, 'fr_FR'), 'Kept with the template, unless the import replaces.');
+
+        unset($file['catalogue_contents'][0]['fields']);
+        $this->import($file, new ImportOptions(replace: true));
+        self::assertEquals($mine, $this->templates()->fieldsOf('product', $id, 'fr_FR'), 'A file that says nothing of the values changes none.');
+
+        $file['catalogue_contents'][0]['fields'] = $entry['fields'];
+        $this->import($file, new ImportOptions(replace: true));
+        self::assertEquals($french, $this->templates()->fieldsOf('product', $id, 'fr_FR'));
+    }
+
+    public function testValuesSharedByTheLanguagesTravelAlone(): void
+    {
+        $id = $this->product('TEMPLATE-TRIP-F');
+        $this->typeWriter()->add(self::TYPE);
+        $this->templates()->assign('product', $id, self::TYPE);
+        $this->templates()->overwriteFields('product', $id, 'fr_FR', $shared = new StoredItemFields('{"serves":4}'));
+        $entry = $this->entryOf($this->getService(SiteExporter::class)->export(), 'TEMPLATE-TRIP-F');
+        $this->templates()->removeOfItem('product', $id);
+
+        $this->import(['catalogue_contents' => [$entry]] + $this->file('TEMPLATE-TRIP-F', self::TYPE));
+
+        self::assertEquals($shared, $this->templates()->fieldsOf('product', $id, 'fr_FR'));
+        self::assertSame([], $this->templates()->fieldLocales('product', $id));
     }
 
     public function testATemplateThisSiteDoesNotHaveIsLeftOutAndSaid(): void

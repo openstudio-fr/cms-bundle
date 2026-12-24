@@ -98,7 +98,7 @@ The demonstration host does the same in [`demo/src/Place/ProbePlaceWriter.php`](
 | `theme_hook` | [`src/Symfony/Twig/PlacesExtension.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Twig/PlacesExtension.php) |
 | `ai_provenance_attributes` | [`src/Symfony/Twig/ProvenanceExtension.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Twig/ProvenanceExtension.php) |
 
-`cms_item_content` (the content of a catalogue item) exists on Thelia only. `absolute_url()` and `ux_icon()`, which some Thelia templates call, are not provided by the bundle on Symfony (step 6).
+`cms_item_content` and `cms_item_fields` (the content of a catalogue item, and the fields of its page template) exist on Thelia only. `absolute_url()` and `ux_icon()`, which some Thelia templates call, are not provided by the bundle on Symfony (step 6).
 
 !!! note "To be written"
     The signature and return value of each function, with an example. Source: the methods each `TwigFunction` points to, and the cases of [`demo/tests/Twig/CmsFunctionsTest.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/tests/Twig/CmsFunctionsTest.php).

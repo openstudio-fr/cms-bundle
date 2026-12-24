@@ -2281,4 +2281,7 @@ return [
     'The model no longer fits the sections the site offers: nothing was changed.' => 'The model no longer fits the sections the site offers: nothing was changed.',
     'content started from the model' => 'content started from the model',
     'The generator reads the brief of the template %type% first: write here what is particular to this content.' => 'The generator reads the brief of the template %type% first: write here what is particular to this content.',
+    'The fields are saved. They go online with the next publication.' => 'The fields are saved. They go online with the next publication.',
+    'These values go online with the next publication. The ones that are the same in every language then change in every language that is online.' => 'These values go online with the next publication. The ones that are the same in every language then change in every language that is online.',
+    'Another template keeps the values of the fields it also has; "No template" deletes them all.' => 'Another template keeps the values of the fields it also has; "No template" deletes them all.',
 ];
