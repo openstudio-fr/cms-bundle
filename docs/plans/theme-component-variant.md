@@ -1,6 +1,6 @@
 # Plan: a variant of a component of the theme
 
-Status: written 2026-12-23, not started. Read on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
+Status: lot 1 done on 2026-12-24, lots 2 and 3 to do. Written 2026-12-23 on `main` at 3c296155 (bundle 1.2.0, module 3.1.3).
 Will be recorded as an ADR that builds on ADR 15 (a component of the site draws another by its code) and
 ADR 16 (a called component reads the stored values of its caller).
 
@@ -93,7 +93,10 @@ cannot meet is to be answered by saying so. The request for any other component 
 component lists its variants, from the callers already known (`callers`).
 
 **Styles.** Flexy puts most of its component styles in `@layer components`, and rules outside any layer win
-over them. To confirm in a browser in lot 1, on one component inside a layer and one outside, before lot 2.
+over them. Confirmed in Chromium on 2026-12-24 at 1440 and 390 px, on the review card, the reviews and the rating: a variant
+is drawn with the same colours, sizes and positions as its source, and its rules win over those of the theme, inside a layer
+or outside, since they are held to the class of the variant as well. Every component Flexy offers has its rules in a layer,
+except two rules of `Layouts:Subheader:Base`, which has no variant.
 
 ## Known limits
 

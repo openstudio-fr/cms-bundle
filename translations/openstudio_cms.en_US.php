@@ -2284,4 +2284,13 @@ return [
     'The fields are saved. They go online with the next publication.' => 'The fields are saved. They go online with the next publication.',
     'These values go online with the next publication. The ones that are the same in every language then change in every language that is online.' => 'These values go online with the next publication. The ones that are the same in every language then change in every language that is online.',
     'Another template keeps the values of the fields it also has; "No template" deletes them all.' => 'Another template keeps the values of the fields it also has; "No template" deletes them all.',
+    'This component cannot have a variant: a component of the site cannot hold the value of %s.' => 'This component cannot have a variant: a component of the site cannot hold the value of %s.',
+    'This component cannot have a variant: a component of the site has from 1 to 20 props.' => 'This component cannot have a variant: a component of the site has from 1 to 20 props.',
+    'This component is no longer offered: a variant would draw nothing. Offer it again to make one.' => 'This component is no longer offered: a variant would draw nothing. Offer it again to make one.',
+    '"%label%" is a variant of "%source%", kept as a prototype: ask it a change, then keep it for the whole site.' => '"%label%" is a variant of "%source%", kept as a prototype: ask it a change, then keep it for the whole site.',
+    '"%label%" is drawn by %components%, which now draw nothing in its place.' => '"%label%" is drawn by %components%, which now draw nothing in its place.',
+    '"%label%" is drawn by %components%, which will draw nothing in its place. Put it away?' => '"%label%" is drawn by %components%, which will draw nothing in its place. Put it away?',
+    'Draws' => 'Draws',
+    'not offered: nothing is drawn in its place' => 'not offered: nothing is drawn in its place',
+    'A new component that draws this one, with the same props, to give it styles of its own or something around it. The theme keeps what is inside. It is a prototype until you keep it for the whole site; this one does not change.' => 'A new component that draws this one, with the same props, to give it styles of its own or something around it. The theme keeps what is inside. It is a prototype until you keep it for the whole site; this one does not change.',
 ];

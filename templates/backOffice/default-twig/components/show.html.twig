@@ -85,6 +85,13 @@
                         <span class="visually-hidden">{{ 'See it in the showcase'|trans({}, 'openstudio_cms') }}</span>
                     </a>
                 {% endif %}
+                {%- if may_vary %}
+
+                    <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-testid="cms-theme-component-variant-open"
+                            {%- if variant_refusal %} disabled aria-describedby="cms-theme-component-variant-refusal"{% else %} command="show-modal" commandfor="cms-theme-component-variant" data-cms-dialog-open{% endif %}>
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ 'Make a variant'|trans({}, 'openstudio_cms') }}
+                    </button>
+                {%- endif %}
                 {% if component and prototype and may_make %}
                     <form method="post" action="{{ path('admin.cms.components.site.promote', { component: component.code }) }}" data-testid="cms-site-component-promote">
                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
@@ -113,6 +120,15 @@
                             {% if callers is not empty %}
                                 <p class="text-muted small mb-0 mt-1" data-testid="cms-site-component-callers">{{ 'Drawn by'|trans({}, 'openstudio_cms') }} {% for caller in callers %}<a href="{{ path('admin.cms.components.show', { name: 'Site:' ~ caller.code }) }}">{{ caller.label }}</a>{{ not loop.last ? ', ' }}{% endfor %}</p>
                             {% endif %}
+                            {%- if draws is not empty %}
+
+                                <p class="text-muted small mb-0 mt-1" data-testid="cms-site-component-draws">{{ 'Draws'|trans({}, 'openstudio_cms') }} {% for drawn in draws %}{% if drawn.known %}<a href="{{ path('admin.cms.components.show', { name: drawn.name }) }}">{{ drawn.label }}</a>{% else %}<code>{{ drawn.name }}</code>{% endif %}{% if not drawn.offered %} <span class="text-danger">({{ 'not offered: nothing is drawn in its place'|trans({}, 'openstudio_cms') }})</span>{% endif %}{{ not loop.last ? ', ' }}{% endfor %}</p>
+                            {%- endif %}
+                            {%- if may_vary and variant_refusal %}
+
+                                {# Shown, not only said on hover: a disabled button takes neither the focus nor a tooltip. #}
+                                <p class="small mb-0 mt-1" id="cms-theme-component-variant-refusal" data-testid="cms-theme-component-variant-refusal">{{ variant_refusal }}</p>
+                            {%- endif %}
                         </div>
                         {% if managed %}
                             <button type="button" class="btn btn-sm btn-outline-secondary" command="show-modal" commandfor="cms-component-settings" data-cms-dialog-open
@@ -297,15 +313,7 @@
                     <form method="post" action="{{ path('admin.cms.components.site.copy', { component: component.code }) }}" data-testid="cms-site-component-copy">
                         <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
                         <p class="text-muted small">{{ 'A new component that starts from this one, with its template, styles and props. It is a prototype until you keep it for the whole site; this one does not change.'|trans({}, 'openstudio_cms') }}</p>
-                        <div class="mb-2">
-                            <label class="form-label small" for="cms-site-component-copy-code">{{ 'Code'|trans({}, 'openstudio_cms') }}</label>
-                            <input class="form-control form-control-sm" id="cms-site-component-copy-code" name="code" required pattern="[A-Z][A-Za-z0-9]{1,39}" maxlength="40" placeholder="{{ component.code }}Dark" aria-describedby="cms-site-component-copy-code-help">
-                            <div class="form-text" id="cms-site-component-copy-code-help">{{ 'In PascalCase, such as PriceTableDark. It cannot be changed afterwards.'|trans({}, 'openstudio_cms') }}</div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small" for="cms-site-component-copy-label">{{ 'Label'|trans({}, 'openstudio_cms') }}</label>
-                            <input class="form-control form-control-sm" id="cms-site-component-copy-label" name="label" required maxlength="120" value="{{ component.label }}">
-                        </div>
+                        {{ include('@OpenStudioCms/backOffice/default-twig/components/_variant_fields.html.twig', { prefix: 'cms-site-component-copy', code_example: component.code ~ 'Dark', label: component.label }, with_context = false) }}
                         <button class="btn btn-sm btn-outline-primary" type="submit">
                             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ 'Make the variant'|trans({}, 'openstudio_cms') }}
                         </button>
@@ -351,6 +359,32 @@
         </dialog>
     {% endif %}
 
+    {% if may_vary and not variant_refusal -%}
+        <dialog class="cms-content__edit" id="cms-theme-component-variant" aria-labelledby="cms-theme-component-variant-title" data-testid="cms-theme-component-variant">
+            <div class="cms-content__add-head">
+                <div>
+                    <h2 class="cms-content__heading mb-0" id="cms-theme-component-variant-title">{{ 'Make a variant'|trans({}, 'openstudio_cms') }}</h2>
+                    <div class="text-muted small">{{ label }} &middot; <code>{{ name }}</code></div>
+                </div>
+                <form method="dialog">
+                    <button type="submit" class="btn-close" aria-label="{{ 'Close'|trans({}, 'openstudio_cms') }}"></button>
+                </form>
+            </div>
+
+            <section class="cms-content__section">
+                <form method="post" action="{{ path('admin.cms.components.site.variant') }}" data-testid="cms-theme-component-variant-form">
+                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                    <input type="hidden" name="component" value="{{ name }}">
+                    <p class="text-muted small">{{ 'A new component that draws this one, with the same props, to give it styles of its own or something around it. The theme keeps what is inside. It is a prototype until you keep it for the whole site; this one does not change.'|trans({}, 'openstudio_cms') }}</p>
+                    {{ include('@OpenStudioCms/backOffice/default-twig/components/_variant_fields.html.twig', { prefix: 'cms-theme-component-variant', code_example: name|split(':')|slice(-2, 1)|first ~ 'Dark', label: label }, with_context = false) }}
+                    <button class="btn btn-sm btn-outline-primary" type="submit">
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ 'Make the variant'|trans({}, 'openstudio_cms') }}
+                    </button>
+                </form>
+            </section>
+        </dialog>
+
+    {% endif -%}
     {# Add to a page: the page and the language join the values typed, posted
        with the form of the controls (`form`). #}
     {% if controls and may_add_to_page %}

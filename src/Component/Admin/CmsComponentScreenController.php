@@ -23,6 +23,8 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Site\SitePropRows;
+use OpenStudio\CmsBundle\Content\Site\ThemeComponentVariants;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
 use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
@@ -37,6 +39,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
 /**
@@ -69,6 +72,8 @@ final readonly class CmsComponentScreenController
         private PreviewWidths $previewWidths,
         private ToolkitAddresses $toolkit,
         private AdminAssets $assets,
+        private ThemeComponentVariants $variants,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -111,6 +116,9 @@ final readonly class CmsComponentScreenController
             'history' => [],
             'in_place' => null,
             'callers' => [],
+            'draws' => [],
+            'may_vary' => false,
+            'variant_refusal' => null,
             'may_make' => false,
             'may_ask' => false,
             // A page takes the component when the site offers it to the pages and
@@ -138,11 +146,47 @@ final readonly class CmsComponentScreenController
                 // The call whose version is in place, marked in the history.
                 'in_place' => $this->components->generationOf($code),
                 'callers' => $this->callers->of($code),
+                'draws' => $this->drawnBy($definition),
                 'may_make' => $this->permission->mayMake(),
                 'may_ask' => $this->permission->mayAsk(),
             ] + $parameters;
         }
 
+        if ($definition instanceof ThemeComponentSection) {
+            $parameters = [
+                'callers' => $this->callers->of($name),
+                'may_vary' => $this->permission->mayMake(),
+                'variant_refusal' => $this->variantRefusal($definition, $offeredToPages),
+            ] + $parameters;
+        }
+
         return new Response($this->twig->render('@OpenStudioCms/backOffice/default-twig/components/show.html.twig', $parameters));
+    }
+
+    /**
+     * Why no variant can be made, said before a code is typed: a component put
+     * away draws nothing inside another.
+     */
+    private function variantRefusal(ThemeComponentSection $component, bool $offered): ?string
+    {
+        if (!$offered) {
+            return $this->support->translate('This component is no longer offered: a variant would draw nothing. Offer it again to make one.');
+        }
+
+        return $this->variants->refusal($component)?->trans($this->translator);
+    }
+
+    /**
+     * @return list<array{name: string, label: string, known: bool, offered: bool}> the components that one draws
+     */
+    private function drawnBy(SiteComponentSection $section): array
+    {
+        $offered = $this->catalog->offered();
+
+        return array_map(function (string $name) use ($offered): array {
+            $drawn = $this->catalog->find($name);
+
+            return ['name' => $name, 'label' => $drawn?->label() ?? $name, 'known' => null !== $drawn, 'offered' => isset($offered[$name])];
+        }, $this->callers->drawnBy($section->component));
     }
 }

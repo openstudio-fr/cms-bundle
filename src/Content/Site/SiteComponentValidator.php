@@ -17,6 +17,8 @@ namespace OpenStudio\CmsBundle\Content\Site;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Content\PropSchema;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use Twig\Error\Error;
 
 /**
  * Says whether a component written by the model can be kept, and gives it
@@ -140,7 +142,7 @@ final readonly class SiteComponentValidator
         $kept = new SiteComponent($component->code, trim($component->label), trim($component->description), $component->props, $sample, $component->template, $css, $component->provenance);
         \assert(null !== $schema);
 
-        if ('' === (new SiteComponentSection($kept, $schema, $this->renderer))->render($sample, 'en_US')) {
+        if ('' === (new SiteComponentSection($kept, $schema, $this->renderer))->render($sample, 'en_US') && !$this->drawsWhatTheShopLacks($kept)) {
             throw InvalidSiteComponentException::because(['The sample draws nothing: it is what the toolkit and the generator are shown, so it fills the component.']);
         }
 
@@ -225,6 +227,33 @@ final readonly class SiteComponentValidator
         }
 
         return $problems;
+    }
+
+    /**
+     * Whether a component of the theme that one draws shows nothing with its
+     * own example either: a card of a product the shop does not have. What it
+     * shows is up to the shop, and no fault of the sample.
+     */
+    private function drawsWhatTheShopLacks(SiteComponent $component): bool
+    {
+        foreach ($this->renderer->nesting($component->template) as $call) {
+            $drawn = $this->sections?->find($call->name());
+
+            if (!$drawn instanceof ThemeComponentSection) {
+                continue;
+            }
+
+            try {
+                if ('' === trim($drawn->render($drawn->normalizeProps($drawn->sample()), 'en_US'))) {
+                    return true;
+                }
+            } catch (InvalidDocumentException|Error) {
+                // A theme may fail on a record that is not there, rather than draw nothing.
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

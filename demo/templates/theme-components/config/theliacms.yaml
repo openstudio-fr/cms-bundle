@@ -1,0 +1,9 @@
+sections:
+    components:
+        - Molecules:Stars:Base
+        - Layouts:Trail:Base
+
+    examples:
+        Molecules:Stars:Base:
+            average: '4.5'
+            maxScore: '5'
