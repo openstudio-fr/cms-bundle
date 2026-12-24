@@ -29,6 +29,7 @@ use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
 use OpenStudio\CmsBundle\Symfony\Settings\DbalSettingStore;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\ComponentScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\ThemeComponentVariantContract;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -46,6 +47,7 @@ final class ComponentScreenTest extends WebTestCase
 {
     use ComponentScreenContract;
     use ScreenHost;
+    use ThemeComponentVariantContract;
 
     /** What the generator draws on a screen of the components, in any state of the host. */
     private const string GENERATOR = '//form[contains(@action, "/site/generate")] | //*[@data-testid="cms-components-new"] | //*[@data-testid="cms-site-component-change"] | //*[@data-testid="cms-site-component-request"] | //*[@data-testid="cms-site-component-unavailable"] | //*[@data-testid="cms-site-component-not-allowed"]';
@@ -59,8 +61,9 @@ final class ComponentScreenTest extends WebTestCase
     protected function tearDown(): void
     {
         $this->clean();
-        unset($_SERVER['DEMO_GENERATOR_AVAILABLE'], $_ENV['DEMO_GENERATOR_AVAILABLE']);
+        unset($_SERVER['DEMO_GENERATOR_AVAILABLE'], $_ENV['DEMO_GENERATOR_AVAILABLE'], $_SERVER['DEMO_THEME_COMPONENTS'], $_ENV['DEMO_THEME_COMPONENTS']);
         putenv('DEMO_GENERATOR_AVAILABLE');
+        putenv('DEMO_THEME_COMPONENTS');
 
         parent::tearDown();
     }
@@ -176,6 +179,29 @@ final class ComponentScreenTest extends WebTestCase
         ][$key] ?? throw new \LogicException('No user of the demonstration holds only '.$key.'.');
 
         $this->client->loginUser(new InMemoryUser($name, str_starts_with($name, 'editor') ? 'editor' : 'viewer', $roles), 'main');
+    }
+
+    protected function aThemeComponent(): string
+    {
+        $this->startWithAThemeThatOpensComponents();
+
+        return 'Molecules:Stars:Base';
+    }
+
+    protected function aThemeComponentWithoutVariant(): array
+    {
+        $this->startWithAThemeThatOpensComponents();
+
+        return ['Layouts:Trail:Base', 'links'];
+    }
+
+    private function startWithAThemeThatOpensComponents(): void
+    {
+        self::ensureKernelShutdown();
+        $_SERVER['DEMO_THEME_COMPONENTS'] = $_ENV['DEMO_THEME_COMPONENTS'] = '1';
+        putenv('DEMO_THEME_COMPONENTS=1');
+        $this->startScreenHost();
+        $this->clean();
     }
 
     protected function browseAsAnonymous(): void

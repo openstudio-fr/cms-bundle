@@ -19,6 +19,8 @@ use OpenStudio\CmsBundle\Content\Partial\PartialSection;
 use OpenStudio\CmsBundle\Content\SectionAvailability;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\SectionDefinitionInterface;
+use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\Content\Site\SiteComponentCallers;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentSection;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
@@ -58,6 +60,7 @@ final readonly class CmsComponentAdminController
         private SectionUsageFinder $usage,
         private SiteComponentPermission $permission,
         private ToolkitAddresses $toolkit,
+        private SiteComponentCallers $callers,
     ) {
     }
 
@@ -65,6 +68,7 @@ final readonly class CmsComponentAdminController
     public function list(): Response
     {
         $pageCounts = $this->usage->pageCounts();
+        $callers = $this->callers->byDrawnName();
         $components = [];
 
         foreach ($this->catalog->all() as $name => $definition) {
@@ -79,6 +83,8 @@ final readonly class CmsComponentAdminController
                 'origin' => self::origin($definition),
                 'prototype' => $prototype,
                 'pages' => $pageCounts[$name] ?? 0,
+                // Named before the switch is used: they draw nothing in its place once it is off.
+                'callers' => self::labels($callers[$name] ?? []),
                 'offered' => !$prototype && ($this->availability->isOffered($name) || !$this->availability->canBeDisabled($name)),
                 'may_disable' => !$prototype && $this->availability->canBeDisabled($name),
                 'show_url' => $this->urls->generate('admin.cms.components.show', ['name' => $name]),
@@ -138,7 +144,19 @@ final readonly class CmsComponentAdminController
             ['%label%' => $definition->label()],
         ));
 
+        if (!$offered && [] !== $callers = $this->callers->byDrawnName()[$name] ?? []) {
+            $this->support->flash($request, 'warning', $this->support->translate('"%label%" is drawn by %components%, which now draw nothing in its place.', ['%label%' => $definition->label(), '%components%' => self::labels($callers)]));
+        }
+
         return $this->support->redirect('admin.cms.components.list');
+    }
+
+    /**
+     * @param list<SiteComponent> $components
+     */
+    private static function labels(array $components): string
+    {
+        return implode(', ', array_map(static fn (SiteComponent $component): string => $component->label, $components));
     }
 
     private static function origin(SectionDefinitionInterface $definition): string

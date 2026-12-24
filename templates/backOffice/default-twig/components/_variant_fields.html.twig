@@ -1,0 +1,10 @@
+{# The code and the label of a variant, of a component of the site or of the theme. #}
+<div class="mb-2">
+                            <label class="form-label small" for="{{ prefix }}-code">{{ 'Code'|trans({}, 'openstudio_cms') }}</label>
+                            <input class="form-control form-control-sm" id="{{ prefix }}-code" name="code" required pattern="[A-Z][A-Za-z0-9]{1,39}" maxlength="40" placeholder="{{ code_example }}" aria-describedby="{{ prefix }}-code-help">
+                            <div class="form-text" id="{{ prefix }}-code-help">{{ 'In PascalCase, such as PriceTableDark. It cannot be changed afterwards.'|trans({}, 'openstudio_cms') }}</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small" for="{{ prefix }}-label">{{ 'Label'|trans({}, 'openstudio_cms') }}</label>
+                            <input class="form-control form-control-sm" id="{{ prefix }}-label" name="label" required maxlength="120" value="{{ label }}">
+                        </div>

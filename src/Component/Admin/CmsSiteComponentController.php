@@ -27,6 +27,8 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentUsage;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentValidator;
 use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Content\Site\SitePropRows;
+use OpenStudio\CmsBundle\Content\Site\ThemeComponentVariants;
+use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Generation\Admin\CostWording;
 use OpenStudio\CmsBundle\Generation\Admin\PreviewWidths;
 use OpenStudio\CmsBundle\Generation\Admin\TypedComponentProps;
@@ -93,6 +95,7 @@ final readonly class CmsSiteComponentController
         private AdminAssets $assets,
         private Languages $languages,
         private CostWording $costs,
+        private ThemeComponentVariants $variants,
     ) {
     }
 
@@ -287,6 +290,47 @@ final readonly class CmsSiteComponentController
         ));
 
         return $this->support->redirect('admin.cms.components.show', ['name' => 'Site:'.$copy->code]);
+    }
+
+    /**
+     * A variant of a component of the theme: a prototype that draws it with
+     * the same props and the same example, without a call to the generator.
+     * The name travels in the body: the one of the theme holds colons.
+     */
+    #[Route('/variant', name: 'variant', methods: ['POST'])]
+    public function variant(Request $request): Response
+    {
+        $this->denyUnlessMayMake();
+
+        $source = $this->catalog->find((string) $request->request->get('component', ''));
+
+        if (!$source instanceof ThemeComponentSection) {
+            throw new NotFoundHttpException();
+        }
+
+        $screen = $this->support->redirect('admin.cms.components.show', ['name' => $source->name()]);
+
+        if (null !== $refusal = $this->variants->refusal($source)) {
+            $this->support->flash($request, 'danger', $refusal->trans($this->translator));
+
+            return $screen;
+        }
+
+        try {
+            $variant = $this->validator->validate($this->variants->of($source, trim((string) $request->request->get('code', '')), trim((string) $request->request->get('label', ''))));
+            $this->components->save($variant, SiteComponentRepository::STATUS_DRAFT);
+        } catch (InvalidSiteComponentException $exception) {
+            $this->support->flash($request, 'danger', implode(' ', $exception->problems));
+
+            return $screen;
+        }
+
+        $this->support->flash($request, 'success', $this->support->translate(
+            '"%label%" is a variant of "%source%", kept as a prototype: ask it a change, then keep it for the whole site.',
+            ['%label%' => $variant->label, '%source%' => $source->label()],
+        ));
+
+        return $this->support->redirect('admin.cms.components.show', ['name' => $variant->name()]);
     }
 
     /**

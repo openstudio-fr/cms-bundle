@@ -72,6 +72,10 @@
                                 <span data-testid="cms-component-origin-{{ component.name }}" class="me-1 {{ style.text }}" title="{{ style.label }}"><i class="bi {{ style.icon }}" aria-hidden="true"></i><span class="visually-hidden">{{ style.label }}</span></span><span class="fw-medium">{{ component.label }}</span>
                                 <div class="text-muted small"><code>{{ component.name }}</code></div>
                                 {% if component.description %}<div class="text-muted small text-wrap">{{ component.description }}</div>{% endif %}
+                                {%- if component.callers %}
+
+                                <div class="text-muted small text-wrap" data-testid="cms-component-callers-{{ component.name }}">{{ 'Drawn by'|trans({}, 'openstudio_cms') }} {{ component.callers }}</div>
+                                {%- endif %}
                             </td>
                             <td class="text-end" data-testid="cms-component-pages-{{ component.name }}" data-pages="{{ component.pages }}">
                                 {% if component.pages > 0 %}
@@ -100,7 +104,7 @@
                                         <input type="hidden" name="component" value="{{ component.name }}">
                                         <input type="hidden" name="offered" value="{{ component.offered ? '0' : '1' }}">
                                         <div class="form-check form-switch d-inline-flex align-items-center gap-1 ps-0 mb-0">
-                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch"{% if component.offered %} checked{% endif %} aria-label="{{ 'Offered to the generator'|trans({}, 'openstudio_cms') }}" data-testid="cms-component-toggle-{{ component.name }}" onchange="this.form.submit()">
+                                            <input class="form-check-input ms-0 mt-0" type="checkbox" role="switch"{% if component.offered %} checked{% endif %} aria-label="{{ 'Offered to the generator'|trans({}, 'openstudio_cms') }}" data-testid="cms-component-toggle-{{ component.name }}" onchange="{% if component.offered and component.callers %}if (!confirm('{{ '"%label%" is drawn by %components%, which will draw nothing in its place. Put it away?'|trans({ '%label%': component.label, '%components%': component.callers }, 'openstudio_cms')|e('js') }}')) { this.checked = true; return; } {% endif %}this.form.submit()">
                                         </div>
                                         <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">{{ component.offered ? 'Disable'|trans({}, 'openstudio_cms') : 'Enable'|trans({}, 'openstudio_cms') }}</button></noscript>
                                     </form>

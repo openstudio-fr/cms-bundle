@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Content\PropSchema;
 
 /**
  * The components of the site that draw another with `cms_component`
- * (ADR 15), and what a new version of the one they draw would do to them:
+ * (ADR 15) or one of the theme (ADR 16), and what a new version of the one they draw would do to them:
  * a component another draws is not deleted, and a version that no longer
  * takes what a caller passes is not kept.
  */
@@ -32,6 +32,8 @@ final readonly class SiteComponentCallers
     }
 
     /**
+     * @param string $code the code of a component of the site, or the catalogue name of one of the theme
+     *
      * @return list<SiteComponent> the components, prototypes included, whose template draws that one, by code
      */
     public function of(string $code): array
@@ -40,6 +42,33 @@ final readonly class SiteComponentCallers
             $this->components->all(),
             fn (SiteComponent $component): bool => $component->code !== $code && [] !== $this->callsTo($component, $code),
         ));
+    }
+
+    /**
+     * The components, prototypes included, that draw each one, by the name the
+     * catalogue gives what they draw: a component of the site or of the theme.
+     *
+     * @return array<string, list<SiteComponent>>
+     */
+    public function byDrawnName(): array
+    {
+        $callers = [];
+
+        foreach ($this->components->all() as $component) {
+            foreach ($this->drawnBy($component) as $name) {
+                $callers[$name][] = $component;
+            }
+        }
+
+        return $callers;
+    }
+
+    /**
+     * @return list<string> the catalogue names of the components that one draws, the heading of the site left out
+     */
+    public function drawnBy(SiteComponent $component): array
+    {
+        return array_values(array_unique(array_map(static fn (SiteComponentCall $call): string => $call->name(), $this->renderer->nesting($component->template))));
     }
 
     /**

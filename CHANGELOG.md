@@ -8,6 +8,19 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- "Make a variant" on the screen of a component of the theme: a component of the site that draws it, with the same props and
+  the same example, as a prototype and without a call to the generator. It is made to be given styles of its own or something
+  around it; the theme keeps what is inside. A component with a prop that a component of the site cannot hold (a JSON value, a
+  list of plain texts, a list of more than 24 rows) has none, and its screen names the prop.
+- A component of the site names the components it draws, and one of the theme the components that draw it, on their screens and
+  in the list. Putting a component away names, before and after, the ones that will draw nothing in its place.
+
+### Fixed
+
+- A picture a component of the site hands to another with `cms_component()` keeps the framing its editor chose.
+
 ## [1.4.0] - 2026-12-24
 
 A catalogue item follows a page template, as a page does (ADR 24). A Thelia site needs `thelia/cms-module` 3.3.0, which

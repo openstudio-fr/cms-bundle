@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Content\Site;
 
 use OpenStudio\CmsBundle\Content\HeadingSection;
+use OpenStudio\CmsBundle\Content\ImageFraming;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Log\LogPrefix;
@@ -309,6 +310,15 @@ final class SiteTemplateRenderer
 
         foreach (\is_array($props) ? $props : [] as $key => $prop) {
             $values[$key] = $this->stored[$prop] ?? null;
+        }
+
+        // The part its editor keeps of a picture goes with the picture.
+        foreach ($section->schema()->props as $framing) {
+            $image = ImageFraming::imageOf($framing);
+
+            if (null !== $image && \is_array($props) && isset($props[$image]) && !\array_key_exists($framing->name, $values)) {
+                $values[$framing->name] = $this->stored[$props[$image].substr($framing->name, \strlen($image))] ?? null;
+            }
         }
 
         $declared = array_map(static fn (Prop $prop): string => $prop->name, $section->schema()->props);
