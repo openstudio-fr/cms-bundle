@@ -130,6 +130,14 @@ otherwise, these rules win." They are read for every request on a page of
 the type (brief, change, section, translation), like a skill only that type
 loads; a type without instructions leaves the message as it was.
 
+A catalogue item that follows a page template
+([ADR 24](adr/0024-a-catalogue-item-follows-a-page-template.md)) gets the same
+block, worded for the item: "The template this product follows". It asks to
+leave out a section that would only repeat what the page of the item shows. The
+fields are asked as for a page, and their values are saved in the draft: they go
+online with the publication of the item. An item with no template leaves the
+message as it was.
+
 The answer is constrained by a structured output (a schema handed to the AI
 layer, which checks the answer against it) to the envelope of a document: a list of sections, each naming a component of the catalogue
 (an enum) and carrying its props as a JSON object written as a string. The
@@ -798,7 +806,7 @@ php Thelia thelia_cms:generate --page 12 --locale fr_FR --brief brief.md --effor
 The brief is a text or the path of a file. `--revise` reads it as a change on
 the document the page holds; `--dry-run` prints the document and saves
 nothing. `--item <type>:<id>` writes the document of a product, a category, a
-content or a folder instead of a page. `--translate-from <locale>` writes the
+content or a folder instead of a page, following the page template of the item when it has one. `--translate-from <locale>` writes the
 language from the draft the target holds in another one, as the button of the
 back office does, and takes no brief. `--effort` sets the effort of this call
 (`low`, `medium`, `high`, `xhigh` or `max`), sent over the one of the AI settings of Thelia, which stay as they are. The draft is saved

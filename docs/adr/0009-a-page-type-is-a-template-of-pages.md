@@ -114,3 +114,9 @@ site has described already, saying so when the two differ.
   drops the fragment, not the pages it sits in.
 - Tags stay: a tag cuts across types (a "Christmas" tag on recipes and
   events alike).
+
+## Amendment of 2026-12-24
+
+A type is no longer for pages only: it says what it applies to, and a catalogue
+item can follow it ([ADR 24](0024-a-catalogue-item-follows-a-page-template.md)).
+Nothing changes for a page.
