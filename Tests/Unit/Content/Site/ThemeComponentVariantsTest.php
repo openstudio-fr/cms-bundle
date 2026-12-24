@@ -25,10 +25,13 @@ use OpenStudio\CmsBundle\Content\Site\SitePropReader;
 use OpenStudio\CmsBundle\Content\Site\SiteTemplateRenderer;
 use OpenStudio\CmsBundle\Content\Site\ThemeComponentVariants;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
+use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryDrawableSections;
 use OpenStudio\CmsBundle\Tests\Support\InMemorySiteComponents;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\Loader\ArrayLoader;
+use Symfony\Component\Translation\Translator;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use Twig\Error\RuntimeError;
 
@@ -89,34 +92,35 @@ final class ThemeComponentVariantsTest extends TestCase
     }
 
     #[DataProvider('refusals')]
-    public function testAComponentWithAPropThatCannotBeCarriedHasNoVariantRequiredOrNot(Prop $prop): void
+    public function testAComponentWithAPropThatCannotBeCarriedHasNoVariantRequiredOrNot(Prop $prop, string $label): void
     {
         $variants = new ThemeComponentVariants();
         $source = $this->component([Prop::text('title', 'title'), $prop]);
 
-        self::assertSame(\sprintf('This component cannot have a variant: a component of the site cannot hold the value of %s.', $prop->name), (string) $variants->refusal($source));
+        self::assertSame(\sprintf('This component cannot have a variant: a component of the site cannot hold "%s".', $label), (string) $variants->refusal($source));
 
         $this->expectException(InvalidSiteComponentException::class);
         $variants->of($source, 'Copy', 'Copy');
     }
 
     /**
-     * @return iterable<string, array{Prop}>
+     * @return iterable<string, array{Prop, string}>
      */
     public static function refusals(): iterable
     {
-        yield 'a JSON value' => [Prop::json('breadcrumb', 'breadcrumb')];
-        yield 'a list of plain texts' => [Prop::items('steps', 'steps', [Prop::text('value', 'value')], 0, 6, null, true)];
-        yield 'a list that may hold more than 24 rows' => [Prop::items('ingredients', 'ingredients', [Prop::text('name', 'name')], 0, 50)];
-        yield 'a choice that is not in lowercase' => [Prop::choice('size', 'size', ['XL' => 'XL'], 'XL')];
-        yield 'a row with such a choice' => [Prop::items('cards', 'cards', [Prop::choice('size', 'size', ['XL' => 'XL'], 'XL')])];
+        yield 'a JSON value' => [Prop::json('breadcrumb', 'breadcrumb'), 'Breadcrumb'];
+        yield 'a list of plain texts' => [Prop::items('steps', 'steps', [Prop::text('value', 'value')], 0, 6, null, true), 'Steps'];
+        yield 'a list that may hold more than 24 rows' => [Prop::items('ingredients', 'ingredients', [Prop::text('name', 'name')], 0, 50), 'Ingredients'];
+        yield 'a choice that is not in lowercase' => [Prop::choice('size', 'Size of the card', ['XL' => 'XL'], 'XL'), 'Size of the card'];
+        yield 'a row with such a choice' => [Prop::items('cards', 'cards', [Prop::choice('size', 'size', ['XL' => 'XL'], 'XL')]), 'Cards'];
     }
 
     public function testEveryPropThatPreventsTheVariantIsNamed(): void
     {
         $refusal = (new ThemeComponentVariants())->refusal($this->component([Prop::json('breadcrumb', 'breadcrumb'), Prop::text('title', 'title'), Prop::json('links', 'links')]));
 
-        self::assertStringEndsWith('the value of breadcrumb, links.', (string) $refusal);
+        self::assertStringEndsWith('cannot hold "Breadcrumb", "Links".', (string) $refusal);
+        self::assertSame('Ce composant ne peut pas avoir de variante : un composant du site ne peut pas contenir « Fil d’Ariane », « Liens ».', $refusal?->trans(self::french()));
     }
 
     public function testAComponentWithoutAPropOrWithTooManyHasNoVariant(): void
@@ -241,6 +245,15 @@ final class ThemeComponentVariantsTest extends TestCase
     private static function texts(int $count): array
     {
         return array_map(static fn (int $rank): Prop => Prop::text('text_'.$rank, 'text'), range(1, $count));
+    }
+
+    private static function french(): Translator
+    {
+        $translator = new Translator('fr_FR');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', require \dirname(__DIR__, 4).'/translations/openstudio_cms.fr_FR.php', 'fr_FR', TranslationDomain::NAME);
+
+        return $translator;
     }
 
     /**

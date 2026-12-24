@@ -162,6 +162,30 @@ final class ComponentCallTest extends TestCase
         self::assertSame([['title' => 'Our products', 'picture' => 'https://example.com/p.jpg', 'locale' => 'fr_FR']], $theme->drawn, 'The theme is given the values the page stores, in the language of the page.');
     }
 
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function templates(): iterable
+    {
+        yield 'a variant as it is made' => ["{{ cms_component('Layouts:Products:Base', {title: props.heading}) }}", true];
+        yield 'blanks, a comment and a value written' => ["\n{# The products #}\n  {{ cms_component('Layouts:Products:Base', {title: 'Ours'}) }}\n", true];
+        yield 'a frame' => ["<div>{{ cms_component('Layouts:Products:Base') }}</div>", false];
+        yield 'a text' => ["{{ cms_component('Layouts:Products:Base') }} Hello", false];
+        yield 'a value printed' => ["{{ props.heading }}{{ cms_component('Layouts:Products:Base') }}", false];
+        yield 'a condition' => ["{% if props.heading %}{{ cms_component('Layouts:Products:Base') }}{% endif %}", false];
+        yield 'two components' => ["{{ cms_component('Layouts:Products:Base') }}{{ cms_component('Layouts:Products:Base') }}", false];
+        yield 'a component of the site' => ["{{ cms_component('Echo', {said: 'x'}) }}", false];
+        yield 'a heading of the site, which has a colon too' => ["{{ cms_component('cms:heading', {text: props.heading}) }}", false];
+        yield 'no component' => ['<p>{{ props.heading }}</p>', false];
+        yield 'nothing' => ['', false];
+    }
+
+    #[DataProvider('templates')]
+    public function testOnlyACallToAComponentOfTheThemeWithNothingAroundTakesThePlaceOfTheOriginal(string $template, bool $alone): void
+    {
+        self::assertSame($alone, $this->renderer()->drawsAThemeComponentAlone($template));
+    }
+
     public function testARenderingDrawsAtMostTheCeilingOfCallsAndTheNextRenderingStartsAgain(): void
     {
         $renderer = $this->renderer();

@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Content\Site;
 
 use OpenStudio\CmsBundle\Content\ImageFraming;
 use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropLabel;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSection;
 use OpenStudio\CmsBundle\Locale\TranslatableText;
@@ -37,7 +38,8 @@ final readonly class ThemeComponentVariants
     }
 
     /**
-     * Why the component can have no variant, null when it can.
+     * Why the component can have no variant, null when it can: the props in
+     * the way are named as the form of the component labels them.
      */
     public function refusal(ThemeComponentSection $source): ?TranslatableText
     {
@@ -50,14 +52,14 @@ final readonly class ThemeComponentVariants
             // Its reader tells what a component of the site cannot hold (a JSON value, a list too long), save for a list of
             // plain texts, which it would take for a list of objects.
             if ($prop->scalarItems || !$this->reads([$spec])) {
-                $refused[] = $prop->name;
+                $refused[] = TranslatableText::of('"%s"', PropLabel::of($prop));
             } else {
                 $kept[] = $spec;
             }
         }
 
         if ([] !== $refused) {
-            return TranslatableText::of('This component cannot have a variant: a component of the site cannot hold the value of %s.', implode(', ', $refused));
+            return TranslatableText::of('This component cannot have a variant: a component of the site cannot hold %s.', TranslatableText::of(implode(', ', array_fill(0, \count($refused), '%s')), ...$refused));
         }
 
         return $this->reads($kept) ? null : TranslatableText::of('This component cannot have a variant: a component of the site has from 1 to 20 props.');

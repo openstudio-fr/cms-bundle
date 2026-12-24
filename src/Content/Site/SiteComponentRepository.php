@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Site\Storage\ComponentCodeTakenException;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentRows;
 use OpenStudio\CmsBundle\Content\Site\Storage\ComponentValues;
 use OpenStudio\CmsBundle\Content\Site\Storage\StoredComponent;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 
 /**
@@ -137,7 +138,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
         $existing = $this->rows->find($replacing ?? $component->code);
 
         if (null === $replacing && null !== $existing) {
-            throw InvalidSiteComponentException::because([\sprintf('The code "%s" is already the one of a component of the site.', $component->code)]);
+            throw self::codeTaken($component->code);
         }
 
         if (null !== $replacing && $replacing !== $component->code) {
@@ -166,7 +167,7 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
             try {
                 $this->rows->add($values, $adminId);
             } catch (ComponentCodeTakenException) {
-                throw InvalidSiteComponentException::because([\sprintf('The code "%s" is already the one of a component of the site.', $component->code)]);
+                throw self::codeTaken($component->code);
             }
 
             return;
@@ -221,5 +222,10 @@ final readonly class SiteComponentRepository implements KeptSiteComponents
         $value = json_decode((string) $json, true);
 
         return \is_array($value) ? $value : [];
+    }
+
+    private static function codeTaken(string $code): InvalidSiteComponentException
+    {
+        return InvalidSiteComponentException::because([TranslatableText::of('The code "%s" is already the one of a component of the site.', $code)]);
     }
 }

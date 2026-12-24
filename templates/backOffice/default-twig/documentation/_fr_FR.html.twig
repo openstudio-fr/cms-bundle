@@ -330,7 +330,7 @@
         <figcaption class="figure-caption">L’écran d’un composant du site : l’aperçu, et le formulaire de copie en dessous.</figcaption>
     </figure>
     <ul>
-        <li><strong>Créer une variante</strong> : dans les réglages du composant (l’engrenage), <em>Créer une variante</em> demande un <em>Code</em> (en PascalCase, par exemple <code>PriceTableDark</code>, qui ne pourra plus changer) et un <em>Intitulé</em>, puis <em>Créer la variante</em> crée un nouveau composant avec le gabarit, les styles et les propriétés de celui-ci, sans appeler le générateur. La variante est un prototype : modifiez-la avec <em>Demander une modification</em>.</li>
+        <li><strong>Créer une variante</strong> : dans les réglages du composant (l’engrenage), <em>Créer une variante</em> demande un <em>Code</em> (en PascalCase, par exemple <code>PriceTableDark</code>, qui ne pourra plus changer) et un <em>Intitulé</em>, puis <em>Créer la variante</em> crée un nouveau composant avec le gabarit, les styles et les propriétés de celui-ci, sans appeler le générateur. La variante est un prototype : modifiez-la avec <em>Faire évoluer</em>, dans ses propres réglages.</li>
         <li><strong>Garder</strong> : un composant en prototype est affiché sur les pages qui le portent, mais proposé à personne d’autre. <em>Garder pour tout le site</em>, sur son écran ou dans la liste, le propose au générateur et sur l’écran de contenu de chaque page.</li>
         <li><strong>Supprimer</strong> : <em>Supprimer le composant</em> est définitif, après confirmation. Il n’est possible que si aucune page ne contient le composant, brouillons et langues compris : sinon, l’écran indique le nombre de pages et il faut d’abord le retirer de chacune.</li>
     </ul>
@@ -338,13 +338,13 @@
     <h3 id="theme-variant">Créer une variante d’un composant du thème</h3>
     <p>Une variante donne une autre apparence à un composant du thème, pour tout le site, sans toucher à l’original : les avis sur fond sombre, ou un cadre et un titre autour d’une carte. C’est un composant du site qui dessine celui du thème.</p>
     <ol>
-        <li>Sur la page du composant du thème, cliquez sur <em>Créer une variante</em>, en haut, puis donnez un <em>Code</em> et un <em>Intitulé</em>. La variante ressemble à l’original, avec les mêmes propriétés et le même exemple. Le générateur n’est pas appelé.</li>
-        <li>Sur la page de la variante, <em>Demander une modification</em> (dans l’engrenage) dit au générateur ce qui doit changer. Il voit ce que le thème dessine et propose une version, que vous comparez avant de la garder.</li>
+        <li>Sur la page du composant du thème, cliquez sur <em>Créer une variante</em>, en haut, puis donnez un <em>Code</em> et un <em>Intitulé</em>. La variante ressemble à l’original, avec les mêmes propriétés et le même exemple. Sur une page, elle prend la place de l’original, à la même largeur. Le générateur n’est pas appelé.</li>
+        <li>Sur la page de la variante, <em>Faire évoluer</em> (dans l’engrenage) dit au générateur ce qui doit changer. Il voit ce que le thème dessine et propose une version, que vous comparez avant de la garder.</li>
         <li><em>Garder pour tout le site</em> propose la variante à toutes les pages.</li>
     </ol>
     <p>Ce qu’une variante peut changer :</p>
     <ul>
-        <li><strong>Oui</strong> : les couleurs, les espaces, les tailles, les bordures, un élément à masquer, un titre, un texte ou un cadre autour du composant, une propriété fixée une fois pour toutes.</li>
+        <li><strong>Oui</strong> : les couleurs, les espaces, les tailles, les bordures, un élément à masquer, un titre, un texte ou un cadre autour du composant, une propriété fixée une fois pour toutes. Avec un élément autour du composant, la variante prend la largeur des composants du site.</li>
         <li><strong>Non</strong> : ce que le thème dessine à l’intérieur, par exemple un élément à ajouter au milieu, une balise ou un comportement. Si une demande l’exige, le générateur dit pourquoi et ne crée rien.</li>
     </ul>
     <p>Le bouton est désactivé quand un composant du site ne peut pas contenir l’une des propriétés : la page la nomme. Le thème garde la main sur l’intérieur : s’il change le composant, la variante suit, mais une propriété que le thème ajoute plus tard n’arrive pas dans les variantes déjà créées. La page d’un composant dit lequel il dessine et lesquels le dessinent. Créer une variante demande les mêmes droits que <em>Nouveau composant</em>.</p>

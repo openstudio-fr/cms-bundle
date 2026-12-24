@@ -137,6 +137,7 @@ final class CoreServices
                 // never wired by the container (the Thelia module excluded them from its own load).
                 __DIR__.'/Content/Section.php',
                 __DIR__.'/Content/Prop.php',
+                __DIR__.'/Content/PropLabel.php',
                 __DIR__.'/Content/PropSchema.php',
                 __DIR__.'/Content/InvalidDocumentException.php',
                 __DIR__.'/Content/UnknownSectionException.php',

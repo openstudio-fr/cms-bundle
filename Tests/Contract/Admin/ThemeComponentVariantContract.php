@@ -54,7 +54,7 @@ trait ThemeComponentVariantContract
         $drawn = $original->render($original->normalizeProps($original->sample()), $this->locale());
 
         self::assertNotSame('', trim($drawn));
-        self::assertSame('<div class="cms-site cms-site--variant-dark">'.$drawn.'</div>', $section->render($section->normalizeProps($section->sample()), $this->locale()), 'The markup of the theme, inside the element its styles are held to.');
+        self::assertSame('<div class="cms-site cms-site--variant-dark cms-site-bare">'.$drawn.'</div>', $section->render($section->normalizeProps($section->sample()), $this->locale()), 'The markup of the theme, inside the element its styles are held to.');
     }
 
     public function testAVariantAndItsSourceNameEachOther(): void
@@ -79,10 +79,10 @@ trait ThemeComponentVariantContract
 
         $this->makeAVariant($source, 'VariantDark');
         self::assertStringContainsString('confirm', (string) $this->openScreen(self::COMPONENTS)->filterXPath($switch)->attr('onchange'));
-        self::assertStringContainsString('Dark', (string) $this->lastScreen()->filterXPath($switch)->attr('onchange'));
+        self::assertStringContainsString('one\u0020component', (string) $this->lastScreen()->filterXPath($switch)->attr('onchange'));
 
         self::assertSame(302, $this->sendRequest('POST', self::COMPONENTS.'/availability', ['_token' => $this->scriptToken($this->lastScreen()), 'component' => $source, 'offered' => '0']));
-        self::assertStringContainsString('Dark variant', $this->sayings($this->followTheRedirect()));
+        self::assertStringContainsString('is drawn by Dark variant, which now draws nothing in its place.', $this->sayings($this->followTheRedirect()));
 
         self::assertStringNotContainsString('confirm', (string) $this->openScreen(self::COMPONENTS)->filterXPath($switch)->attr('onchange'), 'Offering it again takes nothing away.');
         self::assertSame(1, $this->openScreen(self::COMPONENTS.'/Site:VariantDark')->filterXPath('//*[@data-testid="cms-site-component-draws"]//*[contains(@class, "text-danger")]')->count(), 'The variant says that it draws nothing there.');

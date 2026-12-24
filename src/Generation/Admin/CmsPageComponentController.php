@@ -180,7 +180,7 @@ final readonly class CmsPageComponentController
             $component = $this->validator->validate($candidate->component);
             $this->components->save($component, SiteComponentRepository::STATUS_DRAFT);
         } catch (InvalidSiteComponentException $exception) {
-            $this->support->flash($request, 'danger', implode(' ', $exception->problems));
+            $this->support->flash($request, 'danger', implode(' ', $exception->translated($this->translator)));
 
             return new RedirectResponse(self::withCandidate($screen, $candidate->logId));
         }
