@@ -44,6 +44,7 @@ final class CmsDocumentationLinkHookTest extends TestCase
         yield 'menus' => ['admin.cms.menus.edit', 'menus'];
         yield 'answers of a form' => ['admin.cms.forms.submissions', 'forms'];
         yield 'media' => ['admin.cms.media.list', 'media'];
+        yield 'import / export' => ['admin.cms.transfer.report', 'transfer'];
         yield 'preparing an SVG' => ['admin.cms.media.svg.show', 'prepare-svg'];
     }
 

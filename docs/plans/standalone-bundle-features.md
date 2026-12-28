@@ -35,12 +35,12 @@ not use. The 60 lines that name no file were not reread this way.
 | Editing and publishing a page | 39 | 34 | 3 | 2 | 3 |
 | Versions, undo and bin | 11 | 10 | 0 | 1 | 1 |
 | Addresses | 15 | 10 | 5 | 0 | 0 |
-| Page types, templates, fields and tags | 32 | 28 | 2 | 2 | 2 |
+| Page types, templates, fields and tags | 32 | 28 | 2 | 2 | 1 |
 | Documents of a page | 16 | 16 | 0 | 0 | 0 |
 | Previews | 7 | 5 | 1 | 1 | 2 |
 | Site modes: showcase, maintenance, 404 | 11 | 5 | 0 | 6 | 6 |
 | Dashboard, documentation and notices | 12 | 5 | 3 | 4 | 6 |
-| Moving content between sites | 14 | 10 | 3 | 1 | 14 |
+| Moving content between sites | 14 | 10 | 3 | 1 | 1 |
 | Install, update and commands | 26 | 15 | 0 | 11 | 25 |
 | Document and sections of a page | 12 | 11 | 1 | 0 | 0 |
 | Content editor | 9 | 8 | 0 | 1 | 1 |
@@ -68,15 +68,16 @@ not use. The 60 lines that name no file were not reread this way.
 | Security headers and consent | 5 | 3 | 2 | 0 | 0 |
 | Settings of the site | 13 | 8 | 2 | 3 | 1 |
 | Rights | 4 | 1 | 1 | 2 | 2 |
-| **All** | **413** | **302** | **52** | **59** | **69** |
+| **All** | **413** | **302** | **52** | **59** | **79** |
 
 299 features go to the core, 52 to the core with a Thelia part, 59 stay in the Thelia adapter.
-320 are the same in a Symfony host; 93 are not, most of them because they belong to a shop or to the life
+334 are the same in a Symfony host; 79 are not, most of them because they belong to a shop or to the life
 of a Thelia module: 26 are for a shop only, 13 need another Thelia module, about ten are the install and the
 updates of the module, and about twenty need an equivalent written in the bundle (a default theme, roles, a
 log, a cache). Lot 8E moved 32 lines to `no`, whose code is in the Thelia adapter only (the export and the import of a
 site, what the activation of the module creates, eight commands, the browser scripts of the sample site), and 8 lines a
-Symfony host serves today to `same`.
+Symfony host serves today to `same`. The transfer of a site, moved to the core since ([plan](site-transfer.md)), took 14
+of the 32 back to `same`.
 
 ## How completeness was checked
 
@@ -255,7 +256,7 @@ line, not that the line is exact.
 | Tag text color | The text color is chosen or left to contrast, black or white by WCAG 2 luminance | "Tags"; `Page/PageTagColor.php`; `cms_tag` | core | none | same | in part: demo `TagScreenTest` |
 | Pages of a tag in a theme | A theme lists the online pages of a tag, newest first, with tag colors | "Tags"; `Page/PublishedPageRepository.php`; `cms_pages_tagged` | core | theme, media library, storage | same | seen: demo `PublishedPagesTest` (`PublishedPagesContract`, 8G5) |
 | Tag of the served page | A template reads `cms_page.tag`, and modules on `cmspage.*` read `page.tag` | "Tags"; `Page/PublishedPage.php` | core | theme | same | seen: demo `PublishedPagesTest` (`PublishedPagesContract`, 8G5) |
-| Types and tags travel with the site | Page types and tags are exported and imported, an import creating the missing ones | "Page types", "Tags"; `ImportExport/Step/PageTypesStep.php`, `ImportExport/Step/PageTaxonomy.php` | core | storage, languages | no: export and import are in the Thelia adapter (8E) | listed: Thelia `PageTagTest` |
+| Types and tags travel with the site | Page types and tags are exported and imported, an import creating the missing ones | "Page types", "Tags"; `ImportExport/Step/PageTypesStep.php`, `ImportExport/Step/PageTaxonomy.php` | core | storage, languages | same | seen: demo `SiteRoundTripTest`; Thelia `PageTagTest` (2026-12-28) |
 
 ### Documents of a page
 | Feature | What it does | Where today | Lands in | Needs | Symfony host | Proof (8E) |
@@ -322,20 +323,20 @@ line, not that the line is exact.
 ### Moving content between sites
 | Feature | What it does | Where today | Lands in | Needs | Symfony host | Proof (8E) |
 |---|---|---|---|---|---|---|
-| Export a site | One JSON file holds the page tree, content, catalogue documents, components, menus, forms and settings | "Moving content between sites"; `ImportExport/SiteExporter.php`, `ImportExport/ExportCommand.php`; `thelia_cms:export` | core, with a Thelia part: catalogue documents | storage, settings, media library, languages | no: export and import are in the Thelia adapter (8E) | listed: Thelia `SiteRoundTripTest`, `SiteExportOrderTest`, `ItemContentRoundTripTest` |
-| Import a site | An import adds what is missing and leaves what exists, counting and naming it | "Moving content between sites"; `ImportExport/SiteImporter.php`, `ImportExport/ImportCommand.php`; `thelia_cms:import` | core, with a Thelia part: catalogue step | storage | no: export and import are in the Thelia adapter (8E) | listed: Thelia `SiteRoundTripTest`, `CatalogueContentsImportTest` |
-| Import with replace | `--replace` overwrites what exists | "Moving content between sites"; `ImportExport/ImportOptions.php`; `thelia_cms:import` | core | storage | no: export and import are in the Thelia adapter (8E) | listed: Thelia `CatalogueContentsImportTest`, `SiteComponentImportTest` |
-| Import with settings | `--with-settings` applies the settings, never by surprise | "Moving content between sites"; `ImportExport/Step/SettingsStep.php`; `thelia_cms:import` | core | settings | no: export and import are in the Thelia adapter (8E) | listed: Thelia `SiteRoundTripTest` |
-| Import custom code | `--allow-custom-code` keeps iframes, the equivalent of the custom code right | "Moving content between sites"; `ImportExport/ImportOptions.php`; `thelia_cms:import` | core | access | no: export and import are in the Thelia adapter (8E) | listed: Thelia `HostileImportTest` |
-| Imported markup filtered | Markup of pages and items, drafts included, goes through the publication filter | "Moving content between sites"; `ImportExport/Step/ImportedContent.php` | core | none | no: export and import are in the Thelia adapter (8E) | listed: Thelia `HostileImportTest` |
-| Images by file name | Images travel as names; missing ones are named in the report | "Moving content between sites"; `ImportExport/MediaReferences.php`, `ImportExport/Step/MediaStep.php` | core | media library, storage | no: export and import are in the Thelia adapter (8E) | listed: demo `MediaReferencesTest`; Thelia `SiteRoundTripTest` |
-| Menus by language | A menu is matched on its code and locale; one for a missing language is named and left out | "Moving content between sites"; `ImportExport/Step/MenusStep.php`; `cms_menu` | core, with a Thelia part: the entries that point to a shop | languages, storage | no: export and import are in the Thelia adapter (8E) | listed: Thelia `LocaleMenuTest`, `ImportStructureTest` |
+| Export a site | One file, JSON or ZIP, holds the page tree, content, catalogue documents, components, menus, forms and settings | "Moving content between sites"; `ImportExport/SiteExporter.php`, `ImportExport/ExportCommand.php`; `openstudio_cms:export` | core, with a Thelia part: catalogue documents | storage, settings, media library, languages | same | seen: demo and Thelia `SiteRoundTripTest`, `TransferCommandsTest`, `SiteTransferScreenTest`; Thelia `SiteExportOrderTest`, `ItemContentRoundTripTest` (2026-12-28) |
+| Import a site | An import adds what is missing and leaves what exists, counting and naming it | "Moving content between sites"; `ImportExport/SiteImporter.php`, `ImportExport/ImportCommand.php`; `openstudio_cms:import` | core, with a Thelia part: catalogue step | storage | same | seen: demo and Thelia `SiteRoundTripTest`, `SiteTransferScreenTest`; demo `SiteOfAShopTest`; Thelia `CatalogueContentsImportTest` (2026-12-28) |
+| Import with replace | `--replace` overwrites what exists | "Moving content between sites"; `ImportExport/ImportOptions.php`; `openstudio_cms:import` | core | storage | same | seen: demo `SiteTransferScreenTest`, `SiteComponentTransferTest`; Thelia `CatalogueContentsImportTest`, `SiteComponentImportTest` (2026-12-28) |
+| Import with settings | `--with-settings` applies the settings, never by surprise | "Moving content between sites"; `ImportExport/Step/SettingsStep.php`; `openstudio_cms:import` | core | settings | same | seen: demo and Thelia `SiteRoundTripTest` (2026-12-28) |
+| Import custom code | `--allow-custom-code` keeps iframes, the equivalent of the custom code right | "Moving content between sites"; `ImportExport/ImportOptions.php`; `openstudio_cms:import` | core | access | same | seen: demo and Thelia `HostileImportTest` (2026-12-28) |
+| Imported markup filtered | Markup of pages and items, drafts included, goes through the publication filter | "Moving content between sites"; `ImportExport/Step/ImportedContent.php` | core | none | same | seen: demo and Thelia `HostileImportTest` (2026-12-28) |
+| Images | A ZIP brings the images, the videos and the documents of the pages; a JSON file names the images, and the report names those missing | "Moving content between sites"; `ImportExport/MediaReferences.php`, `ImportExport/Step/MediaStep.php` | core | media library, storage | same | seen: demo and Thelia `SectionMediaTransferTest`, `SiteArchiveTest` (2026-12-28) |
+| Menus by language | A menu is matched on its code and locale; one for a missing language is named and left out | "Moving content between sites"; `ImportExport/Step/MenusStep.php`; `cms_menu` | core, with a Thelia part: the entries that point to a shop | languages, storage | same | seen: demo and Thelia `ImportStructureTest`; Thelia `LocaleMenuTest` (2026-12-28) |
 | Documents of catalogue items | The document of an item goes on the item with the same reference or address; unknown items are named | "Moving content between sites"; `ImportExport/Step/CatalogueContentsStep.php`; `cms_item_content` | Thelia adapter | storage | no: shop only | seen: Thelia `CatalogueContentsImportTest` |
-| Components checked | A component of the file is checked as if just generated; one refused is left out | "Moving content between sites"; `ImportExport/Step/ComponentsStep.php`; `cms_component` | core | storage | no: export and import are in the Thelia adapter (8E) | listed: Thelia `HostileImportTest`, `SiteComponentImportTest` |
-| Forms checked | A form keeps its code, recipients and retention only when its screen would accept them | "Moving content between sites"; `ImportExport/Step/FormsStep.php`; `cms_form` | core | storage | no: export and import are in the Thelia adapter (8E) | listed: Thelia `HostileImportTest` |
-| Format version | The file is format version 3 (4 with the header zone); an older module refuses it, an older file imports | "Moving content between sites"; `ImportExport/ExportFormat.php` | core | none | no: export and import are in the Thelia adapter (8E) | listed: demo `SiteDocumentTest`; Thelia `KindRoundTripTest`, `SiteRoundTripTest` |
-| Import report | The report counts what was imported, kept, left out or missing, each named | "Moving content between sites"; `ImportExport/ImportReport.php` | core | none | no: export and import are in the Thelia adapter (8E) | listed: demo `ImportReportTest`; Thelia `SiteRoundTripTest` |
-| All or nothing | The import runs in one transaction; a broken file leaves the site as it was | "Moving content between sites"; `ImportExport/SiteImporter.php` | core | storage | no: export and import are in the Thelia adapter (8E) | listed: Thelia `ImportUnitOfWorkTest` |
+| Components checked | A component of the file is checked as if just generated; one refused is left out | "Moving content between sites"; `ImportExport/Step/ComponentsStep.php`; `cms_component` | core | storage | same | seen: demo `SiteComponentTransferTest`, `HostileImportTest`; Thelia `SiteComponentImportTest` (2026-12-28) |
+| Forms checked | A form keeps its code, recipients and retention only when its screen would accept them | "Moving content between sites"; `ImportExport/Step/FormsStep.php`; `cms_form` | core | storage | same | seen: demo and Thelia `HostileImportTest` (2026-12-28) |
+| Format version | The file is format version 3 (4 with the header zone); an older module refuses it, an older file imports | "Moving content between sites"; `ImportExport/ExportFormat.php` | core | none | same | seen: demo `HeaderZoneTransferTest`; unit `SiteDocumentTest`; Thelia `KindRoundTripTest` (2026-12-28) |
+| Import report | The report counts what was imported, kept, left out or missing, each named | "Moving content between sites"; `ImportExport/ImportReport.php` | core | none | same | seen: demo and Thelia `SiteTransferScreenTest`; unit `ImportReportTest` (2026-12-28) |
+| All or nothing | The import runs in one transaction; a broken file leaves the site as it was | "Moving content between sites"; `ImportExport/SiteImporter.php` | core | storage | same | seen: demo and Thelia `ImportUnitOfWorkTest` (2026-12-28) |
 
 ### Install, update and commands
 | Feature | What it does | Where today | Lands in | Needs | Symfony host | Proof (8E) |

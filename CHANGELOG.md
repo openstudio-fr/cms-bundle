@@ -28,6 +28,7 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   (`admin.cms.transfer`: view exports, update imports), that `ROLE_CMS_EDITOR` does not give.
 - The report of an import, and the reason a file is refused, are read on the screen in the language of the back office, in French
   and in English. The commands stay in English. In code: `ImportReport::warningTexts()`, beside `warnings()`.
+- The documentation of the back office explains the import / export screen, whose help link opens that part.
 - The table `cms_imported_media` (port `ImportExport\Storage\ImportedMediaRows`): run `doctrine:migrations:diff` and `migrate`.
 - Contracts of the export and of the import in `Tests/Contract/ImportExport/`, played on both hosts.
 
