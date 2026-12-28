@@ -6,8 +6,7 @@ ships no editing JavaScript.
 
 ## Compatibility
 
-- Thelia 3.2 or later: the module answers the content slots and the
-  back-office navigation that version introduced
+- Thelia 3.4.6 or later
 - PHP 8.3+
 - MySQL 5.6+ or MariaDB 10.0.5+, because the front-office search uses a native
   FULLTEXT index
