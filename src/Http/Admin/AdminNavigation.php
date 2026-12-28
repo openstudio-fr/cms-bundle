@@ -50,6 +50,7 @@ final readonly class AdminNavigation
         // The components and the skills steer the generator: whoever may see the settings may read them.
         ['components', CmsResources::SETTINGS, 'admin.cms.components.list', 'Components', 'bo-nav-cms-components'],
         ['skills', CmsResources::SETTINGS, 'admin.cms.skills.list', 'Skills', 'bo-nav-cms-skills'],
+        ['transfer', CmsResources::TRANSFER, 'admin.cms.transfer.show', 'Import / export', 'bo-nav-cms-transfer'],
         ['settings', CmsResources::SETTINGS, 'admin.cms.settings.edit', 'Settings', null],
         // Written for whoever edits the pages, who is who reads it.
         ['documentation', CmsResources::PAGE, 'admin.cms.documentation', 'Documentation', 'bo-nav-cms-documentation'],

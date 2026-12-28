@@ -29,6 +29,7 @@ The screens of the bundle live in the core and are served under `/admin/cms`. A 
 | Documentation ([`CmsDocumentationController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Documentation/CmsDocumentationController.php)) | `admin.cms.documentation` `/admin/cms/documentation` | Pages, view |
 | Page source of the pickers ([`PageSourceController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Partial/Admin/PageSourceController.php)) | `admin.cms.partials.sources.pages` `GET /admin/cms/partials/sources/pages` | Pages, menus, forms or settings, view |
 | Sources of the pickers ([`CmsPartialController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Partial/Admin/CmsPartialController.php), [`IconSourceController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Media/Admin/IconSourceController.php)) | `admin.cms.partials.sources.menus` `GET /admin/cms/partials/sources/menus`, `admin.cms.partials.sources.forms`, `admin.cms.partials.sources.icons`, and `admin.cms.partials.render` `POST /admin/cms/partials/render` | Pages, menus, forms or settings, view, for the sources; Pages, view, and the token of the back office, for the render |
+| Import / export ([`SiteTransferController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/ImportExport/Admin/SiteTransferController.php)) | `admin.cms.transfer.show` `/admin/cms/transfer`, `admin.cms.transfer.export` `GET /admin/cms/transfer/export` (`files=1` for the ZIP), `admin.cms.transfer.check` `POST /admin/cms/transfer/check`, `admin.cms.transfer.report` `GET /admin/cms/transfer/{token}`, `admin.cms.transfer.import` `POST /admin/cms/transfer/{token}/import` | Import / export, view to export; the check and the import ask the update level |
 | Scripts ([`CmsScriptAdminController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Script/Admin/CmsScriptAdminController.php)) | `admin.cms.scripts.list`, `admin.cms.scripts.create`, `admin.cms.scripts.edit`, `admin.cms.scripts.delete`, under `/admin/cms/scripts` | Closed: 404 for everybody |
 
 ### Generation screens
@@ -75,6 +76,10 @@ On a host with catalogue items, a type also says what it applies to, and an item
 
 Creating, changing and deleting ask the create, update and delete levels of the same right. The skills are the texts the page generator reads; on a Symfony host they can be edited, and the generator reads them where the application gives the AI. A Symfony host lists the nine skills of the bundle (`accessibility`, `catalogue`, `content-migration`, `copywriting`, `design-system`, `motion`, `page-structure`, `seo`, `translation`); `catalogue` and `page-structure` say nothing of a shop (no product, no category). A host that knows a shop ships its own text for a code, which replaces the bundle's at the same code and keeps its rank; the Thelia adapter does so for these two.
 
+The import / export screen gives the site as a ZIP, with its images and documents, or as a JSON file without them. A file sent there is checked before anything is written: the check runs the import and takes it back, then shows, for each kind of content, what would be added, replaced and left alone, with the warnings. The import that follows works on the same file with the same options. When it is about to overwrite contents, the browser asks to confirm their number. The embeds and iframes of the file are kept only for an administrator who also holds the custom code right at the update level.
+
+Between the two steps the file waits in `var/theliacms/transfers` of the project, readable by the server only, under a random name, for one hour, and only the administrator who sent it finds it again. `openstudio_cms:maintenance:purge` deletes what is older. Behind several servers, share this folder between them. The largest file is the lowest of `upload_max_filesize`, `post_max_size` and `openstudio_cms.transfer.max_bytes`, and the screen gives it. The import runs inside the request, under its time limit: for a large site, use the command `openstudio_cms:import`.
+
 The scripts and stylesheets of the screens are served by `cms.admin_asset`, `GET /cms/admin-assets/{path}` ([`AdminAssetController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Http/AdminAssetController.php)), outside `/admin/cms` and without AssetMapper. It serves `js`, `css`, `svg`, `png`, `jpg` and `webp` files of the bundle, cached for a year (`immutable`), to anybody.
 
 ## The guard
@@ -108,12 +113,13 @@ A right of the bundle ([`CmsResources`](https://github.com/openstudio-fr/cms-bun
 | Media | `cms.media.*` |
 | Settings | `cms.settings.*` |
 | Custom code | `cms.custom-code.*` |
+| Import / export | `cms.transfer.*` |
 | Generation | `cms.generate.*` |
 
 The voter of the bundle, [`CmsRoleVoter`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Security/CmsRoleVoter.php), grants an attribute to a user who holds, through your role hierarchy:
 
 - `ROLE_CMS_ADMIN`: every attribute;
-- `ROLE_CMS_EDITOR`: every attribute but the settings and the custom code;
+- `ROLE_CMS_EDITOR`: every attribute but the settings, the custom code and the import / export;
 - the role of that one attribute: `ROLE_` and the attribute in capitals, dots and dashes as underscores, such as `ROLE_CMS_FORM_ANSWERS_VIEW` or `ROLE_CMS_CUSTOM_CODE_DELETE`.
 
 It abstains on any other attribute. It is registered by autoconfiguration (no priority): add voters of your own next to it, or remove its service and grant the `cms.*` attributes your way.

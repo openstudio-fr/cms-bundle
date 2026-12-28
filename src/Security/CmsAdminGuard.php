@@ -71,6 +71,7 @@ final readonly class CmsAdminGuard
         // So does putting a component away.
         'components' => CmsResources::SETTINGS,
         'custom-code' => CmsResources::CUSTOM_CODE,
+        'transfer' => CmsResources::TRANSFER,
         // What the module does, told to whoever edits the pages.
         'documentation' => CmsResources::PAGE,
         // Pasting a script tag onto every page of the site is the custom-code

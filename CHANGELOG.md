@@ -23,6 +23,9 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   files, as before.
 - Each file of the archive goes through the checks of the screen it would be sent on, and one that fails is named and left out.
   `openstudio_cms.transfer` (`max_bytes`, 1 GB; `max_files`, 5,000) sets the ceilings of the whole.
+- A screen "Import / export" in the back office (`/admin/cms/transfer`): the site as a ZIP or as a JSON file, and the import of a
+  file in two steps, its check, which changes nothing, then the import. A new right opens it, "Import / export"
+  (`admin.cms.transfer`: view exports, update imports), that `ROLE_CMS_EDITOR` does not give.
 - The table `cms_imported_media` (port `ImportExport\Storage\ImportedMediaRows`): run `doctrine:migrations:diff` and `migrate`.
 - Contracts of the export and of the import in `Tests/Contract/ImportExport/`, played on both hosts.
 
