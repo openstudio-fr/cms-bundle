@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\ImportExport;
 
+use OpenStudio\CmsBundle\Locale\TranslatableText;
+
 /**
  * What an import did, and what it could not do.
  *
@@ -32,7 +34,7 @@ final class ImportReport
     /** @var array<string, int> */
     private array $skipped = [];
 
-    /** @var list<string> */
+    /** @var list<TranslatableText> */
     private array $warnings = [];
 
     public function created(string $kind, int $count = 1): void
@@ -50,9 +52,13 @@ final class ImportReport
         $this->skipped[$kind] = ($this->skipped[$kind] ?? 0) + $count;
     }
 
-    public function warn(string $message): void
+    /**
+     * @param string $template the English sentence, with the place of its values: the screen says it in the language of
+     *                         who reads it, the command in English
+     */
+    public function warn(string $template, string|int|float|TranslatableText ...$values): void
     {
-        $this->warnings[] = $message;
+        $this->warnings[] = TranslatableText::of($template, ...$values);
     }
 
     /**
@@ -80,9 +86,21 @@ final class ImportReport
     }
 
     /**
+     * In English, for the command.
+     *
      * @return list<string>
      */
     public function warnings(): array
+    {
+        return array_map(strval(...), $this->warnings);
+    }
+
+    /**
+     * To translate, for the screen.
+     *
+     * @return list<TranslatableText>
+     */
+    public function warningTexts(): array
     {
         return $this->warnings;
     }
@@ -93,15 +111,15 @@ final class ImportReport
     }
 
     /**
-     * @return array{created: array<string, int>, replaced: array<string, int>, skipped: array<string, int>, warnings: list<string>}
+     * @return array{created: array<string, int>, replaced: array<string, int>, skipped: array<string, int>, warnings: list<array{template: string, values: list<mixed>}>}
      */
     public function toArray(): array
     {
-        return ['created' => $this->created, 'replaced' => $this->replaced, 'skipped' => $this->skipped, 'warnings' => $this->warnings];
+        return ['created' => $this->created, 'replaced' => $this->replaced, 'skipped' => $this->skipped, 'warnings' => array_map(static fn (TranslatableText $warning): array => $warning->toArray(), $this->warnings)];
     }
 
     /**
-     * @param array{created: array<string, int>, replaced: array<string, int>, skipped: array<string, int>, warnings: list<string>} $report
+     * @param array{created: array<string, int>, replaced: array<string, int>, skipped: array<string, int>, warnings: list<array{template: string, values: list<mixed>}>} $report
      */
     public static function fromArray(array $report): self
     {
@@ -109,7 +127,7 @@ final class ImportReport
         $read->created = $report['created'];
         $read->replaced = $report['replaced'];
         $read->skipped = $report['skipped'];
-        $read->warnings = $report['warnings'];
+        $read->warnings = array_map(TranslatableText::fromArray(...), $report['warnings']);
 
         return $read;
     }

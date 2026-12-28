@@ -19,7 +19,9 @@ use OpenStudio\CmsBundle\Address\PageAddresses as AddressStore;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\Page\CmsUrlService;
+use OpenStudio\CmsBundle\Page\FixedAddressException;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
+use OpenStudio\CmsBundle\Page\ReservedSlugException;
 use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
@@ -115,7 +117,7 @@ final readonly class PageAddresses
                 $texts->translatedFields,
             ), $this->authorship->author());
             $this->urls->refreshPage($pageId, $locale);
-            $report->warn(\sprintf('Page "%s" could not keep its address in %s: %s', $texts->title, $locale, $exception->getMessage()));
+            $report->warn('Page "%s" could not keep its address in %s: %s', $texts->title, $locale, $exception instanceof ReservedSlugException || $exception instanceof FixedAddressException ? $exception->text : $exception->getMessage());
         }
     }
 }

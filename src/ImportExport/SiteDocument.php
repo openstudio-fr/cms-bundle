@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\ImportExport;
 
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
 
@@ -38,18 +39,18 @@ final readonly class SiteDocument
     }
 
     /**
-     * @throws \InvalidArgumentException on anything this module cannot read
+     * @throws UnreadableExportException on anything this module cannot read
      */
     public static function fromJson(string $json): self
     {
         try {
             $decoded = json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
         } catch (\JsonException $exception) {
-            throw new \InvalidArgumentException('This file is not valid JSON: '.$exception->getMessage(), 0, $exception);
+            throw new UnreadableExportException(TranslatableText::of('This file is not valid JSON: %s', $exception->getMessage()), $exception);
         }
 
         if (!\is_array($decoded)) {
-            throw new \InvalidArgumentException('This file does not contain a JSON object.');
+            throw UnreadableExportException::because('This file does not contain a JSON object.');
         }
 
         ExportFormat::assertReadable($decoded);

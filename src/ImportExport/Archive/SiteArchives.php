@@ -49,7 +49,7 @@ final readonly class SiteArchives
         $zip = new \ZipArchive();
 
         if (true !== $zip->open($path, \ZipArchive::RDONLY)) {
-            throw new ArchiveRefusedException('This file is not a ZIP that can be read.');
+            throw ArchiveRefusedException::because('This file is not a ZIP that can be read.');
         }
 
         return new SiteArchive($zip, $this->limits);
@@ -101,7 +101,7 @@ final readonly class SiteArchives
     private static function assertAvailable(): void
     {
         if (!self::isAvailable()) {
-            throw new ArchiveRefusedException('This server cannot read or write a ZIP: the PHP extension "zip" is not installed. A JSON file, without the images, works without it.');
+            throw ArchiveRefusedException::because('This server cannot read or write a ZIP: the PHP extension "zip" is not installed. A JSON file, without the images, works without it.');
         }
     }
 }

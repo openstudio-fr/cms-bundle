@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Tests\Unit\ImportExport;
 
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use PHPUnit\Framework\TestCase;
 
 final class ImportReportTest extends TestCase
@@ -57,5 +58,18 @@ final class ImportReportTest extends TestCase
 
         self::assertTrue($report->hasWarnings());
         self::assertSame(['hero.jpg is not in the media library.'], $report->warnings());
+    }
+
+    public function testAWarningKeptWithTheReportIsStillToTranslate(): void
+    {
+        $report = new ImportReport();
+        $report->created('pages');
+        $report->warn('Page "%s" was left out: %s', 'contact', TranslatableText::of('it has no title.'));
+
+        $read = ImportReport::fromArray(json_decode(json_encode($report->toArray(), \JSON_THROW_ON_ERROR), true, 512, \JSON_THROW_ON_ERROR));
+
+        self::assertSame(['Page "contact" was left out: it has no title.'], $read->warnings());
+        self::assertSame('Page "%s" was left out: %s', $read->warningTexts()[0]->template);
+        self::assertSame(['pages' => 1], $read->createdCounts());
     }
 }

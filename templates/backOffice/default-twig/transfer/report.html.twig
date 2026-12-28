@@ -73,11 +73,11 @@
 
     {% if report.hasWarnings %}
         <div class="card mb-3" data-testid="cms-transfer-warnings">
-            <div class="card-header">{{ 'To know about this file (%count%)'|trans({ '%count%': report.warnings|length }, 'openstudio_cms') }}</div>
+            <div class="card-header">{{ 'To know about this file (%count%)'|trans({ '%count%': report.warningTexts|length }, 'openstudio_cms') }}</div>
             <div class="card-body">
                 <ul class="mt-0 mb-0">
-                    {% for warning in report.warnings %}
-                        <li>{{ warning }}</li>
+                    {% for warning in report.warningTexts %}
+                        <li>{{ warning|trans }}</li>
                     {% endfor %}
                 </ul>
             </div>

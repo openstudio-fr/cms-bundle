@@ -19,6 +19,7 @@ use OpenStudio\CmsBundle\ImportExport\Archive\ReceivedFiles;
 use OpenStudio\CmsBundle\ImportExport\Archive\SiteArchive;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentWriter;
 use OpenStudio\CmsBundle\Storage\Transactions;
 use Symfony\Component\Filesystem\Filesystem;
@@ -48,7 +49,7 @@ final readonly class PageDocumentsStep
 
         if (null === $files->archive) {
             if ([] !== $documents) {
-                $report->warn(\sprintf('Page "%s" has %d document(s) that a file without its archive does not bring: they were left out.', $page['uid'] ?? '', \count($documents)));
+                $report->warn('Page "%s" has %d document(s) that a file without its archive does not bring: they were left out.', (string) ($page['uid'] ?? ''), \count($documents));
             }
 
             return;
@@ -63,7 +64,7 @@ final readonly class PageDocumentsStep
             try {
                 $received = $files->archive->fetch(SiteArchive::DOCUMENTS, $document->path, $document->sha256, \PHP_INT_MAX);
             } catch (FileRefusedException $exception) {
-                $report->warn(\sprintf('The document "%s" of the page "%s" was left out: %s', $document->name, $page['uid'] ?? '', $exception->getMessage()));
+                $report->warn('The document "%s" of the page "%s" was left out: %s', $document->name, (string) ($page['uid'] ?? ''), TranslatableText::of($exception->refusal->message()));
 
                 continue;
             }
@@ -74,7 +75,7 @@ final readonly class PageDocumentsStep
                 $refusal = $this->writer->refusalOf($file);
 
                 if (null !== $refusal) {
-                    $report->warn(\sprintf('The document "%s" of the page "%s" was left out: %s', $document->name, $page['uid'] ?? '', $refusal->message()));
+                    $report->warn('The document "%s" of the page "%s" was left out: %s', $document->name, (string) ($page['uid'] ?? ''), TranslatableText::of($refusal->message()));
 
                     continue;
                 }

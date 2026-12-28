@@ -14,9 +14,22 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\ImportExport\Archive;
 
+use OpenStudio\CmsBundle\Locale\TranslatableText;
+
 /**
  * The archive as a whole is not one an import reads: nothing of it is imported.
  */
 final class ArchiveRefusedException extends \InvalidArgumentException
 {
+    public function __construct(
+        public readonly TranslatableText $text,
+        ?\Throwable $previous = null,
+    ) {
+        parent::__construct((string) $text, 0, $previous);
+    }
+
+    public static function because(string $template, string|int|float|TranslatableText ...$values): self
+    {
+        return new self(TranslatableText::of($template, ...$values));
+    }
 }

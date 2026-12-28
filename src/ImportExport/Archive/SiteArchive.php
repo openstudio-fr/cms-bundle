@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\ImportExport\Archive;
 
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\ImportExport\UnreadableExportException;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
@@ -45,7 +47,7 @@ final class SiteArchive
         private readonly ArchiveLimits $limits,
     ) {
         if ($zip->numFiles > $limits->maximumFiles) {
-            throw new ArchiveRefusedException(\sprintf('This archive holds %d files, and this site reads up to %d. The parameter %s raises the ceiling.', $zip->numFiles, $limits->maximumFiles, ArchiveLimits::MAXIMUM_FILES));
+            throw ArchiveRefusedException::because('This archive holds %d files, and this site reads up to %d. The parameter %s raises the ceiling.', $zip->numFiles, $limits->maximumFiles, ArchiveLimits::MAXIMUM_FILES);
         }
     }
 
@@ -55,7 +57,8 @@ final class SiteArchive
     }
 
     /**
-     * @throws \InvalidArgumentException when the archive holds no document this module reads
+     * @throws ArchiveRefusedException   when the archive holds no document
+     * @throws UnreadableExportException when the document is not one this module reads
      */
     public function document(): SiteDocument
     {
@@ -64,7 +67,7 @@ final class SiteArchive
         try {
             $path = $this->read(self::DOCUMENT, self::MAXIMUM_DOCUMENT_BYTES);
         } catch (FileRefusedException $exception) {
-            throw new ArchiveRefusedException(\sprintf('This archive is not the export of a site. %s: %s', self::DOCUMENT, $exception->getMessage()), 0, $exception);
+            throw new ArchiveRefusedException(TranslatableText::of('This archive is not the export of a site. %s: %s', self::DOCUMENT, TranslatableText::of($exception->refusal->message())), $exception);
         }
 
         try {
@@ -119,7 +122,7 @@ final class SiteArchive
     {
         // Counted by reading, not by file: a document may name the same one many times.
         if (++$this->filesRead > $this->limits->maximumFiles) {
-            throw new ArchiveRefusedException(\sprintf('The document of this archive names more than %d files. The parameter %s raises the ceiling.', $this->limits->maximumFiles, ArchiveLimits::MAXIMUM_FILES));
+            throw ArchiveRefusedException::because('The document of this archive names more than %d files. The parameter %s raises the ceiling.', $this->limits->maximumFiles, ArchiveLimits::MAXIMUM_FILES);
         }
 
         if (false === $this->zip->locateName($path)) {
@@ -153,7 +156,7 @@ final class SiteArchive
                 $this->bytesRead += \strlen($chunk);
 
                 if ($this->bytesRead > $this->limits->maximumBytes) {
-                    throw new ArchiveRefusedException(\sprintf('The files of this archive are heavier than the %d bytes this site reads. The parameter %s raises the ceiling.', $this->limits->maximumBytes, ArchiveLimits::MAXIMUM_BYTES));
+                    throw ArchiveRefusedException::because('The files of this archive are heavier than the %d bytes this site reads. The parameter %s raises the ceiling.', $this->limits->maximumBytes, ArchiveLimits::MAXIMUM_BYTES);
                 }
 
                 if ($bytes > $maximumBytes) {

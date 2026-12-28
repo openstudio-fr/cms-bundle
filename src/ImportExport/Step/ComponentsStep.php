@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\ImportExport\DocumentMedia;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 
 /**
  * The components a site file carries, and the ones its pages need.
@@ -72,7 +73,7 @@ final readonly class ComponentsStep
                     ProvenanceNormalizer::normalize($row['provenance'] ?? null),
                 ));
             } catch (InvalidSiteComponentException $exception) {
-                $report->warn(\sprintf('The component "%s" was left out: %s', $code, implode(' ', $exception->problems)));
+                $report->warn('The component "%s" was left out: %s', $code, TranslatableText::sentences($exception->texts));
 
                 continue;
             }
@@ -94,7 +95,7 @@ final readonly class ComponentsStep
 
             if ($existing == $component || !$options->replace) {
                 if ($existing != $component) {
-                    $report->warn(\sprintf('The component "%s" of this site differs from the one of the file: the one of the site was kept.', $component->code));
+                    $report->warn('The component "%s" of this site differs from the one of the file: the one of the site was kept.', $component->code);
                 }
 
                 $report->skipped('components');
@@ -146,7 +147,7 @@ final readonly class ComponentsStep
         }
 
         foreach (array_keys($missing) as $name) {
-            $report->warn(\sprintf('Pages of the file are made of the component "%s", which neither the file nor this site has: they keep the HTML of the file, without its styles, and cannot be saved until it is made here.', $name));
+            $report->warn('Pages of the file are made of the component "%s", which neither the file nor this site has: they keep the HTML of the file, without its styles, and cannot be saved until it is made here.', $name);
         }
     }
 }

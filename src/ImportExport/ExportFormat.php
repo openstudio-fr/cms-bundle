@@ -84,24 +84,24 @@ final class ExportFormat
     /**
      * @param array<mixed> $document
      *
-     * @throws \InvalidArgumentException when the file is not one this module can read
+     * @throws UnreadableExportException when the file is not one this module can read
      */
     public static function assertReadable(array $document): void
     {
         $format = $document['format'] ?? null;
 
         if (self::NAME !== $format) {
-            throw new \InvalidArgumentException(\sprintf('This file is not a Thelia CMS export: it declares the format "%s".', \is_string($format) ? $format : \gettype($format)));
+            throw UnreadableExportException::because('This file is not a Thelia CMS export: it declares the format "%s".', \is_string($format) ? $format : \gettype($format));
         }
 
         $version = $document['version'] ?? null;
 
         if (!\is_int($version)) {
-            throw new \InvalidArgumentException('This export file carries no format version.');
+            throw UnreadableExportException::because('This export file carries no format version.');
         }
 
         if ($version > self::VERSION) {
-            throw new \InvalidArgumentException(\sprintf('This file is in format version %d, and this module reads up to version %d. Update the module first.', $version, self::VERSION));
+            throw UnreadableExportException::because('This file is in format version %d, and this module reads up to version %d. Update the module first.', $version, self::VERSION);
         }
     }
 }

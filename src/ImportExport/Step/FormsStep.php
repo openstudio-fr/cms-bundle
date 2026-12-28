@@ -57,7 +57,7 @@ final readonly class FormsStep
 
             // A page prints the code in the script that reports a sent form.
             if (!FormCode::isValid($code)) {
-                $report->warn(\sprintf('A form whose code "%s" is not lowercase letters, digits and dashes was left out.', mb_substr($code, 0, FormCode::MAX_LENGTH)));
+                $report->warn('A form whose code "%s" is not lowercase letters, digits and dashes was left out.', mb_substr($code, 0, FormCode::MAX_LENGTH));
                 $report->skipped('forms');
 
                 continue;
@@ -155,7 +155,7 @@ final readonly class FormsStep
         $rejected = Recipients::rejected($stored);
 
         if ([] !== $rejected) {
-            $report->warn(\sprintf('Form "%s" was imported without the recipients that are not an email address: %s', $code, implode(', ', $rejected)));
+            $report->warn('Form "%s" was imported without the recipients that are not an email address: %s', $code, implode(', ', $rejected));
         }
 
         $addresses = Recipients::parse($stored);
@@ -173,7 +173,7 @@ final readonly class FormsStep
         $kept = RetentionPolicy::normalize($days);
 
         if (null !== $stored && $kept !== $days) {
-            $report->warn(\sprintf('The answers of form "%s" are kept %d days: the duration of the file is not one the form screen accepts.', $code, $kept));
+            $report->warn('The answers of form "%s" are kept %d days: the duration of the file is not one the form screen accepts.', $code, $kept);
         }
 
         return $kept;

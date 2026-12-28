@@ -130,7 +130,7 @@ final readonly class SiteImporter
         $report = new ImportReport();
 
         foreach ($document->reparentedPages() as $uid) {
-            $report->warn(\sprintf('Page "%s" refers to a parent that is not in the file: it was imported at the root of the tree.', $uid));
+            $report->warn('Page "%s" refers to a parent that is not in the file: it was imported at the root of the tree.', $uid);
         }
 
         // A file written by 1.x holds the markup of the former editor, which
@@ -143,7 +143,7 @@ final readonly class SiteImporter
         // Blocks are no longer part of the module: a file that carries some
         // imports everything else and says what it left out.
         if ([] !== $document->blocks()) {
-            $report->warn(\sprintf('This file holds %d block(s), which this version of the module no longer has: they were left out.', \count($document->blocks())));
+            $report->warn('This file holds %d block(s), which this version of the module no longer has: they were left out.', \count($document->blocks()));
         }
 
         return $report;

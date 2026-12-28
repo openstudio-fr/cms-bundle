@@ -203,7 +203,7 @@ final readonly class TransferStore implements MaintenancePurge
     }
 
     /**
-     * @return array{administrator: int|null, name: string, sha256: string, replace: bool, with_settings: bool, allow_custom_code: bool, imported: bool, report: array{created: array<string, int>, replaced: array<string, int>, skipped: array<string, int>, warnings: list<string>}|null}|null
+     * @return array{administrator: int|null, name: string, sha256: string, replace: bool, with_settings: bool, allow_custom_code: bool, imported: bool, report: array{created: array<string, int>, replaced: array<string, int>, skipped: array<string, int>, warnings: list<array{template: string, values: list<mixed>}>}|null}|null
      */
     private function read(string $token): ?array
     {
