@@ -8,6 +8,11 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-12-28
+
+An imported document shows the images of the site it is imported on. Nothing to migrate: `composer update
+openstudio/cms-bundle`.
+
 ### Added
 
 - `ImportExport\DocumentMedia` reads and replaces the ids of the images and videos the sections of a document hold.
@@ -649,7 +654,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.5.3...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.5.4...HEAD
+[1.5.4]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.4
 [1.5.3]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.3
 [1.5.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.2
 [1.5.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.1
