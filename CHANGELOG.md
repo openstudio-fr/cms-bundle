@@ -8,6 +8,13 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- A free text section the model leaves without text is sent back, like a brief answered without a section. The model could
+  leave `html` out or name it otherwise: the prop is optional, so the section was stored empty while the reply said the text
+  was written, and a translation wrote that nothing over the text of its source. The generation fails if the text is still
+  missing after the corrections. A section that was already empty before the request is left as it is.
+
 ## [1.5.2] - 2026-12-24
 
 Corrections of the variants of the components of the theme. Nothing to migrate: `composer update openstudio/cms-bundle`.

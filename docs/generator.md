@@ -145,7 +145,9 @@ grammar the API compiles a schema into cannot hold the whole catalogue — it
 caps optional properties, union types and its own size — so the props are
 read back and checked by the validator against the full schema of each
 component, and a document it refuses is sent back with every problem listed,
-twice at most; a third refusal is an error the editor sees.
+twice at most; a third refusal is an error the editor sees. A brief
+answered without a section and a free text section (`cms:richtext`) without text
+are refused the same way: both are valid documents that show nothing.
 
 A document the validator accepts is well formed, not true: the model may write
 an image id nobody uploaded, a form that does not exist, a `/contact` the site

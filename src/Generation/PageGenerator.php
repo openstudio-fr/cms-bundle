@@ -413,6 +413,12 @@ final readonly class PageGenerator implements PageGeneration
             throw InvalidDocumentException::because([self::EMPTY_DOCUMENT]);
         }
 
+        $emptyTexts = EmptyRichText::problems($answer, $request->current, \in_array($request->kind, [GenerationRequest::KIND_BRIEF, GenerationRequest::KIND_REVISION], true));
+
+        if ([] !== $emptyTexts) {
+            throw InvalidDocumentException::because($emptyTexts);
+        }
+
         if (null === $request->current) {
             return $answer;
         }
