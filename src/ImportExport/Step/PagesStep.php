@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\ImportExport\Step;
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
+use OpenStudio\CmsBundle\ImportExport\Archive\ReceivedFiles;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
@@ -50,6 +51,7 @@ final readonly class PagesStep
         private PageRows $pages,
         private PageContentRows $contents,
         private PageSearchRows $search,
+        private PageDocumentsStep $documents,
     ) {
     }
 
@@ -63,6 +65,7 @@ final readonly class PagesStep
         ImportOptions $options,
         ImportReport $report,
         array $mediaMap,
+        ReceivedFiles $files,
     ): array {
         $pageIds = [];
         $knownTypes = $this->pageTypes->codes();
@@ -178,6 +181,8 @@ final readonly class PagesStep
             foreach ($isZone || $isKind ? [] : $translations as $locale => $translation) {
                 $this->addresses->refresh($id, (string) $locale, $translation['slug'] ?? null, $report);
             }
+
+            $this->documents->import($id, $page, null !== $existing, $report, $files);
 
             null !== $existing ? $report->replaced('pages') : $report->created('pages');
         }

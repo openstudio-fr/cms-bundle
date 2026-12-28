@@ -18,6 +18,9 @@ A value that is not valid is refused when the container is built, with the name 
 | `site_icon_file` | string (absolute path) | No icon | Sets `openstudio_cms.site_icon_file` |
 | `countries` | list of ISO 3166-1 alpha-2 codes | Every country `intl` knows | Sets `openstudio_cms.countries`; an empty list is a value (no country) |
 | `admin_form_themes` | non-empty list of template names | `['bootstrap_5_layout.html.twig']` | Sets `openstudio_cms.admin_form_themes` |
+| `transfer` | map | See the two keys below | The ceilings of a ZIP read by an import (`openstudio_cms:import`) |
+| `transfer.max_bytes` | integer, at least 1 | `1073741824` (1 GB) | Sets `openstudio_cms.transfer_max_bytes` |
+| `transfer.max_files` | integer, at least 1 | `5000` | Sets `openstudio_cms.transfer_max_files` |
 | `theme` | map | Every key below unset | The front theme of the pages: `directories`, `namespace` and `heading_looks` |
 | `theme.directories` | list of strings, or one string | The default theme of the bundle | Sets `openstudio_cms.theme_directories` |
 | `theme.namespace` | string, without `@` | `OpenStudioTheme` | Sets `openstudio_cms.theme_namespace` |
@@ -64,6 +67,8 @@ The bundle sets these parameters from the keys above, and only the ones a key ga
 | `openstudio_cms.page_document_directory` | `PAGE_DOCUMENT_DIRECTORY` | string (path) | `{media_directory}/page-documents/` | The directory of the files attached to pages ([`SiteFiles`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/SiteFiles.php)) |
 | `openstudio_cms.font_directory` | `FONT_DIRECTORY` | string (path) | `{media_directory}/fonts` | The directory of the font files of the site, served on `/cms/fonts/{file}` |
 | `openstudio_cms.site_icon_file` | `SITE_ICON_FILE` | string (absolute path) | No icon | The icon of the site, served on `/site-icon` ([`ConfiguredSiteIconSource`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Settings/ConfiguredSiteIconSource.php)) |
+| `openstudio_cms.transfer_max_bytes` | [`ArchiveLimits`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/ImportExport/Archive/ArchiveLimits.php)`::MAXIMUM_BYTES` | integer | `1073741824` | The bytes an import reads in a ZIP, all its files together, once uncompressed. Above it, nothing is imported. A Thelia shop sets this parameter in its own configuration |
+| `openstudio_cms.transfer_max_files` | `ArchiveLimits::MAXIMUM_FILES` | integer | `5000` | How many files that ZIP may hold |
 | `openstudio_cms.admin_form_themes` | `ADMIN_FORM_THEMES` | non-empty list of template names | `['bootstrap_5_layout.html.twig']` | The form themes the screens apply, given to the templates as `cms_admin_form_themes`. Through the configuration, anything else (not a list, an empty list, an element that is not a non-empty string) is refused when the container is built; a host that sets the parameter itself gets an exception naming the parameter at the first render ([`AdminFormThemesExtension`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Twig/AdminFormThemesExtension.php)). See [Back office](back-office.md) |
 
 ## Signed preview of a draft

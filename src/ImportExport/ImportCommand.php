@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\ImportExport;
 
+use OpenStudio\CmsBundle\ImportExport\Archive\ArchiveRefusedException;
+use OpenStudio\CmsBundle\ImportExport\Archive\SiteArchives;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -24,12 +26,13 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'openstudio_cms:import',
-    description: 'Reads a JSON export back into this site.',
+    description: 'Reads an export, ZIP or JSON, back into this site.',
 )]
 final class ImportCommand extends Command
 {
     public function __construct(
         private readonly SiteImporter $importer,
+        private readonly SiteArchives $archives,
     ) {
         parent::__construct();
     }
@@ -55,8 +58,11 @@ final class ImportCommand extends Command
             return Command::FAILURE;
         }
 
+        $archive = null;
+
         try {
-            $document = SiteDocument::fromJson((string) file_get_contents($file));
+            $archive = SiteArchives::isArchive($file) ? $this->archives->open($file) : null;
+            $document = $archive?->document() ?? SiteDocument::fromJson((string) file_get_contents($file));
         } catch (\InvalidArgumentException $exception) {
             $io->error($exception->getMessage());
 
@@ -75,7 +81,14 @@ final class ImportCommand extends Command
             allowCustomCode: (bool) $input->getOption('allow-custom-code'),
         );
         $dryRun = (bool) $input->getOption('dry-run');
-        $report = $dryRun ? $this->importer->simulate($document, $options) : $this->importer->import($document, $options);
+
+        try {
+            $report = $dryRun ? $this->importer->simulate($document, $options, $archive) : $this->importer->import($document, $options, $archive);
+        } catch (ArchiveRefusedException $exception) {
+            $io->error($exception->getMessage());
+
+            return Command::FAILURE;
+        }
 
         $io->listing($report->summary());
 

@@ -62,6 +62,7 @@ use OpenStudio\CmsBundle\Generation\Tool\PublicWebClient;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\ImportExport\ExportingHost;
+use OpenStudio\CmsBundle\ImportExport\Storage\ImportedMediaRows;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
@@ -151,6 +152,7 @@ use OpenStudio\CmsBundle\Symfony\Generation\StoredProvenanceMarks;
 use OpenStudio\CmsBundle\Symfony\Generation\SymfonyPublicWebClient;
 use OpenStudio\CmsBundle\Symfony\Http\PsrActivityLog;
 use OpenStudio\CmsBundle\Symfony\Http\SymfonyAdminAssets;
+use OpenStudio\CmsBundle\Symfony\ImportExport\DbalImportedMediaRows;
 use OpenStudio\CmsBundle\Symfony\ImportExport\SymfonyExportingHost;
 use OpenStudio\CmsBundle\Symfony\Locale\ConfiguredLanguages;
 use OpenStudio\CmsBundle\Symfony\Locale\ServedPageAlternates;
@@ -336,6 +338,7 @@ final class SymfonyServices
         $services->alias(TransactionBoundary::class, DbalTransactionBoundary::class);
         $services->alias(PageDocuments::class, DbalPageDocuments::class);
         $services->alias(IconNameRows::class, DbalIconNameRows::class);
+        $services->alias(ImportedMediaRows::class, DbalImportedMediaRows::class);
         $services->alias(VideoConversionRows::class, DbalVideoConversionRows::class);
         // The videos are converted by the Messenger bus of the application when it has one, else once the response is sent.
         $services->alias(VideoConversionQueue::class, SymfonyVideoConversionQueue::class);

@@ -24,6 +24,7 @@ use OpenStudio\CmsBundle\Symfony\Form\DbalSubmissionRows;
 use OpenStudio\CmsBundle\Symfony\Form\DbalThrottleCounter;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalAiUsageLog;
 use OpenStudio\CmsBundle\Symfony\Generation\DbalGenerationLedger;
+use OpenStudio\CmsBundle\Symfony\ImportExport\DbalImportedMediaRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalIconNameRows;
 use OpenStudio\CmsBundle\Symfony\Media\DbalVideoConversionRows;
 use OpenStudio\CmsBundle\Symfony\Menu\DbalMenuRows;
@@ -55,6 +56,7 @@ final readonly class StorageTableListener
         $schema = DbalPageSearchRows::withTable($schema);
         $schema = DbalPageDocuments::withTables($schema);
         $schema = DbalIconNameRows::withTable($schema);
+        $schema = DbalImportedMediaRows::withTable($schema);
         $schema = DbalGenerationLedger::withTable($schema);
         $schema = DbalAiUsageLog::withTable($schema);
         $schema = DbalMenuRows::withTables($schema);

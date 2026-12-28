@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace App\Tests\Bundle;
 
 use OpenStudio\CmsBundle\Generation\Ai\Gateway\GeneratorUsages;
+use OpenStudio\CmsBundle\ImportExport\Archive\ArchiveLimits;
 use OpenStudio\CmsBundle\OpenStudioCmsBundle;
 use OpenStudio\CmsBundle\Symfony\Address\PageAddressListener;
 use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
@@ -71,6 +72,7 @@ final class OpenStudioCmsBundleTest extends TestCase
         self::assertNull($config['countries']);
         self::assertNull($config['admin_form_themes']);
         self::assertSame(['directories' => null, 'namespace' => null, 'heading_looks' => null], $config['theme']);
+        self::assertSame(['max_bytes' => null, 'max_files' => null], $config['transfer']);
         self::assertArrayNotHasKey('ai', $config);
 
         self::assertEquals(new SiteConfiguration(), $this->siteOf($config));
@@ -106,6 +108,8 @@ final class OpenStudioCmsBundleTest extends TestCase
         yield 'no theme directory' => [$base + ['theme' => ['directories' => []]], 'openstudio_cms.theme.directories'];
         yield 'an empty theme directory' => [$base + ['theme' => ['directories' => ['']]], 'openstudio_cms.theme.directories'];
         yield 'an empty font directory' => [$base + ['font_directory' => ''], 'openstudio_cms.font_directory'];
+        yield 'an archive of no byte' => [$base + ['transfer' => ['max_bytes' => 0]], 'openstudio_cms.transfer.max_bytes'];
+        yield 'an archive of no file' => [$base + ['transfer' => ['max_files' => 0]], 'openstudio_cms.transfer.max_files'];
         yield 'an empty page document directory' => [$base + ['page_document_directory' => ''], 'openstudio_cms.page_document_directory'];
         yield 'a heading check mode that does not exist' => [$base + ['site' => ['heading_check_mode' => 'maybe']], 'openstudio_cms.site.heading_check_mode'];
         yield 'an accessibility check mode that does not exist' => [$base + ['site' => ['accessibility_check_mode' => 'off']], 'openstudio_cms.site.accessibility_check_mode'];
@@ -128,7 +132,7 @@ final class OpenStudioCmsBundleTest extends TestCase
 
         self::assertSame('/srv/media', $builder->getParameter(SymfonyServices::MEDIA_DIRECTORY));
 
-        foreach ([SymfonyServices::PAGE_DOCUMENT_DIRECTORY, SymfonyServices::FONT_DIRECTORY, SymfonyServices::SITE_ICON_FILE, SymfonyServices::COUNTRIES, SymfonyServices::ADMIN_FORM_THEMES, SymfonyServices::THEME_DIRECTORIES, SymfonyServices::THEME_NAMESPACE, SymfonyServices::THEME_HEADING_LOOKS] as $name) {
+        foreach ([SymfonyServices::PAGE_DOCUMENT_DIRECTORY, SymfonyServices::FONT_DIRECTORY, SymfonyServices::SITE_ICON_FILE, SymfonyServices::COUNTRIES, SymfonyServices::ADMIN_FORM_THEMES, SymfonyServices::THEME_DIRECTORIES, SymfonyServices::THEME_NAMESPACE, SymfonyServices::THEME_HEADING_LOOKS, ArchiveLimits::MAXIMUM_BYTES, ArchiveLimits::MAXIMUM_FILES] as $name) {
             self::assertFalse($builder->hasParameter($name), $name.' is left to its default when nobody gave it.');
         }
 
@@ -137,6 +141,7 @@ final class OpenStudioCmsBundleTest extends TestCase
             'font_directory' => '/srv/type',
             'site_icon_file' => '/srv/icon.png',
             'countries' => ['FR', 'BE'],
+            'transfer' => ['max_bytes' => 1000, 'max_files' => 20],
             'admin_form_themes' => ['form.html.twig'],
             'theme' => ['directories' => ['/srv/theme', '/srv/parent'], 'namespace' => 'Parts', 'heading_looks' => true],
         ]);
@@ -145,6 +150,7 @@ final class OpenStudioCmsBundleTest extends TestCase
         self::assertSame('/srv/type', $builder->getParameter(SymfonyServices::FONT_DIRECTORY));
         self::assertSame('/srv/icon.png', $builder->getParameter(SymfonyServices::SITE_ICON_FILE));
         self::assertSame(['FR', 'BE'], $builder->getParameter(SymfonyServices::COUNTRIES));
+        self::assertSame([1000, 20], [$builder->getParameter(ArchiveLimits::MAXIMUM_BYTES), $builder->getParameter(ArchiveLimits::MAXIMUM_FILES)]);
         self::assertSame(['form.html.twig'], $builder->getParameter(SymfonyServices::ADMIN_FORM_THEMES));
         self::assertSame(['/srv/theme', '/srv/parent'], $builder->getParameter(SymfonyServices::THEME_DIRECTORIES));
         self::assertSame('Parts', $builder->getParameter(SymfonyServices::THEME_NAMESPACE));

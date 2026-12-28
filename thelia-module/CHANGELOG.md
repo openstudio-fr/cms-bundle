@@ -11,6 +11,12 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 - `openstudio_cms:import --dry-run` says what an import would add, replace and leave alone, with its warnings, and changes
   nothing.
+- `openstudio_cms:export site.zip` writes the images, the videos and the documents attached to the pages with the site, and
+  `openstudio_cms:import site.zip` brings them in. An image the site has already is recognised by its content and keeps its texts
+  here; importing the same file twice adds nothing. Needs the PHP extension `zip`; a name in `.json` gives the site without its
+  files, as before. The parameters `openstudio_cms.transfer_max_bytes` (1 GB) and `openstudio_cms.transfer_max_files` (5,000) set
+  the ceilings of the archive.
+- The update adds the table `cms_imported_media`.
 
 ### Changed
 

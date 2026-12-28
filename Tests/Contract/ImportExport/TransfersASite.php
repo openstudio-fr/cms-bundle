@@ -137,6 +137,16 @@ trait TransfersASite
         ];
     }
 
+    /**
+     * A page the table refuses, its title being too long: the import fails once the pages before it are written.
+     *
+     * @return array<string, mixed>
+     */
+    protected function pageThatFails(): array
+    {
+        return $this->pageOfAFile(str_repeat('Page en panne ', 30), '<p>Bonjour</p>');
+    }
+
     protected function idOfThePage(string $title): int
     {
         $rows = $this->rowsOfTheSite(\sprintf("SELECT id FROM cms_page_i18n WHERE title = '%s' ORDER BY id DESC", $title));

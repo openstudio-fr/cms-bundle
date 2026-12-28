@@ -37,7 +37,7 @@ final class SiteVideoExportTest extends CmsIntegrationTestCase
 
         $file = $this->getService(SiteExporter::class)->export();
 
-        self::assertContains(['id' => (int) $video->getId(), 'file_name' => (string) $video->getFileName()], $file['media'], 'The video is named by its file, as an image is.');
+        self::assertSame((string) $video->getFileName(), array_column($file['media'], 'file_name', 'id')[(int) $video->getId()] ?? null, 'The video is named by its file, as an image is.');
 
         // As written by another site, where the same file had another id.
         $elsewhere = (int) $video->getId() + 5000;

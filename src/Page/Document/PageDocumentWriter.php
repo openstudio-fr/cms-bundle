@@ -208,7 +208,55 @@ final readonly class PageDocumentWriter
         }
     }
 
-    private function attach(int $pageId, UploadedFile $file, int $position): StoredPageDocument
+    /**
+     * Attaches a file `refusalOf()` lets through at the place given, with its texts, for a caller that writes the page as
+     * well: the screens that show the page are its to refresh.
+     *
+     * @param array<string, PageDocumentText> $texts by locale
+     */
+    public function receive(int $pageId, UploadedFile $file, int $position, array $texts): StoredPageDocument
+    {
+        return $this->attach($pageId, $file, $position, $texts);
+    }
+
+    /**
+     * Deletes the rows of the documents of the page, not their files, which are given back: they go with `deleteFiles()`
+     * once the rows are gone for good.
+     *
+     * @return list<string>
+     */
+    public function detachAll(int $pageId): array
+    {
+        $files = [];
+
+        foreach ($this->documents->ofPage($pageId) as $document) {
+            $this->documents->delete($document->id);
+            $files[] = $document->file;
+        }
+
+        return $files;
+    }
+
+    /** Why a file cannot be attached to a page, null when it can. */
+    public function refusalOf(UploadedFile $file): ?PageDocumentRefusal
+    {
+        if (!$file->isValid()) {
+            return \in_array($file->getError(), [\UPLOAD_ERR_INI_SIZE, \UPLOAD_ERR_FORM_SIZE], true)
+                ? PageDocumentRefusal::TooLarge
+                : PageDocumentRefusal::Failed;
+        }
+
+        $leadingBytes = (string) @file_get_contents($file->getPathname(), length: 8);
+
+        return PageDocumentFormat::accepts(PageDocumentFormat::extensionOf($file->getClientOriginalName()), $file->getMimeType(), $leadingBytes)
+            ? null
+            : PageDocumentRefusal::Format;
+    }
+
+    /**
+     * @param array<string, PageDocumentText> $texts by locale
+     */
+    private function attach(int $pageId, UploadedFile $file, int $position, array $texts = []): StoredPageDocument
     {
         $extension = PageDocumentFormat::extensionOf($file->getClientOriginalName());
         // Read before the move: the uploaded file is gone from its temporary
@@ -222,29 +270,14 @@ final readonly class PageDocumentWriter
         $size = (int) filesize($this->storage->path($name));
 
         try {
-            $id = $this->documents->add($pageId, $name, $originalName, $mimeType, $size, $position);
+            $id = $this->documents->add($pageId, $name, $originalName, $mimeType, $size, $position, $texts);
         } catch (\Throwable $throwable) {
             $this->storage->delete($name);
 
             throw $throwable;
         }
 
-        return new StoredPageDocument($id, $pageId, $name, $originalName, $mimeType, $size, $position);
-    }
-
-    private function refusalOf(UploadedFile $file): ?PageDocumentRefusal
-    {
-        if (!$file->isValid()) {
-            return \in_array($file->getError(), [\UPLOAD_ERR_INI_SIZE, \UPLOAD_ERR_FORM_SIZE], true)
-                ? PageDocumentRefusal::TooLarge
-                : PageDocumentRefusal::Failed;
-        }
-
-        $leadingBytes = (string) @file_get_contents($file->getPathname(), length: 8);
-
-        return PageDocumentFormat::accepts(PageDocumentFormat::extensionOf($file->getClientOriginalName()), $file->getMimeType(), $leadingBytes)
-            ? null
-            : PageDocumentRefusal::Format;
+        return new StoredPageDocument($id, $pageId, $name, $originalName, $mimeType, $size, $position, $texts);
     }
 
     private function lastPosition(int $pageId): int

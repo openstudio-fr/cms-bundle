@@ -55,6 +55,7 @@ use OpenStudio\CmsBundle\ImportExport\ExportingHost;
 use OpenStudio\CmsBundle\ImportExport\ImportCommand;
 use OpenStudio\CmsBundle\ImportExport\SiteExporter;
 use OpenStudio\CmsBundle\ImportExport\SiteImporter;
+use OpenStudio\CmsBundle\ImportExport\Storage\ImportedMediaRows;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
@@ -164,6 +165,7 @@ use TheliaCMS\Http\Admin\TheliaAdminAssets;
 use TheliaCMS\Http\SharedCache\CmsSharedCacheContributor;
 use TheliaCMS\Http\SharedCache\CoreSharedCache;
 use TheliaCMS\Http\SharedCache\SharedMaxAgeCapListener;
+use TheliaCMS\ImportExport\PropelImportedMediaRows;
 use TheliaCMS\ImportExport\TheliaExportingHost;
 use TheliaCMS\Install\HomePageSeeder;
 use TheliaCMS\Install\LegalPagesSeeder;
@@ -745,6 +747,7 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(TransactionBoundary::class, PropelTransactionBoundary::class);
         $servicesConfigurator->alias(PageDocuments::class, PropelPageDocuments::class);
         $servicesConfigurator->alias(IconNameRows::class, PropelIconNameRows::class);
+        $servicesConfigurator->alias(ImportedMediaRows::class, PropelImportedMediaRows::class);
         $servicesConfigurator->alias(VideoConversionRows::class, PropelVideoConversionRows::class);
         // The videos wait on the heavy queue of the core of Thelia.
         $servicesConfigurator->alias(VideoConversionQueue::class, MessengerVideoConversionQueue::class);

@@ -99,14 +99,18 @@ trait ImportSimulationContract
         $before = $this->everything();
         $file = SiteDocument::fromArray(['format' => ExportFormat::NAME, 'version' => ExportFormat::VERSION, 'locales' => [$this->localeOfTheSite()], 'pages' => [
             $this->pageOfAFile('Page avant la panne', '<p>Bonjour</p>'),
-            [...$this->pageOfAFile('Page en panne', '<p>Bonjour</p>'), 'publish_at' => 'not a date'],
+            $this->pageThatFails(),
         ]]);
+
+        $thrown = null;
 
         try {
             $this->serviceOfTheSite(SiteImporter::class)->simulate($file, new ImportOptions());
-        } catch (\Throwable) {
+        } catch (\Throwable $thrown) {
         }
 
+        self::assertNotNull($thrown);
+        $this->forgetWhatIsInMemory();
         self::assertSame($before, $this->everything());
     }
 

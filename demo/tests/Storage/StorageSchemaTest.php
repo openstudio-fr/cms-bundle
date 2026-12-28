@@ -41,6 +41,7 @@ final class StorageSchemaTest extends KernelTestCase
         'cms_form_submission',
         'cms_form_throttle',
         'cms_icon',
+        'cms_imported_media',
         'cms_menu',
         'cms_menu_i18n',
         'cms_menu_item',

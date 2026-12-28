@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle;
 
+use OpenStudio\CmsBundle\ImportExport\Archive\ArchiveLimits;
 use OpenStudio\CmsBundle\Settings\SenderRateLimit;
 use OpenStudio\CmsBundle\Symfony\Ai\AiConfiguration;
 use OpenStudio\CmsBundle\Symfony\Front\PageController;
@@ -87,6 +88,14 @@ final class OpenStudioCmsBundle extends AbstractBundle
                     ->defaultNull()
                     ->info('The form themes of the screens, a non-empty list of template names; `bootstrap_5_layout.html.twig` when unset.')
                     ->validate()->always(static fn (mixed $themes): mixed => self::listOfStrings($themes, 'openstudio_cms.admin_form_themes', true))->end()
+                ->end()
+                ->arrayNode('transfer')
+                    ->addDefaultsIfNotSet()
+                    ->info('The ceilings of an archive read by an import.')
+                    ->children()
+                        ->integerNode('max_bytes')->defaultNull()->min(1)->info('Bytes of all the files of the archive together, once uncompressed; 1 GB when unset.')->end()
+                        ->integerNode('max_files')->defaultNull()->min(1)->info('How many files it may hold; 5,000 when unset.')->end()
+                    ->end()
                 ->end()
                 ->arrayNode('theme')
                     ->addDefaultsIfNotSet()
@@ -209,6 +218,8 @@ final class OpenStudioCmsBundle extends AbstractBundle
             SymfonyServices::THEME_DIRECTORIES => $config['theme']['directories'],
             SymfonyServices::THEME_NAMESPACE => $config['theme']['namespace'],
             SymfonyServices::THEME_HEADING_LOOKS => $config['theme']['heading_looks'],
+            ArchiveLimits::MAXIMUM_BYTES => $config['transfer']['max_bytes'],
+            ArchiveLimits::MAXIMUM_FILES => $config['transfer']['max_files'],
         ] as $name => $value) {
             // A parameter nobody gave is not set: its reader has the default.
             if (null !== $value) {
