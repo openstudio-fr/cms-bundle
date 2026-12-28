@@ -50,6 +50,10 @@ update `thelia/cms-module` to 3.5.0 with it. The new right "Import / export" is 
   format stays 5: an older reader ignores these keys.
 - A page type or a tag written in a unit of work enters the activity log once the unit has committed.
 
+### Fixed
+
+- The pictures of the back office documentation keep to the width of the screen on a Symfony host: the page scrolled sideways.
+
 ## [1.5.4] - 2026-12-28
 
 An imported document shows the images of the site it is imported on. Nothing to migrate: `composer update
