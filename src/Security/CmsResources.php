@@ -52,6 +52,12 @@ final class CmsResources
     public const string SETTINGS = 'admin.cms.settings';
     public const string CUSTOM_CODE = 'admin.cms.custom-code';
 
+    /**
+     * Exporting the site to a file and importing one: the file holds the drafts and the addresses the forms write to,
+     * and an import writes pages, menus, forms and settings at once. View exports, update imports.
+     */
+    public const string TRANSFER = 'admin.cms.transfer';
+
     /** Asking the generator to write: it costs money, so it is a right of its own. */
     public const string GENERATE = 'admin.cms.generate';
 
@@ -70,6 +76,7 @@ final class CmsResources
             self::MEDIA,
             self::SETTINGS,
             self::CUSTOM_CODE,
+            self::TRANSFER,
             self::GENERATE,
         ];
     }

@@ -43,6 +43,7 @@ final class AdminNavigationTest extends TestCase
         'admin.cms.media.list' => '/admin/cms/media',
         'admin.cms.components.list' => '/admin/cms/components',
         'admin.cms.skills.list' => '/admin/cms/skills',
+        'admin.cms.transfer.show' => '/admin/cms/transfer',
         'admin.cms.settings.edit' => '/admin/cms/settings',
         'admin.cms.documentation' => '/admin/cms/documentation',
     ];
@@ -51,9 +52,9 @@ final class AdminNavigationTest extends TestCase
     {
         $entries = self::navigation(self::everything())->entries();
 
-        self::assertSame(['pages', 'page-templates', 'tags', 'header-zone', 'menus', 'forms', 'media', 'components', 'skills', 'settings', 'documentation'], array_map(static fn (NavigationEntry $entry): string => $entry->key, $entries));
-        self::assertSame(['Pages', 'Page templates', 'Tags', 'Header zone', 'Menus', 'Forms', 'Media', 'Components', 'Skills', 'Settings', 'Documentation'], array_map(static fn (NavigationEntry $entry): string => $entry->label, $entries));
-        self::assertSame([null, 'bo-nav-cms-page-templates', 'bo-nav-cms-tags', 'bo-nav-cms-header-zone', null, null, null, 'bo-nav-cms-components', 'bo-nav-cms-skills', null, 'bo-nav-cms-documentation'], array_map(static fn (NavigationEntry $entry): ?string => $entry->testId, $entries));
+        self::assertSame(['pages', 'page-templates', 'tags', 'header-zone', 'menus', 'forms', 'media', 'components', 'skills', 'transfer', 'settings', 'documentation'], array_map(static fn (NavigationEntry $entry): string => $entry->key, $entries));
+        self::assertSame(['Pages', 'Page templates', 'Tags', 'Header zone', 'Menus', 'Forms', 'Media', 'Components', 'Skills', 'Import / export', 'Settings', 'Documentation'], array_map(static fn (NavigationEntry $entry): string => $entry->label, $entries));
+        self::assertSame([null, 'bo-nav-cms-page-templates', 'bo-nav-cms-tags', 'bo-nav-cms-header-zone', null, null, null, 'bo-nav-cms-components', 'bo-nav-cms-skills', 'bo-nav-cms-transfer', null, 'bo-nav-cms-documentation'], array_map(static fn (NavigationEntry $entry): ?string => $entry->testId, $entries));
         self::assertSame('/admin/cms/tags', $entries[2]->url);
         self::assertSame(array_keys(self::ROUTES), array_map(static fn (NavigationEntry $entry): string => $entry->route, $entries), 'The route of each entry, in the order of the entries.');
     }

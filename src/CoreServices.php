@@ -180,6 +180,8 @@ final class CoreServices
                 __DIR__.'/ImportExport/Archive/SiteArchive.php',
                 __DIR__.'/ImportExport/Archive/SiteExport.php',
                 __DIR__.'/ImportExport/Archive/ReceivedFiles.php',
+                __DIR__.'/ImportExport/Admin/TransferStage.php',
+                __DIR__.'/ImportExport/Admin/WaitingTransfer.php',
                 __DIR__.'/ImportExport/MediaEntry.php',
                 __DIR__.'/ImportExport/DocumentEntry.php',
                 // Wired by hand in TheliaCMS::configureServices(), only when ux-icons is installed: it

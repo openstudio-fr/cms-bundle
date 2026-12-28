@@ -1,0 +1,95 @@
+{% extends '@CmsAdmin/base.html.twig' %}
+
+{% set checked = transfer.stage.value == 'checked' %}
+{% set imported = transfer.stage.value == 'imported' %}
+{% set kind_labels = {
+    'pages': 'Pages'|trans({}, 'openstudio_cms'),
+    'menus': 'Menus'|trans({}, 'openstudio_cms'),
+    'menu entries': 'Menu entries'|trans({}, 'openstudio_cms'),
+    'forms': 'Forms'|trans({}, 'openstudio_cms'),
+    'media': 'Images and videos'|trans({}, 'openstudio_cms'),
+    'documents': 'Documents of the pages'|trans({}, 'openstudio_cms'),
+    'components': 'Components'|trans({}, 'openstudio_cms'),
+    'settings': 'Settings'|trans({}, 'openstudio_cms'),
+    'catalogue contents': 'Contents of shop items'|trans({}, 'openstudio_cms'),
+    'catalogue templates': 'Templates of shop items'|trans({}, 'openstudio_cms'),
+} %}
+
+{% block title %}{{ checked ? 'Check of the file'|trans({}, 'openstudio_cms') : 'Report of the import'|trans({}, 'openstudio_cms') }}{% endblock %}
+{% block body_testid %}cms-transfer-report{% endblock %}
+
+{% block content %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: block('title') } %}
+        {% block actions %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin.cms.transfer.show') }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'Back to import / export'|trans({}, 'openstudio_cms') }}
+            </a>
+        {% endblock %}
+    {% endembed %}
+
+    {% if checked %}
+        <div class="alert alert-info" role="status" data-testid="cms-transfer-stage-checked">{{ 'Nothing has been changed yet. This is what importing this file would do.'|trans({}, 'openstudio_cms') }}</div>
+    {% elseif not imported %}
+        <div class="alert alert-warning" role="status" data-testid="cms-transfer-stage-running">{{ 'This file is being imported. Reload this page in a moment. If it says the same after a few minutes, the import was interrupted and nothing was changed.'|trans({}, 'openstudio_cms') }}</div>
+    {% endif %}
+
+    <div class="card mb-3">
+        <div class="card-header">{{ transfer.name }}</div>
+        <div class="card-body">
+            <p class="mt-0 mb-0" data-testid="cms-transfer-options">
+                {{ transfer.options.replace ? 'What already exists is replaced.'|trans({}, 'openstudio_cms') : 'What already exists is left alone.'|trans({}, 'openstudio_cms') }}
+                {{ transfer.options.withSettings ? 'The settings of the file are applied.'|trans({}, 'openstudio_cms') : 'The settings of the file are not applied.'|trans({}, 'openstudio_cms') }}
+                {% if transfer.options.allowCustomCode %}{{ 'The custom code of the pages is kept.'|trans({}, 'openstudio_cms') }}{% endif %}
+            </p>
+        </div>
+
+        {% if report.kinds is empty %}
+            <div class="card-body">{{ 'This file holds nothing to import.'|trans({}, 'openstudio_cms') }}</div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" data-testid="cms-transfer-counts">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'Content'|trans({}, 'openstudio_cms') }}</th>
+                            <th scope="col" class="text-end">{{ 'Added here'|trans({}, 'openstudio_cms') }}</th>
+                            <th scope="col" class="text-end">{{ 'Replaced'|trans({}, 'openstudio_cms') }}</th>
+                            <th scope="col" class="text-end">{{ 'Left alone'|trans({}, 'openstudio_cms') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kind in report.kinds %}
+                            <tr data-kind="{{ kind }}">
+                                <th scope="row">{{ kind_labels[kind] ?? kind }}</th>
+                                <td class="text-end">{{ report.createdCounts[kind] ?? 0 }}</td>
+                                <td class="text-end">{{ report.replacedCounts[kind] ?? 0 }}</td>
+                                <td class="text-end">{{ report.skippedCounts[kind] ?? 0 }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if report.hasWarnings %}
+        <div class="card mb-3" data-testid="cms-transfer-warnings">
+            <div class="card-header">{{ 'To know about this file (%count%)'|trans({ '%count%': report.warnings|length }, 'openstudio_cms') }}</div>
+            <div class="card-body">
+                <ul class="mt-0 mb-0">
+                    {% for warning in report.warnings %}
+                        <li>{{ warning }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if checked and may_import %}
+        <form method="post" action="{{ path('admin.cms.transfer.import', { token: transfer.token }) }}" data-testid="cms-transfer-import-form"{% if overwritten > 0 %}
+              onsubmit="return confirm('{{ 'Contents of this site about to be overwritten: %count%. Import the file?'|trans({ '%count%': overwritten }, 'openstudio_cms')|e('js') }}')"{% endif %}>
+            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+            <button type="submit" class="btn btn-primary" data-testid="cms-transfer-import">{{ 'Import'|trans({}, 'openstudio_cms') }}</button>
+            <a class="btn btn-outline-secondary" href="{{ path('admin.cms.transfer.show') }}">{{ 'Cancel'|trans({}, 'openstudio_cms') }}</a>
+        </form>
+    {% endif %}
+{% endblock %}

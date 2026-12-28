@@ -365,6 +365,9 @@ final class Kernel extends BaseKernel
                     'viewer-settings' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_SETTINGS_VIEW']],
                     'viewer-media' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_MEDIA_VIEW']],
                     'viewer-menus' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_MENU_VIEW']],
+                    // The import / export screen: the export alone, then the import too.
+                    'viewer-transfer' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_TRANSFER_VIEW']],
+                    'editor-transfer' => ['password' => 'editor', 'roles' => ['ROLE_CMS_TRANSFER_VIEW', 'ROLE_CMS_TRANSFER_UPDATE']],
                     // Looks at the pages and changes them, without publishing: the content editor shows no publish button and refuses it.
                     'editor-pages' => ['password' => 'editor', 'roles' => ['ROLE_CMS_PAGE_VIEW', 'ROLE_CMS_PAGE_UPDATE']],
                     // Looks at the pages and changes them and their publication, without sending any to the bin.

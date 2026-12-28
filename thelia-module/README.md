@@ -1462,7 +1462,7 @@ that an editor sees belongs there too (the icons, for one: sections "Icons" and
 
 ## Permissions
 
-Ten resources, seeded on activation with no access granted. Open them per
+Eleven resources, seeded on activation with no access granted. Open them per
 profile under **Configuration > Administrators**.
 
 | Resource | Covers |
@@ -1474,6 +1474,7 @@ profile under **Configuration > Administrators**.
 | `admin.cms.media` | the media library |
 | `admin.cms.custom-code` | `<iframe>` in published content, beyond the standard allow list |
 | `admin.cms.settings` | the settings screen: showcase mode, maintenance, the 404 page, the generator card, the skills, the components offered to the generator |
+| `admin.cms.transfer` | the import / export screen: exporting the site (view), importing a file (update). The file holds the drafts and the addresses the forms write to, and an import writes pages, menus, forms and settings at once |
 | `admin.cms.form` | building the forms: fields, settings, recipients |
 | `admin.cms.form.answers` | the answers a form received: reading them (view), changing their status (update) and deleting them (delete). Personal data, so apart from building the forms |
 | `admin.cms.form.answers.export` | exporting the answers (view), which hands over every one of them at once |
@@ -1880,7 +1881,9 @@ Without SEOne the module runs unchanged.
 
 ## Moving content between sites
 
-Two commands write and read the content of a site as one file:
+The content of a site is written and read as one file, from **CMS > Import / export** or by two commands. The screen checks a
+file before it imports it, and says what would be added, replaced and left alone; it asks for the right `admin.cms.transfer`.
+A large site goes through the commands, which have no time limit:
 
 ```bash
 php Thelia openstudio_cms:export site.zip

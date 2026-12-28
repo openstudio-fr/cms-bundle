@@ -1,0 +1,84 @@
+{% extends '@CmsAdmin/base.html.twig' %}
+
+{% block title %}{{ 'Import / export'|trans({}, 'openstudio_cms') }}{% endblock %}
+{% block body_testid %}cms-transfer{% endblock %}
+
+{% block content %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Import / export'|trans({}, 'openstudio_cms') } %}{% endembed %}
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">{{ 'Export this site'|trans({}, 'openstudio_cms') }}</div>
+                <div class="card-body">
+                    <p class="mt-0">{{ 'One file with the pages, menus, forms, page templates, components and settings of this site, drafts included.'|trans({}, 'openstudio_cms') }}</p>
+                    <p class="text-muted small">{{ 'The answers to the forms, the third-party scripts and the previous versions of the pages stay here.'|trans({}, 'openstudio_cms') }}</p>
+
+                    <form method="get" action="{{ path('admin.cms.transfer.export') }}" data-testid="cms-transfer-export-form">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="cms-transfer-files" name="files" value="1"{% if reads_archives %} checked{% else %} disabled{% endif %}>
+                            <label class="form-check-label" for="cms-transfer-files">{{ 'With images and documents'|trans({}, 'openstudio_cms') }}</label>
+                        </div>
+                        <p class="form-text mb-3">
+                            {% if reads_archives %}
+                                {{ 'Ticked, the file is a ZIP. Without them it is a light JSON file, for a site that has the images already.'|trans({}, 'openstudio_cms') }}
+                            {% else %}
+                                {{ 'The ZIP is not offered: the PHP extension "zip" is not installed on this server.'|trans({}, 'openstudio_cms') }}
+                            {% endif %}
+                        </p>
+                        <button type="submit" class="btn btn-primary" data-testid="cms-transfer-export">{{ 'Export'|trans({}, 'openstudio_cms') }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% if may_import %}
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">{{ 'Import a file'|trans({}, 'openstudio_cms') }}</div>
+                    <div class="card-body">
+                        <p class="mt-0">{{ 'The file is checked first, and nothing is written: you see what it would change, then decide.'|trans({}, 'openstudio_cms') }}</p>
+
+                        <form method="post" action="{{ path('admin.cms.transfer.check') }}" enctype="multipart/form-data" data-testid="cms-transfer-check-form">
+                            <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+
+                            <div class="mb-3">
+                                <label class="form-label" for="cms-transfer-file">{{ 'File to import'|trans({}, 'openstudio_cms') }}</label>
+                                <input class="form-control" type="file" id="cms-transfer-file" name="file" required accept="{{ reads_archives ? '.zip,.json' : '.json' }}" aria-describedby="cms-transfer-file-help">
+                                <div class="form-text" id="cms-transfer-file-help" data-testid="cms-transfer-largest-file">
+                                    {% if reads_archives %}
+                                        {{ 'ZIP or JSON, up to %size% on this server.'|trans({ '%size%': largest_file }, 'openstudio_cms') }}
+                                    {% else %}
+                                        {{ 'JSON only, up to %size% on this server: the PHP extension "zip" is not installed.'|trans({ '%size%': largest_file }, 'openstudio_cms') }}
+                                    {% endif %}
+                                    {{ 'For a large site, use the command openstudio_cms:import, which has no time limit.'|trans({}, 'openstudio_cms') }}
+                                </div>
+                            </div>
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="cms-transfer-replace" name="replace" value="1">
+                                <label class="form-check-label" for="cms-transfer-replace">{{ 'Replace what already exists here'|trans({}, 'openstudio_cms') }}</label>
+                            </div>
+                            <p class="form-text mb-3">{{ 'Left unticked, the import adds what is missing and leaves the rest alone.'|trans({}, 'openstudio_cms') }}</p>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="cms-transfer-settings" name="with_settings" value="1">
+                                <label class="form-check-label" for="cms-transfer-settings">{{ 'Apply the settings of the file'|trans({}, 'openstudio_cms') }}</label>
+                            </div>
+
+                            {% if may_allow_custom_code %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="cms-transfer-custom-code" name="allow_custom_code" value="1">
+                                    <label class="form-check-label" for="cms-transfer-custom-code">{{ 'Keep the custom code of the pages'|trans({}, 'openstudio_cms') }}</label>
+                                </div>
+                                <p class="form-text mb-3">{{ 'Embeds and iframes. Only for a file you trust.'|trans({}, 'openstudio_cms') }}</p>
+                            {% endif %}
+
+                            <button type="submit" class="btn btn-primary" data-testid="cms-transfer-check">{{ 'Check the file'|trans({}, 'openstudio_cms') }}</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

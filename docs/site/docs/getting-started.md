@@ -201,7 +201,7 @@ The screens live under `/admin/cms`. A guard of the bundle ([`CmsAdminGuard`](ht
 
 1. A firewall that covers `/admin/cms`, so that the signed-in user is known there.
 2. A sign-in route, whose name you give as `sign_in_route`. The guard redirects to it with `_target_path`.
-3. Users holding the roles of the bundle: `ROLE_CMS_ADMIN` (every right), `ROLE_CMS_EDITOR` (every right but the settings and the custom code), or one role per right and level such as `ROLE_CMS_FORM_VIEW`. Your role hierarchy is honoured.
+3. Users holding the roles of the bundle: `ROLE_CMS_ADMIN` (every right), `ROLE_CMS_EDITOR` (every right but the settings, the custom code and the import / export), or one role per right and level such as `ROLE_CMS_FORM_VIEW`. Your role hierarchy is honoured.
 
 The details are on [Back-office screens](back-office.md#rights-and-roles).
 

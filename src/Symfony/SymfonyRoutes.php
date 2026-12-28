@@ -28,6 +28,7 @@ use OpenStudio\CmsBundle\Front\PageDocumentController;
 use OpenStudio\CmsBundle\Front\SiteIconController;
 use OpenStudio\CmsBundle\Front\SiteStylesController;
 use OpenStudio\CmsBundle\Generation\Admin\PageContentController;
+use OpenStudio\CmsBundle\ImportExport\Admin\SiteTransferController;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaAdminController;
 use OpenStudio\CmsBundle\Media\Admin\IconSourceController;
 use OpenStudio\CmsBundle\Media\Admin\SvgPreparationController;
@@ -83,8 +84,8 @@ final class SymfonyRoutes
         }
 
         // The screens that reached this host, under `/admin/cms` (the guard of the core asks the rights there): the tags, the
-        // forms and their answers, the skills, the documentation, the settings, the sources of the pickers (pages, menus, forms, icons) and the render of a block, the media library with the preparation of its SVG files, the menus, the content editor of a page (by hand), the components (their list, their page, the components made on the site and a component added to a page), and the scripts, which the guard keeps closed (404) for everybody.
-        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsSiteComponentController::class, ComponentToPageController::class, CmsComponentScreenController::class, HeaderZoneController::class] as $controller) {
+        // forms and their answers, the skills, the documentation, the settings, the sources of the pickers (pages, menus, forms, icons) and the render of a block, the media library with the preparation of its SVG files, the menus, the content editor of a page (by hand), the components (their list, their page, the components made on the site and a component added to a page), the import / export, and the scripts, which the guard keeps closed (404) for everybody.
+        foreach ([CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, CmsFormAdminController::class, CmsSubmissionAdminController::class, CmsSkillAdminController::class, CmsDocumentationController::class, CmsScriptAdminController::class, CmsSettingsController::class, PageTypeAdminController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMediaAdminController::class, SvgPreparationController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsSiteComponentController::class, ComponentToPageController::class, CmsComponentScreenController::class, HeaderZoneController::class, SiteTransferController::class] as $controller) {
             $routes->import($controller, 'attribute');
         }
 

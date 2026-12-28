@@ -93,6 +93,38 @@ final class ImportReport
     }
 
     /**
+     * @return array{created: array<string, int>, replaced: array<string, int>, skipped: array<string, int>, warnings: list<string>}
+     */
+    public function toArray(): array
+    {
+        return ['created' => $this->created, 'replaced' => $this->replaced, 'skipped' => $this->skipped, 'warnings' => $this->warnings];
+    }
+
+    /**
+     * @param array{created: array<string, int>, replaced: array<string, int>, skipped: array<string, int>, warnings: list<string>} $report
+     */
+    public static function fromArray(array $report): self
+    {
+        $read = new self();
+        $read->created = $report['created'];
+        $read->replaced = $report['replaced'];
+        $read->skipped = $report['skipped'];
+        $read->warnings = $report['warnings'];
+
+        return $read;
+    }
+
+    /**
+     * The kinds the import met, in the order things were imported.
+     *
+     * @return list<string>
+     */
+    public function kinds(): array
+    {
+        return array_keys($this->created + $this->replaced + $this->skipped);
+    }
+
+    /**
      * One line per kind, in the order things were imported.
      *
      * @return list<string>
@@ -101,7 +133,7 @@ final class ImportReport
     {
         $lines = [];
 
-        foreach (array_keys($this->created + $this->replaced + $this->skipped) as $kind) {
+        foreach ($this->kinds() as $kind) {
             $lines[] = \sprintf(
                 '%s: %d created, %d replaced, %d left alone',
                 $kind,

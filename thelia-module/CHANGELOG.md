@@ -16,6 +16,9 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   here; importing the same file twice adds nothing. Needs the PHP extension `zip`; a name in `.json` gives the site without its
   files, as before. The parameters `openstudio_cms.transfer_max_bytes` (1 GB) and `openstudio_cms.transfer_max_files` (5,000) set
   the ceilings of the archive.
+- A screen "Import / export" under CMS: the site as a ZIP or as a JSON file, and the import of a file in two steps, its check,
+  which changes nothing, then the import. A new right opens it, "CMS: import / export" (view exports, update imports), closed for
+  every profile until you open it.
 - The update adds the table `cms_imported_media`.
 
 ### Changed
@@ -32,6 +35,7 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 - The messages of `thelia_cms:export` and `thelia_cms:import` no longer ask to upload the missing images: the media library names
   every file itself, so the import would not find them.
+- A profile with no right on the pages finds the CMS section in the menu as soon as it may open one of its screens.
 - After a write that is rolled back, the settings and the rows read before it are read again from the database.
 
 ## [3.4.1] - 2026-12-28
