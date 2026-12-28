@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\ImportExport\ExportFormat;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
-use TheliaCMS\ImportExport\SiteImporter;
+use OpenStudio\CmsBundle\ImportExport\SiteImporter;
 use TheliaCMS\Tests\Integration\CmsIntegrationTestCase;
 
 /**

@@ -18,7 +18,7 @@ use OpenStudio\CmsBundle\ImportExport\ExportFormat;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
-use TheliaCMS\ImportExport\SiteImporter;
+use OpenStudio\CmsBundle\ImportExport\SiteImporter;
 use TheliaCMS\Model\CmsMenuItemQuery;
 use TheliaCMS\Model\CmsMenuQuery;
 use TheliaCMS\Model\CmsPageI18nQuery;

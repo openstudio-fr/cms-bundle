@@ -8,6 +8,17 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- The export and the import of a site are in the bundle: `ImportExport\SiteExporter`, `ImportExport\SiteImporter` and the steps of
+  the import, from the Thelia module. A host gives two ports: `Catalogue\CatalogueItemKeys` (how an item of the shop is named in
+  the file) and `ImportExport\ExportingHost` (the version the file carries).
+
+### Changed
+
+- The import runs through `Storage\Transactions`: the caches are emptied once the import has committed, by the same rule as the
+  other writes of the bundle.
+
 ## [1.5.4] - 2026-12-28
 
 An imported document shows the images of the site it is imported on. Nothing to migrate: `composer update

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace TheliaCMS\ImportExport;
 
+use OpenStudio\CmsBundle\ImportExport\SiteExporter;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -69,7 +70,7 @@ final class ExportCommand extends Command
 
         if ([] !== $document['media']) {
             $io->note(\sprintf(
-                'The file names the %d image(s) the content points at, and carries none of them. Upload them to the media library of the other site before importing.',
+                'The file names the %d image(s) the content points at, and carries none of them. A site that does not have them already takes them out of the sections, and its report names them.',
                 \count($document['media']),
             ));
         }

@@ -43,6 +43,8 @@ final class CoreNamesNoHostClassRule implements Rule
         'Doctrine\\',
         'Psr\\',
         'Twig\\',
+        // What Composer writes in the vendor/ of every application: the version of the bundle a Symfony host exports.
+        'Composer\InstalledVersions',
         'MathiasReker\\',
         'Smalot\\',
         // The variants of the media library in a Symfony host (decided on 2026-11-21).

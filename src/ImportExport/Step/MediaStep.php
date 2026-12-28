@@ -51,7 +51,7 @@ final readonly class MediaStep
 
         if ([] !== $missing) {
             $report->warn(\sprintf(
-                'These images are not in the media library of this site, and the content pointing at them will show a broken image until they are uploaded: %s',
+                'These images are not in the media library of this site, and the content pointing at them shows a broken image until others are chosen: %s',
                 implode(', ', $missing),
             ));
         }

@@ -12,22 +12,17 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport\Step;
+namespace OpenStudio\CmsBundle\ImportExport\Step;
 
-use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
+use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\Storage\MenuEntryValues;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenu;
-use Propel\Runtime\Connection\ConnectionInterface;
-use Thelia\Model\CategoryQuery;
-use Thelia\Model\ContentQuery;
-use Thelia\Model\FolderQuery;
-use Thelia\Model\ProductQuery;
-use TheliaCMS\Catalogue\DealerStores;
 
 /**
  * The menus of a file, with their entries.
@@ -37,6 +32,7 @@ final readonly class MenusStep
     public function __construct(
         private Languages $languages,
         private MenuRows $rows,
+        private CatalogueMenuTargets $catalogue,
     ) {
     }
 
@@ -48,7 +44,6 @@ final readonly class MenusStep
         ImportOptions $options,
         ImportReport $report,
         array $pageIds,
-        ConnectionInterface $connection,
     ): void {
         $menus = $document->menus();
         // The shared menus first, whatever order the file is in: the menu of
@@ -115,7 +110,7 @@ final readonly class MenusStep
 
             foreach ($menu['items'] ?? [] as $item) {
                 $targetType = (string) ($item['target_type'] ?? 'page');
-                $targetId = $this->menuTarget($item, $targetType, $pageIds, $report, $connection);
+                $targetId = $this->menuTarget($item, $targetType, $pageIds, $report);
 
                 if ('page' === $targetType && null === $targetId) {
                     $report->skipped('menu entries');
@@ -187,15 +182,14 @@ final readonly class MenusStep
      * @param array<string, mixed> $item
      * @param array<string, int>   $pageIds
      */
-    private function menuTarget(array $item, string $targetType, array $pageIds, ImportReport $report, ConnectionInterface $connection): ?int
+    private function menuTarget(array $item, string $targetType, array $pageIds, ImportReport $report): ?int
     {
         if ('page' !== $targetType) {
             $rawId = $item['target_id'] ?? null;
-            $catalogueType = CatalogueItemType::tryFrom($targetType);
 
             // The entry is kept either way: the menu screen lists it with the
             // reason it is not shown, and the item may be created afterwards.
-            if (null !== $rawId && null !== $catalogueType && !self::catalogueItemExists($catalogueType, (int) $rawId, $connection)) {
+            if (null !== $rawId && !$this->hasTarget($targetType, (int) $rawId)) {
                 $report->warn(\sprintf(
                     'A menu entry points at a %s of the catalogue by its number (%d), which this site does not have: the entry was kept, and the menu screen lists it as having no target.',
                     $targetType,
@@ -227,14 +221,16 @@ final readonly class MenusStep
         return $pageId;
     }
 
-    private static function catalogueItemExists(CatalogueItemType $type, int $id, ConnectionInterface $connection): bool
+    /**
+     * Whether the shop has the item an entry points at; true for what names no item of a shop.
+     */
+    private function hasTarget(string $targetType, int $id): bool
     {
+        $type = MenuTargetType::tryFrom($targetType);
+
         return match ($type) {
-            CatalogueItemType::Product => null !== ProductQuery::create()->findPk($id, $connection),
-            CatalogueItemType::Category => null !== CategoryQuery::create()->findPk($id, $connection),
-            CatalogueItemType::Content => null !== ContentQuery::create()->findPk($id, $connection),
-            CatalogueItemType::Folder => null !== FolderQuery::create()->findPk($id, $connection),
-            CatalogueItemType::Dealer => null !== DealerStores::find($id, null, $connection),
+            MenuTargetType::Content, MenuTargetType::Folder, MenuTargetType::Category, MenuTargetType::Product => null !== $this->catalogue->find($type, $id, $this->languages->default()->locale),
+            default => true,
         };
     }
 }

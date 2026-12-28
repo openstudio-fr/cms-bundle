@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport\Step;
+namespace OpenStudio\CmsBundle\ImportExport\Step;
 
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
@@ -24,7 +24,6 @@ use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\PageTypeTargets;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
-use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * The page types a site file describes.
@@ -44,7 +43,7 @@ final readonly class PageTypesStep
      * has described already keeps its own, and the report says so when the
      * two differ: the fields of a type are what its pages hold values under.
      */
-    public function import(SiteDocument $document, ImportReport $report, ConnectionInterface $connection): void
+    public function import(SiteDocument $document, ImportReport $report): void
     {
         foreach ($document->pageTypes() as $row) {
             $code = \is_string($row['code'] ?? null) ? $row['code'] : '';
