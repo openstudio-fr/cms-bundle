@@ -40,7 +40,8 @@ final class ImportCommand extends Command
             ->addArgument('file', InputArgument::REQUIRED, 'The export file to read.')
             ->addOption('replace', null, InputOption::VALUE_NONE, 'Overwrites the pages, menus and forms already here instead of leaving them alone.')
             ->addOption('with-settings', null, InputOption::VALUE_NONE, 'Applies the settings of the file: site mode, home page, 404 page, retention, cache.')
-            ->addOption('allow-custom-code', null, InputOption::VALUE_NONE, 'Keeps the embeds (iframes) of the pages, which the back office keeps only for an administrator holding the custom code right. Use it only for a file you trust.');
+            ->addOption('allow-custom-code', null, InputOption::VALUE_NONE, 'Keeps the embeds (iframes) of the pages, which the back office keeps only for an administrator holding the custom code right. Use it only for a file you trust.')
+            ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Says what the import would add, replace and leave alone, and changes nothing.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -68,16 +69,24 @@ final class ImportCommand extends Command
             $document->moduleVersion() ?? 'unknown',
         ));
 
-        $report = $this->importer->import($document, new ImportOptions(
+        $options = new ImportOptions(
             replace: (bool) $input->getOption('replace'),
             withSettings: (bool) $input->getOption('with-settings'),
             allowCustomCode: (bool) $input->getOption('allow-custom-code'),
-        ));
+        );
+        $dryRun = (bool) $input->getOption('dry-run');
+        $report = $dryRun ? $this->importer->simulate($document, $options) : $this->importer->import($document, $options);
 
         $io->listing($report->summary());
 
         foreach ($report->warnings() as $warning) {
             $io->warning($warning);
+        }
+
+        if ($dryRun) {
+            $io->note('Nothing was changed. Run the command without --dry-run to import the file.');
+
+            return Command::SUCCESS;
         }
 
         $io->success('Import done.');

@@ -1884,9 +1884,10 @@ Two commands write and read the content of a site as one JSON file:
 
 ```bash
 php Thelia openstudio_cms:export site.json
-php Thelia openstudio_cms:import site.json [--replace] [--with-settings] [--allow-custom-code]
+php Thelia openstudio_cms:import site.json [--replace] [--with-settings] [--allow-custom-code] [--dry-run]
 ```
 
+With `--dry-run` the import says what it would add, replace and leave alone, prints its warnings, and changes nothing.
 `thelia_cms:export` and `thelia_cms:import`, their names before 3.5, still answer.
 
 The file holds the page tree, the content of every language, the documents of
