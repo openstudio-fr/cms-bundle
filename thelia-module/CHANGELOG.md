@@ -7,6 +7,10 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-28
+
+The images chosen in the sections of a page follow an import. Nothing to migrate.
+
 ### Changed
 
 - Requires `openstudio/cms-bundle` `^1.5.4`, which translates the images of the sections. Update both packages together.
