@@ -64,7 +64,7 @@
     },
     "conflict": {
         "openstudio/ux-showcase-bundle": "<0.4 || >=0.6",
-        "thelia/cms-module": "<3.3.0"
+        "thelia/cms-module": "<3.5.0"
     },
     "autoload": {
         "psr-4": {
@@ -85,7 +85,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "1.5.x-dev"
+            "dev-main": "1.7.x-dev"
         }
     },
     "scripts": {

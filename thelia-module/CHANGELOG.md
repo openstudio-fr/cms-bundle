@@ -7,6 +7,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-28
+
+The content of a site moves with its images, from the back office or the command line, and an import can be checked before it
+changes anything. The update adds a table; open the new right "CMS: import / export" to the profiles that need the screen.
+
 ### Added
 
 - `openstudio_cms:import --dry-run` says what an import would add, replace and leave alone, with its warnings, and changes
@@ -26,6 +31,7 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- Requires `openstudio/cms-bundle` `^1.7`, which holds the export and the import. Update both packages together.
 - The export and the import of a site are in the bundle. `TheliaCMS\ImportExport\SiteExporter` and `SiteImporter` are deprecated
   aliases of `OpenStudio\CmsBundle\ImportExport\SiteExporter` and `SiteImporter`, removed in 4.0. The format of the file is the
   same.

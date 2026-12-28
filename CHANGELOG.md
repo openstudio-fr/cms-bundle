@@ -8,6 +8,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-28
+
+A site moves from one host to another, with its images, from the back office or the command line, and its import can be checked
+first. The numbers 1.6.0 to 1.6.2 are kept by Packagist for old versions of the Thelia module: there is no 1.6 of the bundle.
+
+To update: `composer update openstudio/cms-bundle`, then `doctrine:migrations:diff` and `migrate` (a new table). On a Thelia shop,
+update `thelia/cms-module` to 3.5.0 with it. The new right "Import / export" is given to no profile.
+
 ### Added
 
 - The export and the import of a site are in the bundle: `ImportExport\SiteExporter`, `ImportExport\SiteImporter` and the steps of
@@ -34,6 +42,8 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- Conflicts with `thelia/cms-module` before 3.5.0, which holds the export and the import itself: Composer keeps 1.5 on a shop that
+  has not moved.
 - The import runs through `Storage\Transactions`: the caches are emptied once the import has committed, by the same rule as the
   other writes of the bundle.
 - The file of an export says of each image its SHA-256, its texts by language and whether it is decorative. The version of the
@@ -690,7 +700,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.5.4...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.7.0...HEAD
+[1.7.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.7.0
 [1.5.4]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.4
 [1.5.3]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.3
 [1.5.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.2
