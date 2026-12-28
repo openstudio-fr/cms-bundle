@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Content\Section;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponent;
+use OpenStudio\CmsBundle\ImportExport\DocumentMedia;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\MediaReferences;
@@ -35,6 +36,7 @@ final readonly class ImportedContent
         private PublishedContentSanitizer $sanitizer,
         private DocumentValidator $documentValidator,
         private SectionCatalog $catalog,
+        private DocumentMedia $documentMedia,
     ) {
     }
 
@@ -77,6 +79,10 @@ final readonly class ImportedContent
      * would refuse otherwise is left out, and the content keeps only its
      * filtered markup.
      *
+     * An image or a video a section holds by its id is the one of this site.
+     * One this site does not have is emptied, even where the component asks
+     * for one: the page keeps its document, and the editor chooses another.
+     *
      * @param array<int, int> $mediaMap
      */
     public function document(mixed $json, array $mediaMap, ImportReport $report, string $where): ?string
@@ -85,10 +91,8 @@ final readonly class ImportedContent
             return null;
         }
 
-        $remapped = $this->media->remap($json, $mediaMap);
-
         try {
-            $document = Document::fromJson($remapped);
+            $document = Document::fromJson($json);
 
             if (null === $document) {
                 return null;
@@ -99,17 +103,30 @@ final readonly class ImportedContent
             if (\count($known) < \count($document->sections)) {
                 // The sections of the missing component have no schema to be
                 // read against here; every other one is checked all the same.
-                $this->documentValidator->validate(new Document($known));
-
-                return $remapped;
+                $checked = $this->documentValidator->validate(new Document($known))->sections;
+                $document = new Document(array_map(
+                    function (Section $section) use (&$checked): Section {
+                        return $this->isKnownOrNotOfTheSite($section) ? (array_shift($checked) ?? $section) : $section;
+                    },
+                    $document->sections,
+                ));
+            } else {
+                $document = $this->documentValidator->validate($document);
             }
-
-            return $this->documentValidator->validate($document)->toJson();
         } catch (InvalidDocumentException $exception) {
             $report->warn(\sprintf('%s was imported without its document, which this site does not accept: %s', $where, implode(' ', $exception->problems)));
 
             return null;
         }
+
+        // The ids first: once checked, a prop holds the one of the file, even written as an address.
+        [$remapped, $missing] = $this->documentMedia->remap($document, $mediaMap);
+
+        if ([] !== $missing) {
+            $report->warn(\sprintf('%s shows %d image(s) or video(s) this site does not have: they were taken out of its sections, and others are to be chosen on the content screen.', $where, \count($missing)));
+        }
+
+        return $this->media->remap($remapped->toJson(), $mediaMap);
     }
 
     private function isKnownOrNotOfTheSite(Section $section): bool

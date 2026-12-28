@@ -8,6 +8,15 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- `ImportExport\DocumentMedia` reads and replaces the ids of the images and videos the sections of a document hold.
+
+### Fixed
+
+- `ImportExport\Step\ImportedContent` points the images and videos of an imported document at the ones of the site, and takes
+  out the ones it does not have. It takes a `DocumentMedia` as its last argument.
+
 ## [1.5.3] - 2026-12-28
 
 A free text section the model leaves empty is sent back. Nothing to migrate: `composer update openstudio/cms-bundle`.

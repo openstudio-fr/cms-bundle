@@ -1,6 +1,6 @@
 # Plan: moving a site, on both hosts and from the back office
 
-Status: written 2026-12-28, not started. Read on `main` at c93fa87d (bundle 1.5.3). To be recorded as ADR 26 when the
+Status: written 2026-12-28, lot 1 done. Read on `main` at c93fa87d (bundle 1.5.3). To be recorded as ADR 26 when the
 first lot is merged.
 
 ## In short
@@ -100,7 +100,8 @@ An image has two forms in a page: an address in the HTML (`/image-library/12/`) 
 
 A new class of the core reads a document with the schema of each component, lists of rows included, and gives or replaces
 the ids of the properties of type image and video. The exporter, still in the Thelia module at lot 1, collects with it;
-the importer translates with it. The fields of a page template are checked for the same thing.
+the importer translates with it. The fields of a page template hold no image, so they need nothing. The sample of a
+component made in the back office does, and follows the same path.
 
 An id of the file that matches no image here is emptied in the document, and the report names the page: left as it is,
 it would show an unrelated image.
