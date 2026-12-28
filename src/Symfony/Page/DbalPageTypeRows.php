@@ -43,7 +43,7 @@ final readonly class DbalPageTypeRows implements PageTypeRows
 
     public const string TEXTS = 'cms_page_type_i18n';
 
-    private const string COLUMNS = 'id, code, brief, brief_tone, brief_audience, instructions, fields, created_at, updated_at';
+    private const string COLUMNS = 'id, code, brief, brief_tone, brief_audience, instructions, fields, applies_to, created_at, updated_at';
 
     public function __construct(
         private Connection $connection,
@@ -127,16 +127,26 @@ final readonly class DbalPageTypeRows implements PageTypeRows
 
     public function writeFields(string $code, ?string $fields): int
     {
+        return $this->writeColumn($code, 'fields', $fields);
+    }
+
+    public function writeAppliesTo(string $code, ?string $appliesTo): int
+    {
+        return $this->writeColumn($code, 'applies_to', $appliesTo);
+    }
+
+    private function writeColumn(string $code, string $column, ?string $value): int
+    {
         $id = $this->idOf($code);
         $now = StoredTime::now();
 
         if (null === $id) {
-            $this->connection->insert(self::TABLE, ['code' => $code, 'fields' => $fields, 'created_at' => $now, 'updated_at' => $now]);
+            $this->connection->insert(self::TABLE, ['code' => $code, $column => $value, 'created_at' => $now, 'updated_at' => $now]);
 
             return (int) $this->connection->lastInsertId();
         }
 
-        $this->connection->update(self::TABLE, ['fields' => $fields, 'updated_at' => $now], ['id' => $id]);
+        $this->connection->update(self::TABLE, [$column => $value, 'updated_at' => $now], ['id' => $id]);
 
         return $id;
     }
@@ -169,6 +179,7 @@ final readonly class DbalPageTypeRows implements PageTypeRows
                 $short('brief_audience', 200),
                 $text('instructions'),
                 $text('fields'),
+                $text('applies_to'),
                 CmsTables::timestamp('created_at'),
                 CmsTables::timestamp('updated_at'),
             )
@@ -247,6 +258,7 @@ final readonly class DbalPageTypeRows implements PageTypeRows
             $descriptions[(int) $row['id']] ?? [],
             null === $row['created_at'] ? null : StoredTime::read((string) $row['created_at']),
             null === $row['updated_at'] ? null : StoredTime::read((string) $row['updated_at']),
+            $nullable($row['applies_to']),
         ), $rows);
     }
 }

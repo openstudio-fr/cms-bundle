@@ -63,8 +63,8 @@ The examples are *free* examples: the showcase draws an example of a component w
 
 - **"Try other values"**: the form the showcase draws beside an example is not offered for the library `cms`. A free example has none; the sections are tried on the page of a component in the CMS screens, with the controls of their props.
 - **The table of props**: the showcase reads the props of a component through the readers of Twig components, and asks none for a name that is not one. The props of a section are on its page in the CMS screens.
-- **The two toolkit pages of the Thelia module** (all sections, CMS icons) stay with the toolkit of the Flexy theme.
+- **The two toolkit pages of the Thelia module** (all sections, CMS icons) stay with the toolkit of the Flexy theme while it has one. Once the theme has none, and with the showcase `0.5`, the Thelia module gives them to the library `flexy` itself (see [Extending](extending.md#on-thelia-the-flexy-theme-and-its-toolkit)).
 
 ## Versions
 
-The bundle uses only the interfaces of the showcase that are the same in `0.4` and `0.5`: `ComponentLibraryInterface`, `ExampleProviderInterface`, `ComponentReference`, `Example`. Thelia is tested on `0.4`, the demonstration on `0.5`. A documentation page shared between libraries (`Example::$library`, `0.5`) is not used.
+The bundle uses only the interfaces of the showcase that are the same in `0.4` and `0.5`: `ComponentLibraryInterface`, `ExampleProviderInterface`, `ComponentReference`, `Example`. Thelia is tested on `0.4`, the demonstration on `0.5`. The bundle does not use a documentation page shared between libraries (`Example::$library`, `0.5`); the Thelia module does, only where it is there (see above).

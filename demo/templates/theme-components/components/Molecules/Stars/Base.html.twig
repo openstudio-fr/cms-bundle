@@ -1,0 +1,5 @@
+{# @description The rating of a product. #}
+{# @prop average string The rating #}
+{# @prop maxScore string|null The best rating #}
+{% props average, maxScore = '5' %}
+<p class="Stars">{{ average }} / {{ maxScore }}</p>

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Tests\Unit\Content\Pipeline;
 
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
 use OpenStudio\CmsBundle\Content\Theme\ComponentPropsReader;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
@@ -339,6 +340,52 @@ final class PublishedContentSanitizerTest extends TestCase
         yield 'an identifier that is an address' => [' data-cms-embed-id="https://evil.tld/x"'];
         yield 'an identifier with a quote' => [' data-cms-embed-id="abc&quot; onload=&quot;x"'];
         yield 'a title that is far too long' => [' data-cms-embed-title="'.str_repeat('a', 400).'"'];
+    }
+
+    public function testRefusesMarkupNestedPastTheLimit(): void
+    {
+        $levels = 600;
+
+        try {
+            $this->sanitizer->html(str_repeat('<div>', $levels).'x'.str_repeat('</div>', $levels));
+            self::fail('A nest of '.$levels.' levels went through.');
+        } catch (InvalidDocumentException $exception) {
+            self::assertSame(['The markup is nested more than 512 levels deep.'], $exception->problems);
+        }
+    }
+
+    public function testRefusesTheSvgThatKeepsEverythingNested(): void
+    {
+        $this->expectException(InvalidDocumentException::class);
+
+        $this->sanitizer->html(str_repeat('<svg><b>x</b>', 600));
+    }
+
+    public function testKeepsMarkupNestedUpToTheLimit(): void
+    {
+        $html = str_repeat('<div>', 512).'x'.str_repeat('</div>', 512);
+
+        self::assertStringContainsString('<div>x</div>', (string) $this->sanitizer->html($html));
+    }
+
+    public function testLeavesAnOrdinaryPageUnchanged(): void
+    {
+        $html = '<h2>Title</h2><p>One two <a href="https://example.test/page" title="a &gt; b">link</a></p><ul><li>A</li><li>B</li></ul>';
+
+        self::assertSame($html, $this->sanitizer->html($html));
+    }
+
+    public function testRefusesAMegabyteOfNestingWithoutParsingIt(): void
+    {
+        $html = str_repeat('<div>', 200_000);
+        $start = microtime(true);
+
+        try {
+            $this->sanitizer->html($html);
+            self::fail('A nest of 200 000 levels went through.');
+        } catch (InvalidDocumentException) {
+            self::assertLessThan(1.0, microtime(true) - $start, 'The depth must be read in one pass, before the parser runs.');
+        }
     }
 
     public function testKeepsALongPageWhole(): void

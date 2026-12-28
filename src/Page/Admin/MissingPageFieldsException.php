@@ -14,9 +14,12 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Page\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
+
 /**
  * A page left without a value its type requires: online, it would be the one
- * recipe a list sorted by cooking time cannot place.
+ * recipe a list sorted by cooking time cannot place. Raised for a catalogue
+ * item too, whose template requires the value.
  */
 final class MissingPageFieldsException extends \RuntimeException
 {
@@ -36,5 +39,13 @@ final class MissingPageFieldsException extends \RuntimeException
     public static function for(int $pageId, string $locale, array $labels): self
     {
         return new self(\sprintf('CMS page #%d leaves required fields empty in %s: %s.', $pageId, $locale, implode(', ', $labels)), $labels);
+    }
+
+    /**
+     * @param list<string> $labels
+     */
+    public static function forItem(CatalogueItemType $type, int $id, string $locale, array $labels): self
+    {
+        return new self(\sprintf('The %s #%d leaves required fields empty in %s: %s.', $type->value, $id, $locale, implode(', ', $labels)), $labels);
     }
 }

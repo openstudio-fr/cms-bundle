@@ -89,6 +89,23 @@ final class SectionFormItemsTest extends TestCase
         self::assertFalse($view['videos']->vars['prototype']['caption']->vars['required']);
     }
 
+    public function testAListInAListNamesTheRowsOfItsPrototypeApart(): void
+    {
+        $slideshows = Prop::items('slideshows', 'slideshows', [
+            Prop::text('title', 'title'),
+            Prop::items('images', 'images', [Prop::text('value', 'value', required: true)], 0, 30, scalarItems: true),
+        ], 1, 30);
+        $view = $this->builder()->build($this->definition($slideshows), new Section('slideshows', 'Site:Slideshows', ['slideshows' => [['title' => 'Spring', 'images' => ['12', '13']]]]), '/save')->createView();
+
+        $outer = $view['slideshows']->vars['prototype'];
+        $inner = $outer['images']->vars['prototype'];
+
+        self::assertSame('__name__', $outer->vars['name'], 'A list of the section keeps the placeholder it always had.');
+        self::assertSame('__name1__', $inner->vars['name'], 'The script numbers the rows of the outer list without touching the placeholder of the inner one.');
+        self::assertSame('cms_section_slideshows[slideshows][__name__][images][__name1__][value]', $inner['value']->vars['full_name']);
+        self::assertSame('__name1__', $view['slideshows'][0]['images']->vars['prototype']->vars['name'], 'A row loaded with the form adds its pictures from the same placeholder.');
+    }
+
     public function testTheFormShowsTheHelpWrittenForTheEditor(): void
     {
         $asked = Prop::text('caption', 'Caption', help: 'Instruction to the model.')->forEditor(help: 'Words for the editor.');

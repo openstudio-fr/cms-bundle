@@ -26,7 +26,9 @@ use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageContentTargets;
 use OpenStudio\CmsBundle\Page\Admin\PageFilters;
 use OpenStudio\CmsBundle\Page\Admin\PageOnlineMessage;
+use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
+use OpenStudio\CmsBundle\Page\Storage\PageRows;
 use OpenStudio\CmsBundle\Preview\PreviewLink;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -54,6 +56,8 @@ final readonly class PageTargetResolver implements ContentTargetResolver
         private SiteComponentPermission $componentPermission,
         private PageOnlineMessage $onlineMessage,
         private ContentKinds $kinds,
+        private PageRows $rows,
+        private PageFields $fields,
     ) {
     }
 
@@ -91,6 +95,8 @@ final readonly class PageTargetResolver implements ContentTargetResolver
             $this->componentPermission,
             $this->onlineMessage,
             $this->kinds,
+            $this->rows,
+            $this->fields,
             PageFilters::returnQuery($request),
         );
     }

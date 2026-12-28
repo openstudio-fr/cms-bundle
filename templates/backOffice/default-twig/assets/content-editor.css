@@ -79,14 +79,6 @@ body:has(.cms-content) {
     cursor: not-allowed;
 }
 
-/* The top of the side panel: the help, on the right. */
-.cms-content__panel-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-}
-
 /* Undo and Redo, icons only, in the bar before Publish. */
 .cms-content__undo-redo {
     display: inline-flex;
@@ -272,20 +264,6 @@ body:has(.cms-content) {
     color: #495057;
 }
 
-/* The brief a page was written from, recalled in a few lines once there is
-   one: the form itself opens in a dialog. */
-.cms-content__brief-recall {
-    display: -webkit-box;
-    margin: 0 0 0.25rem;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    font-size: 0.875rem;
-    color: #495057;
-    white-space: pre-line;
-}
-
 .cms-content__brief-meta {
     display: flex;
     flex-wrap: wrap;
@@ -368,6 +346,11 @@ body:has(.cms-content) {
    appearance. Closed, they take one line. */
 .cms-content__more {
     margin: -0.5rem 0 1rem;
+}
+
+/* Straight under the tabs, not under a field. */
+.cms-content__panel-body > .cms-content__more {
+    margin-top: 0.75rem;
 }
 
 .cms-content__more > summary {
@@ -783,16 +766,537 @@ body:has(.cms-content) {
     margin-left: auto;
 }
 
-.cms-content__history {
-    font-size: 0.8125rem;
+/* The panel in three tabs (ADR 23): the thread, the sections, the drafts. */
+.cms-content__tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0.25rem -1rem 0;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.cms-content__tab {
+    margin-bottom: -1px;
+    padding: 0.45rem 0.55rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: #495057;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.cms-content__tab[aria-selected="true"] {
+    border-bottom-color: var(--bs-primary, #0d6efd);
+    /* The primary colour alone is under 4.5:1 on the ground of the panel. */
+    color: color-mix(in srgb, var(--bs-primary, #0d6efd) 80%, #000);
+    font-weight: 600;
+}
+
+.cms-content__tab-count {
+    display: inline-block;
+    min-width: 1.2rem;
+    margin-left: 0.2rem;
+    padding: 0 0.3rem;
+    border-radius: 1rem;
+    background: #e9ecef;
+    color: #343a40;
+    font-size: 0.7rem;
+    font-weight: 400;
+    text-align: center;
+}
+
+.cms-content__pane {
+    padding-top: 0.75rem;
+}
+
+/* The thread: what the editors asked on the right, what came of it on the
+   left, the changes by hand as notes in between. */
+.cms-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cms-thread__closed {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.cms-thread__start {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: #495057;
+}
+
+.cms-thread__ask {
+    align-self: flex-end;
+    max-width: 88%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #b6d4fe;
+    border-radius: 0.6rem 0.6rem 0.15rem 0.6rem;
+    background: #e7f1ff;
+    font-size: 0.9rem;
+}
+
+.cms-thread__ask--brief {
+    align-self: stretch;
+    max-width: 100%;
+    border-color: var(--bs-border-color, #dee2e6);
+    border-radius: 0.5rem;
+    background: var(--bs-body-bg, #fff);
+}
+
+.cms-thread__text {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.cms-thread__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.2rem;
+    font-size: 0.75rem;
+    color: #495057;
+}
+
+.cms-thread__meta strong {
+    color: #212529;
+    font-weight: 600;
+}
+
+.cms-thread__label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #495057;
+}
+
+.cms-thread__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid #9ec5fe;
+    border-radius: 1rem;
+    background: #fff;
+    color: #084298;
+    font-size: 0.75rem;
+}
+
+.cms-thread__chip .btn-close {
+    margin-left: 0.25rem;
+    font-size: 0.5rem;
+}
+
+.cms-thread__reply {
+    align-self: flex-start;
+    max-width: 92%;
+    font-size: 0.9rem;
+}
+
+.cms-thread__reply p {
+    margin: 0 0 0.35rem;
+}
+
+.cms-thread__changed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.25rem;
+    font-size: 0.78rem;
+    color: #495057;
+}
+
+.cms-thread__section {
+    overflow: hidden;
+    max-width: 100%;
+    padding: 0.05rem 0.45rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 0;
+    border-radius: 0.25rem;
+    background: #e9ecef;
+    color: #212529;
+    font-size: inherit;
+    text-align: left;
+}
+
+button.cms-thread__section:hover,
+button.cms-thread__section:focus-visible {
+    background: #dee2e6;
+}
+
+.cms-thread__section.is-gone {
+    color: #6c757d;
+    text-decoration: line-through;
+}
+
+/* In a note the section is in the line of the text: a block of its own there,
+   its name is cut at the width of the note. */
+.cms-thread__note .cms-thread__section {
+    display: inline-block;
+    font-size: 0.75rem;
+    vertical-align: bottom;
+}
+
+.cms-thread__left-out summary {
+    font-size: 0.8rem;
+    color: #664d03;
+}
+
+.cms-thread__left-out ul,
+.cms-thread__pages {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+}
+
+.cms-thread__left-out ul {
+    padding-left: 1.1rem;
+}
+
+.cms-thread__cost {
+    margin: 0.2rem 0 0;
+    font-size: 0.72rem;
+    color: #495057;
+}
+
+.cms-thread__note {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    gap: 0.35rem;
+    max-width: 100%;
+    font-size: 0.78rem;
+    color: #495057;
+}
+
+.cms-thread__note > span {
+    min-width: 0;
+}
+
+.cms-thread__note::before,
+.cms-thread__note::after {
+    content: "";
+    flex: 0 0 1.25rem;
+    border-top: 1px dashed #adb5bd;
+}
+
+.cms-thread__refused {
+    align-self: flex-start;
+    max-width: 92%;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #f1aeb5;
+    border-radius: 0.4rem;
+    background: #f8d7da;
+    color: #58151c;
+    font-size: 0.85rem;
 }
 
 /* An address, or the identifier in an error of the API, is one unbroken
-   word: without a break anywhere, it widens the table past the panel and
-   pushes its figures out of sight. */
-.cms-content__history-break {
+   word: without a break anywhere, it widens the panel. */
+.cms-thread__break {
     display: block;
     overflow-wrap: anywhere;
+}
+
+/* The thread of a page with no brief yet: what to write in it. */
+.cms-thread__empty {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #343a40;
+}
+
+.cms-thread__empty-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.cms-thread__empty ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.cms-thread__reply--pending {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #495057;
+}
+
+.cms-thread__spinner {
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: cms-thread-turning 0.75s linear infinite;
+}
+
+@keyframes cms-thread-turning {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cms-thread__spinner {
+        animation-duration: 4s;
+    }
+}
+
+/* The input of the thread, right under the last answer: it scrolls with the
+   thread and is held at the foot of the panel when the thread is longer. Its
+   ground is the one of the panel, so nothing shows under the frame. */
+.cms-thread__foot {
+    position: sticky;
+    /* Against the edge of the panel, over its padding. */
+    bottom: -1rem;
+    z-index: 2;
+    margin: 0 -1rem -1rem;
+    padding: 0.9rem 1rem 1rem;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+/* What the keyboard reaches in the thread stops above the input, not under it. */
+.cms-content__panel-body :is(.cms-thread, .cms-thread__start) :is(a, button, summary) {
+    scroll-margin-bottom: 12rem;
+}
+
+/* One frame, drawn as the messages of the editor: the next one. */
+.cms-thread__form {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #86b7fe;
+    border-radius: 0.6rem 0.6rem 0.15rem 0.6rem;
+    background: #e7f1ff;
+}
+
+.cms-thread__form:has(.cms-thread__input:focus) {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}
+
+.cms-thread__head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.5rem;
+}
+
+.cms-thread__head > :last-child,
+.cms-thread__head .cms-thread__hint {
+    margin-left: auto;
+}
+
+.cms-thread__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #084298;
+}
+
+.cms-thread__title > span,
+.cms-thread__joined-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cms-thread__whole {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 1.5rem;
+    padding: 0.1rem 0.4rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: #cfe2ff;
+    color: #084298;
+    font-size: 0.75rem;
+}
+
+.cms-thread__whole:hover {
+    background: #b6d4fe;
+}
+
+.cms-thread__form .cms-thread__input,
+.cms-thread__form .cms-thread__input:focus {
+    field-sizing: content;
+    max-height: 30vh;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    resize: none;
+}
+
+/* As tall as its rows with nothing typed, then as its text. */
+.cms-thread__input[rows="3"] {
+    min-height: 4.5em;
+}
+
+.cms-thread__input[rows="5"] {
+    min-height: 7.5em;
+}
+
+@supports not (field-sizing: content) {
+    .cms-thread__form .cms-thread__input,
+    .cms-thread__form .cms-thread__input:focus {
+        resize: vertical;
+    }
+}
+
+.cms-thread__form ::placeholder {
+    color: #495057;
+    opacity: 1;
+}
+
+.cms-thread__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.cms-thread__pair .form-label {
+    margin-bottom: 0.1rem;
+    font-size: 0.75rem;
+    color: #495057;
+}
+
+.cms-thread__pair .form-control {
+    padding: 0.25rem 0.5rem;
+    border-color: #86b7fe;
+    font-size: 0.85rem;
+}
+
+.cms-thread__joined {
+    display: flex;
+    min-width: 0;
+}
+
+.cms-thread__joined .cms-thread__chip {
+    padding: 0.2rem 0.5rem;
+}
+
+.cms-thread__joined .btn-close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    min-height: 0;
+    margin: -0.15rem -0.3rem -0.15rem 0;
+    padding: 0.4rem;
+}
+
+.cms-thread__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+}
+
+.cms-thread__actions .btn {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.cms-thread__actions .cms-thread__hint {
+    margin-left: auto;
+}
+
+.cms-thread__actions .cms-thread__hint + .btn {
+    margin-left: 0;
+}
+
+.cms-thread__actions .btn[aria-disabled="true"] {
+    border-color: #dee2e6;
+    background: #dee2e6;
+    color: #495057;
+    cursor: not-allowed;
+}
+
+/* The file field, drawn as the action it is: its input is only out of sight,
+   the keyboard reaches it and its label takes the ring. */
+.cms-thread__join .form-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0 0.25rem;
+    border-radius: 0.25rem;
+    color: #343a40;
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+
+.cms-thread__join .form-label:hover {
+    color: #084298;
+    text-decoration: underline;
+}
+
+.cms-thread__join:has(input:focus-visible) .form-label {
+    outline: 2px solid #0d6efd;
+}
+
+/* The help of the file opens above the actions, across the frame. */
+.cms-thread__form .cms-content__field {
+    position: static;
+}
+
+.cms-thread__join .cms-content__field-head {
+    position: static;
+    margin: 0;
+}
+
+.cms-thread__join .cms-content__help {
+    top: auto;
+    right: 0.7rem;
+    bottom: 3rem;
+    left: 0.7rem;
+    width: auto;
+}
+
+.cms-thread__hint {
+    flex: none;
+    font-size: 0.75rem;
+    color: #495057;
 }
 
 .cms-content__preview {
@@ -1251,6 +1755,11 @@ body:has(.cms-content) {
         max-height: 50vh;
         border-right: 0;
         border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+    }
+
+    /* Half a screen has no room for a brief held in place over its advice. */
+    .cms-thread__foot--brief {
+        position: static;
     }
 }
 

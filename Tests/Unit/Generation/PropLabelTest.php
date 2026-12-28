@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Tests\Unit\Generation;
 
-use OpenStudio\CmsBundle\Generation\Admin\SectionFormBuilder;
+use OpenStudio\CmsBundle\Content\PropLabel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -44,6 +44,6 @@ final class PropLabelTest extends TestCase
     #[DataProvider('names')]
     public function testTheNameOfAPropReadsAsWords(string $name, string $label): void
     {
-        self::assertSame($label, SectionFormBuilder::humanize($name));
+        self::assertSame($label, PropLabel::humanize($name));
     }
 }

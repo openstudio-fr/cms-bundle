@@ -16,10 +16,18 @@ namespace OpenStudio\CmsBundle\Tests\Contract\Admin;
 
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationRequest;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
+use OpenStudio\CmsBundle\Generation\Ledger\LedgerValues;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\Admin\PageForm;
 use OpenStudio\CmsBundle\Page\Admin\PageStatus;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
+use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -65,9 +73,22 @@ trait ContentScreenContract
      */
     abstract protected function startWithTheGeneratorServed(): void;
 
+    /** The host has a generator, its routes served, and its AI cannot write a page. Called before the page of the case is written. */
+    abstract protected function startWithAGeneratorThatCannotWriteAPage(): void;
+
     abstract protected function pageWriter(): CmsPageWriter;
 
+    abstract protected function pageTypeWriter(): PageTypeWriter;
+
     abstract protected function adminPages(): CmsPageAdminRepository;
+
+    abstract protected function generationHistory(): GenerationHistory;
+
+    abstract protected function generatorSettingsHost(): GeneratorSettingsHost;
+
+    abstract protected function generationTargets(): GenerationTargets;
+
+    abstract protected function generationLedger(): GenerationLedger;
 
     /** The HTML the page holds online in the language of the editor, none when nothing was published. */
     abstract protected function publishedHtml(int $pageId): ?string;
@@ -124,6 +145,7 @@ trait ContentScreenContract
         self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-content-add-cms:richtext'));
 
         self::assertSame(['intro', 'richtext'], $this->draftSectionIds($id));
+        self::assertSame(['richtext'], $this->changedByTheLatestTurn($id), 'The turn by hand names the section it added.');
         self::assertStringContainsString('<h2>', (string) $this->draftSection($id, 'richtext')?->props['html'], 'The section holds the example of its component.');
         self::assertStringContainsString('data-cms-section="richtext"', (string) $this->draftHtml($id), 'The draft is drawn again with it.');
         self::assertSame($this->contentUrl($id), $this->lastLocation(), 'The editor comes back to its screen, in the language edited.');
@@ -149,6 +171,7 @@ trait ContentScreenContract
 
         self::assertSame('<h2>Après</h2><p>Un texte <strong>corrigé</strong>.</p>', $this->draftSection($id, 'intro')?->props['html']);
         self::assertSame('<p>Contact</p>', $this->draftSection($id, 'contact')?->props['html'], 'The other sections are kept.');
+        self::assertSame(['intro'], $this->changedByTheLatestTurn($id), 'The turn by hand names the section it changed.');
         self::assertStringContainsString('Après', (string) $this->draftHtml($id), 'The draft is drawn again.');
         self::assertSame($this->contentUrl($id), $this->lastLocation());
         self::assertStringContainsString('Après', $this->followTheRedirect()->filterXPath('//*[@data-testid="cms-content-sections"]//li[@data-section="intro"]')->text(''));
@@ -163,6 +186,7 @@ trait ContentScreenContract
         self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-section-move-down-end"]')->count(), 'The last has nowhere to go down to.');
         self::assertSame(302, $this->postForm($screen, 'cms-section-move-down-intro'));
         self::assertSame(['faq', 'intro', 'end'], $this->draftSectionIds($id));
+        self::assertSame([], $this->changedByTheLatestTurn($id), 'A section moved is not a section changed.');
 
         self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-section-move-up-end'));
         self::assertSame(['faq', 'end', 'intro'], $this->draftSectionIds($id));
@@ -178,6 +202,7 @@ trait ContentScreenContract
         self::assertCount(3, $ids);
         self::assertSame('intro', $ids[0]);
         self::assertSame('end', $ids[2], 'The copy comes right after the original.');
+        self::assertSame([$ids[1]], $this->changedByTheLatestTurn($id), 'The turn by hand names the copy.');
         self::assertSame($this->draftSection($id, 'intro')?->props, $this->draftSection($id, $ids[1])?->props, 'It holds the same props.');
     }
 
@@ -188,6 +213,7 @@ trait ContentScreenContract
         self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-section-remove-intro'));
 
         self::assertSame(['end'], $this->draftSectionIds($id));
+        self::assertSame(['intro'], $this->changedByTheLatestTurn($id), 'The turn by hand names the section it removed.');
         self::assertStringNotContainsString('Un texte', (string) $this->draftHtml($id));
         self::assertSame(0, $this->followTheRedirect()->filterXPath('//*[@data-testid="cms-content-sections"]//li[@data-section="intro"]')->count());
     }
@@ -482,6 +508,52 @@ trait ContentScreenContract
         self::assertSame(['intro', 'end'], $this->draftSectionIds($id, $first));
     }
 
+    public function testThePanelShowsTheThreadSinceTheLatestBriefThenTheSectionsThenTheDrafts(): void
+    {
+        $id = $this->givenContentPage('Fil', [$this->intro('Un texte.'), new Section('contact', 'cms:richtext', ['html' => '<h2>Contact</h2><p>Écrire.</p>'])]);
+        $target = $this->generationTargets()->forPage($id, $this->locale());
+        $turn = fn (string $kind, string $status, ?array $brief, ?string $reply = null, array $changed = [], ?string $stopReason = null): int => $this->generationLedger()->add(new LedgerValues(
+            targetType: $target->type,
+            targetId: $target->id,
+            locale: $this->locale(),
+            kind: $kind,
+            status: $status,
+            prompt: GenerationHistory::KIND_MANUAL === $kind ? 'Section "contact" edited by hand.' : 'prompt',
+            brief: null === $brief ? null : json_encode($brief, \JSON_THROW_ON_ERROR),
+            stopReason: $stopReason,
+            reply: $reply,
+            changedSections: [] === $changed ? null : json_encode($changed, \JSON_THROW_ON_ERROR),
+        ));
+        $turn(GenerationRequest::KIND_BRIEF, GenerationHistory::STATUS_DONE, ['text' => 'Un ancien brief.']);
+        $brief = $turn(GenerationRequest::KIND_BRIEF, GenerationHistory::STATUS_DONE, ['text' => 'Une page qui présente l’atelier.', 'tone' => 'chaleureux', 'audience' => null], 'J’ai écrit la page en deux sections.', ['intro', 'contact']);
+        $byHand = $turn(GenerationHistory::KIND_MANUAL, GenerationHistory::STATUS_DONE, null, null, ['contact']);
+        $section = $turn(GenerationRequest::KIND_SECTION, GenerationHistory::STATUS_DONE, ['text' => 'Plus court.', 'section' => 'intro'], null, ['intro']);
+        $refused = $turn(GenerationRequest::KIND_REVISION, GenerationHistory::STATUS_REFUSED, ['text' => 'Mets les tarifs en tableau.'], stopReason: 'refusal');
+
+        $screen = $this->openScreen($this->contentUrl($id));
+        $thread = $screen->filterXPath('//*[@data-testid="cms-content-thread"]');
+
+        self::assertSame(
+            [$brief, $byHand, $section, $refused],
+            $thread->filterXPath('.//li[starts-with(@data-testid, "cms-thread-turn-")]')->each(static fn (Crawler $turn): int => (int) substr((string) $turn->attr('data-testid'), \strlen('cms-thread-turn-'))),
+            'The turns since the latest brief that wrote a draft, oldest first: the brief before it is not shown.',
+        );
+        self::assertSame('Une page qui présente l’atelier.', $thread->filterXPath('.//*[@data-testid="cms-content-brief-recall"]')->text(), 'The thread opens on the brief.');
+        self::assertStringContainsString('chaleureux', $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-turn-%d"]', $brief))->text(), 'with its tone.');
+        self::assertSame('J’ai écrit la page en deux sections.', trim($thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-reply-%d"]/p', $brief))->text()), 'What the model told the editor follows.');
+        self::assertSame(['intro', 'contact'], $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-changed-%d"]//button', $brief))->each(static fn (Crawler $button): string => (string) $button->attr('data-cms-show-section')), 'with the sections the turn changed, each shown in the preview from there.');
+        self::assertSame(['contact'], $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-turn-%d"]//button', $byHand))->each(static fn (Crawler $button): string => (string) $button->attr('data-cms-show-section')), 'A change by hand is a note that names its section.');
+        self::assertStringContainsString('Intro', $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-turn-%d"]//*[contains(@class, "cms-thread__chip")]', $section))->text(), 'A request on a section names it.');
+        self::assertNotSame('', trim($thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-reply-%d"]/p', $section))->text()), 'A turn done without a reply still says it was done.');
+        self::assertStringContainsString('declined', $thread->filterXPath(\sprintf('.//*[@data-testid="cms-thread-reply-%d"]', $refused))->text(), 'A turn that wrote nothing says why.');
+
+        self::assertSame(['thread', 'sections', 'drafts'], $screen->filterXPath('//*[@role="tablist"]/*[@role="tab"]')->each(static fn (Crawler $tab): string => (string) $tab->attr('data-cms-tab')), 'The panel has three tabs.');
+        self::assertSame('3', $screen->filterXPath('//*[@data-testid="cms-content-tab-thread"]/span')->text(''), 'The thread counts the requests, not the changes by hand.');
+        self::assertSame('2', $screen->filterXPath('//*[@data-testid="cms-content-tab-sections"]/span')->text(''));
+        self::assertSame(1, $screen->filterXPath('//*[@data-cms-pane="sections"]//*[@data-testid="cms-content-sections"]')->count(), 'The sections are a tab of their own.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-cms-pane="drafts"][@hidden]')->count(), 'Only one tab is shown at a time.');
+    }
+
     public function testAPageThatDoesNotExistHasNoEditor(): void
     {
         $id = $this->givenContentPage('Pour le jeton', [$this->intro('Un')]);
@@ -600,6 +672,148 @@ trait ContentScreenContract
         self::assertNotSame($withoutPublication, trim($notice->text('')), 'The two sentences differ.');
     }
 
+    public function testWhereTheAiCannotWriteTheThreadSaysWhyAndLeadsToTheSections(): void
+    {
+        $this->startWithAGeneratorThatCannotWriteAPage();
+        $id = $this->givenContentPage('Sans modèle', [$this->intro('Un')]);
+
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('sections', $this->openedTab($screen), 'The screen opens on what can be done.');
+        $reason = $screen->filterXPath('//*[@data-cms-pane="thread"]//*[@data-testid="cms-thread-closed-reason"]');
+        self::assertSame(1, $reason->count(), 'The thread says the AI cannot write.');
+        $reasons = $this->generatorSettingsHost()->unavailableReasons();
+        self::assertNotSame([], $reasons);
+        self::assertStringContainsString($reasons[0], $reason->text(), 'With the reason the settings give.');
+        self::assertSame('sections', $screen->filterXPath('//*[@data-testid="cms-thread-closed-sections"]')->attr('data-cms-tab-open'), 'A button leads to the sections.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-start"]')->count(), 'No brief is promised without its button.');
+
+        self::assertSame(302, $this->postForm($screen, 'cms-section-duplicate-intro'), 'The draft is changed by hand.');
+        $screen = $this->openScreen($this->contentUrl($id));
+        self::assertGreaterThan(0, $screen->filterXPath('//li[starts-with(@data-testid, "cms-thread-turn-")]')->count(), 'The thread keeps the change.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-start"]')->count(), 'And still promises no brief.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-thread-closed"]')->count());
+    }
+
+    public function testAPageWithoutContentPromisesNoBriefWhereTheAiCannotWrite(): void
+    {
+        $this->startWithAGeneratorThatCannotWriteAPage();
+        $id = $this->givenContentPage('Vide sans modèle', []);
+
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('thread', $this->openedTab($screen), 'No section to go to: the thread says what to do.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-thread-closed-reason"]')->count());
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-closed-sections"]')->count());
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-content-add-open"]')->count(), 'A section is added by hand.');
+    }
+
+    public function testAProfileWithoutTheGeneratorIsLedToTheSectionsAndPromisedNoBrief(): void
+    {
+        $this->startWithTheGeneratorServed();
+        $id = $this->givenContentPage('Sans droit', [$this->intro('Un')]);
+        $empty = $this->givenContentPage('Sans droit ni contenu', []);
+        $this->signInAsEditorOfPagesWithPublicationButNotTheGenerator();
+
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('sections', $this->openedTab($screen));
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-thread-closed-sections"]')->count(), 'The same way out.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-closed-reason"]')->count(), 'The AI is not what is missing: the notice of the profile says it.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-start"] | //*[@data-testid="cms-content-brief-open"]')->count(), 'No brief is promised, nor its button drawn.');
+        self::assertStringNotContainsStringIgnoringCase('brief', $this->openScreen($this->contentUrl($empty))->filterXPath('//*[@data-testid="cms-content-empty"]')->text(), 'Nor on a page without content.');
+    }
+
+    public function testWhereTheAiCanWriteTheScreenOpensOnTheThreadAndItsBrief(): void
+    {
+        $this->startWithTheGeneratorServed();
+        $id = $this->givenContentPage('Avec modèle', [$this->intro('Un')]);
+
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('thread', $this->openedTab($screen));
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-thread-start"]//*[@data-testid="cms-content-brief-open"]')->count(), 'The brief and its button.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-content-change"]')->count(), 'The input of the thread.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-closed"]')->count(), 'Nothing says the AI is missing.');
+    }
+
+    public function testTheFieldsOfTheTemplateAreSavedFromTheContentScreen(): void
+    {
+        $id = $this->givenAPageWithFields();
+        [$locale, $other] = $this->twoLocales();
+
+        $screen = $this->openScreen($this->contentUrl($id));
+        self::assertSame(1, $screen->filterXPath('//*[@data-cms-tab="fields"]')->count(), 'The fields have their tab.');
+        self::assertNotSame('fields', $this->openedTab($screen), 'It is not the one the screen opens on.');
+
+        self::assertSame(302, $this->saveFieldsOf($screen, ['servings' => '4', 'hint' => 'Au four']));
+
+        $values = $this->fieldsShown($this->followTheRedirect());
+        self::assertSame(['servings' => '4', 'hint' => 'Au four'], $values, 'The screen shows what was saved.');
+        self::assertSame(1, $this->lastScreen()->filterXPath('//*[@data-testid="cms-builder-flash-success"]')->count());
+        self::assertSame('4', $this->openScreen(\sprintf('/admin/cms/pages/%d?edit_locale=%s', $id, $locale))->filterXPath('//input[@name="cms_page[fields][servings]"]')->attr('value'), 'The settings of the page hold the same value.');
+        self::assertSame(['intro'], $this->draftSectionIds($id), 'The draft is untouched.');
+
+        $this->pageWriter()->saveDraft($id, $other, new PageDraft(title: 'Recipe'));
+        self::assertSame(['servings' => '4', 'hint' => ''], $this->fieldsShown($this->openScreen($this->contentUrl($id, $other))), 'A value written for a language stays in it, the others are shared.');
+    }
+
+    public function testAValueItsFieldRefusesComesBackInTheFormAndIsNotSaved(): void
+    {
+        $id = $this->givenAPageWithFields();
+
+        self::assertSame(422, $this->saveFieldsOf($this->openScreen($this->contentUrl($id)), ['servings' => '0', 'hint' => 'Tapé']));
+
+        $refused = $this->lastScreen();
+        self::assertSame('fields', $this->openedTab($refused));
+        self::assertSame(['servings' => '0', 'hint' => 'Tapé'], $this->fieldsShown($refused), 'What was typed is kept.');
+        self::assertStringContainsString('Personnes', $refused->filterXPath('//*[@data-testid="cms-content-fields"]//*[contains(@class, "alert") or contains(@class, "invalid-feedback") or self::ul]')->text(''), 'The field to correct is named.');
+        self::assertSame(['servings' => '', 'hint' => ''], $this->fieldsShown($this->openScreen($this->contentUrl($id))), 'Nothing was saved.');
+    }
+
+    public function testAPublicationRefusedForAnEmptyFieldOpensTheFieldsOnIt(): void
+    {
+        $id = $this->givenAPageWithFields();
+
+        self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-content-publish'));
+        $screen = $this->followTheRedirect();
+
+        self::assertNull($this->publishedHtml($id));
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-builder-flash-danger"]')->count(), 'The refusal is told.');
+        self::assertSame('fields', $this->openedTab($screen));
+        self::assertSame(['cms_page_fields[servings]'], $screen->filterXPath('//*[@autofocus]')->each(static fn (Crawler $field): string => (string) $field->attr('name')), 'The empty field takes the focus.');
+
+        self::assertSame(302, $this->saveFieldsOf($screen, ['servings' => '2']));
+        self::assertSame(302, $this->postForm($this->openScreen($this->contentUrl($id)), 'cms-content-publish'));
+        self::assertNotNull($this->publishedHtml($id), 'Filled in, the page goes online.');
+    }
+
+    public function testAPageWhoseTemplateHasNoFieldHasNoTabForThem(): void
+    {
+        $id = $this->givenContentPage('Sans champ', [$this->intro('Un')]);
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame(0, $screen->filterXPath('//*[@data-cms-tab="fields"] | //*[@data-testid="cms-content-fields"]')->count());
+        self::assertSame(404, $this->sendRequest('POST', $this->actionUrl($id, 'fields'), ['_token' => $this->tokenOfThePage($screen), 'cms_page_fields' => ['servings' => '4']]));
+    }
+
+    public function testTheFieldsAreReadButNotChangedWithoutTheRightToChangePages(): void
+    {
+        $id = $this->givenAPageWithFields();
+        self::assertSame(302, $this->saveFieldsOf($this->openScreen($this->contentUrl($id)), ['servings' => '4']));
+        $token = $this->tokenOfThePage($this->openScreen($this->contentUrl($id)));
+        self::assertSame(403, $this->sendRequest('POST', $this->actionUrl($id, 'fields'), ['cms_page_fields' => ['servings' => '5']], ['HTTP_SEC_FETCH_SITE' => 'same-origin']), 'Without the token.');
+
+        $this->signInAsViewerOfPages();
+        $screen = $this->openScreen($this->contentUrl($id));
+
+        self::assertSame('4', $this->fieldsShown($screen)['servings']);
+        self::assertSame(2, $screen->filterXPath('//*[starts-with(@name, "cms_page_fields[")][@disabled]')->count());
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-content-fields-save"]')->count());
+        self::assertSame(403, $this->sendRequest('POST', $this->actionUrl($id, 'fields'), ['_token' => $token, 'cms_page_fields' => ['servings' => '5']]));
+        self::assertSame('4', $this->fieldsShown($this->openScreen($this->contentUrl($id)))['servings']);
+    }
+
     public function testEveryWriteWithoutTheTokenOfTheScreensIsRefused(): void
     {
         $id = $this->givenContentPage('Sans jeton', [$this->intro('Un'), new Section('end', 'cms:richtext', ['html' => '<h2>Fin</h2>'])]);
@@ -669,6 +883,51 @@ trait ContentScreenContract
         return $id;
     }
 
+    /** A page of a template with a number every publication needs and a text of each language. */
+    private function givenAPageWithFields(): int
+    {
+        $this->pageTypeWriter()->add('recipe-content');
+        $this->pageTypeWriter()->saveField('recipe-content', null, $this->locale(), ['code' => 'servings', 'kind' => 'integer', 'label' => 'Personnes', 'required' => true, 'min' => 1]);
+        $this->pageTypeWriter()->saveField('recipe-content', null, $this->locale(), ['code' => 'hint', 'kind' => 'text', 'label' => 'Astuce', 'translated' => true]);
+        $id = $this->pageWriter()->saveDraft(null, $this->locale(), new PageDraft(title: 'Recette'), new PageForm(pageType: 'recipe-content'));
+        $this->pageWriter()->saveContent($id, $this->locale(), new Document([$this->intro('Un')]));
+
+        return $id;
+    }
+
+    /**
+     * @param array<string, string> $values
+     */
+    private function saveFieldsOf(Crawler $screen, array $values): int
+    {
+        $form = $screen->filterXPath('//*[@data-testid="cms-content-fields-save"]')->form();
+
+        foreach ($values as $code => $value) {
+            $form[\sprintf('cms_page_fields[%s]', $code)] = $value;
+        }
+
+        return $this->sendRequest('POST', $form->getUri(), $form->getPhpValues());
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function fieldsShown(Crawler $screen): array
+    {
+        $values = [];
+
+        foreach (['servings', 'hint'] as $code) {
+            $values[$code] = (string) $screen->filterXPath(\sprintf('//input[@name="cms_page_fields[%s]"]', $code))->attr('value');
+        }
+
+        return $values;
+    }
+
+    private function openedTab(Crawler $screen): ?string
+    {
+        return $screen->filterXPath('//*[@data-cms-tab][@aria-selected="true"]')->attr('data-cms-tab');
+    }
+
     private function intro(string $text): Section
     {
         return new Section('intro', 'cms:richtext', ['html' => \sprintf('<h2>Intro</h2><p>%s</p>', $text)]);
@@ -693,7 +952,7 @@ trait ContentScreenContract
     private function screenAddresses(Crawler $screen): array
     {
         $addresses = [
-            ...$screen->filterXPath('//a[starts-with(@href, "/admin/cms/")][not(ancestor::*[@data-testid="cms-language-switcher"])]')->each(static fn (Crawler $link): string => (string) $link->attr('href')),
+            ...$screen->filterXPath('//a[starts-with(@href, "/admin/cms/")][not(ancestor::*[@data-testid="cms-language-switcher" or @data-testid="bo-language-switcher"])]')->each(static fn (Crawler $link): string => (string) $link->attr('href')),
             ...$screen->filterXPath('//form[starts-with(@action, "/admin/cms/")]')->each(static fn (Crawler $form): string => (string) $form->attr('action')),
         ];
 
@@ -742,6 +1001,19 @@ trait ContentScreenContract
         self::assertNotNull($page);
 
         return $this->adminPages()->draftDocument($page, $locale ?? $this->locale())?->section($section);
+    }
+
+    /**
+     * The sections the latest turn of the thread of the page changed.
+     *
+     * @return list<string>
+     */
+    private function changedByTheLatestTurn(int $id): array
+    {
+        $turns = $this->generationHistory()->thread($this->generationTargets()->forPage($id, $this->locale()), $this->locale())->turns;
+        self::assertNotSame([], $turns, 'The change by hand is a turn of the thread.');
+
+        return $turns[\count($turns) - 1]->changedSections;
     }
 
     /** @return list<string> */

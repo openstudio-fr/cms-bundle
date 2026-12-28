@@ -1,0 +1,36 @@
+{# A language that holds a draft, written again from another one whenever the editor asks: folded, the draft being replaced. #}
+{% set one_source = subject.translationSources|length == 1 %}
+<details class="cms-content__more" data-testid="cms-content-rewrite">
+    <summary>{{ 'Write this language again from another'|trans({}, 'openstudio_cms') }}</summary>
+    <p class="text-muted small">
+        {{ 'The whole draft is replaced: the sections of the version chosen, their texts written for the reader of this language. The current draft is kept with the previous drafts.'|trans({}, 'openstudio_cms') }}
+        {% if rewrite_replaces_fields %}<strong data-testid="cms-content-rewrite-fields">{{ 'The fields of the page in this language are replaced too, and their current values are not kept.'|trans({}, 'openstudio_cms') }}</strong>{% endif %}
+    </p>
+    {% set rewrite_confirm = one_source
+        ? 'Write this language again from the %language% version? The current draft is kept with the previous drafts.'|trans({ '%language%': subject.translationSources[0].label }, 'openstudio_cms')
+        : 'Write this language again from the version chosen? The current draft is kept with the previous drafts.'|trans({}, 'openstudio_cms') %}
+    {% if rewrite_replaces_fields %}{% set rewrite_confirm = rewrite_confirm ~ ' ' ~ 'The fields of the page in this language are replaced too, and their current values are not kept.'|trans({}, 'openstudio_cms') %}{% endif %}
+    {% form_theme rewrite_form with cms_admin_form_themes only %}
+    {{ form_start(rewrite_form, { attr: { 'data-cms-generate': '', novalidate: 'novalidate', 'data-cms-confirm': rewrite_confirm } }) }}
+        {{ include('@OpenStudioCms/backOffice/default-twig/content/_draft_version.html.twig') }}
+        <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+        {# Drawn by hand: the notice of a source that changed may hold the same field, and the same id. #}
+        {% if one_source %}
+            <input type="hidden" name="{{ rewrite_form.source.vars.full_name }}" value="{{ rewrite_form.source.vars.value }}">
+        {% else %}
+            <div class="mb-3">
+                <label class="form-label small" for="cms-content-rewrite-source">{{ 'Written from'|trans({}, 'openstudio_cms') }}</label>
+                <select class="form-select form-select-sm" id="cms-content-rewrite-source" name="{{ rewrite_form.source.vars.full_name }}">
+                    {% for source in subject.translationSources %}
+                        <option value="{{ source.locale }}"{% if source.locale == rewrite_form.source.vars.value %} selected{% endif %}>{{ source.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+        {% do rewrite_form.source.setRendered %}
+        <button type="submit" class="btn btn-sm btn-primary" data-testid="cms-content-rewrite-btn"{% if not may_generate %} disabled{% endif %}>
+            <i class="bi bi-translate" aria-hidden="true"></i>
+            {{ one_source ? 'Write it again from the %language% version'|trans({ '%language%': subject.translationSources[0].label }, 'openstudio_cms') : 'Write it again from that version'|trans({}, 'openstudio_cms') }}
+        </button>
+    {{ form_end(rewrite_form) }}
+</details>

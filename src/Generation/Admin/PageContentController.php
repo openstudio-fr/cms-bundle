@@ -101,6 +101,15 @@ final readonly class PageContentController
         return $this->actions->playStep($request, $this->resolver->page($request, $id), true);
     }
 
+    /**
+     * The fields of the template: settings of the page, changed from here without leaving its content.
+     */
+    #[Route(self::PAGE.'/fields', name: 'admin.cms.pages.content.fields', methods: ['POST'], requirements: self::REQUIREMENTS)]
+    public function fields(Request $request, int $id): Response
+    {
+        return $this->actions->saveFields($request, $this->resolver->page($request, $id));
+    }
+
     #[Route(self::PAGE.'/publish', name: 'admin.cms.pages.content.publish', methods: ['POST'], requirements: self::REQUIREMENTS)]
     public function publish(Request $request, int $id): Response
     {

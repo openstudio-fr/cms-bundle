@@ -8,6 +8,270 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-24
+
+Corrections of the variants of the components of the theme. Nothing to migrate: `composer update openstudio/cms-bundle`.
+
+### Fixed
+
+- A variant of a component of the theme takes the place of the original on a page, at the same width and with the same space
+  around it. It was as wide as the components of the site, and changed the layout of a page that holds only components of the
+  theme. A variant with something written around the component keeps the width of the components of the site. A page already
+  online takes the correction when it is published again, or with a new rendering of the pages.
+- The screen of a component of the theme that can have no variant names the prop by the label of its form, not by its code.
+- A code already taken by another component of the site is said in the language of the back office.
+- Putting away a component that a single other one draws is said in the singular.
+- The help named "Ask a change" a panel called "Make it change" on the screen of a component of the site.
+
+## [1.5.1] - 2026-12-24
+
+The same code as `1.5.0`, under a number Packagist can serve. A site on `^1.4` or `^1.5` takes it with
+`composer update openstudio/cms-bundle`.
+
+### Fixed
+
+- `1.5.0` on Packagist is not this bundle: under that name Packagist had kept a tag of TheliaCMS, an old Thelia module, as it
+  had for `1.0.0`. Do not install it. A test now refuses the numbers Packagist keeps for those tags.
+
+## [1.5.0] - 2026-12-24
+
+Do not install `1.5.0` from Packagist: take `1.5.1`, the same code.
+
+A component of the theme can have a variant, a component of the site that draws it and has its own styles (ADR 25). Nothing
+to migrate, on a Thelia shop as on a Symfony host.
+
+### Added
+
+- "Make a variant" on the screen of a component of the theme: a component of the site that draws it, with the same props and
+  the same example, as a prototype and without a call to the generator. It is made to be given styles of its own or something
+  around it; the theme keeps what is inside. A component with a prop that a component of the site cannot hold (a JSON value, a
+  list of plain texts, a list of more than 24 rows) has none, and its screen names the prop.
+- A component of the site names the components it draws, and one of the theme the components that draw it, on their screens and
+  in the list. Putting a component away names, before and after, the ones that will draw nothing in its place.
+- A change asked of a component that draws one of the theme sends the generator the markup of that one, so its styles target
+  classes that exist. The generator may answer that the change cannot be made, and says why: what is inside belongs to the
+  theme. An answer whose example leaves the place of the theme empty is sent back for correction.
+- The help of the back office explains how to make a variant of a component of the theme, and what it can change.
+
+### Fixed
+
+- A picture a component of the site hands to another with `cms_component()` keeps the framing its editor chose.
+
+## [1.4.0] - 2026-12-24
+
+A catalogue item follows a page template, as a page does (ADR 24). A Thelia site needs `thelia/cms-module` 3.3.0, which
+stores the template of an item and implements the method added to `PageTypeRows`: the bundle conflicts with the versions
+before it, and Composer keeps 1.3.0 on a site that has not moved.
+
+### Added
+
+- The help of the back office explains how to give a page template to a sheet of the shop, and what differs from a page.
+- What a page template applies to is ticked on its settings screen, on a host that has catalogue items: pages, and the
+  types of items the host names (`Catalogue\OfferedItemTypes`, none on a Symfony host, where nothing is asked). A
+  template that does not apply to pages is no longer offered to a new page; the pages that have it keep it.
+- The content screen offers a content that picks its template there (`ContentSubject::$templateChoice`) the templates that
+  apply to it, and "Start from the model": the draft takes the sections of the model page in the language edited, the one it
+  replaces is kept with the previous drafts, and Undo brings it back.
+- The generator follows the page template of a catalogue item: `GenerationTargets::forItem()` gives its details and the
+  draft of its model, and the request names the item where that of a page names the page. The request of a page, and of an
+  item without a template, is the same to the byte.
+- A catalogue item holds values for the fields of its page template (`Catalogue\ItemFields`), filled in on its content
+  screen in the "Fields" tab of a page, or by the generator. They wait for the publication, where the ones of a page are
+  online once saved: publishing a language puts online its values and the ones shared by the languages, and is refused
+  while a required field is empty. An item with values and no section can be published. "Start from the model" fills the
+  fields left empty.
+- A content screen of your own saves the fields of its template by implementing `Generation\Admin\FieldsScreenTarget`, and
+  a content that may go online with no section answers `Content\Editing\PublishedWithoutSections`. Neither changes the
+  interfaces they stand next to.
+- The storage of the page template of a catalogue item: the port `Catalogue\Storage\ItemTemplateRows`, answered empty
+  on a Symfony host, and what a template applies to (`Page\PageTypeTargets`, column `applies_to` of `cms_page_type`),
+  pages only for every template that exists. A Symfony host generates a migration for the column
+  (`doctrine:migrations:diff`). An implementation of `PageTypeRows` of your own has a method to add, `writeAppliesTo()`.
+
+## [1.3.0] - 2026-12-23
+
+### Added
+
+- The fields of the template of a page are filled in on its content screen, in a "Fields" tab with the same form as the one
+  of its settings, which stays. They are saved apart from the draft and are online at once on a published page, as they were.
+  A publication refused for an empty required field opens the tab on that field. A value its field refuses comes back in the
+  form with what was typed, and fields typed and not saved stay while a section is changed.
+
+### Changed
+
+- The generator writes the page in the language edited and speaks to the editor in the language of their back office: the
+  reply of the thread, and the list of what was left out, by the model or by the site. Both came in the language of the
+  page, or in one the model chose. The language the editor writes in changes neither, and the past replies are not
+  translated. A command that asks for a page is answered in the default language of the site.
+- The input of the thread is one frame under the last answer, drawn as the next message: a title that says what is sent (the
+  brief, a change of the whole page, or of the section aimed at), the text, the file joined, named and taken off in a
+  click, and the button. It is held at the foot of the panel when the thread is longer than it.
+- The message sent shows in the thread at once, and the input is free for the next one, which is sent once the answer is
+  there. A request that is not taken gives the message back with its file and its section. What is being written stays,
+  with its file and its section, when the screen is drawn again.
+- The help of the back office describes the content screen as it is: the tabs of its panel, the thread, the section aimed at,
+  the fields of the template and the language written again from another. It still named buttons and a history that 1.1.0
+  replaced.
+
+## [1.2.1] - 2026-12-23
+
+### Fixed
+
+- Where the AI cannot write a page (no connection or model, a usage turned off, a key that cannot be read), the content
+  screen says so in the "Writing" tab, with the reason the settings give and, for who may open them, a link to the AI
+  settings. It opens on the "Sections" tab, and a button of the "Writing" tab leads there. It showed an empty thread that
+  promised a brief, with no button to write one and no way out.
+- A profile without the right to use the generator gets the same way out, below its own notice. The "New brief" button, whose
+  dialog could not be sent, is no longer drawn for it, and a page without content no longer tells it to write a brief.
+- A list in a row of another list can be edited in the form of a section, as TheliaCMS 2.43.5 fixed it. With a list
+  nested in the rows of another one (the pictures of each slideshow), the outer list showed no "Add a row" button, and the
+  first button of the inner list added a row to both; a row added during the edit could not take rows of its own, rows
+  added in a nested list shared one index, and moving a row of a nested list near its end sent it to the outer list. Each
+  list now reads its own buttons, a nested list names the rows of its prototype apart (`__name1__`, …) and follows its row
+  when the rows of the outer list are moved.
+
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- The content screen writes a language that already holds a draft again from another one, whenever the editor asks: "Write
+  this language again from another", with the language to write from, folded above the tabs of the panel. It was offered only
+  once the language followed another whose draft had changed since. The replacement is confirmed first, and the draft
+  replaced is kept with the previous drafts. Where the type of the page has translated fields, the screen says that their
+  values are replaced and not kept.
+
+### Changed
+
+- "Help on this screen" of the content screen is an icon at the end of the toolbar, after "Preview". It had a row of its own
+  at the top of the panel, which goes to the thread and the list of sections (#181).
+
+### Fixed
+
+- The dialog that adds a section names six more components of Flexy in the language of the back office, each in its family
+  and with its icon: the latest contents, the contents of a folder, the content card, the product card, the reassurance line
+  and the rating. They were listed under "Other components" with the English words of the theme
+  (thelia-modules/TheliaCMS#272).
+
+## [1.1.2] - 2026-12-22
+
+### Fixed
+
+- "Edit" on a section of the preview opens its form from every tab of the panel. From the thread or the previous drafts,
+  the form opened inside the hidden tab of the sections: nothing showed and the screen no longer answered. The panel now
+  moves to the sections first.
+- A streamed generation (a brief or a change on the content screen, a component of a page, a component of the site) could
+  still break once the model had answered, behind a web server: the draft was not saved, or the answer stopped without its
+  last event. 1.1.1 kept the session readable up to the end of the call; saving the document and the last message, which
+  read the administrator and their language, came after it. The session now stays readable to the last event.
+- In the thread of a page, a change by hand on a section with a long name no longer runs out of the panel: the name is cut
+  at the width of the note, and shown whole on hover.
+
+## [1.1.1] - 2026-12-11
+
+### Fixed
+
+- A streamed generation (a brief or a change on the content screen, a component of a page, a component of the site) ended
+  on « an unexpected error » before any call to the model, seen on the demo served by `php -S`: the stream sent its first
+  event, then opened the session Symfony had closed to read it, once the headers were gone. The session is now read before
+  the first event. The tests run on the command line, where the stream sends nothing until it ends, and never saw it.
+
+## [1.1.0] - 2026-12-10
+
+A page is written as a conversation (ADR 23). A Thelia site needs `thelia/cms-module` 3.1.0, which adds the two columns
+of the ledger: the bundle conflicts with the versions before it, and Composer keeps 1.0.x on a site that has not moved.
+
+### Added
+
+- The ledger of the generator keeps what the model told the editor for a turn of the thread of a page (ADR 23): a nullable
+  column `reply` on `cms_page_generation`, after `running_claim`, read and written as `LedgerValues::reply` (last argument of
+  its constructor, null by default). Nothing writes it yet. A Symfony host generates a migration for the column; a host that
+  replaces `GenerationLedger` stores and gives back the reply, which `GenerationLedgerContract` checks on every write, the
+  touch of a running call, its interruption, a retarget and the purge of a prompt.
+- The ledger also keeps the ids of the sections a turn changed: a nullable column `changed_sections` (a JSON list), after
+  `reply`, read and written as `LedgerValues::changedSections` (last argument of its constructor). Nothing writes it yet.
+- `GenerationHistory::thread($target, $locale)` reads the thread of a page in a language (ADR 23): a
+  `Generation\Thread\GenerationThread` of `ThreadTurn`s since the latest brief that wrote a draft, oldest first, each with
+  what was asked, the section it was about, the reply, what was left out and the sections changed; a change by hand is a
+  turn with its note. Translations and texts of a field are not turns. `GenerationHistoryContract` plays it.
+- A page is written as a conversation, on the server side (ADR 23): a brief, a change on the whole draft and a change on one
+  section ask the model for an optional `reply` (600 characters at most, cut past it), kept in the ledger with the ids of the
+  sections the call changed, worked out against the draft it was given (`Generation\Thread\ChangedSections`); a change by
+  hand keeps the sections it changed too (`GenerationHistory::recordManual()` takes them as its last argument). A change
+  asked sends the earlier requests and replies of the thread before its prompt, as messages of the user and of the
+  assistant, 10 turns and 6 000 characters at most, the most recent kept (`Generation\Thread\ThreadHistory`); the prompt
+  says the draft prevails over them, and that a file joined belongs to this request alone. The request of a section names
+  its section in the JSON of the brief (`section`). The screens show none of it yet.
+
+### Changed
+
+- The content screen of a page is written as a conversation (ADR 23): its panel has three tabs, the thread, the sections
+  of the draft and the previous drafts. The thread shows the brief, each request with its author, what the model replied,
+  the sections the turn changed (each shows itself in the preview), what was left out, the figures of the call and why a
+  turn wrote nothing, with the changes by hand as notes in between, oldest first. Its input, fixed at the foot of the
+  panel, is the brief on a draft with no section, then a change of the whole draft, or of one section aimed at from the
+  preview ("Ask about it"), which posts to the route of a section; Ctrl+Enter sends. "New brief" opens the brief in a
+  dialog. The change form and the history table are gone. The route of a section also reads the form of the thread,
+  `cms_change` (`ContentScreen::THREAD_FORM`), as well as the forms named after a section. A section is quoted with its
+  blocks apart ("Title Text", no longer "TitleText").
+- The judge of a joined file reads the request as the last message of the user, and judges every request whose last message
+  is the user's: an earlier turn of a thread before the request is no longer read as a turn the model answered, which
+  would have let a file joined to a change go unjudged. A correction of a generation already judged finds the verdict of its
+  call (by correlation id and files) and makes no call. `ReferenceFileJudge::judge()` names its second argument
+  `$awaitsTheModel`; `ReferenceFileJudge::awaitsTheModel()` says it from the roles of the messages.
+
+### Fixed
+
+- The back office no longer waits for a call to the model. While a brief, a change of a page, a component or the text of a
+  field was being written, every other screen the editor opened waited for the end of the call, minutes long with a slow
+  model: the call opened the session again, and a session kept in files stays locked until the script ends. The call now
+  reads a copy of the session (`Generation\Admin\DetachedSession`, of the class of the host's session), and the session
+  itself is closed before the model is called.
+- A brief answered without a section is no longer a page written. The model could answer a brief with a document holding
+  no section: the history said "Written" and the page stayed empty. The answer is now sent back like any document that
+  cannot be stored (`PageGenerator::EMPTY_DOCUMENT`), and the brief fails if the model still writes no section after the
+  corrections.
+
+## [1.0.2] - 2026-12-09
+
+The fixes of TheliaCMS 2.43.2 to 2.43.4, merged.
+
+### Fixed
+
+- `PublishedContentSanitizer::html()` refuses markup nested more than 512 levels deep (`MAX_DEPTH`) with an
+  `InvalidDocumentException` ("The markup is nested more than %d levels deep.", `openstudio_cms` catalogue), read in one pass
+  before the parser runs. Inside the length limit, a deep nest cost the parser more than the square of its depth and could crash
+  PHP; browsers stop building a tree at 512 levels, so no page written by hand or by a block comes near it.
+- A section saved by its manual form keeps the pictures it already holds. An image or a video that was not tagged for the CMS
+  (loaded by an import or another tool) was set to empty on every save, though nothing had changed; an id the section already
+  holds is kept, only a new id is checked against the library of the CMS.
+- The history of a brief says why a web page could not be read: the HTTP status or the message of the network error, cut to
+  200 characters, follows the label, and the failure is written to the log as a warning. `FetchedPage` and `WebPageRead` take an
+  optional `detail` (last argument of their constructors), and `WebPageRead::toArray()` writes it only when there is one.
+
+## [1.0.1] - 2026-12-09
+
+The first stable version on Packagist: the same code as `1.0.0`. Require `^1.0`.
+
+### Fixed
+
+- `1.0.0` is a GitHub release only. Under that name Packagist had kept a tag of TheliaCMS, the history this repository comes from (a
+  Thelia module, namespace `TheliaCMS\`), and a version name Packagist has indexed once is never indexed again on another commit.
+  The version `1.0.0` is removed from Packagist; `1.0.1` carries the code of the stable release.
+
+## [1.0.0] - 2026-12-09
+
+The first stable version: the names, the PHP API, the routes and the payloads follow Semantic Versioning from this release on.
+Not on Packagist: install `1.0.1`.
+
+### Changed
+
+- `symfony/ux-icons` and `symfony/ux-twig-component` are accepted in 3.x as well as 2.36 or later: a host on Symfony UX 3 (PHP 8.4) installs the bundle.
+- The links of the list of components and of a component in the back office read "See how they render in the showcase" and "See it in the showcase" (`openstudio_cms` catalogue, `en_US` and `fr_FR`), no longer "toolkit": they open the component showcase when the host gives an address for it.
+
+### Fixed
+
+- The role voter of a Symfony host (`CmsRoleVoter`) declares the `?Vote $vote` parameter of `Voter::voteOnAttribute()`: on `symfony/security-core` 8.x, which the bundle accepts, its class no longer fails to load.
+
 ## [1.0.0-rc.1] - 2026-12-07
 
 ### Changed
@@ -365,7 +629,20 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.5.2...HEAD
+[1.5.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.2
+[1.5.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.1
+[1.5.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.0
+[1.4.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.4.0
+[1.3.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.3.0
+[1.2.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.1
+[1.2.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.2.0
+[1.1.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.2
+[1.1.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.1
+[1.1.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.1.0
+[1.0.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.2
+[1.0.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.1
+[1.0.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0
 [1.0.0-rc.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-rc.1
 [1.0.0-alpha.4]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.4
 [1.0.0-alpha.3]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.0.0-alpha.3

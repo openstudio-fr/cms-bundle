@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Generation\Text\Admin;
 
 use OpenStudio\CmsBundle\Generation\Admin\CostWording;
+use OpenStudio\CmsBundle\Generation\Admin\DetachedSession;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Generation\GenerationException;
 use OpenStudio\CmsBundle\Generation\GenerationRefusedException;
@@ -136,7 +137,7 @@ final readonly class TextBriefController
         ));
 
         try {
-            $result = $this->generator->generate(new TextRequest($generation, $field, $current));
+            $result = DetachedSession::run($request, fn () => $this->generator->generate(new TextRequest($generation, $field, $current)));
         } catch (GenerationUnavailableException $exception) {
             return [Response::HTTP_SERVICE_UNAVAILABLE, ['error' => $exception->getMessage()]];
         } catch (GenerationRefusedException|InvalidGenerationException $exception) {

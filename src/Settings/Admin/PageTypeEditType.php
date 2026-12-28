@@ -14,12 +14,16 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Settings\Admin;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
+use OpenStudio\CmsBundle\Page\PageTypeTargets;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\Length;
 
 /**
@@ -68,10 +72,48 @@ final class PageTypeEditType extends AbstractType
                 'constraints' => [new Length(max: 20000)],
                 'help' => 'How every page of this template is written: tone, length, sections expected, mandatory mentions. In markdown. The generator applies them as rules to every page of the template; the brief says what the pages are about.',
             ]);
+
+        if ([] === $options['item_types']) {
+            return;
+        }
+
+        $builder->add('appliesTo', ChoiceType::class, [
+            'label' => 'Applies to',
+            'multiple' => true,
+            'expanded' => true,
+            'choices' => ['Pages' => PageTypeTargets::PAGE] + self::itemChoices($options['item_types']),
+            'constraints' => [new Count(min: 1, minMessage: 'Tick at least one: a template that applies to nothing could not be used.')],
+            'help' => 'Where the template is offered: on a new page, and on the content screen of the items of the shop. What follows it already keeps it.',
+        ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['translation_domain' => TranslationDomain::NAME]);
+        $resolver
+            // The types of items the template can be opened to; none, and the question is not asked.
+            ->setDefaults(['translation_domain' => TranslationDomain::NAME, 'item_types' => []])
+            ->setAllowedTypes('item_types', CatalogueItemType::class.'[]');
+    }
+
+    /**
+     * @param list<CatalogueItemType> $types
+     *
+     * @return array<string, string>
+     */
+    private static function itemChoices(array $types): array
+    {
+        $choices = [];
+
+        foreach ($types as $type) {
+            $choices[match ($type) {
+                CatalogueItemType::Product => 'Products',
+                CatalogueItemType::Category => 'Categories',
+                CatalogueItemType::Content => 'Contents',
+                CatalogueItemType::Folder => 'Folders',
+                CatalogueItemType::Dealer => 'Stores',
+            }] = $type->value;
+        }
+
+        return $choices;
     }
 }

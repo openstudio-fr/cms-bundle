@@ -35,6 +35,7 @@ use OpenStudio\CmsBundle\Generation\Guardrail\ReferenceFileJudging;
 use OpenStudio\CmsBundle\Generation\ReferenceFile;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusal;
 use OpenStudio\CmsBundle\Generation\ReferenceFileRefusedException;
+use OpenStudio\CmsBundle\Generation\Thread\ChangedSections;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
 use OpenStudio\CmsBundle\Locale\EditedLocale;
@@ -136,11 +137,11 @@ final readonly class CmsPageComponentController
         set_time_limit(0);
 
         if (str_contains((string) $request->headers->get('Accept'), 'text/event-stream')) {
-            return $this->stream($generation, $screen);
+            return $this->stream($request, $generation, $screen);
         }
 
         try {
-            $result = $this->generator->generate($generation);
+            $result = DetachedSession::run($request, fn () => $this->generator->generate($generation));
         } catch (GenerationException $exception) {
             if (null === $exception->logId) {
                 $this->support->flash($request, 'danger', $exception->getMessage());
@@ -179,7 +180,7 @@ final readonly class CmsPageComponentController
             $component = $this->validator->validate($candidate->component);
             $this->components->save($component, SiteComponentRepository::STATUS_DRAFT);
         } catch (InvalidSiteComponentException $exception) {
-            $this->support->flash($request, 'danger', implode(' ', $exception->problems));
+            $this->support->flash($request, 'danger', implode(' ', $exception->translated($this->translator)));
 
             return new RedirectResponse(self::withCandidate($screen, $candidate->logId));
         }
@@ -209,7 +210,7 @@ final readonly class CmsPageComponentController
             return new RedirectResponse($screen);
         }
 
-        $this->log->recordManual($this->targets->forPage($page->id, $locale), $locale, $document->toJson(), \sprintf('Section "%s" added from the component prototyped on this page (%s).', $section->id, $component->name()));
+        $this->log->recordManual($this->targets->forPage($page->id, $locale), $locale, $document->toJson(), \sprintf('Section "%s" added from the component prototyped on this page (%s).', $section->id, $component->name()), ChangedSections::between($current, $document));
         $this->support->flash($request, 'success', $this->support->translate('"%label%" is a prototype of this site, added at the end of the draft with example text: edit it by hand. CMS > Components keeps it for the whole site.', ['%label%' => $component->label]));
 
         return new RedirectResponse($screen);
@@ -225,7 +226,7 @@ final readonly class CmsPageComponentController
      * same events as a page being written, then the address of the screen
      * with the candidate, where the outcome is read from the ledger.
      */
-    private function stream(ComponentRequest $generation, string $screen): StreamedResponse
+    private function stream(Request $request, ComponentRequest $generation, string $screen): StreamedResponse
     {
         $events = new GenerationStream(
             fn (string $message, array $parameters): string => $this->support->translate($message, $parameters),
@@ -235,25 +236,30 @@ final readonly class CmsPageComponentController
             ],
         );
 
-        return new StreamedResponse(function () use ($events, $generation, $screen): void {
+        return new StreamedResponse(function () use ($request, $events, $generation, $screen): void {
             // The editor closing the tab must not kill a call the site pays
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
 
-            $events->start($this->support->translate('The generator is reading the request.'));
+            // The session is copied before the first event, and the copy
+            // stays to the last one: once the stream has written, the headers
+            // are gone and a closed session can no longer be opened, neither
+            // by what saves the answer nor by the translator.
+            DetachedSession::run($request, function () use ($events, $generation, $screen): void {
+                try {
+                    $events->start($this->support->translate('The generator is reading the request.'));
+                    $result = $this->generator->generate($generation, $events);
+                } catch (GenerationException $exception) {
+                    $events->error($exception->getMessage(), null === $exception->logId ? null : self::withCandidate($screen, $exception->logId));
 
-            try {
-                $result = $this->generator->generate($generation, $events);
-            } catch (GenerationException $exception) {
-                $events->error($exception->getMessage(), null === $exception->logId ? null : self::withCandidate($screen, $exception->logId));
+                    return;
+                }
 
-                return;
-            }
-
-            $events->done(
-                self::withCandidate($screen, $result->logId),
-                $this->support->translate(null === $result->component ? 'The site already has a component that does this.' : 'The component is written.'),
-            );
+                $events->done(
+                    self::withCandidate($screen, $result->logId),
+                    $this->support->translate(null === $result->component ? 'The site already has a component that does this.' : 'The component is written.'),
+                );
+            });
         }, Response::HTTP_OK, [
             'Content-Type' => 'text/event-stream; charset=UTF-8',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',

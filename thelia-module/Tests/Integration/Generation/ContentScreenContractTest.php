@@ -18,10 +18,15 @@ use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\Editing\ContentWriter;
 use OpenStudio\CmsBundle\Content\Section;
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
 use OpenStudio\CmsBundle\Page\Admin\PageDraft;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\ContentScreenContract;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
@@ -215,9 +220,39 @@ final class ContentScreenContractTest extends AdminScreenTestCase
         // Thelia serves the routes of the generator whatever the state of the AI.
     }
 
+    protected function startWithAGeneratorThatCannotWriteAPage(): void
+    {
+        $this->ai->turnOff();
+    }
+
+    protected function generationHistory(): GenerationHistory
+    {
+        return $this->getService(GenerationHistory::class);
+    }
+
+    protected function generatorSettingsHost(): GeneratorSettingsHost
+    {
+        return $this->getService(GeneratorSettingsHost::class);
+    }
+
+    protected function generationTargets(): GenerationTargets
+    {
+        return $this->getService(GenerationTargets::class);
+    }
+
+    protected function generationLedger(): GenerationLedger
+    {
+        return $this->getService(GenerationLedger::class);
+    }
+
     protected function pageWriter(): CmsPageWriter
     {
         return $this->getService(CmsPageWriter::class);
+    }
+
+    protected function pageTypeWriter(): PageTypeWriter
+    {
+        return $this->getService(PageTypeWriter::class);
     }
 
     protected function adminPages(): CmsPageAdminRepository

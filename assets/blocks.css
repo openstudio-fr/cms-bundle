@@ -87,13 +87,19 @@
   /* A page written as plain prose rather than with the blocks of the catalogue,
      which is what the seeded legal pages are: a reading column, and the rhythm
      of a document rather than four centimetres between two paragraphs. */
-  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"])) {
+  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]:not(:where(.cms-site-bare)))) {
     --cms-block-gap: 1.5rem;
 
     padding-block: 3rem;
   }
 
-  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"])) > * {
+  /* A component of the site that only draws one of the theme takes no place of
+     its own: the rules of a child of the page go to what it draws. */
+  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]:not(:where(.cms-site-bare))))
+    > :not(:where(.cms-site-bare)),
+  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]:not(:where(.cms-site-bare))))
+    > :where(.cms-site-bare)
+    > * {
     width: min(48rem, 100% - 2rem);
     margin-inline: auto;
   }
@@ -102,7 +108,10 @@
      whole reading column: an icon with no width and height attributes, which is
      what an SVG imported from another site usually is, came out 768 pixels wide.
      Its own size, capped by the column. */
-  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]))
+  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]:not(:where(.cms-site-bare))))
+    > :is(img, svg, video, picture, iframe),
+  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]:not(:where(.cms-site-bare))))
+    > :where(.cms-site-bare)
     > :is(img, svg, video, picture, iframe) {
     width: auto;
     max-width: min(48rem, 100% - 2rem);
@@ -113,21 +122,21 @@
      leaves them the size of body text. The scale of the theme is applied by hand
      here rather than through @apply, which would pull a utility into a file the
      blocks share. */
-  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"])) :is(h1, h2, h3) {
+  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]:not(:where(.cms-site-bare)))) :is(h1, h2, h3) {
     font-weight: var(--font-weight-h2, 600);
     line-height: 1.2;
   }
 
-  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"])) h1 {
+  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]:not(:where(.cms-site-bare)))) h1 {
     font-size: var(--cms-font-size-h1);
   }
 
-  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"])) h2 {
+  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]:not(:where(.cms-site-bare)))) h2 {
     font-size: var(--cms-font-size-h2);
     margin-top: 1.5rem;
   }
 
-  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"])) h3 {
+  :is(.cms-page__content, .cms-page-content):not(:has(> [class*="cms-"]:not(:where(.cms-site-bare)))) h3 {
     font-size: var(--cms-font-size-h3);
     margin-top: 1rem;
   }
@@ -545,6 +554,16 @@
   .cms-site {
     margin-inline: auto;
     width: min(75rem, 100% - 2rem);
+  }
+
+  /* One that draws a component of the theme and nothing else (ADR 25) is as wide
+     as the original, and lays out what it draws as the page does. */
+  .cms-site-bare {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    margin-inline: 0;
+    width: auto;
   }
 
   .cms-image--narrow {

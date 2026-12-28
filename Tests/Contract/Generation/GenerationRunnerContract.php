@@ -26,6 +26,7 @@ use OpenStudio\CmsBundle\Generation\HeaderOutcome;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Tests\Support\LineLogger;
 use OpenStudio\CmsBundle\Tests\Support\ScriptedPageGeneration;
+use OpenStudio\CmsBundle\Tests\Support\SessionClosedOnceStreamed;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -105,6 +106,43 @@ trait GenerationRunnerContract
         self::assertStringContainsString(json_encode($this->say('The generator is reading the brief.'), \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR), $output);
         self::assertStringContainsString('"redirect":"/screen?'.GenerationRunner::OUTCOME.'=7"', $output);
         self::assertStringContainsString(json_encode($this->say('The document is written.'), \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR), $output);
+    }
+
+    public function testAStreamReadsTheSessionBeforeItWritesAnything(): void
+    {
+        // As Symfony leaves it before a streamed answer: written and closed.
+        $session = new Session(new SessionClosedOnceStreamed());
+        $session->set('administrator', 'admin-7');
+        $session->save();
+        $request = $this->request(stream: true);
+        $request->setSession($session);
+
+        $output = $this->sent($this->runner(new ScriptedPageGeneration(logId: 7))->respond($request, $this->generation(), self::noSave(), '/screen'));
+
+        self::assertSame(['start', 'turn', 'done'], $this->events($output), 'A session opened again once the stream has written cannot start: the headers are gone.');
+        self::assertSame([], $this->errorsLogged());
+    }
+
+    public function testAStreamSavesTheDocumentWithTheSessionStillReadable(): void
+    {
+        $session = new Session(new SessionClosedOnceStreamed());
+        $session->set('administrator', 'admin-7');
+        $session->save();
+        $request = $this->request(stream: true);
+        $request->setSession($session);
+        $administrator = null;
+        $save = static function () use ($request, &$administrator): null {
+            $administrator = $request->getSession()->get('administrator');
+
+            return null;
+        };
+
+        $output = $this->sent($this->runner(new ScriptedPageGeneration(logId: 7))->respond($request, $this->generation(), $save, '/screen'));
+
+        self::assertSame(['start', 'turn', 'done'], $this->events($output), 'What saves the document reads the administrator after the events of the generation.');
+        self::assertSame('admin-7', $administrator);
+        self::assertSame([], $this->errorsLogged());
+        self::assertSame($session, $request->getSession(), 'The request has its own session back.');
     }
 
     public function testAFailureInAStreamIsAnErrorEventWithItsOutcome(): void

@@ -23,6 +23,7 @@ use OpenStudio\CmsBundle\Content\Editing\Storage\StepValues;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryContentStepRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryItemContentRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryItemRevisionRows;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryItemTemplateRows;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,6 +38,8 @@ final class ItemContentRepositoryTest extends TestCase
 
     private InMemoryContentStepRows $steps;
 
+    private InMemoryItemTemplateRows $templates;
+
     private ItemContentRepository $repository;
 
     protected function setUp(): void
@@ -44,7 +47,7 @@ final class ItemContentRepositoryTest extends TestCase
         $this->contents = new InMemoryItemContentRows();
         $this->revisions = new InMemoryItemRevisionRows();
         $this->steps = new InMemoryContentStepRows();
-        $this->repository = new ItemContentRepository($this->steps, $this->contents, $this->revisions);
+        $this->repository = new ItemContentRepository($this->steps, $this->contents, $this->revisions, $this->templates = new InMemoryItemTemplateRows());
     }
 
     public function testADocumentIsFoundByItsFamilyIdAndLanguage(): void
@@ -94,13 +97,14 @@ final class ItemContentRepositoryTest extends TestCase
         self::assertSame(['de_DE' => 'de'], $this->repository->draftsByLocale(CatalogueItemType::Category, 3));
     }
 
-    public function testForgettingAnItemForgetsItsDocumentsItsRevisionsAndItsStepsOnly(): void
+    public function testForgettingAnItemForgetsItsDocumentsItsRevisionsItsStepsAndItsTemplateOnly(): void
     {
         foreach (['product', 'category'] as $type) {
             $key = new ContentKey($type, 3, 'fr_FR');
             $this->contents->saveDraft($key, 'd', 'h', null, null, 1);
             $this->revisions->add($key, new ContentSnapshot('r', null, null), null, null);
             $this->steps->add($key, new StepValues('edit', null, null, null, 'after', null, null));
+            $this->templates->assign($type, 3, 'recipe');
         }
 
         $this->repository->forget(CatalogueItemType::Product, 3);
@@ -111,6 +115,8 @@ final class ItemContentRepositoryTest extends TestCase
         self::assertNull($this->contents->find($product));
         self::assertSame([], $this->revisions->revisions($product, null));
         self::assertSame(0, $this->steps->count($product));
+        self::assertNull($this->templates->pageTypeOf('product', 3));
+        self::assertSame('recipe', $this->templates->pageTypeOf('category', 3));
         self::assertNotNull($this->contents->find($category));
         self::assertCount(1, $this->revisions->revisions($category, null));
         self::assertSame(1, $this->steps->count($category));

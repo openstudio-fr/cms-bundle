@@ -1,0 +1,32 @@
+{# What a turn cost and needed, and what it left out or read on the web. #}
+{% if turn.left_out is not empty %}
+    <details class="cms-thread__left-out" data-testid="cms-thread-left-out-{{ turn.id }}">
+        <summary><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ '%count% thing(s) of the request left out'|trans({ '%count%': turn.left_out|length }, 'openstudio_cms') }}</summary>
+        <ul>
+            {% for sentence in turn.left_out %}
+                <li class="cms-thread__break">{{ sentence }}</li>
+            {% endfor %}
+        </ul>
+    </details>
+{% endif %}
+{% if turn.pages is not empty %}
+    <details class="cms-thread__pages" data-testid="cms-thread-pages-{{ turn.id }}">
+        <summary>{{ '%count% web page(s) read'|trans({ '%count%': turn.pages|length }, 'openstudio_cms') }}</summary>
+        <ul class="list-unstyled mb-0">
+            {% for page in turn.pages %}
+                <li>
+                    <span class="cms-thread__break">{{ page.url }}</span>
+                    {% if not page.read %}
+                        <span class="text-danger">{{ 'not read (%error%)'|trans({ '%error%': page.error }, 'openstudio_cms') }}</span>
+                    {% elseif page.tokens is null %}
+                        <span class="text-muted">{{ 'not counted'|trans({}, 'openstudio_cms') }}</span>
+                    {% else %}
+                        <span class="text-muted">{{ '%tokens% tokens a reading'|trans({ '%tokens%': page.tokens|number_format(0, '.', ' ') }, 'openstudio_cms') }}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        <p class="text-muted mb-0">{{ 'Included in the tokens and the cost of the call. The text of a page read stays in the conversation and is sent again at each following turn.'|trans({}, 'openstudio_cms') }}</p>
+    </details>
+{% endif %}
+<p class="cms-thread__cost" data-testid="cms-thread-cost-{{ turn.id }}">{{ turn.figures }}{% if turn.details %} · {{ turn.details }}{% endif %}</p>

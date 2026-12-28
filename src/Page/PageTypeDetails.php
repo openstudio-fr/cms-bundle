@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\Page;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 
@@ -37,6 +38,7 @@ final readonly class PageTypeDetails
         public ?string $briefAudience = null,
         public ?FieldDefinitions $fields = null,
         public ?string $instructions = null,
+        public ?PageTypeTargets $targets = null,
     ) {
     }
 
@@ -84,6 +86,26 @@ final readonly class PageTypeDetails
     public function fields(): FieldDefinitions
     {
         return $this->fields ?? FieldDefinitions::none();
+    }
+
+    /**
+     * What the template applies to: pages only until it is opened to the items of a shop.
+     */
+    public function targets(): PageTypeTargets
+    {
+        return $this->targets ?? PageTypeTargets::pagesOnly();
+    }
+
+    /** The default type is what a page falls back to, whatever its row says. */
+    public function appliesToPages(): bool
+    {
+        return PageTypeCode::DEFAULT === $this->code || $this->targets()->toPages();
+    }
+
+    /** Never the default type: an item with no template says it. */
+    public function appliesToItems(CatalogueItemType $type): bool
+    {
+        return PageTypeCode::DEFAULT !== $this->code && $this->targets()->toItems($type);
     }
 
     /**

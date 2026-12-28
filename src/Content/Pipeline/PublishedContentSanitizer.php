@@ -18,7 +18,9 @@ use OpenStudio\CmsBundle\Content\DocumentRenderer;
 use OpenStudio\CmsBundle\Content\EmbedFacade;
 use OpenStudio\CmsBundle\Content\ImageFrame;
 use OpenStudio\CmsBundle\Content\ImageSlot;
+use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Theme\ThemeComponentSections;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
@@ -73,6 +75,14 @@ final readonly class PublishedContentSanitizer
     public const int DEFAULT_MAX_LENGTH = 1_000_000;
 
     /**
+     * How deep markup may nest. The parser costs more than the square of the
+     * depth and crashes PHP tens of thousands of levels down, inside the
+     * length limit. Browsers stop building a tree at 512 levels themselves, so
+     * a page written by hand or by a block never comes near it.
+     */
+    public const int MAX_DEPTH = 512;
+
+    /**
      * What a Stimulus controller reads off an element, after `data-<identifier>-`.
      */
     private const string STIMULUS_ATTRIBUTE = '/^(?:target|[a-z0-9]+(?:-[a-z0-9]+)*-(?:value|param|class|outlet))$/';
@@ -86,10 +96,17 @@ final readonly class PublishedContentSanitizer
     ) {
     }
 
+    /**
+     * @throws InvalidDocumentException when the markup nests deeper than `MAX_DEPTH`
+     */
     public function html(?string $html, bool $allowCustomCode = false): ?string
     {
         if (null === $html || '' === trim($html)) {
             return $html;
+        }
+
+        if (MarkupDepth::of($html) > self::MAX_DEPTH) {
+            throw InvalidDocumentException::because([TranslatableText::of('The markup is nested more than %d levels deep.', self::MAX_DEPTH)]);
         }
 
         return $this->filterStyleAttributes((new InlineSvgPolicy())->clean($this->sanitizerFor($allowCustomCode, $html)->sanitize($html)));

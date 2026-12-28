@@ -39,6 +39,8 @@ final class CoreServices
                 __DIR__.'/Showcase',
                 // The port of the AI: value objects, enums, a catalogue and interfaces, built by hand or given by a host.
                 __DIR__.'/Generation/Ai/Gateway',
+                // The thread of a page: value objects read from the ledger.
+                __DIR__.'/Generation/Thread',
                 // Value objects, exceptions and results: built by the code that uses them,
                 // never wired by the container.
                 __DIR__.'/Evaluation/Run.php',
@@ -135,6 +137,7 @@ final class CoreServices
                 // never wired by the container (the Thelia module excluded them from its own load).
                 __DIR__.'/Content/Section.php',
                 __DIR__.'/Content/Prop.php',
+                __DIR__.'/Content/PropLabel.php',
                 __DIR__.'/Content/PropSchema.php',
                 __DIR__.'/Content/InvalidDocumentException.php',
                 __DIR__.'/Content/UnknownSectionException.php',

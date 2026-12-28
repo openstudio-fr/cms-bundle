@@ -92,6 +92,11 @@ final class HandWiredKernel extends BaseKernel
             'firewalls' => ['main' => ['lazy' => true, 'provider' => 'demo', 'form_login' => ['login_path' => 'app_login', 'check_path' => 'app_login']]],
         ]);
         $container->extension('ux_showcase', ['access' => ['role' => 'ROLE_CMS_ADMIN']]);
+        // What the recipe of symfony/ux-twig-component writes: optional on UX 2, required from UX 3.
+        $container->extension('twig_component', [
+            'anonymous_template_directory' => 'components/',
+            'defaults' => ['App\\Twig\\Components\\' => 'components/'],
+        ]);
 
         $services = $container->services();
         $services->defaults()->autowire()->autoconfigure();

@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Settings\Admin;
 
 /**
- * What the settings screen knows of the generator of its host: whether there is one (its card is drawn and its
+ * What the settings screen and the content screen know of the generator of their host: whether there is one (its card is drawn and its
  * settings saved only then), why it cannot serve, and where its own settings are.
  */
 interface GeneratorSettingsHost
@@ -29,6 +29,6 @@ interface GeneratorSettingsHost
      */
     public function unavailableReasons(): array;
 
-    /** The address of the AI settings of the host, null when it has none. */
+    /** The address of the AI settings of the host, null when it has none or when the administrator may not open them. */
     public function settingsAddress(): ?string;
 }

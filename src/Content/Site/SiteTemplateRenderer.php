@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Content\Site;
 
 use OpenStudio\CmsBundle\Content\HeadingSection;
+use OpenStudio\CmsBundle\Content\ImageFraming;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Prop;
 use OpenStudio\CmsBundle\Log\LogPrefix;
@@ -25,12 +26,16 @@ use Twig\Error\SyntaxError;
 use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Markup;
+use Twig\Node\BodyNode;
 use Twig\Node\CheckToStringNode;
 use Twig\Node\Expression\ArrayExpression;
 use Twig\Node\Expression\ConstantExpression;
 use Twig\Node\Expression\FunctionExpression;
 use Twig\Node\ForNode;
 use Twig\Node\Node;
+use Twig\Node\Nodes;
+use Twig\Node\PrintNode;
+use Twig\Node\TextNode;
 use Twig\Sandbox\SecurityError;
 use Twig\Sandbox\SecurityPolicy;
 use Twig\Source;
@@ -210,6 +215,54 @@ final class SiteTemplateRenderer
     }
 
     /**
+     * Whether the template is one call to a component of the theme, with
+     * nothing written around it: what a variant is until markup is added.
+     */
+    public function drawsAThemeComponentAlone(string $template): bool
+    {
+        $calls = $this->nesting($template);
+
+        if (1 !== \count($calls) || !str_contains($calls[0]->code, ':')) {
+            return false;
+        }
+
+        $written = self::writtenIn($this->twig()->parse($this->twig()->tokenize(new Source($template, 'component')))->getNode('body'));
+
+        if (1 !== \count($written) || !$written[0] instanceof PrintNode) {
+            return false;
+        }
+
+        $printed = $written[0]->getNode('expr');
+
+        return ($printed instanceof CheckToStringNode ? $printed->getNode('expr') : $printed) instanceof FunctionExpression;
+    }
+
+    /**
+     * What a template writes at its first level: its tags, its values and
+     * its texts, the blank ones left out.
+     *
+     * @return list<Node>
+     */
+    private static function writtenIn(Node $node): array
+    {
+        if ($node instanceof TextNode && '' === trim((string) $node->getAttribute('data'))) {
+            return [];
+        }
+
+        if (!\in_array($node::class, [BodyNode::class, Nodes::class, Node::class], true)) {
+            return [$node];
+        }
+
+        $written = [];
+
+        foreach ($node as $child) {
+            $written = [...$written, ...self::writtenIn($child)];
+        }
+
+        return $written;
+    }
+
+    /**
      * The calls that make a component one that draws others, the ones of a
      * leaf left out: what the rule of one level deep reads.
      *
@@ -309,6 +362,15 @@ final class SiteTemplateRenderer
 
         foreach (\is_array($props) ? $props : [] as $key => $prop) {
             $values[$key] = $this->stored[$prop] ?? null;
+        }
+
+        // The part its editor keeps of a picture goes with the picture.
+        foreach ($section->schema()->props as $framing) {
+            $image = ImageFraming::imageOf($framing);
+
+            if (null !== $image && \is_array($props) && isset($props[$image]) && !\array_key_exists($framing->name, $values)) {
+                $values[$framing->name] = $this->stored[$props[$image].substr($framing->name, \strlen($image))] ?? null;
+            }
         }
 
         $declared = array_map(static fn (Prop $prop): string => $prop->name, $section->schema()->props);

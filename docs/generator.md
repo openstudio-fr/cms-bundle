@@ -130,6 +130,14 @@ otherwise, these rules win." They are read for every request on a page of
 the type (brief, change, section, translation), like a skill only that type
 loads; a type without instructions leaves the message as it was.
 
+A catalogue item that follows a page template
+([ADR 24](adr/0024-a-catalogue-item-follows-a-page-template.md)) gets the same
+block, worded for the item: "The template this product follows". It asks to
+leave out a section that would only repeat what the page of the item shows. The
+fields are asked as for a page, and their values are saved in the draft: they go
+online with the publication of the item. An item with no template leaves the
+message as it was.
+
 The answer is constrained by a structured output (a schema handed to the AI
 layer, which checks the answer against it) to the envelope of a document: a list of sections, each naming a component of the catalogue
 (an enum) and carrying its props as a JSON object written as a string. The
@@ -168,7 +176,8 @@ Past it the generation still succeeds, because the page is paid for: an image, a
 reference or an address is emptied, a row of a list that cannot do without it is
 dropped, a section that cannot do without it is left out (a section written alone
 is kept as it was), and one sentence per problem is added to what the page leaves
-out, in the language of the page. A heading problem changes nothing in the
+out, in the language of the back office of whoever asked (the default language of
+the site for a command). A heading problem changes nothing in the
 document: it is said, and the editor mends it where it shows. A problem of shape
 keeps failing the generation after the corrections, as before.
 
@@ -595,7 +604,8 @@ the signed preview link of the draft.
   (with the header of the copy of the source, whose title is not the original's).
   The export and the import do not: a site restored from an export starts with
   nothing followed.
-- **History**: the calls of the ledger for this page and language, with their
+- **Writing** ([ADR 23](adr/0023-a-page-is-written-as-a-conversation.md)): the
+  thread of this page and language, the calls of the ledger with their
   outcome, turns, duration and cost, what each one left out of the brief, and
   what it needed ("2 corrections, 1 retry, read_url ×2", and the effort when the call asked for one with `--effort`). A call
   that runs or that died shows `Running` or `Interrupted`.
@@ -758,10 +768,23 @@ The `outcome` says what the model made of the request, and with `existing` or
   must be a `component`. The result carries `basedOn`, the screens show the
   candidate as usual with "Based on `Site:…`", and the row of the ledger keeps
   `based_on` and `reason` in its `document`.
+- `impossible`: only for a change of a component that draws one of the theme
+  (a variant), whose schema offers `component` and `impossible` alone. What
+  the theme draws inside cannot be changed: `reason` says what, and what can be
+  done instead. It is kept as a refused call (`GenerationRefusedException`), the
+  screen shows the reason, and nothing is made.
+
+A change of such a component also sends the markup of what the theme draws
+(`Generation\Component\DrawnThemeMarkup`), with the example of the theme: 8,000
+characters at most for each component, without scripts, comments nor the
+outlines of the icons. The model writes its styles on the classes it reads there.
+An answer whose sample leaves the place of the theme empty (`4,5` where it reads
+`4.5`) goes back like any refused component. The request for a component that
+draws nothing of the theme is unchanged.
 
 A name the catalogue does not hold, a `copy` of a component that is not a
 `Site:` one, an `existing` or a `copy` for a change (`ComponentRequest::$current`
-set: only `component` is accepted) or after a copy, is sent back like any
+set: only `component` is accepted, and `impossible` as said above) or after a copy, is sent back like any
 refused component. The call that follows a `copy` is a turn, not a correction.
 A row of the ledger whose `document` says `existing` is never a candidate
 (`ComponentCandidates::componentOf()` gives null), so no screen offers to keep
@@ -796,7 +819,7 @@ php Thelia thelia_cms:generate --page 12 --locale fr_FR --brief brief.md --effor
 The brief is a text or the path of a file. `--revise` reads it as a change on
 the document the page holds; `--dry-run` prints the document and saves
 nothing. `--item <type>:<id>` writes the document of a product, a category, a
-content or a folder instead of a page. `--translate-from <locale>` writes the
+content or a folder instead of a page, following the page template of the item when it has one. `--translate-from <locale>` writes the
 language from the draft the target holds in another one, as the button of the
 back office does, and takes no brief. `--effort` sets the effort of this call
 (`low`, `medium`, `high`, `xhigh` or `max`), sent over the one of the AI settings of Thelia, which stay as they are. The draft is saved

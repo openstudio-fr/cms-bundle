@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\StoredPage;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
+use OpenStudio\CmsBundle\Tests\Support\InMemoryItemTemplateRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageContentRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageListRows;
 use OpenStudio\CmsBundle\Tests\Support\InMemoryPageRows;
@@ -39,7 +40,7 @@ final class PageFieldsStoredValuesTest extends TestCase
             ['code' => 'servings', 'kind' => 'integer', 'labels' => ['fr_FR' => 'Nombre de personnes'], 'min' => 1, 'max' => 20],
             ['code' => 'origin', 'kind' => 'text', 'labels' => ['fr_FR' => 'Origine'], 'translated' => true],
         ], \JSON_THROW_ON_ERROR));
-        $this->fields = new PageFields(new PageTypeRepository($rows, $pages = new InMemoryPageRows(), new InMemoryPageListRows($pages, new InMemoryPageContentRows($pages))));
+        $this->fields = new PageFields(new PageTypeRepository($rows, $pages = new InMemoryPageRows(), new InMemoryPageListRows($pages, new InMemoryPageContentRows($pages)), new InMemoryItemTemplateRows()));
     }
 
     public function testTheFieldsOfThePageAndTheOnesOfTheLanguageAreReadTogether(): void

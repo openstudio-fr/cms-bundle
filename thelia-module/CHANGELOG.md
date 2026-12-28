@@ -7,10 +7,133 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
-### 3.0.0, what a theme or a module written for 2.x meets
+### Fixed
+
+- The README names the panel of a variant as the screen does: "Make it change".
+
+## [3.4.0] - 2026-12-24
+
+### Added
+
+- In CMS > Components, a component of the theme can have a variant ("Make a variant"): a component of the site that looks like
+  it, to be given its own styles. With Flexy, 13 of the 14 components offered can have one; `Layouts:Subheader:Base` cannot,
+  for its breadcrumb.
+- A change asked to the generator on a variant follows the markup of the theme. When the change cannot be made because the theme
+  keeps what is inside, the screen says why instead of proposing a component that leaves it out.
+- The help of the back office explains how to make a variant, and what it can change.
+
+### Changed
+
+- Requires `openstudio/cms-bundle` `^1.5.1`, which holds the variants and the help that explains them. Update both packages
+  together: `composer update thelia/cms-module openstudio/cms-bundle`. The database does not change. The version 1.5.0 of the
+  bundle on Packagist is an old Thelia module: do not install it.
+
+## [3.3.0] - 2026-12-24
+
+### Added
+
+- In CMS > Page templates, a template is ticked for what it applies to: pages, products, categories, contents, folders, and
+  stores while the Dealer module is active. The content screen of an item then offers it. Picking, changing or removing the
+  template of an item changes none of its sections; "Start from the model" fills its draft with those of the model page, in
+  the language edited, and Undo brings the previous draft back.
+- The generator follows the template of an item: its brief before the one typed, its writing instructions as rules, and the
+  sections of its model for a content written from a brief. `thelia_cms:generate --item` follows it too, with no option
+  to add.
+- The fields of the template are filled in on the content screen of an item, in a "Fields" tab, or by the generator with the
+  content. They are part of the draft: the site shows them once the content is published, in the language published, and the
+  values shared by the languages then change in every language online. A required field left empty blocks the publication,
+  and the message names it. An item can be published with values and no section.
+- A theme reads them with `cms_item_fields(type, id)`, as `cms_page_fields(page)` on a page; nothing shows until a theme calls
+  it. The page opened from the signed link to the draft shows the ones of the draft.
+- The page template of a product, a category, a content, a folder or a store is stored, exported and imported with the
+  values of its fields, and goes when the shop deletes the item. The update of the database adds the tables `cms_item_template` and
+  `cms_item_template_i18n`, and the column `applies_to` of `cms_page_type`; every template that exists keeps applying to
+  pages only.
+
+### Changed
+
+- Requires `openstudio/cms-bundle` `^1.4.0`, which holds the page template of a catalogue item, its fields and the help that
+  explains them. Update both packages together: `composer update thelia/cms-module openstudio/cms-bundle`, then let Thelia
+  update the database of the module. The bundle 1.4.0 refuses the versions of the module before this one.
+- A page template that an item of the shop follows cannot be deleted: the refusal counts the pages and the items.
+
+## [3.2.0] - 2026-12-23
+
+### Changed
+
+- Requires `openstudio/cms-bundle` `^1.3.0`, which brings to the content screen the fields of the template of a page, a
+  generator that answers in the language of the back office, and an input drawn as the next message of the thread. Update both
+  packages together: `composer update thelia/cms-module openstudio/cms-bundle`. No update of the database.
+- `thelia_cms:generate` prints what the page leaves out in the default language of the shop, no longer in the language of the
+  page written.
+
+## [3.1.4] - 2026-12-23
+
+### Fixed
+
+- The link to the AI settings, on the settings screen of the CMS and on the content screen where the AI cannot write, is
+  shown only to an administrator who may open them. It led the others to a refusal.
+
+## [3.1.3] - 2026-12-23
+
+### Changed
+
+- Requires `thelia/core` `^3.4.6`: Composer refuses the earlier versions of the 3.4 line, named by the advisories
+  `PKSA-nc9z-648j-dtr1` (reset of an administrator password without being logged in, on a shop first installed before 2.3.0,
+  fixed in 3.4.3), `PKSA-4x64-ms9r-hsp7` (the lost-password form of the back office tells which accounts exist, fixed in
+  3.4.5) and `PKSA-ysnt-hyvv-rf4h` (a back-office profile with the right on modules in general switches any module and
+  rewrites its settings without the access on that module, fixed in 3.4.6). Update Thelia before the module.
+
+### Fixed
+
+- The language switcher of the screens of the CMS opens the language chosen when the address already names one by
+  `edit_locale`, as the links of the CMS do since 3.0.0. It wrote `edit_language_id` beside `edit_locale`, which is read
+  first: the screen stayed in the same language. Its links now name the language by `edit_locale` alone.
+
+## [3.1.2] - 2026-12-22
+
+### Fixed
+
+- The writes a script of a CMS screen sends (address proposal of a page, media picker, menu editor, page drag, rich text brief) are no longer refused with a 403: `cms_admin_token()` gives the token of the session instead of drawing a new one, which up to Thelia 3.4 revoked the token of `<meta name="bo-token">`. Broken since 3.0.0.
+
+## [3.1.1] - 2026-12-14
+
+### Fixed
+
+- The CMS section of the back-office menu opens with a button, like the sections of the theme: a screen reader announces it as a control that expands a list, not as a link.
+
+## [3.1.0] - 2026-12-10
+
+The content screen written as a conversation, with `openstudio/cms-bundle` 1.1.0.
+
+### Added
+
+- The update to 3.1.0 adds the nullable column `reply` to `cms_page_generation`, after `running_claim`: what the model told
+  the editor for a turn of the thread of a page (ADR 23 of the bundle), and after it `changed_sections`, the ids of the
+  sections the turn changed. The rows written before have neither. The update file can be played twice.
+
+### Changed
+
+- The content screen of a page and of a catalogue item shows the thread of its writing in place of the change form and of
+  the history table (ADR 23 of the bundle): the brief, the requests and what the model replied, in three tabs with the
+  sections and the previous drafts, and an input at the foot that asks for a change of the whole draft or of one section.
+- The guardrail of a joined file judges the request as the last message of the user, whenever the last message is the
+  user's: the earlier turns of the thread of a page, sent before a change asked (ADR 23 of the bundle), no longer read as an
+  answer of the model that would skip the judge. A correction of a generation already judged finds its verdict without a
+  new call.
+- Requires `openstudio/cms-bundle` `^1.1.0`: the thread of a page, a back office that no longer waits for a call to the
+  model, and a brief answered without a section sent back to the model (see the CHANGELOG of the bundle). The bundle 1.1.0
+  refuses a module before 3.1.0, whose ledger lacks the two columns.
+- Requires `thelia/core` `^3.4.2`: Composer refuses 3.4.0, named by the advisory `PKSA-52xt-ph4s-d3kw` (fixed in 3.4.1),
+  and 3.4.1 still holds API Platform on 4.3, whose advisories are fixed in 4.4 only. 3.4.2 accepts API Platform 4.4.11, so
+  the module no longer ignores the advisories `PKSA-8n97-592t-zqn7` and `PKSA-ynkn-ffpp-t7kj`.
+
+## [3.0.0] - 2026-12-09
+
+### What a theme or a module written for 2.x meets
 
 The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of TheliaCMS lives in the bundle, under
-`OpenStudio\CmsBundle\`. The list of every class of 2.43.1 and where it is now is in
+`OpenStudio\CmsBundle\`. It holds every fix of 2.43.4. The list of every class of 2.43.4, the last 2.x release, and where it is now is in
 [UPGRADE-3.0.md](UPGRADE-3.0.md); the changes of the bundle itself are in [CHANGELOG.md of the bundle](https://github.com/openstudio-fr/cms-bundle/blob/main/CHANGELOG.md).
 
 **Still answered, deprecated, removed in 4.0** (each use reports a deprecation of `thelia/cms-module` 3.0):
@@ -36,7 +159,7 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 
 **Breaks** (change the code, nothing answers to the old name):
 
-- The other classes renamed to `OpenStudio\CmsBundle\…` (578 files of the 774 of 2.43.1, see [UPGRADE-3.0.md](UPGRADE-3.0.md)): the
+- The other classes renamed to `OpenStudio\CmsBundle\…` (579 files of the 775 of 2.43.4, see [UPGRADE-3.0.md](UPGRADE-3.0.md)): the
   `use` lines, `Resource` classes of a service definition, and the identifier of every service of a class that moved (a service
   is now registered under the new class name).
 - The prefix of the log messages the core writes is `OpenStudioCMS:` (13 files of the core); the adapter keeps `TheliaCMS:`. A
@@ -49,6 +172,14 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 
 ### Added
 
+- A Flexy theme without its toolkit (`FlexyBundle\Controller\ToolkitController` no longer exists) with the component showcase 0.5 or later:
+  the module gives its two pages of sections ("All sections", "CMS icons", same slugs, status ready, "All sections" marked as
+  needing data) to the library `flexy` of the showcase (`Content/Section/SectionShowcasePages`, `Example::$library`) and no longer
+  registers `SectionStories`, so the registry of the showcase does not see a slug twice. With the toolkit, or with a showcase older
+  than 0.5, nothing changes; without the showcase, no page is given and no link is drawn.
+- The links "See it in the showcase" of the list of components, of a component and of the content editor open the showcase in that
+  case: the page `cms-all-sections` for the general link, the bare preview of that page at its section for a component (new tab).
+  They follow the access rule of the showcase (debug, or a back-office administrator), no longer `THEME_TOOLKIT`.
 - The shop's overrides reach the PHP of the core (lot 9L): `Locale/ShopTranslationsCompiler` gives every service of the core (a class
   of `OpenStudio\CmsBundle\`) `Locale/ShopOverridingTranslator` where it would receive the translator of Thelia (69 services; a
   service that names its translator itself, `SectionChoices`, keeps it). For a text asked under `openstudio_cms`, the translator
@@ -64,8 +195,11 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
 
 ### Changed
 
-- The bundle is required as `^1.0` (the flag `@dev` of a dependency was ignored by Composer): a Thelia install that accepts
-  `beta` stability gets `1.0.0-rc.1` and later.
+- The links of the list of components and of a component read "See how they render in the showcase" and "See it in the showcase"
+  (`openstudio_cms` catalogue, `en_US` and `fr_FR`): they open the component showcase, which is also where the toolkit of the Flexy theme
+  leads its pages.
+- The bundle is required as `^1.0.2` (the flag `@dev` of a dependency was ignored by Composer): `1.0.2` is the first release of
+  the bundle that holds the fixes of 2.43.2 to 2.43.4, so a site moving from 2.43.4 keeps them.
 - `phpstan-bootstrap.php` maps the rule from the folder of the module, no longer from the installed bundle, whose archive does not
   hold `Tests/PHPStan/`.
 - `ComponentBenchReplayTest` skips itself outside the repository `openstudio-fr/cms-bundle`: the bench (`docs/evaluation/`,
@@ -76,15 +210,25 @@ The module is now the Thelia adapter of `openstudio/cms-bundle`: the code of The
   instead of the host of the request. A site answered at its own address sees no change; a request that carries another host
   (a local address, a proxy that rewrites it) now gets the configured address in these two tags.
 
-### Removed
-
 ### Fixed
 
 - A text of the core a shop overrides under the old domain `theliacms` in `local/I18n/symfony/` is said again from the PHP of the
   core on a host that registers the bundle in `config/bundles.php` (Flex does): the catalogue of the framework then holds the
   core's own texts under `openstudio_cms`, and the new domain won over the override for every text.
 
-### Security
+## [2.43.2] - 2026-12-08
+
+### Fixed
+
+- **A section saved by its manual form keeps the pictures it already holds.**
+  An image or a video that was not tagged for the CMS (loaded by an import or
+  another tool) was set to empty on every save, though nothing had changed.
+  An id the section already holds is kept; only a new id is checked against
+  the library of the CMS.
+- **The history of a brief says why a web page could not be read.** It now
+  shows the HTTP status or the message of the network error after the label
+  ("not read (The page could not be reached: HTTP 403)"), and the failure is
+  written to the log as a warning.
 
 ## [2.43.1] - 2026-12-04
 

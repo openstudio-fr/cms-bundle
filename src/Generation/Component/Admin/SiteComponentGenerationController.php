@@ -16,6 +16,7 @@ namespace OpenStudio\CmsBundle\Generation\Component\Admin;
 
 use OpenStudio\CmsBundle\Content\Site\SiteComponentPermission;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
+use OpenStudio\CmsBundle\Generation\Admin\DetachedSession;
 use OpenStudio\CmsBundle\Generation\Admin\GenerationStream;
 use OpenStudio\CmsBundle\Generation\Component\ComponentCandidates;
 use OpenStudio\CmsBundle\Generation\Component\ComponentGenerator;
@@ -79,11 +80,11 @@ final readonly class SiteComponentGenerationController
         set_time_limit(0);
 
         if (str_contains((string) $request->headers->get('Accept'), 'text/event-stream')) {
-            return $this->stream($generation);
+            return $this->stream($request, $generation);
         }
 
         try {
-            $result = $this->generator->generate($generation);
+            $result = DetachedSession::run($request, fn () => $this->generator->generate($generation));
         } catch (GenerationException $exception) {
             if (null === $exception->logId) {
                 $this->support->flash($request, 'danger', $exception->getMessage());
@@ -102,7 +103,7 @@ final readonly class SiteComponentGenerationController
      * same events as a page being written, then the address of the
      * candidate, where the outcome is read from the ledger.
      */
-    private function stream(ComponentRequest $generation): StreamedResponse
+    private function stream(Request $request, ComponentRequest $generation): StreamedResponse
     {
         $events = new GenerationStream(
             fn (string $message, array $parameters): string => $this->support->translate($message, $parameters),
@@ -112,25 +113,30 @@ final readonly class SiteComponentGenerationController
             ],
         );
 
-        return new StreamedResponse(function () use ($events, $generation): void {
+        return new StreamedResponse(function () use ($request, $events, $generation): void {
             // The editor closing the tab must not kill a call the site pays
             // for: it runs to its end and is written to the ledger.
             ignore_user_abort(true);
 
-            $events->start($this->support->translate('The generator is reading the request.'));
+            // The session is copied before the first event, and the copy
+            // stays to the last one: once the stream has written, the headers
+            // are gone and a closed session can no longer be opened, neither
+            // by what saves the answer nor by the translator.
+            DetachedSession::run($request, function () use ($events, $generation): void {
+                try {
+                    $events->start($this->support->translate('The generator is reading the request.'));
+                    $result = $this->generator->generate($generation, $events);
+                } catch (GenerationException $exception) {
+                    $events->error($exception->getMessage(), null === $exception->logId ? null : $this->urls->generate('admin.cms.components.site.candidate', ['id' => $exception->logId]));
 
-            try {
-                $result = $this->generator->generate($generation, $events);
-            } catch (GenerationException $exception) {
-                $events->error($exception->getMessage(), null === $exception->logId ? null : $this->urls->generate('admin.cms.components.site.candidate', ['id' => $exception->logId]));
+                    return;
+                }
 
-                return;
-            }
-
-            $events->done(
-                $this->urls->generate('admin.cms.components.site.candidate', ['id' => $result->logId]),
-                $this->support->translate(null === $result->component ? 'The site already has a component that does this.' : 'The component is written.'),
-            );
+                $events->done(
+                    $this->urls->generate('admin.cms.components.site.candidate', ['id' => $result->logId]),
+                    $this->support->translate(null === $result->component ? 'The site already has a component that does this.' : 'The component is written.'),
+                );
+            });
         }, Response::HTTP_OK, [
             'Content-Type' => 'text/event-stream; charset=UTF-8',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',

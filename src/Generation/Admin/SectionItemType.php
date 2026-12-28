@@ -29,7 +29,7 @@ final class SectionItemType extends AbstractType
         $sectionForms = $options['builder'];
         \assert($sectionForms instanceof SectionFormBuilder);
 
-        $sectionForms->addProps($builder, $options['props'], $options['files']);
+        $sectionForms->addProps($builder, $options['props'], $options['files'], $options['depth']);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -42,8 +42,10 @@ final class SectionItemType extends AbstractType
                 'translation_domain' => 'openstudio_cms',
                 'csrf_protection' => false,
                 'files' => true,
+                'depth' => 1,
             ])
-            ->setAllowedTypes('files', 'bool');
+            ->setAllowedTypes('files', 'bool')
+            ->setAllowedTypes('depth', 'int');
     }
 
     public function getBlockPrefix(): string

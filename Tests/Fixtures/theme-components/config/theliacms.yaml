@@ -1,0 +1,19 @@
+# The components Flexy opens to the pages (its config/theliacms.yaml), with
+# Layouts:FolderContents:Base, which its older releases opened too.
+sections:
+    components:
+        - Layouts:Subheader:Base
+        - Layouts:CrossSelling:Base
+        - Layouts:ProductCategory:Base
+        - Layouts:SimilarContent:Base
+        - Layouts:FolderContents:Base
+        - Layouts:Review:Base
+        - Layouts:ReinsuranceModule:Base
+        - Molecules:Reinsurance:Base
+        - Molecules:Rating:Base
+        - Organisms:ArticleCard:Base
+        - Organisms:SimilarContentCard:Base
+        - Organisms:CategoryCard:Base
+        - Organisms:ProductCard:Base
+        - Organisms:ReviewCard:Base
+        - Organisms:VideoPlayer:Base

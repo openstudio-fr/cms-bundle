@@ -27,7 +27,7 @@ final class InMemoryPageTypeRows implements PageTypeRows
 {
     private int $last = 0;
 
-    /** @var array<int, array{code: string, brief: ?string, tone: ?string, audience: ?string, instructions: ?string, fields: ?string, titles: array<string, ?string>, descriptions: array<string, ?string>, dates: array{string, string}}> */
+    /** @var array<int, array{code: string, brief: ?string, tone: ?string, audience: ?string, instructions: ?string, fields: ?string, appliesTo: ?string, titles: array<string, ?string>, descriptions: array<string, ?string>, dates: array{string, string}}> */
     private array $types = [];
 
     /**
@@ -110,6 +110,15 @@ final class InMemoryPageTypeRows implements PageTypeRows
         return $id;
     }
 
+    public function writeAppliesTo(string $code, ?string $appliesTo): int
+    {
+        $id = $this->idOf($code) ?? $this->insert($code);
+        $this->types[$id]['appliesTo'] = $appliesTo;
+        $this->types[$id]['dates'][1] = StoredTime::now();
+
+        return $id;
+    }
+
     public function delete(string $code): void
     {
         $id = $this->idOf($code);
@@ -122,7 +131,7 @@ final class InMemoryPageTypeRows implements PageTypeRows
     private function insert(string $code): int
     {
         $now = StoredTime::now();
-        $this->types[++$this->last] = ['code' => $code, 'brief' => null, 'tone' => null, 'audience' => null, 'instructions' => null, 'fields' => null, 'titles' => [], 'descriptions' => [], 'dates' => [$now, $now]];
+        $this->types[++$this->last] = ['code' => $code, 'brief' => null, 'tone' => null, 'audience' => null, 'instructions' => null, 'fields' => null, 'appliesTo' => null, 'titles' => [], 'descriptions' => [], 'dates' => [$now, $now]];
 
         return $this->last;
     }
@@ -167,6 +176,7 @@ final class InMemoryPageTypeRows implements PageTypeRows
             $type['descriptions'],
             StoredTime::read($type['dates'][0]),
             StoredTime::read($type['dates'][1]),
+            $type['appliesTo'],
         );
     }
 }

@@ -1,0 +1,11 @@
+{# The sections a turn changed, as the screen names them: a section still in
+   the draft shows itself in the preview, one gone since is only named. #}
+{% for section in named %}
+    {% if section.present %}
+        <button type="button" class="cms-thread__section" data-cms-show-section="{{ section.id }}" title="{{ section.name }}">{{ section.name }}</button>
+    {% else %}
+        <span class="cms-thread__section is-gone" title="{{ section.name }} · {{ 'No longer in the draft'|trans({}, 'openstudio_cms') }}">{{ section.name }}</span>
+    {% endif %}
+{% else %}
+    <span>{{ 'the draft'|trans({}, 'openstudio_cms') }}</span>
+{% endfor %}

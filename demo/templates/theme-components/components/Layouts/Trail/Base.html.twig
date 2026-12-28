@@ -1,0 +1,5 @@
+{# @description Where the page is in the site. #}
+{# @prop title string The name of the page #}
+{# @prop links array The pages above it #}
+{% props title, links = [] %}
+<nav class="Trail">{{ title }}{% for link in links %} {{ link }}{% endfor %}</nav>

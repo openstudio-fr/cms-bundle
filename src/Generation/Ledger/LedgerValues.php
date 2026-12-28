@@ -18,7 +18,10 @@ namespace OpenStudio\CmsBundle\Generation\Ledger;
  * What the ledger keeps of one call to the model, or of one change made by
  * hand: the columns of `cms_page_generation` but its id and its dates. The
  * JSON columns (brief, web pages, what was left out, tools) and the cost, a
- * DECIMAL(12,6), travel as the strings the table holds.
+ * DECIMAL(12,6), travel as the strings the table holds. The reply is what the
+ * model told the editor for a turn of the thread of a page (ADR 23), null when
+ * it said nothing; the changed sections, a JSON list of the ids of the sections
+ * the turn changed, worked out by the server when it wrote the row.
  */
 final readonly class LedgerValues
 {
@@ -52,6 +55,8 @@ final readonly class LedgerValues
         public int $retries = 0,
         public ?string $tools = null,
         public ?int $createdBy = null,
+        public ?string $reply = null,
+        public ?string $changedSections = null,
     ) {
     }
 }

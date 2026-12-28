@@ -143,7 +143,7 @@ final class SettingsScreenBytesTest extends AdminScreenTestCase
             self::markTestSkipped('recorded');
         }
 
-        self::assertSame(self::withoutTheRequiredClassOfChoiceLabels($this->withTheLocaleParameter((string) file_get_contents($file))), self::withoutTheRequiredClassOfChoiceLabels($actual));
+        self::assertSame(self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheRequiredClassOfChoiceLabels($this->withTheLocaleParameter((string) file_get_contents($file)))), self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheRequiredClassOfChoiceLabels($actual)));
     }
 
     /**

@@ -22,12 +22,17 @@ use OpenStudio\CmsBundle\Content\Editing\StepOutcome;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Http\Admin\AdminControllerSupport;
 use OpenStudio\CmsBundle\Http\Admin\DraftNotice;
+use OpenStudio\CmsBundle\Page\Admin\MissingPageFieldsException;
+use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
+use OpenStudio\CmsBundle\Page\ModelDraft;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -129,6 +134,40 @@ final readonly class ContentScreenActions
     }
 
     /**
+     * The draft replaced by the sections of the model of the template the content follows, as one step Undo takes back;
+     * the draft it replaces is kept with the previous ones. The fields left empty take the values of the model, which no
+     * step takes back, like any value saved.
+     *
+     * @param ModelDraft|null $model null when there is nothing to start from in this language
+     */
+    public function startFromModel(Request $request, ContentScreenTarget $target, ?ModelDraft $model): Response
+    {
+        $this->denyUnlessMayChange();
+
+        if (null === $model) {
+            $this->support->flash($request, 'danger', $this->support->translate('There is no model to start from in this language: nothing was changed.'));
+
+            return $this->back($target);
+        }
+
+        try {
+            $this->steps->record($target->contentTarget(), 'model', null, fn () => $this->writer->replaceDraft($target->contentTarget(), $model->document, $model->provenance, DraftNotice::posted($request)));
+            $this->fillEmptyFields($target, $model->fields);
+            $this->support->flash($request, 'success', $this->support->translate('The draft holds the sections of the model.'));
+        } catch (StaleDraftException $stale) {
+            return $this->stale($request, $target, $stale);
+        } catch (InvalidDocumentException $exception) {
+            foreach ($exception->translated($this->translator) as $problem) {
+                $this->support->flash($request, 'danger', $problem);
+            }
+
+            $this->support->flash($request, 'danger', $this->support->translate('The model no longer fits the sections the site offers: nothing was changed.'));
+        }
+
+        return $this->back($target);
+    }
+
+    /**
      * This language tied to the draft another one holds now, without asking
      * the generator: a translation the editor brought up to date by hand, or
      * a language written by hand from the start.
@@ -182,6 +221,38 @@ final readonly class ContentScreenActions
         return $this->back($target);
     }
 
+    /**
+     * The fields of the template of a content. No version of the draft is read: they are kept apart from its sections.
+     * What a field refuses comes back in the form, with what was typed.
+     */
+    public function saveFields(Request $request, FieldsScreenTarget $target): Response
+    {
+        $this->denyUnlessMayChange();
+
+        $subject = $target->subject();
+        $form = $this->screen->fieldsForm($subject) ?? throw new NotFoundHttpException();
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted()) {
+            return $this->backWithErrors($request, $form, $target);
+        }
+
+        if ($form->isValid()) {
+            try {
+                $target->saveFields((array) $form->getData());
+                $this->support->flash($request, 'success', $this->support->translate(true === $subject->fields?->waitForPublication ? 'The fields are saved. They go online with the next publication.' : 'The fields are saved.'));
+
+                return $this->back($target);
+            } catch (InvalidFieldsException $exception) {
+                foreach ($exception->translated($this->translator) as $problem) {
+                    $form->addError(new FormError($problem));
+                }
+            }
+        }
+
+        return new Response($this->screen->render($request, $subject, $form), Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
     public function publish(Request $request, ContentScreenTarget $target): Response
     {
         $this->support->denyUnlessMayPublish();
@@ -204,6 +275,12 @@ final readonly class ContentScreenActions
 
             foreach ($messages as $message) {
                 $this->support->flash($request, 'danger', $message);
+            }
+
+            if ($refusal instanceof MissingPageFieldsException) {
+                $address = $target->screenUrl();
+
+                return new RedirectResponse($address.(str_contains($address, '?') ? '&' : '?').ContentScreen::MISSING_FIELDS.'=1');
             }
 
             return $this->back($target);
@@ -282,6 +359,23 @@ final readonly class ContentScreenActions
     public function denyUnlessMayChange(): void
     {
         $this->support->denyUnless(CmsResources::PAGE, AccessLevel::Update, 'You are not allowed to change CMS pages.');
+    }
+
+    /**
+     * @param array<string, int|float|string|bool|null> $values
+     */
+    private function fillEmptyFields(ContentScreenTarget $target, array $values): void
+    {
+        if (!$target instanceof FieldsScreenTarget) {
+            return;
+        }
+
+        $held = $target->subject()->fields->values ?? [];
+        $missing = array_filter($values, static fn (mixed $value, string $code): bool => null !== $value && null === ($held[$code] ?? null), \ARRAY_FILTER_USE_BOTH);
+
+        if ([] !== $missing) {
+            $target->saveFields($missing);
+        }
     }
 
     /**

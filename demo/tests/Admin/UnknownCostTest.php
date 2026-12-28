@@ -53,7 +53,7 @@ final class UnknownCostTest extends WebTestCase
         parent::tearDown();
     }
 
-    public function testTheEndOfAGenerationAndTheHistoryOfTheEditorSayNoCost(): void
+    public function testTheEndOfAGenerationAndTheThreadOfTheEditorSayNoCost(): void
     {
         $writer = $this->service('test.'.CmsPageWriter::class);
         self::assertInstanceOf(CmsPageWriter::class, $writer);
@@ -71,9 +71,9 @@ final class UnknownCostTest extends WebTestCase
         self::assertDoesNotMatchRegularExpression('/\bUSD\b/', $this->lastBody(), 'No cost anywhere on the screen.');
         self::assertDoesNotMatchRegularExpression('/\b0\.000/', $this->lastBody());
 
-        $cells = $screen->filterXPath('//*[@data-testid="cms-content-history"]//tbody/tr/td[last()]');
-        self::assertSame(1, $cells->count(), 'The call is in the history.');
-        self::assertSame('', trim($cells->text()), 'The cost column holds nothing for a cost nobody knows.');
+        $figures = $screen->filterXPath('//*[@data-testid="cms-content-thread"]//*[starts-with(@data-testid, "cms-thread-cost-")]');
+        self::assertSame(1, $figures->count(), 'The call is in the thread.');
+        self::assertMatchesRegularExpression('/^\d+ turn\(s\), [\d.]+ s$/', trim($figures->text()), 'Its figures say no cost.');
     }
 
     public function testTheCandidateOfAComponentOfTheSiteSaysNoCost(): void

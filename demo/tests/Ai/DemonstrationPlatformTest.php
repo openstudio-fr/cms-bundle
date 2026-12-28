@@ -63,6 +63,20 @@ final class DemonstrationPlatformTest extends TestCase
         self::assertSame(['meta_title', 'meta_description', 'title', 'summary', 'description', 'og_title', 'og_description', 'fields'], array_values(array_intersect(array_keys($answer), array_keys($schema['properties']))));
     }
 
+    public function testTheRequestIsTheLastPromptAfterTheEarlierTurnsOfAThreadAndIsRepliedTo(): void
+    {
+        $messages = new MessageBag(
+            Message::forSystem('System.'),
+            Message::ofUser("# The brief\n\nWrite the whole page from this brief:\n\nUne ancienne demande."),
+            Message::ofAssistant('Written.'),
+            Message::ofUser("# The brief\n\nWrite the whole page from this brief:\n\nLes sorbets de saison.\n\n# Your reply\n\nIn `reply`, tell the editor."),
+        );
+        $answer = $this->json($this->ask($messages, 'cms_page', schema: ['properties' => ['reply' => ['type' => 'string']]]));
+
+        self::assertSame('Les sorbets de saison', $this->props($answer['sections'][0])['text'], 'The earlier turns come before the request: the request is the last message of the user.');
+        self::assertIsString($answer['reply'] ?? null, 'The reply is written when the schema asks for it.');
+    }
+
     public function testAStreamIsTheSameAnswerInSeveralPieces(): void
     {
         $messages = $this->page("# The brief\n\nWrite the whole page from this brief:\n\nUn long texte sur les ruches de la vallée et le miel de printemps.");

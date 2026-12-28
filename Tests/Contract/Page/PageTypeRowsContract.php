@@ -269,6 +269,42 @@ trait PageTypeRowsContract
         self::assertSame(['2026-06-01 10:00:00', '2026-06-01 10:05:00'], $this->storedTypeDates($id));
     }
 
+    public function testWhatATypeAppliesToIsNothingUntilWrittenAndLeavesTheRestAsItWas(): void
+    {
+        self::mockTime('2026-06-01 10:00:00');
+        $code = $this->aCode();
+        $id = $this->pageTypeRows()->describe($code, 'fr_FR', 'Titre', 'Description', new PageTypeDescription('Brief', 'ton', 'public', 'règles', '[{"code":"a"}]'));
+
+        self::assertNull($this->pageTypeRows()->type($code)?->appliesTo);
+
+        self::mockTime('2026-06-02 11:30:00');
+        self::assertSame($id, $this->pageTypeRows()->writeAppliesTo($code, '["page","product"]'));
+
+        self::assertEquals(
+            new StoredPageType($id, $code, 'Brief', 'ton', 'public', 'règles', '[{"code":"a"}]', ['fr_FR' => 'Titre'], ['fr_FR' => 'Description'], new \DateTimeImmutable('2026-06-01 10:00:00'), new \DateTimeImmutable('2026-06-02 11:30:00'), '["page","product"]'),
+            $this->pageTypeRows()->type($code),
+        );
+        self::assertSame(['["page","product"]'], array_values(array_map(
+            static fn (StoredPageType $type): ?string => $type->appliesTo,
+            array_filter($this->pageTypeRows()->types(), static fn (StoredPageType $type): bool => $code === $type->code),
+        )));
+    }
+
+    public function testDescribingATypeAndWritingItsFieldsKeepWhatItAppliesTo(): void
+    {
+        $code = $this->aCode();
+        $created = $this->pageTypeRows()->writeAppliesTo($code, '["product"]');
+
+        self::assertSame($created, $this->pageTypeRows()->describe($code, 'fr_FR', 'Titre', null, new PageTypeDescription(null, null, null, null, '[]')));
+        $this->pageTypeRows()->writeFields($code, '[{"code":"a"}]');
+
+        self::assertSame('["product"]', $this->pageTypeRows()->type($code)?->appliesTo);
+
+        $this->pageTypeRows()->writeAppliesTo($code, null);
+
+        self::assertNull($this->pageTypeRows()->type($code)->appliesTo);
+    }
+
     public function testTheFieldsAreReadAloneAndNullForATypeWithNone(): void
     {
         $code = $this->aCode();

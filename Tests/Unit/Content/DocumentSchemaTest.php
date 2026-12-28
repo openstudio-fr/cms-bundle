@@ -91,6 +91,20 @@ final class DocumentSchemaTest extends TestCase
         self::assertNotContains('left_out', $strict['required'], 'A page that holds everything the brief asked says nothing.');
     }
 
+    public function testTheReplyToTheEditorIsAnOptionalTextOfATurnOnly(): void
+    {
+        self::assertArrayNotHasKey('reply', $this->schema->strict()['properties'], 'A translation says nothing to the editor.');
+        self::assertArrayNotHasKey('reply', $this->schema->strictSection()['properties']);
+
+        foreach ([$this->schema->strict(withReply: true), $this->schema->strictSection(withReply: true)] as $strict) {
+            self::assertSame('string', $strict['properties']['reply']['type']);
+            self::assertStringContainsString((string) DocumentSchema::REPLY_LENGTH, $strict['properties']['reply']['description']);
+            self::assertNotContains('reply', $strict['required'], 'A turn that has nothing to say says nothing.');
+        }
+
+        self::assertSame(['id', 'component', 'props', 'appearance', 'reply'], array_keys($this->schema->strictSection(withReply: true)['properties']), 'The reply rides beside the section written alone.');
+    }
+
     public function testTheSearchFieldsAreRequiredOnlyWhenAsked(): void
     {
         self::assertArrayNotHasKey('meta_title', $this->schema->strict()['properties'], 'A revision is asked for the envelope alone.');

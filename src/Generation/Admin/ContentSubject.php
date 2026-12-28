@@ -59,6 +59,10 @@ final readonly class ContentSubject
         public int $draftVersion = 0,
         public ?int $draftAuthor = null,
         public ?\DateTimeInterface $draftChangedAt = null,
+        // Null when the template of the content has no field, or for a content that has none of its own.
+        public ?ContentFields $fields = null,
+        // Null for a content that does not pick its template on this screen, or when no template applies to it.
+        public ?TemplateChoice $templateChoice = null,
     ) {
     }
 
@@ -69,6 +73,12 @@ final readonly class ContentSubject
     public function hasContent(): bool
     {
         return $this->document instanceof Document && !$this->document->isEmpty();
+    }
+
+    /** Whether there is something to put online: a section, or the values of its fields where they wait for it. */
+    public function hasSomethingToPublish(): bool
+    {
+        return $this->hasContent() || true === $this->fields?->areToPublish();
     }
 
     public function url(string $action): string

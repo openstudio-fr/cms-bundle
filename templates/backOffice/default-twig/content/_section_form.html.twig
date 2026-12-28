@@ -88,7 +88,8 @@
                       data-cms-items-min="{{ child.vars.attr['data-cms-items-min']|default(0) }}"
                       data-cms-items-max="{{ child.vars.attr['data-cms-items-max']|default(12) }}"
                       data-cms-items-moved="{{ 'Row moved to position %position% of %total%'|trans({}, 'openstudio_cms')|e('html_attr') }}"
-                      data-prototype="{{ _self.item(child.vars.prototype, child.vars.full_name ~ '[__name__]')|e('html_attr') }}">
+                      data-cms-items-placeholder="{{ child.vars.prototype.vars.name }}"
+                      data-prototype="{{ _self.item(child.vars.prototype, child.vars.full_name ~ '[' ~ child.vars.prototype.vars.name ~ ']')|e('html_attr') }}">
                 {# Translated as the label and the help of any other field. #}
                 {% set domain = child.vars.translation_domain %}
                 <legend class="cms-content__items-legend">{{ domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, domain) }} <span class="cms-content__items-count" data-cms-items-count>{{ child|length }} / {{ child.vars.attr['data-cms-items-max']|default(12) }}</span></legend>

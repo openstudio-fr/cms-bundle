@@ -149,6 +149,9 @@ final class ComponentPrototypeScreenTest extends AdminScreenTestCase
 
         $manual = CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetType('page')->filterByTargetId($page->getId())->filterByLocale($this->locale())->count();
         self::assertSame(1, $manual, 'The section added is told in the history of this page, in this language.');
+        $added = CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetType('page')->filterByTargetId($page->getId())->findOne();
+        self::assertMatchesRegularExpression('/^\["[a-z0-9_-]+"\]$/', (string) $added?->getChangedSections(), 'The turn names the section it added.');
+        self::assertStringContainsString(json_decode((string) $added?->getChangedSections(), true, 2, \JSON_THROW_ON_ERROR)[0], (string) $added?->getPrompt());
         self::assertSame(0, CmsPageGenerationQuery::create()->filterByKind('manual')->filterByTargetId($other->getId())->count(), 'Not in the history of another page.');
 
         $document = json_decode((string) CmsPageContentQuery::create()->filterByPageId($page->getId())->findOne()?->getDraftDocument(), true);
@@ -225,6 +228,23 @@ final class ComponentPrototypeScreenTest extends AdminScreenTestCase
         self::assertSame(['start', 'turn', 'done'], array_column($events, 'event'));
         self::assertStringContainsString('already has a component', $events[2]['data']['message']);
         self::assertMatchesRegularExpression('#/content\?.*component=\d+$#', $events[2]['data']['redirect']);
+    }
+
+    public function testAStreamReadsTheSessionToItsLastEvent(): void
+    {
+        $page = $this->createPage('Nos formules', published: false);
+        $this->api
+            ->answer(FakeAiGateway::response(ComponentPrompt::json(PriceTable::component())))
+            ->answer(FakeAiGateway::response(finishReason: \Thelia\Domain\Ai\AiFinishReason::ContentFilter));
+        $token = $this->tokenOfTheForm($this->screen($this->url($page)), $this->generateUrl($page));
+        $this->closeTheSessionOnceStreamed();
+
+        foreach (['done', 'error'] as $end) {
+            $this->client->request('POST', $this->generateUrl($page), ['_token' => $token, 'request' => 'Un tableau de prix.'], [], [...self::XHR, 'HTTP_ACCEPT' => 'text/event-stream']);
+            $names = array_column(self::events((string) $this->client->getInternalResponse()->getContent()), 'event');
+
+            self::assertSame($end, end($names), 'The translator reads the language of the session after the events of the call.');
+        }
     }
 
     public function testACallThatFailsIsShownOnTheScreenWithWhatWentWrong(): void

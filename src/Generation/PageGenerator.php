@@ -32,6 +32,8 @@ use OpenStudio\CmsBundle\Generation\Ai\GeneratorToolDefinitions;
 use OpenStudio\CmsBundle\Generation\Ai\ObservedStream;
 use OpenStudio\CmsBundle\Generation\Ai\SentBackAnswer;
 use OpenStudio\CmsBundle\Generation\Ai\StreamCutException;
+use OpenStudio\CmsBundle\Generation\Thread\ChangedSections;
+use OpenStudio\CmsBundle\Generation\Thread\ThreadHistory;
 use OpenStudio\CmsBundle\Generation\Tool\GeneratorTools;
 use OpenStudio\CmsBundle\Generation\Tool\ImportImageTool;
 use OpenStudio\CmsBundle\Generation\Tool\MakeComponentTool;
@@ -67,6 +69,9 @@ final readonly class PageGenerator implements PageGeneration
     public const string USAGE = 'theliacms.page_generation';
 
     public const string TRANSLATION_USAGE = 'theliacms.page_translation';
+
+    /** What sends back a document that answers a brief without a section. */
+    public const string EMPTY_DOCUMENT = 'The document holds no section: write the page the brief asks for, in sections of the catalogue.';
 
     /** How many times a refused document is sent back for correction. */
     private const int CORRECTIONS = 2;
@@ -115,7 +120,11 @@ final readonly class PageGenerator implements PageGeneration
     {
         $started = hrtime(true);
         $model = '';
-        $prompt = $this->prompts->userMessage($request);
+        $request = $this->prompts->addressed($request);
+        // The past turns of the thread, read before this call holds the page:
+        // its own row is not one of them.
+        $history = $request->followsTheThread() ? ThreadHistory::messages($this->log->thread($request->target, $request->locale)) : [];
+        $prompt = $this->prompts->userMessage($request, [] !== $history);
         $tools = $this->definitions->all();
         $addresses = $this->prompts->readableAddresses($request);
 
@@ -151,7 +160,7 @@ final readonly class PageGenerator implements PageGeneration
         $effort = $request->effort;
         $conversation = new GatewayRequest(
             GenerationRequest::KIND_TRANSLATION === $request->kind ? self::TRANSLATION_USAGE : self::USAGE,
-            [GatewayMessage::user($prompt)],
+            [...$history, GatewayMessage::user($prompt)],
             implode("\n\n", array_column($this->prompts->system(), 'text')),
             // The file joined to the brief: data of a third party from the
             // first turn, wrapped and named by the gateway, never part of
@@ -188,7 +197,7 @@ final readonly class PageGenerator implements PageGeneration
         // A closure over references: the tokens, the turns and the pages read
         // are what they are when the outcome is written, not when the call
         // started.
-        $record = function (string $status, ?string $error = null, ?string $document = null, array $leftOut = []) use ($request, $prompt, $rowId, $effort, &$model, $started, &$usage, &$costUsd, &$coreLogId, &$provenance, &$turns, &$finishReason, &$reads, &$corrections, &$retries, &$toolCounts): int {
+        $record = function (string $status, ?string $error = null, ?string $document = null, array $leftOut = [], ?string $reply = null, array $changedSections = []) use ($request, $prompt, $rowId, $effort, &$model, $started, &$usage, &$costUsd, &$coreLogId, &$provenance, &$turns, &$finishReason, &$reads, &$corrections, &$retries, &$toolCounts): int {
             return $this->log->record(
                 $request,
                 $status,
@@ -209,6 +218,8 @@ final readonly class PageGenerator implements PageGeneration
                 GenerationLog::STATUS_DONE === $status ? $provenance : null,
                 $rowId,
                 new RunDetails($effort, $corrections, $retries, $toolCounts),
+                $reply,
+                $changedSections,
             );
         };
 
@@ -276,7 +287,7 @@ final readonly class PageGenerator implements PageGeneration
                 $observer?->onTurn($turns, []);
 
                 try {
-                    [$document, $writtenFields, $leftOut, $proposed, $proposedHeader] = self::documentFrom(trim($response->text), GenerationRequest::KIND_SECTION === $request->kind);
+                    [$document, $writtenFields, $leftOut, $proposed, $proposedHeader, $reply] = self::documentFrom(trim($response->text), GenerationRequest::KIND_SECTION === $request->kind);
                     $document = $this->validator->validate($document);
                     $document = $this->shaped($request, $document);
                     $fields = $fieldsAsked->isEmpty() ? null : self::fieldsFrom($writtenFields, $fieldsAsked, $request->locale, $request->target->fieldValues);
@@ -329,7 +340,9 @@ final readonly class PageGenerator implements PageGeneration
                 }
 
                 $durationMs = (int) ((hrtime(true) - $started) / 1_000_000);
-                $logId = $record(GenerationLog::STATUS_DONE, null, $document->toJson(), $leftOut);
+                // The sections changed are worked out against the draft the
+                // call was given, whatever the reply says (ADR 23).
+                $logId = $record(GenerationLog::STATUS_DONE, null, $document->toJson(), $leftOut, $request->isTurn() ? $reply : null, $request->isTurn() ? ChangedSections::between($request->current, $document) : []);
 
                 return new GenerationResult($document, $model, null, $usage, round($costUsd, 6), $durationMs, $turns, $logId, $fields, $leftOut, $provenance, $request->seoAsked() ? $proposed : [], $request->headerAsked() ? $proposedHeader : null);
             }
@@ -378,8 +391,8 @@ final readonly class PageGenerator implements PageGeneration
     private function outputSchema(GenerationRequest $request, array $kept, bool $withFields): OutputSchema
     {
         return GenerationRequest::KIND_SECTION === $request->kind
-            ? new OutputSchema('cms_section', $this->schema->strictSection($kept))
-            : new OutputSchema('cms_page', $this->schema->strict($kept, $withFields, $request->seoAsked(), $request->headerAsked()));
+            ? new OutputSchema('cms_section', $this->schema->strictSection($kept, withReply: true))
+            : new OutputSchema('cms_page', $this->schema->strict($kept, $withFields, $request->seoAsked(), $request->headerAsked(), $request->isTurn()));
     }
 
     /**
@@ -394,6 +407,12 @@ final readonly class PageGenerator implements PageGeneration
      */
     private function shaped(GenerationRequest $request, Document $answer): Document
     {
+        // A brief asks for a page: a document without a section answers
+        // nothing, and stored it would read as a page written.
+        if (GenerationRequest::KIND_BRIEF === $request->kind && $answer->isEmpty()) {
+            throw InvalidDocumentException::because([self::EMPTY_DOCUMENT]);
+        }
+
         if (null === $request->current) {
             return $answer;
         }
@@ -475,9 +494,11 @@ final readonly class PageGenerator implements PageGeneration
 
         $hosts = array_values(array_filter(array_map(static fn (string $address): ?string => parse_url($address, \PHP_URL_HOST) ?: null, $addresses)));
         $fetched = $this->pageReader->read($url, $hosts);
-        $reads[] = new WebPageRead($fetched->url, $fetched->errorCode);
+        $reads[] = new WebPageRead($fetched->url, $fetched->errorCode, null, $fetched->detail);
 
         if (!$fetched->wasRead()) {
+            $this->logger->warning(LogPrefix::CORE.'a web page cited by the brief could not be read ({code}): {url} {detail}', ['code' => $fetched->errorCode, 'url' => $fetched->url, 'detail' => $fetched->detail ?? '']);
+
             return \sprintf('The page could not be read (%s). Leave out what it would have said.', $fetched->errorCode);
         }
 
@@ -512,7 +533,7 @@ final readonly class PageGenerator implements PageGeneration
      * still to be read, and what it says the page leaves out. With `$single`,
      * the answer is one section, and the document holds that section alone.
      *
-     * @return array{0: Document, 1: mixed, 2: list<string>, 3: array<string, string>, 4: PageHeader|null}
+     * @return array{0: Document, 1: mixed, 2: list<string>, 3: array<string, string>, 4: PageHeader|null, 5: string|null}
      *
      * @throws InvalidDocumentException
      */
@@ -536,6 +557,10 @@ final readonly class PageGenerator implements PageGeneration
         if (!\is_array($decoded) || ($single && array_is_list($decoded))) {
             throw InvalidDocumentException::because(['The answer is not a JSON object.']);
         }
+
+        // What the model tells the editor: beside the sections, or beside the
+        // section written alone, whose reading leaves out a key it does not know.
+        $reply = self::replyFrom($decoded['reply'] ?? null);
 
         // One section written alone has the shape of an item of `sections`:
         // it is read as the document of that one section.
@@ -567,7 +592,7 @@ final readonly class PageGenerator implements PageGeneration
             throw InvalidDocumentException::because($problems);
         }
 
-        return [Document::fromArray($decoded), $decoded['fields'] ?? null, self::leftOutFrom($decoded['left_out'] ?? null), self::seoFrom($decoded), self::headerFrom($decoded)];
+        return [Document::fromArray($decoded), $decoded['fields'] ?? null, self::leftOutFrom($decoded['left_out'] ?? null), self::seoFrom($decoded), self::headerFrom($decoded), $reply];
     }
 
     /**
@@ -658,6 +683,20 @@ final readonly class PageGenerator implements PageGeneration
         );
 
         return $header->isEmpty() ? null : $header;
+    }
+
+    /**
+     * What the model tells the editor, read as text and cut at its length.
+     * Not a reason to send the document back: a reply that is no text is no
+     * reply.
+     */
+    private static function replyFrom(mixed $written): ?string
+    {
+        if (!\is_string($written) || '' === $reply = trim(strip_tags($written))) {
+            return null;
+        }
+
+        return mb_substr($reply, 0, DocumentSchema::REPLY_LENGTH);
     }
 
     /**

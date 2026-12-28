@@ -145,6 +145,7 @@
                             <div class="col-md-6">{{ form_row(settings_form.briefAudience) }}</div>
                         </div>
                         {{ form_row(settings_form.instructions) }}
+                        {% if settings_form.appliesTo is defined %}{{ include('@OpenStudioCms/backOffice/default-twig/settings/_applies_to.html.twig', { field: settings_form.appliesTo }) }}{% endif %}
                         {% if may_update %}
                             <button type="submit" class="btn btn-primary" data-testid="cms-page-type-save">{{ 'Save'|trans({}, 'openstudio_cms') }}</button>
                         {% endif %}

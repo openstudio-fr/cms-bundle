@@ -37,6 +37,9 @@ use Twig\Markup;
  */
 final readonly class SiteComponentSection implements SectionDefinitionInterface
 {
+    /** On the element of a component that only draws one of the theme: it takes the place of the original. */
+    public const string BARE_CLASS = 'cms-site-bare';
+
     /**
      * @param bool $prototype a component made from a page and not kept for the whole site yet: in the catalogue, offered to nobody else
      */
@@ -103,7 +106,10 @@ final readonly class SiteComponentSection implements SectionDefinitionInterface
             return '';
         }
 
-        return \sprintf('<div class="cms-site %s">%s</div>', $this->component->scopeClass(), $html);
+        // Around a component of the theme and nothing else, the element takes the place of the original (blocks.css).
+        $bare = $this->renderer->drawsAThemeComponentAlone($this->component->template) ? ' '.self::BARE_CLASS : '';
+
+        return \sprintf('<div class="cms-site %s%s">%s</div>', $this->component->scopeClass(), $bare, $html);
     }
 
     /**

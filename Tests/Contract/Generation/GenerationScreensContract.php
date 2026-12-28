@@ -62,6 +62,12 @@ trait GenerationScreensContract
     /** How many calls reached the model since the test began. */
     abstract protected function callsToTheModel(): int;
 
+    /** The last message of the user the model was sent by the latest call: the prompt of the request. */
+    abstract protected function latestPromptToTheModel(): string;
+
+    /** The back office of the administrator signed in is shown in this language from here on. */
+    abstract protected function readTheBackOfficeIn(string $locale): void;
+
     abstract protected function pageWriter(): CmsPageWriter;
 
     abstract protected function adminPages(): CmsPageAdminRepository;
@@ -94,6 +100,35 @@ trait GenerationScreensContract
         self::assertStringContainsString('<p>Ce que nous faisons.</p>', (string) $this->draftHtml($id), 'The draft is what the model wrote.');
     }
 
+    public function testTheInputOfTheThreadIsOneFrameThatNamesWhatIsSent(): void
+    {
+        $empty = $this->givenAPage('Cadre vide', []);
+        $written = $this->givenAPage('Cadre', [self::content('<h2>Cadre</h2><p>Avant.</p>')]);
+
+        foreach ([[$empty, 'cms-content-brief', 'cms_brief', 'Your brief'], [$written, 'cms-content-change', 'cms_change', 'Change the whole page']] as [$id, $testId, $name, $title]) {
+            $screen = $this->openScreen($this->contentUrl($id));
+            $frame = $screen->filterXPath(\sprintf('//*[@data-cms-panel-body]/*[@data-testid="%s"]/form[@data-cms-thread-form]', $testId));
+            self::assertSame(1, $frame->count(), 'The input scrolls with the thread, right under its last answer.');
+
+            $text = $frame->filterXPath(\sprintf('.//textarea[@name="%s[text]"]', $name));
+            $label = $frame->filterXPath(\sprintf('.//label[@for="%s"]', $text->attr('id')));
+            self::assertSame($title, trim($label->text()), 'The label of the text says what is sent.');
+            self::assertStringNotContainsString('visually-hidden', (string) $label->attr('class'), 'and is on screen.');
+
+            $file = $frame->filterXPath(\sprintf('.//input[@type="file"][@name="%s[reference]"]', $name));
+            self::assertSame(1, $file->count(), 'The file is joined from the frame.');
+            self::assertSame('Join a file', trim($frame->filterXPath(\sprintf('.//label[@for="%s"]', $file->attr('id')))->text()), 'by an action that names it,');
+            self::assertSame(0, $frame->filterXPath('.//details')->count(), 'with nothing to unfold first.');
+            self::assertNotNull($frame->filterXPath('.//*[@data-cms-joined]')->attr('hidden'), 'No file is named before one is joined.');
+            self::assertSame(1, $frame->filterXPath('.//button[@type="submit"]')->count(), 'It is sent from the frame.');
+        }
+
+        $labels = json_decode((string) $screen->filterXPath('//*[@data-cms-content-labels]')->attr('data-cms-content-labels'), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($labels);
+        self::assertNotSame('', trim((string) ($labels['author'] ?? '')), 'The message just sent is signed as its turn will be.');
+        self::assertStringContainsString('%section%', (string) ($labels['aimTitle'] ?? ''), 'The title names the section once one is aimed at.');
+    }
+
     public function testAChangeWritesTheDraftAgain(): void
     {
         $id = $this->givenAPage('Révision', [self::content('<h2>Révision</h2><p>Avant.</p>')]);
@@ -107,6 +142,26 @@ trait GenerationScreensContract
         self::assertStringContainsString('<p>Après.</p>', (string) $this->draftHtml($id));
     }
 
+    public function testTheEditorIsAnsweredInTheLanguageOfTheBackOfficeAndThePageWrittenInItsOwn(): void
+    {
+        [$first, $second] = $this->twoLocales();
+        $id = $this->givenAPage('Langues', [self::content('<h2>Langues</h2><p>Avant.</p>')]);
+        $this->pageWriter()->saveContent($id, $second, new Document([self::content('<h2>Languages</h2><p>Before.</p>')]));
+
+        foreach ([[$first, $second], [$second, $first]] as [$backOffice, $edited]) {
+            $this->readTheBackOfficeIn($backOffice);
+            $this->modelAnswers(self::document('<h2>Langues</h2><p>Après.</p>'));
+            $form = $this->openScreen($this->contentUrl($id, $edited))->filterXPath('//*[@data-testid="cms-content-change"]//form')->form();
+            $form['cms_change[text]'] = 'Dire Après.';
+
+            self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+            $prompt = $this->latestPromptToTheModel();
+            self::assertMatchesRegularExpression('/^- Language of the page: .*\(`'.$edited.'`\)/m', $prompt, 'The page is written in the language edited.');
+            self::assertMatchesRegularExpression('/^- Language of the editor: .*\(`'.$backOffice.'`\)/m', $prompt, 'The editor is answered in the language of the back office.');
+        }
+    }
+
     public function testOneSectionIsWrittenAgainByItsOwnForm(): void
     {
         $id = $this->givenAPage('Section', [self::content('<h2>Section</h2><p>Longue.</p>')]);
@@ -118,6 +173,31 @@ trait GenerationScreensContract
         self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
         self::assertSame(1, $this->callsToTheModel());
         self::assertStringContainsString('<p>Courte.</p>', (string) $this->draftHtml($id));
+    }
+
+    public function testTheInputOfTheThreadAimedAtASectionWritesThatSectionAloneAgain(): void
+    {
+        $id = $this->givenAPage('Visée', [self::content('<h2>Visée</h2><p>Longue.</p>'), new Section('other', 'cms:richtext', ['html' => '<p>Autre.</p>'])]);
+        $this->modelAnswers(json_encode(['id' => 'content', 'component' => 'cms:richtext', 'props' => json_encode(['html' => '<h2>Visée</h2><p>Courte.</p>'], \JSON_THROW_ON_ERROR)], \JSON_THROW_ON_ERROR));
+
+        $node = $this->openScreen($this->contentUrl($id))->filterXPath('//*[@data-testid="cms-content-change"]//form');
+        self::assertSame('disabled', $node->filterXPath('.//input[@name="cms_change[section]"]')->attr('disabled'), 'Until a section is aimed at, the input asks for a change of the whole draft.');
+        self::assertStringEndsWith('/revise', (string) parse_url((string) $node->attr('action'), \PHP_URL_PATH));
+        $aimed = (string) $node->attr('data-cms-section-action');
+        self::assertStringEndsWith('/section', (string) parse_url($aimed, \PHP_URL_PATH), 'The input knows the route of a section.');
+
+        // What the script does once a section is aimed at: the field goes
+        // with the form, which posts to the route of a section.
+        $form = $node->form();
+        $form['cms_change[text]'] = 'Plus court.';
+        $parameters = $form->getPhpValues();
+        self::assertIsArray($parameters['cms_change']);
+        $parameters['cms_change']['section'] = 'content';
+
+        self::assertSame(302, $this->sendRequest('POST', $aimed, $parameters));
+        self::assertSame(1, $this->callsToTheModel());
+        self::assertStringContainsString('<p>Courte.</p>', (string) $this->draftHtml($id));
+        self::assertStringContainsString('<p>Autre.</p>', (string) $this->draftHtml($id), 'The other section is kept as it was.');
     }
 
     public function testALanguageWithoutContentIsWrittenFromAnother(): void
@@ -135,6 +215,59 @@ trait GenerationScreensContract
         self::assertSame(1, $this->callsToTheModel());
         self::assertStringContainsString('<p>The source text.</p>', (string) $this->draftHtml($id, $target), 'The language edited holds the new draft.');
         self::assertStringContainsString('<p>Le texte source.</p>', (string) $this->draftHtml($id, $source), 'The source is untouched.');
+    }
+
+    public function testALanguageWrittenByHandIsWrittenAgainFromAnotherAndItsDraftIsKept(): void
+    {
+        [$source, $target] = $this->twoLocales();
+        $id = $this->givenAPage('Réécriture', [self::content('<h2>Réécriture</h2><p>Le texte source.</p>')]);
+        $this->pageWriter()->saveDraft($id, $target, new PageDraft(title: 'Rewriting'));
+        $this->pageWriter()->saveContent($id, $target, new Document([self::content('<h2>Rewriting</h2><p>Written by hand.</p>')]));
+        $this->modelAnswers(self::document('<h2>Rewriting</h2><p>The source text.</p>'));
+
+        $screen = $this->openScreen($this->contentUrl($id, $target));
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-content-previous-drafts"]')->count());
+        $node = $screen->filterXPath('//*[@data-testid="cms-content-rewrite"]//form');
+        self::assertSame(1, $node->count(), 'A language that holds a draft and follows no other can be written again.');
+        self::assertNotSame('', (string) $node->attr('data-cms-confirm'), 'Replacing the draft is confirmed first.');
+        $form = $node->form();
+
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+        self::assertSame(1, $this->callsToTheModel());
+        self::assertStringContainsString('<p>The source text.</p>', (string) $this->draftHtml($id, $target), 'The language edited holds the new draft.');
+        self::assertStringContainsString('<p>Le texte source.</p>', (string) $this->draftHtml($id, $source), 'The source is untouched.');
+
+        $restore = $this->openScreen($this->contentUrl($id, $target))->filterXPath('//*[@data-testid="cms-content-previous-drafts"]//form');
+        self::assertSame(1, $restore->count(), 'The draft replaced is kept.');
+        $restore = $restore->form();
+        self::assertSame(302, $this->sendRequest('POST', $restore->getUri(), $restore->getPhpValues()));
+        self::assertStringContainsString('<p>Written by hand.</p>', (string) $this->draftHtml($id, $target), 'And can be put back.');
+    }
+
+    public function testALanguageUpToDateWithItsSourceCanStillBeWrittenAgain(): void
+    {
+        [, $target] = $this->twoLocales();
+        $id = $this->givenAPage('À jour', [self::content('<h2>À jour</h2><p>Le texte source.</p>')]);
+        $this->pageWriter()->saveDraft($id, $target, new PageDraft(title: 'Up to date'));
+
+        $empty = $this->openScreen($this->contentUrl($id, $target));
+        self::assertSame(0, $empty->filterXPath('//*[@data-testid="cms-content-rewrite"]')->count(), 'A language without content has its own form.');
+        $this->modelAnswers(self::document('<h2>Up to date</h2><p>First.</p>'), self::document('<h2>Up to date</h2><p>Second.</p>'));
+        $form = $empty->filterXPath('//*[@data-testid="cms-content-translate"]//form')->form();
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+
+        $screen = $this->openScreen($this->contentUrl($id, $target));
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-content-translation-ok"]')->count(), 'Nothing changed in the source.');
+        $form = $screen->filterXPath('//*[@data-testid="cms-content-rewrite"]//form')->form();
+        self::assertSame(302, $this->sendRequest('POST', $form->getUri(), $form->getPhpValues()));
+        self::assertStringContainsString('<p>Second.</p>', (string) $this->draftHtml($id, $target));
+    }
+
+    public function testALanguageAloneToHoldContentHasNothingToBeWrittenAgainFrom(): void
+    {
+        $id = $this->givenAPage('Seule', [self::content('<h2>Seule</h2>')]);
+
+        self::assertSame(0, $this->openScreen($this->contentUrl($id))->filterXPath('//*[@data-testid="cms-content-rewrite"]')->count());
     }
 
     public function testAComponentAskedOnThePageIsDrawnThenKeptAtTheEndOfTheDraft(): void
@@ -209,7 +342,8 @@ trait GenerationScreensContract
     {
         $id = $this->givenAPage('Atelier', [self::content('<h2>Atelier</h2>')]);
         $server = $this->scriptHeaders($this->openScreen($this->contentUrl($id)));
-        $call = 'a1b2c3d4-e5f6-4789-8abc-def012345678';
+        // A new one each time: the answer outlives the run in the cache of the host.
+        $call = 'a1b2c3d4-e5f6-4789-8abc-'.bin2hex(random_bytes(6));
         $this->modelAnswers('{"html":"<p>Un atelier <strong>ouvert</strong> le samedi.</p>"}');
 
         self::assertSame(404, $this->sendRequest('POST', '/admin/cms/text/outcome', ['request' => $call], $server), 'Nothing is kept before the call.');

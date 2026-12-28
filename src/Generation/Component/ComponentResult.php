@@ -34,6 +34,9 @@ final readonly class ComponentResult
 
     public const string COPY = 'copy';
 
+    /** A change that what the theme draws does not allow: the answer says why, and nothing is made. */
+    public const string IMPOSSIBLE = 'impossible';
+
     /** What the answer may say; `copy` leads to a second answer, which is a component. */
     public const array OUTCOMES_ASKED = [self::COMPONENT, self::EXISTING, self::COPY];
 

@@ -14,12 +14,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Admin;
 
+use OpenStudio\CmsBundle\Generation\GenerationHistory;
+use OpenStudio\CmsBundle\Generation\GenerationTargets;
+use OpenStudio\CmsBundle\Generation\Ledger\GenerationLedger;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageAdminRepository;
 use OpenStudio\CmsBundle\Page\Admin\CmsPageWriter;
+use OpenStudio\CmsBundle\Page\PageTypeWriter;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
+use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageContentRows;
 use OpenStudio\CmsBundle\Symfony\Page\DbalPageRows;
+use OpenStudio\CmsBundle\Symfony\Page\DbalPageTypeRows;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\ContentScreenContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -210,6 +216,17 @@ final class ContentScreenTest extends WebTestCase
         self::assertCount(2, $this->adminPages()->draftDocument($this->adminPages()->findLive($id) ?? throw new \LogicException('the page'), 'fr_FR')?->sections ?? []);
     }
 
+    public function testWithoutAGeneratorTheThreadLeadsToTheSectionsAndNamesNoAi(): void
+    {
+        $id = $this->givenAWrittenPage();
+
+        $screen = $this->openScreen(\sprintf('/admin/cms/pages/%d/content?edit_locale=fr_FR', $id));
+
+        self::assertSame('true', $screen->filterXPath('//*[@data-testid="cms-content-tab-sections"]')->attr('aria-selected'), 'The screen opens on the sections.');
+        self::assertSame(1, $screen->filterXPath('//*[@data-testid="cms-thread-closed-sections"]')->count(), 'The thread leads to them.');
+        self::assertSame(0, $screen->filterXPath('//*[@data-testid="cms-thread-closed-reason"] | //*[@data-testid="cms-thread-start"]')->count(), 'It names no AI and promises no brief.');
+    }
+
     /**
      * A profile without the right on the generator is told so only where a generator answers: on a host that serves
      * none of its routes, the notice would name a tool the screen does not have.
@@ -250,16 +267,63 @@ final class ContentScreenTest extends WebTestCase
     protected function startWithTheGeneratorServed(): void
     {
         // The routes of the generator are served where the application runs the AI (the simulated platform).
+        $this->startWithTheAi('mock');
+    }
+
+    protected function startWithAGeneratorThatCannotWriteAPage(): void
+    {
+        $this->startWithTheAi('mock-no-page');
+    }
+
+    private function startWithTheAi(string $ai): void
+    {
         self::ensureKernelShutdown();
-        $_SERVER['DEMO_AI'] = $_ENV['DEMO_AI'] = 'mock';
-        putenv('DEMO_AI=mock');
+        $_SERVER['DEMO_AI'] = $_ENV['DEMO_AI'] = $ai;
+        putenv('DEMO_AI='.$ai);
         $this->startScreenHost();
         $this->clean();
+    }
+
+    protected function generationHistory(): GenerationHistory
+    {
+        $service = self::getContainer()->get(GenerationHistory::class);
+        self::assertInstanceOf(GenerationHistory::class, $service);
+
+        return $service;
+    }
+
+    protected function generatorSettingsHost(): GeneratorSettingsHost
+    {
+        $service = self::getContainer()->get(GeneratorSettingsHost::class);
+        self::assertInstanceOf(GeneratorSettingsHost::class, $service);
+
+        return $service;
+    }
+
+    protected function generationTargets(): GenerationTargets
+    {
+        $service = self::getContainer()->get(GenerationTargets::class);
+        self::assertInstanceOf(GenerationTargets::class, $service);
+
+        return $service;
+    }
+
+    protected function generationLedger(): GenerationLedger
+    {
+        $service = self::getContainer()->get(GenerationLedger::class);
+        self::assertInstanceOf(GenerationLedger::class, $service);
+
+        return $service;
     }
 
     protected function pageWriter(): CmsPageWriter
     {
         return $this->testService(CmsPageWriter::class);
+    }
+
+    protected function pageTypeWriter(): PageTypeWriter
+    {
+        return $this->testService(PageTypeWriter::class);
     }
 
     protected function adminPages(): CmsPageAdminRepository
@@ -306,7 +370,7 @@ final class ContentScreenTest extends WebTestCase
 
     private function clean(): void
     {
-        foreach (['cms_content_step', 'cms_page_revision', DbalPageContentRows::TABLE, DbalPageRows::TEXTS, DbalPageRows::TABLE, 'cms_address'] as $table) {
+        foreach (['cms_content_step', 'cms_page_revision', DbalPageContentRows::TABLE, DbalPageRows::TEXTS, DbalPageRows::TABLE, DbalPageTypeRows::TEXTS, DbalPageTypeRows::TABLE, 'cms_address'] as $table) {
             $this->connection()->executeStatement('DELETE FROM '.$table);
         }
     }

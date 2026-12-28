@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\Preview\ComponentPreviewLink;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\CmsResources;
 use OpenStudio\CmsBundle\Tests\Contract\Admin\ComponentScreenContract;
+use OpenStudio\CmsBundle\Tests\Contract\Admin\ThemeComponentVariantContract;
 use OpenStudio\CmsBundle\Tests\Support\Component\PriceTable;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\DomCrawler\Crawler;
@@ -46,6 +47,7 @@ use TheliaCMS\Tests\Integration\Security\AdminScreenTestCase;
 final class ComponentScreenContractTest extends AdminScreenTestCase
 {
     use ComponentScreenContract;
+    use ThemeComponentVariantContract;
 
     public function testTheScreensOfTheGeneratorArePresentWithItAndAbsentWithout(): void
     {
@@ -191,6 +193,38 @@ final class ComponentScreenContractTest extends AdminScreenTestCase
         }
 
         $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin($grants));
+    }
+
+    protected function aThemeComponent(): string
+    {
+        return $this->openedByTheTheme('Molecules:Rating:Base');
+    }
+
+    protected function aThemeComponentWithoutVariant(): array
+    {
+        return [$this->openedByTheTheme('Layouts:Subheader:Base'), 'Breadcrumb'];
+    }
+
+    public function testARefusedVariantIsToldInTheLanguageOfTheBackOffice(): void
+    {
+        $source = $this->aThemeComponent();
+        $this->makeAVariant($source, 'VariantDark');
+        $this->openScreen(self::COMPONENTS.'?lang=fr_FR');
+
+        self::assertSame(302, $this->makeAVariant($source, 'VariantDark'));
+        self::assertStringContainsString('Le code « VariantDark » est déjà celui d’un composant du site.', $this->sayings($this->followTheRedirect()));
+
+        [$refused] = $this->aThemeComponentWithoutVariant();
+        self::assertStringContainsString('ne peut pas contenir « Fil d’Ariane ».', $this->openScreen(self::COMPONENTS.'/'.$refused)->text(''));
+    }
+
+    private function openedByTheTheme(string $component): string
+    {
+        if (null === $this->sectionCatalog()->find($component)) {
+            self::markTestSkipped('The theme of this host does not open '.$component.' to pages.');
+        }
+
+        return $component;
     }
 
     protected function browseAsAnonymous(): void

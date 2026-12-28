@@ -198,6 +198,8 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
         $html = (string) preg_replace('/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d/', 'DATE', $html);
         $html = (string) preg_replace('/\b\d{4}-\d\d-\d\d( \d\d:\d\d(:\d\d)?)?\b/', 'DATE', $html);
         $html = (string) preg_replace('/\b\d\d\/\d\d\/\d{4}( \d\d:\d\d(:\d\d)?)?/', 'DATE', $html);
+        // The rows of the ledger a turn of the thread is read from: their ids follow the suite, not the screens.
+        $html = (string) preg_replace('/(data-testid="cms-thread-(?:turn|reply|changed|cost|left-out|pages)-)\d+"/', '$1ROW"', $html);
 
         // How many pages of the database hold a component is the database's, not the screens' to print.
         $html = (string) preg_replace('#<script src="[^"]*linked-pages\.js[^"]*" defer></script>\n?#', '', $html);
@@ -270,15 +272,30 @@ final class EditorScreensBytesTest extends AdminScreenTestCase
     }
 
     /**
-     * The Symfony-version detail of the choice labels, and the scripts other modules hang at the foot of a page once
-     * one of their hooks was loaded earlier in the same process (TheliaBlocks, TheliaLibrary): they depend on the order
-     * of the suite, not on the screens. Applied to the screen AND to the recorded bytes.
+     * The Symfony-version detail of the choice labels, the Thelia-version margin of the language switcher and skip link
+     * target of the layout, and the scripts other modules hang at the foot of a page once one of their hooks was loaded
+     * earlier in the same process (TheliaBlocks, TheliaLibrary): they depend on the versions and the order of the suite,
+     * not on the screens.
+     * Applied to the screen AND to the recorded bytes.
      */
     private static function clean(string $html): string
     {
-        $html = self::withoutTheRequiredClassOfChoiceLabels($html);
+        $html = self::withoutTheSkipLinkTargetOfTheMain(self::withoutTheMarginOfTheLanguageSwitcher(self::withoutTheRequiredClassOfChoiceLabels($html)));
+        $html = self::withoutTheTiptap12Settings($html);
 
         return (string) preg_replace('#(/TheliaCMS/assets/[^"]*"[^>]*></script>)\s*(?:<script\b(?![^>]*TheliaCMS).*?</script>\s*)*(</body>)#s', "$1\n    $2", $html);
+    }
+
+    /**
+     * The texts of its buttons and the upload of images, which the Tiptap module writes in its settings since 1.2.
+     */
+    private static function withoutTheTiptap12Settings(string $html): string
+    {
+        return (string) preg_replace_callback(
+            '#<script id="tiptap-editor-config"[^>]*>.*?</script>#s',
+            static fn (array $script): string => (string) preg_replace(['#,"labels":\{[^{}]*\}#', '#,"imageUpload":\{[^{}]*\}#'], '', $script[0]),
+            $html,
+        );
     }
 
     private function check(string $name, string $actual): void

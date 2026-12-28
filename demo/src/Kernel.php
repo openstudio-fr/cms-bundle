@@ -27,6 +27,7 @@ use OpenStudio\CmsBundle\Address\PageUrls;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
+use OpenStudio\CmsBundle\Catalogue\Storage\ItemTemplateRows;
 use OpenStudio\CmsBundle\Component\Admin\ToolkitAddresses;
 use OpenStudio\CmsBundle\Content\Admin\SectionUsageFinder;
 use OpenStudio\CmsBundle\Content\DocumentRenderer;
@@ -190,7 +191,7 @@ final class Kernel extends BaseKernel
     {
         // The typography and the footer menu are settings of the application, read when the container is built: a test that
         // gives one gets a container of its own (`PlacesTest`).
-        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI').('anthropic' === self::variable('DEMO_AI') && AnthropicPlatformFactory::hasKey() ? '|key' : '')).('' === self::variable('DEMO_REFERENCE_FILE_JUDGE') ? '' : '|judge-'.self::variable('DEMO_REFERENCE_FILE_JUDGE')).('' === self::variable('DEMO_PROMPT_RETENTION_DAYS') ? '' : '|retention-'.self::variable('DEMO_PROMPT_RETENTION_DAYS')).(self::hasShowcase() ? '' : '|no-showcase').('' === self::variable('DEMO_ENGLISH_DOMAIN') ? '' : '|english-domain-'.self::variable('DEMO_ENGLISH_DOMAIN'));
+        $variant = self::variable('DEMO_TYPOGRAPHY').'|'.self::variable('DEMO_FOOTER_MENU').self::variable('DEMO_SITE_URL').('' === self::variable('DEMO_GENERATOR_AVAILABLE') ? '' : '|generator').('' === self::variable('DEMO_FORM_THEMES') ? '' : '|form-themes').('' === self::variable('DEMO_THEME_COMPONENTS') ? '' : '|theme-components').('' === self::variable('DEMO_AI') ? '' : '|ai-'.self::variable('DEMO_AI').('anthropic' === self::variable('DEMO_AI') && AnthropicPlatformFactory::hasKey() ? '|key' : '')).('' === self::variable('DEMO_REFERENCE_FILE_JUDGE') ? '' : '|judge-'.self::variable('DEMO_REFERENCE_FILE_JUDGE')).('' === self::variable('DEMO_PROMPT_RETENTION_DAYS') ? '' : '|retention-'.self::variable('DEMO_PROMPT_RETENTION_DAYS')).(self::hasShowcase() ? '' : '|no-showcase').('' === self::variable('DEMO_ENGLISH_DOMAIN') ? '' : '|english-domain-'.self::variable('DEMO_ENGLISH_DOMAIN'));
 
         return sys_get_temp_dir().'/openstudio-cms-demo/cache/'.$this->environment.('|' === $variant ? '' : '-'.substr(md5($variant), 0, 8));
     }
@@ -207,7 +208,8 @@ final class Kernel extends BaseKernel
 
     /**
      * `openstudio_cms.ai` of the demonstration host: none by default (no generator, as before the AI port), and with
-     * `DEMO_AI=mock` the simulated platform of `symfony/ai-platform` with a made-up model for each range, so that no key is needed.
+     * `DEMO_AI=mock` the simulated platform of `symfony/ai-platform` with a made-up model for each range, so that no key is needed
+     * (`mock-no-page`: the same without the range that writes pages).
      * `DEMO_REFERENCE_FILE_JUDGE` gives `reference_file_judge` (`off`: a host that turns the judge of joined files off).
      *
      * @return array<string, mixed>|null
@@ -226,6 +228,8 @@ final class Kernel extends BaseKernel
 
         return match (self::variable('DEMO_AI')) {
             'mock' => ['platform' => SimulatedPlatform::class, 'models' => ['fast' => 'mock-fast', 'standard' => 'mock-standard', 'advanced' => 'mock-advanced']] + $values,
+            // No model for the range that writes pages: a generator that is there and cannot write a page.
+            'mock-no-page' => ['platform' => SimulatedPlatform::class, 'models' => ['fast' => 'mock-fast', 'standard' => 'mock-standard']] + $values,
             'demo' => ['platform' => DemonstrationPlatform::class, 'models' => ['fast' => 'demo-fast', 'standard' => 'demo-standard', 'advanced' => 'demo-advanced']] + $values,
             // Without the key the host starts without generator, as without `DEMO_AI` (a warning of the log says why, `boot()`).
             'anthropic' => AnthropicPlatformFactory::hasKey()
@@ -276,7 +280,12 @@ final class Kernel extends BaseKernel
             'site_icon_file' => '%env(DEMO_SITE_ICON)%',
             // The theme of the demonstration is the default theme of the bundle (its base layout, the page template of the module), with
             // two templates that probe the order of the loaders.
-            'theme' => ['directories' => [\dirname(__DIR__).'/templates/theme-probes', \dirname(__DIR__, 2).'/templates/default-theme']],
+            // `DEMO_THEME_COMPONENTS=1` puts before them a theme that opens two components to the pages.
+            'theme' => ['directories' => [
+                ...('1' === self::variable('DEMO_THEME_COMPONENTS') ? [\dirname(__DIR__).'/templates/theme-components'] : []),
+                \dirname(__DIR__).'/templates/theme-probes',
+                \dirname(__DIR__, 2).'/templates/default-theme',
+            ]],
             'site' => [
                 'name' => 'OpenStudio CMS demo',
                 'description' => 'A Symfony application that runs the product without Thelia',
@@ -383,13 +392,18 @@ final class Kernel extends BaseKernel
         if (self::hasShowcase()) {
             // The screen of the showcase is open to the administrators of the demonstration (outside debug it answers 404 to anyone else).
             $container->extension('ux_showcase', ['access' => ['role' => 'ROLE_CMS_ADMIN']]);
+            // What the recipe of symfony/ux-twig-component writes: optional on UX 2, required from UX 3.
+            $container->extension('twig_component', [
+                'anonymous_template_directory' => 'components/',
+                'defaults' => ['App\\Twig\\Components\\' => 'components/'],
+            ]);
         }
 
         $services = $container->services();
         $services->defaults()->autowire()->autoconfigure();
         $services->set(SignInController::class)->tag('controller.service_arguments');
 
-        if ('mock' === self::variable('DEMO_AI')) {
+        if (\in_array(self::variable('DEMO_AI'), ['mock', 'mock-no-page'], true)) {
             // The platform of `openstudio_cms.ai`: the simulated one of the package, which the tests of the gateway script and read.
             $services->set(SimulatedPlatform::class)->public();
         }
@@ -481,6 +495,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.PageDocumentStorage::class, PageDocumentStorage::class)->public();
             $services->alias('test.'.AdvertisedLanguages::class, AdvertisedLanguages::class)->public();
             $services->alias('test.'.ItemContentRows::class, ItemContentRows::class)->public();
+            $services->alias('test.'.ItemTemplateRows::class, ItemTemplateRows::class)->public();
             $services->alias('test.'.CatalogueItemTitles::class, CatalogueItemTitles::class)->public();
             $services->alias('test.'.AdministratorNames::class, AdministratorNames::class)->public();
             $services->alias('test.'.AdministratorIdentifiers::class, AdministratorIdentifiers::class)->public();

@@ -56,9 +56,12 @@ final readonly class PageFields
     }
 
     /**
+     * The values two stored strings hold, read through these definitions: every field by code, null when empty or no
+     * longer accepted.
+     *
      * @return array<string, int|float|string|bool|null>
      */
-    private static function normalized(FieldDefinitions $definitions, ?string $fields, ?string $translatedFields): array
+    public static function normalized(FieldDefinitions $definitions, ?string $fields, ?string $translatedFields): array
     {
         $stored = [
             ...self::decode($fields),

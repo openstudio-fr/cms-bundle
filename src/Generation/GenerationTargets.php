@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Generation;
 
 use OpenStudio\CmsBundle\Catalogue\CatalogueItem;
+use OpenStudio\CmsBundle\Catalogue\ItemFields;
+use OpenStudio\CmsBundle\Catalogue\ItemTemplates;
 use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
@@ -33,6 +35,8 @@ final readonly class GenerationTargets
         private PageFields $fields,
         private PageRows $pages,
         private PageContentRows $contents,
+        private ItemTemplates $itemTemplates,
+        private ItemFields $itemFields,
     ) {
     }
 
@@ -50,7 +54,16 @@ final readonly class GenerationTargets
 
     public function forItem(CatalogueItem $item): GenerationTarget
     {
-        return GenerationTarget::item($item);
+        $template = $this->itemTemplates->of($item->type, $item->id);
+
+        return null === $template
+            ? GenerationTarget::item($item)
+            : GenerationTarget::item(
+                $item,
+                $template,
+                $this->itemTemplates->modelDraft($template, $item->locale)?->document,
+                $this->itemFields->of($item->type, $item->id, $item->locale)->draft,
+            );
     }
 
     /**

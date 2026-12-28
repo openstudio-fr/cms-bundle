@@ -30,7 +30,7 @@ final class KernelVariantsTest extends TestCase
         $directories = [];
 
         try {
-            foreach ([['', null], ['mock', null], ['demo', null], ['anthropic', null], ['anthropic', 'a-made-up-key']] as [$variant, $key]) {
+            foreach ([['', null], ['mock', null], ['mock-no-page', null], ['demo', null], ['anthropic', null], ['anthropic', 'a-made-up-key']] as [$variant, $key]) {
                 unset($_SERVER['DEMO_AI'], $_ENV['DEMO_AI'], $_SERVER[AnthropicPlatformFactory::KEY_VARIABLE], $_ENV[AnthropicPlatformFactory::KEY_VARIABLE]);
                 putenv('DEMO_AI='.$variant);
                 putenv(null === $key ? AnthropicPlatformFactory::KEY_VARIABLE : AnthropicPlatformFactory::KEY_VARIABLE.'='.$key);
@@ -44,6 +44,6 @@ final class KernelVariantsTest extends TestCase
             null === $saved['ai'] ?: $_SERVER['DEMO_AI'] = $saved['ai'];
         }
 
-        self::assertCount(5, array_unique($directories), json_encode($directories) ?: '');
+        self::assertCount(6, array_unique($directories), json_encode($directories) ?: '');
     }
 }

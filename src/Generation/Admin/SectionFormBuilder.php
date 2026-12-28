@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Generation\Admin;
 use OpenStudio\CmsBundle\Content\EmbedAddress;
 use OpenStudio\CmsBundle\Content\InvalidDocumentException;
 use OpenStudio\CmsBundle\Content\Prop;
+use OpenStudio\CmsBundle\Content\PropLabel;
 use OpenStudio\CmsBundle\Content\PropSchema;
 use OpenStudio\CmsBundle\Content\PropType;
 use OpenStudio\CmsBundle\Content\Section;
@@ -88,27 +89,6 @@ final readonly class SectionFormBuilder
 
     /** The room button that shows the four precise fields, a value the appearance never stores. */
     public const string PRECISE_ROOM = 'precise';
-
-    /** Names of props whose plain reading would mislead an editor. */
-    private const array LABELS = [
-        'href' => 'Link',
-        'alt' => 'Text of the picture',
-        'note' => 'Score',
-        'max_note' => 'Highest score',
-        'embed_url' => 'Address of the video',
-        'file_url' => 'Address of the file',
-        'thumbnail_image_id' => 'Poster image',
-        'tag' => 'Heading level',
-        'title_tag' => 'Level of the heading',
-        'title_style' => 'Appearance of the heading',
-        'container' => 'Width',
-        'strong_text' => 'Text in bold',
-        'link_label' => 'Text of the link',
-        'img_width' => 'Width of the picture',
-        'img_height' => 'Height of the picture',
-        'wish_button' => 'Wishlist button',
-        'in_wishlist' => 'Drawn as in the wishlist',
-    ];
 
     public function __construct(
         private FormFactoryInterface $forms,
@@ -291,12 +271,18 @@ final readonly class SectionFormBuilder
      * file sent for an image joins the media library here and the prop
      * takes its id; an address typed for it is kept as it is.
      *
+     * `$stored` is what the section holds before the save: a picture or a
+     * video id it already holds is kept as it is, tagged for the CMS or not
+     * (a content loader or an import may have put it there). Only an id that
+     * is new is checked against the library of the CMS.
+     *
      * @param array<string, mixed> $data
      * @param list<Prop>           $props
+     * @param array<string, mixed> $stored
      *
      * @return array<string, mixed>
      */
-    public function propsFrom(array $data, array $props): array
+    public function propsFrom(array $data, array $props, array $stored = []): array
     {
         $values = [];
 
@@ -304,13 +290,13 @@ final readonly class SectionFormBuilder
             $value = $data[$prop->name] ?? null;
 
             $values[$prop->name] = match ($prop->type) {
-                PropType::Image => $this->imageFrom($data, $prop),
-                PropType::Video => $this->videoFrom($data, $prop),
+                PropType::Image => $this->imageFrom($data, $prop, self::storedIds($stored[$prop->name] ?? null)),
+                PropType::Video => $this->videoFrom($data, $prop, self::storedIds($stored[$prop->name] ?? null)),
                 // An empty choice is "none", which the schema spells 0.
                 PropType::Reference => (int) ($value ?? 0),
                 PropType::Integer => (int) ($value ?? $prop->default ?? 0),
                 PropType::Boolean => (bool) $value,
-                PropType::Items => $this->itemsFrom($prop, \is_array($value) ? $value : []),
+                PropType::Items => $this->itemsFrom($prop, \is_array($value) ? $value : [], $stored[$prop->name] ?? null),
                 PropType::Json => $value ?? [],
                 default => (string) ($value ?? ''),
             };
@@ -323,12 +309,23 @@ final readonly class SectionFormBuilder
      * The rows of a list as the model writes them: rows of fields, or, for a
      * list of scalars, the value of the one field of each row.
      *
+     * The ids a row holds already are those of any stored row: a row may
+     * have moved, so its place is no proof.
+     *
      * @param array<mixed> $rows
      *
      * @return list<mixed>
      */
-    private function itemsFrom(Prop $prop, array $rows): array
+    private function itemsFrom(Prop $prop, array $rows, mixed $storedRows): array
     {
+        $stored = [];
+
+        foreach (\is_array($storedRows) ? $storedRows : [] as $storedRow) {
+            foreach (\is_array($storedRow) ? $storedRow : [] as $name => $value) {
+                $stored[$name] = [...(\is_array($stored[$name] ?? null) ? $stored[$name] : []), $value];
+            }
+        }
+
         $items = [];
 
         foreach ($rows as $row) {
@@ -336,7 +333,7 @@ final readonly class SectionFormBuilder
                 continue;
             }
 
-            $item = $this->propsFrom($row, $prop->items);
+            $item = $this->propsFrom($row, $prop->items, $stored);
             $items[] = $prop->scalarItems ? $item['value'] : $item;
         }
 
@@ -348,8 +345,9 @@ final readonly class SectionFormBuilder
      * is a step further from "keep what is there".
      *
      * @param array<string, mixed> $data
+     * @param list<int>            $stored the ids the section holds already for this prop
      */
-    private function imageFrom(array $data, Prop $prop): int|string
+    private function imageFrom(array $data, Prop $prop, array $stored): int|string
     {
         $file = $data[$prop->name.self::FILE_SUFFIX] ?? null;
 
@@ -369,20 +367,21 @@ final readonly class SectionFormBuilder
             return $address;
         }
 
-        // An id the screen sent is an image of the library of the CMS, or none: a video is no image.
+        // An id the section holds already stays; a new one the screen sent is an image of the library of the CMS, or none: a video is no image.
         $id = (int) ($data[$prop->name] ?? 0);
 
-        return $id > 0 && null !== $this->library->ownedImage($id, MediaKind::Image) ? $id : 0;
+        return $id > 0 && (\in_array($id, $stored, true) || null !== $this->library->ownedImage($id, MediaKind::Image)) ? $id : 0;
     }
 
     /**
      * A file wins over the choice: it is a step further from "keep what is
      * there". An id the screen sent is a video of the library of the CMS, or
-     * none: an image is no video.
+     * none: an image is no video. An id the section holds already stays.
      *
      * @param array<string, mixed> $data
+     * @param list<int>            $stored the ids the section holds already for this prop
      */
-    private function videoFrom(array $data, Prop $prop): int
+    private function videoFrom(array $data, Prop $prop, array $stored): int
     {
         $file = $data[$prop->name.self::FILE_SUFFIX] ?? null;
 
@@ -396,7 +395,17 @@ final readonly class SectionFormBuilder
 
         $id = (int) ($data[$prop->name] ?? 0);
 
-        return $id > 0 && null !== $this->library->ownedImage($id, MediaKind::Video) ? $id : 0;
+        return $id > 0 && (\in_array($id, $stored, true) || null !== $this->library->ownedImage($id, MediaKind::Video)) ? $id : 0;
+    }
+
+    /**
+     * @return list<int> the ids among what a stored prop holds (a list of rows holds several)
+     */
+    private static function storedIds(mixed $stored): array
+    {
+        $values = \is_array($stored) ? $stored : [$stored];
+
+        return array_values(array_map(intval(...), array_filter($values, static fn (mixed $value): bool => \is_int($value) || (\is_string($value) && ctype_digit($value)))));
     }
 
     private function mayUpload(): bool
@@ -407,15 +416,16 @@ final readonly class SectionFormBuilder
     /**
      * @param list<Prop> $props
      * @param bool       $files whether a picture or a video may be sent as a file, for whoever may add to the library
+     * @param int        $depth how many lists hold these props: a list in a list names the rows of its prototype apart
      */
-    public function addProps(FormBuilderInterface $builder, array $props, bool $files = true): void
+    public function addProps(FormBuilderInterface $builder, array $props, bool $files = true, int $depth = 0): void
     {
         foreach ($props as $prop) {
-            $this->addProp($builder, $prop, $files);
+            $this->addProp($builder, $prop, $files, $depth);
         }
     }
 
-    private function addProp(FormBuilderInterface $builder, Prop $prop, bool $files): void
+    private function addProp(FormBuilderInterface $builder, Prop $prop, bool $files, int $depth): void
     {
         $common = [
             'label' => $prop->label,
@@ -425,11 +435,8 @@ final readonly class SectionFormBuilder
             'translation_domain' => false,
         ];
 
-        // A prop of the theme labelled by its bare name gets words of its
-        // own, translated like the rest of the screen; the `id` of a row
-        // that names a record reads as the kind of record.
-        if ($prop->label === $prop->name || '' === $prop->label) {
-            $common['label'] = self::humanize('id' === $prop->name && null !== $prop->record ? $prop->record : $prop->name);
+        if (PropLabel::isBare($prop)) {
+            $common['label'] = PropLabel::words($prop);
             $common['label_translation_parameters'] = [];
             $common['translation_domain'] = 'openstudio_cms';
         }
@@ -492,10 +499,13 @@ final readonly class SectionFormBuilder
             // bounds are its own, read by the script and the schema.
             PropType::Items => $builder->add($prop->name, CollectionType::class, ['required' => true] + $common + [
                 'entry_type' => SectionItemType::class,
-                'entry_options' => ['props' => $prop->items, 'builder' => $this, 'label' => false, 'files' => $files],
+                'entry_options' => ['props' => $prop->items, 'builder' => $this, 'label' => false, 'files' => $files, 'depth' => $depth + 1],
                 'allow_add' => true,
                 'allow_delete' => true,
                 'prototype' => true,
+                // The script numbers a new row by this name: a list in a list keeps its own, or the rows of
+                // the outer list would number the prototype of the inner one too.
+                'prototype_name' => 0 === $depth ? '__name__' : '__name'.$depth.'__',
                 'attr' => ['data-cms-items' => '', 'data-cms-items-min' => $prop->minItems ?? 0, 'data-cms-items-max' => $prop->maxItems ?? 12],
             ]),
             PropType::Json => $builder->add(
@@ -545,30 +555,6 @@ final readonly class SectionFormBuilder
             'choice_attr' => static fn (mixed $choice, mixed $key, mixed $value): array => ['data-cms-icon' => $icons[(string) $value] ?? ''],
             'attr' => ['data-cms-choice-buttons' => ''],
         ];
-    }
-
-    /**
-     * `max_note` reads "Highest score", `product_ids` "Products": the name of
-     * a prop, said the way an editor would.
-     */
-    public static function humanize(string $name): string
-    {
-        $words = array_values(array_filter(explode(' ', strtolower((string) preg_replace(['/([a-z])([A-Z])/', '/[_\-]+/'], ['$1 $2', ' '], $name)))));
-        $key = implode('_', $words);
-
-        if (isset(self::LABELS[$key])) {
-            return self::LABELS[$key];
-        }
-
-        $last = array_pop($words);
-
-        if ('ids' === $last && [] !== $words) {
-            $words[\count($words) - 1] .= 's';
-        } elseif ('id' !== $last || [] === $words) {
-            $words[] = $last;
-        }
-
-        return ucfirst(implode(' ', $words));
     }
 
     /**

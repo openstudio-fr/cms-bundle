@@ -1,0 +1,13 @@
+{# Drawn by hand: the theme of the back office labels a box in its row, not in a list of boxes. #}
+<fieldset class="mb-3" aria-describedby="{{ field.vars.id }}_help" data-testid="cms-page-type-applies-to">
+    <legend class="form-label fs-6">{{ field.vars.label|trans({}, 'openstudio_cms') }}</legend>
+    {{ form_errors(field) }}
+    {% for box in field %}
+        <div class="form-check form-check-inline">
+            {{ form_widget(box) }}
+            <label class="form-check-label" for="{{ box.vars.id }}">{{ box.vars.label|trans({}, 'openstudio_cms') }}</label>
+        </div>
+    {% endfor %}
+    <div class="form-text" id="{{ field.vars.id }}_help">{{ field.vars.help|trans({}, 'openstudio_cms') }}</div>
+    {% do field.setRendered %}
+</fieldset>
