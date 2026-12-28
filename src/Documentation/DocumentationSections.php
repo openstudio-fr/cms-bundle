@@ -30,6 +30,7 @@ final class DocumentationSections
         'admin.cms.tags.' => 'tags',
         'admin.cms.settings.page_types.' => 'page-templates',
         'admin.cms.settings.' => 'settings',
+        'admin.cms.transfer.' => 'transfer',
         'admin.cms.components.' => 'components',
         'admin.cms.skills.' => 'skills',
         'admin.cms.menus.' => 'menus',

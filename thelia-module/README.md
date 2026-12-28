@@ -1882,7 +1882,8 @@ Without SEOne the module runs unchanged.
 ## Moving content between sites
 
 The content of a site is written and read as one file, from **CMS > Import / export** or by two commands. The screen checks a
-file before it imports it, and says what would be added, replaced and left alone; it asks for the right `admin.cms.transfer`.
+file before it imports it, and says what would be added, replaced and left alone, in the language of the back office; it asks
+for the right `admin.cms.transfer`.
 A large site goes through the commands, which have no time limit:
 
 ```bash

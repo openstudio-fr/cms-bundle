@@ -28,6 +28,7 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   (`admin.cms.transfer`: view exports, update imports), that `ROLE_CMS_EDITOR` does not give.
 - The report of an import, and the reason a file is refused, are read on the screen in the language of the back office, in French
   and in English. The commands stay in English. In code: `ImportReport::warningTexts()`, beside `warnings()`.
+- The documentation of the back office explains the import / export screen, whose help link opens that part.
 - The table `cms_imported_media` (port `ImportExport\Storage\ImportedMediaRows`): run `doctrine:migrations:diff` and `migrate`.
 - Contracts of the export and of the import in `Tests/Contract/ImportExport/`, played on both hosts.
 
@@ -38,6 +39,10 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - The file of an export says of each image its SHA-256, its texts by language and whether it is decorative. The version of the
   format stays 5: an older reader ignores these keys.
 - A page type or a tag written in a unit of work enters the activity log once the unit has committed.
+
+### Fixed
+
+- The pictures of the back office documentation keep to the width of the screen on a Symfony host: the page scrolled sideways.
 
 ## [1.5.4] - 2026-12-28
 

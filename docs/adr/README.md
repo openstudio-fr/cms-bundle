@@ -31,3 +31,4 @@ decision supersedes it with a new file.
 | [23](0023-a-page-is-written-as-a-conversation.md) | A page is written as a conversation |
 | [24](0024-a-catalogue-item-follows-a-page-template.md) | A catalogue item follows a page template |
 | [25](0025-a-variant-of-a-component-of-the-theme-draws-it.md) | A variant of a component of the theme draws it, and does not copy it |
+| [26](0026-a-site-travels-as-one-file-checked-before-it-is-written.md) | A site travels as one file, checked before it is written |

@@ -21,6 +21,7 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   every profile until you open it.
 - The report of an import, and the reason a file is refused, are read on the screen in the language of the back office, in French
   and in English. The commands stay in English.
+- The documentation of the back office explains the import / export screen, whose help link opens that part.
 - The update adds the table `cms_imported_media`.
 
 ### Changed

@@ -22,6 +22,7 @@
         <li><strong>Dossiers</strong> : les dossiers et contenus de la boutique, qui restent gérés à part.</li>
         <li><strong>Menus</strong>, <strong>Formulaires</strong>, <strong>Médias</strong> : la navigation, les formulaires de contact et la médiathèque.</li>
         <li><strong>Composants</strong> et <strong>Skills</strong> : les blocs dont les pages sont faites et les consignes que suit le générateur.</li>
+        <li><strong>Import / export</strong> : le contenu du site dans un fichier, et l’import d’un tel fichier.</li>
         <li><strong>Réglages</strong> : le mode du site, la maintenance, la page d’erreur, le générateur.</li>
     </ul>
     <p>Sur chaque écran du CMS, le lien <em>Aide sur cet écran</em>, en haut à droite, ouvre la partie de cette documentation qui l’explique.</p>
@@ -442,6 +443,30 @@
     <p>Les images du catalogue (produits, catégories, marques, dossiers, contenus) n’y figurent pas d’elles-mêmes : la commande <code>php Thelia thelia_cms:media:import-catalogue</code> les y copie avec leurs titres, textes alternatifs et étiquettes. Relancée, elle ne copie que les nouvelles. Une copie ne suit pas le catalogue : une image remplacée là-bas est copiée à nouveau.</p>
 </section>
 
+<section id="transfer">
+    <h2>Import / export</h2>
+    <p><strong>CMS &gt; Import / export</strong> met le contenu du site dans un fichier, et fait entrer dans ce site le contenu d’un autre. Il sert à garder une copie du site, ou à partir d’un site existant pour en commencer un nouveau.</p>
+    <h3 id="transfer-export">Exporter le site</h3>
+    <p>Cliquez sur <em>Exporter</em>. Le fichier contient les pages dans toutes les langues, brouillons compris, les gabarits, les composants du site, les menus, les formulaires et les réglages. Les réponses aux formulaires, les scripts tiers et les versions précédentes des pages n’y sont pas.</p>
+    <p>Avec <em>Avec les images et les documents</em>, le fichier est un ZIP qui contient aussi les images et les vidéos utilisées, et les documents joints aux pages. Sans cette case, c’est un fichier JSON léger, pour un site qui a déjà les images.</p>
+    <h3 id="transfer-import">Importer un fichier</h3>
+    <ol>
+        <li>Choisissez le fichier, ZIP ou JSON.</li>
+        <li>Choisissez ce que l’import a le droit de faire :
+            <ul>
+                <li><em>Remplacer ce qui existe déjà ici</em> : les pages à la même adresse, et les menus et formulaires de même code, prennent le contenu du fichier. Sans cette case, l’import ajoute ce qui manque et laisse le reste intact.</li>
+                <li><em>Appliquer les réglages du fichier</em> : le mode du site, la page d’accueil, la page d’erreur et les autres réglages changent aussi.</li>
+                <li><em>Garder le code libre des pages</em>, proposé seulement si votre profil a ce droit : les cadres intégrés sont gardés. À réserver à un fichier de confiance.</li>
+            </ul>
+        </li>
+        <li>Cliquez sur <em>Vérifier le fichier</em>. Rien n’est encore modifié : l’écran montre, pour chaque sorte de contenu, combien seraient ajoutés, remplacés et laissés intacts, puis ce qu’il faut savoir (une image refusée, une page parente absente).</li>
+        <li>Si le résultat convient, cliquez sur <em>Importer</em>. Quand des contenus de ce site vont être remplacés, le navigateur demande de confirmer leur nombre. Le même rapport s’affiche à la fin.</li>
+    </ol>
+    <p>Un fichier vérifié attend une heure, et vous seul le retrouvez ; passé ce délai, envoyez-le de nouveau. Un import qui échoue en cours de route ne laisse rien derrière lui : le site reste comme il était.</p>
+    <p>Importer deux fois le même fichier n’ajoute rien la seconde fois. Une image que le site a déjà est reconnue à son contenu et garde ses textes d’ici.</p>
+    <p>L’écran indique le poids maximal d’un fichier sur ce serveur. Pour un gros site, demandez à la personne qui gère l’hébergement de lancer la commande <code>openstudio_cms:import</code>, qui n’a pas de limite de temps ; avec <code>--dry-run</code>, elle fait la même vérification.</p>
+</section>
+
 <section id="settings">
     <h2>Réglages</h2>
     <p><strong>CMS &gt; Réglages</strong> rassemble les réglages du site :</p>
@@ -465,7 +490,8 @@
         <li>le générateur : demander au générateur d’écrire ou de modifier, droit à part parce que chaque appel est facturé ;</li>
         <li>les menus ; les formulaires et leurs réponses ; les médias ;</li>
         <li>les réglages : mode du site, maintenance, page d’erreur, générateur, gabarits, composants, skills ;</li>
-        <li>le code personnalisé : des cadres intégrés (<code>iframe</code>) dans le contenu publié, et la création de composants.</li>
+        <li>l’import / export : exporter le site, et importer un fichier, ce qui peut remplacer les pages, les menus, les formulaires et les réglages ;</li>
+        <li>le code libre : des cadres intégrés (<code>iframe</code>) dans le contenu publié, et la création de composants.</li>
     </ul>
     <p>Un écran ou un bouton que votre profil n’autorise pas n’est pas proposé.</p>
 </section>
