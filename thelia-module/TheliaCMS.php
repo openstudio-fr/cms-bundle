@@ -16,6 +16,7 @@ namespace TheliaCMS;
 
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemKeys;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\OfferedItemTypes;
@@ -49,6 +50,9 @@ use OpenStudio\CmsBundle\Generation\Tool\PublicWebClient;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Http\SharedPageCache;
+use OpenStudio\CmsBundle\ImportExport\ExportingHost;
+use OpenStudio\CmsBundle\ImportExport\SiteExporter;
+use OpenStudio\CmsBundle\ImportExport\SiteImporter;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
@@ -121,6 +125,7 @@ use TheliaCMS\Address\TheliaPageUrls;
 use TheliaCMS\Catalogue\PropelItemContentRows;
 use TheliaCMS\Catalogue\PropelItemRevisionRows;
 use TheliaCMS\Catalogue\PropelItemTemplateRows;
+use TheliaCMS\Catalogue\TheliaCatalogueItemKeys;
 use TheliaCMS\Catalogue\TheliaCatalogueItemTitles;
 use TheliaCMS\Catalogue\TheliaCatalogueRecords;
 use TheliaCMS\Catalogue\TheliaItemTypes;
@@ -157,6 +162,7 @@ use TheliaCMS\Http\Admin\TheliaAdminAssets;
 use TheliaCMS\Http\SharedCache\CmsSharedCacheContributor;
 use TheliaCMS\Http\SharedCache\CoreSharedCache;
 use TheliaCMS\Http\SharedCache\SharedMaxAgeCapListener;
+use TheliaCMS\ImportExport\TheliaExportingHost;
 use TheliaCMS\Install\HomePageSeeder;
 use TheliaCMS\Install\LegalPagesSeeder;
 use TheliaCMS\Install\MenuSeeder;
@@ -611,6 +617,9 @@ class TheliaCMS extends BaseModule
                 __DIR__.'/Form/SubmissionCheckEvent.php',
                 __DIR__.'/Page/PublishedPage.php',
                 __DIR__.'/Page/PageImage.php',
+                // Same, for the export and the import, in the bundle since 3.5.
+                __DIR__.'/ImportExport/SiteExporter.php',
+                __DIR__.'/ImportExport/SiteImporter.php',
             ])
             ->autowire(true)
             ->autoconfigure(true);
@@ -666,6 +675,13 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias('TheliaCMS\Page\Kind\KindContents', KindContents::class)
             ->public()
             ->deprecate('thelia/cms-module', '3.0', 'The "%alias_id%" service is deprecated, use "'.KindContents::class.'" instead. The alias is removed in 4.0.');
+        // Same for the export and the import of a site, in the bundle since 3.5.
+        $servicesConfigurator->alias('TheliaCMS\ImportExport\SiteExporter', SiteExporter::class)
+            ->public()
+            ->deprecate('thelia/cms-module', '3.5', 'The service "%alias_id%" is deprecated, use "OpenStudio\CmsBundle\ImportExport\SiteExporter" instead.');
+        $servicesConfigurator->alias('TheliaCMS\ImportExport\SiteImporter', SiteImporter::class)
+            ->public()
+            ->deprecate('thelia/cms-module', '3.5', 'The service "%alias_id%" is deprecated, use "OpenStudio\CmsBundle\ImportExport\SiteImporter" instead.');
         $servicesConfigurator->set(ContentKinds::class)
             ->autowire(true)
             ->autoconfigure(true)
@@ -731,6 +747,9 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias(MenuRows::class, PropelMenuRows::class);
         // The records of the shop a document may name, read through the models of the core of Thelia.
         $servicesConfigurator->alias(CatalogueRecords::class, TheliaCatalogueRecords::class);
+        // How an export names the items of the shop, and the version of the module it carries.
+        $servicesConfigurator->alias(CatalogueItemKeys::class, TheliaCatalogueItemKeys::class);
+        $servicesConfigurator->alias(ExportingHost::class, TheliaExportingHost::class);
         // The items of the shop a menu entry points at.
         $servicesConfigurator->alias(CatalogueMenuTargets::class, TheliaCatalogueMenuTargets::class);
         // The names of the items the page drawers list.

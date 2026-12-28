@@ -12,13 +12,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport\Step;
+namespace OpenStudio\CmsBundle\ImportExport\Step;
 
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Settings\Admin\SiteModeHost;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\SiteMode;
-use TheliaCMS\Vitrine\ShowcasePriceDisplay;
 
 /**
  * The settings of a file, the pages they name being the ones just imported.
@@ -27,7 +27,7 @@ final readonly class SettingsStep
 {
     public function __construct(
         private CmsSettings $settings,
-        private ShowcasePriceDisplay $priceDisplay,
+        private SiteModeHost $siteModeHost,
     ) {
     }
 
@@ -46,7 +46,8 @@ final readonly class SettingsStep
 
         $homePageId = $page($settings['home_page'] ?? null);
 
-        $mode = SiteMode::fromStorage($settings['site_mode'] ?? null);
+        // A host that offers no mode keeps its own, as its settings screen does.
+        $mode = $this->siteModeHost->offersSiteMode() ? SiteMode::fromStorage($settings['site_mode'] ?? null) : null;
 
         $this->settings->save(
             $mode,
@@ -58,8 +59,12 @@ final readonly class SettingsStep
             (int) ($settings['http_cache_ttl'] ?? 0),
         );
 
-        $this->priceDisplay->follow($mode);
+        $notice = null === $mode ? null : $this->siteModeHost->followed($mode);
         $this->settings->saveHomePageId($homePageId);
+
+        if (null !== $notice) {
+            $report->warn($notice);
+        }
 
         $report->created('settings');
     }

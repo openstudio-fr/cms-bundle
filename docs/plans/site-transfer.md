@@ -1,6 +1,6 @@
 # Plan: moving a site, on both hosts and from the back office
 
-Status: written 2026-12-28, lot 1 done. Read on `main` at c93fa87d (bundle 1.5.3). To be recorded as ADR 26 when the
+Status: written 2026-12-28, lots 1 and 2 done. Read on `main` at c93fa87d (bundle 1.5.3). To be recorded as ADR 26 when the
 first lot is merged.
 
 ## In short
@@ -118,15 +118,14 @@ which sites are concerned and how to import again.
 The exporter, the importer and the steps move to `src/ImportExport/`, on the existing ports. `Transactions::run()`
 replaces the Propel connection, and the cache purges become effects after the commit.
 
-- Targets of menus: `CatalogueMenuTargets`. Its Thelia adapter does not know the stores, which the import handles today:
-  they are added to it.
+- Targets of menus: `CatalogueMenuTargets`. A menu cannot point at a store, so its Thelia adapter needs nothing more.
 - Showcase mode: `SiteModeHost`.
 - Items of the shop: a new port gives the key of an item and finds an item by its key. On Symfony it finds none, and the
   report names the contents of items left out, as it does today for an unknown item.
 - Version written in the file: given by each host.
 
-The classes that move keep an alias under their former name until the next major version, and are listed in an upgrade
-note. With the same clock and the same version, the export of a given site is the same before and after the move, byte
+`SiteExporter` and `SiteImporter` keep a deprecated alias under their former name until the next major version. The steps
+of the import, which nothing outside called, do not. With the same clock and the same version, the export of a given site is the same before and after the move, byte
 for byte.
 
 ### The ZIP

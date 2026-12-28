@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport\Step;
+namespace OpenStudio\CmsBundle\ImportExport\Step;
 
 /**
  * Values of fields as the file carries them, stored as they are: they are

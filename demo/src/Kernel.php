@@ -24,6 +24,7 @@ use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Liip\ImagineBundle\LiipImagineBundle;
 use OpenStudio\CmsBundle\Address\PageAddresses;
 use OpenStudio\CmsBundle\Address\PageUrls;
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemKeys;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemTitles;
 use OpenStudio\CmsBundle\Catalogue\CatalogueRecords;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
@@ -476,6 +477,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.IconNames::class, IconNames::class)->public();
             $services->alias('test.'.CmsFormWriter::class, CmsFormWriter::class)->public();
             $services->alias('test.'.CmsFormRepository::class, CmsFormRepository::class)->public();
+            $services->alias('test.'.CatalogueItemKeys::class, CatalogueItemKeys::class)->public();
             $services->alias('test.'.CatalogueRecords::class, CatalogueRecords::class)->public();
             $services->alias('test.'.MenuRows::class, MenuRows::class)->public();
             $services->alias('test.'.FormRows::class, FormRows::class)->public();

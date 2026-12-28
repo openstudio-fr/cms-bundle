@@ -12,8 +12,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport\Step;
+namespace OpenStudio\CmsBundle\ImportExport\Step;
 
+use OpenStudio\CmsBundle\Catalogue\CatalogueItemKeys;
 use OpenStudio\CmsBundle\Catalogue\CatalogueItemType;
 use OpenStudio\CmsBundle\Catalogue\Storage\ImportedItemContent;
 use OpenStudio\CmsBundle\Catalogue\Storage\ItemContentRows;
@@ -25,13 +26,9 @@ use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
-use OpenStudio\CmsBundle\ImportExport\Step\ImportedContent;
-use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
-use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Clock;
-use TheliaCMS\Catalogue\CatalogueItemKeys;
 
 /**
  * The documents of the catalogue items, each put on the item its key names here.
@@ -43,7 +40,7 @@ final readonly class CatalogueContentsStep
         private ItemContentRows $itemContents,
         private ItemTemplateRows $itemTemplates,
         private PageTypeRepository $pageTypes,
-        private CatalogueItemKeys $itemKeys = new CatalogueItemKeys(),
+        private CatalogueItemKeys $itemKeys,
     ) {
     }
 
@@ -54,7 +51,7 @@ final readonly class CatalogueContentsStep
      *
      * @param array<int, int> $mediaMap
      */
-    public function import(SiteDocument $document, ImportOptions $options, ImportReport $report, array $mediaMap, ConnectionInterface $connection): void
+    public function import(SiteDocument $document, ImportOptions $options, ImportReport $report, array $mediaMap): void
     {
         foreach ($document->catalogueContents() as $entry) {
             $type = CatalogueItemType::tryFrom((string) ($entry['type'] ?? ''));

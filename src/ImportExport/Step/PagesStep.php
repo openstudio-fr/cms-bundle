@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport\Step;
+namespace OpenStudio\CmsBundle\ImportExport\Step;
 
 use OpenStudio\CmsBundle\Content\Kind\ContentKinds;
 use OpenStudio\CmsBundle\Content\Pipeline\PublishedContentSanitizer;
@@ -20,8 +20,6 @@ use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
-use OpenStudio\CmsBundle\ImportExport\Step\ImportedContent;
-use OpenStudio\CmsBundle\ImportExport\Step\ImportedDate;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
@@ -32,7 +30,6 @@ use OpenStudio\CmsBundle\Page\Storage\PageSearchRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Search\SearchTextExtractor;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
-use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Clock\Clock;
 
 /**
@@ -66,7 +63,6 @@ final readonly class PagesStep
         ImportOptions $options,
         ImportReport $report,
         array $mediaMap,
-        ConnectionInterface $connection,
     ): array {
         $pageIds = [];
         $knownTypes = $this->pageTypes->codes();
@@ -121,7 +117,7 @@ final readonly class PagesStep
                 continue;
             }
 
-            $isModel = !$isKind && $this->taxonomy->isModel($page, $existing?->id, $report, $connection);
+            $isModel = !$isKind && $this->taxonomy->isModel($page, $existing?->id, $report);
             $author = $this->authorship->author();
             $modelColumn = $isModel ? 1 : ($isZone || $isKind ? ContentKinds::MODEL : 0);
             $values = new NewPage(
@@ -130,14 +126,14 @@ final readonly class PagesStep
                 // The model of a type, a hidden content and a zone left over are
                 // never online as pages, whatever the file says.
                 visible: !$isModel && !$isZone && !$isKind && !$demotedZone && ($page['visible'] ?? true) ? 1 : 0,
-                pageType: $this->taxonomy->pageTypeOf($page, $report, $connection, $knownTypes),
+                pageType: $this->taxonomy->pageTypeOf($page, $report, $knownTypes),
                 model: $modelColumn,
                 contentKind: $isZone || $isKind ? $kindCode : null,
                 // A file written before the setting existed keeps what the page has, or the band.
                 titleBand: \array_key_exists('title_band', $page) ? (($page['title_band'] ?? true) ? 1 : 0) : ($existing->titleBand ?? 1),
                 fields: ImportedFields::json($page['fields'] ?? null),
                 imageId: $this->mappedImage($page['image_id'] ?? null, $mediaMap),
-                tagId: $this->taxonomy->tagIdOf($page, $report, $connection),
+                tagId: $this->taxonomy->tagIdOf($page, $report),
                 publishAt: ImportedDate::parse($page['publish_at'] ?? null),
                 unpublishAt: ImportedDate::parse($page['unpublish_at'] ?? null),
                 createdBy: $author,

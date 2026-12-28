@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport\Step;
+namespace OpenStudio\CmsBundle\ImportExport\Step;
 
 use OpenStudio\CmsBundle\Form\FieldChoices;
 use OpenStudio\CmsBundle\Form\FormCode;
@@ -26,7 +26,6 @@ use OpenStudio\CmsBundle\Form\Storage\FormValues;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
-use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * The forms of a file, with their fields.
@@ -46,7 +45,6 @@ final readonly class FormsStep
         ImportOptions $options,
         ImportReport $report,
         array $pageIds,
-        ConnectionInterface $connection,
     ): void {
         foreach ($document->forms() as $form) {
             $code = trim((string) ($form['code'] ?? ''));

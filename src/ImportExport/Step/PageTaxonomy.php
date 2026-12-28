@@ -12,7 +12,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport\Step;
+namespace OpenStudio\CmsBundle\ImportExport\Step;
 
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\Page\PageTagColor;
@@ -21,7 +21,6 @@ use OpenStudio\CmsBundle\Page\PageTagWriter;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\PageTypeWriter;
-use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * The type, the model status and the tag of an imported page.
@@ -42,7 +41,7 @@ final readonly class PageTaxonomy
      *
      * @param array<string, mixed> $page
      */
-    public function isModel(array $page, ?int $existingId, ImportReport $report, ConnectionInterface $connection): bool
+    public function isModel(array $page, ?int $existingId, ImportReport $report): bool
     {
         if (true !== ($page['model'] ?? false)) {
             return false;
@@ -72,7 +71,7 @@ final readonly class PageTaxonomy
      * @param array<string, mixed> $page
      * @param list<string>|null    $knownTypes the codes of the site, completed as types are created
      */
-    public function pageTypeOf(array $page, ImportReport $report, ConnectionInterface $connection, ?array &$knownTypes = null): string
+    public function pageTypeOf(array $page, ImportReport $report, ?array &$knownTypes = null): string
     {
         $raw = $page['page_type'] ?? $page['layout'] ?? PageTypeCode::DEFAULT;
         $code = \is_string($raw) ? $raw : '';
@@ -106,7 +105,7 @@ final readonly class PageTaxonomy
      *
      * @param array<string, mixed> $page
      */
-    public function tagIdOf(array $page, ImportReport $report, ConnectionInterface $connection): ?int
+    public function tagIdOf(array $page, ImportReport $report): ?int
     {
         $raw = $page['tag'] ?? null;
 
