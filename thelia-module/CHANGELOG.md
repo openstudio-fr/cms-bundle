@@ -19,6 +19,8 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - A screen "Import / export" under CMS: the site as a ZIP or as a JSON file, and the import of a file in two steps, its check,
   which changes nothing, then the import. A new right opens it, "CMS: import / export" (view exports, update imports), closed for
   every profile until you open it.
+- The report of an import, and the reason a file is refused, are read on the screen in the language of the back office, in French
+  and in English. The commands stay in English.
 - The update adds the table `cms_imported_media`.
 
 ### Changed

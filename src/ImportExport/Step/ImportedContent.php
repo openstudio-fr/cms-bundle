@@ -25,6 +25,7 @@ use OpenStudio\CmsBundle\ImportExport\DocumentMedia;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\MediaReferences;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 
 /**
  * The markup and the documents of a file, checked as the site checks its own.
@@ -45,9 +46,10 @@ final readonly class ImportedContent
      * shown by the preview, the published version by the front, and both
      * would otherwise carry whatever the file was edited to hold.
      *
-     * @param array<int, int> $mediaMap
+     * @param array<int, int>  $mediaMap
+     * @param TranslatableText $where    what the markup is of, which starts the sentences of the report
      */
-    public function html(mixed $html, array $mediaMap, ImportOptions $options, ImportReport $report, string $where): ?string
+    public function html(mixed $html, array $mediaMap, ImportOptions $options, ImportReport $report, TranslatableText $where): ?string
     {
         if (!\is_string($html)) {
             return null;
@@ -62,11 +64,11 @@ final readonly class ImportedContent
 
         $removedEmbeds = $this->sanitizer->customCodeCount($remapped) - $this->sanitizer->customCodeCount($filtered);
 
-        $report->warn(\sprintf(
-            '%s was filtered: it held markup a page may not publish%s.',
-            $where,
-            $removedEmbeds > 0 ? \sprintf(', among which %d element(s) of custom code, which an import keeps only when it is allowed custom code', $removedEmbeds) : '',
-        ));
+        if ($removedEmbeds > 0) {
+            $report->warn('%s was filtered: it held markup a page may not publish, among which %d element(s) of custom code, which an import keeps only when it is allowed custom code.', $where, $removedEmbeds);
+        } else {
+            $report->warn('%s was filtered: it held markup a page may not publish.', $where);
+        }
 
         return $filtered;
     }
@@ -83,9 +85,10 @@ final readonly class ImportedContent
      * One this site does not have is emptied, even where the component asks
      * for one: the page keeps its document, and the editor chooses another.
      *
-     * @param array<int, int> $mediaMap
+     * @param array<int, int>  $mediaMap
+     * @param TranslatableText $where    what the document is of, which starts the sentences of the report
      */
-    public function document(mixed $json, array $mediaMap, ImportReport $report, string $where): ?string
+    public function document(mixed $json, array $mediaMap, ImportReport $report, TranslatableText $where): ?string
     {
         if (!\is_string($json)) {
             return null;
@@ -114,7 +117,7 @@ final readonly class ImportedContent
                 $document = $this->documentValidator->validate($document);
             }
         } catch (InvalidDocumentException $exception) {
-            $report->warn(\sprintf('%s was imported without its document, which this site does not accept: %s', $where, implode(' ', $exception->problems)));
+            $report->warn('%s was imported without its document, which this site does not accept: %s', $where, TranslatableText::sentences($exception->texts));
 
             return null;
         }
@@ -123,7 +126,7 @@ final readonly class ImportedContent
         [$remapped, $missing] = $this->documentMedia->remap($document, $mediaMap);
 
         if ([] !== $missing) {
-            $report->warn(\sprintf('%s shows %d image(s) or video(s) this site does not have: they were taken out of its sections, and others are to be chosen on the content screen.', $where, \count($missing)));
+            $report->warn('%s shows %d image(s) or video(s) this site does not have: they were taken out of its sections, and others are to be chosen on the content screen.', $where, \count($missing));
         }
 
         return $this->media->remap($remapped->toJson(), $mediaMap);

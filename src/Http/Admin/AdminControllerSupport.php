@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Http\Admin;
 
 use OpenStudio\CmsBundle\Locale\EditedLocale;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Locale\TranslationDomain;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
@@ -46,11 +47,11 @@ final readonly class AdminControllerSupport
     }
 
     /**
-     * @param array<string, mixed> $parameters
+     * @param array<string, mixed> $parameters those of a string; a text holds its own
      */
-    public function translate(string $message, array $parameters = []): string
+    public function translate(string|TranslatableText $message, array $parameters = []): string
     {
-        return $this->translator->trans($message, $parameters, TranslationDomain::NAME);
+        return $message instanceof TranslatableText ? $message->trans($this->translator) : $this->translator->trans($message, $parameters, TranslationDomain::NAME);
     }
 
     /** The language the back office is shown in, for whoever reads the screen. */
@@ -119,7 +120,7 @@ final readonly class AdminControllerSupport
     }
 
     /**
-     * @param array<string, mixed> $parameters
+     * @param array<string, mixed> $parameters those of a string; a text holds its own
      * @param string|null          $fragment   the anchor of the screen to open, without its "#"
      */
     public function redirect(string $route, array $parameters = [], ?string $fragment = null): RedirectResponse
@@ -133,7 +134,7 @@ final readonly class AdminControllerSupport
      * Back to a screen in the language the editor was working in.
      *
      * @param string               $locale     the locale of the edited language, as the host resolved it
-     * @param array<string, mixed> $parameters
+     * @param array<string, mixed> $parameters those of a string; a text holds its own
      */
     public function redirectInLanguage(string $route, string $locale, array $parameters = [], ?string $fragment = null): RedirectResponse
     {

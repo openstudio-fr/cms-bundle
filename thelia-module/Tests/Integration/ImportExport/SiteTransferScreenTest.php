@@ -134,6 +134,11 @@ final class SiteTransferScreenTest extends AdminScreenTestCase
         $this->logInAs((new FixtureFactory($this->getPropelConnection()))->restrictedAdmin($grants));
     }
 
+    protected function readInFrench(): void
+    {
+        $this->screen('/admin/cms/transfer?lang=fr_FR');
+    }
+
     protected function beginActivityLog(): void
     {
         $this->writeOnTheSite('DELETE FROM admin_log WHERE id > '.$this->last['admin_log']);

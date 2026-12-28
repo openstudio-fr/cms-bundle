@@ -34,7 +34,7 @@ final class InvalidSiteComponentException extends \InvalidArgumentException
      * @param list<string|TranslatableText> $texts
      */
     private function __construct(
-        private readonly array $texts,
+        public readonly array $texts,
     ) {
         $this->problems = array_map(strval(...), $texts);
 

@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Generation\Brief;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\InvalidFieldsException;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
@@ -57,7 +58,7 @@ final readonly class PageTypesStep
             try {
                 $fields = FieldDefinitions::fromArray(\is_array($row['fields'] ?? null) ? $row['fields'] : []);
             } catch (InvalidFieldsException $exception) {
-                $report->warn(\sprintf('The fields of the page type "%s" were left out: %s', $code, $exception->getMessage()));
+                $report->warn('The fields of the page type "%s" were left out: %s', $code, TranslatableText::sentences($exception->texts));
                 $fields = FieldDefinitions::none();
             }
 
@@ -66,11 +67,11 @@ final readonly class PageTypesStep
 
             if ($current->isTemplate()) {
                 if ($current->fields()->toArray() !== $fields->toArray()) {
-                    $report->warn(\sprintf('Page type "%s" already has fields on this site: they were kept, and the ones of the file left out.', $code));
+                    $report->warn('Page type "%s" already has fields on this site: they were kept, and the ones of the file left out.', $code);
                 }
 
                 if (isset($row['applies_to']) && $current->targets()->toArray() !== $targets->toArray()) {
-                    $report->warn(\sprintf('Page type "%s" does not apply to the same contents on this site: its own choice was kept, and the one of the file left out.', $code));
+                    $report->warn('Page type "%s" does not apply to the same contents on this site: its own choice was kept, and the one of the file left out.', $code);
                 }
 
                 continue;

@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\MediaEntry;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\ImportExport\Storage\ImportedMediaRows;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Media\Admin\CmsMediaWriter;
 use OpenStudio\CmsBundle\Media\Admin\MediaRefusedException;
 use OpenStudio\CmsBundle\Media\CmsMediaLibrary;
@@ -64,7 +65,7 @@ final readonly class MediaStep
 
                     continue;
                 } catch (FileRefusedException|MediaRefusedException $exception) {
-                    $report->warn(\sprintf('The image or video "%s" was left out: %s', $entry->fileName, $exception->getMessage()));
+                    $report->warn('The image or video "%s" was left out: %s', $entry->fileName, TranslatableText::of($exception->refusal->message()));
                 }
             }
 
@@ -82,10 +83,10 @@ final readonly class MediaStep
         }
 
         if ([] !== $missing) {
-            $report->warn(\sprintf(
+            $report->warn(
                 'These images are not in the media library of this site, and the content pointing at them shows a broken image until others are chosen: %s',
                 implode(', ', $missing),
-            ));
+            );
         }
 
         return $map;

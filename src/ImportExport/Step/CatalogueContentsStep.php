@@ -26,6 +26,7 @@ use OpenStudio\CmsBundle\Generation\ProvenanceNormalizer;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Page\PageTypeCode;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use Symfony\Component\Clock\Clock;
@@ -59,11 +60,11 @@ final readonly class CatalogueContentsStep
             $id = null === $type ? null : $this->itemKeys->find($type, $key);
 
             if (null === $type || null === $id) {
-                $report->warn(\sprintf(
-                    'The CMS content of the %s %s was left out: this site has no such item.',
-                    (string) ($entry['type'] ?? '?'),
+                $report->warn(
+                    'The CMS content %s %s was left out: this site has no such item.',
+                    self::ofTheItem((string) ($entry['type'] ?? '?')),
                     self::describeKey($key),
-                ));
+                );
                 $report->skipped('catalogue contents');
 
                 continue;
@@ -90,11 +91,12 @@ final readonly class CatalogueContentsStep
                 }
 
                 $locale = (string) $locale;
-                $where = \sprintf('the CMS content of the %s %s in %s', $type->value, self::describeKey($key), $locale);
-                $draftDocument = $this->content->document($content['draft_document'] ?? null, $mediaMap, $report, 'The draft of '.$where);
-                $draftHtml = $this->content->html($content['draft_html'] ?? null, $mediaMap, $options, $report, 'The draft of '.$where);
-                $publishedDocument = $this->content->document($content['published_document'] ?? null, $mediaMap, $report, 'The published version of '.$where);
-                $publishedHtml = $this->content->html($content['published_html'] ?? null, $mediaMap, $options, $report, 'The published version of '.$where);
+                $draft = TranslatableText::of('The draft of the CMS content %s %s in %s', self::ofTheItem($type->value), self::describeKey($key), $locale);
+                $publishedVersion = TranslatableText::of('The published version of the CMS content %s %s in %s', self::ofTheItem($type->value), self::describeKey($key), $locale);
+                $draftDocument = $this->content->document($content['draft_document'] ?? null, $mediaMap, $report, $draft);
+                $draftHtml = $this->content->html($content['draft_html'] ?? null, $mediaMap, $options, $report, $draft);
+                $publishedDocument = $this->content->document($content['published_document'] ?? null, $mediaMap, $report, $publishedVersion);
+                $publishedHtml = $this->content->html($content['published_html'] ?? null, $mediaMap, $options, $report, $publishedVersion);
                 $publishedAt = ImportedDate::parse($content['published_at'] ?? null);
 
                 // A draft replaced moves its version (the storage does it): a screen open on the one it
@@ -130,12 +132,12 @@ final readonly class CatalogueContentsStep
         }
 
         if (!\is_string($template) || PageTypeCode::DEFAULT === $template || !$this->pageTypes->exists($template)) {
-            $report->warn(\sprintf(
-                'The page template "%s" of the %s %s was left out: this site has no such template.',
+            $report->warn(
+                'The page template "%s" %s %s was left out: this site has no such template.',
                 \is_string($template) ? $template : '?',
-                $type->value,
+                self::ofTheItem($type->value),
                 self::describeKey($key),
-            ));
+            );
             $report->skipped('catalogue templates');
 
             return;
@@ -183,14 +185,27 @@ final readonly class CatalogueContentsStep
     /**
      * @param array<string, mixed> $key
      */
-    private static function describeKey(array $key): string
+    private static function describeKey(array $key): TranslatableText
     {
         if (\is_string($key['reference'] ?? null) && '' !== $key['reference']) {
-            return \sprintf('with the reference "%s"', $key['reference']);
+            return TranslatableText::of('with the reference "%s"', $key['reference']);
         }
 
         $urls = \is_array($key['urls'] ?? null) ? array_filter($key['urls'], 'is_string') : [];
 
-        return [] === $urls ? 'with no reference nor address' : \sprintf('at "%s"', reset($urls));
+        return [] === $urls ? TranslatableText::of('with no reference nor address') : TranslatableText::of('at "%s"', reset($urls));
+    }
+
+    /** One wording per type, so a language can agree it; the type itself for one this version does not know. */
+    private static function ofTheItem(string $type): TranslatableText
+    {
+        return match (CatalogueItemType::tryFrom($type)) {
+            CatalogueItemType::Product => TranslatableText::of('of the product'),
+            CatalogueItemType::Category => TranslatableText::of('of the category'),
+            CatalogueItemType::Content => TranslatableText::of('of the content'),
+            CatalogueItemType::Folder => TranslatableText::of('of the folder'),
+            CatalogueItemType::Dealer => TranslatableText::of('of the dealer'),
+            null => TranslatableText::of('of the %s', $type),
+        };
     }
 }

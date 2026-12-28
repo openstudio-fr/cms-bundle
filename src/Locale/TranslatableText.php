@@ -41,6 +41,39 @@ final readonly class TranslatableText implements TranslatableInterface, \Stringa
         return new self($template, array_values($values));
     }
 
+    /**
+     * Several sentences read one after the other.
+     *
+     * @param list<string|self> $sentences a string is a sentence without values
+     */
+    public static function sentences(array $sentences): self
+    {
+        $texts = array_map(static fn (string|self $sentence): self => $sentence instanceof self ? $sentence : self::of($sentence), $sentences);
+
+        return 1 === \count($texts) ? $texts[0] : new self(implode(' ', array_fill(0, \count($texts), '%s')), $texts);
+    }
+
+    /**
+     * What `fromArray()` reads back, for a sentence kept until someone reads it, in a language not known yet.
+     *
+     * @return array{template: string, values: list<mixed>}
+     */
+    public function toArray(): array
+    {
+        return [
+            'template' => $this->template,
+            'values' => array_map(static fn (string|int|float|self $value): string|int|float|array => $value instanceof self ? $value->toArray() : $value, $this->values),
+        ];
+    }
+
+    /**
+     * @param array{template: string, values: list<mixed>} $text
+     */
+    public static function fromArray(array $text): self
+    {
+        return new self($text['template'], array_map(static fn (mixed $value): string|int|float|self => \is_array($value) ? self::fromArray($value) : $value, $text['values']));
+    }
+
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
         return $this->fill(

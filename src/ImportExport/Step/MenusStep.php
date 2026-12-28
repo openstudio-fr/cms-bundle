@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\Locale\Languages;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Menu\CatalogueMenuTargets;
 use OpenStudio\CmsBundle\Menu\MenuTargetType;
 use OpenStudio\CmsBundle\Menu\Storage\MenuEntryValues;
@@ -63,7 +64,7 @@ final readonly class MenusStep
 
             if (StoredMenu::SHARED !== $menuLocale) {
                 if (null === $this->languages->find($menuLocale)) {
-                    $report->warn(\sprintf('The menu "%s" of the language %s was left out: this site has no such language.', $code, $menuLocale));
+                    $report->warn('The menu "%s" of the language %s was left out: this site has no such language.', $code, $menuLocale);
                     $report->skipped('menus');
 
                     continue;
@@ -72,7 +73,7 @@ final readonly class MenusStep
                 // Nothing on this site would list it, and nothing would remove
                 // it with the menu of its code.
                 if (null === $this->rows->menuOf($code, StoredMenu::SHARED)) {
-                    $report->warn(\sprintf('The menu "%s" of the language %s was left out: neither the file nor this site has the shared menu of that code.', $code, $menuLocale));
+                    $report->warn('The menu "%s" of the language %s was left out: neither the file nor this site has the shared menu of that code.', $code, $menuLocale);
                     $report->skipped('menus');
 
                     continue;
@@ -161,7 +162,7 @@ final readonly class MenusStep
         $kept = array_values(array_diff($this->rows->detachedLocales($code), $inFile));
 
         if ([] !== $kept) {
-            $report->warn(\sprintf('The shared menu "%s" was replaced, but the language(s) %s keep a menu of their own that the file does not carry.', $code, implode(', ', $kept)));
+            $report->warn('The shared menu "%s" was replaced, but the language(s) %s keep a menu of their own that the file does not carry.', $code, implode(', ', $kept));
         }
     }
 
@@ -190,17 +191,17 @@ final readonly class MenusStep
             // The entry is kept either way: the menu screen lists it with the
             // reason it is not shown, and the item may be created afterwards.
             if (null !== $rawId && !$this->hasTarget($targetType, (int) $rawId)) {
-                $report->warn(\sprintf(
-                    'A menu entry points at a %s of the catalogue by its number (%d), which this site does not have: the entry was kept, and the menu screen lists it as having no target.',
-                    $targetType,
+                $report->warn(
+                    'A menu entry points at %s of the catalogue by its number (%d), which this site does not have: the entry was kept, and the menu screen lists it as having no target.',
+                    self::anItem($targetType),
                     (int) $rawId,
-                ));
+                );
             } elseif (null !== $rawId) {
-                $report->warn(\sprintf(
-                    'A menu entry points at a %s of the catalogue by its number (%d): check that it is the right one on this site.',
-                    $targetType,
+                $report->warn(
+                    'A menu entry points at %s of the catalogue by its number (%d): check that it is the right one on this site.',
+                    self::anItem($targetType),
                     (int) $rawId,
-                ));
+                );
             }
 
             return null !== $rawId ? (int) $rawId : null;
@@ -215,7 +216,7 @@ final readonly class MenusStep
         $pageId = $pageIds[(string) $uid] ?? null;
 
         if (null === $pageId) {
-            $report->warn(\sprintf('A menu entry points at page "%s", which is not in the file: the entry was left out.', (string) $uid));
+            $report->warn('A menu entry points at page "%s", which is not in the file: the entry was left out.', (string) $uid);
         }
 
         return $pageId;
@@ -231,6 +232,18 @@ final readonly class MenusStep
         return match ($type) {
             MenuTargetType::Content, MenuTargetType::Folder, MenuTargetType::Category, MenuTargetType::Product => null !== $this->catalogue->find($type, $id, $this->languages->default()->locale),
             default => true,
+        };
+    }
+
+    /** One wording per type, so a language can agree it; the type itself for one this version does not know. */
+    private static function anItem(string $targetType): TranslatableText
+    {
+        return match (MenuTargetType::tryFrom($targetType)) {
+            MenuTargetType::Product => TranslatableText::of('a product'),
+            MenuTargetType::Category => TranslatableText::of('a category'),
+            MenuTargetType::Content => TranslatableText::of('a content'),
+            MenuTargetType::Folder => TranslatableText::of('a folder'),
+            default => TranslatableText::of('a %s', $targetType),
         };
     }
 }

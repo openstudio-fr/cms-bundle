@@ -24,6 +24,8 @@ use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
 use OpenStudio\CmsBundle\ImportExport\SiteExporter;
 use OpenStudio\CmsBundle\ImportExport\SiteImporter;
+use OpenStudio\CmsBundle\ImportExport\UnreadableExportException;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Security\AccessLevel;
 use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\CmsResources;
@@ -209,16 +211,12 @@ final readonly class SiteTransferController
         $archive = null;
 
         try {
-            try {
-                $archive = SiteArchives::isArchive($transfer->path) ? $this->archives->open($transfer->path) : null;
-                $document = $archive?->document() ?? SiteDocument::fromJson((string) file_get_contents($transfer->path));
-            } catch (\InvalidArgumentException $exception) {
-                throw new ArchiveRefusedException($exception->getMessage(), 0, $exception);
-            }
+            $archive = SiteArchives::isArchive($transfer->path) ? $this->archives->open($transfer->path) : null;
+            $document = $archive?->document() ?? SiteDocument::fromJson((string) file_get_contents($transfer->path));
 
             return $run($document, $transfer->options, $archive);
-        } catch (ArchiveRefusedException $exception) {
-            $this->flash($request, 'danger', $exception->getMessage());
+        } catch (ArchiveRefusedException|UnreadableExportException $exception) {
+            $this->flash($request, 'danger', $exception->text);
         } catch (\Throwable $throwable) {
             $this->logger->error('The import of a site failed: nothing was changed.', ['file' => $transfer->name, 'exception' => $throwable]);
             $this->flash($request, 'danger', 'Something in this file stops the import: nothing was changed on this site. The log of the server says what.');
@@ -271,7 +269,7 @@ final readonly class SiteTransferController
         }
     }
 
-    private function flash(Request $request, string $type, string $message): void
+    private function flash(Request $request, string $type, string|TranslatableText $message): void
     {
         $this->support->flash($request, $type, $this->support->translate($message));
     }

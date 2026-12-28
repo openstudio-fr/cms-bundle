@@ -18,6 +18,8 @@ use App\Tests\Admin\ScreenHost;
 use OpenStudio\CmsBundle\Symfony\Security\CmsAttributes;
 use OpenStudio\CmsBundle\Tests\Contract\ImportExport\SiteTransferScreenContract;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
@@ -69,6 +71,16 @@ final class SiteTransferScreenTest extends WebTestCase
         ][implode(',', $roles)];
 
         $this->client->loginUser(new InMemoryUser($name, $password, $roles), 'main');
+    }
+
+    protected function readInFrench(): void
+    {
+        // The same kernel answers from now on: a new one would not have the listener.
+        $this->client->disableReboot();
+        // Before the translator takes the language of the request.
+        $this->client->getContainer()->get('event_dispatcher')->addListener(KernelEvents::REQUEST, static function (RequestEvent $event): void {
+            $event->getRequest()->setLocale('fr_FR');
+        }, 50);
     }
 
     protected function transferDirectory(): string

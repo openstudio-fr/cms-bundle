@@ -21,6 +21,7 @@ use OpenStudio\CmsBundle\ImportExport\Archive\ReceivedFiles;
 use OpenStudio\CmsBundle\ImportExport\ImportOptions;
 use OpenStudio\CmsBundle\ImportExport\ImportReport;
 use OpenStudio\CmsBundle\ImportExport\SiteDocument;
+use OpenStudio\CmsBundle\Locale\TranslatableText;
 use OpenStudio\CmsBundle\Page\PageAuthorship;
 use OpenStudio\CmsBundle\Page\PageTypeRepository;
 use OpenStudio\CmsBundle\Page\Storage\ImportedPageContent;
@@ -89,7 +90,7 @@ final readonly class PagesStep
             // A kind no active module declares has no screen to be written on:
             // its content would sit in the database, shown nowhere.
             if ($isKind && !$this->kinds->has((string) $kindCode)) {
-                $report->warn(\sprintf('Page "%s" is a content of the kind "%s", which no active module declares: it was not imported.', $uid, $kindCode));
+                $report->warn('Page "%s" is a content of the kind "%s", which no active module declares: it was not imported.', $uid, $kindCode);
                 $report->skipped('pages');
 
                 continue;
@@ -98,7 +99,7 @@ final readonly class PagesStep
             // The site has one zone: a second in the file comes in as an
             // ordinary draft page, as a second model does.
             if ($isZone && $zoneImported) {
-                $report->warn(\sprintf('Page "%s" is a header zone, and the file holds another one: it was imported as an ordinary draft page.', $uid));
+                $report->warn('Page "%s" is a header zone, and the file holds another one: it was imported as an ordinary draft page.', $uid);
                 $isZone = false;
                 $demotedZone = true;
             }
@@ -216,13 +217,14 @@ final readonly class PagesStep
         foreach ($contents as $locale => $content) {
             $locale = (string) $locale;
             $title = (string) $this->pages->textsIn($pageId, $locale)->title;
-            $where = \sprintf('page "%s" in %s', $title, $locale);
+            $draft = TranslatableText::of('The draft of page "%s" in %s', $title, $locale);
+            $publishedVersion = TranslatableText::of('The published version of page "%s" in %s', $title, $locale);
 
             // The model of a type is never published: a version the file
             // gives it, edited by hand or written elsewhere, is left out.
             // Nor is a zone left over, imported as a draft page.
             $published = $withoutPublished || 1 === $pageModel ? [] : $content;
-            $publishedHtml = $this->content->html($published['published_html'] ?? null, $mediaMap, $options, $report, 'The published version of '.$where);
+            $publishedHtml = $this->content->html($published['published_html'] ?? null, $mediaMap, $options, $report, $publishedVersion);
             $publishedAt = ImportedDate::parse($published['published_at'] ?? null);
 
             // A draft replaced moves its version (the storage does it): a screen open on the one it
@@ -231,10 +233,10 @@ final readonly class PagesStep
             // against the publication date: it is the one the file carries, or the publication, or now,
             // else every page of a restored site asks to be published again.
             $this->contents->overwrite($pageId, $locale, new ImportedPageContent(
-                $this->content->document($content['draft_document'] ?? null, $mediaMap, $report, 'The draft of '.$where),
-                $this->content->html($content['draft_html'] ?? null, $mediaMap, $options, $report, 'The draft of '.$where),
+                $this->content->document($content['draft_document'] ?? null, $mediaMap, $report, $draft),
+                $this->content->html($content['draft_html'] ?? null, $mediaMap, $options, $report, $draft),
                 ProvenanceNormalizer::normalize($content['draft_provenance'] ?? null),
-                $this->content->document($published['published_document'] ?? null, $mediaMap, $report, 'The published version of '.$where),
+                $this->content->document($published['published_document'] ?? null, $mediaMap, $report, $publishedVersion),
                 $publishedHtml,
                 ProvenanceNormalizer::normalize($published['published_provenance'] ?? null),
                 $publishedAt,

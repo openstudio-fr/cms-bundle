@@ -66,6 +66,9 @@ trait SiteTransferScreenContract
      */
     abstract protected function signInWithRights(array $rights): void;
 
+    /** The next screens are read in French, by the same administrator. */
+    abstract protected function readInFrench(): void;
+
     abstract protected function beginActivityLog(): void;
 
     /** @return list<array{action: string, message: string, resource: string}> */
@@ -186,6 +189,34 @@ trait SiteTransferScreenContract
         }
 
         self::assertSame(0, $this->pagesNamed('Page avant la panne'));
+    }
+
+    public function testTheReportAndTheRefusalsAreInTheLanguageOfWhoReadsThem(): void
+    {
+        $page = $this->pageOfAFile('Page à lire', '<p>Bonjour</p><iframe src="https://example.com"></iframe>');
+        $this->check($this->jsonFile(['pages' => [$page], 'blocks' => [['code' => 'a']]]));
+        $location = $this->lastLocation();
+        $locale = (string) array_key_first($page['translations']);
+
+        $english = $this->followTheRedirect()->filterXPath('//*[@data-testid="cms-transfer-warnings"]')->text();
+        self::assertStringContainsString('This file holds 1 block(s), which this version of the module no longer has: they were left out.', $english);
+        self::assertStringContainsString('The draft of page "Page à lire" in '.$locale.' was filtered: it held markup a page may not publish, among which 1 element(s) of custom code', $english);
+
+        // The same report, written down while the screen was in English.
+        $this->readInFrench();
+        $french = $this->openScreen((string) parse_url($location, \PHP_URL_PATH))->filterXPath('//*[@data-testid="cms-transfer-warnings"]')->text();
+        self::assertStringContainsString('Ce fichier contient 1 bloc(s), que cette version du module n’a plus : ils ont été laissés de côté.', $french);
+        self::assertStringContainsString('Le brouillon de la page « Page à lire » en '.$locale.' : contenu filtré', $french);
+        self::assertStringNotContainsString('left out', $french);
+
+        foreach ([
+            'Ce fichier n’est pas un export du CMS : il déclare le format « something-else ».' => '{"format": "something-else"}',
+            'Ce fichier n’est pas un JSON valide : ' => 'Bonjour',
+            'Ce fichier n’est pas un ZIP lisible.' => "PK\x03\x04 broken",
+        ] as $sentence => $content) {
+            $this->check($this->uploaded($content));
+            self::assertStringContainsString($sentence, $this->followTheRedirect()->filterXPath('//main//*[@role="alert"]')->text());
+        }
     }
 
     public function testNoFileOrOneTooLargeIsSaidSo(): void

@@ -53,7 +53,7 @@ final readonly class PageTaxonomy
             return true;
         }
 
-        $report->warn(\sprintf('Page "%s" is the model of its type, which already has one here: it was imported as an ordinary page.', (string) ($page['uid'] ?? '')));
+        $report->warn('Page "%s" is the model of its type, which already has one here: it was imported as an ordinary page.', (string) ($page['uid'] ?? ''));
 
         return false;
     }
@@ -89,7 +89,7 @@ final readonly class PageTaxonomy
         if (!\in_array($code, $knownTypes, true)) {
             $this->pageTypeWriter->add($code);
             $knownTypes[] = $code;
-            $report->warn(\sprintf('Page type "%s" did not exist on this site: it was created.', $code));
+            $report->warn('Page type "%s" did not exist on this site: it was created.', $code);
         }
 
         return $code;
@@ -139,7 +139,7 @@ final readonly class PageTaxonomy
         $color = \is_string($raw) ? PageTagColor::fromStored($raw, \is_string($rawText) ? $rawText : null) : null;
 
         if (null === $color) {
-            $report->warn(\sprintf('The tag "%s" was imported without its color, which is not the code of a color.', $name));
+            $report->warn('The tag "%s" was imported without its color, which is not the code of a color.', $name);
         }
 
         return $color;
