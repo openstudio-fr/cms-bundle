@@ -53,6 +53,14 @@ final readonly class SiteComponent
         return new self($this->code, $this->label, $this->description, $this->props, $this->sample, $this->template, $this->css, $provenance);
     }
 
+    /**
+     * @param array<string, mixed> $sample
+     */
+    public function withSample(array $sample): self
+    {
+        return new self($this->code, $this->label, $this->description, $this->props, $sample, $this->template, $this->css, $this->provenance);
+    }
+
     public function name(): string
     {
         return self::PREFIX.$this->code;

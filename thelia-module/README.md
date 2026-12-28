@@ -1899,9 +1899,13 @@ snippets, because they carry the measurement accounts of one site and importing
 them elsewhere would send that site's traffic into them. Revisions, because they
 are the history of one site rather than its content.
 
-Images travel as file names. Upload them to the media library of the other site
-first, under the same names, and the import points the content at them; whatever
-is missing is named in the report rather than left as a silent hole.
+Images and videos travel as file names, and the files stay behind. The import
+points the content at the image that has the same file name here. The media
+library names every file it receives itself, so uploading a picture again on
+another site gives it another name: the images are found on the site the file
+came from and on a copy of its database and of its library, and nowhere else.
+Elsewhere, the report names the missing images, the sections that showed them
+are emptied of them, and you choose others on the content screen.
 
 An import leaves alone whatever is already there: a page at the same address, a
 menu, a form or a component carrying the same code. It counts them and says so.
