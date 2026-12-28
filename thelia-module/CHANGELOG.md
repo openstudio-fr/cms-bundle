@@ -10,8 +10,10 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 ### Changed
 
 - The export and the import of a site are in the bundle. `TheliaCMS\ImportExport\SiteExporter` and `SiteImporter` are deprecated
-  aliases of `OpenStudio\CmsBundle\ImportExport\SiteExporter` and `SiteImporter`, removed in 4.0. The commands and the format of
-  the file are the same.
+  aliases of `OpenStudio\CmsBundle\ImportExport\SiteExporter` and `SiteImporter`, removed in 4.0. The format of the file is the
+  same.
+- The two commands are `openstudio_cms:export` and `openstudio_cms:import`. `thelia_cms:export` and `thelia_cms:import` still
+  answer.
 - `thelia_cms:import --with-settings` of a site in showcase mode creates the "Editor" profile when it is missing, as saving the
   settings screen does, and says so in the report.
 
