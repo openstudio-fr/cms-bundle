@@ -50,7 +50,9 @@ use OpenStudio\CmsBundle\Generation\Tool\PublicWebClient;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Http\Admin\AdminAssets;
 use OpenStudio\CmsBundle\Http\SharedPageCache;
+use OpenStudio\CmsBundle\ImportExport\ExportCommand;
 use OpenStudio\CmsBundle\ImportExport\ExportingHost;
+use OpenStudio\CmsBundle\ImportExport\ImportCommand;
 use OpenStudio\CmsBundle\ImportExport\SiteExporter;
 use OpenStudio\CmsBundle\ImportExport\SiteImporter;
 use OpenStudio\CmsBundle\Locale\LanguageAlternates;
@@ -682,6 +684,9 @@ class TheliaCMS extends BaseModule
         $servicesConfigurator->alias('TheliaCMS\ImportExport\SiteImporter', SiteImporter::class)
             ->public()
             ->deprecate('thelia/cms-module', '3.5', 'The service "%alias_id%" is deprecated, use "OpenStudio\CmsBundle\ImportExport\SiteImporter" instead.');
+        // The names the two commands had before they moved to the bundle: the scripts of the shops call them.
+        $servicesConfigurator->set(ExportCommand::class)->autowire(true)->autoconfigure(true)->tag('console.command', ['command' => 'thelia_cms:export']);
+        $servicesConfigurator->set(ImportCommand::class)->autowire(true)->autoconfigure(true)->tag('console.command', ['command' => 'thelia_cms:import']);
         $servicesConfigurator->set(ContentKinds::class)
             ->autowire(true)
             ->autoconfigure(true)

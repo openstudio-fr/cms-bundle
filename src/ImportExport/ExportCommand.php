@@ -12,9 +12,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport;
+namespace OpenStudio\CmsBundle\ImportExport;
 
-use OpenStudio\CmsBundle\ImportExport\SiteExporter;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -23,7 +22,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'thelia_cms:export',
+    name: 'openstudio_cms:export',
     description: 'Writes the pages, menus, forms and settings of the site to a JSON file.',
 )]
 final class ExportCommand extends Command

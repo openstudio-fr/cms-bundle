@@ -12,11 +12,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace TheliaCMS\ImportExport;
+namespace OpenStudio\CmsBundle\ImportExport;
 
-use OpenStudio\CmsBundle\ImportExport\ImportOptions;
-use OpenStudio\CmsBundle\ImportExport\SiteDocument;
-use OpenStudio\CmsBundle\ImportExport\SiteImporter;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -26,7 +23,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'thelia_cms:import',
+    name: 'openstudio_cms:import',
     description: 'Reads a JSON export back into this site.',
 )]
 final class ImportCommand extends Command
@@ -66,7 +63,7 @@ final class ImportCommand extends Command
         }
 
         $io->text(\sprintf(
-            'Reading an export written on %s by module version %s.',
+            'Reading an export written on %s by version %s.',
             $document->generatedAt() ?? 'an unknown date',
             $document->moduleVersion() ?? 'unknown',
         ));

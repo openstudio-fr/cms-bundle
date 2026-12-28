@@ -13,6 +13,9 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - The export and the import of a site are in the bundle: `ImportExport\SiteExporter`, `ImportExport\SiteImporter` and the steps of
   the import, from the Thelia module. A host gives two ports: `Catalogue\CatalogueItemKeys` (how an item of the shop is named in
   the file) and `ImportExport\ExportingHost` (the version the file carries).
+- `openstudio_cms:export` and `openstudio_cms:import`, on a Symfony host too. A file exported from a Thelia shop comes in there:
+  what belongs to the shop is left out and named in the report.
+- Contracts of the export and of the import in `Tests/Contract/ImportExport/`, played on both hosts.
 
 ### Changed
 

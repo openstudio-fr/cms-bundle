@@ -1883,9 +1883,11 @@ Without SEOne the module runs unchanged.
 Two commands write and read the content of a site as one JSON file:
 
 ```bash
-php Thelia thelia_cms:export site.json
-php Thelia thelia_cms:import site.json [--replace] [--with-settings] [--allow-custom-code]
+php Thelia openstudio_cms:export site.json
+php Thelia openstudio_cms:import site.json [--replace] [--with-settings] [--allow-custom-code]
 ```
+
+`thelia_cms:export` and `thelia_cms:import`, their names before 3.5, still answer.
 
 The file holds the page tree, the content of every language, the documents of
 the catalogue items, the components made in the back office, the menus, the
