@@ -40,6 +40,10 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   format stays 5: an older reader ignores these keys.
 - A page type or a tag written in a unit of work enters the activity log once the unit has committed.
 
+### Fixed
+
+- The pictures of the back office documentation keep to the width of the screen on a Symfony host: the page scrolled sideways.
+
 ## [1.5.4] - 2026-12-28
 
 An imported document shows the images of the site it is imported on. Nothing to migrate: `composer update

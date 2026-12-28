@@ -88,6 +88,7 @@ a { color: var(--cms-admin-accent); }
 .text-secondary { color: var(--cms-admin-muted); }
 .text-danger { color: var(--cms-admin-danger); }
 .border { border: 1px solid var(--cms-admin-line); }
+.img-fluid { max-width: 100%; height: auto; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* `.form-control` sets a display: the field a script hides (the number a record picker stands in for) must stay hidden. */
 [hidden] { display: none !important; }
