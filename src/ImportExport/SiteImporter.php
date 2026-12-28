@@ -18,11 +18,14 @@ use OpenStudio\CmsBundle\Content\Document;
 use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Http\CachePurger;
 use OpenStudio\CmsBundle\Http\CacheTags;
+use OpenStudio\CmsBundle\ImportExport\Archive\ReceivedFiles;
+use OpenStudio\CmsBundle\ImportExport\Archive\SiteArchive;
 use OpenStudio\CmsBundle\ImportExport\Step\CatalogueContentsStep;
 use OpenStudio\CmsBundle\ImportExport\Step\ComponentsStep;
 use OpenStudio\CmsBundle\ImportExport\Step\FormsStep;
 use OpenStudio\CmsBundle\ImportExport\Step\MediaStep;
 use OpenStudio\CmsBundle\ImportExport\Step\MenusStep;
+use OpenStudio\CmsBundle\ImportExport\Step\PageDocumentsStep;
 use OpenStudio\CmsBundle\ImportExport\Step\PagesStep;
 use OpenStudio\CmsBundle\ImportExport\Step\PageTypesStep;
 use OpenStudio\CmsBundle\ImportExport\Step\SettingsStep;
@@ -42,7 +45,8 @@ use OpenStudio\CmsBundle\Storage\Transactions;
  *    alone and counted. `$replace` is what overwrites them.
  * 2. **All of it or none of it.** The whole import runs in one transaction, so
  *    a file that turns out to be broken halfway through leaves a site in the
- *    state it was, rather than half a starter kit.
+ *    state it was, rather than half a starter kit. The files the archive
+ *    brought are taken back with the rows.
  */
 final readonly class SiteImporter
 {
@@ -51,6 +55,7 @@ final readonly class SiteImporter
         private PageTypesStep $pageTypes,
         private ComponentsStep $components,
         private PagesStep $pagesStep,
+        private PageDocumentsStep $pageDocuments,
         private CatalogueContentsStep $catalogueContents,
         private MenusStep $menus,
         private FormsStep $forms,
@@ -64,16 +69,24 @@ final readonly class SiteImporter
     ) {
     }
 
-    public function import(SiteDocument $document, ImportOptions $options): ImportReport
+    /**
+     * @param ?SiteArchive $archive the one the document was read from, with its images and documents; null for a file alone
+     */
+    public function import(SiteDocument $document, ImportOptions $options, ?SiteArchive $archive = null): ImportReport
     {
         $report = $this->reportOf($document);
+        $files = new ReceivedFiles($archive, false);
 
         try {
-            $this->transactions->run(function () use ($document, $options, $report): void {
-                $this->write($document, $options, $report);
+            $this->transactions->run(function () use ($document, $options, $report, $files): void {
+                // The first effect: once the rows are there for good, no failure takes their files away.
+                $this->transactions->afterCommit($files->settle(...));
+                $this->write($document, $options, $report, $files);
                 $this->transactions->afterCommit($this->dropWhatWasCached(...));
             });
         } catch (\Throwable $throwable) {
+            $this->media->discard($files);
+            $this->pageDocuments->discard($files);
             $this->catalog->reset();
 
             throw $throwable;
@@ -86,15 +99,18 @@ final readonly class SiteImporter
      * What the import would do, by doing it and taking it back: the same code reads the file, filters it and writes the
      * report. Nothing is left of it, neither a row nor a line in the activity log, and no cache is emptied.
      *
+     * The files of the archive are read and checked, and none is stored.
+     *
      * To be called outside any unit of work: the rows an outer one holds would go with it.
      */
-    public function simulate(SiteDocument $document, ImportOptions $options): ImportReport
+    public function simulate(SiteDocument $document, ImportOptions $options, ?SiteArchive $archive = null): ImportReport
     {
         $report = $this->reportOf($document);
+        $files = new ReceivedFiles($archive, true);
 
         try {
-            $this->transactions->run(function () use ($document, $options, $report): never {
-                $this->write($document, $options, $report);
+            $this->transactions->run(function () use ($document, $options, $report, $files): never {
+                $this->write($document, $options, $report, $files);
 
                 throw new SimulationDone();
             });
@@ -133,16 +149,16 @@ final readonly class SiteImporter
         return $report;
     }
 
-    private function write(SiteDocument $document, ImportOptions $options, ImportReport $report): void
+    private function write(SiteDocument $document, ImportOptions $options, ImportReport $report, ReceivedFiles $files): void
     {
-        $mediaMap = $this->media->map($document, $report);
+        $mediaMap = $this->media->map($document, $report, $files);
         $this->pageTypes->import($document, $report);
         $this->components->import($document, $options, $report, $mediaMap);
         // The catalogue the documents are checked against is built once:
         // it has to see the components just brought in.
         $this->catalog->reset();
         $this->components->reportMissing($document, $report);
-        $pageIds = $this->pagesStep->import($document, $options, $report, $mediaMap);
+        $pageIds = $this->pagesStep->import($document, $options, $report, $mediaMap, $files);
         $this->catalogueContents->import($document, $options, $report, $mediaMap);
 
         $this->menus->import($document, $options, $report, $pageIds);

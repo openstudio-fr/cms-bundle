@@ -43,7 +43,7 @@ final class MigrationsFromNothingTest extends TestCase
     /**
      * The tables the Symfony adapter holds that `Config/TheliaMain.sql` does not: the identifiers of the administrators, the
      * settings, the addresses, the media library and the usage log of the AI. With the tables of `StorageSchemaTest::COMPARED` they are
-     * the 36 tables of a Symfony host.
+     * the 37 tables of a Symfony host.
      */
     private const array OF_THE_ADAPTER = [
         'cms_ai_usage_log',

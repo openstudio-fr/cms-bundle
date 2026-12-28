@@ -294,6 +294,85 @@ final readonly class CmsMediaWriter implements ImageUploads
         $this->videoConversions->forget($image->id);
     }
 
+    /** The weight of the largest file the checks let through, whatever its kind. */
+    public function maximumBytes(): int
+    {
+        return max($this->videoIntake->maxBytes(), CmsMediaType::MAX_IMAGE_BYTES);
+    }
+
+    /**
+     * The checks of `receive()`, storing nothing.
+     *
+     * @throws MediaRefusedException
+     */
+    public function assertAccepted(UploadedFile $file): void
+    {
+        if ($file->isValid() && SvgUpload::isSvg($file)) {
+            $this->cleanedSvg($file);
+
+            return;
+        }
+
+        $refusal = $this->refusalOf($file, false);
+
+        // The library would refuse it: said here too, for the caller that does not store.
+        if (null === $refusal && str_starts_with((string) $file->getMimeType(), 'image/') && false === @getimagesize($file->getPathname())) {
+            $refusal = MediaUploadRefusal::Unreadable;
+        }
+
+        if (null !== $refusal) {
+            throw new MediaRefusedException($refusal);
+        }
+    }
+
+    /**
+     * Stores one file nobody is there to look at, an SVG cleaned without its preparation screen, and marks it as CMS
+     * content. A video is stored as it came: `convert()` queues its conversion.
+     *
+     * @throws MediaRefusedException
+     */
+    public function receive(UploadedFile $file, string $locale): MediaRecord
+    {
+        $this->assertAccepted($file);
+        $name = $file->getClientOriginalName();
+
+        try {
+            $image = SvgUpload::isSvg($file)
+                ? $this->withTemporarySvg($this->cleanedSvg($file), $name, fn (File $svg): MediaRecord => $this->media->store($svg, $name, $locale))
+                : $this->media->store($file, $name, $locale);
+        } catch (UnreadableSvgException $exception) {
+            throw new MediaRefusedException(MediaUploadRefusal::forUnreadableSvg($exception->reason), $exception);
+        } catch (UnsupportedMediaException $exception) {
+            throw new MediaRefusedException(MediaUploadRefusal::Unreadable, $exception);
+        }
+
+        $this->library->tag($image->id);
+
+        return $image;
+    }
+
+    /** Queues the conversion of a video received, when the server converts; an image is left as it is. */
+    public function convert(MediaRecord $image): void
+    {
+        $this->convertIfVideo($image);
+    }
+
+    /**
+     * @throws MediaRefusedException
+     */
+    private function cleanedSvg(UploadedFile $file): string
+    {
+        if ($file->getSize() > SvgCleaner::MAXIMUM_BYTES) {
+            throw new MediaRefusedException(MediaUploadRefusal::SvgTooLarge);
+        }
+
+        try {
+            return $this->svgCleaner->clean((string) file_get_contents($file->getPathname()))->content;
+        } catch (UnreadableSvgException $exception) {
+            throw new MediaRefusedException(MediaUploadRefusal::forUnreadableSvg($exception->reason), $exception);
+        }
+    }
+
     /**
      * Queues the conversion of a video just stored, when the server converts.
      * The conversion may have run already (a server without a queue runs it in

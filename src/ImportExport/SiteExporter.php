@@ -25,11 +25,18 @@ use OpenStudio\CmsBundle\Content\SectionCatalog;
 use OpenStudio\CmsBundle\Content\Site\SiteComponentRepository;
 use OpenStudio\CmsBundle\Form\Storage\FormRows;
 use OpenStudio\CmsBundle\Form\Storage\StoredForm;
+use OpenStudio\CmsBundle\ImportExport\Archive\SiteArchive;
+use OpenStudio\CmsBundle\ImportExport\Archive\SiteExport;
 use OpenStudio\CmsBundle\Locale\Language;
 use OpenStudio\CmsBundle\Locale\Languages;
 use OpenStudio\CmsBundle\Media\Library\MediaLibrary;
+use OpenStudio\CmsBundle\Media\Library\MediaRecord;
+use OpenStudio\CmsBundle\Media\Library\MediaTexts;
 use OpenStudio\CmsBundle\Menu\Storage\MenuRows;
 use OpenStudio\CmsBundle\Menu\Storage\StoredMenuEntry;
+use OpenStudio\CmsBundle\Page\Document\PageDocuments;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
 use OpenStudio\CmsBundle\Page\Field\FieldDefinitions;
 use OpenStudio\CmsBundle\Page\Field\PageFields;
 use OpenStudio\CmsBundle\Page\PageTypeTargets;
@@ -58,7 +65,9 @@ use OpenStudio\CmsBundle\Zone\HeaderZone;
  *   one site, and importing them elsewhere sends that site's traffic to them;
  * - **revisions**, because they are the history of one site, not its content
  *   (the documents of the catalogue items travel without theirs either);
- * - **image files**, whose names travel so the importing site can point at its
+ * - **the files themselves**, of the images and of the documents of the pages,
+ *   unless they are asked for (`exportWithFiles()`): the names and the contents
+ *   of the images are written down, so that the importing site can point at its
  *   own copies (§2.13).
  */
 final readonly class SiteExporter
@@ -69,6 +78,8 @@ final readonly class SiteExporter
         private MediaReferences $media,
         private PageAddresses $addresses,
         private MediaLibrary $mediaLibrary,
+        private PageDocuments $pageDocuments,
+        private PageDocumentStorage $pageDocumentStorage,
         private PageRows $pages,
         private PageContentRows $pageContentRows,
         private PageReportRows $pageReports,
@@ -136,6 +147,58 @@ final readonly class SiteExporter
             'settings' => $this->settingsDocument(),
             'media' => $this->mediaDocument($mediaIds),
         ];
+    }
+
+    /**
+     * The same document, which names besides the file of each image and the documents of each page, and those files.
+     */
+    public function exportWithFiles(): SiteExport
+    {
+        $document = $this->export();
+        $files = [];
+
+        foreach ($document['media'] as $index => $media) {
+            // Gone from the disk: named all the same, and brought by nothing.
+            if (null === $media['sha256']) {
+                continue;
+            }
+
+            $image = $this->mediaLibrary->find($media['id']);
+            $source = null === $image ? null : $this->mediaLibrary->pathOf($image);
+
+            if (null === $source) {
+                continue;
+            }
+
+            $path = SiteArchive::MEDIA.$media['id'].'-'.substr((string) preg_replace('/[^A-Za-z0-9._-]+/', '-', $media['file_name']), -200);
+            $document['media'][$index]['file'] = $path;
+            $files[$path] = $source;
+        }
+
+        foreach ($this->pages->inTreeOrder() as $index => $page) {
+            $documents = [];
+
+            foreach ($this->pageDocuments->ofPage($page->id) as $attached) {
+                if (!$this->pageDocumentStorage->exists($attached->file)) {
+                    continue;
+                }
+
+                $source = $this->pageDocumentStorage->path($attached->file);
+                $path = SiteArchive::DOCUMENTS.$attached->file;
+                $files[$path] = $source;
+                $documents[] = [
+                    'file' => $path,
+                    'sha256' => hash_file('sha256', $source),
+                    'name' => $attached->originalName,
+                    'position' => $attached->position,
+                    'translations' => array_map(static fn (PageDocumentText $text): array => ['title' => $text->title, 'description' => $text->description], $attached->texts),
+                ];
+            }
+
+            $document['pages'][$index]['documents'] = $documents;
+        }
+
+        return new SiteExport($document, $files);
     }
 
     /**
@@ -582,6 +645,14 @@ final readonly class SiteExporter
         return $ids;
     }
 
+    /** The SHA-256 of the stored file, by which another site knows it has it already; null when it is gone. */
+    private function contentOf(MediaRecord $image): ?string
+    {
+        $path = $this->mediaLibrary->pathOf($image);
+
+        return null !== $path && is_file($path) ? (string) hash_file('sha256', $path) : null;
+    }
+
     /**
      * @param list<int> $ids
      *
@@ -607,6 +678,9 @@ final readonly class SiteExporter
             $media[] = [
                 'id' => $image->id,
                 'file_name' => $image->fileName,
+                'sha256' => $this->contentOf($image),
+                'decorative' => $image->decorative,
+                'translations' => array_map(static fn (MediaTexts $texts): array => ['title' => $texts->title, 'alt' => $texts->alt, 'caption' => $texts->caption], $image->texts),
             ];
         }
 

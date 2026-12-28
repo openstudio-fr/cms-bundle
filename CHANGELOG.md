@@ -17,12 +17,21 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   what belongs to the shop is left out and named in the report.
 - `openstudio_cms:import --dry-run` says what an import would add, replace and leave alone, with its warnings, and changes
   nothing. In code: `SiteImporter::simulate()`.
+- `openstudio_cms:export site.zip` writes the images, the videos and the documents attached to the pages with the site, and
+  `openstudio_cms:import site.zip` brings them in. An image the site has already is recognised by its content and keeps its texts
+  here; importing the same file twice adds nothing. Needs the PHP extension `zip`; a name in `.json` gives the site without its
+  files, as before.
+- Each file of the archive goes through the checks of the screen it would be sent on, and one that fails is named and left out.
+  `openstudio_cms.transfer` (`max_bytes`, 1 GB; `max_files`, 5,000) sets the ceilings of the whole.
+- The table `cms_imported_media` (port `ImportExport\Storage\ImportedMediaRows`): run `doctrine:migrations:diff` and `migrate`.
 - Contracts of the export and of the import in `Tests/Contract/ImportExport/`, played on both hosts.
 
 ### Changed
 
 - The import runs through `Storage\Transactions`: the caches are emptied once the import has committed, by the same rule as the
   other writes of the bundle.
+- The file of an export says of each image its SHA-256, its texts by language and whether it is decorative. The version of the
+  format stays 5: an older reader ignores these keys.
 - A page type or a tag written in a unit of work enters the activity log once the unit has committed.
 
 ## [1.5.4] - 2026-12-28

@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace OpenStudio\CmsBundle\ImportExport;
 
+use OpenStudio\CmsBundle\Media\Library\MediaTexts;
+use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
+
 /**
  * A decoded export file, read as sections rather than as an array of arrays.
  *
@@ -23,6 +26,9 @@ namespace OpenStudio\CmsBundle\ImportExport;
  */
 final readonly class SiteDocument
 {
+    /** Characters of the title of an image or of a document. */
+    private const int TITLE_LENGTH = 255;
+
     /**
      * @param array<string, mixed> $document
      */
@@ -217,6 +223,81 @@ final readonly class SiteDocument
         return $media;
     }
 
+    /**
+     * The same images, with what a file written since the archives says of each: its content, its texts, and where the
+     * archive holds it.
+     *
+     * @return list<MediaEntry>
+     */
+    public function mediaEntries(): array
+    {
+        $entries = [];
+
+        foreach ($this->rowsOf('media') as $row) {
+            if (!isset($row['id'], $row['file_name'])) {
+                continue;
+            }
+
+            $texts = [];
+
+            foreach (self::translationsOf($row) as $locale => $values) {
+                $texts[$locale] = new MediaTexts(self::text($values['title'] ?? null, self::TITLE_LENGTH), self::text($values['alt'] ?? null), self::text($values['caption'] ?? null));
+            }
+
+            $entries[] = new MediaEntry(
+                (int) $row['id'],
+                (string) $row['file_name'],
+                \is_string($row['file'] ?? null) ? $row['file'] : null,
+                self::sha256($row['sha256'] ?? null),
+                true === ($row['decorative'] ?? false),
+                $texts,
+            );
+        }
+
+        return $entries;
+    }
+
+    /**
+     * The documents attached to a page of the file, in their order; null when the file says nothing of them, which leaves
+     * those of the page here alone.
+     *
+     * @param array<string, mixed> $page
+     *
+     * @return ?list<DocumentEntry>
+     */
+    public static function documentsOf(array $page): ?array
+    {
+        if (!\is_array($page['documents'] ?? null)) {
+            return null;
+        }
+
+        $entries = [];
+
+        foreach ($page['documents'] as $row) {
+            if (!\is_array($row) || !\is_string($row['name'] ?? null)) {
+                continue;
+            }
+
+            $texts = [];
+
+            foreach (self::translationsOf($row) as $locale => $values) {
+                $texts[$locale] = new PageDocumentText(self::text($values['title'] ?? null, self::TITLE_LENGTH), self::text($values['description'] ?? null));
+            }
+
+            $entries[] = new DocumentEntry(
+                $row['name'],
+                \is_string($row['file'] ?? null) ? $row['file'] : '',
+                self::sha256($row['sha256'] ?? null) ?? '',
+                (int) ($row['position'] ?? 0),
+                $texts,
+            );
+        }
+
+        usort($entries, static fn (DocumentEntry $one, DocumentEntry $other): int => $one->position <=> $other->position);
+
+        return $entries;
+    }
+
     public function generatedAt(): ?string
     {
         $value = $this->document['generated_at'] ?? null;
@@ -247,6 +328,36 @@ final readonly class SiteDocument
     public function carriesDocuments(): bool
     {
         return $this->formatVersion() >= ExportFormat::FIRST_VERSION_WITH_DOCUMENTS;
+    }
+
+    /**
+     * The texts of a file by language. Another key than a locale has no column to go to.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return array<string, array<mixed>>
+     */
+    private static function translationsOf(array $row): array
+    {
+        $translations = [];
+
+        foreach (\is_array($row['translations'] ?? null) ? $row['translations'] : [] as $locale => $values) {
+            if (\is_array($values) && 1 === preg_match('/^[a-z]{2}_[A-Z]{2}$/D', (string) $locale)) {
+                $translations[(string) $locale] = $values;
+            }
+        }
+
+        return $translations;
+    }
+
+    private static function text(mixed $value, ?int $length = null): ?string
+    {
+        return \is_string($value) && '' !== trim($value) ? mb_substr($value, 0, $length) : null;
+    }
+
+    private static function sha256(mixed $value): ?string
+    {
+        return \is_string($value) && 1 === preg_match('/^[0-9a-f]{64}$/D', $value) ? $value : null;
     }
 
     /**

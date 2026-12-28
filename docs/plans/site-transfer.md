@@ -1,6 +1,6 @@
 # Plan: moving a site, on both hosts and from the back office
 
-Status: written 2026-12-28, lots 1 to 4 done. Read on `main` at c93fa87d (bundle 1.5.3). To be recorded as ADR 26 when the
+Status: written 2026-12-28, lots 1 to 5 done. Read on `main` at c93fa87d (bundle 1.5.3). To be recorded as ADR 26 when the
 first lot is merged.
 
 ## In short

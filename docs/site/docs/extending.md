@@ -56,6 +56,7 @@ Your implementation is done when it passes the contract of the port (below).
 | `Media\Admin\ImageUploads`: the intake of the images sent with the page form | The core's `CmsMediaWriter`, as on Thelia (the media screens are served: the form offers the upload field and the picker) | `Media/ImageUploadsContract` |
 | `Catalogue\CatalogueItemKeys`: how an export names an item of the shop, and how an import finds it | `Catalogue\NoCatalogueItemKeys` (no shop) | `Catalogue/CatalogueItemKeysContract` |
 | `ImportExport\ExportingHost`: the version an export carries | `ImportExport\SymfonyExportingHost` (the version of the bundle) | none |
+| `ImportExport\Storage\ImportedMediaRows`: which image a file received by an import became | `ImportExport\DbalImportedMediaRows` (table `cms_imported_media`) | `ImportExport/ImportedMediaRowsContract` |
 | `Catalogue\CatalogueRecords`, `Menu\CatalogueMenuTargets`: the shop records a page or a menu may name | `Catalogue\NoCatalogueRecords`, `Menu\NoCatalogueMenuTargets` (no shop) | `Catalogue/CatalogueRecordsContract` |
 | `Media\Video\VideoConversionQueue`: where a video conversion waits until the host runs it | `Media\SymfonyVideoConversionQueue` (the bus of Messenger when the application has one, else the end of the response or of the command) | `Media/VideoConversionQueueContract` |
 | `Storage\TransactionBoundary`: transactions on the shared connection | `Storage\DbalTransactionBoundary` | `Storage/TransactionsContract` |

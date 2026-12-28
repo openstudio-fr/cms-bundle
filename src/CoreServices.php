@@ -16,8 +16,10 @@ namespace OpenStudio\CmsBundle;
 
 use OpenStudio\CmsBundle\Generation\PageGeneration;
 use OpenStudio\CmsBundle\Generation\PageGenerator;
+use OpenStudio\CmsBundle\ImportExport\Archive\ArchiveLimits;
 use OpenStudio\CmsBundle\Showcase\ShowcaseServices;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * The services of the core, for any host: the Thelia module loads them from its own
@@ -173,6 +175,13 @@ final class CoreServices
                 // The gateway that runs the judge of joined files before the call: a host whose AI layer runs no
                 // guardrail of the product wires it around its own (SymfonyServices); Thelia's layer runs the judge.
                 __DIR__.'/Generation/Guardrail/JudgedGateway.php',
+                // Built by a run of an import around the archive it reads; the ceilings are defined below.
+                __DIR__.'/ImportExport/Archive/ArchiveLimits.php',
+                __DIR__.'/ImportExport/Archive/SiteArchive.php',
+                __DIR__.'/ImportExport/Archive/SiteExport.php',
+                __DIR__.'/ImportExport/Archive/ReceivedFiles.php',
+                __DIR__.'/ImportExport/MediaEntry.php',
+                __DIR__.'/ImportExport/DocumentEntry.php',
                 // Wired by hand in TheliaCMS::configureServices(), only when ux-icons is installed: it
                 // implements one of its interfaces and joins its chain of registries by a tag.
                 __DIR__.'/Media/Icon/CmsIconRegistry.php',
@@ -182,6 +191,11 @@ final class CoreServices
 
         // The generator of the pages the runner of a generation calls.
         $services->alias(PageGeneration::class, PageGenerator::class);
+
+        // The ceilings of an archive received, from the parameters of the site.
+        $services->set(ArchiveLimits::class)
+            ->factory([ArchiveLimits::class, 'fromParameters'])
+            ->args([new Reference('parameter_bag')]);
 
         ShowcaseServices::configure($services);
     }
