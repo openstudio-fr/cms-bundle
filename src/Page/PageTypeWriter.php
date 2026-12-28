@@ -62,7 +62,7 @@ final readonly class PageTypeWriter
             return;
         }
 
-        $this->activityLog->record('CREATE', $id, \sprintf('Page type "%s" added', $code), CmsResources::SETTINGS);
+        $this->log('CREATE', $id, \sprintf('Page type "%s" added', $code));
     }
 
     /**
@@ -138,7 +138,7 @@ final readonly class PageTypeWriter
             new PageTypeDescription($brief?->text, $brief?->tone, $brief?->audience, self::blankToNull($instructions), $fields?->toJson()),
         );
 
-        $this->activityLog->record('UPDATE', $id, \sprintf('Page type "%s" described', $code), CmsResources::SETTINGS);
+        $this->log('UPDATE', $id, \sprintf('Page type "%s" described', $code));
     }
 
     /**
@@ -151,7 +151,7 @@ final readonly class PageTypeWriter
         }
 
         $id = $this->rows->writeAppliesTo($code, $targets->toJson());
-        $this->activityLog->record('UPDATE', $id, \sprintf('Page type "%s" applies to: %s', $code, implode(', ', $targets->toArray())), CmsResources::SETTINGS);
+        $this->log('UPDATE', $id, \sprintf('Page type "%s" applies to: %s', $code, implode(', ', $targets->toArray())));
     }
 
     /**
@@ -233,7 +233,13 @@ final readonly class PageTypeWriter
     {
         $id = $this->rows->writeFields($code, $fields->toJson());
 
-        $this->activityLog->record('UPDATE', $id, \sprintf('Fields of the page type "%s" changed', $code), CmsResources::SETTINGS);
+        $this->log('UPDATE', $id, \sprintf('Fields of the page type "%s" changed', $code));
+    }
+
+    /** Once what is written is there to stay: a type described by an import that is rolled back leaves no line. */
+    private function log(string $action, int $id, string $message): void
+    {
+        $this->transactions->afterCommit(fn () => $this->activityLog->record($action, $id, $message, CmsResources::SETTINGS));
     }
 
     private static function blankToNull(?string $value): ?string

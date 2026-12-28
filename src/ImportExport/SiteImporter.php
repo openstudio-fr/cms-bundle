@@ -66,6 +66,51 @@ final readonly class SiteImporter
 
     public function import(SiteDocument $document, ImportOptions $options): ImportReport
     {
+        $report = $this->reportOf($document);
+
+        try {
+            $this->transactions->run(function () use ($document, $options, $report): void {
+                $this->write($document, $options, $report);
+                $this->transactions->afterCommit($this->dropWhatWasCached(...));
+            });
+        } catch (\Throwable $throwable) {
+            $this->catalog->reset();
+
+            throw $throwable;
+        }
+
+        return $report;
+    }
+
+    /**
+     * What the import would do, by doing it and taking it back: the same code reads the file, filters it and writes the
+     * report. Nothing is left of it, neither a row nor a line in the activity log, and no cache is emptied.
+     *
+     * To be called outside any unit of work: the rows an outer one holds would go with it.
+     */
+    public function simulate(SiteDocument $document, ImportOptions $options): ImportReport
+    {
+        $report = $this->reportOf($document);
+
+        try {
+            $this->transactions->run(function () use ($document, $options, $report): never {
+                $this->write($document, $options, $report);
+
+                throw new SimulationDone();
+            });
+        } catch (SimulationDone) {
+            return $report;
+        } finally {
+            // It was built with the components of the file.
+            $this->catalog->reset();
+        }
+    }
+
+    /**
+     * The report, with what the file says of itself before anything is written.
+     */
+    private function reportOf(SiteDocument $document): ImportReport
+    {
         $report = new ImportReport();
 
         foreach ($document->reparentedPages() as $uid) {
@@ -83,17 +128,6 @@ final readonly class SiteImporter
         // imports everything else and says what it left out.
         if ([] !== $document->blocks()) {
             $report->warn(\sprintf('This file holds %d block(s), which this version of the module no longer has: they were left out.', \count($document->blocks())));
-        }
-
-        try {
-            $this->transactions->run(function () use ($document, $options, $report): void {
-                $this->write($document, $options, $report);
-                $this->transactions->afterCommit($this->dropWhatWasCached(...));
-            });
-        } catch (\Throwable $throwable) {
-            $this->catalog->reset();
-
-            throw $throwable;
         }
 
         return $report;

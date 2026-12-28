@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Page;
 use OpenStudio\CmsBundle\Http\Admin\ActivityLog;
 use OpenStudio\CmsBundle\Page\Storage\PageTagRows;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
+use OpenStudio\CmsBundle\Storage\Transactions;
 
 /**
  * Every change to the tags goes through here.
@@ -32,6 +33,7 @@ final readonly class PageTagWriter
         private ActivityLog $activityLog,
         private PageInvalidator $invalidator,
         private PageTagRows $rows,
+        private Transactions $transactions,
     ) {
     }
 
@@ -57,7 +59,8 @@ final readonly class PageTagWriter
         }
 
         $tag = $this->rows->add($name, $color?->background, $color?->text);
-        $this->activityLog->record('CREATE', $tag->id, \sprintf('Tag "%s" added', $name));
+        // Once the tag is there to stay: the import that brings it in may be rolled back.
+        $this->transactions->afterCommit(fn () => $this->activityLog->record('CREATE', $tag->id, \sprintf('Tag "%s" added', $name)));
 
         return $tag;
     }

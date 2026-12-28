@@ -41,6 +41,7 @@ trait TransferCommandsContract
         $import = new CommandTester($this->command('openstudio_cms:import'));
 
         self::assertSame(Command::SUCCESS, $import->execute(['file' => $file]));
+        self::assertStringNotContainsString('Nothing was changed', $import->getDisplay());
         self::assertStringContainsString('Import done.', $import->getDisplay());
         self::assertStringContainsString('Page par commande', (string) $this->contentOf('Page par commande')['published_html']);
 

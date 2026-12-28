@@ -7,6 +7,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- `openstudio_cms:import --dry-run` says what an import would add, replace and leave alone, with its warnings, and changes
+  nothing.
+
 ### Changed
 
 - The export and the import of a site are in the bundle. `TheliaCMS\ImportExport\SiteExporter` and `SiteImporter` are deprecated
@@ -21,6 +26,7 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 - The messages of `thelia_cms:export` and `thelia_cms:import` no longer ask to upload the missing images: the media library names
   every file itself, so the import would not find them.
+- After a write that is rolled back, the settings and the rows read before it are read again from the database.
 
 ## [3.4.1] - 2026-12-28
 

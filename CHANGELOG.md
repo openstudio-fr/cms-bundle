@@ -15,12 +15,15 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   the file) and `ImportExport\ExportingHost` (the version the file carries).
 - `openstudio_cms:export` and `openstudio_cms:import`, on a Symfony host too. A file exported from a Thelia shop comes in there:
   what belongs to the shop is left out and named in the report.
+- `openstudio_cms:import --dry-run` says what an import would add, replace and leave alone, with its warnings, and changes
+  nothing. In code: `SiteImporter::simulate()`.
 - Contracts of the export and of the import in `Tests/Contract/ImportExport/`, played on both hosts.
 
 ### Changed
 
 - The import runs through `Storage\Transactions`: the caches are emptied once the import has committed, by the same rule as the
   other writes of the bundle.
+- A page type or a tag written in a unit of work enters the activity log once the unit has committed.
 
 ## [1.5.4] - 2026-12-28
 
