@@ -7,6 +7,12 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-30
+
+An administrator changes the colours, the fonts and the text sizes of the whole shop from the back office, beside a real page
+that follows as they go, and publishes them in one click. Update Thelia to 3.4.8 first, then open the new right "CMS: site
+styles" to the profiles that need the screen.
+
 ### Added
 
 - A screen "Site styles" under CMS (`/admin/cms/styles`): the colours, the fonts and the sizes of the texts the theme declares,
@@ -20,6 +26,7 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 
+- Requires `openstudio/cms-bundle` `^1.8`, which holds the screen. Update both packages together.
 - Requires `thelia/core` `^3.4.8`: Composer refuses to install 3.4.6 and 3.4.7, named by security advisories fixed in 3.4.7 and
   3.4.8. Update Thelia before the module.
 
