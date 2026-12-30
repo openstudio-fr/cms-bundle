@@ -8,6 +8,18 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- A screen "Site styles" under CMS (`/admin/cms/styles`): the colours, the fonts and the sizes of the texts the theme declares,
+  changed beside a real page of the site that follows as you go, on mobile, tablet or desktop. Publishing puts them online at once,
+  and the version before comes back in one click. A warning names the texts that become hard to read. A new right opens it,
+  "Site styles" (`admin.cms.styles`: view tries, update publishes), that `ROLE_CMS_EDITOR` does not give. A theme offers its
+  variables as [Front output](docs/site/docs/front-output.md#what-a-theme-lets-the-site-change) says.
+- `.woff2` fonts of the site, sent and deleted from that screen. A font in use is not deleted.
+- An export carries the styles of the site, and a ZIP its fonts. An import applies them with the settings, and leaves out what the
+  theme of the site does not have.
+- The documentation of the back office explains the site styles screen, whose help link opens that part.
+
 ## [1.7.0] - 2026-12-28
 
 A site moves from one host to another, with its images, from the back office or the command line, and its import can be checked

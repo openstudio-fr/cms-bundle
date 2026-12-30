@@ -42,7 +42,7 @@ final class ImportCommand extends Command
         $this
             ->addArgument('file', InputArgument::REQUIRED, 'The export file to read.')
             ->addOption('replace', null, InputOption::VALUE_NONE, 'Overwrites the pages, menus and forms already here instead of leaving them alone.')
-            ->addOption('with-settings', null, InputOption::VALUE_NONE, 'Applies the settings of the file: site mode, home page, 404 page, retention, cache.')
+            ->addOption('with-settings', null, InputOption::VALUE_NONE, 'Applies the settings of the file: site mode, home page, 404 page, retention, cache, and the styles of the site.')
             ->addOption('allow-custom-code', null, InputOption::VALUE_NONE, 'Keeps the embeds (iframes) of the pages, which the back office keeps only for an administrator holding the custom code right. Use it only for a file you trust.')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Says what the import would add, replace and leave alone, and changes nothing.');
     }

@@ -61,7 +61,7 @@ A place is a named spot of a template, fired with `{{ theme_hook('layout.head.bo
 | Place | Written there |
 |---|---|
 | `layout.head.top` | The consent layer, only when a consent platform is configured |
-| `layout.head.bottom` | Scripts placed in the head, then links to `/cms/blocks.css`, `/cms/site-components.css` (when a component has styles) and `/cms/site-styles.css` (when a typography is set) |
+| `layout.head.bottom` | Scripts placed in the head, then links to `/cms/blocks.css`, `/cms/site-components.css` (when a component has styles) and `/cms/site-styles.css` (when the site changed a colour or a typography) |
 | `layout.body.top` | Scripts placed at the start of the body |
 | `layout.header.bottom` | The published header zone, in `div.cms-zone--header` |
 | `layout.footer.top` | `nav.cms-menu--footer`, when `footerMenuHook` is on and the `footer` menu has entries |
@@ -87,6 +87,33 @@ final class BannerPlaceWriter implements PlaceWriter
 ```
 
 The demonstration host does the same in [`demo/src/Place/ProbePlaceWriter.php`](https://github.com/openstudio-fr/cms-bundle/blob/main/demo/src/Place/ProbePlaceWriter.php). A writer that throws is logged and skipped, and rethrown in debug.
+
+## What a theme lets the site change
+
+The screen CMS > Site styles offers what your theme declares as CSS variables, and nothing else. Two files are read ([`ThemeSettings`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Settings/Style/ThemeSettings.php)), in the theme first, then in its parents: `assets/styles/variables.css`, then `components/Atoms/Typography/Typography.css`.
+
+| Variable | Offered as |
+|---|---|
+| `--color-*` | A colour: a hexadecimal code, or `var()` to another one of the list, which it follows until it is set |
+| `--font-*`, with a list of fonts | A font |
+| `--font-size-h1-d`, `--font-size-h1-m` | The size of a heading, from the tablet up (`d`) and on mobile (`m`) |
+| `--line-height-h1-d`, `--line-height-h1-m` | Its line height |
+| `--font-weight-h1` | Its weight |
+| `--font-size-paragraph-1`, `--line-height-paragraph-1` | A paragraph, by its number |
+| `--font-size-indication`, `--font-size-indication-small`, `--font-weight-indication` | The labels |
+
+A value that is not a plain colour, length, weight or list of fonts once its `var()` are followed is left out. What the site changes is written in a `:root` rule outside any cascade layer, in `/cms/site-styles.css`. Your own stylesheet has to read these variables with `var()`, and to declare them in a layer or before that sheet is linked:
+
+```css
+@layer theme {
+    :root {
+        --color-dark: #ff4822;
+        --color-focus: var(--color-dark);
+        --font-sans: "Inter", sans-serif;
+        --font-size-h1-d: 2.375rem;
+    }
+}
+```
 
 ## Twig functions offered to a theme
 
@@ -150,7 +177,7 @@ Added by `SymfonyRoutes::configure()`:
 |---|---|---|---|
 | `cms.block_styles` | `/cms/blocks.css` | GET | The stylesheet of the sections of the bundle |
 | `cms.site_component_styles` | `/cms/site-components.css` | GET | The styles of the components of the site |
-| `cms.site_styles` | `/cms/site-styles.css` | GET | The typography of the site |
+| `cms.site_styles` | `/cms/site-styles.css` | GET | The colours and the typography of the site |
 | `cms.site_font` | `/cms/fonts/{file}` | GET | A `.woff2` file of the font directory |
 | `cms.page_document` | `/cms/documents/{id}/{file}` | GET | A document attached to a page |
 | `cms.site_icon` | `/site-icon` | GET | The icon of the site |

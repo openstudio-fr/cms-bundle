@@ -50,6 +50,8 @@ use OpenStudio\CmsBundle\Page\Storage\StoredPageContent;
 use OpenStudio\CmsBundle\Page\Storage\StoredPageTexts;
 use OpenStudio\CmsBundle\Page\Storage\StoredTag;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
+use OpenStudio\CmsBundle\Settings\SiteFonts;
+use OpenStudio\CmsBundle\Settings\SiteStyles;
 use OpenStudio\CmsBundle\Zone\HeaderZone;
 
 /**
@@ -65,7 +67,7 @@ use OpenStudio\CmsBundle\Zone\HeaderZone;
  *   one site, and importing them elsewhere sends that site's traffic to them;
  * - **revisions**, because they are the history of one site, not its content
  *   (the documents of the catalogue items travel without theirs either);
- * - **the files themselves**, of the images and of the documents of the pages,
+ * - **the files themselves**, of the images, of the documents of the pages and of the fonts,
  *   unless they are asked for (`exportWithFiles()`): the names and the contents
  *   of the images are written down, so that the importing site can point at its
  *   own copies (§2.13).
@@ -93,6 +95,8 @@ final readonly class SiteExporter
         private SectionCatalog $catalog,
         private CatalogueItemKeys $itemKeys,
         private ExportingHost $host,
+        private SiteStyles $styles,
+        private SiteFonts $fonts,
         private ?SiteComponentRepository $components = null,
     ) {
     }
@@ -145,6 +149,7 @@ final readonly class SiteExporter
             'menus' => $this->menus($locales),
             'forms' => $this->forms($locales),
             'settings' => $this->settingsDocument(),
+            'fonts' => [],
             'media' => $this->mediaDocument($mediaIds),
         ];
     }
@@ -196,6 +201,16 @@ final readonly class SiteExporter
             }
 
             $document['pages'][$index]['documents'] = $documents;
+        }
+
+        foreach ($this->styles->choices()->fontFiles() as $font) {
+            $source = $this->fonts->path($font);
+
+            if (null !== $source) {
+                $path = SiteArchive::FONTS.$font;
+                $files[$path] = $source;
+                $document['fonts'][] = ['name' => $font, 'file' => $path, 'sha256' => hash_file('sha256', $source)];
+            }
         }
 
         return new SiteExport($document, $files);
@@ -623,6 +638,8 @@ final readonly class SiteExporter
             'maintenance_page' => null !== $maintenancePageId ? self::pageUid($maintenancePageId) : null,
             'trash_retention_days' => $this->settings->trashRetentionDays(),
             'http_cache_ttl' => $this->settings->httpCacheTtl(),
+            // What the site chose in the place of its theme; the version before stays here.
+            'styles' => (object) $this->styles->choices()->values,
             // Left out on purpose: whether the site is under maintenance right
             // now, and the addresses allowed through it. Those describe how one
             // installation is being operated, not what it holds.

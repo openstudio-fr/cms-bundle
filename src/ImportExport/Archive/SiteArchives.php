@@ -16,7 +16,7 @@ namespace OpenStudio\CmsBundle\ImportExport\Archive;
 
 /**
  * Writes the archive of a site and opens the one of another: `site.json`, the images and videos under `media/`, the
- * documents of the pages under `documents/`.
+ * documents of the pages under `documents/`, the uploaded fonts the styles write with under `fonts/`.
  */
 final readonly class SiteArchives
 {

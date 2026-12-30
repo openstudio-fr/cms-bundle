@@ -1,0 +1,210 @@
+{% extends '@CmsAdmin/base.html.twig' %}
+{#
+    The colours and the typography of the site: the settings on the left, a page of the site on the right.
+
+    A trial lives in the page, held by assets/site-styles.js: it sets the variables of the theme on the page in the
+    frame, and writes the choices into the form that publishes them. Every text it shows is written here.
+#}
+
+{% import _self as ui %}
+
+{% macro field(setting, id, label, font_choices) %}
+    {% set full_label = label ~ ', ' ~ setting.label|trans({}, 'openstudio_cms') %}
+    <div class="cms-styles__field cms-styles__field--{{ setting.kind }}" data-cms-style="{{ setting.variable }}" data-kind="{{ setting.kind }}" data-written="{{ setting.written }}" data-value="{{ setting.value }}" data-choice="{{ setting.choice }}" data-testid="cms-style{{ setting.variable }}">
+        <label class="cms-styles__label" for="{{ id }}">{{ setting.label|trans({}, 'openstudio_cms') }}</label>
+        {% if setting.kind == 'color' %}
+            <input type="color" class="form-control form-control-color cms-styles__swatch" id="{{ id }}" data-cms-style-input>
+            <input type="text" class="form-control form-control-sm cms-styles__code" maxlength="7" spellcheck="false" autocomplete="off" aria-label="{{ '%setting%, code of the colour'|trans({ '%setting%': setting.label|trans({}, 'openstudio_cms') }, 'openstudio_cms') }}" data-cms-style-code>
+        {% elseif setting.kind == 'font' %}
+            <select class="form-select form-select-sm" id="{{ id }}" data-cms-style-input>
+                <option value="" data-css="{{ setting.value }}">{{ 'Font of the theme (%font%)'|trans({ '%font%': setting.value|split(',')|first|trim('"\' ') }, 'openstudio_cms') }}</option>
+                <optgroup label="{{ 'Fonts of this site'|trans({}, 'openstudio_cms') }}" data-cms-style-files>
+                    {% for font in font_choices.files %}<option value="{{ font.choice }}" data-css="{{ font.css }}">{{ font.label }}</option>{% endfor %}
+                </optgroup>
+                <optgroup label="{{ 'Other fonts of the theme'|trans({}, 'openstudio_cms') }}">
+                    {% for font in font_choices.theme|filter(font => font.choice != 'theme:' ~ setting.variable) %}<option value="{{ font.choice }}" data-css="{{ font.css }}">{{ font.label }}</option>{% endfor %}
+                </optgroup>
+                <optgroup label="{{ 'Fonts the visitors have already'|trans({}, 'openstudio_cms') }}">
+                    {% for font in font_choices.stacks %}<option value="{{ font.choice }}" data-css="{{ font.css }}">{{ font.label|trans({}, 'openstudio_cms') }}</option>{% endfor %}
+                </optgroup>
+            </select>
+        {% elseif setting.kind == 'weight' %}
+            <select class="form-select form-select-sm" id="{{ id }}" aria-label="{{ full_label }}" data-cms-style-input>
+                {# The prefix tells the light weight from the light colour in the catalogues; a host with none shows the name alone. #}
+                {% for weight, name in { 100: 'Thin', 200: 'Extra light', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semi-bold', 700: 'Bold', 800: 'Extra bold', 900: 'Black' } %}
+                    <option value="{{ weight }}">{{ ('Weight: ' ~ name)|trans({}, 'openstudio_cms')|replace({ 'Weight: ': '' }) }}</option>
+                {% endfor %}
+            </select>
+        {% elseif setting.kind == 'size' %}
+            <span class="cms-styles__number"><input type="number" class="form-control form-control-sm" id="{{ id }}" min="6" max="200" step="1" aria-label="{{ full_label }}" data-cms-style-input><span class="text-muted small" aria-hidden="true">px</span></span>
+        {% else %}
+            <span class="cms-styles__number"><input type="number" class="form-control form-control-sm" id="{{ id }}" min="0.8" max="3" step="0.05" aria-label="{{ full_label }}" data-cms-style-input></span>
+        {% endif %}
+        <button type="button" class="btn btn-sm btn-link cms-styles__reset" hidden data-cms-style-reset title="{{ 'Back to the value of the theme'|trans({}, 'openstudio_cms') }}" aria-label="{{ 'Back to the value of the theme'|trans({}, 'openstudio_cms') }}, {{ full_label }}"><span aria-hidden="true">↺</span></button>
+    </div>
+{% endmacro %}
+
+{% block title %}{{ 'Site styles'|trans({}, 'openstudio_cms') }}{% endblock %}
+{% block body_testid %}cms-styles{% endblock %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ cms_asset('assets/site-styles.css') }}?v={{ cms_asset_version('assets/site-styles.css') }}">
+{% endblock %}
+
+{% block scripts_extra %}
+    <script src="{{ cms_asset('assets/site-styles.js') }}?v={{ cms_asset_version('assets/site-styles.js') }}" defer></script>
+{% endblock %}
+
+{% set offers_something = settings.colors is not empty or settings.fonts is not empty or settings.headings is not empty or settings.paragraphs is not empty %}
+
+{% block content %}
+    {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Site styles'|trans({}, 'openstudio_cms') } %}
+        {% block actions %}
+            {% if may_publish and has_previous %}
+                <form method="post" action="{{ path('admin.cms.styles.restore') }}" data-cms-styles-restore data-testid="cms-styles-restore-form">
+                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                    <button type="submit" class="btn btn-outline-secondary">{{ 'Back to the version before'|trans({}, 'openstudio_cms') }}</button>
+                </form>
+            {% endif %}
+            {% if may_publish and offers_something %}
+                <form method="post" action="{{ path('admin.cms.styles.publish') }}" data-cms-styles-publish data-testid="cms-styles-publish-form">
+                    <input type="hidden" name="_token" value="{{ cms_admin_token() }}">
+                    <input type="hidden" name="values" value="">
+                    <button type="submit" class="btn btn-primary" aria-disabled="true" data-testid="cms-styles-publish">{{ 'Publish'|trans({}, 'openstudio_cms') }}</button>
+                </form>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+
+    {% if not offers_something %}
+        <div class="alert alert-info" data-testid="cms-styles-empty">{{ 'The theme of this site declares no colour and no font to change. The documentation for developers says how a theme offers them.'|trans({}, 'openstudio_cms') }}</div>
+    {% else %}
+        <div class="cms-styles" data-cms-styles data-font-add="{{ path('admin.cms.styles.font_add') }}" data-font-delete="{{ path('admin.cms.styles.font_delete') }}" data-font-bytes="{{ font_bytes }}">
+            <div class="cms-styles__panel">
+                <p class="small text-muted mt-0">{{ 'Try freely: the visitors see nothing until you publish.'|trans({}, 'openstudio_cms') }}</p>
+                <div class="cms-styles__state">
+                    <span class="badge text-bg-warning" hidden data-cms-styles-dirty data-testid="cms-styles-dirty">{{ 'Not published'|trans({}, 'openstudio_cms') }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" hidden data-cms-styles-discard>{{ 'Cancel the trial'|trans({}, 'openstudio_cms') }}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" hidden data-cms-styles-theme>{{ 'All back to the theme'|trans({}, 'openstudio_cms') }}</button>
+                </div>
+
+                {% if settings.contrasts is not empty %}
+                    <div class="alert alert-warning" role="status" hidden data-cms-styles-contrasts data-testid="cms-styles-contrasts">
+                        <p class="mt-0 mb-1 fw-semibold">{{ 'Hard to read for part of the visitors:'|trans({}, 'openstudio_cms') }}</p>
+                        <ul class="mb-0">
+                            {% for contrast in settings.contrasts %}
+                                <li hidden data-text="{{ contrast.text }}" data-background="{{ contrast.background }}">{{ contrast.label|trans({}, 'openstudio_cms') }} ({{ 'contrast'|trans({}, 'openstudio_cms') }} <span data-ratio></span>, {{ '4.5 expected'|trans({}, 'openstudio_cms') }})</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {% for group in settings.colors %}
+                    <details class="card cms-styles__group"{% if loop.first %} open{% endif %}>
+                        <summary class="card-header">{{ 'Colours: %group%'|trans({ '%group%': group.label|trans({}, 'openstudio_cms')|lower }, 'openstudio_cms') }}</summary>
+                        <div class="card-body">
+                            {% set group_label = group.label|trans({}, 'openstudio_cms') %}
+                            {% for setting in group.settings %}{{ ui.field(setting, 'cms-style' ~ setting.variable, group_label, font_choices) }}{% endfor %}
+                        </div>
+                    </details>
+                {% endfor %}
+
+                {% if settings.fonts is not empty %}
+                    <details class="card cms-styles__group">
+                        <summary class="card-header">{{ 'Fonts'|trans({}, 'openstudio_cms') }}</summary>
+                        <div class="card-body">
+                            {% for setting in settings.fonts %}{{ ui.field(setting, 'cms-style' ~ setting.variable, 'Fonts'|trans({}, 'openstudio_cms'), font_choices) }}{% endfor %}
+
+                            <h3 class="h6 mt-3">{{ 'Fonts of this site'|trans({}, 'openstudio_cms') }}</h3>
+                            <ul class="list-unstyled mb-2" data-cms-font-list data-testid="cms-styles-fonts">
+                                {% for font in font_choices.files %}
+                                    <li class="cms-styles__font" data-file="{{ font.file }}" data-url="{{ font.url }}" data-family="{{ font.label }}">
+                                        <span>{{ font.label }}</span>
+                                        {% if may_publish and font.file not in fonts_in_use %}<button type="button" class="btn btn-sm btn-link text-danger" data-cms-font-delete aria-label="{{ 'Delete the font %font%'|trans({ '%font%': font.label }, 'openstudio_cms') }}">{{ 'Delete'|trans({}, 'openstudio_cms') }}</button>{% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            {% if may_publish %}
+                                <template data-cms-font-template>
+                                    <li class="cms-styles__font"><span></span><button type="button" class="btn btn-sm btn-link text-danger" data-cms-font-delete>{{ 'Delete'|trans({}, 'openstudio_cms') }}</button></li>
+                                </template>
+                                <label class="form-label" for="cms-styles-font-file">{{ 'Add a font'|trans({}, 'openstudio_cms') }}</label>
+                                <input type="file" class="form-control form-control-sm" id="cms-styles-font-file" accept=".woff2" aria-describedby="cms-styles-font-help" data-cms-font-file data-too-large="{{ 'This font is too large.'|trans({}, 'openstudio_cms') }}" data-failed="{{ 'The font could not be sent. Try again.'|trans({}, 'openstudio_cms') }}">
+                                <p class="form-text mb-0" id="cms-styles-font-help">{{ 'A .woff2 file, up to %size% MB. Check that its licence allows a use on the web.'|trans({ '%size%': (font_bytes / 1048576)|round(1) }, 'openstudio_cms') }}</p>
+                                <p class="text-danger small mb-0" role="alert" hidden data-cms-font-error></p>
+                            {% endif %}
+                        </div>
+                    </details>
+                {% endif %}
+
+                {% if settings.headings is not empty %}
+                    <details class="card cms-styles__group">
+                        <summary class="card-header">{{ 'Headings'|trans({}, 'openstudio_cms') }}</summary>
+                        <div class="card-body">
+                            <div class="btn-group btn-group-sm cms-styles__tabs" role="group" aria-label="{{ 'Sizes for'|trans({}, 'openstudio_cms') }}" data-testid="cms-styles-screens">
+                                {% for screen, name in { desktop: 'Tablet and desktop', mobile: 'Mobile' } %}
+                                    <input type="radio" class="btn-check" name="cms-styles-screen" id="cms-styles-screen-{{ screen }}" value="{{ screen }}"{% if loop.first %} checked{% endif %}>
+                                    <label class="btn btn-outline-secondary" for="cms-styles-screen-{{ screen }}">{{ name|trans({}, 'openstudio_cms') }}</label>
+                                {% endfor %}
+                            </div>
+                            {% for heading in settings.headings %}
+                                {% set heading_label = 'Heading %level%'|trans({ '%level%': heading.level }, 'openstudio_cms') %}
+                                <fieldset class="cms-styles__set" data-cms-styles-heading="{{ heading.level }}">
+                                    <legend class="cms-styles__specimen" data-cms-styles-specimen>{{ heading_label }}</legend>
+                                    <div class="cms-styles__grid">
+                                        {% for screen, fields in { desktop: heading.desktop, mobile: heading.mobile } %}
+                                            {% set screen_label = (screen == 'desktop' ? 'Tablet and desktop' : 'Mobile')|trans({}, 'openstudio_cms') %}
+                                            <div class="cms-styles__screen" data-cms-styles-screen="{{ screen }}"{% if screen == 'mobile' %} hidden{% endif %}>
+                                                {% for setting in fields %}{{ ui.field(setting, 'cms-style' ~ setting.variable, heading_label ~ ', ' ~ screen_label, font_choices) }}{% endfor %}
+                                            </div>
+                                        {% endfor %}
+                                        {% if heading.weight %}{{ ui.field(heading.weight, 'cms-style' ~ heading.weight.variable, heading_label, font_choices) }}{% endif %}
+                                    </div>
+                                </fieldset>
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
+
+                {% if settings.paragraphs is not empty %}
+                    <details class="card cms-styles__group">
+                        <summary class="card-header">{{ 'Paragraphs and labels'|trans({}, 'openstudio_cms') }}</summary>
+                        <div class="card-body">
+                            {% for paragraph in settings.paragraphs %}
+                                {% set paragraph_label = paragraph.label|trans({ '%number%': paragraph.number }, 'openstudio_cms') %}
+                                <fieldset class="cms-styles__set">
+                                    <legend class="h6">{{ paragraph_label }}</legend>
+                                    <div class="cms-styles__grid">
+                                        {% for setting in paragraph.settings %}{{ ui.field(setting, 'cms-style' ~ setting.variable, paragraph_label, font_choices) }}{% endfor %}
+                                    </div>
+                                </fieldset>
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
+            </div>
+
+            <div class="cms-styles__preview">
+                <div class="cms-styles__bar">
+                    <label class="visually-hidden" for="cms-styles-page">{{ 'Page of the preview'|trans({}, 'openstudio_cms') }}</label>
+                    <select class="form-select form-select-sm w-auto" id="cms-styles-page" data-cms-styles-page data-testid="cms-styles-page">
+                        <option value="{{ home }}">{{ 'Home page'|trans({}, 'openstudio_cms') }}</option>
+                        {% for page in pages %}<option value="{{ page.path }}">{{ page.title }}</option>{% endfor %}
+                        <option value="" hidden>{{ 'Page opened from a link'|trans({}, 'openstudio_cms') }}</option>
+                    </select>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'Width of the preview'|trans({}, 'openstudio_cms') }}" data-testid="cms-styles-widths">
+                        {% for width in widths|filter(width => width.label in ['Mobile M', 'Tablet', 'Desktop']) %}
+                            <input type="radio" class="btn-check" name="cms-styles-width" id="cms-styles-width-{{ width.px }}" value="{{ width.px }}"{% if width.label == 'Desktop' %} checked{% endif %}>
+                            <label class="btn btn-outline-secondary" for="cms-styles-width-{{ width.px }}">{{ (width.label == 'Mobile M' ? 'Mobile' : width.label)|trans({}, 'openstudio_cms') }}</label>
+                        {% endfor %}
+                    </div>
+                    <span class="small text-muted">{{ 'Follow its links to reach a product or a category.'|trans({}, 'openstudio_cms') }}</span>
+                </div>
+                <div class="alert alert-warning" role="status" hidden data-cms-styles-unreachable>{{ 'This page is on another address: the trial does not show on it.'|trans({}, 'openstudio_cms') }}</div>
+                <div class="cms-styles__stage" data-cms-styles-stage>
+                    <iframe class="cms-styles__frame" src="{{ home }}" title="{{ 'Preview of the site'|trans({}, 'openstudio_cms') }}" data-cms-styles-frame data-testid="cms-styles-frame"></iframe>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

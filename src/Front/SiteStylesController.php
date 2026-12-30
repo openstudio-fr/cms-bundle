@@ -18,6 +18,7 @@ use OpenStudio\CmsBundle\Content\Site\SiteComponentStyles;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Settings\SiteStyles;
 use OpenStudio\CmsBundle\Settings\SiteStylesCss;
+use OpenStudio\CmsBundle\Settings\Style\ThemeSettings;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
@@ -41,6 +42,7 @@ final readonly class SiteStylesController
         private BlockStyles $blocks,
         private UrlGeneratorInterface $urls,
         private SiteComponentStyles $components,
+        private ThemeSettings $themeSettings,
     ) {
     }
 
@@ -90,16 +92,17 @@ final readonly class SiteStylesController
     public function stylesheet(): Response
     {
         $typography = $this->styles->typography();
+        $choices = $this->styles->choices();
 
         $fontUrls = [];
 
-        foreach ($typography->fontFiles() as $file) {
+        foreach ([...$choices->fontFiles(), ...$typography->fontFiles()] as $file) {
             if ($this->fonts->has($file)) {
                 $fontUrls[$file] = $this->urls->generate('cms.site_font', ['file' => $file]);
             }
         }
 
-        $response = new Response($this->css->build($typography, $fontUrls), Response::HTTP_OK, [
+        $response = new Response($this->css->build($typography, $fontUrls, $choices, $this->themeSettings->fonts()), Response::HTTP_OK, [
             'Content-Type' => 'text/css; charset=utf-8',
         ]);
 

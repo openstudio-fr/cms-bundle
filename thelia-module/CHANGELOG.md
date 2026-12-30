@@ -7,6 +7,17 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- A screen "Site styles" under CMS (`/admin/cms/styles`): the colours, the fonts and the sizes of the texts the theme declares,
+  changed beside a real page of the site that follows as you go, on mobile, tablet or desktop. Publishing puts them online at once,
+  and the version before comes back in one click. A warning names the texts that become hard to read. A new right opens it,
+  "CMS: site styles" (view tries, update publishes), closed for every profile until you open it.
+- `.woff2` fonts of the site, sent and deleted from that screen. A font in use is not deleted.
+- An export carries the styles of the site, and a ZIP its fonts. An import applies them with the settings, and leaves out what the
+  theme of the shop does not have.
+- The documentation of the back office explains the site styles screen, whose help link opens that part.
+
 ### Changed
 
 - Requires `thelia/core` `^3.4.8`: Composer refuses to install 3.4.6 and 3.4.7, named by security advisories fixed in 3.4.7 and

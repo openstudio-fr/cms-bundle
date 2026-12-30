@@ -129,6 +129,9 @@ final class CoreServices
                 __DIR__.'/Partial/PartialProp.php',
                 __DIR__.'/Settings/ElementStyle.php',
                 __DIR__.'/Settings/SiteTypography.php',
+                __DIR__.'/Settings/Style/StyleChoices.php',
+                __DIR__.'/Settings/Style/StyleKind.php',
+                __DIR__.'/Settings/Style/ThemeSetting.php',
                 __DIR__.'/Settings/SenderRateLimit.php',
                 // Built by LinkedPagesFinder for the drawer of the pages of an element.
                 __DIR__.'/Page/Admin/LinkedPage.php',

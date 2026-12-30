@@ -51,7 +51,7 @@ final readonly class SiteStylesheets
             $links[] = $this->urls->generate('cms.site_component_styles', ['v' => SiteComponentStyles::versionOf($componentStyles)]);
         }
 
-        if (!$this->styles->typography()->isEmpty()) {
+        if (!$this->styles->isEmpty()) {
             $links[] = $this->urls->generate('cms.site_styles', ['v' => $this->styles->version()]);
         }
 

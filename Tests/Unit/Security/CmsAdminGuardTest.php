@@ -50,6 +50,7 @@ final class CmsAdminGuardTest extends TestCase
         yield 'settings' => ['/admin/cms/settings', CmsResources::SETTINGS];
         yield 'skills' => ['/admin/cms/skills', CmsResources::SETTINGS];
         yield 'components' => ['/admin/cms/components', CmsResources::SETTINGS];
+        yield 'site styles' => ['/admin/cms/styles/publish', CmsResources::STYLES];
         yield 'import / export' => ['/admin/cms/transfer/export', CmsResources::TRANSFER];
         yield 'custom code' => ['/admin/cms/custom-code', CmsResources::CUSTOM_CODE];
         yield 'pages of a component' => ['/admin/cms/linked-pages/component/hero', CmsResources::SETTINGS];

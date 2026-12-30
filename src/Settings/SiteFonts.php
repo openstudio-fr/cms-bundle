@@ -26,6 +26,9 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 final readonly class SiteFonts
 {
+    /** A variable font with every alphabet stays well under it. */
+    public const int MAXIMUM_BYTES = 5_242_880;
+
     private const string FORMAT = 'woff2';
 
     /** WOFF2 files open with the signature `wOF2`. */
@@ -70,6 +73,24 @@ final readonly class SiteFonts
         return is_file($path) ? $path : null;
     }
 
+    /** Whether the content of this file is a font, whatever its name. */
+    public static function isFont(string $path): bool
+    {
+        return self::SIGNATURE === @file_get_contents($path, length: 4);
+    }
+
+    /** The font that has this content, or null when none has. */
+    public function withContent(string $sha256): ?string
+    {
+        foreach ($this->all() as $file) {
+            if ($sha256 === hash_file('sha256', (string) $this->path($file))) {
+                return $file;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Stores an uploaded file under a name safe to write into CSS and URLs.
      *
@@ -79,14 +100,7 @@ final readonly class SiteFonts
      */
     public function store(UploadedFile $file): string
     {
-        $handle = fopen($file->getPathname(), 'r');
-        $opening = false !== $handle ? (string) fread($handle, 4) : '';
-
-        if (false !== $handle) {
-            fclose($handle);
-        }
-
-        if (self::SIGNATURE !== $opening) {
+        if (!self::isFont($file->getPathname())) {
             throw new \RuntimeException('This file is not a WOFF2 font.');
         }
 

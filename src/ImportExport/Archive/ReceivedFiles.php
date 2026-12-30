@@ -32,6 +32,9 @@ final class ReceivedFiles
     /** @var list<string> */
     private array $documentNames = [];
 
+    /** @var list<string> */
+    private array $fontNames = [];
+
     public function __construct(
         public readonly ?SiteArchive $archive,
         public readonly bool $simulated,
@@ -60,6 +63,19 @@ final class ReceivedFiles
         $this->documentNames[] = $name;
     }
 
+    public function wroteFont(string $name): void
+    {
+        $this->fontNames[] = $name;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function fontNames(): array
+    {
+        return $this->fontNames;
+    }
+
     /**
      * @return list<string>
      */
@@ -81,5 +97,6 @@ final class ReceivedFiles
     {
         $this->mediaPaths = [];
         $this->documentNames = [];
+        $this->fontNames = [];
     }
 }

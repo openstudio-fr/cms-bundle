@@ -48,7 +48,7 @@ final class InMemoryAdministratorAccess implements AdministratorAccess
 
     /**
      * What the hosts give their editors: every right but the settings,
-     * the custom code and the import / export, at every level.
+     * the custom code, the styles of the site and the import / export, at every level.
      *
      * @return array<string, list<AccessLevel>>
      */
@@ -57,7 +57,7 @@ final class InMemoryAdministratorAccess implements AdministratorAccess
         $grants = [];
 
         foreach (CmsResources::all() as $right) {
-            if (!\in_array($right, [CmsResources::SETTINGS, CmsResources::CUSTOM_CODE, CmsResources::TRANSFER], true)) {
+            if (!\in_array($right, [CmsResources::SETTINGS, CmsResources::CUSTOM_CODE, CmsResources::TRANSFER, CmsResources::STYLES], true)) {
                 $grants[$right] = AccessLevel::cases();
             }
         }
