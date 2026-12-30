@@ -27,6 +27,12 @@ use OpenStudio\CmsBundle\Page\Document\PageDocuments;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentStorage;
 use OpenStudio\CmsBundle\Page\Document\PageDocumentText;
 use OpenStudio\CmsBundle\Page\Document\StoredPageDocument;
+use OpenStudio\CmsBundle\Settings\FontStacks;
+use OpenStudio\CmsBundle\Settings\SettingStore;
+use OpenStudio\CmsBundle\Settings\SiteFonts;
+use OpenStudio\CmsBundle\Settings\SiteStyles;
+use OpenStudio\CmsBundle\Settings\Style\StyleChoices;
+use OpenStudio\CmsBundle\Tests\Support\FontsOfATest;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -44,6 +50,9 @@ trait SiteArchiveContract
 
     /** The directory of the files of the media library. */
     abstract protected function mediaDirectory(): string;
+
+    /** What an import of the settings writes. */
+    private const array SETTINGS = ['site_mode', 'home_page_id', '404_page_id', 'maintenance_active', 'maintenance_allowlist', 'maintenance_page_id', 'trash_retention_days', 'http_cache_ttl', SiteStyles::CHOICES, SiteStyles::PREVIOUS_CHOICES];
 
     /** @var list<string> */
     private array $archives = [];
@@ -120,6 +129,48 @@ trait SiteArchiveContract
         self::assertSame([1, 2], array_map(static fn (StoredPageDocument $document): int => $document->position, $documents));
         self::assertEquals(new PageDocumentText('Plaquette', 'La plaquette'), $documents[1]->textIn($locale));
         self::assertSame('Une plaquette', file_get_contents($this->serviceOfTheSite(PageDocumentStorage::class)->path($documents[1]->file)));
+    }
+
+    public function testTheStylesOfTheSiteArriveWithTheirFont(): void
+    {
+        $this->filesBefore = $this->filesOnDisk();
+        $fonts = $this->serviceOfTheSite(SiteFonts::class);
+        $styles = $this->serviceOfTheSite(SiteStyles::class);
+        $store = $this->serviceOfTheSite(SettingStore::class);
+        // An import applies every setting of the file, and no transaction takes them back here.
+        $settings = array_map($store->get(...), array_combine(self::SETTINGS, self::SETTINGS));
+        $font = $fonts->store($this->upload('wOF2 of the archive', 'Voyageuse.woff2'));
+
+        try {
+            $styles->publish(StyleChoices::fromArray(['--color-dark' => '#112233', '--font-sans' => 'file:'.$font], new FontStacks()));
+            $archive = $this->temporaryPath();
+            $this->serviceOfTheSite(SiteArchives::class)->write($archive, $this->serviceOfTheSite(SiteExporter::class)->exportWithFiles());
+            self::assertSame('wOF2 of the archive', $this->entryOf($archive, 'fonts/'.$font));
+
+            // Another site: neither the styles nor the font.
+            $styles->publish(StyleChoices::none());
+            FontsOfATest::remove($fonts, $font);
+
+            $this->importArchive($archive);
+            self::assertTrue($styles->isEmpty(), 'The settings of the file were not asked for.');
+            self::assertFalse($fonts->has($font));
+
+            $this->importArchive($archive, new ImportOptions(withSettings: true), simulated: true);
+            self::assertTrue($styles->isEmpty(), 'A simulation publishes nothing.');
+            self::assertFalse($fonts->has($font), 'Nor does it keep a font.');
+
+            $report = $this->importArchive($archive, new ImportOptions(withSettings: true));
+            self::assertSame(1, $report->replacedCounts()['styles'] ?? 0);
+            self::assertSame('#112233', $styles->choices()->values['--color-dark']);
+            [$arrived] = $styles->choices()->fontFiles();
+            self::assertTrue($fonts->has($arrived));
+        } finally {
+            FontsOfATest::remove($fonts, $font, $arrived ?? $font);
+
+            foreach ($settings as $name => $value) {
+                null === $value ? $store->delete($name) : $store->set($name, $value);
+            }
+        }
     }
 
     public function testTheSameArchiveTwiceAddsNothingTheSecondTime(): void

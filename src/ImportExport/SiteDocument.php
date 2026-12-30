@@ -207,6 +207,39 @@ final readonly class SiteDocument
     }
 
     /**
+     * The colours and the typography the site chose in the place of its theme, by CSS variable; null when the file says
+     * nothing of them.
+     *
+     * @return ?array<array-key, mixed>
+     */
+    public function styles(): ?array
+    {
+        $styles = $this->settings()['styles'] ?? null;
+
+        return \is_array($styles) ? $styles : null;
+    }
+
+    /**
+     * The uploaded fonts of an archive, by the name they have in the styles.
+     *
+     * @return array<string, array{path: string, sha256: string}>
+     */
+    public function fonts(): array
+    {
+        $fonts = [];
+
+        foreach ($this->rowsOf('fonts') as $row) {
+            $sha256 = self::sha256($row['sha256'] ?? null);
+
+            if (\is_string($row['name'] ?? null) && \is_string($row['file'] ?? null) && null !== $sha256) {
+                $fonts[$row['name']] = ['path' => $row['file'], 'sha256' => $sha256];
+            }
+        }
+
+        return $fonts;
+    }
+
+    /**
      * The images the exported content points at, by library id.
      *
      * @return array<int, string> file name, keyed by the id it had on the site that exported

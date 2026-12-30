@@ -29,9 +29,10 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * theme is linked before both by the theme itself, so a theme that restyles
  * the catalogue keeps the upper hand.
  *
- * Both are scoped to the CMS markup, so linking them everywhere costs a page
- * nothing and spares the question of which pages hold CMS blocks. The site
- * styles are not linked at all while nothing is configured.
+ * The first two are scoped to the CMS markup, so linking them everywhere costs a
+ * page nothing and spares the question of which pages hold CMS blocks. The site
+ * styles hold the colours and the fonts of the whole site, and are not linked at
+ * all while nothing is chosen.
  */
 #[AsTaggedItem(priority: PlaceOrder::SITE_STYLES)]
 final readonly class SiteStylesPlaceWriter implements PlaceWriter

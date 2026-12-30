@@ -1,0 +1,252 @@
+/* The screen of the styles of the site (styles/show.html.twig): the settings beside a page of the site. */
+.cms-styles {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.cms-styles__panel {
+    flex: 0 0 23rem;
+    max-width: 100%;
+}
+
+.cms-styles__state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.cms-styles__group {
+    margin-bottom: 0.75rem;
+}
+
+.cms-styles__group > summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.cms-styles__field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+}
+
+.cms-styles__label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cms-styles__swatch {
+    flex: 0 0 2.75rem;
+    width: 2.75rem;
+    height: 2rem;
+    padding: 0.2rem;
+}
+
+.cms-styles__code {
+    flex: 0 0 5.75rem;
+    width: 5.75rem;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.cms-styles__field--font {
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+}
+
+.cms-styles__field--font .cms-styles__label {
+    flex-basis: 70%;
+}
+
+.cms-styles__field--font .form-select {
+    order: 3;
+    flex: 1 0 100%;
+}
+
+.cms-styles__field--weight .form-select {
+    flex: 0 0 11rem;
+    width: 11rem;
+}
+
+.cms-styles__number {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.cms-styles__number .form-control {
+    width: 4.75rem;
+}
+
+/* Held even when there is nothing to reset: a row does not move when its value changes. */
+.cms-styles__reset {
+    flex: 0 0 auto;
+    padding: 0 0.25rem;
+    font-size: 1.125rem;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.cms-styles__reset[hidden] {
+    display: inline-block !important;
+    visibility: hidden;
+}
+
+/* One heading, one line: its name drawn as it will be, then its settings side by side. */
+.cms-styles__set {
+    margin: 0;
+    padding: 0.875rem 0;
+    border: 0;
+    border-top: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.cms-styles__set:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.cms-styles__set:last-child {
+    padding-bottom: 0;
+}
+
+/* Out of the border of the fieldset, which a legend would cut. */
+.cms-styles__set legend {
+    float: left;
+    width: 100%;
+    margin: 0 0 0.5rem;
+    padding: 0;
+}
+
+.cms-styles__specimen {
+    overflow: hidden;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cms-styles__tabs {
+    display: flex;
+    margin-bottom: 0.25rem;
+}
+
+.cms-styles__tabs .btn {
+    flex: 1 1 0;
+}
+
+.cms-styles__tabs + .cms-styles__set {
+    border-top: 0;
+}
+
+.cms-styles__grid {
+    display: grid;
+    grid-template-columns: 5.5rem 5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    clear: both;
+}
+
+.cms-styles__screen:not([hidden]) {
+    display: contents;
+}
+
+/* The name and the way back above, the value under them. */
+.cms-styles__grid .cms-styles__field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.125rem 0;
+    min-width: 0;
+    min-height: 0;
+}
+
+.cms-styles__grid .cms-styles__label {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+.cms-styles__grid .cms-styles__reset {
+    grid-row: 1;
+    grid-column: 2;
+    padding: 0;
+}
+
+.cms-styles__grid .cms-styles__number,
+.cms-styles__grid .form-select {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}
+
+.cms-styles__grid .cms-styles__number .form-control {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+.cms-styles__font {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cms-styles__preview {
+    position: sticky;
+    top: 1rem;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cms-styles__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.cms-styles__bar .form-select {
+    max-width: 18rem;
+}
+
+/* The frame has the width chosen and is shrunk to fit: the script sets both. */
+.cms-styles__stage {
+    height: calc(100vh - 9rem);
+    min-height: 24rem;
+    overflow: hidden;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.375rem;
+    background: #e9ecef;
+}
+
+.cms-styles__frame {
+    display: block;
+    border: 0;
+    background: #ffffff;
+    transform-origin: 0 0;
+}
+
+@media (max-width: 991px) {
+    .cms-styles {
+        flex-direction: column;
+    }
+
+    .cms-styles__panel {
+        flex-basis: auto;
+        width: 100%;
+    }
+
+    .cms-styles__preview {
+        position: static;
+        width: 100%;
+    }
+}
+
+/* Nothing to publish: still in the tab order, and it says so. */
+[data-cms-styles-publish] .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

@@ -89,7 +89,7 @@ trait AdministratorAccessContract
         $expected = [];
 
         foreach (self::rightsAndLevels() as $name => [$right]) {
-            if (!\in_array($right, [CmsResources::SETTINGS, CmsResources::CUSTOM_CODE, CmsResources::TRANSFER], true)) {
+            if (!\in_array($right, [CmsResources::SETTINGS, CmsResources::CUSTOM_CODE, CmsResources::TRANSFER, CmsResources::STYLES], true)) {
                 $expected[] = $name;
             }
         }

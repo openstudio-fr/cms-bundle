@@ -17,6 +17,7 @@ namespace OpenStudio\CmsBundle\Tests\Unit\Settings;
 use OpenStudio\CmsBundle\Settings\FontStacks;
 use OpenStudio\CmsBundle\Settings\SiteStylesCss;
 use OpenStudio\CmsBundle\Settings\SiteTypography;
+use OpenStudio\CmsBundle\Settings\Style\StyleChoices;
 use PHPUnit\Framework\TestCase;
 
 final class SiteStylesCssTest extends TestCase
@@ -111,5 +112,38 @@ final class SiteStylesCssTest extends TestCase
         $typography = SiteTypography::fromArray(['a' => ['underline' => 'none']], $this->stacks);
 
         self::assertStringContainsString('text-decoration: none;', $this->css->build($typography, []));
+    }
+
+    public function testTheChoicesOfTheSiteAreTheVariablesOfTheThemeForTheWholePage(): void
+    {
+        $choices = StyleChoices::fromArray([
+            '--color-base' => '#112233',
+            '--font-sans' => 'file:Recoleta.woff2',
+            '--font-roboto' => 'stack:system',
+            '--font-condensed' => 'theme:--font-roboto',
+            '--font-size-h1-d' => '4rem',
+        ], $this->stacks);
+
+        self::assertSame(<<<'CSS'
+            @font-face {
+                font-family: "Recoleta";
+                src: url("/cms/fonts/Recoleta.woff2") format("woff2");
+                font-display: swap;
+            }
+            :root {
+                --color-base: #112233;
+                --font-condensed: "Roboto", sans-serif;
+                --font-roboto: system-ui, sans-serif;
+                --font-sans: "Recoleta", system-ui, sans-serif;
+                --font-size-h1-d: 4rem;
+            }
+            CSS, $this->css->build(SiteTypography::fromArray([], $this->stacks), ['Recoleta.woff2' => '/cms/fonts/Recoleta.woff2'], $choices, ['--font-roboto' => '"Roboto", sans-serif']));
+    }
+
+    public function testAFontThatIsGoneLeavesTheOneOfTheTheme(): void
+    {
+        $choices = StyleChoices::fromArray(['--font-sans' => 'file:Gone.woff2', '--font-roboto' => 'theme:--font-gone'], $this->stacks);
+
+        self::assertSame('', $this->css->build(SiteTypography::fromArray([], $this->stacks), [], $choices));
     }
 }

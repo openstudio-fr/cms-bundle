@@ -127,7 +127,7 @@ final class TagScreenTest extends WebTestCase
         self::assertSame(1, $screen->filterXPath('//h1')->count());
         $links = $screen->filterXPath('//*[@data-testid="bo-nav-cms"]//a');
         self::assertSame(
-            ['/admin/cms/pages', '/admin/cms/settings/page-types', '/admin/cms/tags', '/admin/cms/zones/header', '/admin/cms/menus', '/admin/cms/forms', '/admin/cms/media', '/admin/cms/components', '/admin/cms/skills', '/admin/cms/transfer', '/admin/cms/settings', '/admin/cms/documentation'],
+            ['/admin/cms/pages', '/admin/cms/settings/page-types', '/admin/cms/tags', '/admin/cms/zones/header', '/admin/cms/menus', '/admin/cms/forms', '/admin/cms/media', '/admin/cms/components', '/admin/cms/skills', '/admin/cms/styles', '/admin/cms/transfer', '/admin/cms/settings', '/admin/cms/documentation'],
             $links->each(static fn (Crawler $link): string => (string) parse_url((string) $link->attr('href'), \PHP_URL_PATH)),
             'The screens that exist on this host: pages, page templates, tags, header zone, menus, forms, media, components, skills, settings and the documentation, in the order of the section.',
         );

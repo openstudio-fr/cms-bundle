@@ -58,6 +58,12 @@ final class CmsResources
      */
     public const string TRANSFER = 'admin.cms.transfer';
 
+    /**
+     * The colours and the typography of the whole site, the shop included: view opens the screen and lets one try,
+     * update publishes.
+     */
+    public const string STYLES = 'admin.cms.styles';
+
     /** Asking the generator to write: it costs money, so it is a right of its own. */
     public const string GENERATE = 'admin.cms.generate';
 
@@ -77,6 +83,7 @@ final class CmsResources
             self::SETTINGS,
             self::CUSTOM_CODE,
             self::TRANSFER,
+            self::STYLES,
             self::GENERATE,
         ];
     }

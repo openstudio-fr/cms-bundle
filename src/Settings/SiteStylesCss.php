@@ -15,17 +15,23 @@ declare(strict_types=1);
 namespace OpenStudio\CmsBundle\Settings;
 
 use OpenStudio\CmsBundle\Content\Pipeline\PageContentNormalizer;
+use OpenStudio\CmsBundle\Settings\Style\StyleChoices;
+use OpenStudio\CmsBundle\Settings\Style\StyleKind;
 
 /**
  * Writes the global style choices as a stylesheet.
  *
- * Everything is scoped to the container class every published piece of CMS
+ * What the site chose in the place of its theme comes first, as the variables
+ * of the theme on `:root`: outside any cascade layer, it wins over the theme
+ * without a build, and applies to the whole site.
+ *
+ * The typography of the content is scoped to the container class every published piece of CMS
  * content carries, whatever the theme: the shop keeps the style of its theme,
  * the pages follow the choices made in the back office. The builder canvas
  * carries the same class on its wrapper, which is what makes an editor see in
  * the preview exactly what a visitor will get.
  *
- * Every value written here went through {@see ElementStyle}, which drops
+ * Every value written here went through {@see StyleChoices} or {@see ElementStyle}, which drop
  * anything that does not have the shape of its property. This class lays
  * values out; it does not need to defend against them.
  */
@@ -52,17 +58,25 @@ final readonly class SiteStylesCss
     }
 
     /**
-     * @param array<string, string> $fontUrls file name => public URL, for the
-     *                                        uploaded fonts the choices use
+     * @param array<string, string> $fontUrls   file name => public URL, for the
+     *                                          uploaded fonts the choices use
+     * @param ?StyleChoices         $choices    in the place of the theme
+     * @param array<string, string> $themeFonts the fonts of the theme, by variable
      */
-    public function build(SiteTypography $typography, array $fontUrls): string
+    public function build(SiteTypography $typography, array $fontUrls, ?StyleChoices $choices = null, array $themeFonts = []): string
     {
         $blocks = [];
 
-        foreach ($typography->fontFiles() as $file) {
+        foreach (array_unique([...($choices?->fontFiles() ?? []), ...$typography->fontFiles()]) as $file) {
             if (isset($fontUrls[$file])) {
                 $blocks[] = $this->fontFace($file, $fontUrls[$file]);
             }
+        }
+
+        $variables = $this->variables($choices ?? StyleChoices::none(), $fontUrls, $themeFonts);
+
+        if ([] !== $variables) {
+            $blocks[] = \sprintf(":root {\n%s\n}", implode("\n", $variables));
         }
 
         foreach (self::SELECTORS as $element => $selectors) {
@@ -79,6 +93,45 @@ final readonly class SiteStylesCss
     public static function familyOf(string $file): string
     {
         return (string) preg_replace('/\.woff2$/i', '', basename($file));
+    }
+
+    /**
+     * The CSS a font choice stands for, or null when what it names is gone: the theme keeps its say.
+     *
+     * @param array<string, string> $fontUrls
+     * @param array<string, string> $themeFonts
+     */
+    public function fontOf(string $choice, array $fontUrls, array $themeFonts): ?string
+    {
+        [$source, $name] = [...explode(':', $choice, 2), ''];
+
+        return match ($source) {
+            'stack' => $this->stacks->css($name),
+            'file' => isset($fontUrls[$name]) ? $this->family($choice) : null,
+            'theme' => $themeFonts[$name] ?? null,
+            default => null,
+        };
+    }
+
+    /**
+     * @param array<string, string> $fontUrls
+     * @param array<string, string> $themeFonts
+     *
+     * @return list<string>
+     */
+    private function variables(StyleChoices $choices, array $fontUrls, array $themeFonts): array
+    {
+        $variables = [];
+
+        foreach ($choices->values as $variable => $value) {
+            $css = StyleKind::Font === StyleKind::of($variable) ? $this->fontOf($value, $fontUrls, $themeFonts) : $value;
+
+            if (null !== $css) {
+                $variables[] = \sprintf('    %s: %s;', $variable, $css);
+            }
+        }
+
+        return $variables;
     }
 
     private function fontFace(string $file, string $url): string

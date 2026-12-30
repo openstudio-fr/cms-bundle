@@ -121,6 +121,7 @@ use OpenStudio\CmsBundle\Settings\SettingStore;
 use OpenStudio\CmsBundle\Settings\SiteFonts;
 use OpenStudio\CmsBundle\Settings\SiteIcon;
 use OpenStudio\CmsBundle\Settings\SiteStyles;
+use OpenStudio\CmsBundle\Settings\SiteStylesheets;
 use OpenStudio\CmsBundle\Settings\SiteStylesPlaceWriter;
 use OpenStudio\CmsBundle\Showcase\CmsComponentLibrary;
 use OpenStudio\CmsBundle\Sitemap\SitemapCache;
@@ -365,6 +366,7 @@ final class Kernel extends BaseKernel
                     'viewer-settings' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_SETTINGS_VIEW']],
                     'viewer-media' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_MEDIA_VIEW']],
                     'viewer-menus' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_MENU_VIEW']],
+                    'viewer-styles' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_STYLES_VIEW']],
                     // The import / export screen: the export alone, then the import too.
                     'viewer-transfer' => ['password' => 'viewer', 'roles' => ['ROLE_CMS_TRANSFER_VIEW']],
                     'editor-transfer' => ['password' => 'editor', 'roles' => ['ROLE_CMS_TRANSFER_VIEW', 'ROLE_CMS_TRANSFER_UPDATE']],
@@ -536,6 +538,7 @@ final class Kernel extends BaseKernel
             $services->alias('test.'.HeaderZone::class, HeaderZone::class)->public();
             $services->alias('test.'.SiteComponentRepository::class, SiteComponentRepository::class)->public();
             $services->alias('test.'.SiteStyles::class, SiteStyles::class)->public();
+            $services->alias('test.'.SiteStylesheets::class, SiteStylesheets::class)->public();
             $services->alias('test.'.PlaceWriters::class, PlaceWriters::class)->public();
             $services->alias('test.'.LanguageAlternates::class, LanguageAlternates::class)->public();
             $services->alias('test.'.CmsSettings::class, CmsSettings::class)->public();

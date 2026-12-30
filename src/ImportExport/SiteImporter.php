@@ -29,6 +29,7 @@ use OpenStudio\CmsBundle\ImportExport\Step\PageDocumentsStep;
 use OpenStudio\CmsBundle\ImportExport\Step\PagesStep;
 use OpenStudio\CmsBundle\ImportExport\Step\PageTypesStep;
 use OpenStudio\CmsBundle\ImportExport\Step\SettingsStep;
+use OpenStudio\CmsBundle\ImportExport\Step\StylesStep;
 use OpenStudio\CmsBundle\Menu\MenuCache;
 use OpenStudio\CmsBundle\Page\PageInvalidator;
 use OpenStudio\CmsBundle\Partial\Definition\FormPartial;
@@ -60,6 +61,7 @@ final readonly class SiteImporter
         private MenusStep $menus,
         private FormsStep $forms,
         private SettingsStep $settingsStep,
+        private StylesStep $stylesStep,
         private SectionCatalog $catalog,
         private PartialCache $partials,
         private CachePurger $httpCache,
@@ -87,6 +89,7 @@ final readonly class SiteImporter
         } catch (\Throwable $throwable) {
             $this->media->discard($files);
             $this->pageDocuments->discard($files);
+            $this->stylesStep->discard($files);
             $this->catalog->reset();
 
             throw $throwable;
@@ -166,6 +169,7 @@ final readonly class SiteImporter
 
         if ($options->withSettings) {
             $this->settingsStep->import($document, $report, $pageIds);
+            $this->stylesStep->import($document, $report, $files);
         }
     }
 

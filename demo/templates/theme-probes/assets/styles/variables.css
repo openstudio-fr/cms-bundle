@@ -1,0 +1,22 @@
+/* What a theme lets the screen of the styles change: the variables its stylesheet reads. */
+:root {
+    --breakpoint-xs: 24.375rem;
+    --breakpoint-md: 48rem;
+    --breakpoint-xl: 85.375rem;
+
+    --color-dark: #ff4822;
+    --color-base: #ff7036;
+    --color-black: #282828;
+    --color-white: #ffffff;
+    --color-focus: var(--color-dark);
+    --color-night-blue: #102030;
+
+    --font-sans: "Poppins", sans-serif;
+    --font-roboto: "Roboto", sans-serif;
+
+    --font-weight-h1: 800;
+    --font-size-h1-d: 2.375rem;
+    --line-height-h1-d: 3.5625rem;
+    --font-size-h1-m: 1.75rem;
+    --line-height-h1-m: 2.625rem;
+}

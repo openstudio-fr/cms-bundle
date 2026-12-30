@@ -106,6 +106,7 @@ use OpenStudio\CmsBundle\Security\AdministratorAccess;
 use OpenStudio\CmsBundle\Security\AdministratorNames;
 use OpenStudio\CmsBundle\Settings\Admin\GeneratorSettingsHost;
 use OpenStudio\CmsBundle\Settings\Admin\SiteModeHost;
+use OpenStudio\CmsBundle\Settings\Admin\SiteStylesScreenController;
 use OpenStudio\CmsBundle\Settings\CmsSettings;
 use OpenStudio\CmsBundle\Settings\HostValues;
 use OpenStudio\CmsBundle\Settings\SettingStore;
@@ -400,7 +401,7 @@ final class SymfonyServices
         $services->set(PageDocumentStorage::class)->factory([new Reference(SiteFiles::class), 'pageDocuments']);
         $services->set(SiteFonts::class)->factory([new Reference(SiteFiles::class), 'fonts']);
         // The controllers of the core that SymfonyRoutes imports: the core loads them as plain services.
-        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, ComponentPreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsComponentScreenController::class, CmsSiteComponentController::class, ComponentToPageController::class, HeaderZoneController::class, SiteTransferController::class, ...GenerationRoutes::CONTROLLERS] as $controller) {
+        foreach ([SiteStylesController::class, PageDocumentController::class, SiteIconController::class, ContentSecurityPolicyReportController::class, EmbedScriptController::class, CmsSearchController::class, CmsFormSubmitController::class, CmsPagePreviewController::class, ComponentPreviewController::class, CmsTagAdminController::class, CmsPageAdminController::class, CmsPageBulkController::class, CmsPageDocumentController::class, LinkedPagesController::class, PageSourceController::class, CmsPartialController::class, IconSourceController::class, CmsMenuAdminController::class, PageContentController::class, CmsComponentAdminController::class, CmsComponentScreenController::class, CmsSiteComponentController::class, ComponentToPageController::class, HeaderZoneController::class, SiteTransferController::class, SiteStylesScreenController::class, ...GenerationRoutes::CONTROLLERS] as $controller) {
             $services->set($controller)->autowire(true)->tag('controller.service_arguments');
         }
 

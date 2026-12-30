@@ -29,6 +29,7 @@ final class SiteArchive
     public const string DOCUMENT = 'site.json';
     public const string MEDIA = 'media/';
     public const string DOCUMENTS = 'documents/';
+    public const string FONTS = 'fonts/';
 
     /** Bytes of the document itself, which is held in memory. */
     private const int MAXIMUM_DOCUMENT_BYTES = 67_108_864;
@@ -87,7 +88,7 @@ final class SiteArchive
     /**
      * The file the document names, copied to a temporary place where the caller may move it from.
      *
-     * @param self::MEDIA|self::DOCUMENTS $folder the only one it may come from
+     * @param self::MEDIA|self::DOCUMENTS|self::FONTS $folder the only one it may come from
      *
      * @throws FileRefusedException    when this file is left out
      * @throws ArchiveRefusedException when the archive as a whole is above its ceilings

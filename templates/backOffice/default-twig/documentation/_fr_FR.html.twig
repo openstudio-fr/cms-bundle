@@ -22,6 +22,7 @@
         <li><strong>Dossiers</strong> : les dossiers et contenus de la boutique, qui restent gérés à part.</li>
         <li><strong>Menus</strong>, <strong>Formulaires</strong>, <strong>Médias</strong> : la navigation, les formulaires de contact et la médiathèque.</li>
         <li><strong>Composants</strong> et <strong>Skills</strong> : les blocs dont les pages sont faites et les consignes que suit le générateur.</li>
+        <li><strong>Styles du site</strong> : les couleurs, les polices et la taille des textes de tout le site.</li>
         <li><strong>Import / export</strong> : le contenu du site dans un fichier, et l’import d’un tel fichier.</li>
         <li><strong>Réglages</strong> : le mode du site, la maintenance, la page d’erreur, le générateur.</li>
     </ul>
@@ -443,6 +444,27 @@
     <p>Les images du catalogue (produits, catégories, marques, dossiers, contenus) n’y figurent pas d’elles-mêmes : la commande <code>php Thelia thelia_cms:media:import-catalogue</code> les y copie avec leurs titres, textes alternatifs et étiquettes. Relancée, elle ne copie que les nouvelles. Une copie ne suit pas le catalogue : une image remplacée là-bas est copiée à nouveau.</p>
 </section>
 
+<section id="styles">
+    <h2>Styles du site</h2>
+    <p><strong>CMS &gt; Styles du site</strong> change les couleurs, les polices et la taille des textes de tout le site. Les réglages sont à gauche ; à droite, une vraie page du site change en même temps que vous. Les visiteurs ne voient rien tant que vous ne publiez pas.</p>
+    <h3 id="styles-try">Essayer et publier</h3>
+    <ol>
+        <li>Changez une couleur, une police ou une taille : la page de droite la prend aussitôt.</li>
+        <li>Regardez d’autres pages et d’autres largeurs avec la barre au-dessus de l’aperçu : mobile, tablette, ordinateur. Pour voir un produit ou une catégorie, suivez les liens dans l’aperçu.</li>
+        <li>Cliquez sur <em>Publier</em> : le site prend ces styles tout de suite, dans toutes les langues.</li>
+    </ol>
+    <p>Un essai n’est pas enregistré : quitter l’écran sans publier le perd, et le navigateur prévient. <em>Annuler l’essai</em> revient à ce qui est en ligne. Après une publication, <em>Revenir à la version précédente</em> remet les styles d’avant en ligne ; le même bouton fait le chemin inverse.</p>
+    <h3 id="styles-theme">Revenir au thème</h3>
+    <p>La flèche à côté d’un réglage le ramène à la valeur du thème, et <em>Tout remettre comme le thème</em> les y ramène tous. Seul ce que vous avez changé est gardé : le reste suit les mises à jour du thème.</p>
+    <h3 id="styles-colors">Les couleurs</h3>
+    <p>Une couleur sert à plusieurs endroits du site : regardez plusieurs pages avant de publier. Certaines en suivent une autre tant que vous ne les réglez pas. Quand un texte devient difficile à lire sur son fond, un avertissement le dit ; il n’empêche pas de publier.</p>
+    <h3 id="styles-typography">Les textes</h3>
+    <p>Les titres ont une taille pour le mobile et une autre pour la tablette et l’ordinateur : la bascule au-dessus des titres passe de l’une à l’autre, et l’aperçu suit. L’interligne se règle en proportion de la taille : 1,2 veut dire 120 % de la hauteur du texte, et il suit la taille quand elle change. Une page dont un titre a sa propre apparence, choisie dans son contenu, la garde.</p>
+    <h3 id="styles-fonts">Ajouter une police</h3>
+    <p>Dans <em>Polices</em>, choisissez un fichier <code>.woff2</code> : il rejoint les polices proposées. Vérifiez que sa licence permet de l’utiliser sur un site. Une police utilisée par les styles en ligne, ou par la version précédente, ne se supprime pas.</p>
+    <p>Les courriels, les factures en PDF, les espacements et les arrondis ne se règlent pas ici.</p>
+</section>
+
 <section id="transfer">
     <h2>Import / export</h2>
     <p><strong>CMS &gt; Import / export</strong> met le contenu du site dans un fichier, et fait entrer dans ce site le contenu d’un autre. Il sert à garder une copie du site, ou à partir d’un site existant pour en commencer un nouveau.</p>
@@ -490,6 +512,7 @@
         <li>le générateur : demander au générateur d’écrire ou de modifier, droit à part parce que chaque appel est facturé ;</li>
         <li>les menus ; les formulaires et leurs réponses ; les médias ;</li>
         <li>les réglages : mode du site, maintenance, page d’erreur, générateur, gabarits, composants, skills ;</li>
+        <li>les styles du site : ouvrir l’écran et essayer, ou publier pour tout le site ;</li>
         <li>l’import / export : exporter le site, et importer un fichier, ce qui peut remplacer les pages, les menus, les formulaires et les réglages ;</li>
         <li>le code libre : des cadres intégrés (<code>iframe</code>) dans le contenu publié, et la création de composants.</li>
     </ul>
