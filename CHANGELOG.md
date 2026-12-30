@@ -8,6 +8,14 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-30
+
+An administrator changes the colours, the fonts and the text sizes of the whole site from the back office, beside a real page
+that follows as they go, and publishes them in one click.
+
+To update: `composer update openstudio/cms-bundle`. No table changes. The new right "Site styles" is given to no profile. On a
+Thelia shop, update `thelia/cms-module` to 3.6.0 with it, which needs Thelia 3.4.8.
+
 ### Added
 
 - A screen "Site styles" under CMS (`/admin/cms/styles`): the colours, the fonts and the sizes of the texts the theme declares,
@@ -712,7 +720,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.7.0...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.8.0...HEAD
+[1.8.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.8.0
 [1.7.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.7.0
 [1.5.4]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.4
 [1.5.3]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.3
