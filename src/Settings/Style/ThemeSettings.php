@@ -27,6 +27,9 @@ final readonly class ThemeSettings
     /** Where the variables are declared; Flexy declares its main font beside the typography. */
     public const array FILES = ['assets/styles/variables.css', 'components/Atoms/Typography/Typography.css'];
 
+    /** Where the buttons of Flexy take their size: up to 1.6.2 they do not read the variables it declares for them. */
+    private const string BUTTONS = 'components/Molecules/Button/Base.css';
+
     /** What Tailwind declares and a theme points at without declaring it. */
     private const array TAILWIND = [
         '--text-xs' => '0.75rem',
@@ -63,7 +66,7 @@ final readonly class ThemeSettings
             $kind = StyleKind::of($variable);
             $value = null === $kind ? null : self::read($kind, self::resolve($written, $declared));
 
-            if (null !== $kind && null !== $value) {
+            if (null !== $kind && null !== $value && $this->isRead($variable)) {
                 $settings[$variable] = new ThemeSetting($variable, $kind, $written, $value);
             }
         }
@@ -92,18 +95,37 @@ final readonly class ThemeSettings
         $declared = [];
 
         foreach (self::FILES as $file) {
-            foreach ($this->theme->directories() as $directory) {
-                $path = rtrim($directory, '/\\').\DIRECTORY_SEPARATOR.$file;
-
-                if (is_file($path)) {
-                    $declared += self::variablesIn((string) file_get_contents($path));
-
-                    break;
-                }
-            }
+            $declared += self::variablesIn($this->cssOf($file) ?? '');
         }
 
         return $declared;
+    }
+
+    /** A setting that changes nothing is not offered: the size of a button its component does not read. */
+    private function isRead(string $variable): bool
+    {
+        if (!str_starts_with($variable, '--font-size-button-')) {
+            return true;
+        }
+
+        $buttons = $this->cssOf(self::BUTTONS);
+
+        // A theme with buttons of its own reads what it declares, as for every other variable.
+        return null === $buttons || 1 === preg_match('/var\(\s*'.$variable.'\s*[,)]/', $buttons);
+    }
+
+    /** A stylesheet of the nearest theme that has it, without its comments. */
+    private function cssOf(string $file): ?string
+    {
+        foreach ($this->theme->directories() as $directory) {
+            $path = rtrim($directory, '/\\').\DIRECTORY_SEPARATOR.$file;
+
+            if (is_file($path)) {
+                return (string) preg_replace('#/\*.*?\*/#s', '', (string) file_get_contents($path));
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -111,7 +133,6 @@ final readonly class ThemeSettings
      */
     private static function variablesIn(string $css): array
     {
-        $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
         preg_match_all('/(?:@theme[^{};]*|:root\s*)\{([^{}]*)\}/', $css, $blocks);
         $variables = [];
 

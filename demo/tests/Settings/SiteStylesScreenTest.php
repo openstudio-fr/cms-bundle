@@ -51,6 +51,16 @@ final class SiteStylesScreenTest extends WebTestCase
         self::assertSame('Night blue', trim($setting->filterXPath('.//label')->text()));
     }
 
+    public function testTheSizesOfTheButtonsAreOfferedFromTheLargestToTheSmallest(): void
+    {
+        $buttons = $this->openScreen('/admin/cms/styles')->filterXPath('//*[@data-testid="cms-styles-buttons"]//*[@data-cms-style]');
+
+        self::assertSame(
+            [['--font-size-button-l', 'size', '1rem'], ['--font-size-button-m', 'size', '0.875rem'], ['--font-size-button-s', 'size', '0.75rem']],
+            $buttons->extract(['data-cms-style', 'data-kind', 'data-value']),
+        );
+    }
+
     protected function serviceOfTheHost(string $class): object
     {
         $service = $this->service('test.'.$class);

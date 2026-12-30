@@ -55,7 +55,7 @@
     <script src="{{ cms_asset('assets/site-styles.js') }}?v={{ cms_asset_version('assets/site-styles.js') }}" defer></script>
 {% endblock %}
 
-{% set offers_something = settings.colors is not empty or settings.fonts is not empty or settings.headings is not empty or settings.paragraphs is not empty %}
+{% set offers_something = settings.colors is not empty or settings.fonts is not empty or settings.headings is not empty or settings.paragraphs is not empty or settings.buttons is not empty %}
 
 {% block content %}
     {% embed '@CmsAdmin/_page_header.html.twig' with { title: 'Site styles'|trans({}, 'openstudio_cms') } %}
@@ -179,6 +179,16 @@
                                     </div>
                                 </fieldset>
                             {% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
+
+                {% if settings.buttons is not empty %}
+                    {% set buttons_label = 'Size of the buttons'|trans({}, 'openstudio_cms') %}
+                    <details class="card cms-styles__group" data-testid="cms-styles-buttons">
+                        <summary class="card-header">{{ buttons_label }}</summary>
+                        <div class="card-body">
+                            {% for setting in settings.buttons %}{{ ui.field(setting, 'cms-style' ~ setting.variable, buttons_label, font_choices) }}{% endfor %}
                         </div>
                     </details>
                 {% endif %}

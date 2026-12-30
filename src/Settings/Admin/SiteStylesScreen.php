@@ -85,6 +85,12 @@ final readonly class SiteStylesScreen
         '--font-condensed' => 'Font of the labels',
     ];
 
+    private const array BUTTONS = [
+        '--font-size-button-l' => 'Large button',
+        '--font-size-button-m' => 'Medium button',
+        '--font-size-button-s' => 'Small button',
+    ];
+
     /** A text, its background and what a visitor reads there. */
     private const array CONTRASTS = [
         ['--color-black', '--color-white', 'The text of the pages'],
@@ -115,6 +121,7 @@ final readonly class SiteStylesScreen
      *     fonts: list<Setting>,
      *     headings: list<array{level: int, weight: ?Setting, desktop: list<Setting>, mobile: list<Setting>}>,
      *     paragraphs: list<array{label: string, number: ?int, settings: list<Setting>}>,
+     *     buttons: list<Setting>,
      *     contrasts: list<array{text: string, background: string, label: string}>,
      * }
      */
@@ -132,6 +139,7 @@ final readonly class SiteStylesScreen
             )),
             'headings' => self::headings($setting),
             'paragraphs' => self::paragraphs($setting),
+            'buttons' => array_values(array_filter(array_map($setting, array_keys(self::BUTTONS), self::BUTTONS))),
             'contrasts' => array_values(array_map(
                 static fn (array $pair): array => ['text' => $pair[0], 'background' => $pair[1], 'label' => $pair[2]],
                 array_filter(self::CONTRASTS, static fn (array $pair): bool => isset($theme[$pair[0]], $theme[$pair[1]])),

@@ -78,7 +78,6 @@ final class ThemeSettingsTest extends TestCase
               --color-lost: var(--color-nowhere);
               --color-loop: var(--color-loop);
               --font-size-h1-d: clamp(1rem, 4vw, 3rem);
-              --font-size-button-m: 1rem;
               --font-family-paragraph-1: var(--font-sans);
               --radius-large: 1rem;
             }
@@ -86,6 +85,29 @@ final class ThemeSettingsTest extends TestCase
             CSS);
 
         self::assertSame([], $settings->all());
+    }
+
+    public function testTheSizeOfAButtonIsOfferedOnlyWhenTheButtonOfTheThemeReadsIt(): void
+    {
+        $variables = '@theme { --font-size-button-m: 0.875rem; --font-size-button-s: 0.75rem; }';
+        $offered = fn (): array => array_keys($this->settings($variables)->all());
+
+        self::assertSame(['--font-size-button-m', '--font-size-button-s'], $offered(), 'A theme with buttons of its own reads what it declares.');
+
+        $this->write('theme/components/Molecules/Button/Base.css', '/* var(--font-size-button-m) */ @theme inline { --button-font-size: var(--text-sm); }');
+        self::assertSame([], $offered());
+
+        $this->write('theme/components/Molecules/Button/Base.css', '@theme inline { --button-font-size: var(--font-size-button-m); }');
+        self::assertSame(['--font-size-button-m'], $offered());
+    }
+
+    public function testTheButtonOfTheNearestThemeDecides(): void
+    {
+        $this->write('parent/assets/styles/variables.css', '@theme { --font-size-button-m: 0.875rem; }');
+        $this->write('parent/components/Molecules/Button/Base.css', '.button { font-size: var(--font-size-button-m); }');
+        $this->write('child/components/Molecules/Button/Base.css', '.button { font-size: var(--text-sm); }');
+
+        self::assertSame([], (new ThemeSettings(new InMemoryFrontTheme([$this->directory.'/child', $this->directory.'/parent'])))->all());
     }
 
     public function testEachFileIsReadInTheNearestThemeThatHasIt(): void
@@ -110,7 +132,7 @@ final class ThemeSettingsTest extends TestCase
         self::assertNull(StyleKind::of('--spacing-1'));
         self::assertNull(StyleKind::of('color-base'));
         self::assertNull(StyleKind::of("--color-base: red;} body{--color-x\n"));
-        self::assertNull(StyleKind::of('--font-size-button-m'));
+        self::assertNull(StyleKind::of('--font-size-button-xl'));
     }
 
     private function settings(string $css): ThemeSettings
