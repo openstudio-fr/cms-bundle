@@ -18,6 +18,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   theme of the shop does not have.
 - The documentation of the back office explains the site styles screen, whose help link opens that part.
 
+### Changed
+
+- Requires `thelia/core` `^3.4.8`: Composer refuses to install 3.4.6 and 3.4.7, named by security advisories fixed in 3.4.7 and
+  3.4.8. Update Thelia before the module.
+
 ## [3.5.0] - 2026-12-28
 
 The content of a site moves with its images, from the back office or the command line, and an import can be checked before it
