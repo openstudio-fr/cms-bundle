@@ -44,9 +44,10 @@ screen could not show it.
 
 ## Points to know
 
-- **The sizes of the buttons are not offered.** Flexy declares `--font-size-button-l`, `-m` and `-s`, and its buttons do
-  not read them: changing them moves nothing (measured on the home page and the sign-in page). The buttons follow the
-  colours and the main font. Offering their sizes takes a change in Flexy first.
+- **The sizes of the buttons depend on the version of Flexy.** Flexy declares `--font-size-button-l`, `-m` and `-s`, and
+  up to 1.6.2 its buttons do not read them: changing them moves nothing. They are corrected in
+  [flexy#437](https://github.com/thelia-templates/flexy/pull/437). The screen reads the stylesheet of the button and
+  offers the three sizes only when it uses them, so an older Flexy shows no setting without effect.
 - **Paragraphs have no weight.** Flexy has no variable for it.
 - **The line height follows the size.** Flexy writes it as a length, so a heading made larger would overlap its own
   lines. The screen shows it as a ratio and stores the length that goes with the size.

@@ -37,8 +37,9 @@ labels.
 
 - A theme that declares no variable, such as the default theme of the bundle, has
   nothing to offer, and the screen says so.
-- A variable the components do not read must not be offered. The sizes of the buttons
-  of Flexy are in that case, and are left out until Flexy reads them.
+- A variable the components do not read must not be offered. The buttons of Flexy up to
+  1.6.2 ignore the sizes it declares for them: these sizes are offered only when the
+  stylesheet of the button, in the nearest theme that has one, reads them.
 - The line height is shown as a ratio and stored as a length, because Flexy declares a
   length. It is written again when the size changes.
 - Two administrators who publish one after the other: the last one wins, and the

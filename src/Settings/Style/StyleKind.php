@@ -38,9 +38,7 @@ enum StyleKind: string
         return match (true) {
             1 !== preg_match('/^--[a-z][a-z0-9-]{0,80}$/D', $variable) => null,
             str_starts_with($variable, '--color-') => self::Color,
-            // Without the sizes of the buttons: those of Flexy do not read theirs, and a setting that changes nothing is
-            // not offered.
-            1 === preg_match('/^--font-size-(?:h[1-6]-[dm]|paragraph-\d|indication(?:-small)?)$/D', $variable) => self::Size,
+            1 === preg_match('/^--font-size-(?:h[1-6]-[dm]|paragraph-\d|indication(?:-small)?|button-[lms])$/D', $variable) => self::Size,
             1 === preg_match('/^--line-height-(?:h[1-6]-[dm]|paragraph-\d)$/D', $variable) => self::LineHeight,
             1 === preg_match('/^--font-weight-(?:h[1-6]|indication)$/D', $variable) => self::Weight,
             1 === preg_match('/^--font-(?!size-|weight-|family-)/', $variable) => self::Font,

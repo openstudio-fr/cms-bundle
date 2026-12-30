@@ -8,6 +8,11 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+
+- The site styles screen sets the size of the large, medium and small buttons, when the buttons of the theme read
+  `--font-size-button-l`, `-m` and `-s`. Those of Flexy do not up to 1.6.2: the group is not shown there.
+
 ## [1.8.0] - 2026-12-30
 
 An administrator changes the colours, the fonts and the text sizes of the whole site from the back office, beside a real page
