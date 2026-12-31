@@ -38,8 +38,8 @@ final class PackageManifestsTest extends TestCase
     {
         $module = $this->manifest(\dirname(__DIR__, 3).'/composer.json');
 
-        // Composer ignores the flag of a dependency: `^1.0@dev` says nothing `^1.0` does not. 1.8 holds `CmsResources::STYLES`, the right of the site styles.
-        self::assertSame('^1.8', $module['require']['openstudio/cms-bundle']);
+        // Composer ignores the flag of a dependency: `^1.0@dev` says nothing `^1.0` does not. 1.9 sets the size of the buttons, which the help of the back office describes.
+        self::assertSame('^1.9', $module['require']['openstudio/cms-bundle']);
     }
 
     public function testTheBundleIsASymfonyBundleThatRequiresNoPackageOfThelia(): void
