@@ -13,6 +13,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   `--font-size-button-l`, `-m` and `-s`. Those of Flexy do in 1.5.2, the version for Thelia 3.4, and after 1.6.2; with another
   version the group is not shown.
 
+### Changed
+
+- Requires `thelia/core` `^3.4.9`: Composer refuses to install 3.4.8, named by a security advisory fixed in 3.4.9. Update Thelia
+  before the module.
+
 ## [3.6.0] - 2026-12-30
 
 An administrator changes the colours, the fonts and the text sizes of the whole shop from the back office, beside a real page

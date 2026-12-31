@@ -8,7 +8,7 @@ usual pipeline.
 
 ## What it needs
 
-- Thelia 3.4.8 or later, whose AI layer the generator goes through. The
+- Thelia 3.4.9 or later, whose AI layer the generator goes through. The
   module holds no key, no provider and no model.
 - A connection and a range in the **AI settings** of Thelia: declare the
   connection to a provider once, then give each of the five usages below a
