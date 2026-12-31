@@ -30,7 +30,7 @@ final class SiteStylesScreenTest extends AdminScreenTestCase
 
     private int $logged = 0;
 
-    /** Flexy declares these variables in every version, and its buttons read them after 1.6.2 only. */
+    /** Flexy declares these variables in every version, and its buttons read them in 1.5.2 and after 1.6.2. */
     public function testTheSizesOfTheButtonsAreOfferedOnceTheButtonsOfFlexyReadThem(): void
     {
         $screen = $this->openScreen('/admin/cms/styles');

@@ -45,7 +45,7 @@ screen could not show it.
 ## Points to know
 
 - **The sizes of the buttons depend on the version of Flexy.** Flexy declares `--font-size-button-l`, `-m` and `-s`, and
-  up to 1.6.2 its buttons do not read them: changing them moves nothing. They are corrected in
+  before 1.5.2, and from 1.6.0 to 1.6.2, its buttons do not read them: changing them moves nothing. They are corrected in
   [flexy#437](https://github.com/thelia-templates/flexy/pull/437). The screen reads the stylesheet of the button and
   offers the three sizes only when it uses them, so an older Flexy shows no setting without effect.
 - **Paragraphs have no weight.** Flexy has no variable for it.

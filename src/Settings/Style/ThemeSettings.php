@@ -27,7 +27,7 @@ final readonly class ThemeSettings
     /** Where the variables are declared; Flexy declares its main font beside the typography. */
     public const array FILES = ['assets/styles/variables.css', 'components/Atoms/Typography/Typography.css'];
 
-    /** Where the buttons of Flexy take their size: up to 1.6.2 they do not read the variables it declares for them. */
+    /** Where the buttons of Flexy take their size: before 1.5.2, and from 1.6.0 to 1.6.2, they ignore the variables. */
     private const string BUTTONS = 'components/Molecules/Button/Base.css';
 
     /** What Tailwind declares and a theme points at without declaring it. */

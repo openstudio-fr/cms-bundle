@@ -58,7 +58,7 @@ final class PackageManifestsTest extends TestCase
             ],
             $mappings,
         );
-        self::assertSame('1.8.x-dev', $bundle['extra']['branch-alias']['dev-main']);
+        self::assertSame('1.9.x-dev', $bundle['extra']['branch-alias']['dev-main']);
 
         // The modules before 3.5.0 give no `CatalogueItemKeys` nor `ExportingHost`: with this bundle their container would not compile.
         self::assertSame('<3.5.0', $bundle['conflict']['thelia/cms-module']);
