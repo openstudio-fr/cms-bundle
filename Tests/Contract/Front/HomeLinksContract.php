@@ -90,17 +90,18 @@ trait HomeLinksContract
             }
 
             $label = $isHome ? 'home' : 'another page';
-            self::assertCount(2, $found, $label.': one entry per language');
+            $paths = array_values(array_unique($expected));
+            // Languages that share one address are one entry, and not alternates of one another.
+            $alternates = 1 === \count($paths) ? [] : $expected;
 
             foreach ($found as $entry) {
-                self::assertSame($expected, $entry['alternates'], $label.': the alternates of an entry are the addresses of the page in every language');
+                self::assertSame($alternates, $entry['alternates'], $label.': the alternates of an entry are the addresses of the page in every language');
             }
 
             $locs = array_map(static fn (array $entry): string => $entry['loc'], $found);
-            $paths = array_values($expected);
             sort($locs);
             sort($paths);
-            self::assertSame($paths, $locs, $label.': the `loc` of each language is its address');
+            self::assertSame($paths, $locs, $label.': one entry per address');
         }
     }
 

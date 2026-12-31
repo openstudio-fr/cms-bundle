@@ -147,7 +147,7 @@ The same object is served as JSON in the `head` key of the [page API](read-api.m
 
 ## Sitemap
 
-`GET /sitemap.xml` ([`SitemapController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Sitemap/SitemapController.php), route `openstudio_cms_sitemap`) lists each page published, visible and indexable in each language, with `lastmod` and `xhtml:link` alternates. It is answered as `application/xml`. The entries are cached for `cacheTtl` seconds per host, or until the next scheduled publication; on Symfony, a page change does not empty that cache yet (see [Status](status.md#front-output)).
+`GET /sitemap.xml` ([`SitemapController`](https://github.com/openstudio-fr/cms-bundle/blob/main/src/Symfony/Sitemap/SitemapController.php), route `openstudio_cms_sitemap`) lists each page published, visible and indexable in each language, with `lastmod` and `xhtml:link` alternates. Languages of a page that share one address are one entry, with the latest date. It is answered as `application/xml`. The entries are cached for `cacheTtl` seconds per host, or until the next scheduled publication; on Symfony, a page change does not empty that cache yet (see [Status](status.md#front-output)).
 
 ## Status codes and cache headers
 

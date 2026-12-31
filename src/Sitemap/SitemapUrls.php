@@ -26,6 +26,10 @@ use OpenStudio\CmsBundle\Page\Storage\PageRows;
  * touched by things a reader never sees, and a sitemap that claims every page
  * changed last night is a sitemap a crawler learns to distrust.
  *
+ * An address is listed once: the languages of a page that share one (the home
+ * page, on the root of a site with one domain) are one entry, with the latest
+ * of their dates, and are not alternates of one another.
+ *
  * The answer is kept (`SitemapCache`), and a miss reads the pages once, with
  * their addresses, whatever their number.
  */
@@ -79,12 +83,21 @@ final readonly class SitemapUrls
         foreach ($published as $pageId => $publishedLocales) {
             $alternates = $this->alternates($addresses, $pageId, array_keys($publishedLocales));
 
+            $publishedAt = [];
+
             foreach ($locales as $locale) {
                 if (!isset($publishedLocales[$locale], $alternates[$locale])) {
                     continue;
                 }
 
-                $out[] = SitemapEntry::toXml($alternates[$locale], $publishedLocales[$locale], $alternates);
+                $address = $alternates[$locale];
+                $publishedAt[$address] = max($publishedAt[$address] ?? $publishedLocales[$locale], $publishedLocales[$locale]);
+            }
+
+            $distinct = $this->oneLanguagePerAddress($alternates);
+
+            foreach ($publishedAt as $address => $date) {
+                $out[] = SitemapEntry::toXml((string) $address, $date, $distinct);
             }
         }
 
@@ -112,6 +125,20 @@ final readonly class SitemapUrls
         }
 
         return $alternates;
+    }
+
+    /**
+     * The first language of each address. None when every language has the same: there is no other address to give.
+     *
+     * @param array<string, string> $alternates by locale
+     *
+     * @return array<string, string>
+     */
+    private function oneLanguagePerAddress(array $alternates): array
+    {
+        $distinct = array_unique($alternates);
+
+        return \count($alternates) > 1 && 1 === \count($distinct) ? [] : $distinct;
     }
 
     /**

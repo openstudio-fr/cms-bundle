@@ -223,3 +223,5 @@ change that empties the lists of pages empties it too (publishing, unpublishing,
 hiding, binning, renaming, a new address, the `noindex` of a page, an import);
 `php Thelia cache:pool:clear cache.app` does it by hand. Run from a command, with
 no request to build addresses from, the hook gives nothing and keeps nothing.
+An address is listed once: the home page of a shop with one domain is one entry
+for all its languages.

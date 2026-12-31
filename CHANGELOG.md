@@ -8,6 +8,12 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- The sitemap lists the home page once when every language of the site answers on the same address, with its latest publication
+  date and no alternate. It listed that address once per language. Nothing changes when each language has its own address
+  (thelia-modules/TheliaCMS#286).
+
 ## [1.9.0] - 2026-12-31
 
 An administrator sets the size of the buttons of the whole site from the site styles screen.
