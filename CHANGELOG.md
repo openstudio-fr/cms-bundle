@@ -8,6 +8,11 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-31
+
+The sitemap no longer repeats the home page. Nothing to migrate: `composer update openstudio/cms-bundle`. On a Thelia shop, Flexy
+keeps the sitemap for two hours by default (`sitemap_ttl`): the old one can show until then.
+
 ### Fixed
 
 - The sitemap lists the home page once when every language of the site answers on the same address, with its latest publication
@@ -739,7 +744,9 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.8.0...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.9.1...HEAD
+[1.9.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.9.1
+[1.9.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.9.0
 [1.8.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.8.0
 [1.7.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.7.0
 [1.5.4]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.5.4
