@@ -8,10 +8,18 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-31
+
+An administrator sets the size of the buttons of the whole site from the site styles screen.
+
+To update: `composer update openstudio/cms-bundle`. No table changes, no new right. A Thelia 3.4 shop updates Flexy to 1.5.2 to see
+the setting; `thelia/cms-module` 3.6.0 works with this version.
+
 ### Added
 
 - The site styles screen sets the size of the large, medium and small buttons, when the buttons of the theme read
-  `--font-size-button-l`, `-m` and `-s`. Those of Flexy do not up to 1.6.2: the group is not shown there.
+  `--font-size-button-l`, `-m` and `-s`. Those of Flexy do in 1.5.2, the version for Thelia 3.4, and after 1.6.2; with another
+  version the group is not shown.
 
 ## [1.8.0] - 2026-12-30
 

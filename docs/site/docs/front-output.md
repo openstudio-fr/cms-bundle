@@ -103,7 +103,7 @@ The screen CMS > Site styles offers what your theme declares as CSS variables, a
 | `--font-size-indication`, `--font-size-indication-small`, `--font-weight-indication` | The labels |
 | `--font-size-button-l`, `--font-size-button-m`, `--font-size-button-s` | The size of the large, medium and small buttons |
 
-A value that is not a plain colour, length, weight or list of fonts once its `var()` are followed is left out. So is the size of a button when the theme has a `components/Molecules/Button/Base.css` that does not read it with `var()`: Flexy up to 1.6.2 declares these three variables and its buttons ignore them. What the site changes is written in a `:root` rule outside any cascade layer, in `/cms/site-styles.css`. Your own stylesheet has to read these variables with `var()`, and to declare them in a layer or before that sheet is linked:
+A value that is not a plain colour, length, weight or list of fonts once its `var()` are followed is left out. So is the size of a button when the theme has a `components/Molecules/Button/Base.css` that does not read it with `var()`: Flexy declares these three variables in every version, and its buttons read them in 1.5.2 and after 1.6.2. What the site changes is written in a `:root` rule outside any cascade layer, in `/cms/site-styles.css`. Your own stylesheet has to read these variables with `var()`, and to declare them in a layer or before that sheet is linked:
 
 ```css
 @layer theme {
