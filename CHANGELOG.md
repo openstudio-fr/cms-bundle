@@ -8,6 +8,11 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-31
+
+The home page no longer repeats its address in its `hreflang` tags. Nothing to migrate: `composer update openstudio/cms-bundle`. The
+sitemap can show its old version for a while: the notes of 1.9.1 say how long, and how to empty its caches.
+
 ### Fixed
 
 - The head of the home page no longer repeats one address in its `hreflang` tags. When every language of the site answers on the
@@ -17,8 +22,16 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [1.9.1] - 2026-12-31
 
-The sitemap no longer repeats the home page. Nothing to migrate: `composer update openstudio/cms-bundle`. On a Thelia shop, Flexy
-keeps the sitemap for two hours by default (`sitemap_ttl`): the old one can show until then.
+The sitemap no longer repeats the home page. Nothing to migrate: `composer update openstudio/cms-bundle`. On a Thelia shop, the
+old sitemap can show for up to three hours: the bundle keeps its entries for one hour by default (`cache_ttl`), then Flexy keeps the
+whole sitemap for two (`sitemap_ttl`). To see the new one at once, run these two commands in this order:
+
+```bash
+php bin/console cache:pool:invalidate-tags thelia_cms_sitemap
+php bin/console cache:clear
+```
+
+The second one alone is not enough: it leaves the entries of the bundle.
 
 ### Fixed
 
@@ -751,7 +764,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.9.1...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.9.2...HEAD
+[1.9.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.9.2
 [1.9.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.9.1
 [1.9.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.9.0
 [1.8.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.8.0
