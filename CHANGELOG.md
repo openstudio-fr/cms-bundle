@@ -8,6 +8,11 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-31
+
+The home page no longer repeats its address in its `hreflang` tags. Nothing to migrate: `composer update openstudio/cms-bundle`. The
+sitemap can show its old version for a while: the notes of 1.9.1 say how long, and how to empty its caches.
+
 ### Fixed
 
 - The head of the home page no longer repeats one address in its `hreflang` tags. When every language of the site answers on the
@@ -759,7 +764,8 @@ Not on Packagist: install `1.0.1`.
   element was kept. A `url(#fragment)` and an embedded PNG, JPEG, GIF or WebP
   image are kept, and a drawing with no remote style keeps its exact bytes.
 
-[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.9.1...HEAD
+[Unreleased]: https://github.com/openstudio-fr/cms-bundle/compare/1.9.2...HEAD
+[1.9.2]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.9.2
 [1.9.1]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.9.1
 [1.9.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.9.0
 [1.8.0]: https://github.com/openstudio-fr/cms-bundle/releases/tag/1.8.0
