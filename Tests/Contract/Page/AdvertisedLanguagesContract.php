@@ -82,6 +82,36 @@ trait AdvertisedLanguagesContract
         self::assertTrue($this->ruleFor($this->site())->isAdvertised($this->storePage(), 'fr_FR'));
     }
 
+    public function testLanguagesWithAnAddressOfTheirOwnAreAllKept(): void
+    {
+        $addresses = ['en_US' => 'https://site.example/home', 'fr_FR' => 'https://site.example/accueil'];
+
+        self::assertSame($addresses, $this->ruleFor($this->site())->oneLanguagePerAddress($addresses));
+        self::assertSame(['en_US' => 'https://site.example/'], $this->ruleFor($this->site())->oneLanguagePerAddress(['en_US' => 'https://site.example/']), 'A page in one language.');
+        self::assertSame([], $this->ruleFor($this->site())->oneLanguagePerAddress([]));
+    }
+
+    public function testNoLanguageIsKeptWhenAllShareOneAddress(): void
+    {
+        self::assertSame([], $this->ruleFor($this->site())->oneLanguagePerAddress(['fr_FR' => 'https://site.example/', 'en_US' => 'https://site.example/']));
+    }
+
+    public function testASharedAddressGoesToTheFirstLanguageOfTheSiteAndTheOrderGivenIsKept(): void
+    {
+        $site = [new Language('fr_FR', 'fr', 'Français'), new Language('es_ES', 'es', 'Español'), new Language('de_DE', 'de', 'Deutsch'), new Language('en_US', 'en', 'English')];
+        $rule = $this->ruleFor($site);
+
+        self::assertSame(
+            ['en_US' => 'https://site.example/home', 'fr_FR' => 'https://site.example/'],
+            $rule->oneLanguagePerAddress(['de_DE' => 'https://site.example/', 'en_US' => 'https://site.example/home', 'es_ES' => 'https://site.example/', 'fr_FR' => 'https://site.example/']),
+        );
+        self::assertSame(
+            ['en_US' => 'https://site.example/home', 'es_ES' => 'https://site.example/'],
+            $rule->oneLanguagePerAddress(['de_DE' => 'https://site.example/', 'en_US' => 'https://site.example/home', 'es_ES' => 'https://site.example/']),
+            'The default language is not there: the next one of the site.',
+        );
+    }
+
     /**
      * French, Italian shown to nobody, German switched off, English.
      *

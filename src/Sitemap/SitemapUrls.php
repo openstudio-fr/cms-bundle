@@ -94,7 +94,7 @@ final readonly class SitemapUrls
                 $publishedAt[$address] = max($publishedAt[$address] ?? $publishedLocales[$locale], $publishedLocales[$locale]);
             }
 
-            $distinct = $this->oneLanguagePerAddress($alternates);
+            $distinct = $this->advertised->oneLanguagePerAddress($alternates);
 
             foreach ($publishedAt as $address => $date) {
                 $out[] = SitemapEntry::toXml((string) $address, $date, $distinct);
@@ -125,20 +125,6 @@ final readonly class SitemapUrls
         }
 
         return $alternates;
-    }
-
-    /**
-     * The first language of each address. None when every language has the same: there is no other address to give.
-     *
-     * @param array<string, string> $alternates by locale
-     *
-     * @return array<string, string>
-     */
-    private function oneLanguagePerAddress(array $alternates): array
-    {
-        $distinct = array_unique($alternates);
-
-        return \count($alternates) > 1 && 1 === \count($distinct) ? [] : $distinct;
     }
 
     /**

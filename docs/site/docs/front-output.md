@@ -139,7 +139,7 @@ The core computes one head per page and language ([`PageHeads`](https://github.c
 - `meta description`: the meta description, else `siteDescription`; never the summary.
 - `meta robots`, only when the page is `noindex` or `nofollow`.
 - `link rel="canonical"`: the address of the page in its language, the home page on the root, or the canonical typed in the page.
-- `link rel="alternate" hreflang`: one per language the page is advertised in (published, visible, not `noindex`), plus `x-default` for the default language.
+- `link rel="alternate" hreflang`: one per language the page is advertised in (published, visible, not `noindex`), plus `x-default` for the default language. Languages that share one address count once, for the default language first; when all of them do (the home page of a site with one domain), no `hreflang` and no `x-default` is printed.
 - Open Graph and Twitter tags: title, description, image (social image, else the page image), `og:type` `article`, `og:site_name`, `og:locale`, `twitter:card`.
 - JSON-LD: `WebPage` and the `BreadcrumbList` of the ancestors.
 

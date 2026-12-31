@@ -131,14 +131,20 @@ final readonly class PageHeads
      */
     private function alternates(PublishedPage $page): array
     {
-        $alternates = [];
+        $addresses = [];
 
         foreach ($this->advertised->locales() as $locale) {
             $url = $this->addresses->advertisedUrl($page->id, $locale);
 
             if (null !== $url && '' !== $url) {
-                $alternates[] = new PageHeadAlternate($locale, str_replace('_', '-', $locale), $url);
+                $addresses[$locale] = $url;
             }
+        }
+
+        $alternates = [];
+
+        foreach ($this->advertised->oneLanguagePerAddress($addresses) as $locale => $url) {
+            $alternates[] = new PageHeadAlternate($locale, str_replace('_', '-', $locale), $url);
         }
 
         return $alternates;

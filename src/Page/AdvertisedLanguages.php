@@ -65,4 +65,35 @@ final readonly class AdvertisedLanguages
     {
         return \in_array($locale, $this->locales(), true) && 0 === $this->pages->textsIn($pageId, $locale)->noindex;
     }
+
+    /**
+     * One language per address: the default one when it is among those that share it, else the first in the order of the
+     * site. None when several languages all have the same: there is no other address to give.
+     *
+     * @param array<string, string> $addresses by locale
+     *
+     * @return array<string, string> by locale, in the order given
+     */
+    public function oneLanguagePerAddress(array $addresses): array
+    {
+        $distinct = \count(array_unique($addresses));
+
+        if ($distinct === \count($addresses)) {
+            return $addresses;
+        }
+
+        if (1 === $distinct) {
+            return [];
+        }
+
+        $kept = [];
+
+        foreach ([$this->languages->default()->locale, ...$this->locales()] as $locale) {
+            if (isset($addresses[$locale]) && !\in_array($addresses[$locale], $kept, true)) {
+                $kept[$locale] = $addresses[$locale];
+            }
+        }
+
+        return array_intersect_key($addresses, $kept);
+    }
 }

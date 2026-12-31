@@ -8,6 +8,13 @@ this bundle adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed
+
+- The head of the home page no longer repeats one address in its `hreflang` tags. When every language of the site answers on the
+  same address, it has no `hreflang` and no `x-default`; when only some share it, the address is given once, for the default
+  language first. The sitemap follows the same rule. `head.alternates` and `head.xDefault` of the page API change with it; the
+  language switcher does not.
+
 ## [1.9.1] - 2026-12-31
 
 The sitemap no longer repeats the home page. Nothing to migrate: `composer update openstudio/cms-bundle`. On a Thelia shop, Flexy

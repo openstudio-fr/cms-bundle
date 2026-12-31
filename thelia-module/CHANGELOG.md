@@ -12,6 +12,9 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - The sitemap lists the home page once when every language of the shop answers on the same address, with its latest publication
   date and no alternate. It listed that address once per language. Nothing changes on a shop with one domain per language
   (#286).
+- The head of the home page no longer repeats one address in its `hreflang` tags. When every language of the shop answers on the
+  same address, it has no `hreflang` and no `x-default`; when only some share it, the address is given once, for the default
+  language first. The language switcher does not change.
 
 ## [3.7.0] - 2026-12-31
 

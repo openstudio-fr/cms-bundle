@@ -142,7 +142,8 @@ trait PageHeadContract
 
         self::assertSame('https://site.example/', $heads->of($this->view($home, 'fr_FR'))->canonical);
         self::assertSame('https://site.example/', $heads->of($this->view($home, 'en_US'))->canonical);
-        self::assertSame(['https://site.example/', 'https://site.example/'], array_map(static fn ($alternate): string => $alternate->url, $heads->of($this->view($home, 'fr_FR'))->alternates));
+        self::assertSame([], $heads->of($this->view($home, 'fr_FR'))->alternates, 'Every language on one address: no other address to give.');
+        self::assertNull($heads->of($this->view($home, 'fr_FR'))->xDefault);
         self::assertSame('https://site.example/'.$this->address($other, 'fr_FR'), $heads->of($this->view($other, 'fr_FR'))->canonical);
     }
 
@@ -165,7 +166,9 @@ trait PageHeadContract
             $byLocale[$alternate->locale] = $alternate->url;
         }
 
-        self::assertSame(['fr_FR' => 'https://site.example/', 'en_US' => 'https://site.example/'.$this->address($home, 'en_US'), 'es_ES' => 'https://site.example/'], $byLocale, 'Every language says where its home page is.');
+        self::assertSame(['fr_FR' => 'https://site.example/', 'en_US' => 'https://site.example/'.$this->address($home, 'en_US')], $byLocale, 'One language per address: French is the default one, Spanish shares its address.');
+        self::assertSame('https://site.example/', $french->xDefault);
+        self::assertEquals($french->alternates, $spanish->alternates, 'The same list in every language.');
     }
 
     public function testTheHomePageOfALanguageOnADomainOfItsOwnIsOnTheRootOfThatDomainWhateverTheRootServes(): void
