@@ -12,6 +12,11 @@ this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - The site styles screen sets the size of the large, medium and small buttons, when the buttons of the theme read
   `--font-size-button-l`, `-m` and `-s`. Those of Flexy do not up to 1.6.2: the group is not shown there.
 
+### Changed
+
+- Requires `thelia/core` `^3.4.9`: Composer refuses to install 3.4.8, named by a security advisory fixed in 3.4.9. Update Thelia
+  before the module.
+
 ## [3.6.0] - 2026-12-30
 
 An administrator changes the colours, the fonts and the text sizes of the whole shop from the back office, beside a real page
