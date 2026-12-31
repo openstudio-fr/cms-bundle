@@ -142,7 +142,7 @@ jobs:
           # maintenance branch, else main, which carries it until it is cut.
           # Move it to the next line when main moves on.
           - php: '8.3'
-            thelia: '3.4'
+            thelia: '3.5'
     timeout-minutes: 30
     env:
       # Without a token, Flex skips the thelia/thelia-recipes endpoint in silence
