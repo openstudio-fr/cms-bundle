@@ -8,6 +8,7 @@ paths:
   - "src/Twig/**"
   - "src/Search/**"
   - "src/Address/**"
+  - "src/Sitemap/**"
   - "src/Symfony/SymfonyRoutes.php"
   - "src/Symfony/Front/**"
   - "src/Symfony/Theme/**"
@@ -20,6 +21,8 @@ paths:
   - "thelia-module/Search/**"
   - "thelia-module/Form/**"
   - "thelia-module/Front/**"
+  - "thelia-module/Seo/**"
+  - "thelia-module/Sitemap/**"
   - "thelia-module/Webhook/**"
   - "templates/default-theme/**"
   - "templates/front/**"
@@ -40,6 +43,12 @@ Règles déplacées du tableau « Chantier OpenStudioCMS » de `.claude/CLAUDE.m
 ## Servir les pages (étape 5E)
 
 Règle d'une page servie dans le cœur (`Page/PageResponder`, `Page/StandInPage`, attributs de requête `Page/ServedPage`), appelée par les écouteurs Thelia et par `Symfony/Front/PageController` ; un contrôleur sans `#[Route]` si Thelia ne doit pas le lire (il parcourt tout le dossier du module) ; hôte Symfony : `SymfonyRoutes::configure()` importe les routes par attribut des contrôleurs du cœur (feuilles de style, polices, documents, icône, rapport de politique, `/cms/embed.js`), le chargeur Twig du bundle (`Symfony/Theme/ThemeLoader`, défini par `SymfonyServices`, sous le chargeur natif) porte les dossiers du thème et `@TheliaCMSModule` : l'hôte n'écrit plus de `twig.paths` et pose les paramètres `openstudio_cms.theme_*` avant ou après `configure()` ; en debug (dev, test), poser `framework.disallow_search_engine_index: false` (défaut = `kernel.debug` : Symfony ajoute sinon `X-Robots-Tag: noindex` à toute réponse sans cet en-tête ; la production n'a pas cet écouteur) ; contrat `Tests/Contract/Front/PageServingContract` joué par les deux hôtes ; accueil d'une langue (5F2) : `Languages::rootServes(locale)` dit si `/` répond dans cette langue (Thelia : toujours, et le 301 de l'adresse de l'accueil vers `/` reste ; Symfony : langue par défaut, ou langue dont le domaine est l'hôte), sinon l'accueil de cette langue est servi sur sa propre adresse, que `PageAlternates` donne au canonical, à hreflang et au sélecteur de langues (`Tests/Contract/Front/HomeAndSwitcherContract`) ; page par défaut sur Symfony : le gabarit `@TheliaCMSModule/front/cmspage.html.twig` sur `templates/default-theme/base.html.twig` (sélecteur `nav.cms-languages` par `cms_page_alternates()`), plus aucun gabarit de page dans la démo ; recherche (8F3) : le cœur déclare `cms.search` sans condition ; l'adaptateur Thelia remet `service('theliacms_settings').isShowcase()` par un décorateur de `routing.loader` (`thelia-module/Search/ShowcaseSearchRoutes.php`), hors vitrine `/search` retombe sur la recherche produits du thème ; sur Symfony `/search` et `/recherche` servent les pages, une route de l'application sur le même chemin passe avant, et ni le bundle ni la démo n'ont `symfony/expression-language`, `CmsSettings` lit `site_mode` comme vitrine par défaut sur Symfony (argument `$defaultSiteMode` posé par `SymfonyServices`), commerce sur Thelia ; fonctions Twig du thème (`Twig/CmsExtension`, `Twig/AiLabelExtension`) dans le cœur, la marque de provenance par le port `Generation/ProvenanceMarks` (`Tests/Contract/Generation/ProvenanceMarksContract`)
+
+## Adresses par langue et cache du plan du site
+
+Une adresse n'est donnée qu'une fois aux robots : `AdvertisedLanguages::oneLanguagePerAddress()` sert l'en-tête (`PageHeads`) et le plan du site (`SitemapUrls`), ne pas réécrire la règle ailleurs (langue par défaut d'abord, rien quand toutes les langues partagent la même adresse). Le sélecteur de langue n'y passe pas.
+
+Sur Thelia, le plan du site a deux caches : celui du bundle (`SitemapCache`, `cache_ttl`, 1 h) vit dans `var/pools` et survit à `cache:clear` ; celui de Flexy (`sitemap_ttl`, 2 h) vit dans `var/cache/<env>/thelia_cache`. Après une montée ou un correctif, l'ancien résultat peut donc rester 3 h : `php bin/console cache:pool:invalidate-tags thelia_cms_sitemap`, puis `php bin/console cache:clear`, avant de conclure que le correctif ne marche pas.
 
 ## Lieux du thème (étape 5F1)
 
